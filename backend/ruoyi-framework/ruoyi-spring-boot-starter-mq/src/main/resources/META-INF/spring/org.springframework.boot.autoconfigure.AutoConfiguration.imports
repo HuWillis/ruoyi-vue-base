@@ -1,0 +1,3 @@
+com.ruoyi.framework.mq.redis.config.RuoyiRedisMQProducerAutoConfiguration
+com.ruoyi.framework.mq.redis.config.RuoyiRedisMQConsumerAutoConfiguration
+com.ruoyi.framework.mq.rabbitmq.config.RuoyiRabbitMQAutoConfiguration

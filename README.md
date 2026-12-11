@@ -1,0 +1,81 @@
+# RuoYi Vue Base
+
+基于 [ruoyi-vue-pro](https://github.com/YunaiV/ruoyi-vue-pro) 提取的企业通用技术底座，保留系统管理、基础设施与 Flowable 工作流。
+
+后端使用 Spring Boot 3.5、Spring Security、MyBatis-Plus、Redis；管理前端使用 Vue 3、TypeScript、Element Plus。采用模块化单体，Java 根包和 Maven groupId 为 `com.ruoyi`。
+
+## 功能范围
+
+- 系统管理：用户、角色、部门、岗位、菜单、字典、数据权限、多租户、OAuth2、第三方登录、操作和登录日志。
+- 基础设施：代码生成、文件存储、配置管理、Quartz 定时任务、API 日志、WebSocket、可选 SSE、限流和幂等。
+- 工作流：BPMN 与简易流程设计器、动态表单、审批、待办、已办、抄送、流程分类、用户组、表达式和监听器。
+- 通知：站内信、邮件、短信接口。工作流默认使用站内信，首次运行无需配置短信服务。
+
+不包含商城、支付、会员中心、CRM、ERP、WMS、MES、HRM、FMS、PMS、OA、IM、AI、IoT、业务报表，以及请假、学生等业务示例。保留生成器测试和基础组件的技术示例。
+
+## 本地启动
+
+需要 JDK 17 或 21、Maven、Node.js 24、pnpm 11.25、Docker Compose、Python 3，以及 `htpasswd`（macOS 自带；Debian/Ubuntu 包名 `apache2-utils`）。首次初始化请使用空数据库。
+
+```sh
+python3 scripts/init-local.py
+docker compose up -d
+mvn -B -ntp -f backend/pom.xml verify
+python3 scripts/run-backend.py
+```
+
+另一个终端启动前端：
+
+```sh
+cd frontend
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+访问 `http://localhost:15173`。租户为 `RuoYi`，账号为 `admin`；随机初始化密码位于本机忽略跟踪的 `.env` 中的 `ADMIN_PASSWORD`，不会输出到初始化日志。
+
+MySQL 使用本机端口 `13326`，Redis 使用 `16389`，后端使用 `48080`。Compose 仅绑定本机回环地址；使用独立数据卷，不复用其他项目数据库。`.env`、`.local/`、日志和构建产物均不提交。
+
+本地配置关闭登录验证码以便开发；启用时需同时设置后端 `CAPTCHA_ENABLE=true` 和前端 `VITE_APP_CAPTCHA_ENABLE=true`。初始化脚本同时生成忽略跟踪的 `frontend/.env.development.local`，使本地前后端验证码设置一致；不会覆盖已有前端本地配置。
+
+`init-local.py` 只执行一次，拒绝覆盖已有凭据和初始化目录。数据库初始化脚本仅在新数据卷第一次启动时执行；修改脚本不会更新已有数据库。不要将初始化脚本用作生产升级脚本。
+
+## 检查
+
+```sh
+mvn -B -ntp -f backend/pom.xml verify
+cd frontend
+pnpm build
+pnpm ts:check
+pnpm lint
+```
+
+后端启动后，可运行 `python3 scripts/smoke-local.py` 验证真实登录与工作流审批；脚本仅访问本机，使用初始化管理员，并保留明确标注为 Validation 的测试表单、模型和流程记录。仅用于本地测试数据库。
+
+前端构建会生成自动导入的类型声明，因此全新检出时应先 build，再执行类型检查。后端测试中的外部 FTP/SFTP/S3 集成测试沿用上游跳过策略；运行这些测试需另行配置真实服务，不能据此宣称外部存储链路已验证。
+
+## 目录
+
+```text
+backend/
+  ruoyi-dependencies/     Maven BOM
+  ruoyi-framework/        通用框架和测试支持
+  ruoyi-module-system/    系统管理
+  ruoyi-module-infra/     基础设施
+  ruoyi-module-bpm/       Flowable 工作流
+  ruoyi-server/           应用入口
+frontend/                Vue 3 管理前端
+database/mysql/          全新安装的表结构和最小种子模板
+scripts/                 本地初始化与启动
+docs/                    范围、来源、验证与维护说明
+```
+
+## 部署与维护
+
+首版初始化脚本针对 MySQL 8 验证。其他数据库虽有上游框架支持，仍需独立适配和验证。
+
+生产环境使用 `SPRING_PROFILES_ACTIVE=prod`，通过环境变量配置数据库、Redis、管理站点地址和监听地址；生产默认关闭接口文档和 Flowable 自动改表。首次部署须根据实际 Flowable 版本准备引擎表迁移，完成后使用受限应用数据库账号。前端 `dist/` 由 Web 服务托管，并代理 `/admin-api` 到后端；WebSocket 代理需支持升级连接。
+
+文件默认存储在数据库，文件配置中的访问域名需随部署地址更新；可以通过文件配置切换到对象存储。短信、邮件和第三方登录保留通用接入能力，需要自行配置供应商凭据。
+
+上游基线、改造清单和后续同步方法见 [UPSTREAM](docs/UPSTREAM.md)。具体检查结果见 [验证记录](docs/VALIDATION.md)。本项目保留上游 MIT 许可证和作者署名。

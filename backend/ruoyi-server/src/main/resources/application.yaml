@@ -1,0 +1,231 @@
+# RuoYi Vue Base；敏感值从环境变量读取。
+---
+spring:
+  autoconfigure:
+    exclude:
+    - com.binarywang.spring.starter.wxjava.mp.config.WxMpAutoConfiguration
+    - com.binarywang.spring.starter.wxjava.miniapp.config.WxMaAutoConfiguration
+  application:
+    name: ruoyi-server
+  profiles:
+    active: "${SPRING_PROFILES_ACTIVE:local}"
+  main:
+    allow-circular-references: true
+  servlet:
+    multipart:
+      max-file-size: 16MB
+      max-request-size: 32MB
+  jackson:
+    serialization:
+      write-dates-as-timestamps: true
+      write-date-timestamps-as-nanoseconds: false
+      write-durations-as-timestamps: true
+      fail-on-empty-beans: false
+  cache:
+    type: REDIS
+    redis:
+      time-to-live: 1h
+  data:
+    redis:
+      repositories:
+        enabled: false
+      host: "${REDIS_HOST:127.0.0.1}"
+      port: "${REDIS_PORT:16389}"
+      database: "${REDIS_DATABASE:0}"
+      password: "${REDIS_PASSWORD}"
+  datasource:
+    dynamic:
+      primary: master
+      strict: true
+      datasource:
+        master:
+          name: "${DB_NAME:ruoyi_base}"
+          url: "${DB_URL:jdbc:mysql://127.0.0.1:13326/ruoyi_base?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}"
+          username: "${DB_USERNAME:ruoyi}"
+          password: "${DB_PASSWORD}"
+    druid:
+      stat-view-servlet:
+        enabled: false
+  quartz:
+    auto-startup: true
+    scheduler-name: ruoyiScheduler
+    job-store-type: jdbc
+    wait-for-jobs-to-complete-on-shutdown: true
+    properties:
+      org:
+        quartz:
+          scheduler:
+            instanceName: ruoyiScheduler
+            instanceId: AUTO
+          jobStore:
+            class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
+            isClustered: true
+            clusterCheckinInterval: 15000
+            misfireThreshold: 60000
+          threadPool:
+            threadCount: 25
+            threadPriority: 5
+            class: org.quartz.simpl.SimpleThreadPool
+    jdbc:
+      initialize-schema: NEVER
+server:
+  servlet:
+    encoding:
+      enabled: true
+      charset: UTF-8
+      force: true
+  port: "${SERVER_PORT:48080}"
+  address: "${SERVER_ADDRESS:127.0.0.1}"
+springdoc:
+  api-docs:
+    enabled: true
+    path: "/v3/api-docs"
+  swagger-ui:
+    enabled: true
+    path: "/swagger-ui"
+  default-flat-param-object: true
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+flowable:
+  database-schema-update: "${FLOWABLE_SCHEMA_UPDATE:false}"
+  db-history-used: true
+  check-process-definitions: false
+  history-level: audit
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: NONE
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+    banner: false
+  type-aliases-package: "${ruoyi.info.base-package}.module.*.dal.dataobject"
+mybatis-plus-join:
+  banner: false
+  sub-table-logic: true
+  ms-cache: true
+  table-alias: t
+  logic-del-type: true
+easy-trans:
+  is-enable-global: false
+aj:
+  captcha:
+    jigsaw: classpath:images/jigsaw
+    pic-click: classpath:images/pic-click
+    cache-type: redis
+    cache-number: 1000
+    timing-clear: 180
+    type: blockPuzzle
+    water-mark: 芋道源码
+    interference-options: 0
+    req-frequency-limit-enable: false
+    req-get-lock-limit: 5
+    req-get-lock-seconds: 10
+    req-get-minute-limit: 30
+    req-check-minute-limit: 60
+    req-verify-minute-limit: 60
+ruoyi:
+  info:
+    version: 1.0.0
+    base-package: com.ruoyi
+  web:
+    admin-ui:
+      url: "${ADMIN_UI_URL:http://localhost:15173}"
+  xss:
+    enable: false
+    exclude-urls:
+    - "${spring.boot.admin.context-path}/**"
+    - "${management.endpoints.web.base-path}/**"
+  security:
+    mock-enable: false
+  websocket:
+    enable: true
+    path: "/infra/ws"
+    sender-type: local
+    sender-rocketmq:
+      topic: "${spring.application.name}-websocket"
+      consumer-group: "${spring.application.name}-websocket-consumer"
+    sender-rabbitmq:
+      exchange: "${spring.application.name}-websocket-exchange"
+      queue: "${spring.application.name}-websocket-queue"
+    sender-kafka:
+      topic: "${spring.application.name}-websocket"
+      consumer-group: "${spring.application.name}-websocket-consumer"
+  sse:
+    enable: false
+    path: "/infra/sse"
+    sender-type: local
+    heartbeat-interval: 25s
+    emitter-timeout: 30m
+    retry-interval: 5s
+    send-timeout: 3s
+    max-send-failures: 3
+    sender-rocketmq:
+      topic: "${spring.application.name}-sse"
+      consumer-group: "${spring.application.name}-sse-consumer"
+    sender-rabbitmq:
+      exchange: "${spring.application.name}-sse-exchange"
+      queue: "${spring.application.name}-sse-queue"
+    sender-kafka:
+      topic: "${spring.application.name}-sse"
+      consumer-group: "${spring.application.name}-sse-consumer"
+  swagger:
+    title: RuoYi Vue Base
+    description: 系统管理、基础设施与工作流
+    version: "${ruoyi.info.version}"
+    url: https://github.com/HuWillis/ruoyi-vue-base
+    license: MIT
+    license-url: https://gitee.com/zhijiantianya/ruoyi-vue-pro/blob/master/LICENSE
+    author: HuWillis
+  codegen:
+    base-package: "${ruoyi.info.base-package}"
+    db-schemas: "${spring.datasource.dynamic.datasource.master.name}"
+    front-type: 20
+    vo-type: 10
+    delete-batch-enable: true
+    unit-test-enable: false
+    import-enable: false
+  tenant:
+    enable: true
+    ignore-urls: []
+    ignore-visit-urls:
+    - "/admin-api/system/user/profile/**"
+    - "/admin-api/system/auth/**"
+    ignore-tables: 
+    ignore-caches:
+    - user_role_ids
+    - permission_menu_ids
+    - oauth_client
+    - notify_template
+    - mail_account
+    - mail_template
+    - sms_template
+  sms-code:
+    expire-times: 10m
+    send-frequency: 1m
+    send-maximum-quantity-per-day: 10
+    begin-code: 100000
+    end-code: 999999
+  captcha:
+    enable: "${CAPTCHA_ENABLE:true}"
+  demo: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+logging:
+  file:
+    name: "${LOG_FILE:./logs/ruoyi-server.log}"
+justauth:
+  enabled: true
+  cache:
+    type: REDIS
+    prefix: 'ruoyi:social:'
+    timeout: 24h

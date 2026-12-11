@@ -1,0 +1,3 @@
+com.ruoyi.framework.security.config.RuoyiSecurityAutoConfiguration
+com.ruoyi.framework.security.config.RuoyiWebSecurityConfigurerAdapter
+com.ruoyi.framework.operatelog.config.RuoyiOperateLogConfiguration

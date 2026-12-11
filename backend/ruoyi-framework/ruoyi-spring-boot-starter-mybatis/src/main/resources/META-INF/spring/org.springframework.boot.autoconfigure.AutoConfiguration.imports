@@ -1,0 +1,3 @@
+com.ruoyi.framework.datasource.config.RuoyiDataSourceAutoConfiguration
+com.ruoyi.framework.mybatis.config.RuoyiMybatisAutoConfiguration
+com.ruoyi.framework.translate.config.RuoyiTranslateAutoConfiguration

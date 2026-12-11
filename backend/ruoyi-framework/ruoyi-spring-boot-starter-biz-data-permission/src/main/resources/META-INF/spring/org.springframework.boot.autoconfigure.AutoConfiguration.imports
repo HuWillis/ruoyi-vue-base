@@ -1,0 +1,2 @@
+com.ruoyi.framework.datapermission.config.RuoyiDataPermissionAutoConfiguration
+com.ruoyi.framework.datapermission.config.RuoyiDeptDataPermissionAutoConfiguration

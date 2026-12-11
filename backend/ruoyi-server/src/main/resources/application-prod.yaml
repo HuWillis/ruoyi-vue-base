@@ -1,0 +1,11 @@
+# RuoYi Vue Base；敏感值从环境变量读取。
+---
+flowable:
+  database-schema-update: false
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+knife4j:
+  enable: false

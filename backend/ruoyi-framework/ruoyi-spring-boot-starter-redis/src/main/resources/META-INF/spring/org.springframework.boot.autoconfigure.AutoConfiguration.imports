@@ -1,0 +1,2 @@
+com.ruoyi.framework.redis.config.RuoyiRedisAutoConfiguration
+com.ruoyi.framework.redis.config.RuoyiCacheAutoConfiguration

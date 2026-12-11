@@ -1,0 +1,2 @@
+com.ruoyi.framework.tracer.config.RuoyiTracerAutoConfiguration
+com.ruoyi.framework.tracer.config.RuoyiMetricsAutoConfiguration

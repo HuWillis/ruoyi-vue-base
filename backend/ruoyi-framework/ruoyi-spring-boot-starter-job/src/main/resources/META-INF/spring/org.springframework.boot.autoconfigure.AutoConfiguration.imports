@@ -1,0 +1,2 @@
+com.ruoyi.framework.quartz.config.RuoyiQuartzAutoConfiguration
+com.ruoyi.framework.quartz.config.RuoyiAsyncAutoConfiguration

@@ -1,0 +1,7 @@
+com.ruoyi.framework.apilog.config.RuoyiApiLogAutoConfiguration
+com.ruoyi.framework.jackson.config.RuoyiJacksonAutoConfiguration
+com.ruoyi.framework.swagger.config.RuoyiSwaggerAutoConfiguration
+com.ruoyi.framework.web.config.RuoyiWebAutoConfiguration
+com.ruoyi.framework.xss.config.RuoyiXssAutoConfiguration
+com.ruoyi.framework.banner.config.RuoyiBannerAutoConfiguration
+com.ruoyi.framework.encrypt.config.RuoyiApiEncryptAutoConfiguration

@@ -1,0 +1,4 @@
+com.ruoyi.framework.idempotent.config.RuoyiIdempotentConfiguration
+com.ruoyi.framework.lock4j.config.RuoyiLock4jConfiguration
+com.ruoyi.framework.ratelimiter.config.RuoyiRateLimiterConfiguration
+com.ruoyi.framework.signature.config.RuoyiApiSignatureAutoConfiguration
