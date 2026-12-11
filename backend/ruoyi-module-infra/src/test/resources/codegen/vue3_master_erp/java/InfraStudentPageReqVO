@@ -1,13 +1,13 @@
-package com.ruoyi.module.infra.controller.admin.demo.vo;
+package com.ruoyi.infra.demo.model.vo;
 
 import lombok.*;
 import java.util.*;
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.ruoyi.framework.common.pojo.PageParam;
+import com.ruoyi.common.model.PageParam;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 
-import static com.ruoyi.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
+import static com.ruoyi.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
 @Schema(description = "管理后台 - 学生分页 Request VO")
 @Data

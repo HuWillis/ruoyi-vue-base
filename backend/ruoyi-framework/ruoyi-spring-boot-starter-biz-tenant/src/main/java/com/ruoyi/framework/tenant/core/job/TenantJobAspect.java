@@ -3,7 +3,7 @@ package com.ruoyi.framework.tenant.core.job;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.exceptions.ExceptionUtil;
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.common.util.json.JsonUtils;
+import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.framework.tenant.core.service.TenantFrameworkService;
 import com.ruoyi.framework.tenant.core.util.TenantUtils;
 import lombok.RequiredArgsConstructor;

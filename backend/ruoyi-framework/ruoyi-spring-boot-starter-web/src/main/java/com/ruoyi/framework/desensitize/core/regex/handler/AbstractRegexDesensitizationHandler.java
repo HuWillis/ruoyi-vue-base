@@ -1,6 +1,6 @@
 package com.ruoyi.framework.desensitize.core.regex.handler;
 
-import com.ruoyi.framework.common.util.spring.SpringExpressionUtils;
+import com.ruoyi.common.util.spring.SpringExpressionUtils;
 import com.ruoyi.framework.desensitize.core.base.handler.DesensitizationHandler;
 
 import java.lang.annotation.Annotation;

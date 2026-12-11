@@ -1,9 +1,9 @@
-package com.ruoyi.module.infra.controller.admin.demo.vo;
+package com.ruoyi.infra.demo.model.vo;
 
 import lombok.*;
 import java.util.*;
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.ruoyi.framework.common.pojo.PageParam;
+import com.ruoyi.common.model.PageParam;
 
 @Schema(description = "管理后台 - 分类列表 Request VO")
 @Data

@@ -1,4 +1,4 @@
-package com.ruoyi.module.infra.service.demo;
+package com.ruoyi.infra.demo.service;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -7,10 +7,10 @@ import jakarta.annotation.Resource;
 
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
 
-import com.ruoyi.module.infra.controller.admin.demo.vo.*;
-import com.ruoyi.module.infra.dal.dataobject.demo.InfraStudentDO;
-import com.ruoyi.module.infra.dal.mysql.demo.InfraStudentMapper;
-import com.ruoyi.framework.common.pojo.PageResult;
+import com.ruoyi.infra.demo.model.vo.*;
+import com.ruoyi.infra.demo.model.entity.InfraStudentDO;
+import com.ruoyi.infra.demo.mapper.InfraStudentMapper;
+import com.ruoyi.common.model.PageResult;
 
 import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Import;
@@ -18,12 +18,12 @@ import java.util.*;
 import java.time.LocalDateTime;
 
 import static cn.hutool.core.util.RandomUtil.*;
-import static com.ruoyi.module.infra.enums.ErrorCodeConstants.*;
+import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 import static com.ruoyi.framework.test.core.util.AssertUtils.*;
 import static com.ruoyi.framework.test.core.util.RandomUtils.*;
-import static com.ruoyi.framework.common.util.date.LocalDateTimeUtils.*;
-import static com.ruoyi.framework.common.util.object.ObjectUtils.*;
-import static com.ruoyi.framework.common.util.date.DateUtils.*;
+import static com.ruoyi.common.util.date.LocalDateTimeUtils.*;
+import static com.ruoyi.common.util.object.ObjectUtils.*;
+import static com.ruoyi.common.util.date.DateUtils.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 

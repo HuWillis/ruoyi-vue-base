@@ -1,9 +1,9 @@
 package com.ruoyi.framework.web.core.util;
 
 import cn.hutool.core.util.NumberUtil;
-import com.ruoyi.framework.common.enums.TerminalEnum;
-import com.ruoyi.framework.common.enums.UserTypeEnum;
-import com.ruoyi.framework.common.pojo.CommonResult;
+import com.ruoyi.common.enums.TerminalEnum;
+import com.ruoyi.common.enums.UserTypeEnum;
+import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.framework.web.config.WebProperties;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,7 +29,7 @@ public class WebFrameworkUtils {
     /**
      * 终端的 Header
      *
-     * @see com.ruoyi.framework.common.enums.TerminalEnum
+     * @see com.ruoyi.common.enums.TerminalEnum
      */
     public static final String HEADER_TERMINAL = "terminal";
 

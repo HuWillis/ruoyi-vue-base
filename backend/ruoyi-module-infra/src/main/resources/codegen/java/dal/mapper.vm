@@ -1,4 +1,4 @@
-package ${basePackage}.module.${table.moduleName}.dal.mysql.${table.businessName};
+package ${basePackage}.${javaModuleName}.${table.businessName}.mapper;
 
 import java.util.*;
 
@@ -12,9 +12,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import java.util.function.Consumer;
 #end
-import ${basePackage}.module.${table.moduleName}.dal.dataobject.${table.businessName}.${table.className}DO;
+import ${basePackage}.${javaModuleName}.${table.businessName}.model.entity.${table.className}DO;
 import org.apache.ibatis.annotations.Mapper;
-import ${basePackage}.module.${table.moduleName}.controller.${sceneEnum.basePackage}.${table.businessName}.vo.*;
+import ${basePackage}.${javaModuleName}.${table.businessName}.model.vo.*;
 
 ## 字段模板
 #macro(listCondition)

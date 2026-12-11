@@ -1,6 +1,6 @@
 package com.ruoyi.framework.desensitize.core;
 
-import com.ruoyi.framework.common.util.json.JsonUtils;
+import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.framework.desensitize.core.annotation.Address;
 import com.ruoyi.framework.desensitize.core.regex.annotation.EmailDesensitize;
 import com.ruoyi.framework.desensitize.core.regex.annotation.RegexDesensitize;

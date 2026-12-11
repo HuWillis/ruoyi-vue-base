@@ -1,4 +1,4 @@
-package com.ruoyi.module.infra.dal.dataobject.demo;
+package com.ruoyi.infra.demo.model.entity;
 
 import lombok.*;
 import java.util.*;

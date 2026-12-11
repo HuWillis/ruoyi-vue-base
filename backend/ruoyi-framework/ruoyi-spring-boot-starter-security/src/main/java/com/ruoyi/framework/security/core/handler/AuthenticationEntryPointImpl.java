@@ -1,8 +1,8 @@
 package com.ruoyi.framework.security.core.handler;
 
-import com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants;
-import com.ruoyi.framework.common.pojo.CommonResult;
-import com.ruoyi.framework.common.util.servlet.ServletUtils;
+import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
+import com.ruoyi.common.model.CommonResult;
+import com.ruoyi.framework.web.core.util.ServletUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -12,7 +12,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import static com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants.UNAUTHORIZED;
+import static com.ruoyi.common.exception.enums.GlobalErrorCodeConstants.UNAUTHORIZED;
 
 /**
  * 访问一个需要认证的 URL 资源，但是此时自己尚未认证（登录）的情况下，返回 {@link GlobalErrorCodeConstants#UNAUTHORIZED} 错误码，从而使前端重定向到登录页

@@ -1,9 +1,9 @@
 package com.ruoyi.framework.operatelog.core.service;
 
-import com.ruoyi.framework.common.biz.system.logger.OperateLogCommonApi;
-import com.ruoyi.framework.common.biz.system.logger.dto.OperateLogCreateReqDTO;
-import com.ruoyi.framework.common.util.monitor.TracerUtils;
-import com.ruoyi.framework.common.util.servlet.ServletUtils;
+import com.ruoyi.framework.operatelog.spi.OperateLogCommonApi;
+import com.ruoyi.framework.operatelog.spi.dto.OperateLogCreateReqDTO;
+import com.ruoyi.common.util.monitor.TracerUtils;
+import com.ruoyi.framework.web.core.util.ServletUtils;
 import com.ruoyi.framework.security.core.LoginUser;
 import com.ruoyi.framework.security.core.util.SecurityFrameworkUtils;
 import com.mzt.logapi.beans.LogRecord;

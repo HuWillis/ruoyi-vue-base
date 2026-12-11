@@ -11,13 +11,15 @@
 
 ## 本仓库差异
 
-1. 仅保留 dependencies、framework、server、system、infra、bpm；启用 BPM 的 Maven 依赖。
+1. 仅保留 dependencies、common、framework、server、system、infra、bpm；启用 BPM 的 Maven 依赖，common 与 framework 并列。
 2. 包名 `cn.iocoder.yudao` → `com.ruoyi`，groupId `cn.iocoder.boot` → `com.ruoyi`，模块及配置前缀 `yudao` → `ruoyi`。同步自动配置注册、Mapper、代码生成模板、测试资源和序列化配置。
 3. 删除业务前端页面/API/store/静态路由、商城装修组件、财务账套和 IM 入口、业务依赖及百度统计；首页不保留演示统计数据。
 4. 删除 infra 业务 CRUD 示例、BPM OA 请假示例、系统模块中仅供商城使用的微信订单同步和依赖会员模块的反射桥接。通用第三方认证、二维码、订阅消息等接口仍保留。
 5. 工作流使用现有站内信接口替代短信作为默认通知渠道，初始化四个工作流通知模板；新增受理人、发起人、失败传播回归测试。
 6. 配置由环境变量注入敏感值；关闭 mock 身份认证，验证码随机范围不再使用固定测试码。初始化生成随机管理员、数据库、Redis 和 OAuth 凭据。
 7. 使用最小管理种子数据，不导入上游历史用户、令牌、日志、外部服务凭据和业务数据。
+8. Java 采用功能优先的包布局：`system.user.api/service/mapper/model` 等；BPM Java 包为 `workflow`。框架回调迁入组件 SPI，VO 包不再按端拆分；Controller 保留端子包并使用 Admin/App 类名前缀。既有 HTTP 路径、表名和 Spring Bean 名称保持兼容，Service、Mapper、DO 不做额外批量改名。详见 [包约定](architecture/PACKAGES.md) 和 [类型映射](architecture/package-class-map.json)。
+9. 删除未启用业务模块的旧 DefaultController 占位响应及调试入口；同步代码生成器、运行扫描、初始化类型名，并提供已有文件配置与 Redis 缓存的迁移说明和工具。
 
 ## SQL 来源
 

@@ -1,6 +1,6 @@
 package com.ruoyi.framework.signature.core.annotation;
 
-import com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants;
+import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
 
 import java.lang.annotation.*;
 import java.util.concurrent.TimeUnit;

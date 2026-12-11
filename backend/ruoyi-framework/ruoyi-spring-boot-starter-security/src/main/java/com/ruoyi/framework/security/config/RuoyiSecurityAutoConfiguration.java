@@ -1,7 +1,7 @@
 package com.ruoyi.framework.security.config;
 
-import com.ruoyi.framework.common.biz.system.oauth2.OAuth2TokenCommonApi;
-import com.ruoyi.framework.common.biz.system.permission.PermissionCommonApi;
+import com.ruoyi.framework.security.spi.oauth2.OAuth2TokenCommonApi;
+import com.ruoyi.framework.security.spi.permission.PermissionCommonApi;
 import com.ruoyi.framework.security.core.context.TransmittableThreadLocalSecurityContextHolderStrategy;
 import com.ruoyi.framework.security.core.filter.TokenAuthenticationFilter;
 import com.ruoyi.framework.security.core.handler.AccessDeniedHandlerImpl;

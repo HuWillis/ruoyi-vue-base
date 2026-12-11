@@ -1,7 +1,7 @@
 package com.ruoyi.framework.mq.redis.core.stream;
 
 import cn.hutool.core.util.TypeUtil;
-import com.ruoyi.framework.common.util.json.JsonUtils;
+import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.framework.mq.redis.core.RedisMQTemplate;
 import com.ruoyi.framework.mq.redis.core.interceptor.RedisMessageInterceptor;
 import com.ruoyi.framework.mq.redis.core.message.AbstractRedisMessage;

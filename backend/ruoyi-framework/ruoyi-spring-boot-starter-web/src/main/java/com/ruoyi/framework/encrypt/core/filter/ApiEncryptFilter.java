@@ -6,9 +6,9 @@ import cn.hutool.crypto.asymmetric.AsymmetricDecryptor;
 import cn.hutool.crypto.asymmetric.AsymmetricEncryptor;
 import cn.hutool.crypto.symmetric.SymmetricDecryptor;
 import cn.hutool.crypto.symmetric.SymmetricEncryptor;
-import com.ruoyi.framework.common.pojo.CommonResult;
-import com.ruoyi.framework.common.util.object.ObjectUtils;
-import com.ruoyi.framework.common.util.servlet.ServletUtils;
+import com.ruoyi.common.model.CommonResult;
+import com.ruoyi.common.util.object.ObjectUtils;
+import com.ruoyi.framework.web.core.util.ServletUtils;
 import com.ruoyi.framework.encrypt.config.ApiEncryptProperties;
 import com.ruoyi.framework.encrypt.core.annotation.ApiEncrypt;
 import com.ruoyi.framework.web.config.WebProperties;
@@ -27,7 +27,7 @@ import org.springframework.web.util.ServletRequestPathUtils;
 
 import java.io.IOException;
 
-import static com.ruoyi.framework.common.exception.util.ServiceExceptionUtil.invalidParamException;
+import static com.ruoyi.common.exception.util.ServiceExceptionUtil.invalidParamException;
 
 /**
  * API 加密过滤器，处理 {@link ApiEncrypt} 注解。

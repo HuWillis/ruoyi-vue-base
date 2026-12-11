@@ -1,6 +1,6 @@
 package com.ruoyi.framework.excel.core.util;
 
-import com.ruoyi.framework.common.util.http.HttpUtils;
+import com.ruoyi.common.util.http.HttpUtils;
 import com.ruoyi.framework.excel.core.handler.ColumnWidthMatchStyleStrategy;
 import com.ruoyi.framework.excel.core.handler.SelectSheetWriteHandler;
 import jakarta.servlet.http.HttpServletResponse;

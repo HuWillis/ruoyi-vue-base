@@ -1,7 +1,7 @@
 package com.ruoyi.framework.mybatis.core.type;
 
 import cn.hutool.core.collection.CollUtil;
-import com.ruoyi.framework.common.util.string.StrUtils;
+import com.ruoyi.common.util.string.StrUtils;
 import org.apache.ibatis.type.JdbcType;
 import org.apache.ibatis.type.MappedJdbcTypes;
 import org.apache.ibatis.type.MappedTypes;

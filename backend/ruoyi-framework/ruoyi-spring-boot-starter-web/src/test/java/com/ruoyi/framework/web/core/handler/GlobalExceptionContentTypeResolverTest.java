@@ -1,8 +1,8 @@
 package com.ruoyi.framework.web.core.handler;
 
-import com.ruoyi.framework.common.biz.infra.logger.ApiErrorLogCommonApi;
-import com.ruoyi.framework.common.exception.ServiceException;
-import com.ruoyi.framework.common.pojo.CommonResult;
+import com.ruoyi.framework.apilog.spi.ApiErrorLogCommonApi;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.framework.web.config.RuoyiWebAutoConfiguration;
 import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.AfterEach;
@@ -30,7 +30,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
 
-import static com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants.BAD_REQUEST;
+import static com.ruoyi.common.exception.enums.GlobalErrorCodeConstants.BAD_REQUEST;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;

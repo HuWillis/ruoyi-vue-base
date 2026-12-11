@@ -1,7 +1,7 @@
 package com.ruoyi.framework.mybatis.config;
 
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.common.util.collection.SetUtils;
+import com.ruoyi.common.util.collection.SetUtils;
 import com.ruoyi.framework.mybatis.core.util.JdbcUtils;
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.annotation.IdType;

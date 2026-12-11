@@ -1,8 +1,8 @@
 package com.ruoyi.framework.mybatis.core.util;
 
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.common.util.object.ObjectUtils;
-import com.ruoyi.framework.common.util.spring.SpringUtils;
+import com.ruoyi.common.util.object.ObjectUtils;
+import com.ruoyi.common.util.spring.SpringUtils;
 import com.ruoyi.framework.mybatis.core.enums.DbTypeEnum;
 import com.baomidou.dynamic.datasource.DynamicRoutingDataSource;
 import com.baomidou.mybatisplus.annotation.DbType;

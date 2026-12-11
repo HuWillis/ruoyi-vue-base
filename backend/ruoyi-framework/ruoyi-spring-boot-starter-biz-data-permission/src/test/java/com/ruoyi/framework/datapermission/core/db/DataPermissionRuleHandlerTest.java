@@ -21,7 +21,7 @@ import org.mockito.Mock;
 import java.util.Arrays;
 import java.util.Set;
 
-import static com.ruoyi.framework.common.util.collection.SetUtils.asSet;
+import static com.ruoyi.common.util.collection.SetUtils.asSet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;

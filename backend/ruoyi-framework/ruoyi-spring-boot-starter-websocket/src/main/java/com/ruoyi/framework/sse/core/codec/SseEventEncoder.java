@@ -3,7 +3,7 @@ package com.ruoyi.framework.sse.core.codec;
 import com.ruoyi.framework.sse.core.message.SseMessage;
 import com.ruoyi.framework.sse.core.session.SseCloseReasonEnum;
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.common.util.json.JsonUtils;
+import com.ruoyi.common.util.json.JsonUtils;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.LinkedHashMap;

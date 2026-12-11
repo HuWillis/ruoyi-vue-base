@@ -1,6 +1,6 @@
 package com.ruoyi.framework.ip.core.enums;
 
-import com.ruoyi.framework.common.core.ArrayValuable;
+import com.ruoyi.common.core.ArrayValuable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

@@ -10,7 +10,6 @@
     </parent>
     <packaging>pom</packaging>
     <modules>
-        <module>ruoyi-common</module>
         <module>ruoyi-spring-boot-starter-mybatis</module>
         <module>ruoyi-spring-boot-starter-redis</module>
         <module>ruoyi-spring-boot-starter-elasticsearch</module>

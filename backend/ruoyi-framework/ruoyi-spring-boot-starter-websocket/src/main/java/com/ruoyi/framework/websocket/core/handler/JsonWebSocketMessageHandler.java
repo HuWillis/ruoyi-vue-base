@@ -2,7 +2,7 @@ package com.ruoyi.framework.websocket.core.handler;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.TypeUtil;
-import com.ruoyi.framework.common.util.json.JsonUtils;
+import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.framework.tenant.core.util.TenantUtils;
 import com.ruoyi.framework.websocket.core.listener.WebSocketMessageListener;
 import com.ruoyi.framework.websocket.core.message.JsonWebSocketMessage;

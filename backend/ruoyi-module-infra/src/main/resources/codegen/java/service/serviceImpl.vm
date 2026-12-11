@@ -1,4 +1,4 @@
-package ${basePackage}.module.${table.moduleName}.service.${table.businessName};
+package ${basePackage}.${javaModuleName}.${table.businessName}.service;
 
 import cn.hutool.core.collection.CollUtil;
 #set ($hasSubJoinMany = false)
@@ -19,27 +19,27 @@ import java.util.*;
 #if ($importEnable)
 import java.util.concurrent.atomic.AtomicInteger;
 #end
-import ${basePackage}.module.${table.moduleName}.controller.${sceneEnum.basePackage}.${table.businessName}.vo.*;
-import ${basePackage}.module.${table.moduleName}.dal.dataobject.${table.businessName}.${table.className}DO;
+import ${basePackage}.${javaModuleName}.${table.businessName}.model.vo.*;
+import ${basePackage}.${javaModuleName}.${table.businessName}.model.entity.${table.className}DO;
 ## 特殊：主子表专属逻辑
 #foreach ($subTable in $subTables)
-import ${basePackage}.module.${table.moduleName}.dal.dataobject.${table.businessName}.${subTable.className}DO;
+import ${basePackage}.${javaModuleName}.${table.businessName}.model.entity.${subTable.className}DO;
 #end
 import ${PageResultClassName};
 import ${PageParamClassName};
 import ${BeanUtils};
 
-import ${basePackage}.module.${table.moduleName}.dal.mysql.${table.businessName}.${table.className}Mapper;
+import ${basePackage}.${javaModuleName}.${table.businessName}.mapper.${table.className}Mapper;
 ## 特殊：主子表专属逻辑
 #foreach ($subTable in $subTables)
 #set ($index = $foreach.count - 1)
-import ${basePackage}.module.${table.moduleName}.dal.mysql.${table.businessName}.${subTable.className}Mapper;
+import ${basePackage}.${javaModuleName}.${table.businessName}.mapper.${subTable.className}Mapper;
 #end
 
 import static ${ServiceExceptionUtilClassName}.exception;
 import static ${CollectionUtilsClassName}.convertList;
 import static ${CollectionUtilsClassName}.diffList;
-import static ${basePackage}.module.${table.moduleName}.enums.ErrorCodeConstants.*;
+import static ${basePackage}.${javaModuleName}.common.constants.ErrorCodeConstants.*;
 
 /**
  * ${table.classComment} Service 实现类

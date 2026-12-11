@@ -9,6 +9,7 @@
     <packaging>pom</packaging>
     <modules>
         <module>ruoyi-dependencies</module>
+        <module>ruoyi-common</module>
         <module>ruoyi-framework</module>
         <module>ruoyi-server</module>
         <module>ruoyi-module-system</module>

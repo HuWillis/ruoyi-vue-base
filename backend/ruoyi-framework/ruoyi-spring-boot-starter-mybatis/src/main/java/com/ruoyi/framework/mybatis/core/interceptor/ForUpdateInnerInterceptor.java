@@ -1,7 +1,7 @@
 package com.ruoyi.framework.mybatis.core.interceptor;
 
 import cn.hutool.core.collection.CollUtil;
-import com.ruoyi.framework.common.util.object.ObjectUtils;
+import com.ruoyi.common.util.object.ObjectUtils;
 import com.ruoyi.framework.mybatis.core.enums.DbTypeEnum;
 import com.ruoyi.framework.mybatis.core.injector.SelectForUpdateMethod;
 import com.ruoyi.framework.mybatis.core.util.JdbcUtils;

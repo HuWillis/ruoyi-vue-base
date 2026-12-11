@@ -1,6 +1,6 @@
 package com.ruoyi.framework.web.core.handler;
 
-import com.ruoyi.framework.common.pojo.CommonResult;
+import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.framework.web.core.util.WebFrameworkUtils;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.MediaType;

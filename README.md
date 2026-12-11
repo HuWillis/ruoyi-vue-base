@@ -43,6 +43,7 @@ MySQL 使用本机端口 `13326`，Redis 使用 `16389`，后端使用 `48080`�
 ## 检查
 
 ```sh
+python3 scripts/check-architecture.py
 mvn -B -ntp -f backend/pom.xml verify
 cd frontend
 pnpm build
@@ -59,7 +60,8 @@ pnpm lint
 ```text
 backend/
   ruoyi-dependencies/     Maven BOM
-  ruoyi-framework/        通用框架和测试支持
+  ruoyi-common/           全项目通用类型与工具
+  ruoyi-framework/        技术机制、自动配置和测试支持
   ruoyi-module-system/    系统管理
   ruoyi-module-infra/     基础设施
   ruoyi-module-bpm/       Flowable 工作流
@@ -69,6 +71,8 @@ database/mysql/          全新安装的表结构和最小种子模板
 scripts/                 本地初始化与启动
 docs/                    范围、来源、验证与维护说明
 ```
+
+Java 包按功能组织，例如 `system.user.api`、`system.user.controller.admin`、`system.user.service`。多端划分、公共代码归属和依赖规则见 [包结构约定](docs/architecture/PACKAGES.md)；已有安装升级前请阅读 [包名迁移](docs/architecture/PACKAGE-MIGRATION.md)。
 
 ## 部署与维护
 

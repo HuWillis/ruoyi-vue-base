@@ -1,0 +1,8 @@
+-- 先停止旧后端并备份数据库；幂等迁移文件配置的类型标识，不变更配置内容与更新时间。
+START TRANSACTION;
+UPDATE infra_file_config SET config = REPLACE(config, 'com.ruoyi.module.infra.framework.file.core.client.ftp.FtpFileClientConfig', 'com.ruoyi.infra.file.storage.client.ftp.FtpFileClientConfig'), update_time = update_time WHERE config LIKE '%com.ruoyi.module.infra.framework.file.core.client.ftp.FtpFileClientConfig%';
+UPDATE infra_file_config SET config = REPLACE(config, 'com.ruoyi.module.infra.framework.file.core.client.s3.S3FileClientConfig', 'com.ruoyi.infra.file.storage.client.s3.S3FileClientConfig'), update_time = update_time WHERE config LIKE '%com.ruoyi.module.infra.framework.file.core.client.s3.S3FileClientConfig%';
+UPDATE infra_file_config SET config = REPLACE(config, 'com.ruoyi.module.infra.framework.file.core.client.sftp.SftpFileClientConfig', 'com.ruoyi.infra.file.storage.client.sftp.SftpFileClientConfig'), update_time = update_time WHERE config LIKE '%com.ruoyi.module.infra.framework.file.core.client.sftp.SftpFileClientConfig%';
+UPDATE infra_file_config SET config = REPLACE(config, 'com.ruoyi.module.infra.framework.file.core.client.local.LocalFileClientConfig', 'com.ruoyi.infra.file.storage.client.local.LocalFileClientConfig'), update_time = update_time WHERE config LIKE '%com.ruoyi.module.infra.framework.file.core.client.local.LocalFileClientConfig%';
+UPDATE infra_file_config SET config = REPLACE(config, 'com.ruoyi.module.infra.framework.file.core.client.db.DBFileClientConfig', 'com.ruoyi.infra.file.storage.client.db.DBFileClientConfig'), update_time = update_time WHERE config LIKE '%com.ruoyi.module.infra.framework.file.core.client.db.DBFileClientConfig%';
+COMMIT;

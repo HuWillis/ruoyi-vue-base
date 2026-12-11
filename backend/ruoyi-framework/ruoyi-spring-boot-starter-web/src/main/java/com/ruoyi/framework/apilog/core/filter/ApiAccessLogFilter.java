@@ -9,13 +9,13 @@ import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.framework.apilog.core.annotation.ApiAccessLog;
 import com.ruoyi.framework.apilog.core.enums.OperateTypeEnum;
-import com.ruoyi.framework.common.biz.infra.logger.ApiAccessLogCommonApi;
-import com.ruoyi.framework.common.biz.infra.logger.dto.ApiAccessLogCreateReqDTO;
-import com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants;
-import com.ruoyi.framework.common.pojo.CommonResult;
-import com.ruoyi.framework.common.util.json.JsonUtils;
-import com.ruoyi.framework.common.util.monitor.TracerUtils;
-import com.ruoyi.framework.common.util.servlet.ServletUtils;
+import com.ruoyi.framework.apilog.spi.ApiAccessLogCommonApi;
+import com.ruoyi.framework.apilog.spi.dto.ApiAccessLogCreateReqDTO;
+import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
+import com.ruoyi.common.model.CommonResult;
+import com.ruoyi.common.util.json.JsonUtils;
+import com.ruoyi.common.util.monitor.TracerUtils;
+import com.ruoyi.framework.web.core.util.ServletUtils;
 import com.ruoyi.framework.web.config.WebProperties;
 import com.ruoyi.framework.web.core.filter.ApiRequestFilter;
 import com.ruoyi.framework.web.core.util.WebFrameworkUtils;
@@ -38,7 +38,7 @@ import java.util.Iterator;
 import java.util.Map;
 
 import static com.ruoyi.framework.apilog.core.interceptor.ApiAccessLogInterceptor.ATTRIBUTE_HANDLER_METHOD;
-import static com.ruoyi.framework.common.util.json.JsonUtils.toJsonString;
+import static com.ruoyi.common.util.json.JsonUtils.toJsonString;
 
 /**
  * API 访问日志 Filter

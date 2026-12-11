@@ -1,6 +1,6 @@
 package com.ruoyi.framework.websocket.core.sender.rabbitmq;
 
-import com.ruoyi.framework.common.util.object.BeanUtils;
+import com.ruoyi.common.util.object.BeanUtils;
 import com.ruoyi.framework.websocket.core.sender.WebSocketPushMessage;
 import com.ruoyi.framework.websocket.core.sender.AbstractWebSocketMessageSender;
 import com.ruoyi.framework.websocket.core.sender.WebSocketMessageSender;

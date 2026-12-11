@@ -7,8 +7,8 @@ import com.ruoyi.framework.sse.core.codec.SseEventEncoder;
 import com.ruoyi.framework.sse.core.codec.SseResponseHeaderSupport;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants;
-import com.ruoyi.framework.common.pojo.CommonResult;
+import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
+import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.framework.security.core.LoginUser;
 import com.ruoyi.framework.security.core.util.SecurityFrameworkUtils;
 import com.ruoyi.framework.sse.config.SseProperties;
@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import static com.ruoyi.framework.common.pojo.CommonResult.success;
+import static com.ruoyi.common.model.CommonResult.success;
 
 /**
  * SSE 连接的 Controller

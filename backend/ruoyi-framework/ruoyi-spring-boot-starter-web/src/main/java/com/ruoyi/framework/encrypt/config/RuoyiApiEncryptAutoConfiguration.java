@@ -1,6 +1,6 @@
 package com.ruoyi.framework.encrypt.config;
 
-import com.ruoyi.framework.common.enums.WebFilterOrderEnum;
+import com.ruoyi.common.enums.WebFilterOrderEnum;
 import com.ruoyi.framework.encrypt.core.filter.ApiEncryptFilter;
 import com.ruoyi.framework.web.config.WebProperties;
 import com.ruoyi.framework.web.core.handler.GlobalExceptionHandler;

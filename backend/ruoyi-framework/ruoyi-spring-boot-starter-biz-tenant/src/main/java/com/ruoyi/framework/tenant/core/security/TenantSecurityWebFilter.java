@@ -1,9 +1,9 @@
 package com.ruoyi.framework.tenant.core.security;
 
 import cn.hutool.core.collection.CollUtil;
-import com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants;
-import com.ruoyi.framework.common.pojo.CommonResult;
-import com.ruoyi.framework.common.util.servlet.ServletUtils;
+import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
+import com.ruoyi.common.model.CommonResult;
+import com.ruoyi.framework.web.core.util.ServletUtils;
 import com.ruoyi.framework.security.core.LoginUser;
 import com.ruoyi.framework.security.core.util.SecurityFrameworkUtils;
 import com.ruoyi.framework.tenant.config.TenantProperties;

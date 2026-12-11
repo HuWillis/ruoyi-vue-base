@@ -1,8 +1,8 @@
 package com.ruoyi.framework.mybatis.core.util;
 
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.common.util.json.JsonUtils;
-import com.ruoyi.framework.common.util.number.NumberUtils;
+import com.ruoyi.common.util.json.JsonUtils;
+import com.ruoyi.common.util.number.NumberUtils;
 import com.ruoyi.framework.mybatis.core.enums.DbTypeEnum;
 import com.ruoyi.framework.mybatis.core.type.OracleClobTypeHandler;
 import com.baomidou.mybatisplus.annotation.DbType;

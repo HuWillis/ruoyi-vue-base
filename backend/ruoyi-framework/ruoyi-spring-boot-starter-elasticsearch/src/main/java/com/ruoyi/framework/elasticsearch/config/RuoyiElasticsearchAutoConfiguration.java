@@ -7,6 +7,6 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
  * Elasticsearch 配置类
  */
 @AutoConfiguration
-@EsMapperScan("${ruoyi.info.base-package}.module.*.dal.es") // Easy-ES 会加载扫描范围内的类，避免扫描整个基础包
+@EsMapperScan("${ruoyi.info.base-package}.**.mapper.es") // Easy-ES 会加载扫描范围内的类，避免扫描整个基础包
 public class RuoyiElasticsearchAutoConfiguration {
 }

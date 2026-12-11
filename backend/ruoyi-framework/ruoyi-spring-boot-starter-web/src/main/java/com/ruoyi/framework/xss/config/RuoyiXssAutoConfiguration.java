@@ -1,6 +1,6 @@
 package com.ruoyi.framework.xss.config;
 
-import com.ruoyi.framework.common.enums.WebFilterOrderEnum;
+import com.ruoyi.common.enums.WebFilterOrderEnum;
 import com.ruoyi.framework.xss.core.clean.JsoupXssCleaner;
 import com.ruoyi.framework.xss.core.clean.XssCleaner;
 import com.ruoyi.framework.xss.core.filter.XssFilter;

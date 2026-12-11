@@ -3,7 +3,7 @@ package com.ruoyi.framework.tracer.core.aop;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.framework.tracer.core.annotation.BizTrace;
-import com.ruoyi.framework.common.util.spring.SpringExpressionUtils;
+import com.ruoyi.common.util.spring.SpringExpressionUtils;
 import com.ruoyi.framework.tracer.core.util.TracerFrameworkUtils;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.Tracer;

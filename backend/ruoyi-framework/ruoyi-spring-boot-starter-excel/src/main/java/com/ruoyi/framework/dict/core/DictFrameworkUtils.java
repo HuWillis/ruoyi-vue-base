@@ -1,9 +1,9 @@
 package com.ruoyi.framework.dict.core;
 
 import cn.hutool.core.collection.CollUtil;
-import com.ruoyi.framework.common.biz.system.dict.DictDataCommonApi;
-import com.ruoyi.framework.common.util.cache.CacheUtils;
-import com.ruoyi.framework.common.biz.system.dict.dto.DictDataRespDTO;
+import com.ruoyi.framework.dict.spi.DictDataCommonApi;
+import com.ruoyi.common.util.cache.CacheUtils;
+import com.ruoyi.framework.dict.spi.dto.DictDataRespDTO;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import lombok.SneakyThrows;
@@ -13,7 +13,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 
-import static com.ruoyi.framework.common.util.collection.CollectionUtils.convertList;
+import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
  * 字典工具类

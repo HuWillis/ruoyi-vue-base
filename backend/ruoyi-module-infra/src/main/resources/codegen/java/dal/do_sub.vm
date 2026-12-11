@@ -1,6 +1,6 @@
 #set ($subTable = $subTables.get($subIndex))##当前表
 #set ($subColumns = $subColumnsList.get($subIndex))##当前字段数组
-package ${basePackage}.module.${table.moduleName}.dal.dataobject.${table.businessName};
+package ${basePackage}.${javaModuleName}.${table.businessName}.model.entity;
 
 import lombok.*;
 import java.util.*;

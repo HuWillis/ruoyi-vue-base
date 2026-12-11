@@ -1,1 +1,1 @@
-com.ruoyi.module.system.framework.captcha.core.RedisCaptchaServiceImpl
+com.ruoyi.system.captcha.integration.RedisCaptchaServiceImpl

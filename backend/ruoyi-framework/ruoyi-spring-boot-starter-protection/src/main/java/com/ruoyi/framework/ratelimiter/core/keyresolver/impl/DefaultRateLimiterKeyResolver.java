@@ -1,7 +1,7 @@
 package com.ruoyi.framework.ratelimiter.core.keyresolver.impl;
 
 import cn.hutool.crypto.SecureUtil;
-import com.ruoyi.framework.common.util.string.StrUtils;
+import com.ruoyi.common.util.string.StrUtils;
 import com.ruoyi.framework.ratelimiter.core.annotation.RateLimiter;
 import com.ruoyi.framework.ratelimiter.core.keyresolver.RateLimiterKeyResolver;
 import org.aspectj.lang.JoinPoint;

@@ -1,6 +1,6 @@
 package com.ruoyi.framework.datapermission.config;
 
-import com.ruoyi.framework.common.biz.system.permission.PermissionCommonApi;
+import com.ruoyi.framework.security.spi.permission.PermissionCommonApi;
 import com.ruoyi.framework.datapermission.core.rule.dept.DeptDataPermissionRule;
 import com.ruoyi.framework.datapermission.core.rule.dept.DeptDataPermissionRuleCustomizer;
 import com.ruoyi.framework.security.core.LoginUser;

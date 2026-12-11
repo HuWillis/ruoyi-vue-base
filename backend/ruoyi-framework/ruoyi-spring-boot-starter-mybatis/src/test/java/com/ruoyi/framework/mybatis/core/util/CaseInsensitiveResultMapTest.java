@@ -1,7 +1,7 @@
 package com.ruoyi.framework.mybatis.core.util;
 
 import cn.hutool.core.map.MapUtil;
-import com.ruoyi.framework.common.util.collection.CollectionUtils;
+import com.ruoyi.common.util.collection.CollectionUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.util.LinkedCaseInsensitiveMap;
 

@@ -1,7 +1,7 @@
 package com.ruoyi.framework.web.core.handler;
 
-import com.ruoyi.framework.common.biz.infra.logger.ApiErrorLogCommonApi;
-import com.ruoyi.framework.common.pojo.CommonResult;
+import com.ruoyi.framework.apilog.spi.ApiErrorLogCommonApi;
+import com.ruoyi.common.model.CommonResult;
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -21,9 +21,9 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 
-import static com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants.BAD_REQUEST;
-import static com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants.INTERNAL_SERVER_ERROR;
-import static com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants.NOT_IMPLEMENTED;
+import static com.ruoyi.common.exception.enums.GlobalErrorCodeConstants.BAD_REQUEST;
+import static com.ruoyi.common.exception.enums.GlobalErrorCodeConstants.INTERNAL_SERVER_ERROR;
+import static com.ruoyi.common.exception.enums.GlobalErrorCodeConstants.NOT_IMPLEMENTED;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;

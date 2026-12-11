@@ -8,16 +8,16 @@ import cn.hutool.core.util.StrUtil;
 import com.ruoyi.framework.apilog.core.annotation.ApiAccessLog;
 import com.ruoyi.framework.apilog.core.filter.ApiAccessLogFilter;
 import com.ruoyi.framework.apilog.core.interceptor.ApiAccessLogInterceptor;
-import com.ruoyi.framework.common.biz.infra.logger.ApiErrorLogCommonApi;
-import com.ruoyi.framework.common.biz.infra.logger.dto.ApiErrorLogCreateReqDTO;
-import com.ruoyi.framework.common.exception.ServiceException;
-import com.ruoyi.framework.common.exception.util.ServiceExceptionUtil;
-import com.ruoyi.framework.common.pojo.CommonResult;
-import com.ruoyi.framework.common.util.collection.SetUtils;
-import com.ruoyi.framework.common.util.jdbc.JdbcExceptionUtils;
-import com.ruoyi.framework.common.util.json.JsonUtils;
-import com.ruoyi.framework.common.util.monitor.TracerUtils;
-import com.ruoyi.framework.common.util.servlet.ServletUtils;
+import com.ruoyi.framework.apilog.spi.ApiErrorLogCommonApi;
+import com.ruoyi.framework.apilog.spi.dto.ApiErrorLogCreateReqDTO;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.exception.util.ServiceExceptionUtil;
+import com.ruoyi.common.model.CommonResult;
+import com.ruoyi.common.util.collection.SetUtils;
+import com.ruoyi.common.util.jdbc.JdbcExceptionUtils;
+import com.ruoyi.common.util.json.JsonUtils;
+import com.ruoyi.common.util.monitor.TracerUtils;
+import com.ruoyi.framework.web.core.util.ServletUtils;
 import com.ruoyi.framework.web.core.util.WebFrameworkUtils;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
@@ -53,7 +53,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants.*;
+import static com.ruoyi.common.exception.enums.GlobalErrorCodeConstants.*;
 
 /**
  * 全局异常处理器，将 Exception 翻译成 CommonResult + 对应的异常编号

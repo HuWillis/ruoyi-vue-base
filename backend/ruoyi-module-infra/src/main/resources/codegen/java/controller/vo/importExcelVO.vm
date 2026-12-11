@@ -1,4 +1,4 @@
-package ${basePackage}.module.${table.moduleName}.controller.${sceneEnum.basePackage}.${table.businessName}.vo;
+package ${basePackage}.${javaModuleName}.${table.businessName}.model.vo;
 
 import org.apache.fesod.sheet.annotation.ExcelProperty;
 import lombok.AllArgsConstructor;

@@ -1,9 +1,9 @@
 package com.ruoyi.framework.ratelimiter.core.aop;
 
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.common.exception.ServiceException;
-import com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants;
-import com.ruoyi.framework.common.util.collection.CollectionUtils;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
+import com.ruoyi.common.util.collection.CollectionUtils;
 import com.ruoyi.framework.ratelimiter.core.annotation.RateLimiter;
 import com.ruoyi.framework.ratelimiter.core.keyresolver.RateLimiterKeyResolver;
 import com.ruoyi.framework.ratelimiter.core.redis.RateLimiterRedisDAO;

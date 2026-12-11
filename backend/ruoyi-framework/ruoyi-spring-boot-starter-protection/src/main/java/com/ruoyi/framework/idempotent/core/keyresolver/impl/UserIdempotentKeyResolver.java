@@ -1,7 +1,7 @@
 package com.ruoyi.framework.idempotent.core.keyresolver.impl;
 
 import cn.hutool.crypto.SecureUtil;
-import com.ruoyi.framework.common.util.string.StrUtils;
+import com.ruoyi.common.util.string.StrUtils;
 import com.ruoyi.framework.idempotent.core.annotation.Idempotent;
 import com.ruoyi.framework.idempotent.core.keyresolver.IdempotentKeyResolver;
 import com.ruoyi.framework.web.core.util.WebFrameworkUtils;

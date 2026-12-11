@@ -1,7 +1,7 @@
 package com.ruoyi.framework.web.core.filter;
 
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.common.util.servlet.ServletUtils;
+import com.ruoyi.framework.web.core.util.ServletUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;

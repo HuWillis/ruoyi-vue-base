@@ -1,6 +1,6 @@
 package com.ruoyi.framework.web.core.filter;
 
-import com.ruoyi.framework.common.util.servlet.ServletUtils;
+import com.ruoyi.framework.web.core.util.ServletUtils;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,70 +1,94 @@
-[ {
-  "contentPath" : "java/InfraStudentPageReqVO",
-  "filePath" : "ruoyi-module-infra/src/main/java/com/ruoyi/module/infra/controller/admin/demo/vo/InfraStudentPageReqVO.java"
-}, {
-  "contentPath" : "java/InfraStudentRespVO",
-  "filePath" : "ruoyi-module-infra/src/main/java/com/ruoyi/module/infra/controller/admin/demo/vo/InfraStudentRespVO.java"
-}, {
-  "contentPath" : "java/InfraStudentSaveReqVO",
-  "filePath" : "ruoyi-module-infra/src/main/java/com/ruoyi/module/infra/controller/admin/demo/vo/InfraStudentSaveReqVO.java"
-}, {
-  "contentPath" : "java/InfraStudentController",
-  "filePath" : "ruoyi-module-infra/src/main/java/com/ruoyi/module/infra/controller/admin/demo/InfraStudentController.java"
-}, {
-  "contentPath" : "java/InfraStudentDO",
-  "filePath" : "ruoyi-module-infra/src/main/java/com/ruoyi/module/infra/dal/dataobject/demo/InfraStudentDO.java"
-}, {
-  "contentPath" : "java/InfraStudentContactDO",
-  "filePath" : "ruoyi-module-infra/src/main/java/com/ruoyi/module/infra/dal/dataobject/demo/InfraStudentContactDO.java"
-}, {
-  "contentPath" : "java/InfraStudentTeacherDO",
-  "filePath" : "ruoyi-module-infra/src/main/java/com/ruoyi/module/infra/dal/dataobject/demo/InfraStudentTeacherDO.java"
-}, {
-  "contentPath" : "java/InfraStudentMapper",
-  "filePath" : "ruoyi-module-infra/src/main/java/com/ruoyi/module/infra/dal/mysql/demo/InfraStudentMapper.java"
-}, {
-  "contentPath" : "java/InfraStudentContactMapper",
-  "filePath" : "ruoyi-module-infra/src/main/java/com/ruoyi/module/infra/dal/mysql/demo/InfraStudentContactMapper.java"
-}, {
-  "contentPath" : "java/InfraStudentTeacherMapper",
-  "filePath" : "ruoyi-module-infra/src/main/java/com/ruoyi/module/infra/dal/mysql/demo/InfraStudentTeacherMapper.java"
-}, {
-  "contentPath" : "xml/InfraStudentMapper",
-  "filePath" : "ruoyi-module-infra/src/main/resources/mapper/demo/InfraStudentMapper.xml"
-}, {
-  "contentPath" : "java/InfraStudentServiceImpl",
-  "filePath" : "ruoyi-module-infra/src/main/java/com/ruoyi/module/infra/service/demo/InfraStudentServiceImpl.java"
-}, {
-  "contentPath" : "java/InfraStudentService",
-  "filePath" : "ruoyi-module-infra/src/main/java/com/ruoyi/module/infra/service/demo/InfraStudentService.java"
-}, {
-  "contentPath" : "java/InfraStudentServiceImplTest",
-  "filePath" : "ruoyi-module-infra/src/test/java/com/ruoyi/module/infra/service/demo/InfraStudentServiceImplTest.java"
-}, {
-  "contentPath" : "java/ErrorCodeConstants_手动操作",
-  "filePath" : "ruoyi-module-infra/src/main/java/com/ruoyi/module/infra/enums/ErrorCodeConstants_手动操作.java"
-}, {
-  "contentPath" : "sql/sql",
-  "filePath" : "sql/sql.sql"
-}, {
-  "contentPath" : "sql/h2",
-  "filePath" : "sql/h2.sql"
-}, {
-  "contentPath" : "ts/data",
-  "filePath" : "ruoyi-ui-admin-vben/src/views/infra/demo/data.ts"
-}, {
-  "contentPath" : "vue/index",
-  "filePath" : "ruoyi-ui-admin-vben/src/views/infra/demo/index.vue"
-}, {
-  "contentPath" : "vue/form",
-  "filePath" : "ruoyi-ui-admin-vben/src/views/infra/demo/modules/form.vue"
-}, {
-  "contentPath" : "ts/index",
-  "filePath" : "ruoyi-ui-admin-vben/src/api/infra/demo/index.ts"
-}, {
-  "contentPath" : "vue/student-contact-form",
-  "filePath" : "ruoyi-ui-admin-vben/src/views/infra/demo/modules/student-contact-form.vue"
-}, {
-  "contentPath" : "vue/student-teacher-form",
-  "filePath" : "ruoyi-ui-admin-vben/src/views/infra/demo/modules/student-teacher-form.vue"
-} ]
+[
+  {
+    "contentPath": "java/InfraStudentPageReqVO",
+    "filePath": "ruoyi-module-infra/src/main/java/com/ruoyi/infra/demo/model/vo/InfraStudentPageReqVO.java"
+  },
+  {
+    "contentPath": "java/InfraStudentRespVO",
+    "filePath": "ruoyi-module-infra/src/main/java/com/ruoyi/infra/demo/model/vo/InfraStudentRespVO.java"
+  },
+  {
+    "contentPath": "java/InfraStudentSaveReqVO",
+    "filePath": "ruoyi-module-infra/src/main/java/com/ruoyi/infra/demo/model/vo/InfraStudentSaveReqVO.java"
+  },
+  {
+    "contentPath": "java/AdminInfraStudentController",
+    "filePath": "ruoyi-module-infra/src/main/java/com/ruoyi/infra/demo/controller/admin/AdminInfraStudentController.java"
+  },
+  {
+    "contentPath": "java/InfraStudentDO",
+    "filePath": "ruoyi-module-infra/src/main/java/com/ruoyi/infra/demo/model/entity/InfraStudentDO.java"
+  },
+  {
+    "contentPath": "java/InfraStudentContactDO",
+    "filePath": "ruoyi-module-infra/src/main/java/com/ruoyi/infra/demo/model/entity/InfraStudentContactDO.java"
+  },
+  {
+    "contentPath": "java/InfraStudentTeacherDO",
+    "filePath": "ruoyi-module-infra/src/main/java/com/ruoyi/infra/demo/model/entity/InfraStudentTeacherDO.java"
+  },
+  {
+    "contentPath": "java/InfraStudentMapper",
+    "filePath": "ruoyi-module-infra/src/main/java/com/ruoyi/infra/demo/mapper/InfraStudentMapper.java"
+  },
+  {
+    "contentPath": "java/InfraStudentContactMapper",
+    "filePath": "ruoyi-module-infra/src/main/java/com/ruoyi/infra/demo/mapper/InfraStudentContactMapper.java"
+  },
+  {
+    "contentPath": "java/InfraStudentTeacherMapper",
+    "filePath": "ruoyi-module-infra/src/main/java/com/ruoyi/infra/demo/mapper/InfraStudentTeacherMapper.java"
+  },
+  {
+    "contentPath": "xml/InfraStudentMapper",
+    "filePath": "ruoyi-module-infra/src/main/resources/mapper/demo/InfraStudentMapper.xml"
+  },
+  {
+    "contentPath": "java/InfraStudentServiceImpl",
+    "filePath": "ruoyi-module-infra/src/main/java/com/ruoyi/infra/demo/service/InfraStudentServiceImpl.java"
+  },
+  {
+    "contentPath": "java/InfraStudentService",
+    "filePath": "ruoyi-module-infra/src/main/java/com/ruoyi/infra/demo/service/InfraStudentService.java"
+  },
+  {
+    "contentPath": "java/InfraStudentServiceImplTest",
+    "filePath": "ruoyi-module-infra/src/test/java/com/ruoyi/infra/demo/service/InfraStudentServiceImplTest.java"
+  },
+  {
+    "contentPath": "java/ErrorCodeConstants_手动操作",
+    "filePath": "ruoyi-module-infra/src/main/java/com/ruoyi/infra/common/constants/ErrorCodeConstants_手动操作.java"
+  },
+  {
+    "contentPath": "sql/sql",
+    "filePath": "sql/sql.sql"
+  },
+  {
+    "contentPath": "sql/h2",
+    "filePath": "sql/h2.sql"
+  },
+  {
+    "contentPath": "ts/data",
+    "filePath": "ruoyi-ui-admin-vben/src/views/infra/demo/data.ts"
+  },
+  {
+    "contentPath": "vue/index",
+    "filePath": "ruoyi-ui-admin-vben/src/views/infra/demo/index.vue"
+  },
+  {
+    "contentPath": "vue/form",
+    "filePath": "ruoyi-ui-admin-vben/src/views/infra/demo/modules/form.vue"
+  },
+  {
+    "contentPath": "ts/index",
+    "filePath": "ruoyi-ui-admin-vben/src/api/infra/demo/index.ts"
+  },
+  {
+    "contentPath": "vue/student-contact-form",
+    "filePath": "ruoyi-ui-admin-vben/src/views/infra/demo/modules/student-contact-form.vue"
+  },
+  {
+    "contentPath": "vue/student-teacher-form",
+    "filePath": "ruoyi-ui-admin-vben/src/views/infra/demo/modules/student-teacher-form.vue"
+  }
+]

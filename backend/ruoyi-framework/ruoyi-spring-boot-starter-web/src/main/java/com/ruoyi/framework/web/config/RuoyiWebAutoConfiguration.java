@@ -1,8 +1,8 @@
 package com.ruoyi.framework.web.config;
 
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.common.biz.infra.logger.ApiErrorLogCommonApi;
-import com.ruoyi.framework.common.enums.WebFilterOrderEnum;
+import com.ruoyi.framework.apilog.spi.ApiErrorLogCommonApi;
+import com.ruoyi.common.enums.WebFilterOrderEnum;
 import com.ruoyi.framework.web.core.filter.CacheRequestBodyFilter;
 import com.ruoyi.framework.web.core.filter.DemoFilter;
 import com.ruoyi.framework.web.core.handler.GlobalExceptionContentTypeResolver;

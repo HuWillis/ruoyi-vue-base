@@ -6,7 +6,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.poi.excel.ExcelUtil;
-import com.ruoyi.framework.common.core.KeyValue;
+import com.ruoyi.common.core.KeyValue;
 import com.ruoyi.framework.dict.core.DictFrameworkUtils;
 import com.ruoyi.framework.excel.core.annotations.ExcelColumnSelect;
 import com.ruoyi.framework.excel.core.function.ExcelColumnSelectFunction;
@@ -28,7 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.ruoyi.framework.common.util.collection.CollectionUtils.convertList;
+import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
  * 基于固定 sheet 实现下拉框

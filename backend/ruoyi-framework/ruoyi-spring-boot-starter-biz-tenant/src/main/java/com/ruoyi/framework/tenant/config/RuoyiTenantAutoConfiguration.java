@@ -1,7 +1,7 @@
 package com.ruoyi.framework.tenant.config;
 
-import com.ruoyi.framework.common.biz.system.tenant.TenantCommonApi;
-import com.ruoyi.framework.common.enums.WebFilterOrderEnum;
+import com.ruoyi.framework.tenant.spi.TenantCommonApi;
+import com.ruoyi.common.enums.WebFilterOrderEnum;
 import com.ruoyi.framework.mybatis.core.util.MyBatisUtils;
 import com.ruoyi.framework.redis.config.RuoyiCacheProperties;
 import com.ruoyi.framework.security.core.service.SecurityFrameworkService;
@@ -47,7 +47,7 @@ import org.springframework.web.util.pattern.PathPattern;
 
 import java.util.*;
 
-import static com.ruoyi.framework.common.util.collection.CollectionUtils.convertList;
+import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 @AutoConfiguration
 @ConditionalOnProperty(prefix = "ruoyi.tenant", value = "enable", matchIfMissing = true) // 允许使用 ruoyi.tenant.enable=false 禁用多租户

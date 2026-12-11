@@ -1,6 +1,6 @@
 package com.ruoyi.framework.tenant.core.aop;
 
-import com.ruoyi.framework.common.util.spring.SpringExpressionUtils;
+import com.ruoyi.common.util.spring.SpringExpressionUtils;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import com.ruoyi.framework.tenant.core.util.TenantUtils;
 import lombok.extern.slf4j.Slf4j;

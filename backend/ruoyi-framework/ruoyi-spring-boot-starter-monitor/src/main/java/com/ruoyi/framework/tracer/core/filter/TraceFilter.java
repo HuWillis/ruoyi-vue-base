@@ -1,6 +1,6 @@
 package com.ruoyi.framework.tracer.core.filter;
 
-import com.ruoyi.framework.common.util.monitor.TracerUtils;
+import com.ruoyi.common.util.monitor.TracerUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;

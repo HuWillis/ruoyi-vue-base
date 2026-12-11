@@ -2,6 +2,28 @@
 
 日期：2026-12-11。范围为本次首次导入的最终代码，不代表生产环境认证或所有上游功能均已完成端到端验证。
 
+## 包结构调整复验（2026-12-11）
+
+本节对应功能包迁移和最终 Controller 命名调整后的代码。最后确认的命名范围为 Controller 使用 Admin/App 前缀；Service、Mapper、DO 保留既有类名。VO 不按端分包，共用契约复用类型，字段不同的端专用 VO 保留独立类型。
+
+| 命令 / 检查 | 实际结果 |
+| --- | --- |
+| `JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home mvn -f backend/pom.xml -B -ntp clean test-compile` | 全工程生产和测试源码编译成功，清除旧包的构建产物 |
+| 同一 JDK 执行 `mvn -f backend/pom.xml -B -ntp verify` | 23 个模块成功；179 份 Surefire 报告合计 1,806 项，0 失败、0 错误、21 项原有跳过，实际执行 1,785 项 |
+| `python3 scripts/check-architecture.py` | 1,345 个 Java 文件通过目录、依赖、VO 扁平化和 Controller 端前缀检查 |
+| `python3 scripts/migrate-package-cache.py --apply` 后再次预览 | 迁移 1 条既有缓存；重复预览无待迁移项；真实接口验证后 24 条 String 缓存仍无旧类型 |
+| 最终可执行 JAR 检查 | 17 个项目运行库中无旧 `com.ruoyi.module`、`framework.common` 类；旧 DefaultController 不在产物中 |
+
+测试新增或扩展覆盖：真实组件扫描下的两端 Controller 注册与 API 前缀；按两种端场景生成工作流命名空间的 Java 代码并动态编译；既有生成器快照、主子表引用和运行行为测试保持原断言。
+
+先停止旧后端，备份本地 MySQL 和 Redis，再执行文件配置类型 SQL 迁移：更新 1 条文件配置，无重建表或重置凭据。迁移前审计：流程监听器、表达式、Flowable 资源和运行变量未检出旧 Java 根包。另用独立临时 Redis 键验证迁移预览、String/Hash/嵌套类型、TTL、永久键与幂等性，检查后删除这些临时键。
+
+最终后端已重新启动，`/actuator/health` 返回 UP。真实 HTTP 检查通过：管理端与 App 地区树内容一致、App 字典、迁移前流程历史可读、两端 Controller 在 OpenAPI 注册、默认数据库文件存储上传/下载与测试文件清理。
+
+`scripts/smoke-local.py` 通过运行时将 BASE 指向 `http://127.0.0.1:15173/admin-api` 执行，真实登录、错误凭据拒绝、权限菜单、租户请求头拦截、动态表单、流程部署/发起/审批/完成和两类站内信均通过。Validation 流程记录留在本地供查看。
+
+本轮没有修改管理前端源码，未重复执行前端构建；验证了现有开发服务器代理的实际完整链路。JDK 21、外部供应商、完整多租户数据隔离与所有流程设计器交互仍不在本机此次验证范围内。下文保留首次导入时的检查记录。
+
 ## 环境
 
 - macOS，OpenJDK 17.0.20.1，Maven 3.10。

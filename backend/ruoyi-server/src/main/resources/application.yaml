@@ -102,7 +102,7 @@ mybatis-plus:
       logic-delete-value: 1
       logic-not-delete-value: 0
     banner: false
-  type-aliases-package: "${ruoyi.info.base-package}.module.*.dal.dataobject"
+  type-aliases-package: "${ruoyi.info.base-package}.**.model.entity"
 mybatis-plus-join:
   banner: false
   sub-table-logic: true
@@ -131,6 +131,8 @@ ruoyi:
   info:
     version: 1.0.0
     base-package: com.ruoyi
+    # 新增独立业务模块时，在此列表追加其 Java 根包；framework 通过自动配置加载。
+    component-scan-packages: "${ruoyi.info.base-package}.server,${ruoyi.info.base-package}.system,${ruoyi.info.base-package}.infra,${ruoyi.info.base-package}.workflow"
   web:
     admin-ui:
       url: "${ADMIN_UI_URL:http://localhost:15173}"

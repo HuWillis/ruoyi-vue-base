@@ -2,10 +2,10 @@ package com.ruoyi.framework.datapermission.core.rule.dept;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ReflectUtil;
-import com.ruoyi.framework.common.biz.system.permission.PermissionCommonApi;
-import com.ruoyi.framework.common.biz.system.permission.dto.DeptDataPermissionRespDTO;
-import com.ruoyi.framework.common.enums.UserTypeEnum;
-import com.ruoyi.framework.common.util.collection.SetUtils;
+import com.ruoyi.framework.security.spi.permission.PermissionCommonApi;
+import com.ruoyi.framework.security.spi.permission.dto.DeptDataPermissionRespDTO;
+import com.ruoyi.common.enums.UserTypeEnum;
+import com.ruoyi.common.util.collection.SetUtils;
 import com.ruoyi.framework.security.core.LoginUser;
 import com.ruoyi.framework.security.core.util.SecurityFrameworkUtils;
 import com.ruoyi.framework.test.core.ut.BaseMockitoUnitTest;

@@ -1,8 +1,8 @@
 package com.ruoyi.framework.tenant.core.service;
 
-import com.ruoyi.framework.common.biz.system.tenant.TenantCommonApi;
-import com.ruoyi.framework.common.exception.ServiceException;
-import com.ruoyi.framework.common.util.cache.CacheUtils;
+import com.ruoyi.framework.tenant.spi.TenantCommonApi;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.util.cache.CacheUtils;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import lombok.RequiredArgsConstructor;

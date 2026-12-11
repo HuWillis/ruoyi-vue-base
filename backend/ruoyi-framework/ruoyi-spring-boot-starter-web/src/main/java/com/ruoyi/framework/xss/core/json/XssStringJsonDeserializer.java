@@ -1,6 +1,6 @@
 package com.ruoyi.framework.xss.core.json;
 
-import com.ruoyi.framework.common.util.servlet.ServletUtils;
+import com.ruoyi.framework.web.core.util.ServletUtils;
 import com.ruoyi.framework.xss.config.XssProperties;
 import com.ruoyi.framework.xss.core.clean.XssCleaner;
 import com.fasterxml.jackson.core.JsonParser;

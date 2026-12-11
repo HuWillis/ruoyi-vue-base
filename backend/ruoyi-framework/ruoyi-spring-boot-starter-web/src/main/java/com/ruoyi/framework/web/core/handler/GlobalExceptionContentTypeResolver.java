@@ -1,7 +1,7 @@
 package com.ruoyi.framework.web.core.handler;
 
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.common.pojo.CommonResult;
+import com.ruoyi.common.model.CommonResult;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;

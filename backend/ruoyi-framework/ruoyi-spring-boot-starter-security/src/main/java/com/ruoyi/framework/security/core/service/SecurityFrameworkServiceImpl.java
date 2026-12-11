@@ -1,7 +1,7 @@
 package com.ruoyi.framework.security.core.service;
 
 import cn.hutool.core.collection.CollUtil;
-import com.ruoyi.framework.common.biz.system.permission.PermissionCommonApi;
+import com.ruoyi.framework.security.spi.permission.PermissionCommonApi;
 import com.ruoyi.framework.security.core.LoginUser;
 import com.ruoyi.framework.security.core.util.SecurityFrameworkUtils;
 import lombok.AllArgsConstructor;

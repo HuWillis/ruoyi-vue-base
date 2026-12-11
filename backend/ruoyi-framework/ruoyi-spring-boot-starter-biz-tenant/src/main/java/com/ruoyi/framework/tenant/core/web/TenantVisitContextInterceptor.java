@@ -1,7 +1,7 @@
 package com.ruoyi.framework.tenant.core.web;
 
 import cn.hutool.core.util.ObjUtil;
-import com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants;
+import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
 import com.ruoyi.framework.security.core.LoginUser;
 import com.ruoyi.framework.security.core.service.SecurityFrameworkService;
 import com.ruoyi.framework.security.core.util.SecurityFrameworkUtils;
@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-import static com.ruoyi.framework.common.exception.util.ServiceExceptionUtil.exception0;
+import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception0;
 
 @RequiredArgsConstructor
 @Slf4j

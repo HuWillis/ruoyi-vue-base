@@ -1,8 +1,8 @@
 package com.ruoyi.framework.dict.core.util;
 
 import cn.hutool.core.collection.ListUtil;
-import com.ruoyi.framework.common.biz.system.dict.DictDataCommonApi;
-import com.ruoyi.framework.common.biz.system.dict.dto.DictDataRespDTO;
+import com.ruoyi.framework.dict.spi.DictDataCommonApi;
+import com.ruoyi.framework.dict.spi.dto.DictDataRespDTO;
 import com.ruoyi.framework.dict.core.DictFrameworkUtils;
 import com.ruoyi.framework.test.core.ut.BaseMockitoUnitTest;
 import org.junit.jupiter.api.BeforeEach;

@@ -1,13 +1,13 @@
-package com.ruoyi.module.infra.dal.mysql.demo;
+package com.ruoyi.infra.demo.mapper;
 
 import java.util.*;
 
-import com.ruoyi.framework.common.pojo.PageResult;
+import com.ruoyi.common.model.PageResult;
 import com.ruoyi.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.ruoyi.framework.mybatis.core.mapper.BaseMapperX;
-import com.ruoyi.module.infra.dal.dataobject.demo.InfraStudentDO;
+import com.ruoyi.infra.demo.model.entity.InfraStudentDO;
 import org.apache.ibatis.annotations.Mapper;
-import com.ruoyi.module.infra.controller.admin.demo.vo.*;
+import com.ruoyi.infra.demo.model.vo.*;
 
 /**
  * 学生 Mapper

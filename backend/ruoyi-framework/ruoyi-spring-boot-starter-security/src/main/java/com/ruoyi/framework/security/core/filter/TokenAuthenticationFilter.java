@@ -2,11 +2,11 @@ package com.ruoyi.framework.security.core.filter;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.common.biz.system.oauth2.OAuth2TokenCommonApi;
-import com.ruoyi.framework.common.biz.system.oauth2.dto.OAuth2AccessTokenCheckRespDTO;
-import com.ruoyi.framework.common.exception.ServiceException;
-import com.ruoyi.framework.common.pojo.CommonResult;
-import com.ruoyi.framework.common.util.servlet.ServletUtils;
+import com.ruoyi.framework.security.spi.oauth2.OAuth2TokenCommonApi;
+import com.ruoyi.framework.security.spi.oauth2.dto.OAuth2AccessTokenCheckRespDTO;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.model.CommonResult;
+import com.ruoyi.framework.web.core.util.ServletUtils;
 import com.ruoyi.framework.security.config.SecurityProperties;
 import com.ruoyi.framework.security.core.LoginUser;
 import com.ruoyi.framework.security.core.util.SecurityFrameworkUtils;

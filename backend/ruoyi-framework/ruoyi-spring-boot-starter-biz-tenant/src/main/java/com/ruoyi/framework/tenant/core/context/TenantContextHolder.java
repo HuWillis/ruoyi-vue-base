@@ -1,6 +1,6 @@
 package com.ruoyi.framework.tenant.core.context;
 
-import com.ruoyi.framework.common.enums.DocumentEnum;
+import com.ruoyi.common.enums.DocumentEnum;
 import com.alibaba.ttl.TransmittableThreadLocal;
 
 /**

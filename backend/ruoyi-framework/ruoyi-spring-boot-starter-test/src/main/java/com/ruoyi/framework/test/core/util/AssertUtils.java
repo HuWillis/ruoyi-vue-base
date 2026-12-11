@@ -2,9 +2,9 @@ package com.ruoyi.framework.test.core.util;
 
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ReflectUtil;
-import com.ruoyi.framework.common.exception.ErrorCode;
-import com.ruoyi.framework.common.exception.ServiceException;
-import com.ruoyi.framework.common.exception.util.ServiceExceptionUtil;
+import com.ruoyi.common.exception.ErrorCode;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.exception.util.ServiceExceptionUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.function.Executable;
 

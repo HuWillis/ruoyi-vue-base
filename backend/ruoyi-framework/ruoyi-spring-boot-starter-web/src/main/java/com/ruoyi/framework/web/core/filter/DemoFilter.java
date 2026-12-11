@@ -1,8 +1,8 @@
 package com.ruoyi.framework.web.core.filter;
 
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.common.pojo.CommonResult;
-import com.ruoyi.framework.common.util.servlet.ServletUtils;
+import com.ruoyi.common.model.CommonResult;
+import com.ruoyi.framework.web.core.util.ServletUtils;
 import com.ruoyi.framework.web.core.util.WebFrameworkUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -10,7 +10,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import static com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants.DEMO_DENY;
+import static com.ruoyi.common.exception.enums.GlobalErrorCodeConstants.DEMO_DENY;
 
 /**
  * 演示 Filter，禁止用户发起写操作，避免影响测试数据

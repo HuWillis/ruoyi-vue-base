@@ -1,6 +1,6 @@
 package com.ruoyi.framework.tracer.config;
 
-import com.ruoyi.framework.common.enums.WebFilterOrderEnum;
+import com.ruoyi.common.enums.WebFilterOrderEnum;
 import com.ruoyi.framework.tracer.core.aop.BizTraceAspect;
 import com.ruoyi.framework.tracer.core.filter.TraceFilter;
 import io.opentelemetry.api.GlobalOpenTelemetry;

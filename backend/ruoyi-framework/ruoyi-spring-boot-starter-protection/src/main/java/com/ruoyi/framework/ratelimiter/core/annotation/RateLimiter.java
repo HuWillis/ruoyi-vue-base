@@ -1,6 +1,6 @@
 package com.ruoyi.framework.ratelimiter.core.annotation;
 
-import com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants;
+import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
 import com.ruoyi.framework.idempotent.core.keyresolver.impl.ExpressionIdempotentKeyResolver;
 import com.ruoyi.framework.ratelimiter.core.keyresolver.RateLimiterKeyResolver;
 import com.ruoyi.framework.ratelimiter.core.keyresolver.impl.ClientIpRateLimiterKeyResolver;

@@ -1,9 +1,9 @@
 package com.ruoyi.framework.jackson.config;
 
-import com.ruoyi.framework.common.util.json.JsonUtils;
-import com.ruoyi.framework.common.util.json.databind.NumberSerializer;
-import com.ruoyi.framework.common.util.json.databind.TimestampLocalDateTimeDeserializer;
-import com.ruoyi.framework.common.util.json.databind.TimestampLocalDateTimeSerializer;
+import com.ruoyi.common.util.json.JsonUtils;
+import com.ruoyi.common.util.json.databind.NumberSerializer;
+import com.ruoyi.common.util.json.databind.TimestampLocalDateTimeDeserializer;
+import com.ruoyi.common.util.json.databind.TimestampLocalDateTimeSerializer;
 import com.fasterxml.jackson.databind.Module;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;

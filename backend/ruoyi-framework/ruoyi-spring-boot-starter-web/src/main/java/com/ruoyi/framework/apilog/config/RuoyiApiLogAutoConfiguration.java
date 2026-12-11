@@ -2,8 +2,8 @@ package com.ruoyi.framework.apilog.config;
 
 import com.ruoyi.framework.apilog.core.filter.ApiAccessLogFilter;
 import com.ruoyi.framework.apilog.core.interceptor.ApiAccessLogInterceptor;
-import com.ruoyi.framework.common.biz.infra.logger.ApiAccessLogCommonApi;
-import com.ruoyi.framework.common.enums.WebFilterOrderEnum;
+import com.ruoyi.framework.apilog.spi.ApiAccessLogCommonApi;
+import com.ruoyi.common.enums.WebFilterOrderEnum;
 import com.ruoyi.framework.web.config.WebProperties;
 import com.ruoyi.framework.web.config.RuoyiWebAutoConfiguration;
 import jakarta.servlet.Filter;

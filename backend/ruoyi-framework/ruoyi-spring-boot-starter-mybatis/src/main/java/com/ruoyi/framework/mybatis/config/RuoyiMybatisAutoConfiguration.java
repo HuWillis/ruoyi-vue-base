@@ -1,7 +1,7 @@
 package com.ruoyi.framework.mybatis.config;
 
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.common.util.json.JsonUtils;
+import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.framework.mybatis.core.handler.DefaultDBFieldHandler;
 import com.ruoyi.framework.mybatis.core.injector.RuoyiSqlInjector;
 import com.ruoyi.framework.mybatis.core.interceptor.ForUpdateInnerInterceptor;

@@ -1,8 +1,8 @@
 package com.ruoyi.framework.idempotent.core.aop;
 
-import com.ruoyi.framework.common.exception.ServiceException;
-import com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants;
-import com.ruoyi.framework.common.util.collection.CollectionUtils;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
+import com.ruoyi.common.util.collection.CollectionUtils;
 import com.ruoyi.framework.idempotent.core.annotation.Idempotent;
 import com.ruoyi.framework.idempotent.core.keyresolver.IdempotentKeyResolver;
 import com.ruoyi.framework.idempotent.core.redis.IdempotentRedisDAO;

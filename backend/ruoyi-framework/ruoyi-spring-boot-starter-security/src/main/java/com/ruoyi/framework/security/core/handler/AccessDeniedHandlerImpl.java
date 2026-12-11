@@ -1,9 +1,9 @@
 package com.ruoyi.framework.security.core.handler;
 
-import com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants;
-import com.ruoyi.framework.common.pojo.CommonResult;
+import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
+import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.framework.security.core.util.SecurityFrameworkUtils;
-import com.ruoyi.framework.common.util.servlet.ServletUtils;
+import com.ruoyi.framework.web.core.util.ServletUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -15,7 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-import static com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
+import static com.ruoyi.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
 
 /**
  * 访问一个需要认证的 URL 资源，已经认证（登录）但是没有权限的情况下，返回 {@link GlobalErrorCodeConstants#FORBIDDEN} 错误码。

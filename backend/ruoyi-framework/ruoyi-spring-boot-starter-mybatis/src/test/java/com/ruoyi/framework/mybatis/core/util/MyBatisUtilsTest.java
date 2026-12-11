@@ -1,7 +1,7 @@
 package com.ruoyi.framework.mybatis.core.util;
 
-import com.ruoyi.framework.common.pojo.PageParam;
-import com.ruoyi.framework.common.pojo.SortingField;
+import com.ruoyi.common.model.PageParam;
+import com.ruoyi.common.model.SortingField;
 import com.ruoyi.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;

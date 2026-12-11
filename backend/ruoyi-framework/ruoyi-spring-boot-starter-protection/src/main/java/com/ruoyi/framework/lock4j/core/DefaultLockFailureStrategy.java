@@ -1,7 +1,7 @@
 package com.ruoyi.framework.lock4j.core;
 
-import com.ruoyi.framework.common.exception.ServiceException;
-import com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
 import com.baomidou.lock.LockFailureStrategy;
 import lombok.extern.slf4j.Slf4j;
 

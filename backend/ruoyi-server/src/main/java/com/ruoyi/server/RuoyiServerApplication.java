@@ -13,7 +13,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @author 芋道源码
  */
 @SuppressWarnings("SpringComponentScan") // 忽略 IDEA 无法识别 ${ruoyi.info.base-package}
-@SpringBootApplication(scanBasePackages = {"${ruoyi.info.base-package}.server", "${ruoyi.info.base-package}.module"})
+@SpringBootApplication(scanBasePackages = "${ruoyi.info.component-scan-packages}")
 public class RuoyiServerApplication {
 
     public static void main(String[] args) {

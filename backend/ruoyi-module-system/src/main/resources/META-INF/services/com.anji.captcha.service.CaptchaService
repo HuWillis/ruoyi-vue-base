@@ -1,1 +1,1 @@
-com.ruoyi.module.system.framework.captcha.core.PictureWordCaptchaServiceImpl
+com.ruoyi.system.captcha.integration.PictureWordCaptchaServiceImpl

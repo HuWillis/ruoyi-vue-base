@@ -1,6 +1,6 @@
 package com.ruoyi.framework.mq.redis.core;
 
-import com.ruoyi.framework.common.util.json.JsonUtils;
+import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.framework.mq.redis.core.interceptor.RedisMessageInterceptor;
 import com.ruoyi.framework.mq.redis.core.message.AbstractRedisMessage;
 import com.ruoyi.framework.mq.redis.core.pubsub.AbstractRedisChannelMessage;

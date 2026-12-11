@@ -1,7 +1,7 @@
 package com.ruoyi.framework.security.core;
 
 import cn.hutool.core.map.MapUtil;
-import com.ruoyi.framework.common.enums.UserTypeEnum;
+import com.ruoyi.common.enums.UserTypeEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 

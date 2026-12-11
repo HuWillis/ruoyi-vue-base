@@ -3,7 +3,7 @@ package com.ruoyi.framework.mq.redis.config;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.system.SystemUtil;
-import com.ruoyi.framework.common.enums.DocumentEnum;
+import com.ruoyi.common.enums.DocumentEnum;
 import com.ruoyi.framework.mq.redis.core.RedisMQTemplate;
 import com.ruoyi.framework.mq.redis.core.job.RedisPendingMessageResendJob;
 import com.ruoyi.framework.mq.redis.core.job.RedisStreamMessageCleanupJob;

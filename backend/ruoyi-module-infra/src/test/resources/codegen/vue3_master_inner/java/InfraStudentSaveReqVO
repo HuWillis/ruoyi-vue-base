@@ -1,4 +1,4 @@
-package com.ruoyi.module.infra.controller.admin.demo.vo;
+package com.ruoyi.infra.demo.model.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
@@ -6,8 +6,8 @@ import java.util.*;
 import jakarta.validation.constraints.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
-import com.ruoyi.module.infra.dal.dataobject.demo.InfraStudentContactDO;
-import com.ruoyi.module.infra.dal.dataobject.demo.InfraStudentTeacherDO;
+import com.ruoyi.infra.demo.model.entity.InfraStudentContactDO;
+import com.ruoyi.infra.demo.model.entity.InfraStudentTeacherDO;
 
 @Schema(description = "管理后台 - 学生新增/修改 Request VO")
 @Data

@@ -1,6 +1,6 @@
 package com.ruoyi.framework.websocket.core.sender;
 
-import com.ruoyi.framework.common.util.json.JsonUtils;
+import com.ruoyi.common.util.json.JsonUtils;
 
 /**
  * WebSocket 消息的发送器接口

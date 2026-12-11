@@ -1,4 +1,4 @@
-package com.ruoyi.module.infra.service.demo;
+package com.ruoyi.infra.demo.service;
 
 import cn.hutool.core.collection.CollUtil;
 import org.springframework.stereotype.Service;
@@ -8,18 +8,18 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import com.ruoyi.module.infra.controller.admin.demo.vo.*;
-import com.ruoyi.module.infra.dal.dataobject.demo.InfraStudentDO;
-import com.ruoyi.framework.common.pojo.PageResult;
-import com.ruoyi.framework.common.pojo.PageParam;
-import com.ruoyi.framework.common.util.object.BeanUtils;
+import com.ruoyi.infra.demo.model.vo.*;
+import com.ruoyi.infra.demo.model.entity.InfraStudentDO;
+import com.ruoyi.common.model.PageResult;
+import com.ruoyi.common.model.PageParam;
+import com.ruoyi.common.util.object.BeanUtils;
 
-import com.ruoyi.module.infra.dal.mysql.demo.InfraStudentMapper;
+import com.ruoyi.infra.demo.mapper.InfraStudentMapper;
 
-import static com.ruoyi.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.ruoyi.framework.common.util.collection.CollectionUtils.convertList;
-import static com.ruoyi.framework.common.util.collection.CollectionUtils.diffList;
-import static com.ruoyi.module.infra.enums.ErrorCodeConstants.*;
+import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
+import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
+import static com.ruoyi.common.util.collection.CollectionUtils.diffList;
+import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 
 /**
  * 学生 Service 实现类

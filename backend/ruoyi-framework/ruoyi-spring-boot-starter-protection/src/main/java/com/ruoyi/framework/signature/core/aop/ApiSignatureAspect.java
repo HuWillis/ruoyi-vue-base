@@ -6,9 +6,9 @@ import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.digest.DigestUtil;
-import com.ruoyi.framework.common.exception.ServiceException;
-import com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants;
-import com.ruoyi.framework.common.util.servlet.ServletUtils;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
+import com.ruoyi.framework.web.core.util.ServletUtils;
 import com.ruoyi.framework.signature.core.annotation.ApiSignature;
 import com.ruoyi.framework.signature.core.redis.ApiSignatureRedisDAO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,7 +23,7 @@ import java.util.Objects;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
-import static com.ruoyi.framework.common.exception.enums.GlobalErrorCodeConstants.BAD_REQUEST;
+import static com.ruoyi.common.exception.enums.GlobalErrorCodeConstants.BAD_REQUEST;
 
 /**
  * 拦截声明了 {@link ApiSignature} 注解的方法，实现签名
