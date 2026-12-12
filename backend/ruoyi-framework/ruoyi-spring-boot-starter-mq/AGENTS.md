@@ -45,5 +45,6 @@ mvn -B -ntp -f backend/pom.xml -pl ruoyi-framework/ruoyi-spring-boot-starter-mq 
 ## 6. 开发规范与交付检查
 
 - 处理重复、失败、重试、确认与多实例消费，不能先确认后吞掉业务异常。
+- [Redis Stream 重发测试](src/test/java/com/ruoyi/framework/mq/redis/core/job/RedisPendingMessageResendJobTest.java)区分消息体仍存在和已被裁剪两条路径。前者核对重投后对原记录的确认，后者清理 pending 不能视为业务消费成功。变更重发逻辑时，另验未取得锁、重投失败、重投成功但确认失败等分支，检查是否丢失或重复处理。
 - 消息类型或包名变化检查历史载荷兼容；不得清空队列代替迁移。
 - 核对实际消费模块、配置与已有契约；记录最终代码的实际验证和限制，提交范围遵循根规范。

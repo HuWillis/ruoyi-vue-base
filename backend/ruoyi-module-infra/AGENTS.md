@@ -58,3 +58,4 @@ mvn -B -ntp -f backend/pom.xml -pl ruoyi-module-infra -am verify
 - 生成器变更运行相关快照、前端契约、[主子表包名及引用检查](src/test/java/com/ruoyi/infra/codegen/service/inner/CodegenEngineMasterSubPackageTest.java)和[集合字段生成代码动态编译测试](src/test/java/com/ruoyi/infra/codegen/service/inner/CodegenEngineCollectionTest.java)，审查预期差异后再更新。
 - 持久化配置或缓存类型变更同步增量迁移，禁止清库或清空 Redis 代替兼容处理。
 - 远程存储、监控与推送未连接时明确限制，不将 Mock 或本地文件测试当作远端验收。
+- 联调上传时，对照[文件接口](src/main/java/com/ruoyi/infra/file/controller/admin/AdminFileController.java)与[前端上传实现](../../frontend/src/components/UploadFile/src/useUpload.ts)。后端接收文件与前端直传后登记是两条入口，改动校验、路径或响应时分别验证。直传超时先查对象及登记结果，重试时避免重复上传和重复记录。

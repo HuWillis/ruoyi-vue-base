@@ -55,3 +55,11 @@ mvn -B -ntp -f backend/pom.xml -pl ruoyi-module-system -am verify
 - [AdminUserMapper](src/main/java/com/ruoyi/system/user/mapper/AdminUserMapper.java) 继承 `BaseMapperX`。自定义 SQL 遵循[Mapper 命名规则](../AGENTS.md#mybatis-plus-与自定义-mapper-命名)。[用户分页服务](src/main/java/com/ruoyi/system/user/service/AdminUserServiceImpl.java)在指定角色没有成员时直接返回空页，不能把空集合传给可选筛选后查出全部用户。
 - 改动用户查询时，从 [testGetUserPage](src/test/java/com/ruoyi/system/user/service/AdminUserServiceImplTest.java) 核对部门及子部门筛选。另验未指定角色、指定角色无成员、有成员三种输入，比较列表、总数和[导出](src/main/java/com/ruoyi/system/user/controller/admin/AdminUserController.java)的数据范围及各自权限。
 - 按[质量检查](../AGENTS.md#高频质量检查)复核受影响场景。改动授权或登录时检查允许、拒绝、跨租户、撤权及停用后的旧会话。接口变化同步前端、API 调用方和必要种子权限。
+
+### 授权记录更新
+
+[OAuth2ApproveMapper](src/main/java/com/ruoyi/system/oauth2/mapper/OAuth2ApproveMapper.java) 的单参数 `update` 是 Java 默认方法。它按用户、用户类型、客户端和授权范围构造条件，再委托双参数更新，没有为该方法另设 XML 语句。不能仅凭同名判定 SQL 冲突。[saveApprove](src/main/java/com/ruoyi/system/oauth2/service/OAuth2ApproveServiceImpl.java) 根据影响行数选择后续操作。改动时核对[新增和更新用例](src/test/java/com/ruoyi/system/oauth2/service/OAuth2ApproveServiceImplTest.java)，另验相邻授权范围不被误改。
+
+### 异步通知
+
+[短信服务](src/main/java/com/ruoyi/system/sms/service/SmsSendServiceImpl.java) 分别记录发送日志、渠道发送结果和接收回执。获得日志编号不能证明已送达。按[现有测试](src/test/java/com/ruoyi/system/sms/service/SmsSendServiceImplTest.java)核对模板关闭、发送失败和回执处理。涉及重试时验证重复消息和迟到回执不会导致重复发送或错误覆盖结果。

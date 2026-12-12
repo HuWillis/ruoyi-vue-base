@@ -55,5 +55,6 @@ mvn -B -ntp -f backend/pom.xml -pl ruoyi-module-bpm -am verify
 - [抄送 Mapper](src/main/java/com/ruoyi/workflow/instance/mapper/BpmProcessInstanceCopyMapper.java) 继承 `BaseMapperX`，遵循[Mapper 命名规则](../AGENTS.md#mybatis-plus-与自定义-mapper-命名)。抄送列表核对当前接收人和租户范围。流程引擎查询另查 Flowable API，不能假设通用 Mapper 的条件会自动生效。
 - 从[任务更新单测](src/test/java/com/ruoyi/workflow/task/service/BpmTaskUpdateServiceImplTest.java)和[引擎测试](src/test/java/com/ruoyi/workflow/engine/BpmTaskServiceFlowableTest.java)选择相关用例。按[质量检查](../AGENTS.md#高频质量检查)验证非办理人拒绝、无退回批次、退回后人工提交旧批次、有效批次通过及重复提交。失败后检查任务状态、历史与通知是否符合契约。
 - 流程变更按需求覆盖分支、会签/加签、退回/撤回或取消等受影响情形。
+- 修改任务状态时，对照[任务事件监听器](src/main/java/com/ruoyi/workflow/engine/listener/BpmTaskEventListener.java)核查人工操作、自动处理、取消、定时器与完成事件的先后顺序。区分状态写入和后置通知，检查回滚、重复触发和通知失败后是否会重复推进流程。
 - 持久化流程定义、监听器类名和缓存旧类型按迁移说明处理，不删除历史实例解决升级问题。
 - 工作流不得退回占位响应；交付区分引擎测试、真实 HTTP 审批及前端交互证据。
