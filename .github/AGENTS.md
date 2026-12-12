@@ -7,6 +7,7 @@
 - 触发条件为 main 分支 push 和 pull_request；仓库内容权限为只读。
 - 后端矩阵使用 JDK 17/21，运行架构检查与完整 Maven verify。
 - 前端使用 Node 24，pnpm 从 frontend/package.json 读取；安装冻结锁文件后依次 build、类型检查、lint。
+- [后端质量检查](../backend/AGENTS.md#高频质量检查)和[前端交付检查](../frontend/AGENTS.md#质量检查)还包含人工复核项。工作流没有 Sonar 扫描步骤，构建结果也不能证明 Javadoc、TSDoc 与业务语义一致。
 
 ## 2. AI 读取顺序
 

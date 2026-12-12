@@ -45,5 +45,6 @@ mvn -B -ntp -f backend/pom.xml -pl ruoyi-framework/ruoyi-spring-boot-starter-myb
 ## 6. 开发规范与交付检查
 
 - 分页、排序、锁、乐观更新与条件更新核对实际 SQL 和影响行数；SQL 使用参数绑定。
-- 自定义 statement 避免与 BaseMapper 注入方法同名冲突；H2 通过后仍要评估 MySQL 方言差异。
+- 按[Mapper 命名规则](../../AGENTS.md#mybatis-plus-与自定义-mapper-命名)区分 Java 默认方法与独立 SQL 映射。`BaseMapperX` 的 `selectPage` 重载复用已有查询，不要为每个重载创建同名 XML 语句。新增包装器说明空集合、空值和条件省略对查询范围的影响。
+- [拦截器顺序测试](src/test/java/com/ruoyi/framework/mybatis/config/RuoyiMybatisAutoConfigurationTest.java)核对基础配置中的分页、乐观锁及 ForUpdate 顺序。租户、数据权限或方言变化还要检查实际组合后的 SQL 与结果，不能由该测试推断真实数据库兼容。
 - 核对实际消费模块、配置与已有契约；记录最终代码的实际验证和限制，提交范围遵循根规范。

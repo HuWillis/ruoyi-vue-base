@@ -46,7 +46,15 @@ mvn -B -ntp -f backend/pom.xml -pl ruoyi-module-infra -am verify
 
 ## 6. 开发规范与交付检查
 
-- 文件操作核对访问权限、大小、文件名、流关闭及失败清理；不把导出、直链或下载入口视为自动安全。
-- 生成器变更运行相关快照、前端契约、主子表引用及动态编译测试，审查预期差异后再更新。
+### 编码与注释
+
+- 按[后端注释规范](../AGENTS.md#代码注释规范)说明文件大小单位、路径归属、流由谁关闭、部分失败后的处理责任。预签名地址及其凭据不写入日志和示例。
+- [Java 生成模板](src/main/resources/codegen/java)涉及方法、字段或包结构时，同步检查输出的注解、中文契约及导入。版本和作者必须有来源，不在模板中写死生成项目的历史。
+
+### 数据访问与验证
+
+- [FileMapper](src/main/java/com/ruoyi/infra/file/mapper/FileMapper.java) 继承 `BaseMapperX`，按配置编号和路径查最新记录。遵循[Mapper 命名规则](../AGENTS.md#mybatis-plus-与自定义-mapper-命名)，核查相同路径不同配置、重复路径、记录不存在及访问拒绝。
+- [FileServiceImpl](src/main/java/com/ruoyi/infra/file/service/FileServiceImpl.java) 涉及存储客户端和数据库两处写入。按[质量检查](../AGENTS.md#高频质量检查)核查权限、大小、文件名、流关闭与失败清理。以 [FileServiceImplTest](src/test/java/com/ruoyi/infra/file/service/FileServiceImplTest.java) 为起点，另核对存储成功但数据库失败后的残留、重试与补偿，不能假定数据库回滚会撤销远程文件写入。
+- 生成器变更运行相关快照、前端契约、[主子表包名及引用检查](src/test/java/com/ruoyi/infra/codegen/service/inner/CodegenEngineMasterSubPackageTest.java)和[集合字段生成代码动态编译测试](src/test/java/com/ruoyi/infra/codegen/service/inner/CodegenEngineCollectionTest.java)，审查预期差异后再更新。
 - 持久化配置或缓存类型变更同步增量迁移，禁止清库或清空 Redis 代替兼容处理。
 - 远程存储、监控与推送未连接时明确限制，不将 Mock 或本地文件测试当作远端验收。

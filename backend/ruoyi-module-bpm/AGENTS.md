@@ -45,7 +45,15 @@ mvn -B -ntp -f backend/pom.xml -pl ruoyi-module-bpm -am verify
 
 ## 6. 开发规范与交付检查
 
-- 涉及任务操作核对操作者、候选人、租户、状态与重复提交；不能只凭 taskId 允许变更。
-- 流程变更按需求覆盖分支、会签/加签、退回/撤回或取消等受影响情形，核对历史查询与通知。
+### 编码与注释
+
+- 按[后端注释规范](../AGENTS.md#代码注释规范)写清人工与自动操作的触发者、批次、事务传播和失败结果。遇到 `@DataPermission(enable = false)`，说明豁免原因并检查任务归属与租户校验，不能只凭任务编号放行。
+- [任务更新服务](src/main/java/com/ruoyi/workflow/task/service/BpmTaskUpdateServiceImpl.java)区分人工审批与内部自动审批。修改时核对 `validateTask`、人工操作的 `validateRevisionId` 和引擎完成调用，避免用统一分支抹去批次校验或改变事务边界。
+
+### 数据访问与验证
+
+- [抄送 Mapper](src/main/java/com/ruoyi/workflow/instance/mapper/BpmProcessInstanceCopyMapper.java) 继承 `BaseMapperX`，遵循[Mapper 命名规则](../AGENTS.md#mybatis-plus-与自定义-mapper-命名)。抄送列表核对当前接收人和租户范围。流程引擎查询另查 Flowable API，不能假设通用 Mapper 的条件会自动生效。
+- 从[任务更新单测](src/test/java/com/ruoyi/workflow/task/service/BpmTaskUpdateServiceImplTest.java)和[引擎测试](src/test/java/com/ruoyi/workflow/engine/BpmTaskServiceFlowableTest.java)选择相关用例。按[质量检查](../AGENTS.md#高频质量检查)验证非办理人拒绝、无退回批次、退回后人工提交旧批次、有效批次通过及重复提交。失败后检查任务状态、历史与通知是否符合契约。
+- 流程变更按需求覆盖分支、会签/加签、退回/撤回或取消等受影响情形。
 - 持久化流程定义、监听器类名和缓存旧类型按迁移说明处理，不删除历史实例解决升级问题。
 - 工作流不得退回占位响应；交付区分引擎测试、真实 HTTP 审批及前端交互证据。

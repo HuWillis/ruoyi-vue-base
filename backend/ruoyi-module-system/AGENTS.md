@@ -45,7 +45,13 @@ mvn -B -ntp -f backend/pom.xml -pl ruoyi-module-system -am verify
 
 ## 6. 开发规范与交付检查
 
-- 账号停用、令牌失效、权限与租户隔离按受影响契约验证，不能靠前端菜单或单次超管登录验收。
-- 认证和日志变更检查错误路径及敏感信息脱敏；密码、验证码、令牌不得进入日志与样例。
-- 通知发送核对模板参数、接收人和失败处理；跨模块事件不得绕开租户上下文。
-- 接口变化同步前端、API 调用方和必要种子权限；仅改 Controller 时保持服务与 JSON 契约。
+### 编码与注释
+
+- 按[后端注释规范](../AGENTS.md#代码注释规范)说明对外 API 的身份来源、允许范围及用户不存在或停用时的结果。核对 [UserConvert](src/main/java/com/ruoyi/system/user/convert/UserConvert.java) 的管理详情与精简投影，新增字段不能自动扩大可见范围。
+- 身份、角色和租户从可信上下文及授权关系确定。认证失败和日志不得泄露凭据。通知发送核对接收人、模板参数、租户与失败处理。
+
+### 数据访问与验证
+
+- [AdminUserMapper](src/main/java/com/ruoyi/system/user/mapper/AdminUserMapper.java) 继承 `BaseMapperX`。自定义 SQL 遵循[Mapper 命名规则](../AGENTS.md#mybatis-plus-与自定义-mapper-命名)。[用户分页服务](src/main/java/com/ruoyi/system/user/service/AdminUserServiceImpl.java)在指定角色没有成员时直接返回空页，不能把空集合传给可选筛选后查出全部用户。
+- 改动用户查询时，从 [testGetUserPage](src/test/java/com/ruoyi/system/user/service/AdminUserServiceImplTest.java) 核对部门及子部门筛选。另验未指定角色、指定角色无成员、有成员三种输入，比较列表、总数和[导出](src/main/java/com/ruoyi/system/user/controller/admin/AdminUserController.java)的数据范围及各自权限。
+- 按[质量检查](../AGENTS.md#高频质量检查)复核受影响场景。改动授权或登录时检查允许、拒绝、跨租户、撤权及停用后的旧会话。接口变化同步前端、API 调用方和必要种子权限。
