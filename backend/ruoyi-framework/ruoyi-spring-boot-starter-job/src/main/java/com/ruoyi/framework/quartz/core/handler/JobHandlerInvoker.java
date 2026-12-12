@@ -19,21 +19,37 @@ import java.time.LocalDateTime;
 import static cn.hutool.core.exceptions.ExceptionUtil.getRootCauseMessage;
 
 /**
- * 基础 Job 调用者，负责调用 {@link JobHandler#execute(String)} 执行任务
+ * 基础 Job 调用者，负责调用 {@link JobHandler#execute(String)} 执行任务。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @DisallowConcurrentExecution
 @PersistJobDataAfterExecution
 @Slf4j
 public class JobHandlerInvoker extends QuartzJobBean {
 
+    /**
+     * Spring应用上下文。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ApplicationContext applicationContext;
 
+    /**
+     * 记录调度执行结果的框架接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private JobLogFrameworkService jobLogFrameworkService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void executeInternal(JobExecutionContext executionContext) throws JobExecutionException {
         // 第一步，获得 Job 数据
@@ -65,6 +81,15 @@ public class JobHandlerInvoker extends QuartzJobBean {
         handleException(exception, refireCount, retryCount, retryInterval);
     }
 
+    /**
+     * 在调度器触发时调用任务处理器。
+     *
+     * @param jobHandlerName 定时任务处理器名称
+     * @param jobHandlerParam 定时任务处理器参数
+     * @return 处理后的字符串
+     * @throws Exception 底层调用失败时向调用方传递异常
+     * @since 1.0.0
+     */
     private String executeInternal(String jobHandlerName, String jobHandlerParam) throws Exception {
         // 获得 JobHandler 对象
         JobHandler jobHandler = applicationContext.getBean(jobHandlerName, JobHandler.class);
@@ -73,6 +98,16 @@ public class JobHandlerInvoker extends QuartzJobBean {
         return jobHandler.execute(jobHandlerParam);
     }
 
+    /**
+     * 更新任务日志结果异步。
+     *
+     * @param jobLogId 任务日志编号
+     * @param startTime 开始时间
+     * @param data 数据
+     * @param exception 异常信息
+     * @param executionContext 执行上下文上下文
+     * @since 1.0.0
+     */
     private void updateJobLogResultAsync(Long jobLogId, LocalDateTime startTime, String data, Throwable exception,
                                          JobExecutionContext executionContext) {
         LocalDateTime endTime = LocalDateTime.now();
@@ -90,6 +125,16 @@ public class JobHandlerInvoker extends QuartzJobBean {
         }
     }
 
+    /**
+     * 处理异常信息。
+     *
+     * @param exception 异常信息
+     * @param refireCount 重新触发次数
+     * @param retryCount 重试次数
+     * @param retryInterval 重试间隔
+     * @throws JobExecutionException 底层操作失败时抛出
+     * @since 1.0.0
+     */
     private void handleException(Throwable exception,
                                  int refireCount, int retryCount, int retryInterval) throws JobExecutionException {
         // 如果有异常，则进行重试

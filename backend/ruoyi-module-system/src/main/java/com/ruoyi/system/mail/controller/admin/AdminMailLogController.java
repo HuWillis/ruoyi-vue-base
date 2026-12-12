@@ -21,14 +21,32 @@ import jakarta.validation.Valid;
 
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端邮件日志接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 邮件日志")
 @RestController("mailLogController")
 @RequestMapping("/system/mail-log")
 public class AdminMailLogController {
 
+    /**
+     * 邮件日志服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailLogService mailLogService;
 
+    /**
+     * 获取邮箱日志分页。
+     *
+     * @param pageVO 管理端邮箱日志分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得邮箱日志分页")
     @PreAuthorize("@ss.hasPermission('system:mail-log:query')")
@@ -37,6 +55,13 @@ public class AdminMailLogController {
         return success(BeanUtils.toBean(pageResult, MailLogRespVO.class));
     }
 
+    /**
+     * 获取邮箱日志。
+     *
+     * @param id 编号
+     * @return 邮箱日志
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得邮箱日志")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")

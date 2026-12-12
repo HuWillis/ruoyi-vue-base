@@ -12,13 +12,18 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link CaseInsensitiveResultMap} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class CaseInsensitiveResultMapTest {
 
+    /**
+     * 验证 get 在 ignoreCase 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGet_ignoreCase() {
-        // 准备参数
         CaseInsensitiveResultMap<Object> map = new CaseInsensitiveResultMap<>();
         map.put("conversationId", 1024L);
 
@@ -32,21 +37,28 @@ public class CaseInsensitiveResultMapTest {
         assertEquals(Collections.singletonList("conversationId"), new ArrayList<>(map.keySet()));
     }
 
+    /**
+     * 验证 put 在 nullValue 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPut_nullValue() {
-        // 准备参数
         CaseInsensitiveResultMap<Object> map = new CaseInsensitiveResultMap<>();
         map.put("sum_count", null);
 
-        // 调用，并断言
         assertTrue(map.containsKey("SUM_COUNT"));
         assertNull(map.get("SUM_COUNT"));
         assertEquals(0, MapUtil.getInt(map, "SUM_COUNT", 0));
     }
 
+    /**
+     * 核对 put 在 sameKeyIgnoreCase 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPut_sameKeyIgnoreCase() {
-        // 准备参数
         CaseInsensitiveResultMap<Object> map = new CaseInsensitiveResultMap<>();
 
         // 调用：仅大小写不同的 key
@@ -59,6 +71,11 @@ public class CaseInsensitiveResultMapTest {
         assertEquals(Collections.singletonList("ID"), new ArrayList<>(map.keySet()));
     }
 
+    /**
+     * 验证 get 在 turkishDefaultLocale 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGet_turkishDefaultLocale() {
         Locale defaultLocale = Locale.getDefault();
@@ -79,6 +96,11 @@ public class CaseInsensitiveResultMapTest {
         }
     }
 
+    /**
+     * 核对 convertMap 在 numberKey 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testConvertMap_numberKey() {
         // 准备参数：模拟 Oracle 返回的结果行
@@ -95,6 +117,14 @@ public class CaseInsensitiveResultMapTest {
         assertEquals(5, result.get(2048L));
     }
 
+    /**
+     * 构建当前行。
+     *
+     * @param conversationId 会话编号
+     * @param count 数量
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
+     */
     private static Map<String, Object> buildRow(Long conversationId, Integer count) {
         CaseInsensitiveResultMap<Object> row = new CaseInsensitiveResultMap<>();
         row.put("CONVERSATIONID", conversationId);

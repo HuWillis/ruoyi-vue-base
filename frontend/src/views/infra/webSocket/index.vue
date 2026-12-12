@@ -155,8 +155,51 @@ defineOptions({ name: 'InfraWebSocket' })
 /** 上行消息类型 */
 const SEND_TYPE = 'demo-message-send'
 
+/**
+ * Direction 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type Direction = 'receive' | 'send' | 'system'
-type MessageItem = { id: string; time: number; direction: Direction; type: string; text: string }
+/**
+ * 消息项。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
+type MessageItem = {
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
+  id: string
+  /**
+   * 时间。
+   *
+   * @since 1.0.0
+   */
+  time: number
+  /**
+   * 排列方向。
+   *
+   * @since 1.0.0
+   */
+  direction: Direction
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
+  type: string
+  /**
+   * 显示文本。
+   *
+   * @since 1.0.0
+   */
+  text: string
+}
 const DIRECTION_META = {
   receive: { text: '接收', tag: 'success' as const },
   send: { text: '发送', tag: 'primary' as const },
@@ -168,7 +211,11 @@ const message = useMessage() // 消息弹窗
 const refreshToken = getRefreshToken() // 使用 refreshToken 的原因：WebSocket 无法方便的刷新访问令牌
 const server =
   (import.meta.env.VITE_BASE_URL + '/infra/ws').replace('http', 'ws') + '?token=' + refreshToken // WebSocket 服务地址
-/** 展示用的服务地址：令牌只保留首尾 4 位 */
+/**
+ * 展示用的服务地址：令牌只保留首尾 4 位。
+ *
+ * @since 1.0.0
+ */
 const maskedServer = computed(() => {
   const token = refreshToken || ''
   const masked = token.length > 8 ? `${token.slice(0, 4)}****${token.slice(-4)}` : '****'
@@ -180,9 +227,18 @@ const { status, data, send, close, open } = useWebSocket(server, {
   autoReconnect: true,
   heartbeat: true
 })
-const isOpen = computed(() => status.value === 'OPEN') // WebSocket 连接是否打开
+/**
+ * WebSocket 连接是否打开。
+ *
+ * @since 1.0.0
+ */
+const isOpen = computed(() => status.value === 'OPEN')
 
-/** 连接状态的展示：文案、标签颜色、圆点颜色、操作提示 */
+/**
+ * 连接状态的展示：文案、标签颜色、圆点颜色、操作提示。
+ *
+ * @since 1.0.0
+ */
 const statusMeta = computed(() => {
   switch (status.value) {
     case 'OPEN':
@@ -209,10 +265,24 @@ const statusMeta = computed(() => {
   }
 })
 
-/** 连接时长、最近心跳 */
+/**
+ * 连接时长、最近心跳。
+ *
+ * @since 1.0.0
+ */
 const openedAt = ref<number>() // 本次连接建立的时间
-const lastPongAt = ref<number>() // 最近一次收到 pong 的时间
-const now = ref(Date.now()) // 当前时间，用于计算连接时长
+/**
+ * 最近一次收到 pong 的时间。
+ *
+ * @since 1.0.0
+ */
+const lastPongAt = ref<number>()
+/**
+ * 当前时间，用于计算连接时长。
+ *
+ * @since 1.0.0
+ */
+const now = ref(Date.now())
 let timer: ReturnType<typeof setInterval> | undefined
 const duration = computed(() => {
   if (!isOpen.value || !openedAt.value) {
@@ -223,7 +293,11 @@ const duration = computed(() => {
   return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`
 })
 
-/** 状态栏 */
+/**
+ * 状态栏。
+ *
+ * @since 1.0.0
+ */
 const statusItems = computed(() => [
   {
     label: '连接状态',
@@ -244,7 +318,11 @@ const statusItems = computed(() => [
   { label: '已连接时长', value: duration.value, class: '' }
 ])
 
-/** 消息记录 */
+/**
+ * 消息记录。
+ *
+ * @since 1.0.0
+ */
 const messageList = ref<MessageItem[]>([]) // 最新的在前
 const filter = ref<'all' | Direction>('all')
 const filteredMessages = computed(() =>
@@ -252,8 +330,23 @@ const filteredMessages = computed(() =>
     ? messageList.value
     : messageList.value.filter((item) => item.direction === filter.value)
 )
+/**
+ * 统计符合条件的数量。
+ *
+ * @param direction - 排列方向
+ * @returns 统计符合条件的数量的结果
+ * @since 1.0.0
+ */
 const countOf = (direction: Direction) =>
   messageList.value.filter((item) => item.direction === direction).length
+/**
+ * 追加新元素。
+ *
+ * @param direction - 排列方向
+ * @param type - 类型标识
+ * @param text - 显示文本
+ * @since 1.0.0
+ */
 const append = (direction: Direction, type: string, text: string) => {
   messageList.value.unshift({
     id: `${Date.now()}-${Math.random()}`,
@@ -321,9 +414,24 @@ watchEffect(() => {
   }
 })
 
-/** 发送消息 */
+/**
+ * 发送消息。
+ *
+ * @since 1.0.0
+ */
 const sendText = ref('') // 发送内容
-const sendUserId = ref<number>() // 接收人，为空时群发
+/**
+ * 接收人，为空时群发。
+ *
+ * @since 1.0.0
+ */
+const sendUserId = ref<number>()
+/**
+ * 构造内嵌页面配置。
+ *
+ * @returns 创建的内嵌页面配置
+ * @since 1.0.0
+ */
 const buildFrame = () =>
   JSON.stringify({
     type: SEND_TYPE,
@@ -331,20 +439,33 @@ const buildFrame = () =>
     content: JSON.stringify({ text: sendText.value, toUserId: sendUserId.value ?? '' })
   })
 const framePreview = computed(() => buildFrame())
+/**
+ * 处理发送。
+ *
+ * @since 1.0.0
+ */
 const handleSend = () => {
   send(buildFrame())
   append('send', SEND_TYPE, sendText.value)
   sendText.value = ''
 }
 
-/** 主动关闭连接 */
+/**
+ * 主动关闭连接。
+ *
+ * @since 1.0.0
+ */
 const handleClose = () => {
   close()
   // useWebSocket 主动 close 时会先清空内部连接，onclose 不再回写状态，这里手动同步为 CLOSED，以便再次开启连接
   status.value = 'CLOSED'
 }
 
-/** 初始化 **/
+/**
+ * 初始化 *。
+ *
+ * @since 1.0.0
+ */
 const userList = ref<UserApi.UserVO[]>([]) // 用户列表
 onMounted(async () => {
   timer = setInterval(() => (now.value = Date.now()), 1000)

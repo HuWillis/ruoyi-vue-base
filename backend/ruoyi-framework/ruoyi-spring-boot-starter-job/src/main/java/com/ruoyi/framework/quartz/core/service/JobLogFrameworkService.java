@@ -5,21 +5,23 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 /**
- * Job 日志 Framework Service 接口
+ * 记录调度执行结果的框架接口。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public interface JobLogFrameworkService {
 
     /**
-     * 创建 Job 日志
+     * 创建 Job 日志。
      *
-     * @param jobId           任务编号
-     * @param beginTime       开始时间
-     * @param jobHandlerName  Job 处理器的名字
+     * @param jobId 任务编号
+     * @param beginTime 开始时间
+     * @param jobHandlerName Job 处理器的名字
      * @param jobHandlerParam Job 处理器的参数
-     * @param executeIndex    第几次执行
+     * @param executeIndex 第几次执行
      * @return Job 日志的编号
+     * @since 1.0.0
      */
     Long createJobLog(@NotNull(message = "任务编号不能为空") Long jobId,
                       @NotNull(message = "开始时间") LocalDateTime beginTime,
@@ -28,13 +30,14 @@ public interface JobLogFrameworkService {
                       @NotNull(message = "第几次执行不能为空") Integer executeIndex);
 
     /**
-     * 更新 Job 日志的执行结果
+     * 更新 Job 日志的执行结果。
      *
-     * @param logId    日志编号
-     * @param endTime  结束时间。因为是异步，避免记录时间不准去
+     * @param logId 日志编号
+     * @param endTime 结束时间。因为是异步，避免记录时间不准去
      * @param duration 运行时长，单位：毫秒
-     * @param success  是否成功
-     * @param result   成功数据
+     * @param success 是否成功
+     * @param result 成功数据
+     * @since 1.0.0
      */
     void updateJobLogResultAsync(@NotNull(message = "日志编号不能为空") Long logId,
                                  @NotNull(message = "结束时间不能为空") LocalDateTime endTime,

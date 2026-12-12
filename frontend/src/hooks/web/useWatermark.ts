@@ -6,11 +6,14 @@ const domSymbol = Symbol('watermark-dom')
 let localWatermarkSeed = 0
 
 /**
- * 水印
- *
+ * 水印。
  * appendEl 默认为 document.body：全局水印，沿用固定的节点 id，尺寸铺满页面（项目配置中的水印即为此种）。
  * 传入其它容器时为局部水印：使用独立的节点 id，尺寸取容器大小，只增删该容器内本实例的节点，不影响全局水印；
  * 在组件内调用时，组件卸载会一并清除局部水印。容器需自行设置 position: relative 与 overflow: hidden。
+ *
+ * @param appendEl - 待追加的元素
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
  */
 export function useWatermark(appendEl: HTMLElement | null = document.body) {
   let func: Fn = () => {}
@@ -66,6 +69,12 @@ export function useWatermark(appendEl: HTMLElement | null = document.body) {
     return id
   }
 
+  /**
+   * 更新 Watermark 配置。
+   *
+   * @param str - 待处理的字符串
+   * @since 1.0.0
+   */
   function setWatermark(str: string) {
     watermarkStr = str
     createWatermark(str)

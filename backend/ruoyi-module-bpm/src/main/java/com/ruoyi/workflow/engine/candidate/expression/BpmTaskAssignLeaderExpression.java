@@ -18,29 +18,47 @@ import static com.ruoyi.common.util.collection.SetUtils.asSet;
 import static java.util.Collections.emptySet;
 
 /**
- * 分配给发起人的 Leader 审批的 Expression 流程表达式
+ * 分配给发起人的 Leader 审批的 Expression 流程表达式。
+ *
  * 目前 Leader 的定义是，发起人所在部门的 Leader
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 @Deprecated // 仅仅是表达式的示例，建议使用 BpmTaskCandidateStartUserDeptLeaderStrategy 替代
 public class BpmTaskAssignLeaderExpression {
 
+    /**
+     * 后台用户跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserApi adminUserApi;
+    /**
+     * 部门跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DeptApi deptApi;
 
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryService processInstanceQueryService;
 
     /**
-     * 计算审批的候选人
+     * 计算审批的候选人。
      *
      * @param execution 流程执行实体
      * @param level 指定级别
      * @return 指定级别的领导
+     * @since 1.0.0
      */
     public Set<Long> calculateUsers(DelegateExecution execution, int level) {
         Assert.isTrue(level > 0, "level 必须大于 0");
@@ -67,6 +85,13 @@ public class BpmTaskAssignLeaderExpression {
         return dept.getLeaderUserId() != null ? asSet(dept.getLeaderUserId()) : emptySet();
     }
 
+    /**
+     * 获取发起人部门。
+     *
+     * @param startUserId 发起人编号
+     * @return 发起人部门，未匹配时为 null
+     * @since 1.0.0
+     */
     private DeptRespDTO getStartUserDept(Long startUserId) {
         AdminUserRespDTO startUser = adminUserApi.getUser(startUserId);
         if (startUser.getDeptId() == null) { // 找不到部门，所以无法使用该规则

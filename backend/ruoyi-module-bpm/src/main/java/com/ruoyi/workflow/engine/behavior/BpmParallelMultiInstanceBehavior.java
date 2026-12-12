@@ -22,18 +22,33 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 自定义的【并行】的【多个】流程任务的 assignee 负责人的分配
+ * 自定义的【并行】的【多个】流程任务的 assignee 负责人的分配。
+ *
  * 第一步，基于分配规则，计算出分配任务的【多个】候选人们。
  * 第二步，将【多个】任务候选人们，设置到 DelegateExecution 的 collectionVariable 变量中，以便 BpmUserTaskActivityBehavior 使用它
  *
- * @author kemengkai
- * @since 2022-04-21 16:57
+ * 上游版本记录为 2022-04-21 16:57。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Setter
 public class BpmParallelMultiInstanceBehavior extends ParallelMultiInstanceBehavior {
 
+    /**
+     * 根据节点配置选择候选人计算策略。
+     *
+     * @since 1.0.0
+     */
     private BpmTaskCandidateInvoker taskCandidateInvoker;
 
+    /**
+     * 创建 BpmParallelMultiInstanceBehavior 实例并初始化活动、被包装的节点行为。
+     *
+     * @param activity 活动
+     * @param innerActivityBehavior 被包装的节点行为
+     * @since 1.0.0
+     */
     public BpmParallelMultiInstanceBehavior(Activity activity,
                                             AbstractBpmnActivityBehavior innerActivityBehavior) {
         super(activity, innerActivityBehavior);
@@ -51,6 +66,7 @@ public class BpmParallelMultiInstanceBehavior extends ParallelMultiInstanceBehav
 
     /**
      * 重写该方法，主要实现两个功能：
+     *
      * 1. 忽略原有的 collectionVariable、collectionElementVariable 表达式，而是采用自己定义的
      * 2. 获得任务的处理人，并设置到 collectionVariable 中，用于 BpmUserTaskActivityBehavior 从中可以获取任务的处理人
      *
@@ -58,6 +74,7 @@ public class BpmParallelMultiInstanceBehavior extends ParallelMultiInstanceBehav
      *
      * @param execution 执行任务
      * @return 数量
+     * @since 1.0.0
      */
     @Override
     protected int resolveNrOfInstances(DelegateExecution execution) {
@@ -100,6 +117,11 @@ public class BpmParallelMultiInstanceBehavior extends ParallelMultiInstanceBehav
 
     // ========== 屏蔽解析器覆写 ==========
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void setCollectionExpression(Expression collectionExpression) {
         // UserTask 保持自定义变量名，忽略解析器写入的 collection 表达式
@@ -109,6 +131,11 @@ public class BpmParallelMultiInstanceBehavior extends ParallelMultiInstanceBehav
         super.setCollectionExpression(collectionExpression);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void setCollectionVariable(String collectionVariable) {
         // UserTask 保持自定义变量名，忽略解析器写入的 collection 变量名
@@ -118,6 +145,11 @@ public class BpmParallelMultiInstanceBehavior extends ParallelMultiInstanceBehav
         super.setCollectionVariable(collectionVariable);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void setCollectionElementVariable(String collectionElementVariable) {
         // UserTask 保持自定义变量名，忽略解析器写入的单元素变量名

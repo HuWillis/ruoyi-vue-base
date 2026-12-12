@@ -14,9 +14,38 @@ const appStore = useAppStore()
 
 const layout = computed(() => appStore.getLayout)
 
-type LayoutOption = { className: string; label: string; type: VbenLayoutType }
+/**
+ * LayoutOption 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
+type LayoutOption = {
+  /**
+   * 类名。
+   *
+   * @since 1.0.0
+   */
+  className: string
+  /**
+   * 界面显示的标签。
+   *
+   * @since 1.0.0
+   */
+  label: string
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
+  type: VbenLayoutType
+}
 
-// 文案随当前语言响应式更新（设置抽屉常驻，不刷新切换语言后仍需同步）
+/**
+ * 文案随当前语言响应式更新（设置抽屉常驻，不刷新切换语言后仍需同步）
+ *
+ * @since 1.0.0
+ */
 const layouts = computed<LayoutOption[]>(() => [
   {
     className: 'sidebar-nav',

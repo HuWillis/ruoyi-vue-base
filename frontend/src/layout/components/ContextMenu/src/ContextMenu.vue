@@ -14,27 +14,76 @@ const prefixCls = getPrefixCls('context-menu')
 
 const { t } = useI18n()
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['visibleChange'])
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 字段结构配置。
+   *
+   * @since 1.0.0
+   */
   schema: {
     type: Array as PropType<ContextMenuSchema[]>,
+    /**
+     * 为 schema 提供未传入属性时的默认值。
+     *
+     * @returns 独立的空数组
+     * @since 1.0.0
+     */
     default: () => []
   },
+  /**
+   * 触发器。
+   *
+   * @since 1.0.0
+   */
   trigger: {
     type: String as PropType<'click' | 'hover' | 'contextmenu'>,
     default: 'contextmenu'
   },
+  /**
+   * 标签页内容。
+   *
+   * @since 1.0.0
+   */
   tagItem: {
     type: Object as PropType<RouteLocationNormalizedLoaded>,
+    /**
+     * 为 tagItem 提供未传入属性时的默认值。
+     *
+     * @returns 独立的空对象
+     * @since 1.0.0
+     */
     default: () => ({})
   }
 })
 
+/**
+ * 按命令标识分派交互操作。
+ *
+ * @param item - 当前数据项
+ * @since 1.0.0
+ */
 const command = (item: ContextMenuSchema) => {
   item.command && item.command(item)
 }
 
+/**
+ * 向父组件发送 visibleChange 事件。
+ *
+ * @param visible - 是否可见
+ * @since 1.0.0
+ */
 const visibleChange = (visible: boolean) => {
   emit('visibleChange', visible, props.tagItem)
 }

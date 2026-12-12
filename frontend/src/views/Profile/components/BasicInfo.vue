@@ -49,39 +49,100 @@ const { t } = useI18n()
 const message = useMessage() // 消息弹窗
 const userStore = useUserStore()
 
-// 定义事件
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
   (e: 'success'): void
 }>()
 
-// 表单校验（提示文案在校验时按当前语言取值，不刷新切换语言后同样生效）
+/**
+ * 表单校验（提示文案在校验时按当前语言取值，不刷新切换语言后同样生效）
+ *
+ * @since 1.0.0
+ */
 const rules = reactive<FormRules>({
-  nickname: [{ required: true, message: () => t('profile.rules.nickname'), trigger: 'blur' }],
+  nickname: [
+    {
+      required: true,
+      /**
+       * 生成当前操作对应的提示内容。
+       *
+       * @returns 生成当前操作对应的提示内容的结果
+       * @since 1.0.0
+       */
+      message: () => t('profile.rules.nickname'),
+      trigger: 'blur'
+    }
+  ],
   email: [
-    { required: true, message: () => t('profile.rules.mail'), trigger: 'blur' },
+    {
+      required: true,
+      /**
+       * 生成当前操作对应的提示内容。
+       *
+       * @returns 生成当前操作对应的提示内容的结果
+       * @since 1.0.0
+       */
+      message: () => t('profile.rules.mail'),
+      trigger: 'blur'
+    },
     {
       type: 'email',
+      /**
+       * 生成当前操作对应的提示内容。
+       *
+       * @returns 生成当前操作对应的提示内容的结果
+       * @since 1.0.0
+       */
       message: () => t('profile.rules.truemail'),
       trigger: ['blur', 'change']
     }
   ],
   mobile: [
-    { required: true, message: () => t('profile.rules.phone'), trigger: 'blur' },
+    {
+      required: true,
+      /**
+       * 生成当前操作对应的提示内容。
+       *
+       * @returns 生成当前操作对应的提示内容的结果
+       * @since 1.0.0
+       */
+      message: () => t('profile.rules.phone'),
+      trigger: 'blur'
+    },
     {
       pattern: /^1[3-9]\d{9}$/,
+      /**
+       * 生成当前操作对应的提示内容。
+       *
+       * @returns 生成当前操作对应的提示内容的结果
+       * @since 1.0.0
+       */
       message: () => t('profile.rules.truephone'),
       trigger: 'blur'
     }
   ]
 })
-// 表单数据：除可编辑字段外，保留接口返回的其它字段（如 avatar），提交时一并传回
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData = ref<Recordable>({
   nickname: '',
   mobile: '',
   email: '',
   sex: 0
 })
-const formRef = ref<FormInstance>() // 表单 Ref
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
+const formRef = ref<FormInstance>()
 
 // 监听 userStore 中头像的变化，同步更新表单数据
 watch(
@@ -93,6 +154,11 @@ watch(
   }
 )
 
+/**
+ * 提交当前编辑内容。
+ *
+ * @since 1.0.0
+ */
 const submit = () => {
   const elForm = unref(formRef)
   if (!elForm) return
@@ -109,6 +175,12 @@ const submit = () => {
   })
 }
 
+/**
+ * 初始化当前组件所需的数据。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const init = async () => {
   const res = await getUserProfile()
   // 合并接口返回的全部字段（隔离接口对象，避免编辑时改动原数据）

@@ -15,16 +15,32 @@ import org.springframework.expression.spel.support.StandardEvaluationContext;
 import java.lang.reflect.Method;
 
 /**
- * 基于 Spring EL 表达式，
+ * 基于 Spring EL 表达式，。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class ExpressionIdempotentKeyResolver implements IdempotentKeyResolver {
 
+    /**
+     * 参数名称解析器。
+     *
+     * @since 1.0.0
+     */
     private final ParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
 
+    /**
+     * 解析Spring表达式的解析器。
+     *
+     * @since 1.0.0
+     */
     private final ExpressionParser expressionParser = new SpelExpressionParser();
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String resolver(JoinPoint joinPoint, Idempotent idempotent) {
         // 获得被拦截方法参数名列表
@@ -44,6 +60,13 @@ public class ExpressionIdempotentKeyResolver implements IdempotentKeyResolver {
         return expression.getValue(evaluationContext, String.class);
     }
 
+    /**
+     * 解析目标方法。
+     *
+     * @param point 切面连接点
+     * @return 目标方法
+     * @since 1.0.0
+     */
     private static Method getMethod(JoinPoint point) {
         // 处理，声明在类上的情况
         MethodSignature signature = (MethodSignature) point.getSignature();

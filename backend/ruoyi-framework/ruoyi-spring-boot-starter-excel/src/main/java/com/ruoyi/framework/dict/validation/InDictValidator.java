@@ -7,15 +7,36 @@ import jakarta.validation.ConstraintValidatorContext;
 
 import java.util.List;
 
+/**
+ * 校验单个值是否属于指定字典。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 public class InDictValidator implements ConstraintValidator<InDict, Object> {
 
+    /**
+     * 字典类型。
+     *
+     * @since 1.0.0
+     */
     private String dictType;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void initialize(InDict annotation) {
         this.dictType = annotation.type();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean isValid(Object value, ConstraintValidatorContext context) {
         // 为空时，默认不校验，即认为通过

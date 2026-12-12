@@ -17,28 +17,50 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
+/**
+ * 验证 BpmTaskCandidatePostStrategy 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 public class BpmTaskCandidatePostStrategyTest extends BaseMockitoUnitTest {
 
+    /**
+     * 处理策略。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private BpmTaskCandidatePostStrategy strategy;
 
+    /**
+     * 模拟岗位跨模块接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private PostApi postApi;
+    /**
+     * 模拟后台用户跨模块接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private AdminUserApi adminUserApi;
 
+    /**
+     * 核对 calculateUsers 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCalculateUsers() {
-        // 准备参数
         String param = "1,2";
-        // mock 方法
         List<AdminUserRespDTO> users = convertList(asSet(11L, 22L),
                 id -> new AdminUserRespDTO().setId(id));
         when(adminUserApi.getUserListByPostIds(eq(asSet(1L, 2L)))).thenReturn(users);
 
-        // 调用
         Set<Long> userIds = strategy.calculateUsersByTask(null, param);
-        // 断言
         assertEquals(asSet(11L, 22L), userIds);
     }
 

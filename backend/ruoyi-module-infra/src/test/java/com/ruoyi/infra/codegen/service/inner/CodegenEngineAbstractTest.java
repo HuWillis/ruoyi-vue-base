@@ -34,18 +34,31 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 /**
  * {@link CodegenEngine} 的单元测试抽象基类
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
 
     /**
-     * 测试文件资源目录
+     * 测试文件资源目录。
+     *
+     * @since 1.0.0
      */
     private String resourcesPath = "";
 
+    /**
+     * 代码生成引擎。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     protected CodegenEngine codegenEngine;
 
+    /**
+     * 代码生成配置属性。
+     *
+     * @since 1.0.0
+     */
     @Spy
     protected CodegenProperties codegenProperties = new CodegenProperties()
             .setBasePackage("com.ruoyi")
@@ -54,6 +67,11 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
             .setUnitTestEnable(true)
             .setImportEnable(false);
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         codegenEngine.setJakartaEnable(true); // 强制使用 jakarta，保证单测可以基于 jakarta 断言
@@ -63,11 +81,25 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
         resourcesPath = absolutePath.split("/target")[0] + "/src/test/resources/codegen/";
     }
 
+    /**
+     * 获取表信息。
+     *
+     * @param name 名称
+     * @return 表信息
+     * @since 1.0.0
+     */
     protected static CodegenTableDO getTable(String name) {
         String content = ResourceUtil.readUtf8Str("codegen/table/" + name + ".json");
         return JsonUtils.parseObject(content, "table", CodegenTableDO.class);
     }
 
+    /**
+     * 获取列列表。
+     *
+     * @param name 名称
+     * @return 代码生成 column 字段定义列表
+     * @since 1.0.0
+     */
     protected static List<CodegenColumnDO> getColumnList(String name) {
         String content = ResourceUtil.readUtf8Str("codegen/table/" + name + ".json");
         List<CodegenColumnDO> list = JsonUtils.parseArray(content, "columns", CodegenColumnDO.class);
@@ -95,10 +127,19 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
     }
 
     /**
-     * 重新生成断言数据的开关，命令行加 {@code -Dcodegen.regenerate=true} 启用
+     * 重新生成断言数据的开关，命令行加 {@code -Dcodegen.regenerate=true} 启用。
+     *
+     * @since 1.0.0
      */
     private static final boolean REGENERATE = Boolean.parseBoolean(System.getProperty("codegen.regenerate", "false"));
 
+    /**
+     * 核对处理结果。
+     *
+     * @param result 处理结果
+     * @param path 路径
+     * @since 1.0.0
+     */
     @SuppressWarnings("rawtypes")
     protected void assertResult(Map<String, String> result, String path) {
         if (REGENERATE) {
@@ -122,7 +163,11 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
     }
 
     /**
-     * 统一换行符并忽略文件末尾换行，避免 Windows/Unix 落盘差异导致快照断言失败
+     * 统一换行符并忽略文件末尾换行，避免 Windows/Unix 落盘差异导致快照断言失败。
+     *
+     * @param content 内容
+     * @return 处理后的字符串，无结果时为 null
+     * @since 1.0.0
      */
     private static String normalizeLineEndings(String content) {
         if (content == null) {
@@ -139,12 +184,22 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
 
     // ==================== normalizeLineEndings 单测 ====================
 
+    /**
+     * 验证 normalizeLineEndings 在 nullAndEmpty 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testNormalizeLineEndings_nullAndEmpty() {
         assertNull(normalizeLineEndings(null));
         assertEquals("", normalizeLineEndings(""));
     }
 
+    /**
+     * 核对 normalizeLineEndings 在 crlf 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testNormalizeLineEndings_crlf() {
         assertEquals("a\nb", normalizeLineEndings("a\r\nb\r\n\r\n"));
@@ -152,6 +207,11 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
         assertEquals("a\n\nb", normalizeLineEndings("a\r\n\rb\n\r\n"));
     }
 
+    /**
+     * 核对 normalizeLineEndings 在 innerNewlinesKept 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testNormalizeLineEndings_innerNewlinesKept() {
         // 连续换行后还有正文，只去掉末尾的换行
@@ -159,18 +219,33 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
         assertEquals("\n\na", normalizeLineEndings("\n\na\n"));
     }
 
+    /**
+     * 核对 normalizeLineEndings 在 onlyNewlines 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testNormalizeLineEndings_onlyNewlines() {
         assertEquals("", normalizeLineEndings("\n"));
         assertEquals("", normalizeLineEndings("\n\r\n\r"));
     }
 
+    /**
+     * 核对 normalizeLineEndings 在 noTrailingNewline 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testNormalizeLineEndings_noTrailingNewline() {
         assertEquals("abc", normalizeLineEndings("abc"));
         assertEquals("a\nb", normalizeLineEndings("a\nb"));
     }
 
+    /**
+     * 核对 normalizeLineEndings 在 blankKept 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testNormalizeLineEndings_blankKept() {
         // 只去掉换行，其它空白保持原样
@@ -179,6 +254,11 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
         assertEquals("a\n  ", normalizeLineEndings("a\n  "));
     }
 
+    /**
+     * 核对 normalizeLineEndings 在 longInput 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testNormalizeLineEndings_longInput() {
         String inner = "\n".repeat(200_000);
@@ -193,10 +273,11 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
     // ==================== 调试专用 ====================
 
     /**
-     * 【调试使用】将生成的代码，写入到文件
+     * 【调试使用】将生成的代码，写入到文件。
      *
      * @param result 生成的代码
-     * @param path   写入文件的路径
+     * @param path 写入文件的路径
+     * @since 1.0.0
      */
     protected void writeFile(Map<String, String> result, String path) {
         // 生成压缩包
@@ -209,10 +290,11 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
     }
 
     /**
-     * 【调试使用】将生成的结果，写入到文件
+     * 【调试使用】将生成的结果，写入到文件。
      *
-     * @param result   生成的代码
+     * @param result 生成的代码
      * @param basePath 写入文件的路径（绝对路径）
+     * @since 1.0.0
      */
     protected void writeResult(Map<String, String> result, String basePath) {
         // 写入文件内容

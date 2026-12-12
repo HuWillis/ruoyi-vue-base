@@ -20,15 +20,36 @@ import static com.ruoyi.framework.test.core.util.RandomUtils.randomPojo;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.NOTICE_NOT_FOUND;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * 验证 NoticeServiceImpl 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Import(NoticeServiceImpl.class)
 class NoticeServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 公告服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private NoticeServiceImpl noticeService;
 
+    /**
+     * 公告数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private NoticeMapper noticeMapper;
 
+    /**
+     * 验证 getNoticePage 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetNoticePage_success() {
         // 插入前置数据
@@ -41,12 +62,10 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
         noticeMapper.insert(cloneIgnoreId(dbNotice, o -> o.setTitle("尼古拉斯凯奇也来啦！")));
         // 测试 status 不匹配
         noticeMapper.insert(cloneIgnoreId(dbNotice, o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus())));
-        // 准备参数
         NoticePageReqVO reqVO = new NoticePageReqVO();
         reqVO.setTitle("尼古拉斯赵四来啦！");
         reqVO.setStatus(CommonStatusEnum.ENABLE.getStatus());
 
-        // 调用
         PageResult<NoticeDO> pageResult = noticeService.getNoticePage(reqVO);
         // 验证查询结果经过筛选
         assertEquals(1, pageResult.getTotal());
@@ -54,13 +73,17 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
         assertPojoEquals(dbNotice, pageResult.getList().get(0));
     }
 
+    /**
+     * 验证 getNotice 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetNotice_success() {
         // 插入前置数据
         NoticeDO dbNotice = randomPojo(NoticeDO.class);
         noticeMapper.insert(dbNotice);
 
-        // 查询
         NoticeDO notice = noticeService.getNotice(dbNotice.getId());
 
         // 验证插入与读取对象是否一致
@@ -68,13 +91,16 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
         assertPojoEquals(dbNotice, notice);
     }
 
+    /**
+     * 验证 createNotice 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateNotice_success() {
-        // 准备参数
         NoticeSaveReqVO reqVO = randomPojo(NoticeSaveReqVO.class)
                 .setId(null); // 避免 id 被赋值
 
-        // 调用
         Long noticeId = noticeService.createNotice(reqVO);
         // 校验插入属性是否正确
         assertNotNull(noticeId);
@@ -82,6 +108,11 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
         assertPojoEquals(reqVO, notice, "id");
     }
 
+    /**
+     * 验证 updateNotice 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateNotice_success() {
         // 插入前置数据
@@ -91,26 +122,34 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
         // 准备更新参数
         NoticeSaveReqVO reqVO = randomPojo(NoticeSaveReqVO.class, o -> o.setId(dbNoticeDO.getId()));
 
-        // 更新
         noticeService.updateNotice(reqVO);
         // 检验是否更新成功
         NoticeDO notice = noticeMapper.selectById(reqVO.getId());
         assertPojoEquals(reqVO, notice);
     }
 
+    /**
+     * 验证 deleteNotice 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteNotice_success() {
         // 插入前置数据
         NoticeDO dbNotice = randomPojo(NoticeDO.class);
         noticeMapper.insert(dbNotice);
 
-        // 删除
         noticeService.deleteNotice(dbNotice.getId());
 
         // 检查是否删除成功
         assertNull(noticeMapper.selectById(dbNotice.getId()));
     }
 
+    /**
+     * 验证 validateNoticeExists 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testValidateNoticeExists_success() {
         // 插入前置数据
@@ -121,6 +160,11 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
         noticeService.validateNoticeExists(dbNotice.getId());
     }
 
+    /**
+     * 验证 validateNoticeExists 在 noExists 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testValidateNoticeExists_noExists() {
         assertServiceException(() ->

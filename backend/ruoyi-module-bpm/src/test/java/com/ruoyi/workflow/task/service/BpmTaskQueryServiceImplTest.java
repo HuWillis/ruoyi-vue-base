@@ -28,18 +28,39 @@ import static org.mockito.Mockito.*;
 /**
  * {@link BpmTaskQueryServiceImpl} 的单元测试
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
 
+    /**
+     * 任务服务。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private BpmTaskQueryServiceImpl taskService;
 
+    /**
+     * 操作 Flowable 运行时任务。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private TaskService flowableTaskService;
+    /**
+     * 任务信息。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private Task task;
 
+    /**
+     * 验证 validateTask 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testValidateTask_success() {
         // 准备参数：通过 spy 绕过 Flowable 查询，只验证负责人校验
@@ -47,36 +68,44 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
         doReturn(task).when(spyService).validateTaskExists("task-1");
         when(task.getAssignee()).thenReturn("1");
 
-        // 调用
         Task result = spyService.validateTask(1L, "task-1");
-        // 断言
         assertSame(task, result);
     }
 
+    /**
+     * 验证 validateTask 在 assigneeNotSelf 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testValidateTask_assigneeNotSelf() {
-        // 准备参数
         BpmTaskQueryServiceImpl spyService = spy(taskService);
         doReturn(task).when(spyService).validateTaskExists("task-1");
         when(task.getAssignee()).thenReturn("2");
 
-        // 调用，并断言异常
         assertServiceException(() -> spyService.validateTask(1L, "task-1"), TASK_OPERATE_FAIL_ASSIGN_NOT_SELF);
     }
 
+    /**
+     * 验证 validateTask 在 noAssignee_success 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testValidateTask_noAssignee_success() {
-        // 准备参数
         BpmTaskQueryServiceImpl spyService = spy(taskService);
         doReturn(task).when(spyService).validateTaskExists("task-1");
         when(task.getAssignee()).thenReturn(null);
 
-        // 调用
         Task result = spyService.validateTask(null, "task-1");
-        // 断言
         assertSame(task, result);
     }
 
+    /**
+     * 验证 validateTask 在 ownerOnly 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testValidateTask_ownerOnly() {
         // 准备参数：加签等待中的任务，只有 owner 没有 assignee
@@ -91,6 +120,11 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
         assertServiceException(() -> spyService.validateTask(null, "task-1"), TASK_OPERATE_FAIL_ASSIGN_NOT_SELF);
     }
 
+    /**
+     * 验证 validateTask 在 waitWithoutOwner 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testValidateTask_waitWithoutOwner() {
         // 准备参数：被委派的任务向前加签后等待中，没有 assignee，等待人记录在任务变量中
@@ -104,6 +138,11 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
         assertServiceException(() -> spyService.validateTask(null, "task-1"), TASK_OPERATE_FAIL_ASSIGN_NOT_SELF);
     }
 
+    /**
+     * 验证 validateTask 在 approving 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testValidateTask_approving() {
         // 准备参数：向后加签的父任务，已审批通过，等待加签任务审批
@@ -113,22 +152,29 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
         when(task.getTaskLocalVariables()).thenReturn(Map.of(BpmnVariableConstants.TASK_VARIABLE_STATUS,
                 BpmTaskStatusEnum.APPROVING.getStatus()));
 
-        // 调用，并断言异常
         assertServiceException(() -> spyService.validateTask(1L, "task-1"), TASK_OPERATE_FAIL_APPROVING);
     }
 
+    /**
+     * 验证 validateTaskExists 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testValidateTaskExists_notExists() {
-        // 准备参数
         BpmTaskQueryServiceImpl spyService = spy(taskService);
         doReturn(null).when(spyService).getTask("task-1");
 
-        // 调用，并断言异常
         assertServiceException(() -> spyService.validateTaskExists("task-1"), TASK_NOT_EXISTS);
     }
 
     // ========== Query 查询相关方法 ==========
 
+    /**
+     * 验证 getAllChildrenTaskListByParentTaskId 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetAllChildrenTaskListByParentTaskId_success() {
         // 准备参数：parent -> child1 -> child2；other 属于其它父任务
@@ -137,34 +183,42 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
         TaskEntityImpl child2 = buildTaskEntity("child2", "child1");
         TaskEntityImpl other = buildTaskEntity("other", "unknown");
 
-        // 调用
         List<TaskEntityImpl> result = taskService.getAllChildrenTaskListByParentTaskId("parent",
                 List.of(parent, child1, child2, other));
-        // 断言
         assertEquals(List.of("child1", "child2"), result.stream().map(TaskEntityImpl::getId).toList());
         assertTrue(taskService.getAllChildrenTaskListByParentTaskId("parent", List.of(parent)).isEmpty());
         assertTrue(taskService.getAllChildrenTaskListByParentTaskId("parent", List.<Task>of()).isEmpty());
     }
 
+    /**
+     * 核对 getAttachments 在 filter 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetAttachments_filter() {
-        // 准备参数
         Attachment attachment1 = buildAttachment("task-1", BpmAttachmentTypeEnum.TASK_ATTACHMENT.getType());
         Attachment attachment2 = buildAttachment("task-2", BpmAttachmentTypeEnum.TASK_ATTACHMENT.getType());
         Attachment attachment3 = buildAttachment("task-1", "other");
         when(flowableTaskService.getProcessInstanceAttachments("process-instance-1"))
                 .thenReturn(List.of(attachment1, attachment2, attachment3));
 
-        // 调用
         List<Attachment> result = taskService.getAttachments("process-instance-1", Set.of("task-1"),
                 BpmAttachmentTypeEnum.TASK_ATTACHMENT);
-        // 断言
         assertEquals(List.of(attachment1), result);
         assertEquals(3, taskService.getAttachments("process-instance-1", null, null).size());
     }
 
     // ========== 私有方法 ==========
 
+    /**
+     * 构建任务实体。
+     *
+     * @param id 编号
+     * @param parentTaskId 父级任务编号
+     * @return 任务实体
+     * @since 1.0.0
+     */
     private static TaskEntityImpl buildTaskEntity(String id, String parentTaskId) {
         TaskEntityImpl taskEntity = new TaskEntityImpl();
         taskEntity.setId(id);
@@ -172,6 +226,14 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
         return taskEntity;
     }
 
+    /**
+     * 构造测试附件。
+     *
+     * @param taskId 任务编号
+     * @param type 类型
+     * @return 构造的附件信息
+     * @since 1.0.0
+     */
     private static Attachment buildAttachment(String taskId, String type) {
         AttachmentEntityImpl attachment = new AttachmentEntityImpl();
         attachment.setTaskId(taskId);

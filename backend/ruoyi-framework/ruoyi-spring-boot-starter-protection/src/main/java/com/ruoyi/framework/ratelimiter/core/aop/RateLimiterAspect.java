@@ -17,26 +17,48 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 拦截声明了 {@link RateLimiter} 注解的方法，实现限流操作
+ * 拦截声明了 {@link RateLimiter} 注解的方法，实现限流操作。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Aspect
 @Slf4j
 public class RateLimiterAspect {
 
     /**
-     * RateLimiterKeyResolver 集合
+     * RateLimiterKeyResolver 集合。
+     *
+     * @since 1.0.0
      */
     private final Map<Class<? extends RateLimiterKeyResolver>, RateLimiterKeyResolver> keyResolvers;
 
+    /**
+     * 限流器的Redis读写操作。
+     *
+     * @since 1.0.0
+     */
     private final RateLimiterRedisDAO rateLimiterRedisDAO;
 
+    /**
+     * 创建 RateLimiterAspect 实例并初始化键Resolvers、限流器RedisDAO。
+     *
+     * @param keyResolvers 参与处理的元素集合
+     * @param rateLimiterRedisDAO 限流 Redis DAO
+     * @since 1.0.0
+     */
     public RateLimiterAspect(List<RateLimiterKeyResolver> keyResolvers, RateLimiterRedisDAO rateLimiterRedisDAO) {
         this.keyResolvers = CollectionUtils.convertMap(keyResolvers, RateLimiterKeyResolver::getClass);
         this.rateLimiterRedisDAO = rateLimiterRedisDAO;
     }
 
+    /**
+     * 执行前准备切点。
+     *
+     * @param joinPoint 切面连接点
+     * @param rateLimiter 限流注解
+     * @since 1.0.0
+     */
     @Before("@annotation(rateLimiter)")
     public void beforePointCut(JoinPoint joinPoint, RateLimiter rateLimiter) {
         // 获得 RateLimiterKeyResolver 对象

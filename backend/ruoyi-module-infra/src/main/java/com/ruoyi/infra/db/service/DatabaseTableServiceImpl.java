@@ -23,22 +23,35 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 数据库表 Service 实现类
+ * 数据库表服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 public class DatabaseTableServiceImpl implements DatabaseTableService {
 
     /**
-     * 神通的字段类型转换：TEXT 类型的 JDBC 类型为 OTHER，按 String 处理；其它类型，使用 MyBatis Plus Generator 默认的转换
+     * 神通的字段类型转换：TEXT 类型的 JDBC 类型为 OTHER，按 String 处理；其它类型，使用 MyBatis Plus Generator 默认的转换。
+     *
+     * @since 1.0.0
      */
     static final ITypeConvertHandler OSCAR_TYPE_CONVERT_HANDLER = (globalConfig, typeRegistry, metaInfo) ->
             StrUtil.equalsIgnoreCase(metaInfo.getTypeName(), "TEXT") ? DbColumnType.STRING : typeRegistry.getColumnType(metaInfo);
 
+    /**
+     * 数据源配置服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DataSourceConfigService dataSourceConfigService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<TableInfo> getTableList(Long dataSourceConfigId, String nameLike, String commentLike) {
         List<TableInfo> tables = getTableList0(dataSourceConfigId, null);
@@ -47,11 +60,24 @@ public class DatabaseTableServiceImpl implements DatabaseTableService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public TableInfo getTable(Long dataSourceConfigId, String name) {
         return CollUtil.getFirst(getTableList0(dataSourceConfigId, name));
     }
 
+    /**
+     * 获取表格列表0。
+     *
+     * @param dataSourceConfigId 数据源配置编号
+     * @param name 名称
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     private List<TableInfo> getTableList0(Long dataSourceConfigId, String name) {
         // 获得数据源配置
         DataSourceConfigDO config = dataSourceConfigService.getDataSourceConfig(dataSourceConfigId);

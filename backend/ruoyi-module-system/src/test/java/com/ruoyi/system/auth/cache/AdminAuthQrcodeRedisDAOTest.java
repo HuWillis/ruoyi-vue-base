@@ -26,23 +26,49 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 扫码登录 Redis 原子操作测试
+ * 扫码登录 Redis 原子操作测试。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Import(AdminAuthQrcodeRedisDAO.class)
 // 测试基类同时导入默认和项目 Redis 配置，使用项目配置覆盖默认 Bean。
 @TestPropertySource(properties = "spring.main.allow-bean-definition-overriding=true")
 public class AdminAuthQrcodeRedisDAOTest extends BaseRedisUnitTest {
 
+    /**
+     * 字符串缓存操作模板。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private StringRedisTemplate stringRedisTemplate;
+    /**
+     * 后台认证二维码的Redis读写操作。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminAuthQrcodeRedisDAO dao;
 
+    /**
+     * 二维码编号。
+     *
+     * @since 1.0.0
+     */
     private String qrcodeId;
+    /**
+     * 键。
+     *
+     * @since 1.0.0
+     */
     private String key;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         TenantContextHolder.clear();
@@ -50,12 +76,22 @@ public class AdminAuthQrcodeRedisDAOTest extends BaseRedisUnitTest {
         key = String.format(AUTH_QRCODE, qrcodeId);
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         stringRedisTemplate.delete(key);
         TenantContextHolder.clear();
     }
 
+    /**
+     * 验证 opsForHash 的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateAndWaiting() {
         dao.create(qrcodeId, "hash");
@@ -66,6 +102,11 @@ public class AdminAuthQrcodeRedisDAOTest extends BaseRedisUnitTest {
         assertTrue(stringRedisTemplate.hasKey(key));
     }
 
+    /**
+     * 验证 expire 的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testConfirmDoesNotExtendTtl() {
         dao.create(qrcodeId, "hash");
@@ -78,6 +119,11 @@ public class AdminAuthQrcodeRedisDAOTest extends BaseRedisUnitTest {
         assertEquals(3, stringRedisTemplate.opsForHash().size(key));
     }
 
+    /**
+     * 核对 anotherUserCannotOverwriteConfirmation 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testAnotherUserCannotOverwriteConfirmation() {
         dao.create(qrcodeId, "hash");
@@ -86,6 +132,11 @@ public class AdminAuthQrcodeRedisDAOTest extends BaseRedisUnitTest {
         assertEquals(1L, dao.poll(qrcodeId, "hash").getValue());
     }
 
+    /**
+     * 验证 hasKey 的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testWrongSecretDoesNotConsume() {
         dao.create(qrcodeId, "hash");
@@ -97,6 +148,11 @@ public class AdminAuthQrcodeRedisDAOTest extends BaseRedisUnitTest {
         assertServiceException(() -> dao.poll(qrcodeId, "hash"), AUTH_QRCODE_INVALID);
     }
 
+    /**
+     * 验证 hasKey 的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testMissingKeyIsNotRecreated() {
         assertServiceException(() -> dao.confirm(qrcodeId, 1L), AUTH_QRCODE_INVALID);
@@ -104,6 +160,11 @@ public class AdminAuthQrcodeRedisDAOTest extends BaseRedisUnitTest {
         assertFalse(stringRedisTemplate.hasKey(key));
     }
 
+    /**
+     * 核对 createCannotOverwriteExistingKey 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateCannotOverwriteExistingKey() {
         dao.create(qrcodeId, "hash");
@@ -112,6 +173,11 @@ public class AdminAuthQrcodeRedisDAOTest extends BaseRedisUnitTest {
         assertEquals(1L, dao.poll(qrcodeId, "hash").getValue());
     }
 
+    /**
+     * 核对 delete 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTenantIsolation() {
         // 准备参数：租户 7 创建二维码。
@@ -132,6 +198,12 @@ public class AdminAuthQrcodeRedisDAOTest extends BaseRedisUnitTest {
         }
     }
 
+    /**
+     * 验证 hasKey 的否定判断。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testConcurrentClaimOnlyOneWinner() throws Exception {
         dao.create(qrcodeId, "hash");

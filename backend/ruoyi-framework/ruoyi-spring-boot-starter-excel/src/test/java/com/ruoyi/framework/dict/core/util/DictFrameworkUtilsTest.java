@@ -18,40 +18,59 @@ import static org.mockito.Mockito.when;
 
 /**
  * {@link DictFrameworkUtils} 的单元测试
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class DictFrameworkUtilsTest extends BaseMockitoUnitTest {
 
+    /**
+     * 模拟字典数据跨模块接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private DictDataCommonApi dictDataApi;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         DictFrameworkUtils.init(dictDataApi);
         DictFrameworkUtils.clearCache();
     }
 
+    /**
+     * 核对 parseDictDataLabel 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testParseDictDataLabel() {
-        // mock 数据
         List<DictDataRespDTO> dictDatas = ListUtil.of(
                 randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("cat").setLabel("猫")),
                 randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("dog").setLabel("狗"))
         );
-        // mock 方法
         when(dictDataApi.getDictDataList(eq("animal"))).thenReturn(dictDatas);
 
         // 断言返回值
         assertEquals("狗", DictFrameworkUtils.parseDictDataLabel("animal", "dog"));
     }
 
+    /**
+     * 核对 parseDictDataValue 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testParseDictDataValue() {
-        // mock 数据
         List<DictDataRespDTO> dictDatas = ListUtil.of(
                 randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("cat").setLabel("猫")),
                 randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("dog").setLabel("狗"))
         );
-        // mock 方法
         when(dictDataApi.getDictDataList(eq("animal"))).thenReturn(dictDatas);
 
         // 断言返回值

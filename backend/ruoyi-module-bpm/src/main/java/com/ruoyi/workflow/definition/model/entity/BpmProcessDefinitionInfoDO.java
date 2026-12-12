@@ -25,10 +25,12 @@ import org.flowable.engine.repository.ProcessDefinition;
 import java.util.List;
 
 /**
- * BPM 流程定义的拓信息
+ * BPM 流程定义的扩展信息，映射表 {@code bpm_process_definition_info}。
+ *
  * 主要解决 Flowable {@link org.flowable.engine.repository.ProcessDefinition} 不支持拓展字段，所以新建该表
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName(value = "bpm_process_definition_info", autoResultMap = true)
 @KeySequence("bpm_process_definition_info_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -39,109 +41,141 @@ import java.util.List;
 public class BpmProcessDefinitionInfoDO extends BaseDO {
 
     /**
-     * 编号
+     * 编号。
+     *
+     * @since 1.0.0
      */
     @TableId
     private Long id;
     /**
-     * 流程定义的编号
+     * 流程定义的编号。
      *
      * 关联 {@link ProcessDefinition#getId()} 属性
+     *
+     * @since 1.0.0
      */
     private String processDefinitionId;
     /**
-     * 流程模型的编号
+     * 流程模型的编号。
      *
      * 关联 {@link Model#getId()} 属性
+     *
+     * @since 1.0.0
      */
     private String modelId;
     /**
-     * 流程模型的类型
+     * 流程模型的类型。
      *
      * 枚举 {@link BpmModelTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer modelType;
 
     /**
-     * 流程分类的编码
+     * 流程分类的编码。
      *
      * 关联 {@link BpmCategoryDO#getCode()}
      *
      * 为什么要存储？原因是，{@link ProcessDefinition#getCategory()} 无法设置
+     *
+     * @since 1.0.0
      */
     private String category;
     /**
-     * 图标
+     * 图标。
+     *
+     * @since 1.0.0
      */
     private String icon;
     /**
-     * 描述
+     * 描述。
+     *
+     * @since 1.0.0
      */
     private String description;
 
     /**
-     * 表单类型
+     * 表单类型。
      *
      * 枚举 {@link BpmModelFormTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer formType;
     /**
-     * 动态表单编号
+     * 动态表单编号。
      *
      * 在表单类型为 {@link BpmModelFormTypeEnum#NORMAL} 时
      *
      * 关联 {@link BpmFormDO#getId()}
+     *
+     * @since 1.0.0
      */
     private Long formId;
     /**
-     * 表单的配置
+     * 表单的配置。
      *
      * 在表单类型为 {@link BpmModelFormTypeEnum#NORMAL} 时
      *
      * 冗余 {@link BpmFormDO#getConf()}
+     *
+     * @since 1.0.0
      */
     private String formConf;
     /**
-     * 表单项的数组
+     * 表单项的数组。
      *
      * 在表单类型为 {@link BpmModelFormTypeEnum#NORMAL} 时
      *
      * 冗余 {@link BpmFormDO#getFields()}
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private List<String> formFields;
     /**
-     * 自定义表单的提交路径，使用 Vue 的路由地址
+     * 自定义表单的提交路径，使用 Vue 的路由地址。
      *
      * 在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时
+     *
+     * @since 1.0.0
      */
     private String formCustomCreatePath;
     /**
-     * 自定义表单的查看路径，使用 Vue 的路由地址
+     * 自定义表单的查看路径，使用 Vue 的路由地址。
      *
      * 在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时
+     *
+     * @since 1.0.0
      */
     private String formCustomViewPath;
 
     /**
-     * SIMPLE 设计器模型数据 json 格式
+     * SIMPLE 设计器模型数据 json 格式。
      *
      * 目的：当使用仿钉钉设计器时。流程模型发布的时候，需要保存流程模型设计器的快照数据。
+     *
+     * @since 1.0.0
      */
     private String simpleModel;
     /**
-     * 是否可见
+     * 是否可见。
      *
      * 目的：如果 false 不可见，则不展示在“发起流程”的列表里
+     *
+     * @since 1.0.0
      */
     private Boolean visible;
     /**
-     * 排序值
+     * 排序值。
+     *
+     * @since 1.0.0
      */
     private Long sort;
 
     /**
-     * 可发起用户编号数组
+     * 可发起用户编号数组。
      *
      * 关联 {@link AdminUserRespDTO#getId()} 字段的数组
      *
@@ -150,85 +184,113 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
      * 它和 {@link #visible} 的区别在于：
      * 1. {@link #visible} 只是决定是否可见。即使不可见，还是可以发起
      * 2. startUserIds 决定某个用户是否可以发起。如果该用户不可发起，则他也是不可见的
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = LongListTypeHandler.class) // 为了可以使用 find_in_set 进行过滤
     private List<Long> startUserIds;
 
     /**
-     * 可发起部门编号数组
+     * 可发起部门编号数组。
      *
      * 关联 {@link AdminUserRespDTO#getDeptId()} 字段的数组
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = LongListTypeHandler.class)
     private List<Long> startDeptIds;
 
     /**
-     * 可管理用户编号数组
+     * 可管理用户编号数组。
      *
      * 关联 {@link AdminUserRespDTO#getId()} 字段的数组
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = LongListTypeHandler.class) // 为了可以使用 find_in_set 进行过滤
     private List<Long> managerUserIds;
 
     /**
-     * 是否允许撤销审批中的申请
+     * 是否允许撤销审批中的申请。
+     *
+     * @since 1.0.0
      */
     private Boolean allowCancelRunningProcess;
 
     /**
-     * 是否允许审批人撤回任务
+     * 是否允许审批人撤回任务。
+     *
+     * @since 1.0.0
      */
     private Boolean allowWithdrawTask;
 
     /**
-     * 流程 ID 规则
+     * 流程 ID 规则。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private BpmModelMetaInfoVO.ProcessIdRule processIdRule;
 
     /**
-     * 自动去重类型
+     * 自动去重类型。
      *
      * 枚举 {@link BpmAutoApproveTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer autoApprovalType;
 
     /**
-     * 标题设置
+     * 标题设置。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private BpmModelMetaInfoVO.TitleSetting titleSetting;
     /**
-     * 摘要设置
+     * 摘要设置。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private BpmModelMetaInfoVO.SummarySetting summarySetting;
 
     /**
-     * 流程前置通知设置
+     * 流程前置通知设置。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private BpmModelMetaInfoVO.HttpRequestSetting processBeforeTriggerSetting;
     /**
-     * 流程后置通知设置
+     * 流程后置通知设置。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private BpmModelMetaInfoVO.HttpRequestSetting processAfterTriggerSetting;
 
     /**
-     * 任务前置通知设置
+     * 任务前置通知设置。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private BpmModelMetaInfoVO.HttpRequestSetting taskBeforeTriggerSetting;
 
     /**
-     * 任务后置通知设置
+     * 任务后置通知设置。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private BpmModelMetaInfoVO.HttpRequestSetting taskAfterTriggerSetting;
 
     /**
-     * 自定义打印模板设置
+     * 自定义打印模板设置。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private BpmModelMetaInfoVO.PrintTemplateSetting printTemplateSetting;

@@ -15,18 +15,22 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Map 工具类
+ * Map 工具类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class MapUtils {
 
     /**
-     * 从哈希表表中，获得 keys 对应的所有 value 数组
+     * 从哈希表表中，获取 keys 对应的所有 value 数组。
      *
+     * @param <K> 键的类型
+     * @param <V> 值的类型
      * @param multimap 哈希表
-     * @param keys keys
+     * @param keys 键集合
      * @return value 数组
+     * @since 1.0.0
      */
     public static <K, V> List<V> getList(Multimap<K, V> multimap, Collection<K> keys) {
         List<V> result = new ArrayList<>();
@@ -41,13 +45,17 @@ public class MapUtils {
     }
 
     /**
-     * 从哈希表查找到 key 对应的 value，然后进一步处理
+     * 从哈希表查找到 key 对应的 value，然后进一步处理。
+     *
      * key 为 null 时, 不处理
      * 注意，如果查找到的 value 为 null 时，不进行处理
      *
+     * @param <K> 键的类型
+     * @param <V> 值的类型
      * @param map 哈希表
-     * @param key key
+     * @param key 键
      * @param consumer 进一步处理的逻辑
+     * @since 1.0.0
      */
     public static <K, V> void findAndThen(Map<K, V> map, K key, Consumer<V> consumer) {
         if (ObjUtil.isNull(key) || CollUtil.isEmpty(map)) {
@@ -60,6 +68,15 @@ public class MapUtils {
         consumer.accept(value);
     }
 
+    /**
+     * 根据键提取规则建立对象索引。
+     *
+     * @param <K> 键的类型
+     * @param <V> 值的类型
+     * @param keyValues 键值
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
+     */
     public static <K, V> Map<K, V> convertMap(List<KeyValue<K, V>> keyValues) {
         Map<K, V> map = Maps.newLinkedHashMapWithExpectedSize(keyValues.size());
         keyValues.forEach(keyValue -> map.put(keyValue.getKey(), keyValue.getValue()));
@@ -67,23 +84,25 @@ public class MapUtils {
     }
 
     /**
-     * 从 Map 中获取 BigDecimal 值
+     * 从 Map 中获取 BigDecimal 值。
      *
      * @param map Map 数据源
      * @param key 键名
      * @return BigDecimal 值，解析失败或值为 null 时返回 null
+     * @since 1.0.0
      */
     public static BigDecimal getBigDecimal(Map<String, ?> map, String key) {
         return getBigDecimal(map, key, null);
     }
 
     /**
-     * 从 Map 中获取 BigDecimal 值
+     * 从 Map 中获取 BigDecimal 值。
      *
-     * @param map          Map 数据源
-     * @param key          键名
+     * @param map Map 数据源
+     * @param key 键名
      * @param defaultValue 默认值
      * @return BigDecimal 值，解析失败或值为 null 时返回默认值
+     * @since 1.0.0
      */
     public static BigDecimal getBigDecimal(Map<String, ?> map, String key, BigDecimal defaultValue) {
         if (map == null) {

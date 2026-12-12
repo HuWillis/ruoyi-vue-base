@@ -16,26 +16,50 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 拦截声明了 {@link Idempotent} 注解的方法，实现幂等操作
+ * 拦截声明了 {@link Idempotent} 注解的方法，实现幂等操作。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Aspect
 @Slf4j
 public class IdempotentAspect {
 
     /**
-     * IdempotentKeyResolver 集合
+     * IdempotentKeyResolver 集合。
+     *
+     * @since 1.0.0
      */
     private final Map<Class<? extends IdempotentKeyResolver>, IdempotentKeyResolver> keyResolvers;
 
+    /**
+     * 幂等的Redis读写操作。
+     *
+     * @since 1.0.0
+     */
     private final IdempotentRedisDAO idempotentRedisDAO;
 
+    /**
+     * 创建 IdempotentAspect 实例并初始化键Resolvers、幂等RedisDAO。
+     *
+     * @param keyResolvers 参与处理的元素集合
+     * @param idempotentRedisDAO 幂等 Redis DAO
+     * @since 1.0.0
+     */
     public IdempotentAspect(List<IdempotentKeyResolver> keyResolvers, IdempotentRedisDAO idempotentRedisDAO) {
         this.keyResolvers = CollectionUtils.convertMap(keyResolvers, IdempotentKeyResolver::getClass);
         this.idempotentRedisDAO = idempotentRedisDAO;
     }
 
+    /**
+     * 在切点命中的方法执行前后应用拦截逻辑。
+     *
+     * @param joinPoint 切面连接点
+     * @param idempotent 幂等注解
+     * @return 被拦截方法的执行结果
+     * @throws Throwable 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @Around(value = "@annotation(idempotent)")
     public Object aroundPointCut(ProceedingJoinPoint joinPoint, Idempotent idempotent) throws Throwable {
         // 获得 IdempotentKeyResolver

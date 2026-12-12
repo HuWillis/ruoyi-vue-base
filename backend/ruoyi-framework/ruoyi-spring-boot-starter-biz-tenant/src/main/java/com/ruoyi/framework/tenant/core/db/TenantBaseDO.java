@@ -5,16 +5,19 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * 拓展多租户的 BaseDO 基类
+ * 拓展多租户的 BaseDO 基类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
 public abstract class TenantBaseDO extends BaseDO {
 
     /**
-     * 多租户编号
+     * 多租户编号。
+     *
+     * @since 1.0.0
      */
     private Long tenantId;
 

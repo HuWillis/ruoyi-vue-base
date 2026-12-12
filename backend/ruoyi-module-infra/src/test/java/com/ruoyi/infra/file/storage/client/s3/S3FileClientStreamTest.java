@@ -24,13 +24,29 @@ import static org.mockito.Mockito.*;
 /**
  * {@link S3FileClient} 文件流读写的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class S3FileClientStreamTest {
 
+    /**
+     * S3文件客户端。
+     *
+     * @since 1.0.0
+     */
     private S3FileClient fileClient;
+    /**
+     * S3客户端。
+     *
+     * @since 1.0.0
+     */
     private S3Client s3Client;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         // 不建立真实连接：公开访问不需要签名，只注入 SDK 客户端
@@ -43,6 +59,11 @@ public class S3FileClientStreamTest {
         ReflectionTestUtils.setField(fileClient, "client", s3Client);
     }
 
+    /**
+     * 验证 upload 在流式传输时的结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpload_stream() {
         // 准备参数：超过 SDK 默认可回退长度（128KB）的内容
@@ -61,7 +82,6 @@ public class S3FileClientStreamTest {
             return PutObjectResponse.builder().build();
         });
 
-        // 调用
         String url = fileClient.upload(new ByteArrayInputStream(content), content.length, "docs/a.txt", "text/plain");
 
         // 断言：按实际长度上传完整内容，不走字节数组上传
@@ -72,15 +92,19 @@ public class S3FileClientStreamTest {
         assertEquals("docs/a.txt", requestRef.get().key());
     }
 
+    /**
+     * 核对 getStream 在 returnSdkResponseStream 场景下的调用参数与执行次数。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetStream_returnSdkResponseStream() throws Exception {
-        // 准备参数
         InputStream content = spy(new ByteArrayInputStream(new byte[]{1, 2}));
         ResponseInputStream<GetObjectResponse> response = new ResponseInputStream<>(
                 GetObjectResponse.builder().contentLength(2L).build(), AbortableInputStream.create(content));
         when(s3Client.getObject(any(GetObjectRequest.class))).thenReturn(response);
 
-        // 调用
         try (InputStream input = fileClient.getStream("docs/a.txt")) {
             assertSame(response, input);
             assertArrayEquals(new byte[]{1, 2}, input.readAllBytes());
@@ -90,9 +114,14 @@ public class S3FileClientStreamTest {
         verify(content).close();
     }
 
+    /**
+     * 核对 getContent 在 closeResponseStream 场景下的调用参数与执行次数。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetContent_closeResponseStream() throws Exception {
-        // 准备参数
         InputStream content = spy(new ByteArrayInputStream(new byte[]{1, 2}));
         when(s3Client.getObject(any(GetObjectRequest.class))).thenReturn(new ResponseInputStream<>(
                 GetObjectResponse.builder().build(), AbortableInputStream.create(content)));

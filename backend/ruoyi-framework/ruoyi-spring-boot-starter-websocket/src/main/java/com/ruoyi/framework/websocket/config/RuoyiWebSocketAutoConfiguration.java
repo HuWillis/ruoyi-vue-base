@@ -37,9 +37,10 @@ import org.springframework.web.socket.server.HandshakeInterceptor;
 import java.util.List;
 
 /**
- * WebSocket 自动配置
+ * WebSocket 自动配置。
  *
- * @author xingyu4j
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AutoConfiguration(before = RuoyiRedisMQConsumerAutoConfiguration.class) // before RuoyiRedisMQConsumerAutoConfiguration 的原因是，需要保证 RedisWebSocketMessageConsumer 先创建，才能创建 RedisMessageListenerContainer
 @EnableWebSocket // 开启 websocket
@@ -47,6 +48,15 @@ import java.util.List;
 @EnableConfigurationProperties(WebSocketProperties.class)
 public class RuoyiWebSocketAutoConfiguration {
 
+    /**
+     * 配置WebSocket端点及其握手拦截器。
+     *
+     * @param handshakeInterceptors 输入元素数组
+     * @param webSocketHandler WebSocket消息处理器
+     * @param webSocketProperties WebSocket 配置项
+     * @return 交由 Spring 管理的 WebSocketConfigurer 实例
+     * @since 1.0.0
+     */
     @Bean
     public WebSocketConfigurer webSocketConfigurer(HandshakeInterceptor[] handshakeInterceptors,
                                                    WebSocketHandler webSocketHandler,
@@ -59,11 +69,25 @@ public class RuoyiWebSocketAutoConfiguration {
                 .setAllowedOriginPatterns("*");
     }
 
+    /**
+     * 在WebSocket握手时将登录身份写入会话。
+     *
+     * @return 交由 Spring 管理的 HandshakeInterceptor 实例
+     * @since 1.0.0
+     */
     @Bean
     public HandshakeInterceptor handshakeInterceptor() {
         return new LoginUserHandshakeInterceptor();
     }
 
+    /**
+     * 分派WebSocket连接事件和客户端消息。
+     *
+     * @param sessionManager 会话管理器
+     * @param messageListeners 参与处理的元素集合
+     * @return 交由 Spring 管理的 WebSocketHandler 实例
+     * @since 1.0.0
+     */
     @Bean
     public WebSocketHandler webSocketHandler(WebSocketSessionManager sessionManager,
                                              List<? extends WebSocketMessageListener<?>> messageListeners) {
@@ -73,11 +97,24 @@ public class RuoyiWebSocketAutoConfiguration {
         return new WebSocketSessionHandlerDecorator(messageHandler, sessionManager);
     }
 
+    /**
+     * 维护用户和WebSocket连接之间的映射。
+     *
+     * @return 交由 Spring 管理的 WebSocketSessionManager 实例
+     * @since 1.0.0
+     */
     @Bean
     public WebSocketSessionManager webSocketSessionManager() {
         return new WebSocketSessionManagerImpl();
     }
 
+    /**
+     * 配置WebSocket握手地址的访问规则。
+     *
+     * @param webSocketProperties WebSocket 配置项
+     * @return 交由 Spring 管理的 WebSocketAuthorizeRequestsCustomizer 实例
+     * @since 1.0.0
+     */
     @Bean
     public WebSocketAuthorizeRequestsCustomizer webSocketAuthorizeRequestsCustomizer(WebSocketProperties webSocketProperties) {
         return new WebSocketAuthorizeRequestsCustomizer(webSocketProperties);
@@ -85,10 +122,23 @@ public class RuoyiWebSocketAutoConfiguration {
 
     // ==================== Sender 相关 ====================
 
+    /**
+     * 装配本地WebSocket消息发送器组件。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnProperty(prefix = "ruoyi.websocket", name = "sender-type", havingValue = "local", matchIfMissing = true)
     public static class LocalWebSocketMessageSenderConfiguration {
 
+        /**
+         * 注册本地WebSocket消息发送器。
+         *
+         * @param sessionManager 会话管理器
+         * @return 交由 Spring 管理的 LocalWebSocketMessageSender 实例
+         * @since 1.0.0
+         */
         @Bean
         public LocalWebSocketMessageSender localWebSocketMessageSender(WebSocketSessionManager sessionManager) {
             return new LocalWebSocketMessageSender(sessionManager);
@@ -96,16 +146,37 @@ public class RuoyiWebSocketAutoConfiguration {
 
     }
 
+    /**
+     * 装配RedisWebSocket消息发送器组件。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnProperty(prefix = "ruoyi.websocket", name = "sender-type", havingValue = "redis")
     public static class RedisWebSocketMessageSenderConfiguration {
 
+        /**
+         * 注册RedisWebSocket消息发送器。
+         *
+         * @param sessionManager 会话管理器
+         * @param redisMQTemplate Redis MQ 操作模板类
+         * @return 交由 Spring 管理的 RedisWebSocketMessageSender 实例
+         * @since 1.0.0
+         */
         @Bean
         public RedisWebSocketMessageSender redisWebSocketMessageSender(WebSocketSessionManager sessionManager,
                                                                        RedisMQTemplate redisMQTemplate) {
             return new RedisWebSocketMessageSender(sessionManager, redisMQTemplate);
         }
 
+        /**
+         * 注册RedisWebSocket消息消费者。
+         *
+         * @param redisWebSocketMessageSender 基于Redis的WebSocket发送器
+         * @return 交由 Spring 管理的 RedisWebSocketMessageConsumer 实例
+         * @since 1.0.0
+         */
         @Bean
         public RedisWebSocketMessageConsumer redisWebSocketMessageConsumer(
                 RedisWebSocketMessageSender redisWebSocketMessageSender) {
@@ -114,10 +185,25 @@ public class RuoyiWebSocketAutoConfiguration {
 
     }
 
+    /**
+     * 装配RocketMQWebSocket消息发送器组件。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnProperty(prefix = "ruoyi.websocket", name = "sender-type", havingValue = "rocketmq")
     public static class RocketMQWebSocketMessageSenderConfiguration {
 
+        /**
+         * 注册RocketMQWebSocket消息发送器。
+         *
+         * @param sessionManager 会话管理器
+         * @param rocketMQTemplate RocketMQ消息发送模板
+         * @param webSocketProperties WebSocket 配置项
+         * @return 交由 Spring 管理的 RocketMQWebSocketMessageSender 实例
+         * @since 1.0.0
+         */
         @Bean
         public RocketMQWebSocketMessageSender rocketMQWebSocketMessageSender(
                 WebSocketSessionManager sessionManager, RocketMQTemplate rocketMQTemplate,
@@ -127,6 +213,13 @@ public class RuoyiWebSocketAutoConfiguration {
             return new RocketMQWebSocketMessageSender(sessionManager, rocketMQTemplate, topic);
         }
 
+        /**
+         * 注册RocketMQWebSocket消息消费者。
+         *
+         * @param rocketMQWebSocketMessageSender 基于RocketMQ的WebSocket发送器
+         * @return 交由 Spring 管理的 RocketMQWebSocketMessageConsumer 实例
+         * @since 1.0.0
+         */
         @Bean
         public RocketMQWebSocketMessageConsumer rocketMQWebSocketMessageConsumer(
                 RocketMQWebSocketMessageSender rocketMQWebSocketMessageSender) {
@@ -135,10 +228,25 @@ public class RuoyiWebSocketAutoConfiguration {
 
     }
 
+    /**
+     * 装配RabbitMQWebSocket消息发送器组件。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnProperty(prefix = "ruoyi.websocket", name = "sender-type", havingValue = "rabbitmq")
     public static class RabbitMQWebSocketMessageSenderConfiguration {
 
+        /**
+         * 注册RabbitMQWebSocket消息发送器。
+         *
+         * @param sessionManager 会话管理器
+         * @param rabbitTemplate RabbitMQ消息发送模板
+         * @param websocketTopicExchange WebSocket消息主题交换机
+         * @return 交由 Spring 管理的 RabbitMQWebSocketMessageSender 实例
+         * @since 1.0.0
+         */
         @Bean
         public RabbitMQWebSocketMessageSender rabbitMQWebSocketMessageSender(
                 WebSocketSessionManager sessionManager, RabbitTemplate rabbitTemplate,
@@ -146,6 +254,13 @@ public class RuoyiWebSocketAutoConfiguration {
             return new RabbitMQWebSocketMessageSender(sessionManager, rabbitTemplate, websocketTopicExchange);
         }
 
+        /**
+         * 注册RabbitMQWebSocket消息消费者。
+         *
+         * @param rabbitMQWebSocketMessageSender 基于RabbitMQ的WebSocket发送器
+         * @return 交由 Spring 管理的 RabbitMQWebSocketMessageConsumer 实例
+         * @since 1.0.0
+         */
         @Bean
         public RabbitMQWebSocketMessageConsumer rabbitMQWebSocketMessageConsumer(
                 RabbitMQWebSocketMessageSender rabbitMQWebSocketMessageSender) {
@@ -153,7 +268,11 @@ public class RuoyiWebSocketAutoConfiguration {
         }
 
         /**
-         * 创建 Topic Exchange
+         * 创建 Topic Exchange。
+         *
+         * @param webSocketProperties WebSocket 配置项
+         * @return 交由 Spring 管理的 TopicExchange 实例
+         * @since 1.0.0
          */
         @Bean
         public TopicExchange websocketTopicExchange(WebSocketProperties webSocketProperties) {
@@ -166,10 +285,25 @@ public class RuoyiWebSocketAutoConfiguration {
 
     }
 
+    /**
+     * 装配KafkaWebSocket消息发送器组件。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnProperty(prefix = "ruoyi.websocket", name = "sender-type", havingValue = "kafka")
     public static class KafkaWebSocketMessageSenderConfiguration {
 
+        /**
+         * 注册KafkaWebSocket消息发送器。
+         *
+         * @param sessionManager 会话管理器
+         * @param kafkaTemplate Kafka消息发送模板
+         * @param webSocketProperties WebSocket 配置项
+         * @return 交由 Spring 管理的 KafkaWebSocketMessageSender 实例
+         * @since 1.0.0
+         */
         @Bean
         public KafkaWebSocketMessageSender kafkaWebSocketMessageSender(
                 WebSocketSessionManager sessionManager, KafkaTemplate<Object, Object> kafkaTemplate,
@@ -179,6 +313,13 @@ public class RuoyiWebSocketAutoConfiguration {
             return new KafkaWebSocketMessageSender(sessionManager, kafkaTemplate, topic);
         }
 
+        /**
+         * 注册KafkaWebSocket消息消费者。
+         *
+         * @param kafkaWebSocketMessageSender 基于Kafka的WebSocket发送器
+         * @return 交由 Spring 管理的 KafkaWebSocketMessageConsumer 实例
+         * @since 1.0.0
+         */
         @Bean
         public KafkaWebSocketMessageConsumer kafkaWebSocketMessageConsumer(
                 KafkaWebSocketMessageSender kafkaWebSocketMessageSender) {

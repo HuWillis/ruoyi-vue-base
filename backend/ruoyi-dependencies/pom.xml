@@ -16,13 +16,10 @@
     <properties>
         <revision>1.0.0-SNAPSHOT</revision>
         <flatten-maven-plugin.version>1.7.2</flatten-maven-plugin.version>
-        <!-- 统一依赖管理 -->
         <spring.boot.version>3.5.16</spring.boot.version>
         <kotlin.version>2.1.21</kotlin.version>
-        <!-- Web 相关 -->
         <springdoc.version>2.8.17</springdoc.version>
         <knife4j.version>4.5.0</knife4j.version>
-        <!-- DB 相关 -->
         <druid.version>1.2.28</druid.version>
         <mybatis.version>3.5.19</mybatis.version>
         <mybatis-plus.version>3.5.18.1</mybatis-plus.version>
@@ -39,22 +36,16 @@
         <opengauss.jdbc.version>7.0.0-og</opengauss.jdbc.version>
         <taos.version>3.10.0</taos.version>
         <sap.hana.jdbc.version>2.30.12</sap.hana.jdbc.version>
-        <iotdb.version>2.0.8</iotdb.version>  <!-- TODO 特殊：暂不升级 2.0.10/2.0.11，其 TablePreparedStatement.execute 不设置 ResultSet，导致 Mapper 的 SELECT 为空、COUNT 为 null -->
-        <!-- 消息队列 -->
+        <iotdb.version>2.0.8</iotdb.version>  <!-- 暂不升级 2.0.10/2.0.11，其 TablePreparedStatement.execute 不设置 ResultSet，导致 Mapper 的 SELECT 为空、COUNT 为 null -->
         <rocketmq-spring.version>2.3.6</rocketmq-spring.version>
-        <!-- 服务保障相关 -->
         <lock4j.version>2.2.7</lock4j.version>
-        <!-- 监控相关 -->
         <skywalking.version>9.8.0</skywalking.version>
         <spring-boot-admin.version>3.5.11</spring-boot-admin.version>
         <opentelemetry.version>1.68.0</opentelemetry.version>
-        <!-- Test 测试相关 -->
         <podam.version>8.0.2.RELEASE</podam.version>
         <jedis-mock.version>1.1.21</jedis-mock.version>
         <mockito-inline.version>5.2.0</mockito-inline.version>
-        <!-- Bpm 工作流相关 -->
         <flowable.version>8.0.0</flowable.version>
-        <!-- 工具类相关 -->
         <anji-plus-captcha.version>2.0.0</anji-plus-captcha.version>
         <jsoup.version>1.24.1</jsoup.version>
         <sensitive-word.version>0.29.5</sensitive-word.version>
@@ -85,7 +76,6 @@
         <j2mod.version>3.4.0</j2mod.version>
         <rhino.version>1.9.2</rhino.version>
         <nashorn.version>15.6</nashorn.version>
-        <!-- 三方云服务相关 -->
         <awssdk.version>2.59.4</awssdk.version>
         <justauth.version>1.16.7</justauth.version>
         <justauth-starter.version>1.4.0</justauth-starter.version>
@@ -95,24 +85,18 @@
         <weixin-java.version>4.8.6-20261108.214338</weixin-java.version>
         <bouncycastle.version>1.87</bouncycastle.version>
         <alipay-sdk-java.version>4.40.1067.ALL</alipay-sdk-java.version>
-        <!-- AI 相关 -->
         <spring-ai.version>2.1.0-jdk17-preview-20261118</spring-ai.version>
         <spring-ai-alibaba.version>1.1.2.2-jdk17-20261119</spring-ai-alibaba.version>
         <tinyflow.version>1.2.6</tinyflow.version>
-        <!-- https://mvnrepository.com/artifact/com.volcengine/volcengine-java-sdk-ark-runtime -->
-        <!-- 注意：使用 volcengine-java-sdk-ark-runtime 系列（2.0.0 起兼容 Jackson 2.20+ 的 PropertyNamingStrategies），
-             与 TinyFlow 间接依赖的同名构件统一为该版本；不使用 com.volcengine:ark-runtime（0.17.0 仍引用已移除的 SNAKE_CASE） -->
         <volcengine-ark-runtime.version>2.0.34</volcengine-ark-runtime.version>
         <tencentcloud-sdk.version>3.1.1373</tencentcloud-sdk.version>
         <volc-sdk.version>1.0.221</volc-sdk.version>
-        <!-- https://mvnrepository.com/artifact/com.alibaba/dashscope-sdk-java -->
-        <!-- 注意：显式声明，覆盖 TinyFlow（agents-flex-image-qwen）间接引入的 2.18.2 -->
         <dashscope-sdk.version>2.23.6</dashscope-sdk.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
-            <!-- 统一依赖管理 -->
+            <!-- 导入 BOM，对齐 Netty 各网络组件的版本。 @since 1.0.0 -->
             <dependency>
                 <groupId>io.netty</groupId>
                 <artifactId>netty-bom</artifactId>
@@ -120,6 +104,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!-- 导入 BOM，对齐 OpenTelemetry API、SDK 与导出器的版本。 @since 1.0.0 -->
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-bom</artifactId>
@@ -127,6 +112,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!-- 导入 BOM，对齐 Kotlin 运行库版本。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-bom</artifactId>
@@ -134,6 +120,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!-- 导入 BOM，对齐 OkHttp 客户端组件的版本。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.squareup.okhttp3</groupId>
                 <artifactId>okhttp-bom</artifactId>
@@ -141,6 +128,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!-- 导入 BOM，对齐 Okio 输入输出组件的版本。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.squareup.okio</groupId>
                 <artifactId>okio-bom</artifactId>
@@ -148,6 +136,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!-- 导入 BOM，对齐 Spring Boot 管理的基础依赖版本。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
@@ -156,61 +145,66 @@
                 <scope>import</scope>
             </dependency>
 
-            <!-- 业务组件 -->
+            <!-- 管理依赖版本，用于通过注解记录业务操作日志。排除自带的 Spring Boot 依赖，沿用工程版本。 @since 1.0.0 -->
             <dependency>
                 <groupId>io.github.mouzt</groupId>
                 <artifactId>bizlog-sdk</artifactId>
                 <version>${bizlog-sdk.version}</version>
                 <exclusions>
-                    <exclusion> <!-- 排除掉springboot依赖使用项目的 -->
+                    <exclusion>
                         <groupId>org.springframework.boot</groupId>
                         <artifactId>spring-boot-starter</artifactId>
                     </exclusion>
                 </exclusions>
             </dependency>
+            <!-- 管理依赖版本，用于传递租户上下文并隔离租户数据。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-biz-tenant</artifactId>
                 <version>${revision}</version>
             </dependency>
+            <!-- 管理依赖版本，用于按数据权限规则限制查询范围。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-biz-data-permission</artifactId>
                 <version>${revision}</version>
             </dependency>
+            <!-- 管理依赖版本，用于根据 IP 地址解析归属地。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-biz-ip</artifactId>
                 <version>${revision}</version>
             </dependency>
 
-            <!-- Spring 核心 -->
+            <!-- 管理依赖版本，用于编译时生成配置属性元数据供 IDE 提示。 @since 1.0.0 -->
             <dependency>
-                <!-- 用于生成自定义的 Spring @ConfigurationProperties 配置类的说明文件 -->
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-configuration-processor</artifactId>
                 <version>${spring.boot.version}</version>
             </dependency>
 
-            <!-- Web 相关 -->
+            <!-- 管理依赖版本，用于统一处理 HTTP 请求、响应和接口异常。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-web</artifactId>
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于解析登录身份并执行接口授权。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-security</artifactId>
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于管理 WebSocket 会话并向客户端推送消息。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-websocket</artifactId>
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于提供基于 OpenAPI 3 的接口调试页面。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>
                 <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
@@ -222,64 +216,72 @@
                     </exclusion>
                 </exclusions>
             </dependency>
+            <!-- 管理依赖版本，用于使用 OpenAPI 注解描述接口和请求模型。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
                 <version>${springdoc.version}</version>
             </dependency>
 
-            <!-- DB 相关 -->
+            <!-- 管理依赖版本，用于复用 Mapper 扩展、分页和审计字段填充。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-mybatis</artifactId>
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于装配 Druid 数据库连接池。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.alibaba</groupId>
                 <artifactId>druid-spring-boot-3-starter</artifactId>
                 <version>${druid.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于复用 Mapper 扩展、分页和审计字段填充。 @since 1.0.0 -->
             <dependency>
-                <!-- 注意：必须声明，避免 flowable 和 mybatis-plus 引入的 mybatis 版本不一致！！！ -->
                 <groupId>org.mybatis</groupId>
                 <artifactId>mybatis</artifactId>
                 <version>${mybatis.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于装配 MyBatis-Plus 的 Mapper 与会话工厂。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
                 <version>${mybatis-plus.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于为分页与数据权限拦截器解析和改写 SQL。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-jsqlparser</artifactId>
                 <version>${mybatis-plus.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于将 SQL 解析为可遍历的语法树。 @since 1.0.0 -->
             <dependency>
-                <!-- 注意：必须声明，mybatis-plus-jsqlparser 默认引入的 jsqlparser 5.2 无法解析 Oracle JSON_VALUE RETURNING 等 SQL！！！ -->
                 <groupId>com.github.jsqlparser</groupId>
                 <artifactId>jsqlparser</artifactId>
                 <version>${jsqlparser.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于读取表结构和列元数据以生成代码。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.baomidou</groupId>
-                <artifactId>mybatis-plus-generator</artifactId> <!-- 代码生成器，使用它解析表结构 -->
+                <artifactId>mybatis-plus-generator</artifactId>
                 <version>${mybatis-plus.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于按数据源标识路由数据库连接。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.baomidou</groupId>
-                <artifactId>dynamic-datasource-spring-boot3-starter</artifactId> <!-- 多数据源 -->
+                <artifactId>dynamic-datasource-spring-boot3-starter</artifactId>
                 <version>${dynamic-datasource.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于为 MyBatis-Plus 提供多表关联查询。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.github.yulichang</groupId>
-                <artifactId>mybatis-plus-join-boot-starter</artifactId> <!-- MyBatis 联表查询 -->
+                <artifactId>mybatis-plus-join-boot-starter</artifactId>
                 <version>${mybatis-plus-join.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于装配响应字段翻译服务。 @since 1.0.0 -->
             <dependency>
-                <groupId>org.dromara</groupId> <!-- VO 数据翻译 -->
+                <groupId>org.dromara</groupId>
                 <artifactId>easy-trans-spring-boot-starter</artifactId>
                 <version>${easy-trans.version}</version>
                 <exclusions>
@@ -293,11 +295,13 @@
                     </exclusion>
                 </exclusions>
             </dependency>
+            <!-- 管理依赖版本，用于通过 MyBatis-Plus 查询翻译字段。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.dromara</groupId>
                 <artifactId>easy-trans-mybatis-plus-extend</artifactId>
                 <version>${easy-trans.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于声明字段翻译规则。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.dromara</groupId>
                 <artifactId>easy-trans-anno</artifactId>
@@ -310,12 +314,14 @@
                 </exclusions>
             </dependency>
 
+            <!-- 管理依赖版本，用于装配 Redis 序列化和缓存访问支持。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-redis</artifactId>
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于装配 Redisson 客户端与分布式数据结构。排除默认的 Spring Data Redis 4.1 适配器，改用下方的 3.5 适配器。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.redisson</groupId>
                 <artifactId>redisson-spring-boot-starter</artifactId>
@@ -327,92 +333,104 @@
                     </exclusion>
                     <exclusion>
                         <groupId>org.redisson</groupId>
-                        <!-- Redisson 4.x 默认依赖 redisson-spring-data-41（适配 Spring Data Redis 4.x），排除后使用下方的 spring-data-35 适配 Spring Boot 3.5 -->
                         <artifactId>redisson-spring-data-41</artifactId>
                     </exclusion>
                 </exclusions>
             </dependency>
+            <!-- 管理依赖版本，用于适配 Spring Boot 3.5 使用的 Spring Data Redis 接口。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.redisson</groupId>
                 <artifactId>redisson-spring-data-35</artifactId>
                 <version>${redisson.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于通过 JDBC 访问达梦数据库。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.dameng</groupId>
                 <artifactId>DmJdbcDriver18</artifactId>
                 <version>${dm8.jdbc.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于通过 JDBC 访问 openGauss。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.opengauss</groupId>
                 <artifactId>opengauss-jdbc</artifactId>
                 <version>${opengauss.jdbc.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于通过 JDBC 访问人大金仓数据库。 @since 1.0.0 -->
             <dependency>
                 <groupId>cn.com.kingbase</groupId>
                 <artifactId>kingbase8</artifactId>
                 <version>${kingbase.jdbc.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于通过 JDBC 访问 TDengine 时序数据库。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.taosdata.jdbc</groupId>
                 <artifactId>taos-jdbcdriver</artifactId>
                 <version>${taos.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于通过 JDBC 访问 SAP HANA。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.sap.cloud.db.jdbc</groupId>
                 <artifactId>ngdbc</artifactId>
                 <version>${sap.hana.jdbc.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于通过 JDBC 查询 Apache IoTDB 时序数据。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.apache.iotdb</groupId>
                 <artifactId>iotdb-jdbc</artifactId>
                 <version>${iotdb.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于装配搜索索引与查询支持。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-elasticsearch</artifactId>
                 <version>${revision}</version>
             </dependency>
+            <!-- 管理依赖版本，用于装配 Elasticsearch 的 Mapper 查询支持。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.dromara.easy-es</groupId>
                 <artifactId>easy-es-boot-starter</artifactId>
                 <version>${easy-es.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于提供 Elasticsearch 类型化查询和索引客户端。 @since 1.0.0 -->
             <dependency>
                 <groupId>co.elastic.clients</groupId>
                 <artifactId>elasticsearch-java</artifactId>
                 <version>${elasticsearch-client.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于通过 HTTP 传输 Elasticsearch 请求。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.elasticsearch.client</groupId>
                 <artifactId>elasticsearch-rest-client</artifactId>
                 <version>${elasticsearch-client.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于提供 JSON-P 解析和构造接口。 @since 1.0.0 -->
             <dependency>
                 <groupId>jakarta.json</groupId>
                 <artifactId>jakarta.json-api</artifactId>
                 <version>${jakarta-json.version}</version>
             </dependency>
 
-            <!-- Job 定时任务相关 -->
+            <!-- 管理依赖版本，用于调度并执行 Quartz 定时任务。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-job</artifactId>
                 <version>${revision}</version>
             </dependency>
 
-            <!-- 消息队列相关 -->
+            <!-- 管理依赖版本，用于封装消息发送、消费和中间件适配。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-mq</artifactId>
                 <version>${revision}</version>
             </dependency>
+            <!-- 管理依赖版本，用于装配 RocketMQ 消息生产者和消费者。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.apache.rocketmq</groupId>
                 <artifactId>rocketmq-spring-boot-starter</artifactId>
@@ -425,13 +443,14 @@
                 </exclusions>
             </dependency>
 
-            <!-- 服务保障相关 -->
+            <!-- 管理依赖版本，用于为请求提供限流与幂等控制。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-protection</artifactId>
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于使用 Redisson 实现方法级分布式锁。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>lock4j-redisson-spring-boot-starter</artifactId>
@@ -444,37 +463,42 @@
                 </exclusions>
             </dependency>
 
-            <!-- 监控相关 -->
+            <!-- 管理依赖版本，用于关联请求链路与监控指标。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-monitor</artifactId>
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于读取当前链路上下文并记录遥测信息。 @since 1.0.0 -->
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-api</artifactId>
                 <version>${opentelemetry.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于采集并处理 OpenTelemetry 遥测数据。 @since 1.0.0 -->
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-sdk</artifactId>
                 <version>${opentelemetry.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于通过 OTLP 上报遥测数据。 @since 1.0.0 -->
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-exporter-otlp</artifactId>
                 <version>${opentelemetry.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于在 Logback 日志中关联 SkyWalking 链路标识。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.apache.skywalking</groupId>
                 <artifactId>apm-toolkit-logback-1.x</artifactId>
                 <version>${skywalking.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于提供应用实例的健康监控控制台。 @since 1.0.0 -->
             <dependency>
                 <groupId>de.codecentric</groupId>
-                <artifactId>spring-boot-admin-starter-server</artifactId> <!-- 实现 Spring Boot Admin Server 服务端 -->
+                <artifactId>spring-boot-admin-starter-server</artifactId>
                 <version>${spring-boot-admin.version}</version>
                 <exclusions>
                     <exclusion>
@@ -483,13 +507,14 @@
                     </exclusion>
                 </exclusions>
             </dependency>
+            <!-- 管理依赖版本，用于向 Spring Boot Admin 注册应用实例。 @since 1.0.0 -->
             <dependency>
                 <groupId>de.codecentric</groupId>
-                <artifactId>spring-boot-admin-starter-client</artifactId> <!-- 实现 Spring Boot Admin Server 服务端 -->
+                <artifactId>spring-boot-admin-starter-client</artifactId>
                 <version>${spring-boot-admin.version}</version>
             </dependency>
 
-            <!-- Test 测试相关 -->
+            <!-- 管理依赖版本，用于复用单元测试基类、数据构造和断言工具。仅在测试时使用。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-test</artifactId>
@@ -497,12 +522,14 @@
                 <scope>test</scope>
             </dependency>
 
+            <!-- 管理依赖版本，用于支持测试中模拟静态方法与 final 类型。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.mockito</groupId>
                 <artifactId>mockito-inline</artifactId>
-                <version>${mockito-inline.version}</version> <!-- 支持 Mockito 的 final 类与 static 方法的 mock -->
+                <version>${mockito-inline.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于提供 Spring 测试上下文、JUnit 与断言支持。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-starter-test</artifactId>
@@ -519,204 +546,213 @@
                 </exclusions>
             </dependency>
 
+            <!-- 管理依赖版本，用于为 Redis 测试提供内存服务。 @since 1.0.0 -->
             <dependency>
-                <groupId>com.github.fppt</groupId> <!-- 单元测试，我们采用内嵌的 Redis 数据库 -->
+                <groupId>com.github.fppt</groupId>
                 <artifactId>jedis-mock</artifactId>
                 <version>${jedis-mock.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于为测试构造对象及其字段数据。 @since 1.0.0 -->
             <dependency>
-                <groupId>uk.co.jemos.podam</groupId> <!-- 单元测试，随机生成 POJO 类 -->
+                <groupId>uk.co.jemos.podam</groupId>
                 <artifactId>podam</artifactId>
                 <version>${podam.version}</version>
             </dependency>
 
-            <!-- 工作流相关 -->
+            <!-- 管理依赖版本，用于装配 Flowable 流程引擎和任务服务。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-process</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于暴露 Flowable 的 Actuator 管理端点。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-actuator</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- 工作流相关结束 -->
 
-            <!-- 工具类相关 -->
+            <!-- 管理依赖版本，用于复用通用返回值、分页参数、异常和工具类。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-common</artifactId>
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于复用表格导入、导出和单元格转换能力。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-spring-boot-starter-excel</artifactId>
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于编译时生成访问器、构造器等样板代码。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.projectlombok</groupId>
                 <artifactId>lombok</artifactId>
                 <version>${lombok.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于声明 Java 对象间的字段映射规则。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.mapstruct</groupId>
-                <artifactId>mapstruct</artifactId> <!-- use mapstruct-jdk8 for Java 8 or higher -->
+                <artifactId>mapstruct</artifactId>
                 <version>${mapstruct.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于兼容使用 MapStruct JDK 8 坐标的映射代码。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.mapstruct</groupId>
                 <artifactId>mapstruct-jdk8</artifactId>
                 <version>${mapstruct.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于编译时生成 MapStruct 映射接口实现。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.mapstruct</groupId>
                 <artifactId>mapstruct-processor</artifactId>
                 <version>${mapstruct.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于提供日期、集合、加密及文件处理工具。 @since 1.0.0 -->
             <dependency>
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool-5.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于集成拼音转换等第三方工具。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.dromara.hutool</groupId>
                 <artifactId>hutool-extra</artifactId>
                 <version>${hutool-6.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于读写 Excel 工作簿并映射行数据。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.apache.fesod</groupId>
                 <artifactId>fesod-sheet</artifactId>
                 <version>${fesod.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于计算动态表达式。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.googlecode.aviator</groupId>
                 <artifactId>aviator</artifactId>
                 <version>${aviator.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于根据文件内容检测媒体类型。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.apache.tika</groupId>
-                <artifactId>tika-core</artifactId> <!-- 文件类型的识别 -->
+                <artifactId>tika-core</artifactId>
                 <version>${tika-core.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于解析和处理 PDF 文档。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.apache.pdfbox</groupId>
-                <artifactId>pdfbox</artifactId> <!-- PDF 的生成 -->
+                <artifactId>pdfbox</artifactId>
                 <version>${pdfbox.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于根据表结构渲染代码生成模板。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.apache.velocity</groupId>
                 <artifactId>velocity-engine-core</artifactId>
                 <version>${velocity.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于兼容 Fastjson 1.x 的 JSON 读写接口。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.alibaba</groupId>
                 <artifactId>fastjson</artifactId>
-                <version>${fastjson2.version}</version> <!-- fastjson2 官方提供的 1.x API 兼容实现 -->
+                <version>${fastjson2.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于使用 Fastjson 2 解析和序列化 JSON。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.alibaba.fastjson2</groupId>
                 <artifactId>fastjson2</artifactId>
                 <version>${fastjson2.version}</version>
             </dependency>
 
+            <!-- 管理 Guava 版本，供集合和缓存工具使用。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.google.guava</groupId>
                 <artifactId>guava</artifactId>
                 <version>${guava.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于在线程池任务间传递调用上下文。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.alibaba</groupId>
-                <artifactId>transmittable-thread-local</artifactId> <!-- 解决 ThreadLocal 父子线程的传值问题 -->
+                <artifactId>transmittable-thread-local</artifactId>
                 <version>${transmittable-thread-local.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于通过 FTP 客户端传输文件。 @since 1.0.0 -->
             <dependency>
                 <groupId>commons-net</groupId>
-                <artifactId>commons-net</artifactId> <!-- 解决 ftp 连接 -->
+                <artifactId>commons-net</artifactId>
                 <version>${commons-net.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于通过 SSH 建立 SFTP 文件传输通道。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.github.mwiede</groupId>
-                <artifactId>jsch</artifactId> <!-- 解决 sftp 连接 -->
+                <artifactId>jsch</artifactId>
                 <version>${jsch.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于处理字符串、对象和数组。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-lang3</artifactId>
-                <version>${commons-lang3.version}</version> <!-- 解决 CVE-2025-48924 漏洞 -->
+                <version>${commons-lang3.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于装配图形验证码的生成与校验服务。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.anji-plus</groupId>
-                <artifactId>captcha-spring-boot-starter</artifactId> <!-- 验证码，一般用于登录使用 -->
+                <artifactId>captcha-spring-boot-starter</artifactId>
                 <version>${anji-plus-captcha.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于通过本地 IP 索引查询地址归属地。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.lionsoul</groupId>
                 <artifactId>ip2region</artifactId>
                 <version>${ip2region.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于解析 HTML 并过滤不允许的标签和属性。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.jsoup</groupId>
                 <artifactId>jsoup</artifactId>
                 <version>${jsoup.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于匹配文本中的敏感词。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.github.houbb</groupId>
-                <artifactId>sensitive-word</artifactId> <!-- 敏感词检测：trie 树高效匹配 -->
+                <artifactId>sensitive-word</artifactId>
                 <version>${sensitive-word.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于为 Hutool 拼音工具提供汉字转拼音实现。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.belerweb</groupId>
-                <artifactId>pinyin4j</artifactId> <!-- 汉字转拼音：作为 hutool PinyinUtil 的底层引擎 -->
+                <artifactId>pinyin4j</artifactId>
                 <version>${pinyin4j.version}</version>
             </dependency>
 
-            <!-- Vert.x -->
-
-
-
-
-            <!-- MQTT -->
-
-
-            <!-- CoAP - Eclipse Californium -->
-
-
-            <!-- Modbus 相关 -->
-
-
-            <!-- JS 脚本引擎 -->
-
-
-
-            <!-- 三方云服务相关 -->
+            <!-- 管理依赖版本，用于使用 S3 兼容协议访问对象存储。 @since 1.0.0 -->
             <dependency>
                 <groupId>software.amazon.awssdk</groupId>
                 <artifactId>s3</artifactId>
                 <version>${awssdk.version}</version>
             </dependency>
 
+            <!-- 管理依赖版本，用于对接第三方 OAuth 登录与用户信息查询。 @since 1.0.0 -->
             <dependency>
                 <groupId>me.zhyd.oauth</groupId>
-                <artifactId>JustAuth</artifactId> <!-- 社交登陆（例如说，个人微信、企业微信等等） -->
+                <artifactId>JustAuth</artifactId>
                 <version>${justauth.version}</version>
                 <exclusions>
                     <exclusion>
@@ -725,12 +761,12 @@
                     </exclusion>
                 </exclusions>
             </dependency>
+            <!-- 管理依赖版本，用于按配置装配第三方登录客户端。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.xkcoding.justauth</groupId>
                 <artifactId>justauth-spring-boot-starter</artifactId>
                 <version>${justauth-starter.version}</version>
                 <exclusions>
-                    <!-- 移除，避免和项目里的 hutool-all 冲突 -->
                     <exclusion>
                         <groupId>cn.hutool</groupId>
                         <artifactId>hutool-core</artifactId>
@@ -738,56 +774,44 @@
                 </exclusions>
             </dependency>
 
-
-
             <!-- 对齐 Tika 与 WxJava 的 BouncyCastle 依赖，避免 bcprov 与 bcpkix/bcutil 版本不一致。
                  反馈：https://t.zsxq.com/pCVBo -->
+            <!-- 管理依赖版本，用于提供 Bouncy Castle 密码算法实现。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcprov-jdk18on</artifactId>
                 <version>${bouncycastle.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于支持 Bouncy Castle 的 ASN.1 编解码。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcutil-jdk18on</artifactId>
                 <version>${bouncycastle.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于解析和生成 PKIX 证书及密钥材料。 @since 1.0.0 -->
             <dependency>
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcpkix-jdk18on</artifactId>
                 <version>${bouncycastle.version}</version>
             </dependency>
 
-
+            <!-- 管理依赖版本，用于装配微信公众号接口客户端。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-mp-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
             </dependency>
+            <!-- 管理依赖版本，用于装配微信小程序登录客户端。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-miniapp-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
             </dependency>
 
-            <!-- 积木报表-->
-
-
-
-            <!-- UReport2 报表 -->
-
-
-            <!-- AI 相关 -->
-
-
-
-
-
-
-
+            <!-- 管理依赖版本，用于封装腾讯云 API 的签名和请求发送。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.tencentcloudapi</groupId>
-                <artifactId>tencentcloud-sdk-java-common</artifactId> <!-- 腾讯云 SDK 公共包 -->
+                <artifactId>tencentcloud-sdk-java-common</artifactId>
                 <version>${tencentcloud-sdk.version}</version>
             </dependency>
 

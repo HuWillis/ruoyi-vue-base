@@ -30,22 +30,38 @@ import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.skip
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
- * 部门 Service 实现类
+ * 部门服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class DeptServiceImpl implements DeptService {
 
+    /**
+     * 部门数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DeptMapper deptMapper;
 
+    /**
+     * 权限服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 延迟，避免循环依赖报错
     private PermissionService permissionService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST,
             allEntries = true) // allEntries 清空所有缓存，因为操作一个部门，涉及到多个缓存
@@ -64,6 +80,11 @@ public class DeptServiceImpl implements DeptService {
         return dept.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST,
             allEntries = true) // allEntries 清空所有缓存，因为操作一个部门，涉及到多个缓存
@@ -83,6 +104,11 @@ public class DeptServiceImpl implements DeptService {
         deptMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST,
             allEntries = true) // allEntries 清空所有缓存，因为操作一个部门，涉及到多个缓存
@@ -97,6 +123,11 @@ public class DeptServiceImpl implements DeptService {
         deptMapper.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST,
             allEntries = true) // allEntries 清空所有缓存，因为操作一个部门，涉及到多个缓存
@@ -115,13 +146,14 @@ public class DeptServiceImpl implements DeptService {
     }
 
     /**
-     * 校验部门们是否都在用户的数据权限范围内，任一不在则整体拒绝
+     * 校验部门们是否都在用户的数据权限范围内，任一不在则整体拒绝。
      *
      * 原因：数据权限插件只会删除范围内的部门，导致批量删除时“部分成功”
      * 相关 PR：https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1582
      *
      * @param ids 部门编号数组
      * @param userId 用户编号
+     * @since 1.0.0
      */
     @VisibleForTesting
     void validateDeptListDataScope(Collection<Long> ids, Long userId) {
@@ -149,6 +181,12 @@ public class DeptServiceImpl implements DeptService {
         }
     }
 
+    /**
+     * 校验部门是否存在。
+     *
+     * @param id 编号
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateDeptExists(Long id) {
         if (id == null) {
@@ -160,6 +198,13 @@ public class DeptServiceImpl implements DeptService {
         }
     }
 
+    /**
+     * 校验父级部门。
+     *
+     * @param id 编号
+     * @param parentId 上级编号
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateParentDept(Long id, Long parentId) {
         if (parentId == null || DeptDO.PARENT_ID_ROOT.equals(parentId)) {
@@ -195,6 +240,14 @@ public class DeptServiceImpl implements DeptService {
         }
     }
 
+    /**
+     * 校验部门名称是否唯一。
+     *
+     * @param id 编号
+     * @param parentId 上级编号
+     * @param name 名称
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateDeptNameUnique(Long id, Long parentId, String name) {
         DeptDO dept = deptMapper.selectByParentIdAndName(parentId, name);
@@ -210,11 +263,21 @@ public class DeptServiceImpl implements DeptService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public DeptDO getDept(Long id) {
         return deptMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<DeptDO> getDeptList(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
@@ -223,6 +286,11 @@ public class DeptServiceImpl implements DeptService {
         return deptMapper.selectByIds(ids);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<DeptDO> getDeptList(DeptListReqVO reqVO) {
         List<DeptDO> list = deptMapper.selectList(reqVO);
@@ -230,6 +298,11 @@ public class DeptServiceImpl implements DeptService {
         return list;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<DeptDO> getChildDeptList(Collection<Long> ids) {
         List<DeptDO> children = new LinkedList<>();
@@ -249,13 +322,18 @@ public class DeptServiceImpl implements DeptService {
         return children;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<DeptDO> getParentDeptList(Long id) {
         List<DeptDO> parents = new ArrayList<>();
         Set<Long> visitedDeptIds = new HashSet<>();
         visitedDeptIds.add(id);
         DeptDO dept = getDept(id);
-        // TODO DONE @AI：使用 Short.MAX_VALUE 限制父链遍历次数，并通过已访问集合提前结束脏数据环路。
+        // 使用 Short.MAX_VALUE 限制父链遍历次数，并通过已访问集合提前结束脏数据环路。
         for (int i = 0; i < Short.MAX_VALUE; i++) {
             if (dept == null || dept.getParentId() == null
                     || ObjectUtil.equal(dept.getParentId(), DeptDO.PARENT_ID_ROOT)
@@ -272,19 +350,36 @@ public class DeptServiceImpl implements DeptService {
         return parents;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<DeptDO> getDeptListByLeaderUserId(Long id) {
         return deptMapper.selectListByLeaderUserId(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 禁用数据权限，避免建立不正确的缓存。
+     *
+     * @since 1.0.0
+     */
     @Override
-    @DataPermission(enable = false) // 禁用数据权限，避免建立不正确的缓存
+    @DataPermission(enable = false)
     @Cacheable(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST, key = "#id")
     public Set<Long> getChildDeptIdListFromCache(Long id) {
         List<DeptDO> children = getChildDeptList(id);
         return convertSet(children, DeptDO::getId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validateDeptList(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
@@ -292,7 +387,6 @@ public class DeptServiceImpl implements DeptService {
         }
         // 获得科室信息
         Map<Long, DeptDO> deptMap = getDeptMap(ids);
-        // 校验
         ids.forEach(id -> {
             DeptDO dept = deptMap.get(id);
             if (dept == null) {

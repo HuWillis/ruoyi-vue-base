@@ -1,12 +1,31 @@
 <script lang="ts" setup>
 defineOptions({ name: 'IFrame' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 源数据。
+   *
+   * @since 1.0.0
+   */
   src: { type: String, default: '' }
 })
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
 const loading = ref(true)
 const frameRef = ref<HTMLIFrameElement | null>(null)
-/** 加载完成：通过模板的 @load 绑定，在 iframe 创建时就注册，不会错过加载事件 */
+/**
+ * 加载完成：通过模板的 @load 绑定，在 iframe 创建时就注册，不会错过加载事件。
+ *
+ * @since 1.0.0
+ */
 const handleLoad = () => {
   loading.value = false
 }

@@ -10,9 +10,23 @@ const { getPrefixCls } = useDesign()
 
 const prefixCls = getPrefixCls('input-password')
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
-  // 是否显示密码强度
+  /**
+   * 是否显示密码强度。
+   *
+   * @since 1.0.0
+   */
   strength: { type: Boolean, default: false },
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: { type: String, default: '' }
 })
 
@@ -26,24 +40,43 @@ watch(
 
 const { configGlobal } = useConfigGlobal()
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:modelValue'])
 
 const attrs = useAttrs()
 
 // 传给 ElInput 的 type：显式传入的 type，默认 password。
 // 按 ElInput 的优先级，showPassword 开启时原生 input 的 type 由显隐状态决定（password / text），
-// 此值仅在 showPassword 关闭时决定原生 type（同时传 type="email" 与 showPassword 时为 password，切换显示后为 text）
+/**
+ * 此值仅在 showPassword 关闭时决定原生 type（同时传 type="email" 与 showPassword 时为 password，切换显示后为 text）
+ *
+ * @returns 此值仅在 showPassword 关闭时决定原生 type（同时传 type="email" 与 showPassword 时为 password，切换显示后为 text）
+ * @since 1.0.0
+ */
 const getInputType = () => (attrs.type as string | undefined) ?? 'password'
 
 // 密码显隐：采用 ElInput 内置 showPassword（禁用、空值时不显示，原生状态与指针，不占用 suffix 插槽）；
-// 显式传入的 showPassword / show-password 决定是否开启（空字符串视为 true），未传入时仅 type 为 password 才开启
+/**
+ * 显式传入的 showPassword / show-password 决定是否开启（空字符串视为 true），未传入时仅 type 为 password 才开启。
+ *
+ * @returns 显式传入的 showPassword / show-password 决定是否开启（空字符串视为 true），未传入时仅 type 为 password 才开启
+ * @since 1.0.0
+ */
 const getShowPassword = () => {
   const value = attrs.showPassword ?? attrs['show-password']
   if (value === undefined) return getInputType() === 'password'
   return value !== false
 }
 
-// 输入框的值
+/**
+ * 输入框的值。
+ *
+ * @since 1.0.0
+ */
 const valueRef = ref(props.modelValue)
 
 // 监听
@@ -54,7 +87,11 @@ watch(
   }
 )
 
-// 获取密码强度
+/**
+ * 获取密码强度。
+ *
+ * @since 1.0.0
+ */
 const getPasswordStrength = computed(() => {
   const value = unref(valueRef)
   const zxcvbnRef = zxcvbn(unref(valueRef)) as ZxcvbnResult

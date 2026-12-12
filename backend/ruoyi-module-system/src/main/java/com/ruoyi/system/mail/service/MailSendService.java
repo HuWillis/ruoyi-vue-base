@@ -8,15 +8,17 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
- * 邮件发送 Service 接口
+ * 邮件发送服务接口。
  *
- * @author wangjingyi
- * @since 2022-03-21
+ * 上游版本记录为 2022-03-21。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 public interface MailSendService {
 
     /**
-     * 发送单条邮件给管理后台的用户
+     * 发送单条邮件给管理后台的用户。
      *
      * @param userId 用户编码
      * @param toMails 收件邮箱
@@ -26,6 +28,7 @@ public interface MailSendService {
      * @param templateParams 邮件模版参数
      * @param attachments 附件
      * @return 发送日志编号
+     * @since 1.0.0
      */
     default Long sendSingleMailToAdmin(Long userId,
                                        Collection<String> toMails, Collection<String> ccMails, Collection<String> bccMails,
@@ -36,7 +39,7 @@ public interface MailSendService {
     }
 
     /**
-     * 发送单条邮件
+     * 发送单条邮件。
      *
      * @param toMails 收件邮箱
      * @param ccMails 抄送邮箱
@@ -47,6 +50,7 @@ public interface MailSendService {
      * @param templateParams 邮件模版参数
      * @param attachments 附件
      * @return 发送日志编号
+     * @since 1.0.0
      */
     Long sendSingleMail(Collection<String> toMails, Collection<String> ccMails, Collection<String> bccMails,
                         Long userId, Integer userType,
@@ -54,10 +58,12 @@ public interface MailSendService {
                         File... attachments);
 
     /**
-     * 执行真正的邮件发送
+     * 执行真正的邮件发送。
+     *
      * 注意，该方法仅仅提供给 MQ Consumer 使用
      *
      * @param message 邮件
+     * @since 1.0.0
      */
     void doSendMail(MailSendMessage message);
 

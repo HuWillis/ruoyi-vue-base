@@ -23,43 +23,169 @@ import {
 } from '@/components/SimpleProcessDesignerV2/src/utils'
 import { registerComponent } from '@/utils/routerHelper'
 
+/**
+ * 表单字段项。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface FormFieldItem {
+  /**
+   * 渲染用的HTML内容。
+   *
+   * @since 1.0.0
+   */
   html: string
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: string
+  /**
+   * 名称。
+   *
+   * @since 1.0.0
+   */
   name: string
 }
 
+/**
+ * 表单字段选项。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface FormFieldOption {
+  /**
+   * 界面显示的标签。
+   *
+   * @since 1.0.0
+   */
   label?: string
+  /**
+   * 当前取值。
+   *
+   * @since 1.0.0
+   */
   value?: unknown
 }
 
+/**
+ * 表单字段规则。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type FormFieldRule = Record<string, unknown> & {
+  /**
+   * 绑定的数据字段。
+   *
+   * @since 1.0.0
+   */
   field?: string
+  /**
+   * 可选项列表。
+   *
+   * @since 1.0.0
+   */
   options?: FormFieldOption[]
+  /**
+   * 组件接收的属性。
+   *
+   * @since 1.0.0
+   */
   props?: Record<string, unknown>
+  /**
+   * 显示标题。
+   *
+   * @since 1.0.0
+   */
   title?: string
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type?: string
 }
 
+/**
+ * PrintableRecord 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type PrintableRecord = Record<string, unknown>
 
+/**
+ * 地区节点。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface AreaNode {
+  /**
+   * 下级节点列表。
+   *
+   * @since 1.0.0
+   */
   children?: AreaNode[]
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id?: number
+  /**
+   * 名称。
+   *
+   * @since 1.0.0
+   */
   name: string
 }
 
+/**
+ * PrintLookupMaps 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface PrintLookupMaps {
+  /**
+   * 接口选择选项映射表。
+   *
+   * @since 1.0.0
+   */
   apiSelectOptionsMap: Map<string, FormFieldOption[]>
+  /**
+   * 地区映射表。
+   *
+   * @since 1.0.0
+   */
   areaMap: Map<string, string>
+  /**
+   * 部门映射表。
+   *
+   * @since 1.0.0
+   */
   deptMap: Map<string, string>
+  /**
+   * 用户映射表。
+   *
+   * @since 1.0.0
+   */
   userMap: Map<string, string>
 }
 
 const userStore = useUserStore()
 
 const visible = ref(false)
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
 const loading = ref(false)
 
 const printData = ref()
@@ -67,9 +193,21 @@ const userName = computed(() => userStore.user.nickname ?? '')
 const printTime = ref(formatDate(new Date(), 'YYYY-MM-DD HH:mm'))
 const formFields = ref<FormFieldItem[]>([])
 const printDataMap = ref<Record<string, string>>({})
-const fieldsPermission = ref<Record<string, string>>() // 表单字段权限，沿用审批详情的计算结果
+/**
+ * 表单字段权限，沿用审批详情的计算结果。
+ *
+ * @since 1.0.0
+ */
+const fieldsPermission = ref<Record<string, string>>()
 const BusinessFormComponent = shallowRef<any>()
 
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param id - 记录编号
+ * @param formFieldsPermission - 表单字段权限
+ * @since 1.0.0
+ */
 const open = async (id: string, formFieldsPermission?: Record<string, string>) => {
   loading.value = true
   fieldsPermission.value = formFieldsPermission
@@ -86,12 +224,22 @@ const open = async (id: string, formFieldsPermission?: Record<string, string>) =
 }
 defineExpose({ open })
 
+/**
+ * 初始化业务表单组件。
+ *
+ * @since 1.0.0
+ */
 const initBusinessFormComponent = () => {
   const businessFormPath =
     printData.value?.processInstance?.processDefinition?.formCustomViewPath || ''
   BusinessFormComponent.value = businessFormPath ? registerComponent(businessFormPath) : undefined
 }
 
+/**
+ * 解析表单字段。
+ *
+ * @since 1.0.0
+ */
 const parseFormFields = async () => {
   if (!printData.value) return
 
@@ -132,22 +280,66 @@ const parseFormFields = async () => {
   formFields.value = res
 }
 
+/**
+ * 读取 RuleProp 信息。
+ *
+ * @param rule - 校验规则
+ * @param key - 唯一键
+ * @returns  RuleProp 信息
+ * @since 1.0.0
+ */
 const getRuleProp = (rule: FormFieldRule, key: string) => {
   return rule?.[key] ?? rule?.props?.[key]
 }
 
+/**
+ * 判断是否符合 PrintableRecord 条件。
+ *
+ * @param value - 当前取值
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isPrintableRecord = (value: unknown): value is PrintableRecord => {
   return typeof value === 'object' && value !== null
 }
 
+/**
+ * 获取记录值。
+ *
+ * @param record - 记录
+ * @param key - 唯一键
+ * @returns 记录值
+ * @since 1.0.0
+ */
 const getRecordValue = (record: PrintableRecord, key: string) => {
   return record[key]
 }
 
+/**
+ * 判断是否为不空值字符串。
+ *
+ * @param value - 当前取值
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isNotEmptyString = (value: string) => value.length > 0
 
+/**
+ * 判断是否为空值值。
+ *
+ * @param value - 当前取值
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isEmptyValue = (value: unknown) => value === undefined || value === null || value === ''
 
+/**
+ * 转换为值数组。
+ *
+ * @param value - 当前取值
+ * @returns 当前取值
+ * @since 1.0.0
+ */
 const toValueArray = (value: unknown) => {
   if (Array.isArray(value)) {
     return value
@@ -158,6 +350,13 @@ const toValueArray = (value: unknown) => {
   return [value]
 }
 
+/**
+ * 转义文本中的HTML特殊字符。
+ *
+ * @param value - 当前取值
+ * @returns 转义文本中的HTML特殊字符的结果
+ * @since 1.0.0
+ */
 const escapeHtml = (value: unknown) => {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -167,6 +366,13 @@ const escapeHtml = (value: unknown) => {
     .replace(/'/g, '&#39;')
 }
 
+/**
+ * 尝试格式日期。
+ *
+ * @param value - 当前取值
+ * @returns 尝试格式日期的结果
+ * @since 1.0.0
+ */
 const tryFormatDate = (value: unknown) => {
   if (isEmptyValue(value)) {
     return ''
@@ -175,6 +381,13 @@ const tryFormatDate = (value: unknown) => {
   return formatted === 'Invalid Date' ? escapeHtml(value) : formatted
 }
 
+/**
+ * 格式化日期值。
+ *
+ * @param value - 当前取值
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 const formatDateValue = (value: unknown) => {
   if (Array.isArray(value)) {
     return value.map((item) => tryFormatDate(item)).join(' ~ ')
@@ -182,6 +395,13 @@ const formatDateValue = (value: unknown) => {
   return tryFormatDate(value)
 }
 
+/**
+ * 格式化基础类型的表单值。
+ *
+ * @param value - 当前取值
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 const formatPrimitiveValue = (value: unknown): string => {
   if (isEmptyValue(value)) {
     return ''
@@ -207,6 +427,13 @@ const formatPrimitiveValue = (value: unknown): string => {
   return escapeHtml(value)
 }
 
+/**
+ * 生成单张图片的打印内容。
+ *
+ * @param url - 访问地址
+ * @returns 创建的单张图片的打印内容
+ * @since 1.0.0
+ */
 const createImageHtml = (url: string) => {
   const imgEl = document.createElement('img')
   imgEl.setAttribute('src', url)
@@ -214,6 +441,13 @@ const createImageHtml = (url: string) => {
   return imgEl.outerHTML
 }
 
+/**
+ * 将图片列表渲染到打印内容中。
+ *
+ * @param value - 当前取值
+ * @returns 供后续渲染使用的内容
+ * @since 1.0.0
+ */
 const renderImageListHtml = (value: unknown) => {
   return toValueArray(value)
     .map((item) => {
@@ -230,6 +464,13 @@ const renderImageListHtml = (value: unknown) => {
     .join('<br/>')
 }
 
+/**
+ * 为文件生成可访问的链接。
+ *
+ * @param file - 文件对象
+ * @returns 创建的件生成可访问的链接
+ * @since 1.0.0
+ */
 const createFileLinkHtml = (file: unknown) => {
   const record = isPrintableRecord(file) ? file : undefined
   const recordUrl = record ? getRecordValue(record, 'url') : undefined
@@ -247,6 +488,13 @@ const createFileLinkHtml = (file: unknown) => {
   return linkEl.outerHTML
 }
 
+/**
+ * 将附件列表转换为可打印的链接。
+ *
+ * @param value - 当前取值
+ * @returns 供后续渲染使用的内容
+ * @since 1.0.0
+ */
 const renderFileListHtml = (value: unknown) => {
   return toValueArray(value)
     .map((item) => createFileLinkHtml(item))
@@ -254,6 +502,14 @@ const renderFileListHtml = (value: unknown) => {
     .join('<br/>')
 }
 
+/**
+ * 将选项值转换为可读标签。
+ *
+ * @param value - 当前取值
+ * @param options - 可选项列表
+ * @returns 按输入顺序生成的结果列表
+ * @since 1.0.0
+ */
 const mapValuesWithOptions = (value: unknown, options: FormFieldOption[] = []) => {
   const values = toValueArray(value)
   const labels = values
@@ -267,6 +523,14 @@ const mapValuesWithOptions = (value: unknown, options: FormFieldOption[] = []) =
   return labels.join(', ')
 }
 
+/**
+ * 展开地区树以便按编号查询。
+ *
+ * @param list - 记录列表
+ * @param map - 映射表
+ * @returns 映射表
+ * @since 1.0.0
+ */
 const flattenAreaTree = (list: AreaNode[] = [], map: Map<string, string> = new Map()) => {
   list.forEach((item) => {
     if (item.id !== undefined) {
@@ -279,6 +543,15 @@ const flattenAreaTree = (list: AreaNode[] = [], map: Map<string, string> = new M
   return map
 }
 
+/**
+ * 从标签映射中解析显示值。
+ *
+ * @param value - 当前取值
+ * @param labelMap - 标签映射表
+ * @param separator - 分隔符
+ * @returns 按输入顺序生成的结果列表
+ * @since 1.0.0
+ */
 const mapValueWithLabelMap = (value: unknown, labelMap: Map<string, string>, separator = ', ') => {
   const values = toValueArray(value)
   const labels = values
@@ -287,6 +560,13 @@ const mapValueWithLabelMap = (value: unknown, labelMap: Map<string, string>, sep
   return labels.length > 0 ? labels.join(escapeHtml(separator)) : formatPrimitiveValue(values)
 }
 
+/**
+ * 读取 TypedDictOptions 信息。
+ *
+ * @param dictType - 字典类型
+ * @param valueType - 值类型
+ * @since 1.0.0
+ */
 const getTypedDictOptions = (dictType: string, valueType: string) => {
   switch (valueType) {
     case 'bool':
@@ -303,6 +583,13 @@ const getTypedDictOptions = (dictType: string, valueType: string) => {
   }
 }
 
+/**
+ * 加载打印字段所需的值和标签映射。
+ *
+ * @param formFieldsObj - 表单字段Obj
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const loadPrintLookupMaps = async (formFieldsObj: FormFieldRule[]) => {
   const hasAreaSelect = formFieldsObj.some((item) => item.type === 'AreaSelect')
   const hasUserSelect = formFieldsObj.some((item) => item.type === 'UserSelect')
@@ -343,7 +630,13 @@ const loadPrintLookupMaps = async (formFieldsObj: FormFieldRule[]) => {
   } satisfies PrintLookupMaps
 }
 
-/** 接口选择器的配置：未设置的属性，使用组件的默认值 */
+/**
+ * 接口选择器的配置：未设置的属性，使用组件的默认值。
+ *
+ * @param rule - 校验规则
+ * @returns 接口选择器的配置：未设置的属性，使用组件的默认值
+ * @since 1.0.0
+ */
 const getApiSelectProps = (rule: FormFieldRule): Record<string, any> => {
   return {
     method: 'GET',
@@ -354,11 +647,25 @@ const getApiSelectProps = (rule: FormFieldRule): Record<string, any> => {
   }
 }
 
-/** 接口选择器的选项缓存 key：相同配置的接口选择器，只请求一次 */
+/**
+ * 接口选择器的选项缓存 key：相同配置的接口选择器，只请求一次。
+ *
+ * @param rule - 校验规则
+ * @returns 接口选择器的选项缓存 key：相同配置的接口选择器，只请求一次
+ * @since 1.0.0
+ */
 const getApiSelectKey = (rule: FormFieldRule) => {
   return JSON.stringify(getApiSelectProps(rule))
 }
 
+/**
+ * 格式化打印字段。
+ *
+ * @param rule - 校验规则
+ * @param value - 当前取值
+ * @param lookupMaps - 编号到显示文本的映射
+ * @since 1.0.0
+ */
 const formatPrintField = (rule: FormFieldRule, value: unknown, lookupMaps: PrintLookupMaps) => {
   const type = String(rule.type ?? '')
 
@@ -446,7 +753,13 @@ const formatPrintField = (rule: FormFieldRule, value: unknown, lookupMaps: Print
   }
 }
 
-/** 获得子表单可打印的子字段：隐藏的子字段不打印 */
+/**
+ * 获得子表单可打印的子字段：隐藏的子字段不打印。
+ *
+ * @param rule - 校验规则
+ * @returns 子表单可打印的子字段：隐藏的子字段不打印
+ * @since 1.0.0
+ */
 const getPrintSubFormFields = (rule: FormFieldRule) => {
   const subFormField = String(rule.field ?? '')
   return parseSubFormFields(rule).filter(
@@ -458,7 +771,13 @@ const getPrintSubFormFields = (rule: FormFieldRule) => {
   )
 }
 
-/** 子表单的子字段，是否都已隐藏 */
+/**
+ * 子表单的子字段，是否都已隐藏。
+ *
+ * @param rule - 校验规则
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isSubFormFieldsHidden = (rule: FormFieldRule) => {
   return (
     isSubForm(rule) &&
@@ -467,7 +786,15 @@ const isSubFormFieldsHidden = (rule: FormFieldRule) => {
   )
 }
 
-/** 子表单（表格表单、子表单）：按子字段权限打印成表格，隐藏的子字段不打印 */
+/**
+ * 子表单（表格表单、子表单）：按子字段权限打印成表格，隐藏的子字段不打印。
+ *
+ * @param rule - 校验规则
+ * @param value - 当前取值
+ * @param lookupMaps - 编号到显示文本的映射
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 const formatSubFormField = (rule: FormFieldRule, value: unknown, lookupMaps: PrintLookupMaps) => {
   const columns = getPrintSubFormFields(rule)
   const rows = toValueArray(value).filter(isPrintableRecord)
@@ -498,6 +825,11 @@ const formatSubFormField = (rule: FormFieldRule, value: unknown, lookupMaps: Pri
   return tableEl.outerHTML
 }
 
+/**
+ * 初始化打印数据映射表。
+ *
+ * @since 1.0.0
+ */
 const initPrintDataMap = () => {
   if (!printData.value) return
 
@@ -515,6 +847,12 @@ const initPrintDataMap = () => {
   printDataMap.value['printTime'] = printTime.value
 }
 
+/**
+ * 获取打印模板HTML。
+ *
+ * @returns 打印模板HTML
+ * @since 1.0.0
+ */
 const getPrintTemplateHTML = () => {
   if (!printData.value?.printTemplateHtml) return ''
 

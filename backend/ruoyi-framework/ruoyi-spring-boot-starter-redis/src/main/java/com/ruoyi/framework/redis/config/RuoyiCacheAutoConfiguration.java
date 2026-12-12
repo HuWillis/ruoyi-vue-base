@@ -22,7 +22,10 @@ import java.util.Objects;
 import static com.ruoyi.framework.redis.config.RuoyiRedisAutoConfiguration.buildRedisSerializer;
 
 /**
- * Cache 配置类，基于 Redis 实现
+ * Cache 配置类，基于 Redis 实现。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AutoConfiguration
 @EnableConfigurationProperties({CacheProperties.class, RuoyiCacheProperties.class})
@@ -30,9 +33,14 @@ import static com.ruoyi.framework.redis.config.RuoyiRedisAutoConfiguration.build
 public class RuoyiCacheAutoConfiguration {
 
     /**
-     * RedisCacheConfiguration Bean
+     * 注册Redis缓存配置。
+     *
      * <p>
      * 参考 org.springframework.boot.autoconfigure.cache.RedisCacheConfiguration 的 createConfiguration 方法
+     *
+     * @param cacheProperties 缓存配置属性
+     * @return 交由 Spring 管理的 RedisCacheConfiguration 实例
+     * @since 1.0.0
      */
     @Bean
     @Primary
@@ -67,6 +75,15 @@ public class RuoyiCacheAutoConfiguration {
         return config;
     }
 
+    /**
+     * 配置Redis缓存的序列化与过期策略。
+     *
+     * @param redisTemplate Redis操作模板
+     * @param redisCacheConfiguration Redis缓存配置
+     * @param ruoyiCacheProperties Cache 配置项
+     * @return 交由 Spring 管理的 RedisCacheManager 实例
+     * @since 1.0.0
+     */
     @Bean
     public RedisCacheManager redisCacheManager(RedisTemplate<String, Object> redisTemplate,
                                                RedisCacheConfiguration redisCacheConfiguration,

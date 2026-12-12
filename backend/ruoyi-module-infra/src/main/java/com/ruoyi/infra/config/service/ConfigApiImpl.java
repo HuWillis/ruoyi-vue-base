@@ -9,17 +9,28 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * 参数配置 API 实现类
+ * 参数配置跨模块接口实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class ConfigApiImpl implements ConfigApi {
 
+    /**
+     * 参数配置服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ConfigService configService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String getConfigValueByKey(String key) {
         ConfigDO config = configService.getConfigByKey(key);

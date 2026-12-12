@@ -17,26 +17,35 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Collections;
 
 /**
- * 安全服务工具类
+ * 安全服务工具类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class SecurityFrameworkUtils {
 
     /**
-     * HEADER 认证头 value 的前缀
+     * HEADER 认证头 value 的前缀。
+     *
+     * @since 1.0.0
      */
     public static final String AUTHORIZATION_BEARER = "Bearer";
 
+    /**
+     * 创建 SecurityFrameworkUtils 实例。
+     *
+     * @since 1.0.0
+     */
     private SecurityFrameworkUtils() {}
 
     /**
-     * 从请求中，获得认证 Token
+     * 从请求中，获取认证 Token。
      *
      * @param request 请求
      * @param headerName 认证 Token 对应的 Header 名字
      * @param parameterName 认证 Token 对应的 Parameter 名字
      * @return 认证 Token
+     * @since 1.0.0
      */
     public static String obtainAuthorization(HttpServletRequest request,
                                              String headerName, String parameterName) {
@@ -54,9 +63,10 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 获得当前认证信息
+     * 获取当前认证信息。
      *
      * @return 认证信息
+     * @since 1.0.0
      */
     public static Authentication getAuthentication() {
         SecurityContext context = SecurityContextHolder.getContext();
@@ -67,9 +77,10 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 获取当前用户
+     * 获取当前用户。
      *
      * @return 当前用户
+     * @since 1.0.0
      */
     @Nullable
     public static LoginUser getLoginUser() {
@@ -81,9 +92,10 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 获得当前用户的编号，从上下文中
+     * 获取当前用户的编号，从上下文中。
      *
      * @return 用户编号
+     * @since 1.0.0
      */
     @Nullable
     public static Long getLoginUserId() {
@@ -92,9 +104,10 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 获得当前用户的昵称，从上下文中
+     * 获取当前用户的昵称，从上下文中。
      *
      * @return 昵称
+     * @since 1.0.0
      */
     @Nullable
     public static String getLoginUserNickname() {
@@ -103,9 +116,10 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 获得当前用户的部门编号，从上下文中
+     * 获取当前用户的部门编号，从上下文中。
      *
      * @return 部门编号
+     * @since 1.0.0
      */
     @Nullable
     public static Long getLoginUserDeptId() {
@@ -114,10 +128,11 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 设置当前用户
+     * 设置当前用户。
      *
      * @param loginUser 登录用户
      * @param request 请求
+     * @since 1.0.0
      */
     public static void setLoginUser(LoginUser loginUser, HttpServletRequest request) {
         // 创建 Authentication，并设置到上下文
@@ -132,6 +147,14 @@ public class SecurityFrameworkUtils {
         }
     }
 
+    /**
+     * 构建认证。
+     *
+     * @param loginUser 当前登录用户
+     * @param request 当前 HTTP 请求
+     * @return 认证
+     * @since 1.0.0
+     */
     private static Authentication buildAuthentication(LoginUser loginUser, HttpServletRequest request) {
         // 创建 UsernamePasswordAuthenticationToken 对象
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
@@ -141,9 +164,10 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 是否条件跳过权限校验，包括数据权限、功能权限
+     * 是否条件跳过权限校验，包括数据权限、功能权限。
      *
      * @return 是否跳过
+     * @since 1.0.0
      */
     public static boolean skipPermissionCheck() {
         LoginUser loginUser = getLoginUser();

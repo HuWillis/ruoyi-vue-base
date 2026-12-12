@@ -1,21 +1,26 @@
+/**
+ * 统一使用双空格缩进、单引号和无分号风格。格式检查与暂存区格式化共用此配置。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 module.exports = {
-  printWidth: 100, // 每行代码长度（默认80）
-  tabWidth: 2, // 每个tab相当于多少个空格（默认2）ab进行缩进（默认false）
-  useTabs: false, // 是否使用tab
-  semi: false, // 声明结尾使用分号(默认true)
+  printWidth: 100,
+  tabWidth: 2,
+  useTabs: false,
+  semi: false,
   vueIndentScriptAndStyle: false,
-  singleQuote: true, // 使用单引号（默认false）
+  singleQuote: true,
   quoteProps: 'as-needed',
-  bracketSpacing: true, // 对象字面量的大括号间使用空格（默认true）
-  trailingComma: 'none', // 多行使用拖尾逗号（默认none）
+  bracketSpacing: true,
+  trailingComma: 'none',
   jsxSingleQuote: false,
-  // 箭头函数参数括号 默认avoid 可选 avoid| always
-  // avoid 能省略括号的时候就省略 例如x => x
-  // always 总是有括号
+
   arrowParens: 'always',
   insertPragma: false,
   requirePragma: false,
   proseWrap: 'never',
+  // 保留内联元素间影响实际渲染的空白。
   htmlWhitespaceSensitivity: 'strict',
   endOfLine: 'auto',
   rangeStart: 0

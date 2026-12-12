@@ -212,10 +212,35 @@ defineOptions({ name: 'BpmDoneTask' })
 const { push } = useRouter() // 路由
 const message = useMessage()
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const processDefinitionList = ref<any[]>([]) // 流程定义列表
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref([])
+/**
+ * 流程定义列表。
+ *
+ * @since 1.0.0
+ */
+const processDefinitionList = ref<any[]>([])
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -225,11 +250,30 @@ const queryParams = reactive({
   processDefinitionKey: '',
   createTime: []
 })
-const queryFormRef = ref() // 搜索的表单
-const categoryList = ref<CategoryVO[]>([]) // 流程分类列表
-const showPopover = ref(false) // 高级筛选是否展示
+/**
+ * 查询表单实例，用于重置筛选条件。
+ *
+ * @since 1.0.0
+ */
+const queryFormRef = ref()
+/**
+ * 流程分类列表。
+ *
+ * @since 1.0.0
+ */
+const categoryList = ref<CategoryVO[]>([])
+/**
+ * 高级筛选是否展示。
+ *
+ * @since 1.0.0
+ */
+const showPopover = ref(false)
 
-/** 查询任务列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -241,19 +285,32 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
 }
 
-/** 处理审批按钮 */
+/**
+ * 处理审批按钮。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleAudit = (row: any) => {
   push({
     name: 'BpmProcessInstanceDetail',
@@ -264,7 +321,12 @@ const handleAudit = (row: any) => {
   })
 }
 
-/** 测回按钮 */
+/**
+ * 测回按钮。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleWithdraw = (row: any) => {
   TaskApi.withdrawTask(row.id).then(() => {
     message.success('撤回成功')

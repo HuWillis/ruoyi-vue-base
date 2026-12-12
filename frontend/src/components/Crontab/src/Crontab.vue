@@ -4,20 +4,71 @@ import { PropType } from 'vue'
 
 defineOptions({ name: 'Crontab' })
 
+/**
+ * shortcutsType 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface shortcutsType {
+  /**
+   * 显示文本。
+   *
+   * @since 1.0.0
+   */
   text: string
+  /**
+   * 当前取值。
+   *
+   * @since 1.0.0
+   */
   value: string
 }
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: {
     type: String,
     default: '* * * * * ?'
   },
-  shortcuts: { type: Array as PropType<shortcutsType[]>, default: () => [] }
+  /**
+   * 可用的快捷选项。
+   *
+   * @since 1.0.0
+   */
+  shortcuts: {
+    type: Array as PropType<shortcutsType[]>,
+    /**
+     * 为 shortcuts 提供未传入属性时的默认值。
+     *
+     * @returns 独立的空数组
+     * @since 1.0.0
+     */
+    default: () => []
+  }
 })
 const defaultValue = ref('')
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
 const dialogVisible = ref(false)
+/**
+ * 读取 Year 信息。
+ *
+ * @returns  Year 信息
+ * @since 1.0.0
+ */
 const getYear = () => {
   let v: number[] = []
   let y = new Date().getFullYear()
@@ -342,6 +393,11 @@ watch(
 onMounted(() => {
   defaultValue.value = props.modelValue
 })
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:modelValue'])
 const select = ref()
 watch(
@@ -355,10 +411,20 @@ watch(
     }
   }
 )
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @since 1.0.0
+ */
 const open = () => {
   set()
   dialogVisible.value = true
 }
+/**
+ * 写入新的绑定值。
+ *
+ * @since 1.0.0
+ */
 const set = () => {
   defaultValue.value = props.modelValue
   let arr = (props.modelValue || '* * * * * ?').split(' ')
@@ -485,6 +551,11 @@ const set = () => {
     cronValue.year.appoint = arr[6].split(',')
   }
 }
+/**
+ * 提交当前编辑内容。
+ *
+ * @since 1.0.0
+ */
 const submit = () => {
   let year = value_year.value ? ' ' + value_year.value : ''
   defaultValue.value =
@@ -504,6 +575,11 @@ const submit = () => {
   dialogVisible.value = false
 }
 
+/**
+ * 向父组件发送 update:modelValue 事件。
+ *
+ * @since 1.0.0
+ */
 const inputChange = () => {
   emit('update:modelValue', defaultValue.value)
 }

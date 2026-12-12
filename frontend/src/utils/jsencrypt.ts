@@ -16,14 +16,26 @@ const privateKey =
   'YhovyloRYsM+IS9h/0BzlEAuO0ktMQIgSPT3aFAgJYwKpqRYKlLDVcflZFCKY7u3\n' +
   'UP8iWi1Qw0Y='
 
-// 加密
+/**
+ * 加密。
+ *
+ * @param txt - 待处理的文本
+ * @returns 加密的结果
+ * @since 1.0.0
+ */
 export const encrypt = (txt: string) => {
   const encryptor = new JSEncrypt()
   encryptor.setPublicKey(publicKey) // 设置公钥
   return encryptor.encrypt(txt) // 对数据进行加密
 }
 
-// 解密
+/**
+ * 解密。
+ *
+ * @param txt - 待处理的文本
+ * @returns 解密的结果
+ * @since 1.0.0
+ */
 export const decrypt = (txt: string) => {
   const encryptor = new JSEncrypt()
   encryptor.setPrivateKey(privateKey) // 设置私钥

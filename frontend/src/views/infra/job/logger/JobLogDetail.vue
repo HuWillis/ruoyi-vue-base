@@ -38,11 +38,31 @@ import * as JobLogApi from '@/api/infra/jobLog'
 
 defineOptions({ name: 'JobLogDetail' })
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref({} as JobLogApi.JobLogVO) // 详情数据
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 表单的加载中。
+ *
+ * @since 1.0.0
+ */
+const detailLoading = ref(false)
+/**
+ * 详情数据。
+ *
+ * @since 1.0.0
+ */
+const detailData = ref({} as JobLogApi.JobLogVO)
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const open = async (id: number) => {
   dialogVisible.value = true
   // 查看，设置数据

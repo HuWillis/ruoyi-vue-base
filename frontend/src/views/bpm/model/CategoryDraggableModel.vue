@@ -306,56 +306,213 @@ defineOptions({ name: 'BpmModel' })
 
 useFormCreate() // 按需安装 form-create，需在渲染表单之前
 
-// 优化 Props 类型定义
+/**
+ * 优化 Props 类型定义。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface UserInfo {
+  /**
+   * 用户昵称。
+   *
+   * @since 1.0.0
+   */
   nickname: string
   [key: string]: any
 }
 
+/**
+ * 流程定义。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface ProcessDefinition {
+  /**
+   * 部署时间。
+   *
+   * @since 1.0.0
+   */
   deploymentTime: string
+  /**
+   * 版本号。
+   *
+   * @since 1.0.0
+   */
   version: number
+  /**
+   * 流程定义的挂起状态。
+   *
+   * @since 1.0.0
+   */
   suspensionState: number
 }
 
+/**
+ * 模型信息。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface ModelInfo {
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: number
+  /**
+   * 名称。
+   *
+   * @since 1.0.0
+   */
   name: string
+  /**
+   * 图标标识。
+   *
+   * @since 1.0.0
+   */
   icon?: string
+  /**
+   * 起始用户。
+   *
+   * @since 1.0.0
+   */
   startUsers?: UserInfo[]
+  /**
+   * 流程定义。
+   *
+   * @since 1.0.0
+   */
   processDefinition?: ProcessDefinition
+  /**
+   * 表单类型。
+   *
+   * @since 1.0.0
+   */
   formType?: number
+  /**
+   * 表单编号。
+   *
+   * @since 1.0.0
+   */
   formId?: number
+  /**
+   * 表单名字。
+   *
+   * @since 1.0.0
+   */
   formName?: string
+  /**
+   * 表单自定义创建路径。
+   *
+   * @since 1.0.0
+   */
   formCustomCreatePath?: string
+  /**
+   * 可管理用户编号数组。
+   *
+   * @since 1.0.0
+   */
   managerUserIds?: number[]
   [key: string]: any
 }
 
+/**
+ * 分类信息属性。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface CategoryInfoProps {
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: number
+  /**
+   * 名称。
+   *
+   * @since 1.0.0
+   */
   name: string
+  /**
+   * 模型列表。
+   *
+   * @since 1.0.0
+   */
   modelList: ModelInfo[]
 }
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps<{
+  /**
+   * 分类信息。
+   *
+   * @since 1.0.0
+   */
   categoryInfo: CategoryInfoProps
+  /**
+   * 是否启用 CategorySorting 状态。
+   *
+   * @since 1.0.0
+   */
   isCategorySorting: boolean
 }>()
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['success'])
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const { push } = useRouter() // 路由
-const isDark = computed(() => useAppStore().getIsDark) // 是否黑暗模式
+/**
+ * 是否黑暗模式。
+ *
+ * @since 1.0.0
+ */
+const isDark = computed(() => useAppStore().getIsDark)
 const router = useRouter() // 路由
 
-const isModelSorting = ref(false) // 是否正处于排序状态
-const originalData = ref<ModelInfo[]>([]) // 原始数据
-const modelList = ref<ModelInfo[]>([]) // 模型列表
-const isExpand = ref(false) // 是否处于展开状态
+/**
+ * 是否正处于排序状态。
+ *
+ * @since 1.0.0
+ */
+const isModelSorting = ref(false)
+/**
+ * 原始数据。
+ *
+ * @since 1.0.0
+ */
+const originalData = ref<ModelInfo[]>([])
+/**
+ * 模型列表。
+ *
+ * @since 1.0.0
+ */
+const modelList = ref<ModelInfo[]>([])
+/**
+ * 是否处于展开状态。
+ *
+ * @since 1.0.0
+ */
+const isExpand = ref(false)
 
-// 使用 computed 优化表格样式计算
+/**
+ * 使用 computed 优化表格样式计算。
+ *
+ * @since 1.0.0
+ */
 const tableHeaderStyle = computed(() => ({
   backgroundColor: isDark.value ? '' : '#edeff0',
   paddingLeft: '10px'
@@ -365,7 +522,11 @@ const tableCellStyle = computed(() => ({
   paddingLeft: '10px'
 }))
 
-/** 权限校验：通过 computed 解决列表的卡顿问题 */
+/**
+ * 权限校验：通过 computed 解决列表的卡顿问题。
+ *
+ * @since 1.0.0
+ */
 const hasPermiCreate = computed(() => {
   return checkPermi(['bpm:model:create'])
 })
@@ -395,7 +556,13 @@ const hasPermiPdQuery = computed(() => {
   return checkPermi(['bpm:process-definition:query'])
 })
 
-/** '更多'操作按钮 */
+/**
+ * '更多'操作按钮。
+ *
+ * @param command - 操作命令
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleModelCommand = (command: string, row: any) => {
   switch (command) {
     case 'handleDefinitionList':
@@ -427,13 +594,25 @@ const handleModelCommand = (command: string, row: any) => {
   }
 }
 
+/**
+ * 按当前筛选条件导出数据。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleExport = async (row: any) => {
   const data = await ModelApi.exportModel(row.id)
   download.json(new Blob([JSON.stringify(data, null, 2)]), `${row.key || row.name || 'model'}.json`)
   message.success('导出成功')
 }
 
-/** '分类'操作按钮 */
+/**
+ * '分类'操作按钮。
+ *
+ * @param command - 操作命令
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleCategoryCommand = async (command: string, row: any) => {
   switch (command) {
     case 'handleRename':
@@ -448,7 +627,12 @@ const handleCategoryCommand = async (command: string, row: any) => {
   }
 }
 
-/** 删除按钮操作 */
+/**
+ * 确认后删除选中的记录。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleDelete = async (row: any) => {
   try {
     // 删除的二次确认
@@ -456,12 +640,16 @@ const handleDelete = async (row: any) => {
     // 发起删除
     await ModelApi.deleteModel(row.id)
     message.success(t('common.delSuccess'))
-    // 刷新列表
     emit('success')
   } catch {}
 }
 
-/** 清理按钮操作 */
+/**
+ * 清理按钮操作。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleClean = async (row: any) => {
   try {
     // 清理的二次确认
@@ -469,12 +657,16 @@ const handleClean = async (row: any) => {
     // 发起清理
     await ModelApi.cleanModel(row.id)
     message.success('清理成功')
-    // 刷新列表
     emit('success')
   } catch {}
 }
 
-/** 更新状态操作 */
+/**
+ * 更新状态操作。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleChangeState = async (row: any) => {
   const state = row.processDefinition.suspensionState
   const newState = state === 1 ? 2 : 1
@@ -487,24 +679,32 @@ const handleChangeState = async (row: any) => {
     // 发起修改状态
     await ModelApi.updateModelState(id, newState)
     message.success(statusState + '成功')
-    // 刷新列表
     emit('success')
   } catch {}
 }
 
-/** 发布流程 */
+/**
+ * 发布流程。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleDeploy = async (row: any) => {
   try {
     await message.confirm('是否确认发布该流程？')
     // 发起部署
     await ModelApi.deployModel(row.id)
     message.success(t('发布成功'))
-    // 刷新列表
     emit('success')
   } catch {}
 }
 
-/** 跳转到指定流程定义列表 */
+/**
+ * 跳转到指定流程定义列表。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleDefinitionList = (row: any) => {
   push({
     name: 'BpmProcessDefinition',
@@ -514,12 +714,22 @@ const handleDefinitionList = (row: any) => {
   })
 }
 
-/** 流程表单的详情按钮操作 */
+/**
+ * 流程表单的详情按钮操作。
+ *
+ * @since 1.0.0
+ */
 const formDetailVisible = ref(false)
 const formDetailPreview = ref({
   rule: [],
   option: {}
 })
+/**
+ * 展示所选记录的表单详情。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleFormDetail = async (row: any) => {
   if (row.formType == BpmModelFormType.NORMAL) {
     // 设置表单
@@ -534,13 +744,23 @@ const handleFormDetail = async (row: any) => {
   }
 }
 
-/** 判断是否可以操作 */
+/**
+ * 判断是否可以操作。
+ *
+ * @param row - 当前数据行
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isManagerUser = (row: any) => {
   const userId = getCurrentUserId()
   return row.managerUserIds && row.managerUserIds.includes(userId)
 }
 
-/** 处理模型的排序 **/
+/**
+ * 处理模型的排序 *。
+ *
+ * @since 1.0.0
+ */
 const handleModelSort = () => {
   if (isModelSorting.value) {
     // 如果已经在排序状态，则取消排序
@@ -553,18 +773,25 @@ const handleModelSort = () => {
   }
 }
 
-/** 处理模型的排序提交 */
+/**
+ * 处理模型的排序提交。
+ *
+ * @since 1.0.0
+ */
 const handleModelSortSubmit = async () => {
   // 保存排序
   const ids = modelList.value.map((item: any) => item.id)
   await ModelApi.updateModelSortBatch(ids)
-  // 刷新列表
   isModelSorting.value = false
   message.success('排序模型成功')
   emit('success')
 }
 
-/** 处理模型的排序取消 */
+/**
+ * 处理模型的排序取消。
+ *
+ * @since 1.0.0
+ */
 const handleModelSortCancel = () => {
   // 恢复初始数据
   modelList.value = cloneDeep(originalData.value)
@@ -581,6 +808,11 @@ const initSort = useDebounceFn(() => {
     animation: 150,
     draggable: '.el-table__row',
     handle: '.drag-icon',
+    /**
+     * 响应结束位置。
+     *
+     * @since 1.0.0
+     */
     onEnd: ({ newDraggableIndex, oldDraggableIndex }) => {
       if (oldDraggableIndex !== newDraggableIndex) {
         modelList.value.splice(
@@ -604,11 +836,20 @@ const updateModeList = useDebounceFn(() => {
   }
 }, 100)
 
-/** 重命名弹窗确定 */
+/**
+ * 重命名弹窗确定。
+ *
+ * @since 1.0.0
+ */
 const renameCategoryVisible = ref(false)
 const renameCategoryForm = ref({
   name: ''
 })
+/**
+ * 向父组件发送 success 事件。
+ *
+ * @since 1.0.0
+ */
 const handleRenameConfirm = async () => {
   if (renameCategoryForm.value?.name.length === 0) {
     return message.warning('请输入名称')
@@ -616,12 +857,15 @@ const handleRenameConfirm = async () => {
   // 发起修改
   await CategoryApi.updateCategory(renameCategoryForm.value as CategoryVO)
   message.success('重命名成功')
-  // 刷新列表
   renameCategoryVisible.value = false
   emit('success')
 }
 
-/** 删除分类 */
+/**
+ * 删除分类。
+ *
+ * @since 1.0.0
+ */
 const handleDeleteCategory = async () => {
   try {
     if (props.categoryInfo.modelList.length > 0) {
@@ -631,12 +875,17 @@ const handleDeleteCategory = async () => {
     // 发起删除
     await CategoryApi.deleteCategory(props.categoryInfo.id)
     message.success(t('common.delSuccess'))
-    // 刷新列表
     emit('success')
   } catch {}
 }
 
-/** 添加/修改/复制流程模型弹窗 */
+/**
+ * 添加/修改/复制流程模型弹窗。
+ *
+ * @param type - 类型标识
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const openModelForm = async (type: string, id?: number) => {
   if (type === 'create') {
     await push({ name: 'BpmModelCreate' })

@@ -23,9 +23,25 @@ import { useTagsView } from '@/hooks/web/useTagsView'
 const message = useMessage() // 消息弹窗
 const tagsView = useTagsView() // 标签页操作
 
-const value = ref(getVisitTenantId()) // 当前选中的租户 ID
-const tenants = ref<any[]>([]) // 租户列表
+/**
+ * 当前选中的租户 ID。
+ *
+ * @since 1.0.0
+ */
+const value = ref(getVisitTenantId())
+/**
+ * 租户列表。
+ *
+ * @since 1.0.0
+ */
+const tenants = ref<any[]>([])
 
+/**
+ * 同步用户修改后的值。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const handleChange = (id: number) => {
   // 设置访问租户 ID
   setVisitTenantId(id)

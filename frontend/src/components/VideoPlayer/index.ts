@@ -7,13 +7,35 @@ import { toAnyString } from '@/utils'
 export { VideoPlayer }
 
 /**
- * 打开视频预览弹层
- *
+ * 打开视频预览弹层。
  * 由这里创建容器和 VNode，并负责清理：Viewer 关闭时 emit close，
  * 这里先 render(null) 卸载组件（触发播放器 destroy），再移除容器 DOM。
  * 返回的 destroy 可重复调用，只生效一次。
+ *
+ * @param options - 可选项列表
+ * @returns 创建的视频预览弹层
+ * @since 1.0.0
  */
-export function createVideoViewer(options: { url: string; poster?: string; show?: boolean }) {
+export function createVideoViewer(options: {
+  /**
+   * 访问地址。
+   *
+   * @since 1.0.0
+   */
+  url: string
+  /**
+   * 视频封面地址。
+   *
+   * @since 1.0.0
+   */
+  poster?: string
+  /**
+   * 是否显示。
+   *
+   * @since 1.0.0
+   */
+  show?: boolean
+}) {
   if (!isClient) return
   const { url, poster } = options
 

@@ -41,38 +41,84 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * 任务创建、分配事件后自动处理，以及子流程发起的 Flowable 集成测试
+ * 任务创建、分配事件后自动处理，以及子流程发起的 Flowable 集成测试。
  *
  * <p>补充 {@link BpmTaskServiceFlowableTest} 未覆盖的 {@link BpmTaskUpdateServiceImpl#processTaskCreated}、
  * {@link BpmTaskUpdateServiceImpl#processTaskAssigned} 分支，以及 {@link BpmCallActivityListener}、
  * {@link BpmProcessInstanceUpdateServiceImpl#processProcessInstanceCreated} 在真实事务提交后的回调。
  * 事件均由 {@link BpmTaskEventListener} 等真实监听器触发。</p>
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
 
+    /**
+     * 管理流程模型、流程定义与部署记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RepositoryService repositoryService;
+    /**
+     * 查询和操作运行中的流程实例。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RuntimeService runtimeService;
+    /**
+     * 查询历史流程实例和任务记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private HistoryService historyService;
+    /**
+     * 操作 Flowable 运行时任务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TaskService flowableTaskService;
 
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryServiceImpl processInstanceQueryService;
+    /**
+     * 流程实例更新服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceUpdateServiceImpl processInstanceUpdateService;
 
+    /**
+     * 部署编号集合。
+     *
+     * @since 1.0.0
+     */
     private final List<String> deploymentIds = new ArrayList<>();
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         mockFlowableBackedServices(repositoryService);
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         // 级联删除流程定义、流程实例与历史数据
@@ -81,13 +127,17 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 任务创建后的自动处理 ==========
 
+    /**
+     * 验证 calculateUsersByTask 在 assignEmptyApprove 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskCreated_assignEmptyApprove() {
         // 准备参数：人工审批，计算不到审批人时自动通过
         deploy("bpmn/lifecycle/assign-empty-approve.bpmn20.xml");
         when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Set.of());
 
-        // 调用
         String processInstanceId = startProcessInstance("assignEmptyApprove", 1L);
         // 断言：任务没有审批人，在事务完成后自动通过，且不会发送待办通知
         HistoricTaskInstance task = getHistoricTask(processInstanceId, "task");
@@ -97,13 +147,17 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
         verify(messageService, never()).sendMessageWhenTaskAssigned(any());
     }
 
+    /**
+     * 验证 calculateUsersByTask 在 assignEmptyReject 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskCreated_assignEmptyReject() {
         // 准备参数：人工审批，计算不到审批人时自动拒绝
         deploy("bpmn/lifecycle/assign-empty-reject.bpmn20.xml");
         when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Set.of());
 
-        // 调用
         String processInstanceId = startProcessInstance("assignEmptyReject", 1L);
         // 断言：任务没有审批人，在事务完成后自动拒绝，流程不通过
         HistoricTaskInstance task = getHistoricTask(processInstanceId, "task");
@@ -115,12 +169,15 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 任务分配后的自动处理 ==========
 
+    /**
+     * 核对 getTaskStatus 在 startUserNodeAutoApprove 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskAssigned_startUserNodeAutoApprove() {
-        // 准备参数
         deploy("bpmn/lifecycle/start-user-node.bpmn20.xml");
 
-        // 调用
         String processInstanceId = startProcessInstance("startUserNode", 1L);
         // 断言：发起人节点首次自动通过，流转到下一个审批节点
         assertTaskStatus(getHistoricTask(processInstanceId, START_USER_NODE_ID).getId(),
@@ -131,6 +188,11 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
         assertEquals(BpmTaskStatusEnum.RUNNING.getStatus(), FlowableUtils.getTaskStatus(task));
     }
 
+    /**
+     * 核对 getTaskStatus 在 startUserSkip 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskAssigned_startUserSkip() {
         // 准备参数：审批人与发起人相同时，自动跳过
@@ -150,6 +212,11 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
         verify(messageService).sendMessageWhenTaskAssigned(argThat(reqDTO -> task.getId().equals(reqDTO.getTaskId())));
     }
 
+    /**
+     * 核对 getUser 在 startUserTransferDeptLeader 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskAssigned_startUserTransferDeptLeader() {
         // 准备参数：审批人与发起人相同时转交部门负责人；发起人 1 的部门负责人为 2
@@ -157,7 +224,6 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
         when(adminUserApi.getUser(1L)).thenReturn(new AdminUserRespDTO().setId(1L).setNickname("用户1").setDeptId(10L));
         when(deptApi.getDept(10L)).thenReturn(new DeptRespDTO().setId(10L).setLeaderUserId(2L));
 
-        // 调用
         String processInstanceId = startProcessInstance("startUserTransferDeptLeader", 1L);
         // 断言：任务转交给部门负责人，原审批人成为 owner，仅向部门负责人发送待办通知
         Task task = getRunningTask(processInstanceId);
@@ -168,6 +234,11 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
         verify(messageService, times(1)).sendMessageWhenTaskAssigned(any());
     }
 
+    /**
+     * 验证 getUser 在 startUserDeptLeaderNotFound 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskAssigned_startUserDeptLeaderNotFound() {
         // 准备参数：审批人与发起人相同时转交部门负责人；发起人 1 的部门没有负责人
@@ -175,7 +246,6 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
         when(adminUserApi.getUser(1L)).thenReturn(new AdminUserRespDTO().setId(1L).setNickname("用户1").setDeptId(10L));
         when(deptApi.getDept(10L)).thenReturn(new DeptRespDTO().setId(10L));
 
-        // 调用
         String processInstanceId = startProcessInstance("startUserTransferDeptLeader", 1L);
         // 断言：找不到部门负责人时自动通过
         assertTaskStatus(getHistoricTask(processInstanceId, "task").getId(), BpmTaskStatusEnum.APPROVE.getStatus(),
@@ -185,6 +255,11 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 子流程发起 ==========
 
+    /**
+     * 核对 getProcessDefinitionInfo 在 startUserAndTitle 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCallActivity_startUserAndTitle() {
         // 准备参数：开启自定义标题
@@ -213,15 +288,36 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 私有方法 ==========
 
+    /**
+     * 部署流程定义。
+     *
+     * @param resource 资源
+     * @since 1.0.0
+     */
     private void deploy(String resource) {
         deploymentIds.add(repositoryService.createDeployment().addClasspathResource(resource).deploy().getId());
     }
 
+    /**
+     * 启动流程实例。
+     *
+     * @param processDefinitionKey 流程定义标识
+     * @param userId 用户编号
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private String startProcessInstance(String processDefinitionKey, Long userId) {
         return processInstanceUpdateService.createProcessInstance(userId, new BpmProcessInstanceCreateReqDTO()
                 .setProcessDefinitionKey(processDefinitionKey).setBusinessKey("business-1"));
     }
 
+    /**
+     * 查询流程实例中正在执行的任务。
+     *
+     * @param processInstanceId 流程实例编号
+     * @return 流程实例中正在执行的任务
+     * @since 1.0.0
+     */
     private Task getRunningTask(String processInstanceId) {
         List<Task> tasks = flowableTaskService.createTaskQuery().processInstanceId(processInstanceId)
                 .includeTaskLocalVariables().list();
@@ -229,11 +325,27 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
         return tasks.get(0);
     }
 
+    /**
+     * 查询已记录的历史任务。
+     *
+     * @param processInstanceId 流程实例编号
+     * @param taskDefinitionKey 任务节点标识
+     * @return 已记录的历史任务
+     * @since 1.0.0
+     */
     private HistoricTaskInstance getHistoricTask(String processInstanceId, String taskDefinitionKey) {
         return historyService.createHistoricTaskInstanceQuery().processInstanceId(processInstanceId)
                 .taskDefinitionKey(taskDefinitionKey).includeTaskLocalVariables().singleResult();
     }
 
+    /**
+     * 核对任务实际状态与预期状态。
+     *
+     * @param taskId 任务编号
+     * @param status 状态
+     * @param reason 原因
+     * @since 1.0.0
+     */
     private void assertTaskStatus(String taskId, Integer status, String reason) {
         HistoricTaskInstance task = historyService.createHistoricTaskInstanceQuery().taskId(taskId)
                 .includeTaskLocalVariables().singleResult();
@@ -241,6 +353,13 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
         assertEquals(reason, FlowableUtils.getTaskReason(task));
     }
 
+    /**
+     * 核对流程实例的状态是否符合预期。
+     *
+     * @param processInstanceId 流程实例编号
+     * @param status 状态
+     * @since 1.0.0
+     */
     private void assertProcessInstanceStatus(String processInstanceId, Integer status) {
         HistoricProcessInstance processInstance = historyService.createHistoricProcessInstanceQuery()
                 .processInstanceId(processInstanceId).includeProcessVariables().singleResult();
@@ -248,6 +367,11 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
         assertEquals(status, FlowableUtils.getProcessInstanceStatus(processInstance));
     }
 
+    /**
+     * 核对 callActivity 在 delegateExpressionBeanName 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCallActivity_delegateExpressionBeanName() {
         // 断言：BPMN 中的 DELEGATE_EXPRESSION，与组件扫描的默认 Bean 名称一致，不受包路径影响

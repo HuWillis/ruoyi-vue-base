@@ -16,23 +16,77 @@ const attrs = useAttrs()
 
 const slots = useSlots()
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 显示标题。
+   *
+   * @since 1.0.0
+   */
   title: { type: String, default: '' },
+  /**
+   * 提示内容。
+   *
+   * @since 1.0.0
+   */
   message: { type: String, default: '' },
+  /**
+   * 折叠。
+   *
+   * @since 1.0.0
+   */
   collapse: { type: Boolean, default: true },
-  // 默认两列；传 1 可恢复单列
+  /**
+   * 默认两列；传 1 可恢复单列。
+   *
+   * @since 1.0.0
+   */
   columns: { type: Number, default: 2 },
+  /**
+   * 字段结构配置。
+   *
+   * @since 1.0.0
+   */
   schema: {
     type: Array as PropType<DescriptionsSchema[]>,
+    /**
+     * 为 schema 提供未传入属性时的默认值。
+     *
+     * @returns 独立的空数组
+     * @since 1.0.0
+     */
     default: () => []
   },
+  /**
+   * 当前数据项。
+   *
+   * @since 1.0.0
+   */
   data: {
     type: Object as PropType<any>,
+    /**
+     * 为 data 提供未传入属性时的默认值。
+     *
+     * @returns 独立的空对象
+     * @since 1.0.0
+     */
     default: () => ({})
   },
-  // 普通字段值为 null / undefined 时显示的占位文字，默认 '-'；传 '' 可恢复空白显示
+  /**
+   * 普通字段值为 null / undefined 时显示的占位文字，默认 '-'；传 '' 可恢复空白显示。
+   *
+   * @since 1.0.0
+   */
   emptyText: { type: String, default: '-' },
-  // 内容区内边距：按需传入实现紧凑显示。0 表示无内边距，数字按 px，字符串原样；未传保持默认 p-20px
+  /**
+   * 内容区内边距：按需传入实现紧凑显示。0 表示无内边距，数字按 px，字符串原样；未传保持默认 p-20px。
+   *
+   * @since 1.0.0
+   */
   contentPadding: {
     type: [Number, String] as PropType<number | string>,
     default: undefined
@@ -65,7 +119,11 @@ const getBindValue = computed(() => {
   return obj
 })
 
-// 仅显式传入 contentPadding 时设置内联内边距，否则沿用 p-20px 类
+/**
+ * 仅显式传入 contentPadding 时设置内联内边距，否则沿用 p-20px 类。
+ *
+ * @since 1.0.0
+ */
 const hasContentPadding = computed(() => props.contentPadding != null)
 const contentStyle = computed(() => {
   if (!unref(hasContentPadding)) return undefined
@@ -73,13 +131,36 @@ const contentStyle = computed(() => {
   return { padding: typeof padding === 'number' ? `${padding}px` : padding }
 })
 
-// 渲染 schema 中的 slots 渲染函数（返回 VNode / 文本 / null）
+/**
+ * 渲染 schema 中的 slots 渲染函数（返回 VNode / 文本 / null）
+ *
+ * @param renderProps - 渲染属性
+ * @returns 供后续渲染使用的内容
+ * @since 1.0.0
+ */
 const SchemaSlotRender: FunctionalComponent<{
+  /**
+   * 渲染。
+   *
+   * @since 1.0.0
+   */
   render: (...args: any[]) => VNodeChild
+  /**
+   * 请求参数。
+   *
+   * @since 1.0.0
+   */
   params?: any
 }> = (renderProps) => renderProps.render(renderProps.params)
 SchemaSlotRender.props = ['render', 'params']
 
+/**
+ * 获取绑定项值。
+ *
+ * @param item - 当前数据项
+ * @returns 绑定项值
+ * @since 1.0.0
+ */
 const getBindItemValue = (item: DescriptionsSchema) => {
   // slots 是渲染函数，不作为属性传给 ElDescriptionsItem
   const delArr: string[] = ['field', 'slots']
@@ -93,13 +174,25 @@ const getBindItemValue = (item: DescriptionsSchema) => {
 }
 
 // 按 field 读取数据，支持 a.b / a[0].b 嵌套路径；存在同名字面量键时与原来一样直接取该键
-// field 为 '' 时也按普通键读取（与原 data[field] 一致）
+/**
+ * field 为 '' 时也按普通键读取（与原 data[field] 一致）
+ *
+ * @param field - 绑定的数据字段
+ * @returns field 为 '' 时也按普通键读取（与原 data[field] 一致）
+ * @since 1.0.0
+ */
 const getFieldValue = (field: string) => {
   return get(props.data, field)
 }
 
 // 日期格式化：null 返回空串（原有约定）；嵌套路径缺失时也返回空串，避免 dayjs(undefined) 显示当前时间
-// 普通字段为 undefined 时保持原有行为
+/**
+ * 普通字段为 undefined 时保持原有行为。
+ *
+ * @param item - 当前数据项
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 const formatDate = (item: DescriptionsSchema) => {
   const value = getFieldValue(item.field)
   if (value === null) return ''
@@ -108,16 +201,30 @@ const formatDate = (item: DescriptionsSchema) => {
   return dayjs(value).format(item.dateFormat)
 }
 
-// 折叠
+/**
+ * 折叠。
+ *
+ * @since 1.0.0
+ */
 const show = ref(true)
 
+/**
+ * 切换点击。
+ *
+ * @since 1.0.0
+ */
 const toggleClick = () => {
   if (props.collapse) {
     show.value = !unref(show)
   }
 }
 
-// 可折叠时标题支持键盘 Enter / 空格切换（空格阻止页面滚动）
+/**
+ * 可折叠时标题支持键盘 Enter / 空格切换（空格阻止页面滚动）
+ *
+ * @param event - 触发操作的事件
+ * @since 1.0.0
+ */
 const onHeaderKeydown = (event: KeyboardEvent) => {
   if (!props.collapse || event.target !== event.currentTarget) return
   if (event.key === 'Enter' || event.key === ' ') {

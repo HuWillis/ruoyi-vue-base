@@ -29,15 +29,33 @@ import java.util.List;
 import static com.ruoyi.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端定时任务日志接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 定时任务日志")
 @RestController("jobLogController")
 @RequestMapping("/infra/job-log")
 @Validated
 public class AdminJobLogController {
 
+    /**
+     * Job 日志服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private JobLogService jobLogService;
 
+    /**
+     * 获取定时任务日志。
+     *
+     * @param id 编号
+     * @return 定时任务日志
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得定时任务日志")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -47,6 +65,13 @@ public class AdminJobLogController {
         return success(BeanUtils.toBean(jobLog, JobLogRespVO.class));
     }
 
+    /**
+     * 获取定时任务日志分页。
+     *
+     * @param pageVO 管理端定时任务日志分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得定时任务日志分页")
     @PreAuthorize("@ss.hasPermission('infra:job:query')")
@@ -55,6 +80,14 @@ public class AdminJobLogController {
         return success(BeanUtils.toBean(pageResult, JobLogRespVO.class));
     }
 
+    /**
+     * 导出定时任务日志 Excel。
+     *
+     * @param exportReqVO 管理端定时任务日志分页
+     * @param response 用于写入响应头和响应内容的 HTTP 响应
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/export-excel")
     @Operation(summary = "导出定时任务日志 Excel")
     @PreAuthorize("@ss.hasPermission('infra:job:export')")

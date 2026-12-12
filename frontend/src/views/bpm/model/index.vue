@@ -115,21 +115,56 @@ useFormCreate() // 按需安装 form-create，需在渲染表单之前
 
 const { push } = useRouter()
 const message = useMessage() // 消息弹窗
-const loading = ref(true) // 列表的加载中
-const isCategorySorting = ref(false) // 是否 category 正处于排序状态
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 是否 category 正处于排序状态。
+ *
+ * @since 1.0.0
+ */
+const isCategorySorting = ref(false)
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   name: undefined
 })
-const categoryGroup: any = ref([]) // 按照 category 分组的数据
-const originalData: any = ref([]) // 原始数据
+/**
+ * 按照 category 分组的数据。
+ *
+ * @since 1.0.0
+ */
+const categoryGroup: any = ref([])
+/**
+ * 原始数据。
+ *
+ * @since 1.0.0
+ */
+const originalData: any = ref([])
 const modelImportFormRef = ref<InstanceType<typeof ModelImportForm>>()
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   getList()
 }
 
-/** 添加/修改操作 */
+/**
+ * 根据操作类型打开新增或编辑表单。
+ *
+ * @param type - 类型标识
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const openForm = (type: string, id?: number) => {
   if (type === 'create') {
     push({ name: 'BpmModelCreate' })
@@ -141,14 +176,23 @@ const openForm = (type: string, id?: number) => {
   }
 }
 
-/** 流程表单的详情按钮操作 */
+/**
+ * 流程表单的详情按钮操作。
+ *
+ * @since 1.0.0
+ */
 const formDetailVisible = ref(false)
 const formDetailPreview = ref({
   rule: [],
   option: {}
 })
 
-/** 右上角设置按钮 */
+/**
+ * 右上角设置按钮。
+ *
+ * @param command - 操作命令
+ * @since 1.0.0
+ */
 const handleCommand = (command: string) => {
   switch (command) {
     case 'handleCategoryAdd':
@@ -162,38 +206,62 @@ const handleCommand = (command: string) => {
   }
 }
 
-/** 新建分类 */
+/**
+ * 新建分类。
+ *
+ * @since 1.0.0
+ */
 const categoryFormRef = ref()
+/**
+ * 处理分类添加。
+ *
+ * @since 1.0.0
+ */
 const handleCategoryAdd = () => {
   categoryFormRef.value.open('create')
 }
 
-/** 分类排序的提交 */
+/**
+ * 分类排序的提交。
+ *
+ * @since 1.0.0
+ */
 const handleCategorySort = () => {
   // 保存初始数据
   originalData.value = cloneDeep(categoryGroup.value)
   isCategorySorting.value = true
 }
 
-/** 分类排序的取消 */
+/**
+ * 分类排序的取消。
+ *
+ * @since 1.0.0
+ */
 const handleCategorySortCancel = () => {
   // 恢复初始数据
   categoryGroup.value = cloneDeep(originalData.value)
   isCategorySorting.value = false
 }
 
-/** 分类排序的保存 */
+/**
+ * 分类排序的保存。
+ *
+ * @since 1.0.0
+ */
 const handleCategorySortSubmit = async () => {
   // 保存排序
   const ids = categoryGroup.value.map((item: any) => item.id)
   await CategoryApi.updateCategorySortBatch(ids)
-  // 刷新列表
   isCategorySorting.value = false
   message.success('排序分类成功')
   await getList()
 }
 
-/** 加载数据 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {

@@ -26,33 +26,74 @@ defineOptions({ name: 'MapView' })
 
 const props = withDefaults(
   defineProps<{
-    latitude: number // BD09 纬度
-    longitude: number // BD09 经度
-    zoom?: number // 缩放级别
+    /**
+     * BD09 纬度。
+     *
+     * @since 1.0.0
+     */
+    latitude: number
+    /**
+     * BD09 经度。
+     *
+     * @since 1.0.0
+     */
+    longitude: number
+    /**
+     * 缩放级别。
+     *
+     * @since 1.0.0
+     */
+    zoom?: number
   }>(),
   {
     zoom: 15
   }
 )
 
-const containerRef = ref<HTMLElement>() // 预览容器
-const frameRef = ref<HTMLIFrameElement>() // 预览 iframe
-const visible = ref(false) // 是否在视口内
-const frameFailed = ref(false) // 预览页面是否上报加载失败
+/**
+ * 预览容器。
+ *
+ * @since 1.0.0
+ */
+const containerRef = ref<HTMLElement>()
+/**
+ * 预览 iframe。
+ *
+ * @since 1.0.0
+ */
+const frameRef = ref<HTMLIFrameElement>()
+/**
+ * 是否在视口内。
+ *
+ * @since 1.0.0
+ */
+const visible = ref(false)
+/**
+ * 预览页面是否上报加载失败。
+ *
+ * @since 1.0.0
+ */
+const frameFailed = ref(false)
 let observer: IntersectionObserver | undefined // 视口观察器
 
 /**
  * 预览页面（iframe srcdoc）
- *
  * 百度 GL SDK 的 destroy 会延迟清空实例，并清理同页其他地图共用的样式与全局状态，仍在排队的瓦片回调随后读取已清空的配置而抛错，
  * 公开 API 没有可等待的完成时机。因此每个预览运行在独立 iframe 中且不调用 destroy，离开视口或坐标变化时移除、重建 iframe
+ *
+ * @since 1.0.0
  */
 const previewHtml = computed(() =>
   buildBaiduMapPreviewHtml(props.longitude, props.latitude, props.zoom)
 )
 const loadFailed = computed(() => !previewHtml.value || frameFailed.value)
 
-/** 接收预览页面的加载失败消息，只处理当前 iframe 发出的消息 */
+/**
+ * 接收预览页面的加载失败消息，只处理当前 iframe 发出的消息。
+ *
+ * @param event - 触发操作的事件
+ * @since 1.0.0
+ */
 const handleMessage = (event: MessageEvent) => {
   const frameWindow = frameRef.value?.contentWindow
   if (frameWindow && event.source === frameWindow && event.data?.type === BAIDU_MAP_PREVIEW_ERROR) {

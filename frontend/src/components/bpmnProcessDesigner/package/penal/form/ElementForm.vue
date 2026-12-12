@@ -232,8 +232,23 @@ import * as FormApi from '@/api/bpm/form'
 
 defineOptions({ name: 'ElementForm' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String
 })
 const prefix = inject('prefix')
@@ -241,10 +256,26 @@ const prefix = inject('prefix')
 const formKey = ref<number | undefined>()
 const bpmnELement = ref()
 const elExtensionElements = ref()
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData = ref()
 const otherExtensions = ref()
 
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
+/**
+ * 重置表单列表。
+ *
+ * @since 1.0.0
+ */
 const resetFormList = () => {
   bpmnELement.value = bpmnInstances().bpmnElement
   formKey.value = bpmnELement.value.businessObject.formKey
@@ -268,11 +299,21 @@ const resetFormList = () => {
   // 更新元素扩展属性，避免后续报错
   updateElementExtensions()
 }
+/**
+ * 更新元素表单键。
+ *
+ * @since 1.0.0
+ */
 const updateElementFormKey = () => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnELement.value), {
     formKey: formKey.value
   })
 }
+/**
+ * 将扩展属性写回当前流程元素。
+ *
+ * @since 1.0.0
+ */
 const updateElementExtensions = () => {
   // 更新回扩展元素
   const newElExtensionElements = bpmnInstances().moddle.create(`bpmn:ExtensionElements`, {
@@ -284,7 +325,27 @@ const updateElementExtensions = () => {
   })
 }
 
-const formList = ref<Array<{ id: number; name: string }>>([]) // 流程表单的下拉框的数据
+/**
+ * 流程表单的下拉框的数据。
+ *
+ * @since 1.0.0
+ */
+const formList = ref<
+  Array<{
+    /**
+     * 记录编号。
+     *
+     * @since 1.0.0
+     */
+    id: number
+    /**
+     * 名称。
+     *
+     * @since 1.0.0
+     */
+    name: string
+  }>
+>([])
 onMounted(async () => {
   formList.value = await FormApi.getFormSimpleList()
   formKey.value = formKey.value != null ? parseId(formKey.value) : undefined

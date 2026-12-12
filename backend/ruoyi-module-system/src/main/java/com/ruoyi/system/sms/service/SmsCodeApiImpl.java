@@ -12,27 +12,48 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Resource;
 
 /**
- * 短信验证码 API 实现类
+ * 短信验证码跨模块接口实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class SmsCodeApiImpl implements SmsCodeApi {
 
+    /**
+     * 短信验证码服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsCodeService smsCodeService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void sendSmsCode(SmsCodeSendReqDTO reqDTO) {
         smsCodeService.sendSmsCode(reqDTO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void useSmsCode(SmsCodeUseReqDTO reqDTO) {
         smsCodeService.useSmsCode(reqDTO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validateSmsCode(SmsCodeValidateReqDTO reqDTO) {
         smsCodeService.validateSmsCode(reqDTO);

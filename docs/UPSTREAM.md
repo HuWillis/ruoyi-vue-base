@@ -9,6 +9,12 @@
 
 后端保留原有 Java 17 字节码目标，可在 JDK 17/21 运行。使用完整版的指定版本提取模块，以保留测试支持；未直接采用删去测试组件的 mini 版本。
 
+## 署名与版本
+
+本仓库由 [HuWillis](https://github.com/HuWillis) 维护。源码中的 `@author` 标识当前仓库的维护者，`@since 1.0.0` 对应本仓库的首个版本。上游原作的归属见固定基线、[许可证](../LICENSE)及源文件中的版权声明。
+
+导入源码及前端项目原有署名包括 HUIHUI、Hccake、Juergen Hoeller、Lesan、NaCl、Rossen Stoyanchev、Tsui、Wanwan、ZJQ、Zhougang、airhead、dhb52、gaibu、hexiaowu、hmb、igdianov、j-sentinel、jason、kehaiyou、kemengkai、kyle、mashu、niudehua、preschooler、ruoyi、scholar、shiwp、smallNorthLee、wangjingqi、wangjingyi、wanglhup、weir、xiaoymin、xingyu、xingyu4j、xrcoder、yangkai.shen、yunlong.li、yunlongn、zzf、星语、永不言败、老五、芋道源码、风里雾里、麻薯。
+
 ## 本仓库差异
 
 1. 仅保留 dependencies、common、framework、server、system、infra、bpm；启用 BPM 的 Maven 依赖，common 与 framework 并列。

@@ -108,28 +108,49 @@ const tagsView = useTagsView()
 const route = useRoute()
 const message = useMessage()
 
-// 组件引用
+/**
+ * 组件引用。
+ *
+ * @since 1.0.0
+ */
 const basicInfoRef = ref()
 const formDesignRef = ref()
 const processDesignRef = ref()
 const extraSettingsRef = ref()
 
-/** 步骤校验函数 */
+/**
+ * 步骤校验函数。
+ *
+ * @since 1.0.0
+ */
 const validateBasic = async () => {
   await basicInfoRef.value?.validate()
 }
 
-/** 表单设计校验 */
+/**
+ * 表单设计校验。
+ *
+ * @since 1.0.0
+ */
 const validateForm = async () => {
   await formDesignRef.value?.validate()
 }
 
-/** 流程设计校验 */
+/**
+ * 流程设计校验。
+ *
+ * @since 1.0.0
+ */
 const validateProcess = async () => {
   await processDesignRef.value?.validate()
 }
 
-const currentStep = ref(-1) // 步骤控制。-1 用于，一开始全部不展示等当前页面数据初始化完成
+/**
+ * 步骤控制。-1 用于，一开始全部不展示等当前页面数据初始化完成。
+ *
+ * @since 1.0.0
+ */
+const currentStep = ref(-1)
 
 const steps = [
   { title: '基本信息', validator: validateBasic },
@@ -138,7 +159,11 @@ const steps = [
   { title: '更多设置', validator: null }
 ]
 
-// 表单数据
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData: any = ref({
   id: undefined,
   name: '',
@@ -179,13 +204,21 @@ const formData: any = ref({
   }
 })
 
-// 流程数据
+/**
+ * 流程数据。
+ *
+ * @since 1.0.0
+ */
 const processData = ref<any>()
 
 provide('processData', processData)
 provide('modelData', formData)
 
-// 数据列表
+/**
+ * 数据列表。
+ *
+ * @since 1.0.0
+ */
 const formList = ref([])
 const categoryList = ref<CategoryVO[]>([])
 const userList = ref<UserApi.UserVO[]>([])
@@ -193,6 +226,11 @@ const deptList = ref<DeptApi.DeptVO[]>([])
 
 /** 初始化数据 */
 const actionType = route.params.type as string
+/**
+ * 初始化当前数据项。
+ *
+ * @since 1.0.0
+ */
 const initData = async () => {
   if (actionType === 'definition') {
     // 情况一：流程定义场景（恢复）
@@ -271,7 +309,11 @@ watch(
   }
 )
 
-/** 校验所有步骤数据是否完整 */
+/**
+ * 校验所有步骤数据是否完整。
+ *
+ * @since 1.0.0
+ */
 const validateAllSteps = async () => {
   try {
     // 基本信息校验
@@ -306,8 +348,17 @@ const validateAllSteps = async () => {
   }
 }
 
-/** 保存操作 */
+/**
+ * 保存操作。
+ *
+ * @since 1.0.0
+ */
 const saveLoading = ref(false) // 保存加载中
+/**
+ * 处理保存。
+ *
+ * @since 1.0.0
+ */
 const handleSave = async () => {
   if (saveLoading.value) return
   saveLoading.value = true
@@ -354,7 +405,11 @@ const handleSave = async () => {
   }
 }
 
-/** 发布操作 */
+/**
+ * 发布操作。
+ *
+ * @since 1.0.0
+ */
 const handleDeploy = async () => {
   try {
     // 修改场景下直接发布，新增场景下需要先确认
@@ -387,7 +442,12 @@ const handleDeploy = async () => {
   }
 }
 
-/** 步骤切换处理 */
+/**
+ * 步骤切换处理。
+ *
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const handleStepClick = async (index: number) => {
   try {
     if (index !== 0) {
@@ -418,7 +478,11 @@ const handleStepClick = async (index: number) => {
   }
 }
 
-/** 返回列表页 */
+/**
+ * 返回列表页。
+ *
+ * @since 1.0.0
+ */
 const handleBack = () => {
   // 先删除当前页签
   delView(unref(router.currentRoute))

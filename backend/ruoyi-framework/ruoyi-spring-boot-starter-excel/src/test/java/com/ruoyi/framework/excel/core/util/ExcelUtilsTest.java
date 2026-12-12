@@ -38,15 +38,31 @@ import static org.mockito.Mockito.when;
 /**
  * {@link ExcelUtils} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class ExcelUtilsTest extends BaseMockitoUnitTest {
 
+    /**
+     * 字典类型。
+     *
+     * @since 1.0.0
+     */
     private static final String DICT_TYPE = "test_status";
 
+    /**
+     * 模拟字典数据跨模块接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private DictDataCommonApi dictDataApi;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         DictFrameworkUtils.init(dictDataApi);
@@ -54,21 +70,20 @@ public class ExcelUtilsTest extends BaseMockitoUnitTest {
     }
 
     /**
-     * 字段未配置 converter 的 Long 编号，需要导出为文本，避免丢失精度
+     * 字段未配置 converter 的 Long 编号，需要导出为文本，避免丢失精度。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
      */
     @Test
     public void testWrite_class() throws Exception {
-        // mock 数据
         mockDictDatas();
-        // 准备参数
         MockHttpServletResponse response = new MockHttpServletResponse();
         List<TestUser> list = Arrays.asList(
                 new TestUser().setId(1981234567890123456L).setAge(18).setStatus(0),
                 new TestUser().setId(Long.MAX_VALUE).setAge(20).setStatus(1));
 
-        // 调用
         ExcelUtils.write(response, "用户.xls", "数据", TestUser.class, list);
-        // 断言
         try (Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(response.getContentAsByteArray()))) {
             Sheet sheet = workbook.getSheet("数据");
             // 断言 Long 编号
@@ -88,18 +103,21 @@ public class ExcelUtilsTest extends BaseMockitoUnitTest {
         }
     }
 
+    /**
+     * 验证 write 在 dynamicHead 场景下的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWrite_dynamicHead() throws Exception {
-        // 准备参数
         MockHttpServletResponse response = new MockHttpServletResponse();
         List<List<String>> head = Arrays.asList(Collections.singletonList("编号"), Collections.singletonList("年龄"));
         List<List<Object>> list = Arrays.asList(
                 Arrays.asList(1981234567890123456L, 18),
                 Arrays.asList(Long.MAX_VALUE, 20));
 
-        // 调用
         ExcelUtils.write(response, "用户.xls", "数据", head, list);
-        // 断言
         try (Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(response.getContentAsByteArray()))) {
             Sheet sheet = workbook.getSheet("数据");
             assertStringCell("编号", sheet.getRow(0).getCell(0));
@@ -112,24 +130,32 @@ public class ExcelUtilsTest extends BaseMockitoUnitTest {
         }
     }
 
+    /**
+     * 核对 read 在 maxRowCount 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testRead_maxRowCount() throws Exception {
-        // mock 数据
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         FesodSheet.write(outputStream, TestRow.class).sheet().doWrite(Arrays.asList(
                 new TestRow("员工一"), new TestRow("员工二"), new TestRow("员工三")));
         MockMultipartFile file = new MockMultipartFile(
                 "file", "employees.xlsx", null, outputStream.toByteArray());
 
-        // 调用
         List<TestRow> rows = ExcelUtils.read(file, TestRow.class, 2);
 
-        // 断言
         assertEquals(2, rows.size());
         assertEquals("员工一", rows.get(0).getName());
         assertEquals("员工二", rows.get(1).getName());
     }
 
+    /**
+     * 模拟字典数据查询结果。
+     *
+     * @since 1.0.0
+     */
     private void mockDictDatas() {
         List<DictDataRespDTO> dictDatas = ListUtil.of(
                 randomPojo(DictDataRespDTO.class, o -> o.setDictType(DICT_TYPE).setValue("0").setLabel("开启")),
@@ -138,26 +164,61 @@ public class ExcelUtilsTest extends BaseMockitoUnitTest {
         when(dictDataApi.getDictDataList(eq(DICT_TYPE))).thenReturn(dictDatas);
     }
 
+    /**
+     * 核对字符串单元格。
+     *
+     * @param expected 预期结果
+     * @param cell 单元格
+     * @since 1.0.0
+     */
     private static void assertStringCell(String expected, Cell cell) {
         assertEquals(CellType.STRING, cell.getCellType());
         assertEquals(expected, cell.getStringCellValue());
     }
 
+    /**
+     * 核对表格单元格的数值类型和内容。
+     *
+     * @param expected 预期结果
+     * @param cell 单元格
+     * @since 1.0.0
+     */
     private static void assertNumericCell(double expected, Cell cell) {
         assertEquals(CellType.NUMERIC, cell.getCellType());
         assertEquals(expected, cell.getNumericCellValue());
     }
 
+    /**
+     * 供 ExcelUtilsTest 验证用户行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Data
     @Accessors(chain = true)
     public static class TestUser {
 
+        /**
+         * 编号。
+         *
+         * @since 1.0.0
+         */
         @ExcelProperty("编号")
         private Long id;
 
+        /**
+         * 年龄，单位为岁。
+         *
+         * @since 1.0.0
+         */
         @ExcelProperty("年龄")
         private Integer age;
 
+        /**
+         * 状态。
+         *
+         * @since 1.0.0
+         */
         @ExcelProperty(value = "状态", converter = DictConvert.class)
         @DictFormat(DICT_TYPE)
         @ExcelColumnSelect(dictType = DICT_TYPE)
@@ -165,22 +226,56 @@ public class ExcelUtilsTest extends BaseMockitoUnitTest {
 
     }
 
+    /**
+     * 供 ExcelUtilsTest 验证行行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     public static class TestRow {
 
+        /**
+         * 名称。
+         *
+         * @since 1.0.0
+         */
         @ExcelProperty("姓名")
         private String name;
 
+        /**
+         * 创建 TestRow 实例。
+         *
+         * @since 1.0.0
+         */
         public TestRow() {
         }
 
+        /**
+         * 创建 TestRow 实例并初始化名称。
+         *
+         * @param name 名称
+         * @since 1.0.0
+         */
         public TestRow(String name) {
             this.name = name;
         }
 
+        /**
+         * 读取当前对象的名称。
+         *
+         * @return 当前对象的名称
+         * @since 1.0.0
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置对象名称。
+         *
+         * @param name 名称
+         * @since 1.0.0
+         */
         public void setName(String name) {
             this.name = name;
         }

@@ -21,22 +21,39 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.MAIL_ACCOUNT_
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.MAIL_ACCOUNT_RELATE_TEMPLATE_EXISTS;
 
 /**
- * 邮箱账号 Service 实现类
+ * 邮箱账号服务实现。
  *
- * @author wangjingyi
- * @since 2022-03-21
+ * 上游版本记录为 2022-03-21。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class MailAccountServiceImpl implements MailAccountService {
 
+    /**
+     * 邮件账号数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailAccountMapper mailAccountMapper;
 
+    /**
+     * 邮件模版服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailTemplateService mailTemplateService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createMailAccount(MailAccountSaveReqVO createReqVO) {
         MailAccountDO account = BeanUtils.toBean(createReqVO, MailAccountDO.class);
@@ -44,17 +61,26 @@ public class MailAccountServiceImpl implements MailAccountService {
         return account.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(value = RedisKeyConstants.MAIL_ACCOUNT, key = "#updateReqVO.id")
     public void updateMailAccount(MailAccountSaveReqVO updateReqVO) {
         // 校验是否存在
         validateMailAccountExists(updateReqVO.getId());
 
-        // 更新
         MailAccountDO updateObj = BeanUtils.toBean(updateReqVO, MailAccountDO.class);
         mailAccountMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(value = RedisKeyConstants.MAIL_ACCOUNT, key = "#id")
     public void deleteMailAccount(Long id) {
@@ -65,10 +91,14 @@ public class MailAccountServiceImpl implements MailAccountService {
             throw exception(MAIL_ACCOUNT_RELATE_TEMPLATE_EXISTS);
         }
 
-        // 删除
         mailAccountMapper.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(value = RedisKeyConstants.MAIL_ACCOUNT,
             allEntries = true) // allEntries 清空所有缓存，因为 Spring Cache 不支持按照 ids 批量删除
@@ -84,28 +114,54 @@ public class MailAccountServiceImpl implements MailAccountService {
         mailAccountMapper.deleteByIds(ids);
     }
 
+    /**
+     * 校验邮件账号是否存在。
+     *
+     * @param id 编号
+     * @since 1.0.0
+     */
     private void validateMailAccountExists(Long id) {
         if (mailAccountMapper.selectById(id) == null) {
             throw exception(MAIL_ACCOUNT_NOT_EXISTS);
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public MailAccountDO getMailAccount(Long id) {
         return mailAccountMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Cacheable(value = RedisKeyConstants.MAIL_ACCOUNT, key = "#id", unless = "#result == null")
     public MailAccountDO getMailAccountFromCache(Long id) {
         return getMailAccount(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<MailAccountDO> getMailAccountPage(MailAccountPageReqVO pageReqVO) {
         return mailAccountMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<MailAccountDO> getMailAccountList() {
         return mailAccountMapper.selectList();

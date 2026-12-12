@@ -15,24 +15,45 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * 流程评论 Service 实现类
+ * 流程评论服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 public class BpmCommentServiceImpl implements BpmCommentService {
 
+    /**
+     * 任务服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TaskService taskService;
+    /**
+     * 流程任务实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 延迟加载，避免循环依赖
     private BpmTaskQueryService taskQueryService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<Comment> getCommentListByProcessInstanceId(String processInstanceId) {
         return taskService.getProcessInstanceComments(processInstanceId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void createComment(@Valid BpmCommentCreateReqVO reqVO) {
@@ -40,6 +61,11 @@ public class BpmCommentServiceImpl implements BpmCommentService {
         createComment(task.getId(), task.getProcessInstanceId(), BpmCommentTypeEnum.COMMENT, reqVO.getMessage());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void createComment(String taskId, String processInstanceId, BpmCommentTypeEnum type, Object... params) {
         taskService.addComment(taskId, processInstanceId, type.getType(), type.formatComment(params));

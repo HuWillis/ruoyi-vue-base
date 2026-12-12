@@ -3,23 +3,26 @@ package com.ruoyi.framework.tenant.core.service;
 import java.util.List;
 
 /**
- * Tenant 框架 Service 接口，定义获取租户信息
+ * Tenant 框架 Service 接口，定义获取租户信息。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public interface TenantFrameworkService {
 
     /**
-     * 获得所有租户
+     * 获取所有租户。
      *
      * @return 租户编号数组
+     * @since 1.0.0
      */
     List<Long> getTenantIds();
 
     /**
-     * 校验租户是否合法
+     * 校验租户是否合法。
      *
      * @param id 租户编号
+     * @since 1.0.0
      */
     void validTenant(Long id);
 

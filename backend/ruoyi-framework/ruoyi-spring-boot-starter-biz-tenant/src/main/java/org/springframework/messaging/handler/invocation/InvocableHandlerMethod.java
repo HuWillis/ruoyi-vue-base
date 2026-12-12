@@ -35,47 +35,73 @@ import org.springframework.util.ObjectUtils;
 import static com.ruoyi.framework.web.core.util.WebFrameworkUtils.HEADER_TENANT_ID;
 
 /**
- * Extension of {@link HandlerMethod} that invokes the underlying method with
+ * 可解析参数并调用目标控制器的处理方法。
+ *
  * argument values resolved from the current HTTP request through a list of
  * {@link HandlerMethodArgumentResolver}.
  *
  * 针对 rabbitmq-spring 和 kafka-spring，不存在合适的拓展点，可以实现 Consumer 消费前，读取 Header 中的 tenant-id 设置到 {@link TenantContextHolder} 中
  * TODO 芋艿：持续跟进，看看有没新的拓展点
  *
- * @author Rossen Stoyanchev
- * @author Juergen Hoeller
- * @since 4.0
+ * 上游版本记录为 4.0。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class InvocableHandlerMethod extends HandlerMethod {
 
+    /**
+     * 无需传参时复用的空参数数组。
+     *
+     * @since 1.0.0
+     */
     private static final Object[] EMPTY_ARGS = new Object[0];
 
 
+    /**
+     * 按策略选择的解析器集合。
+     *
+     * @since 1.0.0
+     */
     private HandlerMethodArgumentResolverComposite resolvers = new HandlerMethodArgumentResolverComposite();
 
+    /**
+     * 参数名称解析器。
+     *
+     * @since 1.0.0
+     */
     private ParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
 
 
     /**
-     * Create an instance from a {@code HandlerMethod}.
+     * 创建 InvocableHandlerMethod 实例并初始化处理器方法。
+     *
+     * @param handlerMethod 处理器方法
+     * @since 1.0.0
      */
     public InvocableHandlerMethod(HandlerMethod handlerMethod) {
         super(handlerMethod);
     }
 
     /**
-     * Create an instance from a bean instance and a method.
+     * 创建 InvocableHandlerMethod 实例并初始化目标实例、目标方法。
+     *
+     * @param bean 目标实例
+     * @param method 目标方法
+     * @since 1.0.0
      */
     public InvocableHandlerMethod(Object bean, Method method) {
         super(bean, method);
     }
 
     /**
-     * Construct a new handler method with the given bean instance, method name and parameters.
-     * @param bean the object bean
-     * @param methodName the method name
-     * @param parameterTypes the method parameter types
+     * 创建 InvocableHandlerMethod 实例并初始化目标实例、方法名称。
+     *
+     * @param bean 目标实例
+     * @param methodName 方法名称
+     * @param parameterTypes 参数类型
      * @throws NoSuchMethodException when the method cannot be found
+     * @since 1.0.0
      */
     public InvocableHandlerMethod(Object bean, String methodName, Class<?>... parameterTypes)
             throws NoSuchMethodException {
@@ -85,16 +111,23 @@ public class InvocableHandlerMethod extends HandlerMethod {
 
 
     /**
-     * Set {@link HandlerMethodArgumentResolver HandlerMethodArgumentResolvers} to use for resolving method argument values.
+     * 设置 MessageMethodArgumentResolvers。
+     *
+     * @param argumentResolvers 方法参数解析器集合
+     * @since 1.0.0
      */
     public void setMessageMethodArgumentResolvers(HandlerMethodArgumentResolverComposite argumentResolvers) {
         this.resolvers = argumentResolvers;
     }
 
     /**
-     * Set the ParameterNameDiscoverer for resolving parameter names when needed
+     * 设置参数名称解析器。
+     *
      * (e.g. default request attribute name).
      * <p>Default is a {@link org.springframework.core.DefaultParameterNameDiscoverer}.
+     *
+     * @param parameterNameDiscoverer 参数名称解析器
+     * @since 1.0.0
      */
     public void setParameterNameDiscoverer(ParameterNameDiscoverer parameterNameDiscoverer) {
         this.parameterNameDiscoverer = parameterNameDiscoverer;
@@ -102,20 +135,22 @@ public class InvocableHandlerMethod extends HandlerMethod {
 
 
     /**
-     * Invoke the method after resolving its argument values in the context of the given message.
+     * 解析目标方法的调用参数并执行请求处理。
+     *
      * <p>Argument values are commonly resolved through
      * {@link HandlerMethodArgumentResolver HandlerMethodArgumentResolvers}.
      * The {@code providedArgs} parameter however may supply argument values to be used directly,
      * i.e. without argument resolution.
      * <p>Delegates to {@link #getMethodArgumentValues} and calls {@link #doInvoke} with the
      * resolved arguments.
-     * @param message the current message being processed
-     * @param providedArgs "given" arguments matched by type, not resolved
+     *
+     * @param message 消息内容
+     * @param providedArgs 调用方已提供的参数
      * @return the raw value returned by the invoked method
-     * @throws Exception raised if no suitable argument resolver can be found,
-     * or if the method raised an exception
+     * @throws Exception raised if no suitable argument resolver can be found, or if the method raised an exception
      * @see #getMethodArgumentValues
      * @see #doInvoke
+     * @since 1.0.0
      */
     @Nullable
     public Object invoke(Message<?> message, Object... providedArgs) throws Exception {
@@ -133,6 +168,13 @@ public class InvocableHandlerMethod extends HandlerMethod {
         return TenantUtils.execute(tenantId, () -> doInvoke(args));
     }
 
+    /**
+     * 解析租户编号。
+     *
+     * @param message 消息内容
+     * @return 租户编号，未匹配时为 null
+     * @since 1.0.0
+     */
     private Long parseTenantId(Message<?> message) {
         Object tenantId = message.getHeaders().get(HEADER_TENANT_ID);
         if (tenantId == null) {
@@ -154,10 +196,18 @@ public class InvocableHandlerMethod extends HandlerMethod {
     }
 
     /**
-     * Get the method argument values for the current message, checking the provided
+     * 获取 MethodArgumentValues 的值。
+     *
      * argument values and falling back to the configured argument resolvers.
      * <p>The resulting array will be passed into {@link #doInvoke}.
-     * @since 5.1.2
+     *
+     * 上游版本记录为 5.1.2。
+     *
+     * @param message 消息内容
+     * @param providedArgs 调用方已提供的参数
+     * @return MethodArgumentValues 的值
+     * @throws Exception 底层调用失败时向调用方传递异常
+     * @since 1.0.0
      */
     protected Object[] getMethodArgumentValues(Message<?> message, Object... providedArgs) throws Exception {
         MethodParameter[] parameters = getMethodParameters();
@@ -195,7 +245,12 @@ public class InvocableHandlerMethod extends HandlerMethod {
     }
 
     /**
-     * Invoke the handler method with the given argument values.
+     * 使用准备好的参数调用目标方法。
+     *
+     * @param args 调用参数
+     * @return 目标方法的返回值
+     * @throws Exception 底层调用失败时向调用方传递异常
+     * @since 1.0.0
      */
     @Nullable
     protected Object doInvoke(Object... args) throws Exception {
@@ -226,30 +281,70 @@ public class InvocableHandlerMethod extends HandlerMethod {
         }
     }
 
+    /**
+     * 获取异步退回值类型。
+     *
+     * @param returnValue 退回值
+     * @return 异步退回值类型
+     * @since 1.0.0
+     */
     MethodParameter getAsyncReturnValueType(@Nullable Object returnValue) {
         return new AsyncResultMethodParameter(returnValue);
     }
 
 
+    /**
+     * 异步结果方法参数。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     private class AsyncResultMethodParameter extends AnnotatedMethodParameter {
 
+        /**
+         * 退回值。
+         *
+         * @since 1.0.0
+         */
         @Nullable
         private final Object returnValue;
 
+        /**
+         * 退回类型。
+         *
+         * @since 1.0.0
+         */
         private final ResolvableType returnType;
 
+        /**
+         * 创建 AsyncResultMethodParameter 实例并初始化退回值。
+         *
+         * @param returnValue 退回值
+         * @since 1.0.0
+         */
         public AsyncResultMethodParameter(@Nullable Object returnValue) {
             super(-1);
             this.returnValue = returnValue;
             this.returnType = ResolvableType.forType(super.getGenericParameterType()).getGeneric();
         }
 
+        /**
+         * 创建 AsyncResultMethodParameter 实例并初始化原始。
+         *
+         * @param original 原始
+         * @since 1.0.0
+         */
         protected AsyncResultMethodParameter(AsyncResultMethodParameter original) {
             super(original);
             this.returnValue = original.returnValue;
             this.returnType = original.returnType;
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public Class<?> getParameterType() {
             if (this.returnValue != null) {
@@ -261,11 +356,21 @@ public class InvocableHandlerMethod extends HandlerMethod {
             return super.getParameterType();
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public Type getGenericParameterType() {
             return this.returnType.getType();
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public AsyncResultMethodParameter clone() {
             return new AsyncResultMethodParameter(this);

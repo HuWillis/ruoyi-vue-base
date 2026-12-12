@@ -19,37 +19,55 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.*;
 
 /**
- * BPM 流程监听器 Service 实现类
+ * BPM 流程监听器服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class BpmProcessListenerServiceImpl implements BpmProcessListenerService {
 
+    /**
+     * BPM 流程监听器数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessListenerMapper processListenerMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createProcessListener(BpmProcessListenerSaveReqVO createReqVO) {
-        // 校验
         validateCreateProcessListenerValue(createReqVO);
-        // 插入
         BpmProcessListenerDO processListener = BeanUtils.toBean(createReqVO, BpmProcessListenerDO.class);
         processListenerMapper.insert(processListener);
         return processListener.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateProcessListener(BpmProcessListenerSaveReqVO updateReqVO) {
-        // 校验存在
         validateProcessListenerExists(updateReqVO.getId());
         validateCreateProcessListenerValue(updateReqVO);
-        // 更新
         BpmProcessListenerDO updateObj = BeanUtils.toBean(updateReqVO, BpmProcessListenerDO.class);
         processListenerMapper.updateById(updateObj);
     }
 
+    /**
+     * 校验创建流程监听器值。
+     *
+     * @param createReqVO 管理端BPM 流程监听器新增/修改
+     * @since 1.0.0
+     */
     private void validateCreateProcessListenerValue(BpmProcessListenerSaveReqVO createReqVO) {
         // class 类型
         if (createReqVO.getValueType().equals(BpmProcessListenerValueTypeEnum.CLASS.getType())) {
@@ -75,25 +93,44 @@ public class BpmProcessListenerServiceImpl implements BpmProcessListenerService 
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteProcessListener(Long id) {
-        // 校验存在
         validateProcessListenerExists(id);
-        // 删除
         processListenerMapper.deleteById(id);
     }
 
+    /**
+     * 校验流程监听器是否存在。
+     *
+     * @param id 编号
+     * @since 1.0.0
+     */
     private void validateProcessListenerExists(Long id) {
         if (processListenerMapper.selectById(id) == null) {
             throw exception(PROCESS_LISTENER_NOT_EXISTS);
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmProcessListenerDO getProcessListener(Long id) {
         return processListenerMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<BpmProcessListenerDO> getProcessListenerPage(BpmProcessListenerPageReqVO pageReqVO) {
         return processListenerMapper.selectPage(pageReqVO);

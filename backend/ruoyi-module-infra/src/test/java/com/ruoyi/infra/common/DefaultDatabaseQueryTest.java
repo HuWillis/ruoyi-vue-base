@@ -8,14 +8,24 @@ import com.baomidou.mybatisplus.generator.config.po.TableInfo;
 
 import java.util.List;
 
+/**
+ * 验证 DefaultDatabaseQuery 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 public class DefaultDatabaseQueryTest {
 
+    /**
+     * 从命令行运行 DefaultDatabaseQueryTest。
+     *
+     * @param args 启动应用时传入的命令行参数
+     * @since 1.0.0
+     */
     public static void main(String[] args) {
-//        DataSourceConfig dataSourceConfig = new DataSourceConfig.Builder("jdbc:oracle:thin:@127.0.0.1:1521:xe",
 //                "root", "123456").build();
         DataSourceConfig dataSourceConfig = new DataSourceConfig.Builder("jdbc:postgresql://127.0.0.1:5432/ruoyi-vue-pro",
                 "root", "123456").build();
-//        StrategyConfig strategyConfig = new StrategyConfig.Builder().build();
 
         ConfigBuilder builder = new ConfigBuilder(null, dataSourceConfig, null, null, null, null);
 
@@ -28,7 +38,6 @@ public class DefaultDatabaseQueryTest {
                 continue;
             }
             System.out.println(String.format("CREATE SEQUENCE %s_seq MINVALUE 1;", tableInfo.getName()));
-//            System.out.println(String.format("DELETE FROM %s WHERE deleted = '1';", tableInfo.getName()));
         }
         System.out.println(tableInfos.size());
         System.out.println(System.currentTimeMillis() - time);

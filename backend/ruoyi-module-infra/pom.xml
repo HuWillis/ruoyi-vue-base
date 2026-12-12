@@ -19,100 +19,105 @@
     </description>
 
     <dependencies>
-        <!-- 业务组件 -->
+        <!-- 传递租户上下文并隔离租户数据。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-biz-tenant</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- 解析登录身份并执行接口授权。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-security</artifactId>
         </dependency>
 
+        <!-- 管理 WebSocket 会话并向客户端推送消息。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-websocket</artifactId>
         </dependency>
 
-        <!-- DB 相关 -->
+        <!-- 复用 Mapper 扩展、分页和审计字段填充。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-mybatis</artifactId>
         </dependency>
+        <!-- 读取表结构和列元数据以生成代码。 @since 1.0.0 -->
         <dependency>
             <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-generator</artifactId> <!-- 代码生成器，使用它解析表结构 -->
+            <artifactId>mybatis-plus-generator</artifactId>
         </dependency>
 
+        <!-- 装配 Redis 序列化和缓存访问支持。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-redis</artifactId>
         </dependency>
 
-        <!-- Config 配置中心相关 -->
-
-        <!-- Job 定时任务相关 -->
+        <!-- 调度并执行 Quartz 定时任务。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-job</artifactId>
         </dependency>
 
-        <!-- 消息队列相关 -->
+        <!-- 封装消息发送、消费和中间件适配。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-mq</artifactId>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- 复用单元测试基类、数据构造和断言工具。仅在测试时使用。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
 
-        <!-- 工具类相关 -->
+        <!-- 复用表格导入、导出和单元格转换能力。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-excel</artifactId>
         </dependency>
 
+        <!-- 根据表结构渲染代码生成模板。 @since 1.0.0 -->
         <dependency>
             <groupId>org.apache.velocity</groupId>
-            <artifactId>velocity-engine-core</artifactId> <!-- 实现代码生成 -->
+            <artifactId>velocity-engine-core</artifactId>
         </dependency>
 
-        <!-- 监控相关 -->
+        <!-- 关联请求链路与监控指标。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-monitor</artifactId>
         </dependency>
 
+        <!-- 提供应用实例的健康监控控制台。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>de.codecentric</groupId>
-            <artifactId>spring-boot-admin-starter-server</artifactId> <!-- 实现 Spring Boot Admin Server 服务端 -->
+            <artifactId>spring-boot-admin-starter-server</artifactId>
             <optional>true</optional>
         </dependency>
 
-        <!-- 三方云服务相关 -->
+        <!-- 通过 FTP 客户端传输文件。 @since 1.0.0 -->
         <dependency>
             <groupId>commons-net</groupId>
-            <artifactId>commons-net</artifactId> <!-- 文件客户端：解决 ftp 连接 -->
+            <artifactId>commons-net</artifactId>
         </dependency>
+        <!-- 通过 SSH 建立 SFTP 文件传输通道。 @since 1.0.0 -->
         <dependency>
             <groupId>com.github.mwiede</groupId>
-            <artifactId>jsch</artifactId> <!-- 文件客户端：解决 sftp 连接 -->
+            <artifactId>jsch</artifactId>
         </dependency>
-        <!-- 文件客户端：解决阿里云、腾讯云、minio、rustfs 等 S3 连接 -->
+        <!-- 使用 S3 兼容协议访问对象存储。 @since 1.0.0 -->
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>s3</artifactId>
         </dependency>
 
+        <!-- 根据文件内容检测媒体类型。 @since 1.0.0 -->
         <dependency>
             <groupId>org.apache.tika</groupId>
-            <artifactId>tika-core</artifactId> <!-- 文件客户端：文件类型的识别 -->
+            <artifactId>tika-core</artifactId>
         </dependency>
 
     </dependencies>

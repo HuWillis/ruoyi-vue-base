@@ -34,129 +34,158 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link MailTemplateServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Import(MailTemplateServiceImpl.class)
 public class MailTemplateServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 邮件模板服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailTemplateServiceImpl mailTemplateService;
 
+    /**
+     * 邮件模板数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailTemplateMapper mailTemplateMapper;
 
+    /**
+     * 验证 createMailTemplate 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateMailTemplate_success() {
-        // 准备参数
         MailTemplateSaveReqVO reqVO = randomPojo(MailTemplateSaveReqVO.class)
                 .setId(null); // 防止 id 被赋值
 
-        // 调用
         Long mailTemplateId = mailTemplateService.createMailTemplate(reqVO);
-        // 断言
         assertNotNull(mailTemplateId);
-        // 校验记录的属性是否正确
         MailTemplateDO mailTemplate = mailTemplateMapper.selectById(mailTemplateId);
         assertPojoEquals(reqVO, mailTemplate, "id");
     }
 
+    /**
+     * 验证 updateMailTemplate 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateMailTemplate_success() {
-        // mock 数据
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class);
         mailTemplateMapper.insert(dbMailTemplate);// @Sql: 先插入出一条存在的数据
-        // 准备参数
         MailTemplateSaveReqVO reqVO = randomPojo(MailTemplateSaveReqVO.class, o -> {
             o.setId(dbMailTemplate.getId()); // 设置更新的 ID
         });
 
-        // 调用
         mailTemplateService.updateMailTemplate(reqVO);
-        // 校验是否更新正确
         MailTemplateDO mailTemplate = mailTemplateMapper.selectById(reqVO.getId()); // 获取最新的
         assertPojoEquals(reqVO, mailTemplate);
     }
 
+    /**
+     * 验证 createMailTemplate 在 codeExists 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateMailTemplate_codeExists() {
-        // mock 数据
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class);
         mailTemplateMapper.insert(dbMailTemplate);
-        // 准备参数
         MailTemplateSaveReqVO reqVO = randomPojo(MailTemplateSaveReqVO.class)
                 .setId(null).setCode(dbMailTemplate.getCode());
 
-        // 调用, 并断言异常
         assertServiceException(() -> mailTemplateService.createMailTemplate(reqVO),
                 MAIL_TEMPLATE_CODE_EXISTS, dbMailTemplate.getCode());
     }
 
+    /**
+     * 验证 updateMailTemplate 在 codeExists 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateMailTemplate_codeExists() {
-        // mock 数据
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class).setCode("existing");
         mailTemplateMapper.insert(dbMailTemplate);
         MailTemplateDO otherMailTemplate = randomPojo(MailTemplateDO.class).setCode("other");
         mailTemplateMapper.insert(otherMailTemplate);
-        // 准备参数
         MailTemplateSaveReqVO reqVO = randomPojo(MailTemplateSaveReqVO.class)
                 .setId(dbMailTemplate.getId()).setCode(otherMailTemplate.getCode());
 
-        // 调用, 并断言异常
         assertServiceException(() -> mailTemplateService.updateMailTemplate(reqVO),
                 MAIL_TEMPLATE_CODE_EXISTS, otherMailTemplate.getCode());
     }
 
+    /**
+     * 逐项核对 updateMailTemplate 在 sameCode 场景下处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateMailTemplate_sameCode() {
-        // mock 数据
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class);
         mailTemplateMapper.insert(dbMailTemplate);
-        // 准备参数
         MailTemplateSaveReqVO reqVO = randomPojo(MailTemplateSaveReqVO.class)
                 .setId(dbMailTemplate.getId()).setCode(dbMailTemplate.getCode());
 
-        // 调用
         mailTemplateService.updateMailTemplate(reqVO);
-        // 断言
         assertPojoEquals(reqVO, mailTemplateMapper.selectById(reqVO.getId()));
     }
 
+    /**
+     * 验证 updateMailTemplate 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateMailTemplate_notExists() {
-        // 准备参数
         MailTemplateSaveReqVO reqVO = randomPojo(MailTemplateSaveReqVO.class);
 
-        // 调用, 并断言异常
         assertServiceException(() -> mailTemplateService.updateMailTemplate(reqVO), MAIL_TEMPLATE_NOT_EXISTS);
     }
 
+    /**
+     * 验证 deleteMailTemplate 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteMailTemplate_success() {
-        // mock 数据
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class);
         mailTemplateMapper.insert(dbMailTemplate);// @Sql: 先插入出一条存在的数据
-        // 准备参数
         Long id = dbMailTemplate.getId();
 
-        // 调用
         mailTemplateService.deleteMailTemplate(id);
-        // 校验数据不存在了
         assertNull(mailTemplateMapper.selectById(id));
     }
 
+    /**
+     * 验证 deleteMailTemplate 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteMailTemplate_notExists() {
-        // 准备参数
         Long id = randomLongId();
 
-        // 调用, 并断言异常
         assertServiceException(() -> mailTemplateService.deleteMailTemplate(id), MAIL_TEMPLATE_NOT_EXISTS);
     }
 
+    /**
+     * 逐项核对 getMailTemplatePage 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMailTemplatePage() {
-        // mock 数据
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class, o -> { // 等会查询到
             o.setName("源码");
             o.setCode("test_01");
@@ -175,7 +204,6 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         mailTemplateMapper.insert(cloneIgnoreId(dbMailTemplate, o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus())));
         // 测试 createTime 不匹配
         mailTemplateMapper.insert(cloneIgnoreId(dbMailTemplate, o -> o.setCreateTime(buildTime(2023, 1, 5))));
-        // 准备参数
         MailTemplatePageReqVO reqVO = new MailTemplatePageReqVO();
         reqVO.setName("源");
         reqVO.setCode("est_01");
@@ -183,105 +211,119 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         reqVO.setStatus(CommonStatusEnum.ENABLE.getStatus());
         reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 5));
 
-        // 调用
         PageResult<MailTemplateDO> pageResult = mailTemplateService.getMailTemplatePage(reqVO);
-        // 断言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbMailTemplate, pageResult.getList().get(0));
     }
 
+    /**
+     * 核对 getMailTemplateList 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMailTemplateList() {
-        // mock 数据
         MailTemplateDO dbMailTemplate01 = randomPojo(MailTemplateDO.class);
         mailTemplateMapper.insert(dbMailTemplate01);
         MailTemplateDO dbMailTemplate02 = randomPojo(MailTemplateDO.class);
         mailTemplateMapper.insert(dbMailTemplate02);
 
-        // 调用
         List<MailTemplateDO> list = mailTemplateService.getMailTemplateList();
-        // 断言
         assertEquals(2, list.size());
         assertEquals(dbMailTemplate01, list.get(0));
         assertEquals(dbMailTemplate02, list.get(1));
     }
 
+    /**
+     * 逐项核对 getMailTemplateListByStatus 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMailTemplateListByStatus() {
-        // mock 数据
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class,
                 o -> o.setStatus(CommonStatusEnum.ENABLE.getStatus()));
         mailTemplateMapper.insert(dbMailTemplate);
         mailTemplateMapper.insert(cloneIgnoreId(dbMailTemplate,
                 o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus())));
 
-        // 调用
         List<MailTemplateDO> list = mailTemplateService.getMailTemplateListByStatus(
                 CommonStatusEnum.ENABLE.getStatus());
-        // 断言
         assertEquals(1, list.size());
         assertPojoEquals(dbMailTemplate, list.get(0));
     }
 
+    /**
+     * 逐项核对 getMailTemplate 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMailTemplate() {
-        // mock 数据
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class);
         mailTemplateMapper.insert(dbMailTemplate);
-        // 准备参数
         Long id = dbMailTemplate.getId();
 
-        // 调用
         MailTemplateDO mailTemplate = mailTemplateService.getMailTemplate(id);
-        // 断言
         assertPojoEquals(dbMailTemplate, mailTemplate);
     }
 
+    /**
+     * 逐项核对 getMailTemplateByCodeFromCache 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMailTemplateByCodeFromCache() {
-        // mock 数据
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class);
         mailTemplateMapper.insert(dbMailTemplate);
-        // 准备参数
         String code = dbMailTemplate.getCode();
 
-        // 调用
         MailTemplateDO mailTemplate = mailTemplateService.getMailTemplateByCodeFromCache(code);
-        // 断言
         assertPojoEquals(dbMailTemplate, mailTemplate);
     }
 
+    /**
+     * 核对 formatMailTemplateContent 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent() {
-        // 准备参数
         Map<String, Object> params = new HashMap<>();
         params.put("name", "小红");
         params.put("what", "饭");
 
-        // 调用，并断言
         assertEquals("小红，你好，饭吃了吗？",
                 mailTemplateService.formatMailTemplateContent("{name}，你好，{what}吃了吗？", params));
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 htmlEntitiesAsText 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_htmlEntitiesAsText() {
-        // 准备参数
         Map<String, Object> params = new HashMap<>();
         params.put("title", "测试标题");
 
         // 测试 HTML 实体按标准 HTML 解析为文字，不再反转义成标签
         String content = "<h1>{title}</h1>&lt;p&gt;这是一个测试&lt;/p&gt;&amp;nbsp;空格";
-        // 调用，并断言
         Document document = Jsoup.parseBodyFragment(mailTemplateService.formatMailTemplateContent(content, params));
         assertEquals("测试标题", document.select("h1").text());
         assertTrue(document.select("p").isEmpty());
         assertEquals("<p>这是一个测试</p>&nbsp;空格", document.body().textNodes().get(0).getWholeText());
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 codeBlockFormatting 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_codeBlockFormatting() {
-        // 准备参数
         Map<String, Object> params = new HashMap<>();
         params.put("name", "测试");
 
@@ -296,9 +338,13 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertTrue(result.contains("</code></div>"));
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 preToDiv 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_preToDiv() {
-        // 准备参数
         Map<String, Object> params = new HashMap<>();
         params.put("content", "测试内容");
 
@@ -309,9 +355,13 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertTrue(result.contains("<div><code>测试内容</code></div>"));
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 completeHtml 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_completeHtml() {
-        // 准备参数
         Map<String, Object> params = new HashMap<>();
         params.put("username", "testuser");
         params.put("company", "测试公司");
@@ -332,9 +382,13 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertEquals(2, document.select("head > meta").size());
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 fullDocumentKeepsHeadAndStyle 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_fullDocumentKeepsHeadAndStyle() {
-        // 准备参数
         Map<String, Object> params = new HashMap<>();
         params.put("title", "通知");
 
@@ -344,7 +398,6 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
                 + "<body><p>你好</p><pre class=\"p\"><code class=\"c\">x</code></pre></body></html>";
         String result = mailTemplateService.formatMailTemplateContent(content, params);
 
-        // 断言
         assertTrue(StrUtil.startWithIgnoreCase(result, "<!doctype html>"));
         assertTrue(result.contains("<style>.code > span { color: #f00; }</style>"));
         assertTrue(result.contains("<body><p>你好</p><div><code>x</code></div></body>"));
@@ -354,9 +407,13 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertEquals("UTF-8", document.selectFirst("head > meta").attr("charset"));
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 emptyContent 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_emptyContent() {
-        // 准备参数
         Map<String, Object> params = new HashMap<>();
 
         // 测试空内容
@@ -364,9 +421,13 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertNull(mailTemplateService.formatMailTemplateContent(null, params));
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 noParams 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_noParams() {
-        // 准备参数
         Map<String, Object> params = new HashMap<>();
 
         // 测试没有参数需要替换的情况
@@ -375,9 +436,13 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertTrue(result.contains("<div><code>System.out.println(\"Hello World\");</code></div>"));
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 multiplePreTags 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_multiplePreTags() {
-        // 准备参数
         Map<String, Object> params = new HashMap<>();
         params.put("param1", "value1");
         params.put("param2", "value2");
@@ -392,9 +457,13 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertTrue(result.contains("<div><code>Second code block: value2</code></div>"));
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 specialCharacters 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_specialCharacters() {
-        // 准备参数
         Map<String, Object> params = new HashMap<>();
 
         // 简化测试，只测试基本的 HTML 特殊字符
@@ -406,22 +475,28 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertEquals("<div>测试 & 特殊字符</div>", document.body().text());
     }
 
+    /**
+     * 核对 insert 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCountByAccountId() {
-        // mock 数据
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class);
         mailTemplateMapper.insert(dbMailTemplate);
         // 测试 accountId 不匹配
         mailTemplateMapper.insert(cloneIgnoreId(dbMailTemplate, o -> o.setAccountId(2L)));
-        // 准备参数
         Long accountId = dbMailTemplate.getAccountId();
 
-        // 调用
         long count = mailTemplateService.getMailTemplateCountByAccountId(accountId);
-        // 断言
         assertEquals(1, count);
     }
 
+    /**
+     * 核对 parseTemplateContentParams 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDifferenceWithHtmlContent() {
         // 准备包含 HTML 格式的模板内容
@@ -480,9 +555,13 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertFalse(formattedContent.contains("{activationLink}"));
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 dollarInCodeBlock 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_dollarInCodeBlock() {
-        // 准备参数
         Map<String, Object> params = new HashMap<>();
 
         // 测试代码块中包含 $ 与 \\（历史上 appendReplacement 会抛 IllegalArgumentException: Illegal group reference）
@@ -494,19 +573,27 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertEquals("echo $HOME && ls \\root", Jsoup.parseBodyFragment(result).selectFirst("div > code").wholeText());
     }
 
+    /**
+     * 核对 formatMailTemplateContent 在 codeWhitespace 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_codeWhitespace() {
-        // 准备参数
         Map<String, Object> params = new HashMap<>();
 
         // 测试代码块中的换行、缩进被保留
         String content = "<pre><code class=\"language-java\">if (a) {\n    return \"$1\\n\";\n}\n</code></pre>";
 
-        // 调用，并断言
         assertEquals("<div><code>if (a) {\n    return \"$1\\n\";\n}\n</code></div>",
                 mailTemplateService.formatMailTemplateContent(content, params));
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 unclosedPreTags 场景下的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_unclosedPreTags() {
         // 准备参数：大量未闭合的标签（历史上多次正则扫描会对每个 <pre> 反复扫描到末尾，耗时平方级增长）
@@ -528,6 +615,11 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         });
     }
 
+    /**
+     * 核对 formatMailTemplateContent 在 angleBracketInAttributes 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_angleBracketInAttributes() {
         // 准备参数：pre、code 的单双引号属性中包含 &lt; &gt;
@@ -540,6 +632,11 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
                 mailTemplateService.formatMailTemplateContent(content, params));
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 closePreInCodeAndSpanAttributes 场景下的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_closePreInCodeAndSpanAttributes() {
         // 准备参数：code 属性、代码内部 span 高亮标签属性中包含 &lt;/pre&gt;
@@ -560,6 +657,11 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertEquals("second", document.select("div > code").get(1).text());
     }
 
+    /**
+     * 核对 formatMailTemplateContent 在 sameQuoteEntityInQuotedAttributes 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_sameQuoteEntityInQuotedAttributes() {
         // 准备参数：字面引号包住的属性中包含同类的 &quot; 或 &#39;
@@ -572,6 +674,11 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
                 mailTemplateService.formatMailTemplateContent(content, params));
     }
 
+    /**
+     * 核对 formatMailTemplateContent 在 unquotedAttributeStartsWithQuoteEntity 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_unquotedAttributeStartsWithQuoteEntity() {
         // 准备参数：字面标签中，无引号属性值从 &quot; 或 &#39; 开始
@@ -583,6 +690,11 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
                 mailTemplateService.formatMailTemplateContent(content, params));
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 escapedMarkupAsText 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_escapedMarkupAsText() {
         // 准备参数：被 HTML 实体转义（一次、两次）的 pre、code 标签，以及与字面标签混合的情况
@@ -608,6 +720,11 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertEquals("java", document.selectFirst("body > code").attr("class"));
     }
 
+    /**
+     * 验证 formatMailTemplateContent 在 incompleteHtmlInCodeText 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_incompleteHtmlInCodeText() {
         // 准备参数：字面 code 正文中包含转义的不完整 HTML 示例，后面紧跟下一个代码块
@@ -623,6 +740,11 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertEquals("second", document.select("div > code").get(1).wholeText());
     }
 
+    /**
+     * 核对 formatMailTemplateContent 在 preWithoutAdjacentCode 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormatMailTemplateContent_preWithoutAdjacentCode() {
         // 准备参数：没有 code 的 pre，以及 code 未紧贴 pre 的情况

@@ -27,14 +27,54 @@ import { useUserStoreWithOut } from '@/store/modules/user'
 
 defineOptions({ name: 'DeptSelect' })
 
-// 接受父组件参数
+/**
+ * 接受父组件参数。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface Props {
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue?: number | string | number[] | string[]
+  /**
+   * 多个。
+   *
+   * @since 1.0.0
+   */
   multiple?: boolean
+  /**
+   * 退回类型。
+   *
+   * @since 1.0.0
+   */
   returnType?: 'id' | 'name'
+  /**
+   * 默认当前部门。
+   *
+   * @since 1.0.0
+   */
   defaultCurrentDept?: boolean
+  /**
+   * 是否禁用交互。
+   *
+   * @since 1.0.0
+   */
   disabled?: boolean
+  /**
+   * 未填写时的输入提示。
+   *
+   * @since 1.0.0
+   */
   placeholder?: string
+  /**
+   * 表单设计器注入的上下文。
+   *
+   * @since 1.0.0
+   */
   formCreateInject?: any
 }
 
@@ -46,6 +86,11 @@ const props = withDefaults(defineProps<Props>(), {
   placeholder: ''
 })
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
   (e: 'update:modelValue', value: number | string | number[] | string[] | undefined): void
 }>()
@@ -57,14 +102,30 @@ const treeProps = {
   children: 'children'
 }
 
-// 部门树形数据
+/**
+ * 部门树形数据。
+ *
+ * @since 1.0.0
+ */
 const deptTree = ref<any[]>([])
-// 原始部门列表（用于 returnType='name' 时查找名称）
+/**
+ * 可选部门列表。
+ *
+ * @since 1.0.0
+ */
 const deptList = ref<DeptVO[]>([])
-// 当前选中值
+/**
+ * 当前选中值。
+ *
+ * @since 1.0.0
+ */
 const selectedValue = ref<number | string | number[] | string[] | undefined>()
 
-// 加载部门树形数据
+/**
+ * 加载部门树形数据。
+ *
+ * @since 1.0.0
+ */
 const loadDeptTree = async () => {
   try {
     const data = await getSimpleDeptList()
@@ -76,19 +137,36 @@ const loadDeptTree = async () => {
   }
 }
 
-// 根据 ID 获取部门名称
+/**
+ * 根据 ID 获取部门名称。
+ *
+ * @param id - 记录编号
+ * @returns 根据 ID 获取部门名称
+ * @since 1.0.0
+ */
 const getDeptNameById = (id?: number): string | undefined => {
   const dept = deptList.value.find((item) => item.id === id)
   return dept?.name
 }
 
-// 根据名称获取部门 ID
+/**
+ * 根据名称获取部门 ID。
+ *
+ * @param name - 名称
+ * @returns 根据名称获取部门 ID
+ * @since 1.0.0
+ */
 const getDeptIdByName = (name: string): number | undefined => {
   const dept = deptList.value.find((item) => item.name === name)
   return dept?.id
 }
 
-// 处理选中值变化
+/**
+ * 同步用户修改后的值。
+ *
+ * @param value - 当前取值
+ * @since 1.0.0
+ */
 const handleChange = (value: number | number[] | undefined) => {
   if (value === undefined || value === null) {
     emit('update:modelValue', props.multiple ? [] : undefined)
@@ -109,7 +187,14 @@ const handleChange = (value: number | number[] | undefined) => {
   }
 }
 
-// 树节点过滤方法（支持搜索过滤）
+/**
+ * 树节点过滤方法（支持搜索过滤）
+ *
+ * @param value - 当前取值
+ * @param data - 当前数据项
+ * @returns 条件满足时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const filterNode = (value: string, data: any) => {
   if (!value) return true
   return data.name.includes(value)
@@ -142,7 +227,12 @@ watch(
   { immediate: true }
 )
 
-// 检查是否有有效的预设值
+/**
+ * 检查是否有有效的预设值。
+ *
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const hasValidPresetValue = (): boolean => {
   const value = props.modelValue
   if (value === undefined || value === null || value === '') {
@@ -157,7 +247,11 @@ const hasValidPresetValue = (): boolean => {
 // 是否处于表单设计器中：FcDesigner 会向其内部组件 provide('designer')，运行时表单无此注入
 const designerCtx = inject('designer', null)
 
-// 设置默认值（当前用户部门）
+/**
+ * 设置默认值（当前用户部门）
+ *
+ * @since 1.0.0
+ */
 const setDefaultValue = () => {
   // 仅当 defaultCurrentDept 为 true 时处理
   if (!props.defaultCurrentDept) return

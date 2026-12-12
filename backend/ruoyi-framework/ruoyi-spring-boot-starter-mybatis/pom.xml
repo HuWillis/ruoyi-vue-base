@@ -16,74 +16,86 @@
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
+        <!-- 复用通用返回值、分页参数、异常和工具类。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-common</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- 解析登录身份并执行接口授权。设置为 provided，只有 DefaultDBFieldHandler 使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-security</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有 DefaultDBFieldHandler 使用到 -->
+            <scope>provided</scope>
         </dependency>
 
-        <!-- DB 相关 -->
+        <!-- 通过 JDBC 访问 MySQL。 @since 1.0.0 -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
         </dependency>
+        <!-- 通过 JDBC 访问 Oracle 数据库。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>com.oracle.database.jdbc</groupId>
             <artifactId>ojdbc8</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 通过 JDBC 访问 PostgreSQL。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 通过 JDBC 访问 SQL Server。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>com.microsoft.sqlserver</groupId>
             <artifactId>mssql-jdbc</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 通过 JDBC 访问达梦数据库。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>com.dameng</groupId>
             <artifactId>DmJdbcDriver18</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 通过 JDBC 访问人大金仓数据库。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>cn.com.kingbase</groupId>
             <artifactId>kingbase8</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 通过 JDBC 访问 openGauss。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>org.opengauss</groupId>
             <artifactId>opengauss-jdbc</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 通过 JDBC 访问 TDengine 时序数据库。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>com.taosdata.jdbc</groupId>
             <artifactId>taos-jdbcdriver</artifactId>
             <optional>true</optional>
         </dependency>
 
+        <!-- 装配 Druid 数据库连接池。 @since 1.0.0 -->
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>druid-spring-boot-3-starter</artifactId>
         </dependency>
+        <!-- 装配 MyBatis-Plus 的 Mapper 与会话工厂。 @since 1.0.0 -->
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
         </dependency>
+        <!-- 为分页与数据权限拦截器解析和改写 SQL。 @since 1.0.0 -->
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-jsqlparser</artifactId>
         </dependency>
+        <!-- 按数据源标识路由数据库连接。 @since 1.0.0 -->
         <dependency>
             <groupId>com.baomidou</groupId>
-            <artifactId>dynamic-datasource-spring-boot3-starter</artifactId> <!-- 多数据源 -->
+            <artifactId>dynamic-datasource-spring-boot3-starter</artifactId>
             <exclusions>
                 <exclusion>
                     <groupId>org.springframework.boot</groupId>
@@ -92,31 +104,36 @@
             </exclusions>
         </dependency>
 
+        <!-- 为 MyBatis-Plus 提供多表关联查询。 @since 1.0.0 -->
         <dependency>
             <groupId>com.github.yulichang</groupId>
-            <artifactId>mybatis-plus-join-boot-starter</artifactId> <!-- MyBatis 联表查询 -->
+            <artifactId>mybatis-plus-join-boot-starter</artifactId>
         </dependency>
 
+        <!-- 装配响应字段翻译服务。 @since 1.0.0 -->
         <dependency>
-            <groupId>org.dromara</groupId> <!-- VO 数据翻译 -->
+            <groupId>org.dromara</groupId>
             <artifactId>easy-trans-spring-boot-starter</artifactId>
         </dependency>
+        <!-- 通过 MyBatis-Plus 查询翻译字段。 @since 1.0.0 -->
         <dependency>
             <groupId>org.dromara</groupId>
             <artifactId>easy-trans-mybatis-plus-extend</artifactId>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- 提供 Spring 测试上下文、JUnit 与断言支持。仅在测试时使用。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 支持测试中模拟静态方法与 final 类型。仅在测试时使用。 @since 1.0.0 -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-inline</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 使用内存数据库验证数据访问逻辑。仅在测试时使用。 @since 1.0.0 -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>

@@ -8,9 +8,10 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 操作日志表
+ * 操作日志表，映射表 {@code system_operate_log}。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName(value = "system_operate_log", autoResultMap = true)
 @KeySequence("system_operate_log_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -18,67 +19,93 @@ import lombok.Data;
 public class OperateLogDO extends BaseDO {
 
     /**
-     * 日志主键
+     * 日志主键。
+     *
+     * @since 1.0.0
      */
     @TableId
     private Long id;
     /**
-     * 链路追踪编号
+     * 链路追踪编号。
      *
      * 一般来说，通过链路追踪编号，可以将访问日志，错误日志，链路追踪日志，logger 打印日志等，结合在一起，从而进行排错。
+     *
+     * @since 1.0.0
      */
     private String traceId;
     /**
-     * 用户编号
+     * 用户编号。
      *
      * 关联 MemberUserDO 的 id 属性，或者 AdminUserDO 的 id 属性
+     *
+     * @since 1.0.0
      */
     private Long userId;
     /**
-     * 用户类型
+     * 用户类型。
      *
      * 关联 {@link  UserTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer userType;
     /**
-     * 操作模块类型
+     * 操作模块类型。
+     *
+     * @since 1.0.0
      */
     private String type;
     /**
-     * 操作名
+     * 操作名。
+     *
+     * @since 1.0.0
      */
     private String subType;
     /**
-     * 操作模块业务编号
+     * 操作模块业务编号。
+     *
+     * @since 1.0.0
      */
     private Long bizId;
     /**
-     * 日志内容，记录整个操作的明细
+     * 日志内容，记录整个操作的明细。
      *
-     * 例如说，修改编号为 1 的用户信息，将性别从男改成女，将姓名从芋道改成源码。
+     * 例如，修改编号为 1 的用户信息，将性别从男改成女，将姓名从芋道改成源码。
+     *
+     * @since 1.0.0
      */
     private String action;
     /**
-     * 拓展字段，有些复杂的业务，需要记录一些字段 ( JSON 格式 )
+     * 拓展字段，有些复杂的业务，需要记录一些字段 ( JSON 格式 )。
      *
-     * 例如说，记录订单编号，{ orderId: "1"}
+     * 例如，记录订单编号，{ orderId: "1"}
+     *
+     * @since 1.0.0
      */
     private String extra;
 
     /**
-     * 请求方法名
+     * 请求方法名。
+     *
+     * @since 1.0.0
      */
     private String requestMethod;
     /**
-     * 请求地址
+     * 请求地址。
+     *
+     * @since 1.0.0
      */
     private String requestUrl;
     /**
-     * 用户 IP
+     * 用户 IP。
+     *
+     * @since 1.0.0
      */
     private String userIp;
     /**
-     * 浏览器 UA
+     * 浏览器 UA。
+     *
+     * @since 1.0.0
      */
     private String userAgent;
 

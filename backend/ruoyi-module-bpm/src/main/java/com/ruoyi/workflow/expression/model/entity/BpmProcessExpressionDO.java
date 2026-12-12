@@ -7,9 +7,10 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * BPM 流程表达式 DO
+ * BPM 流程表达式持久化对象，映射表 {@code bpm_process_expression}。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName("bpm_process_expression")
 @KeySequence("bpm_process_expression_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -22,22 +23,30 @@ import lombok.*;
 public class BpmProcessExpressionDO extends BaseDO {
 
     /**
-     * 编号
+     * 编号。
+     *
+     * @since 1.0.0
      */
     @TableId
     private Long id;
     /**
-     * 表达式名字
+     * 表达式名字。
+     *
+     * @since 1.0.0
      */
     private String name;
     /**
-     * 表达式状态
+     * 表达式状态。
      *
      * 枚举 {@link com.ruoyi.common.enums.CommonStatusEnum}
+     *
+     * @since 1.0.0
      */
     private Integer status;
     /**
-     * 表达式
+     * 表达式。
+     *
+     * @since 1.0.0
      */
     private String expression;
 

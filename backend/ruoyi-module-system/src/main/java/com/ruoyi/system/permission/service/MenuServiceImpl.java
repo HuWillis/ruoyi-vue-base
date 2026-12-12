@@ -35,22 +35,43 @@ import static com.ruoyi.system.permission.model.entity.MenuDO.ID_ROOT;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
- * 菜单 Service 实现
+ * 菜单服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Slf4j
 public class MenuServiceImpl implements MenuService {
 
+    /**
+     * 菜单数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MenuMapper menuMapper;
+    /**
+     * 权限服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PermissionService permissionService;
+    /**
+     * 租户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 延迟，避免循环依赖报错
     private TenantService tenantService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, key = "#createReqVO.permission",
             condition = "#createReqVO.permission != null")
@@ -61,14 +82,17 @@ public class MenuServiceImpl implements MenuService {
         validateMenuName(createReqVO.getParentId(), createReqVO.getName(), null);
         validateMenuComponentName(createReqVO.getComponentName(), null);
 
-        // 插入数据库
         MenuDO menu = BeanUtils.toBean(createReqVO, MenuDO.class);
         initMenuProperty(menu);
         menuMapper.insert(menu);
-        // 返回
         return menu.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
             allEntries = true) // allEntries 清空所有缓存，因为 permission 如果变更，涉及到新老两个 permission。直接清理，简单有效
@@ -89,6 +113,11 @@ public class MenuServiceImpl implements MenuService {
         menuMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
@@ -108,6 +137,11 @@ public class MenuServiceImpl implements MenuService {
         permissionService.processMenuDeleted(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
@@ -126,11 +160,21 @@ public class MenuServiceImpl implements MenuService {
         ids.forEach(id -> permissionService.processMenuDeleted(id));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<MenuDO> getMenuList() {
         return menuMapper.selectList();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<MenuDO> getMenuListByTenant(MenuListReqVO reqVO) {
         List<MenuDO> menus = getMenuList(reqVO);
@@ -146,6 +190,11 @@ public class MenuServiceImpl implements MenuService {
         return menus;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<MenuDO> filterDisableMenus(List<MenuDO> menuList) {
         if (CollUtil.isEmpty(menuList)){
@@ -165,6 +214,15 @@ public class MenuServiceImpl implements MenuService {
         return enabledMenus;
     }
 
+    /**
+     * 判断是否为菜单停用。
+     *
+     * @param node 菜单持久化对象
+     * @param menuMap 菜单映射表
+     * @param disabledMenuCache 停用菜单缓存
+     * @return 符合“菜单停用”条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     private boolean isMenuDisabled(MenuDO node, Map<Long, MenuDO> menuMap, Set<Long> disabledMenuCache) {
         // 如果已经判定是禁用的节点，直接结束
         if (disabledMenuCache.contains(node.getId())) {
@@ -192,11 +250,21 @@ public class MenuServiceImpl implements MenuService {
         return false;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<MenuDO> getMenuList(MenuListReqVO reqVO) {
         return menuMapper.selectList(reqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Cacheable(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, key = "#permission")
     public List<Long> getMenuIdListByPermissionFromCache(String permission) {
@@ -204,11 +272,21 @@ public class MenuServiceImpl implements MenuService {
         return convertList(menus, MenuDO::getId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public MenuDO getMenu(Long id) {
         return menuMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<MenuDO> getMenuList(Collection<Long> ids) {
         // 当 ids 为空时，返回一个空的实例对象
@@ -223,14 +301,16 @@ public class MenuServiceImpl implements MenuService {
     }
 
     /**
-     * 校验父菜单是否合法
+     * 校验父菜单是否合法。
+     *
      * <p>
      * 1. 不能设置自己为父菜单
      * 2. 父菜单不存在
      * 3. 父菜单必须是 {@link MenuTypeEnum#MENU} 菜单类型
      *
      * @param parentId 父菜单编号
-     * @param childId  当前菜单编号
+     * @param childId 当前菜单编号
+     * @since 1.0.0
      */
     @VisibleForTesting
     void validateParentMenu(Long parentId, Long childId) {
@@ -254,13 +334,15 @@ public class MenuServiceImpl implements MenuService {
     }
 
     /**
-     * 校验菜单是否合法
+     * 校验菜单是否合法。
+     *
      * <p>
      * 1. 校验相同父菜单编号下，是否存在相同的菜单名
      *
-     * @param name     菜单名字
      * @param parentId 父菜单编号
-     * @param id       菜单编号
+     * @param name 菜单名字
+     * @param id 菜单编号
+     * @since 1.0.0
      */
     @VisibleForTesting
     void validateMenuName(Long parentId, String name, Long id) {
@@ -278,10 +360,11 @@ public class MenuServiceImpl implements MenuService {
     }
 
     /**
-     * 校验菜单组件名是否合法
+     * 校验菜单组件名是否合法。
      *
      * @param componentName 组件名
-     * @param id            菜单编号
+     * @param id 菜单编号
+     * @since 1.0.0
      */
     @VisibleForTesting
     void validateMenuComponentName(String componentName, Long id) {
@@ -303,10 +386,12 @@ public class MenuServiceImpl implements MenuService {
 
     /**
      * 初始化菜单的通用属性。
+     *
      * <p>
-     * 例如说，只有目录或者菜单类型的菜单，才设置 icon
+     * 例如，只有目录或者菜单类型的菜单，才设置 icon
      *
      * @param menu 菜单
+     * @since 1.0.0
      */
     private void initMenuProperty(MenuDO menu) {
         // 菜单为按钮类型时，无需 component、icon、path 属性，进行置空

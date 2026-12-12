@@ -33,21 +33,42 @@ import java.net.URL;
 import java.time.Duration;
 
 /**
- * 基于 S3 协议的文件客户端，实现 MinIO、RustFS、阿里云、腾讯云、七牛云、华为云等云服务
+ * 基于 S3 协议的文件客户端，实现 MinIO、RustFS、阿里云、腾讯云、七牛云、华为云等云服务。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
 
+    /**
+     * EXPIRATION默认。
+     *
+     * @since 1.0.0
+     */
     private static final Duration EXPIRATION_DEFAULT = Duration.ofHours(24);
 
+    /**
+     * 内容DISPOSITIONATTACHMENT。
+     *
+     * @since 1.0.0
+     */
     private static final String CONTENT_DISPOSITION_ATTACHMENT = "attachment";
 
+    /**
+     * 客户端。
+     *
+     * @since 1.0.0
+     */
     private S3Client client;
+    /**
+     * 生成对象存储预签名地址的签名器。
+     *
+     * @since 1.0.0
+     */
     private S3Presigner presigner;
     // DONE @AI：presigner、presignDomain 可以融合么？（presignDomain 在创建 presigner 时一起算出，去掉单独的常量、方法）
     /**
-     * 预签名 URL 的 Domain，例如 https://bucket.oss-cn-beijing.aliyuncs.com
+     * 预签名 URL 的 Domain，例如 https://bucket.oss-cn-beijing.aliyuncs.com。
      *
      * 为什么需要：阿里云 OSS、七牛云配置自定义域名后，domain 是自定义域名，但 presigner 只能用服务商的 endpoint 签名，
      * 所以私有访问返回的预签名 URL 是服务商的域名，与 domain 不同。业务把这个 URL 入库后，再调用 {@link #presignGetUrl(String, Integer)}
@@ -55,13 +76,27 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
      *
      * 怎么得到：创建 presigner 时，对任意对象名本地签名一次（不访问存储），去掉对象名、签名参数，剩下的就是 Domain。
      * 这样与 SDK 实际生成的 URL 完全一致，不用自己按虚拟主机、路径风格拼接
+     *
+     * @since 1.0.0
      */
     private String presignDomain;
 
+    /**
+     * 创建 S3FileClient 实例并初始化编号、配置项。
+     *
+     * @param id 编号
+     * @param config 配置项
+     * @since 1.0.0
+     */
     public S3FileClient(Long id, S3FileClientConfig config) {
         super(id, config);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void doInit() {
         // 补全 domain
@@ -99,6 +134,11 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
         presignDomain = StrUtil.removeSuffix(HttpUtils.removeUrlPathQueryAndFragment(signedUrl), "/presign-domain");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String upload(byte[] content, String path, String type) {
         // 构造 PutObjectRequest
@@ -116,6 +156,11 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
         return presignGetUrl(path, null);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String upload(InputStream content, long size, String path, String type) {
         // 已关闭分块编码，SDK 会先读取请求体计算签名或校验和、再重新读取发送，而文件流只能回退有限长度；
@@ -139,6 +184,11 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
         return presignGetUrl(path, null);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void delete(String path) {
         DeleteObjectRequest deleteRequest = DeleteObjectRequest.builder()
@@ -148,6 +198,11 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
         client.deleteObject(deleteRequest);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public byte[] getContent(String path) {
         GetObjectRequest getRequest = GetObjectRequest.builder()
@@ -162,6 +217,11 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public InputStream getStream(String path) {
         GetObjectRequest getRequest = GetObjectRequest.builder()
@@ -172,6 +232,11 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
         return client.getObject(getRequest);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String presignPutUrl(String path) {
         return presigner.presignPutObject(PutObjectPresignRequest.builder()
@@ -180,6 +245,11 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
                 .url().toString();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String presignGetUrl(String url, Integer expirationSeconds) {
         // 1. 将 url 转换为 path
@@ -219,9 +289,10 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
     }
 
     /**
-     * 基于 bucket + endpoint 构建访问的 Domain 地址
+     * 基于 bucket + endpoint 构建访问的 Domain 地址。
      *
      * @return Domain 地址
+     * @since 1.0.0
      */
     private String buildDomain() {
         // 如果已经是 http 或者 https，则不进行拼接.主要适配 MinIO、RustFS
@@ -233,9 +304,10 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
     }
 
     /**
-     * 节点地址补全协议头
+     * 节点地址补全协议头。
      *
      * @return 节点地址
+     * @since 1.0.0
      */
     private String buildEndpoint() {
         // 如果已经是 http 或者 https，则不进行拼接
@@ -246,9 +318,10 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
     }
 
     /**
-     * presigner 节点地址
+     * presigner 节点地址。
      *
      * @return 节点地址
+     * @since 1.0.0
      */
     private String buildPresignerEndpoint() {
         // 阿里云 OSS、七牛云的自定义域名仅用于文件访问，不能作为 S3 签名节点。
@@ -269,10 +342,12 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
     }
 
     /**
-     * 解析 AWS 区域
+     * 解析 AWS 区域。
+     *
      * 优先级：配置的 region > 从 endpoint 解析的 region > 默认值 us-east-1
      *
      * @return 区域字符串
+     * @since 1.0.0
      */
     private String resolveRegion() {
         // 1. 如果配置了 region，直接使用

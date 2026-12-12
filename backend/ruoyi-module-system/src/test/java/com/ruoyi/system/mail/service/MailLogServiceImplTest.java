@@ -29,20 +29,35 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link MailLogServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Import(MailLogServiceImpl.class)
 public class MailLogServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 邮件日志服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailLogServiceImpl mailLogService;
 
+    /**
+     * 邮件日志数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailLogMapper mailLogMapper;
 
+    /**
+     * 验证 createMailLog 的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateMailLog() {
-        // 准备参数
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
         Collection<String> toMails = Lists.newArrayList(randomEmail(), randomEmail());
@@ -53,12 +68,9 @@ public class MailLogServiceImplTest extends BaseDbUnitTest {
         String templateContent = randomString();
         Map<String, Object> templateParams = randomTemplateParams();
         Boolean isSend = true;
-        // mock 方法
 
-        // 调用
         Long logId = mailLogService.createMailLog(userId, userType, toMails, ccMails, bccMails,
                 account, template, templateContent, templateParams, isSend);
-        // 断言
         MailLogDO log = mailLogMapper.selectById(logId);
         assertNotNull(log);
         assertEquals(MailSendStatusEnum.INIT.getStatus(), log.getSendStatus());
@@ -80,22 +92,23 @@ public class MailLogServiceImplTest extends BaseDbUnitTest {
         assertEquals(templateParams, log.getTemplateParams());
     }
 
+    /**
+     * 验证 updateMailSendResult 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateMailSendResult_success() {
-        // mock 数据
         MailLogDO log = randomPojo(MailLogDO.class, o -> {
             o.setSendStatus(MailSendStatusEnum.INIT.getStatus());
             o.setSendTime(null).setSendMessageId(null).setSendException(null)
                     .setTemplateParams(randomTemplateParams());
         });
         mailLogMapper.insert(log);
-        // 准备参数
         Long logId = log.getId();
         String messageId = randomString();
 
-        // 调用
         mailLogService.updateMailSendResult(logId, messageId, null);
-        // 断言
         MailLogDO dbLog = mailLogMapper.selectById(logId);
         assertEquals(MailSendStatusEnum.SUCCESS.getStatus(), dbLog.getSendStatus());
         assertNotNull(dbLog.getSendTime());
@@ -103,22 +116,23 @@ public class MailLogServiceImplTest extends BaseDbUnitTest {
         assertNull(dbLog.getSendException());
     }
 
+    /**
+     * 验证 updateMailSendResult 在 exception 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateMailSendResult_exception() {
-        // mock 数据
         MailLogDO log = randomPojo(MailLogDO.class, o -> {
             o.setSendStatus(MailSendStatusEnum.INIT.getStatus());
             o.setSendTime(null).setSendMessageId(null).setSendException(null)
                     .setTemplateParams(randomTemplateParams());
         });
         mailLogMapper.insert(log);
-        // 准备参数
         Long logId = log.getId();
         Exception exception = new NullPointerException("测试异常");
 
-        // 调用
         mailLogService.updateMailSendResult(logId, null, exception);
-        // 断言
         MailLogDO dbLog = mailLogMapper.selectById(logId);
         assertEquals(MailSendStatusEnum.FAILURE.getStatus(), dbLog.getSendStatus());
         assertNotNull(dbLog.getSendTime());
@@ -126,23 +140,28 @@ public class MailLogServiceImplTest extends BaseDbUnitTest {
         assertEquals("NullPointerException: 测试异常", dbLog.getSendException());
     }
 
+    /**
+     * 逐项核对 getMailLog 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMailLog() {
-        // mock 数据
         MailLogDO dbMailLog = randomPojo(MailLogDO.class, o -> o.setTemplateParams(randomTemplateParams()));
         mailLogMapper.insert(dbMailLog);
-        // 准备参数
         Long id = dbMailLog.getId();
 
-        // 调用
         MailLogDO mailLog = mailLogService.getMailLog(id);
-        // 断言
         assertPojoEquals(dbMailLog, mailLog);
     }
 
+    /**
+     * 逐项核对 getMailLogPage 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMailLogPage() {
-       // mock 数据
        MailLogDO dbMailLog = randomPojo(MailLogDO.class, o -> { // 等会查询到
            o.setUserId(1L);
            o.setUserType(UserTypeEnum.ADMIN.getValue());
@@ -170,7 +189,6 @@ public class MailLogServiceImplTest extends BaseDbUnitTest {
        mailLogMapper.insert(cloneIgnoreId(dbMailLog, o -> o.setSendStatus(MailSendStatusEnum.SUCCESS.getStatus())));
        // 测试 sendTime 不匹配
        mailLogMapper.insert(cloneIgnoreId(dbMailLog, o -> o.setSendTime(buildTime(2023, 3, 10))));
-       // 准备参数
        MailLogPageReqVO reqVO = new MailLogPageReqVO();
        reqVO.setUserId(1L);
        reqVO.setUserType(UserTypeEnum.ADMIN.getValue());
@@ -180,14 +198,18 @@ public class MailLogServiceImplTest extends BaseDbUnitTest {
        reqVO.setSendStatus(MailSendStatusEnum.INIT.getStatus());
        reqVO.setSendTime((buildBetweenTime(2023, 2, 1, 2023, 2, 15)));
 
-       // 调用
        PageResult<MailLogDO> pageResult = mailLogService.getMailLogPage(reqVO);
-       // 断言
        assertEquals(1, pageResult.getTotal());
        assertEquals(1, pageResult.getList().size());
        assertPojoEquals(dbMailLog, pageResult.getList().get(0));
     }
 
+    /**
+     * 为测试构造模板参数。
+     *
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
+     */
     private static Map<String, Object> randomTemplateParams() {
         return MapUtil.<String, Object>builder().put(randomString(), randomString())
                 .put(randomString(), randomString()).build();

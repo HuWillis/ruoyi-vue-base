@@ -18,105 +18,116 @@
     </description>
 
     <dependencies>
+        <!-- 接入配置管理、文件存储、定时任务与代码生成。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-module-infra</artifactId>
             <version>${revision}</version>
         </dependency>
 
-        <!-- 业务组件 -->
+        <!-- 按数据权限规则限制查询范围。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-biz-data-permission</artifactId>
         </dependency>
+        <!-- 传递租户上下文并隔离租户数据。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-biz-tenant</artifactId>
         </dependency>
+        <!-- 根据 IP 地址解析归属地。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-biz-ip</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- 解析登录身份并执行接口授权。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-security</artifactId>
         </dependency>
 
+        <!-- 校验请求参数和配置对象。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
-        <!-- DB 相关 -->
+        <!-- 复用 Mapper 扩展、分页和审计字段填充。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-mybatis</artifactId>
         </dependency>
 
+        <!-- 装配 Redis 序列化和缓存访问支持。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-redis</artifactId>
         </dependency>
 
-        <!-- Job 定时任务相关 -->
+        <!-- 调度并执行 Quartz 定时任务。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-job</artifactId>
         </dependency>
 
-        <!-- 消息队列相关 -->
+        <!-- 封装消息发送、消费和中间件适配。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-mq</artifactId>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- 复用单元测试基类、数据构造和断言工具。仅在测试时使用。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
 
-        <!-- 工具类相关 -->
+        <!-- 复用表格导入、导出和单元格转换能力。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-excel</artifactId>
         </dependency>
 
+        <!-- 装配邮件发送客户端。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
 
-        <!-- 三方云服务相关 -->
+        <!-- 对接第三方 OAuth 登录与用户信息查询。 @since 1.0.0 -->
         <dependency>
             <groupId>me.zhyd.oauth</groupId>
-            <artifactId>JustAuth</artifactId> <!-- 社交登陆（例如说，个人微信、企业微信等等） -->
+            <artifactId>JustAuth</artifactId>
         </dependency>
+        <!-- 按配置装配第三方登录客户端。 @since 1.0.0 -->
         <dependency>
             <groupId>com.xkcoding.justauth</groupId>
             <artifactId>justauth-spring-boot-starter</artifactId>
         </dependency>
 
+        <!-- 装配微信公众号接口客户端。 @since 1.0.0 -->
         <dependency>
             <groupId>com.github.binarywang</groupId>
-            <artifactId>wx-java-mp-spring-boot-starter</artifactId> <!-- 微信登录（公众号） -->
+            <artifactId>wx-java-mp-spring-boot-starter</artifactId>
         </dependency>
+        <!-- 装配微信小程序登录客户端。 @since 1.0.0 -->
         <dependency>
             <groupId>com.github.binarywang</groupId>
-            <artifactId>wx-java-miniapp-spring-boot-starter</artifactId>  <!-- 微信登录（小程序） -->
+            <artifactId>wx-java-miniapp-spring-boot-starter</artifactId>
         </dependency>
 
+        <!-- 装配图形验证码的生成与校验服务。 @since 1.0.0 -->
         <dependency>
             <groupId>com.anji-plus</groupId>
-            <artifactId>captcha-spring-boot-starter</artifactId> <!-- 验证码，一般用于登录使用 -->
+            <artifactId>captcha-spring-boot-starter</artifactId>
         </dependency>
 
+        <!-- 集成拼音转换等第三方工具。 @since 1.0.0 -->
         <dependency>
             <groupId>org.dromara.hutool</groupId>
-            <artifactId>hutool-extra</artifactId> <!-- 邮件 -->
+            <artifactId>hutool-extra</artifactId>
         </dependency>
 
     </dependencies>

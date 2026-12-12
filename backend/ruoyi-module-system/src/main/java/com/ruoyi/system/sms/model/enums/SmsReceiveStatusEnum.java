@@ -4,20 +4,41 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 短信的接收状态枚举
+ * 短信的接收状态枚举。
  *
- * @author 芋道源码
  * @date 2021/2/1 13:39
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Getter
 @AllArgsConstructor
 public enum SmsReceiveStatusEnum {
 
-    INIT(0), // 初始化
-    SUCCESS(10), // 接收成功
-    FAILURE(20), // 接收失败
+    /**
+     * 初始状态。
+     *
+     * @since 1.0.0
+     */
+    INIT(0),
+    /**
+     * 接收成功。
+     *
+     * @since 1.0.0
+     */
+    SUCCESS(10),
+    /**
+     * 接收失败。
+     *
+     * @since 1.0.0
+     */
+    FAILURE(20),
     ;
 
+    /**
+     * 状态。
+     *
+     * @since 1.0.0
+     */
     private final int status;
 
 }

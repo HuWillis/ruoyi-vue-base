@@ -27,10 +27,24 @@ export const installedComponent = {
   }
 }
 
+/**
+ * 获取任务折叠项名称。
+ *
+ * @param elementType - 元素类型
+ * @returns 任务折叠项名称
+ * @since 1.0.0
+ */
 export const getTaskCollapseItemName = (elementType) => {
   return installedComponent[elementType].name
 }
 
+/**
+ * 判断是否符合 TaskCollapseItemShow 条件。
+ *
+ * @param elementType - 元素类型
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 export const isTaskCollapseItemShow = (elementType) => {
   return installedComponent[elementType]
 }

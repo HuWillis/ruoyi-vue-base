@@ -27,18 +27,38 @@ import static com.ruoyi.infra.common.constants.ErrorCodeConstants.API_ERROR_LOG_
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+/**
+ * 验证 ApiErrorLogServiceImpl 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Import(ApiErrorLogServiceImpl.class)
 public class ApiErrorLogServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 接口异常日志服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ApiErrorLogServiceImpl apiErrorLogService;
 
+    /**
+     * API 错误日志数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ApiErrorLogMapper apiErrorLogMapper;
 
+    /**
+     * 逐项核对 getApiErrorLogPage 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetApiErrorLogPage() {
-        // mock 数据
         ApiErrorLogDO apiErrorLogDO = randomPojo(ApiErrorLogDO.class, o -> {
             o.setUserId(2233L);
             o.setUserType(UserTypeEnum.ADMIN.getValue());
@@ -60,7 +80,6 @@ public class ApiErrorLogServiceImplTest extends BaseDbUnitTest {
         apiErrorLogMapper.insert(cloneIgnoreId(apiErrorLogDO, o -> o.setExceptionTime(buildTime(2021, 2, 6))));
         // 测试 progressStatus 不匹配
         apiErrorLogMapper.insert(cloneIgnoreId(apiErrorLogDO, logDO -> logDO.setProcessStatus(ApiErrorLogProcessStatusEnum.DONE.getStatus())));
-        // 准备参数
         ApiErrorLogPageReqVO reqVO = new ApiErrorLogPageReqVO();
         reqVO.setUserId(2233L);
         reqVO.setUserType(UserTypeEnum.ADMIN.getValue());
@@ -69,7 +88,6 @@ public class ApiErrorLogServiceImplTest extends BaseDbUnitTest {
         reqVO.setExceptionTime(buildBetweenTime(2021, 3, 1, 2021, 3, 31));
         reqVO.setProcessStatus(ApiErrorLogProcessStatusEnum.INIT.getStatus());
 
-        // 调用
         PageResult<ApiErrorLogDO> pageResult = apiErrorLogService.getApiErrorLogPage(reqVO);
         // 断言，只查到了一条符合条件的
         assertEquals(1, pageResult.getTotal());
@@ -77,83 +95,92 @@ public class ApiErrorLogServiceImplTest extends BaseDbUnitTest {
         assertPojoEquals(apiErrorLogDO, pageResult.getList().get(0));
     }
 
+    /**
+     * 逐项核对 createApiErrorLog 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateApiErrorLog() {
-        // 准备参数
         ApiErrorLogCreateReqDTO createDTO = randomPojo(ApiErrorLogCreateReqDTO.class);
 
-        // 调用
         apiErrorLogService.createApiErrorLog(createDTO);
-        // 断言
         ApiErrorLogDO apiErrorLogDO = apiErrorLogMapper.selectOne(null);
         assertPojoEquals(createDTO, apiErrorLogDO);
         assertEquals(ApiErrorLogProcessStatusEnum.INIT.getStatus(), apiErrorLogDO.getProcessStatus());
     }
 
+    /**
+     * 验证 updateApiErrorLogProcess 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateApiErrorLogProcess_success() {
-        // 准备参数
         ApiErrorLogDO apiErrorLogDO = randomPojo(ApiErrorLogDO.class,
                 o -> o.setProcessStatus(ApiErrorLogProcessStatusEnum.INIT.getStatus()));
         apiErrorLogMapper.insert(apiErrorLogDO);
-        // 准备参数
         Long id = apiErrorLogDO.getId();
         Integer processStatus = randomEle(ApiErrorLogProcessStatusEnum.values()).getStatus();
         Long processUserId = randomLongId();
 
-        // 调用
         apiErrorLogService.updateApiErrorLogProcess(id, processStatus, processUserId);
-        // 断言
         ApiErrorLogDO dbApiErrorLogDO = apiErrorLogMapper.selectById(apiErrorLogDO.getId());
         assertEquals(processStatus, dbApiErrorLogDO.getProcessStatus());
         assertEquals(processUserId, dbApiErrorLogDO.getProcessUserId());
         assertNotNull(dbApiErrorLogDO.getProcessTime());
     }
 
+    /**
+     * 验证 updateApiErrorLogProcess 在 processed 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateApiErrorLogProcess_processed() {
-        // 准备参数
         ApiErrorLogDO apiErrorLogDO = randomPojo(ApiErrorLogDO.class,
                 o -> o.setProcessStatus(ApiErrorLogProcessStatusEnum.DONE.getStatus()));
         apiErrorLogMapper.insert(apiErrorLogDO);
-        // 准备参数
         Long id = apiErrorLogDO.getId();
         Integer processStatus = randomEle(ApiErrorLogProcessStatusEnum.values()).getStatus();
         Long processUserId = randomLongId();
 
-        // 调用，并断言异常
         assertServiceException(() ->
                 apiErrorLogService.updateApiErrorLogProcess(id, processStatus, processUserId),
                 API_ERROR_LOG_PROCESSED);
     }
 
+    /**
+     * 验证 updateApiErrorLogProcess 在 notFound 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateApiErrorLogProcess_notFound() {
-        // 准备参数
         Long id = randomLongId();
         Integer processStatus = randomEle(ApiErrorLogProcessStatusEnum.values()).getStatus();
         Long processUserId = randomLongId();
 
-        // 调用，并断言异常
         assertServiceException(() ->
                 apiErrorLogService.updateApiErrorLogProcess(id, processStatus, processUserId),
                 API_ERROR_LOG_NOT_FOUND);
     }
 
+    /**
+     * 逐项核对 insert 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCleanJobLog() {
-        // mock 数据
         ApiErrorLogDO log01 = randomPojo(ApiErrorLogDO.class, o -> o.setCreateTime(addTime(Duration.ofDays(-3))));
         apiErrorLogMapper.insert(log01);
         ApiErrorLogDO log02 = randomPojo(ApiErrorLogDO.class, o -> o.setCreateTime(addTime(Duration.ofDays(-1)).withNano(0)));
         apiErrorLogMapper.insert(log02);
-        // 准备参数
         Integer exceedDay = 2;
         Integer deleteLimit = 1;
 
-        // 调用
         Integer count = apiErrorLogService.cleanErrorLog(exceedDay, deleteLimit);
-        // 断言
         assertEquals(1, count);
         List<ApiErrorLogDO> logs = apiErrorLogMapper.selectList();
         assertEquals(1, logs.size());

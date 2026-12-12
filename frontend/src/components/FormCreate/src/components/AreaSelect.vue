@@ -22,24 +22,111 @@ import { AreaLevelEnum } from '@/utils/constants'
 
 defineOptions({ name: 'AreaSelect' })
 
+/**
+ * 地区视图对象。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface AreaVO {
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: number
+  /**
+   * 名称。
+   *
+   * @since 1.0.0
+   */
   name: string
+  /**
+   * 编码。
+   *
+   * @since 1.0.0
+   */
   code: string
+  /**
+   * 上级节点编号。
+   *
+   * @since 1.0.0
+   */
   parentId?: number
+  /**
+   * 排序值。
+   *
+   * @since 1.0.0
+   */
   sort?: number
+  /**
+   * 当前状态。
+   *
+   * @since 1.0.0
+   */
   status?: number
+  /**
+   * 下级节点列表。
+   *
+   * @since 1.0.0
+   */
   children?: AreaVO[]
 }
 
+/**
+ * 组件接收的属性。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface Props {
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue?: number[] | string[]
+  /**
+   * 层级。
+   *
+   * @since 1.0.0
+   */
   level?: (typeof AreaLevelEnum)[keyof typeof AreaLevelEnum]
+  /**
+   * 是否禁用交互。
+   *
+   * @since 1.0.0
+   */
   disabled?: boolean
+  /**
+   * 未填写时的输入提示。
+   *
+   * @since 1.0.0
+   */
   placeholder?: string
+  /**
+   * 是否允许清空已选值。
+   *
+   * @since 1.0.0
+   */
   clearable?: boolean
+  /**
+   * 是否启用 showAllLevels。
+   *
+   * @since 1.0.0
+   */
   showAllLevels?: boolean
+  /**
+   * 分隔符。
+   *
+   * @since 1.0.0
+   */
   separator?: string
+  /**
+   * 表单设计器注入的上下文。
+   *
+   * @since 1.0.0
+   */
   formCreateInject?: any
 }
 
@@ -53,6 +140,11 @@ const props = withDefaults(defineProps<Props>(), {
   separator: '/'
 })
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
   (e: 'update:modelValue', value: number[] | string[] | undefined): void
 }>()
@@ -65,11 +157,30 @@ const cascaderProps = {
   emitPath: true // 返回完整路径
 } // Element Plus Cascader 的 props 配置
 
-const areaTree = ref<AreaVO[]>([]) // 地区树形数据
-const selectedValue = ref<number[] | undefined>() // 当前选中值
-const loading = ref(false) // 加载状态
+/**
+ * 地区树形数据。
+ *
+ * @since 1.0.0
+ */
+const areaTree = ref<AreaVO[]>([])
+/**
+ * 当前选中值。
+ *
+ * @since 1.0.0
+ */
+const selectedValue = ref<number[] | undefined>()
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(false)
 
-/** 加载地区树形数据 */
+/**
+ * 加载地区树形数据。
+ *
+ * @since 1.0.0
+ */
 async function loadAreaTree(): Promise<void> {
   try {
     loading.value = true
@@ -84,7 +195,14 @@ async function loadAreaTree(): Promise<void> {
   }
 }
 
-/** 根据层级过滤树形数据 */
+/**
+ * 根据层级过滤树形数据。
+ *
+ * @param tree - 树形数据
+ * @param maxLevel - 允许的最大层级
+ * @returns 类型为 `AreaVO[]` 的结果
+ * @since 1.0.0
+ */
 function filterTreeByLevel(tree: AreaVO[], maxLevel: number): AreaVO[] {
   if (maxLevel <= 0) {
     return []
@@ -102,7 +220,12 @@ function filterTreeByLevel(tree: AreaVO[], maxLevel: number): AreaVO[] {
   })
 }
 
-/** 处理选中值变化 */
+/**
+ * 同步用户修改后的值。
+ *
+ * @param value - 当前取值
+ * @since 1.0.0
+ */
 function handleChange(value: number[] | undefined): void {
   if (value === undefined || value === null) {
     emit('update:modelValue', undefined)
@@ -111,7 +234,11 @@ function handleChange(value: number[] | undefined): void {
   emit('update:modelValue', value)
 }
 
-/** 同步 modelValue 到内部选中值 */
+/**
+ * 同步 modelValue 到内部选中值。
+ *
+ * @since 1.0.0
+ */
 function syncSelectedValue(): void {
   const newValue = props.modelValue
   if (newValue === undefined || newValue === null) {

@@ -129,7 +129,12 @@ formCreate.use(install)
 
 const installedApps = new WeakSet<App>() // 已安装 form-create 的应用
 
-// 参考 http://www.form-create.com/v3/element-ui/auto-import.html 文档
+/**
+ * 参考 http://www.form-create.com/v3/element-ui/auto-import.html 文档。
+ *
+ * @param app - Vue应用实例
+ * @since 1.0.0
+ */
 export const setupFormCreate = (app: App) => {
   if (installedApps.has(app)) {
     return
@@ -142,9 +147,10 @@ export const setupFormCreate = (app: App) => {
 }
 
 /**
- * 按需安装 form-create：在使用 <form-create /> 的组件 setup 中同步调用，保证渲染表单前已注册
- *
+ * 按需安装 form-create：在使用 <form-create /> 的组件 setup 中同步调用，保证渲染表单前已注册。
  * 注意：不在 main.ts 启动时安装，避免 form-create 进入登录、普通列表等首屏
+ *
+ * @since 1.0.0
  */
 export const useFormCreate = () => {
   const instance = getCurrentInstance()

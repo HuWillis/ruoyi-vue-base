@@ -9,9 +9,10 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 定时任务 DO
+ * 定时任务持久化对象，映射表 {@code infra_job}。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName("infra_job")
 @KeySequence("infra_job_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -25,51 +26,72 @@ import lombok.*;
 public class JobDO extends BaseDO {
 
     /**
-     * 任务编号
+     * 任务编号。
+     *
+     * @since 1.0.0
      */
     @TableId
     private Long id;
     /**
-     * 任务名称
+     * 任务名称。
+     *
+     * @since 1.0.0
      */
     private String name;
     /**
-     * 任务状态
+     * 任务状态。
      *
      * 枚举 {@link JobStatusEnum}
+     *
+     * @since 1.0.0
      */
     private Integer status;
     /**
-     * 处理器的名字
+     * 处理器的名字。
+     *
+     * @since 1.0.0
      */
     private String handlerName;
     /**
-     * 处理器的参数
+     * 处理器的参数。
+     *
+     * @since 1.0.0
      */
     private String handlerParam;
     /**
-     * CRON 表达式
+     * CRON 表达式。
+     *
+     * @since 1.0.0
      */
     private String cronExpression;
 
     // ========== 重试相关字段 ==========
     /**
-     * 重试次数
+     * 重试次数。
+     *
      * 如果不重试，则设置为 0
+     *
+     * @since 1.0.0
      */
     private Integer retryCount;
     /**
-     * 重试间隔，单位：毫秒
+     * 重试间隔，单位：毫秒。
+     *
      * 如果没有间隔，则设置为 0
+     *
+     * @since 1.0.0
      */
     private Integer retryInterval;
 
     // ========== 监控相关字段 ==========
     /**
-     * 监控超时时间，单位：毫秒
+     * 监控超时时间，单位：毫秒。
+     *
      * 为空时，表示不监控
      *
      * 注意，这里的超时的目的，不是进行任务的取消，而是告警任务的执行时间过长
+     *
+     * @since 1.0.0
      */
     private Integer monitorTimeout;
 

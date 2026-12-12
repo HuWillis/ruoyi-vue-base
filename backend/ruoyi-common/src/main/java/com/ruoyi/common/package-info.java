@@ -1,6 +1,9 @@
 /**
- * 基础的通用类，和框架无关
+ * 基础的通用类，和框架无关。
  *
  * 例如说，CommonResult 为通用返回
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 package com.ruoyi.common;

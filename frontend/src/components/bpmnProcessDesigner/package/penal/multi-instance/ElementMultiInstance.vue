@@ -109,9 +109,29 @@ import { ApproveMethodType, APPROVE_METHODS } from '@/components/SimpleProcessDe
 
 defineOptions({ name: 'ElementMultiInstance' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 流程元素对应的业务对象。
+   *
+   * @since 1.0.0
+   */
   businessObject: Object,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String,
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String
 })
 const prefix = inject('prefix')
@@ -119,8 +139,20 @@ const loopCharacteristics = ref('')
 const loopInstanceForm = ref<any>({})
 const bpmnElement = ref<any | null>(null)
 const multiLoopInstance = ref<any | null>(null)
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
+/**
+ * 切换流程节点的循环类型。
+ *
+ * @param type - 类型标识
+ * @since 1.0.0
+ */
 const changeLoopCharacteristicsType = (type) => {
   // this.loopInstanceForm = { ...this.defaultLoopInstanceForm }; // 切换类型取消原表单配置
   // 取消多实例配置
@@ -158,7 +190,12 @@ const changeLoopCharacteristicsType = (type) => {
   })
 }
 
-// 循环基数
+/**
+ * 循环基数。
+ *
+ * @param cardinality - 多实例任务的实例数量
+ * @since 1.0.0
+ */
 const updateLoopCardinality = (cardinality) => {
   let loopCardinality = null
   if (cardinality && cardinality.length) {
@@ -175,7 +212,12 @@ const updateLoopCardinality = (cardinality) => {
   )
 }
 
-// 完成条件
+/**
+ * 完成条件。
+ *
+ * @param condition - 生效条件
+ * @since 1.0.0
+ */
 const updateLoopCondition = (condition) => {
   let completionCondition = null
   if (condition && condition.length) {
@@ -192,7 +234,12 @@ const updateLoopCondition = (condition) => {
   )
 }
 
-// 重试周期
+/**
+ * 重试周期。
+ *
+ * @param timeCycle - 循环触发表达式
+ * @since 1.0.0
+ */
 const updateLoopTimeCycle = (timeCycle) => {
   const extensionElements = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
@@ -210,7 +257,11 @@ const updateLoopTimeCycle = (timeCycle) => {
   )
 }
 
-// 直接更新的基础信息
+/**
+ * 直接更新的基础信息。
+ *
+ * @since 1.0.0
+ */
 const updateLoopBase = () => {
   bpmnInstances().modeling.updateModdleProperties(
     toRaw(bpmnElement.value),
@@ -222,7 +273,12 @@ const updateLoopBase = () => {
   )
 }
 
-// 各异步状态
+/**
+ * 各异步状态。
+ *
+ * @param key - 唯一键
+ * @since 1.0.0
+ */
 const updateLoopAsync = (key) => {
   const { asyncBefore, asyncAfter } = loopInstanceForm.value
   let asyncAttr = Object.create(null)
@@ -240,6 +296,12 @@ const updateLoopAsync = (key) => {
   )
 }
 
+/**
+ * 变更配置选项。
+ *
+ * @param config - 配置选项
+ * @since 1.0.0
+ */
 const changeConfig = (config) => {
   if (config === '依次审批') {
     changeLoopCharacteristicsType('SequentialMultiInstance')
@@ -255,11 +317,18 @@ const changeConfig = (config) => {
 }
 
 /**
- * -----新版本多实例-----
+ * -----新版本多实例-----。
+ *
+ * @since 1.0.0
  */
 const approveMethod = ref()
 const approveRatio = ref(100)
 const otherExtensions = ref()
+/**
+ * 获取元素循环新。
+ *
+ * @since 1.0.0
+ */
 const getElementLoopNew = () => {
   if (props.type === 'UserTask' && bpmnElement.value) {
     const extensionElements =
@@ -278,13 +347,28 @@ const getElementLoopNew = () => {
     }
   }
 }
+/**
+ * 响应审批方法变更。
+ *
+ * @since 1.0.0
+ */
 const onApproveMethodChange = () => {
   approveRatio.value = 100
   updateLoopCharacteristics()
 }
+/**
+ * 响应审批比例变更。
+ *
+ * @since 1.0.0
+ */
 const onApproveRatioChange = () => {
   updateLoopCharacteristics()
 }
+/**
+ * 将循环参数同步到流程定义。
+ *
+ * @since 1.0.0
+ */
 const updateLoopCharacteristics = () => {
   if (!bpmnElement.value) {
     return

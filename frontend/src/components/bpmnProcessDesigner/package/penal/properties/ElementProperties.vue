@@ -53,12 +53,26 @@
 <script lang="ts" setup>
 import { ElMessageBox } from 'element-plus'
 defineOptions({ name: 'ElementProperties' })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String
 })
 const prefix = inject('prefix')
-// const width = inject('width')
 
 const elementPropertyList = ref<any[]>([])
 const propertyForm = ref<any>({})
@@ -68,8 +82,19 @@ const otherExtensionList = ref()
 const bpmnElementProperties = ref()
 const bpmnElementPropertyList = ref()
 const attributeFormRef = ref()
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
+/**
+ * 从所选节点重新读取扩展属性。
+ *
+ * @since 1.0.0
+ */
 const resetAttributesList = () => {
   const instances = bpmnInstances()
   if (!instances || !instances.bpmnElement) return
@@ -95,6 +120,13 @@ const resetAttributesList = () => {
   // 复制 显示
   elementPropertyList.value = JSON.parse(JSON.stringify(bpmnElementPropertyList.value ?? []))
 }
+/**
+ * 打开扩展属性编辑表单。
+ *
+ * @param attr - 属性配置
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const openAttributesForm = (attr, index) => {
   editingPropertyIndex.value = index
   propertyForm.value = index === -1 ? {} : JSON.parse(JSON.stringify(attr))
@@ -103,6 +135,13 @@ const openAttributesForm = (attr, index) => {
     if (attributeFormRef.value) attributeFormRef.value.clearValidate()
   })
 }
+/**
+ * 删除选中的节点扩展属性。
+ *
+ * @param attr - 属性配置
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const removeAttributes = (attr, index) => {
   console.log(attr, 'attr')
   ElMessageBox.confirm('确认移除该属性吗？', '提示', {
@@ -121,6 +160,11 @@ const removeAttributes = (attr, index) => {
     })
     .catch(() => console.info('操作取消'))
 }
+/**
+ * 保存节点扩展属性。
+ *
+ * @since 1.0.0
+ */
 const saveAttribute = () => {
   console.log(propertyForm.value, 'propertyForm.value')
   const { name, value } = propertyForm.value
@@ -153,6 +197,12 @@ const saveAttribute = () => {
   propertyFormModelVisible.value = false
   resetAttributesList()
 }
+/**
+ * 将扩展属性写回当前流程元素。
+ *
+ * @param properties - 配置属性
+ * @since 1.0.0
+ */
 const updateElementExtensions = (properties) => {
   const instances = bpmnInstances()
   if (!instances || !instances.bpmnElement) return

@@ -37,6 +37,12 @@ import ${basePackage}.${javaModuleName}.${table.businessName}.model.entity.${sub
 #end
 import ${basePackage}.${javaModuleName}.${table.businessName}.service.${table.className}Service;
 
+/**
+ * ${sceneEnum.name}的${table.classComment}接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "${sceneEnum.name} - ${table.classComment}")
 @RestController
 ##二级的 businessName 暂时不算在 HTTP 路径上，可以根据需要写
@@ -44,9 +50,21 @@ import ${basePackage}.${javaModuleName}.${table.businessName}.service.${table.cl
 @Validated
 public class ${controllerPrefix}${table.className}Controller {
 
+    /**
+     * ${table.classComment}服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ${table.className}Service ${classNameVar}Service;
 
+    /**
+     * 创建${table.classComment}。
+     *
+     * @param ${saveReqVOVar} 待写入的记录信息
+     * @return 新记录的编号
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建${table.classComment}")
 #if ($sceneEnum.scene == 1)
@@ -56,6 +74,13 @@ public class ${controllerPrefix}${table.className}Controller {
         return success(${classNameVar}Service.create${simpleClassName}(${saveReqVOVar}));
     }
 
+    /**
+     * 更新${table.classComment}。
+     *
+     * @param ${updateReqVOVar} 待写入的记录信息
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "更新${table.classComment}")
 #if ($sceneEnum.scene == 1)
@@ -66,6 +91,13 @@ public class ${controllerPrefix}${table.className}Controller {
         return success(true);
     }
 
+    /**
+     * 删除${table.classComment}。
+     *
+     * @param id 记录编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除${table.classComment}")
     @Parameter(name = "id", description = "编号", required = true)
@@ -78,6 +110,13 @@ public class ${controllerPrefix}${table.className}Controller {
     }
 
 #if ( $table.templateType != 2 && $deleteBatchEnable)
+    /**
+     * 批量删除${table.classComment}。
+     *
+     * @param ids 记录编号集合
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete-list")
     @Parameter(name = "ids", description = "编号", required = true)
     @Operation(summary = "批量删除${table.classComment}")
@@ -90,6 +129,13 @@ public class ${controllerPrefix}${table.className}Controller {
     }
 #end
 
+    /**
+     * 获取${table.classComment}。
+     *
+     * @param id 记录编号
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得${table.classComment}")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -106,6 +152,13 @@ public class ${controllerPrefix}${table.className}Controller {
     }
 
 #if ( $table.templateType != 2 )
+    /**
+     * 获取${table.classComment}分页。
+     *
+     * @param pageReqVO 分页查询条件
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得${table.classComment}分页")
 #if ($sceneEnum.scene == 1)
@@ -122,6 +175,13 @@ public class ${controllerPrefix}${table.className}Controller {
 
 ## 特殊：树表专属逻辑（树不需要分页接口）
 #else
+    /**
+     * 获取${table.classComment}列表。
+     *
+     * @param listReqVO 列表筛选条件
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/list")
     @Operation(summary = "获得${table.classComment}列表")
 #if ($sceneEnum.scene == 1)
@@ -137,6 +197,18 @@ public class ${controllerPrefix}${table.className}Controller {
     }
 
 #end
+    /**
+     * 导出${table.classComment} Excel。
+     *
+#if ( $table.templateType != 2 )
+     * @param pageReqVO 导出筛选条件，导出时不限制页大小
+#else
+     * @param listReqVO 导出树形记录的筛选条件
+#end
+     * @param response 接收 Excel 文件的 HTTP 响应
+     * @throws IOException 写入响应流失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/export-excel")
     @Operation(summary = "导出${table.classComment} Excel")
 #if ($sceneEnum.scene == 1)
@@ -164,6 +236,13 @@ public class ${controllerPrefix}${table.className}Controller {
 #end
 #if ($importEnable)
 
+    /**
+     * 获取导入${table.classComment}模板。
+     *
+     * @param response 用于输出下载文件的响应
+     * @throws IOException 写入模板文件失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/get-import-template")
     @Operation(summary = "获得导入${table.classComment}模板")
 #if ($sceneEnum.scene == 1)
@@ -174,6 +253,14 @@ public class ${controllerPrefix}${table.className}Controller {
                 ${sceneEnum.prefixClass}${table.className}ImportExcelVO.class, Collections.emptyList());
     }
 
+    /**
+     * 导入${table.classComment}。
+     *
+     * @param file 待导入的表格文件
+     * @return 导入成功数量和失败明细
+     * @throws Exception 读取表格或导入数据失败时抛出
+     * @since 1.0.0
+     */
     @PostMapping("/import")
     @Operation(summary = "导入${table.classComment}")
     @Parameter(name = "file", description = "Excel 文件", required = true)
@@ -200,6 +287,14 @@ public class ${controllerPrefix}${table.className}Controller {
 
 ## 情况一：MASTER_ERP 时，需要分查询页子表
 #if ( $table.templateType == 11 )
+    /**
+     * 获取${subTable.classComment}分页。
+     *
+     * @param pageReqVO 分页查询条件
+     * @param ${subJoinColumn.javaField} 关联记录编号
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/${subSimpleClassName_strikeCase}/page")
     @Operation(summary = "获得${subTable.classComment}分页")
     @Parameter(name = "${subJoinColumn.javaField}", description = "${subJoinColumn.columnComment}")
@@ -214,6 +309,13 @@ public class ${controllerPrefix}${table.className}Controller {
 ## 情况二：非 MASTER_ERP 时，需要列表查询子表
 #else
     #if ( $subTable.subJoinMany )
+    /**
+     * 获取${subTable.classComment}列表。
+     *
+     * @param ${subJoinColumn.javaField} 关联记录编号
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/${subSimpleClassName_strikeCase}/list-by-${subJoinColumn_strikeCase}")
     @Operation(summary = "获得${subTable.classComment}列表")
     @Parameter(name = "${subJoinColumn.javaField}", description = "${subJoinColumn.columnComment}")
@@ -225,6 +327,13 @@ public class ${controllerPrefix}${table.className}Controller {
     }
 
     #else
+    /**
+     * 获取${subTable.classComment}。
+     *
+     * @param ${subJoinColumn.javaField} 关联记录编号
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/${subSimpleClassName_strikeCase}/get-by-${subJoinColumn_strikeCase}")
     @Operation(summary = "获得${subTable.classComment}")
     @Parameter(name = "${subJoinColumn.javaField}", description = "${subJoinColumn.columnComment}")
@@ -239,6 +348,13 @@ public class ${controllerPrefix}${table.className}Controller {
 #end
 ## 特殊：MASTER_ERP 时，支持单个的新增、修改、删除操作
 #if ( $table.templateType == 11 )
+    /**
+     * 创建${subTable.classComment}。
+     *
+     * @param ${subClassNameVar} 待写入的记录信息
+     * @return 新记录的编号
+     * @since 1.0.0
+     */
     @PostMapping("/${subSimpleClassName_strikeCase}/create")
     @Operation(summary = "创建${subTable.classComment}")
 #if ($sceneEnum.scene == 1)
@@ -248,6 +364,13 @@ public class ${controllerPrefix}${table.className}Controller {
         return success(${classNameVar}Service.create${subSimpleClassName}(${subClassNameVar}));
     }
 
+    /**
+     * 更新${subTable.classComment}。
+     *
+     * @param ${subClassNameVar} 待写入的记录信息
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/${subSimpleClassName_strikeCase}/update")
     @Operation(summary = "更新${subTable.classComment}")
 #if ($sceneEnum.scene == 1)
@@ -258,6 +381,13 @@ public class ${controllerPrefix}${table.className}Controller {
         return success(true);
     }
 
+    /**
+     * 删除${subTable.classComment}。
+     *
+     * @param id 记录编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/${subSimpleClassName_strikeCase}/delete")
     @Parameter(name = "id", description = "编号", required = true)
     @Operation(summary = "删除${subTable.classComment}")
@@ -270,6 +400,13 @@ public class ${controllerPrefix}${table.className}Controller {
     }
 
 #if ($deleteBatchEnable)
+    /**
+     * 批量删除${subTable.classComment}。
+     *
+     * @param ids 记录编号集合
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/${subSimpleClassName_strikeCase}/delete-list")
     @Parameter(name = "ids", description = "编号", required = true)
     @Operation(summary = "批量删除${subTable.classComment}")
@@ -282,6 +419,13 @@ public class ${controllerPrefix}${table.className}Controller {
     }
 #end
 
+	/**
+	 * 获取${subTable.classComment}。
+	 *
+	 * @param id 记录编号
+	 * @return 符合条件的查询结果
+	 * @since 1.0.0
+	 */
 	@GetMapping("/${subSimpleClassName_strikeCase}/get")
 	@Operation(summary = "获得${subTable.classComment}")
 	@Parameter(name = "id", description = "编号", required = true)

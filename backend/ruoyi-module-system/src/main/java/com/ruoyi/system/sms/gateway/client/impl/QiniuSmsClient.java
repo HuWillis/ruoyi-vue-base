@@ -25,22 +25,46 @@ import java.util.function.Function;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 七牛云短信客户端的实现类
+ * 七牛云短信客户端的实现类。
  *
- * @author scholar
- * @since 2024/08/26 15:35
+ * 上游版本记录为 2024/08/26 15:35。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class QiniuSmsClient extends AbstractSmsClient {
 
+    /**
+     * 集成测试连接的服务主机。
+     *
+     * @since 1.0.0
+     */
     private static final String HOST = "sms.qiniuapi.com";
 
+    /**
+     * 创建 QiniuSmsClient 实例并初始化配置属性。
+     *
+     * @param properties 短信渠道配置类
+     * @since 1.0.0
+     */
     public QiniuSmsClient(SmsChannelProperties properties) {
         super(properties);
         Assert.notEmpty(properties.getApiKey(), "apiKey 不能为空");
         Assert.notEmpty(properties.getApiSecret(), "apiSecret 不能为空");
     }
 
+    /**
+     * 发送短信。
+     *
+     * @param sendLogId 发送日志编号
+     * @param mobile 手机号码
+     * @param apiTemplateId 短信 API 的模板编号
+     * @param templateParams 模板参数
+     * @return 短信发送 Response DTO
+     * @throws Throwable 底层操作失败时抛出
+     * @since 1.0.0
+     */
     public SmsSendRespDTO sendSms(Long sendLogId, String mobile, String apiTemplateId,
                                   List<KeyValue<String, Object>> templateParams) throws Throwable {
         // 1. 执行请求
@@ -65,13 +89,14 @@ public class QiniuSmsClient extends AbstractSmsClient {
     }
 
     /**
-     * 请求七牛云短信
+     * 请求七牛云短信。
      *
-     * @see <a href="https://developer.qiniu.com/sms/5842/sms-api-authentication"</>
      * @param httpMethod http请求方法
      * @param body http请求消息体
-     * @param path URL path
+     * @param path 路径
      * @return 请求结果
+     * @see <a href="https://developer.qiniu.com/sms/5842/sms-api-authentication"</>
+     * @since 1.0.0
      */
     private JSONObject request(String httpMethod, LinkedHashMap<String, Object> body, String path) {
         String signDate = DateUtil.date().setTimeZone(TimeZone.getTimeZone("UTC")).toString("yyyyMMdd'T'HHmmss'Z'");
@@ -92,6 +117,16 @@ public class QiniuSmsClient extends AbstractSmsClient {
         return JSONUtil.parseObj(responseBody);
     }
 
+    /**
+     * 获取 Signature 的值。
+     *
+     * @param method 目标方法
+     * @param path 路径
+     * @param body 请求体
+     * @param signDate 签署日期
+     * @return Signature 的值
+     * @since 1.0.0
+     */
     private String getSignature(String method, String path, String body, String signDate) {
         StringBuilder dataToSign = new StringBuilder();
         dataToSign.append(method.toUpperCase()).append(" ").append(path)
@@ -107,12 +142,22 @@ public class QiniuSmsClient extends AbstractSmsClient {
         return "Qiniu " + properties.getApiKey() + ":" + signature;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<SmsReceiveRespDTO> parseSmsReceiveStatus(String text) {
         JSONObject status = JSONUtil.parseObj(text);
         // 字段参考 https://developer.qiniu.com/sms/5910/message-push
         return convertList(status.getJSONArray("items"), new Function<Object, SmsReceiveRespDTO>() {
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public SmsReceiveRespDTO apply(Object item) {
                 JSONObject statusObj = (JSONObject) item;
@@ -128,6 +173,11 @@ public class QiniuSmsClient extends AbstractSmsClient {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SmsTemplateRespDTO getSmsTemplate(String apiTemplateId) throws Throwable {
         // 1. 执行请求
@@ -142,6 +192,13 @@ public class QiniuSmsClient extends AbstractSmsClient {
                 .setAuditReason(response.getStr("reject_reason"));
     }
 
+    /**
+     * 将供应商模板审核结果转换为系统状态。
+     *
+     * @param templateStatus 模板状态
+     * @return 转换后的目标对象
+     * @since 1.0.0
+     */
     @VisibleForTesting
     Integer convertSmsTemplateAuditStatus(String templateStatus) {
         switch (templateStatus) {

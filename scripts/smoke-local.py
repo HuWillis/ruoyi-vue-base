@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Exercise real local authentication and a BPMN approval using disposable validation records.
+"""在已初始化的本地环境中检查登录和工作流审批。
 
-Requires the initialized local database and running backend. Creates clearly named
-validation records (form, model and completed instance), retained for inspection.
-Never use against production. Tokens/passwords are never printed.
+运行前需启动后端。验证生成的表单、模型和已完成的流程实例会留在数据库中供复核。
+仅用于本地验证，不连接生产环境，不输出密码和令牌。
+
+@author HuWillis
+@since 1.0.0
 """
 from pathlib import Path
 import json
@@ -17,11 +19,19 @@ BASE = 'http://127.0.0.1:48080/admin-api'
 
 
 def main():
+    """验证本地登录、流程建模和审批结果，保留验证记录供后续检查。
+
+    @since 1.0.0
+    """
     credentials = dict(line.split('=', 1) for line in (ROOT / '.env').read_text().splitlines()
                        if line and not line.startswith('#'))
     token = None
 
     def request(path, method='GET', data=None, authenticated=True, tenant='1', success=True):
+        """携带指定租户和可选登录身份调用本地接口。成功场景返回数据字段，反向用例保留完整响应。
+
+        @since 1.0.0
+        """
         headers = {'Content-Type': 'application/json', 'tenant-id': tenant}
         if authenticated and token:
             headers['Authorization'] = 'Bearer ' + token

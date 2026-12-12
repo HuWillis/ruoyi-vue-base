@@ -15,34 +15,99 @@ import { Icon } from '@/components/Icon'
 import type { ColumnFixed, ColumnPreference, TableColumn } from '../types'
 import { DEFAULT_FILTER_COLUMN, getColumnKey, normalizeColumnFixed } from '../helper'
 
-// 列设置的一项草稿：只保存设置需要的字段，不引用、不修改调用方的列对象
+/**
+ * 列设置的一项草稿：只保存设置需要的字段，不引用、不修改调用方的列对象。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface SettingItem {
+  /**
+   * 唯一键。
+   *
+   * @since 1.0.0
+   */
   key: string
+  /**
+   * 界面显示的标签。
+   *
+   * @since 1.0.0
+   */
   label: string
+  /**
+   * 是否在菜单中隐藏。
+   *
+   * @since 1.0.0
+   */
   hidden: boolean
+  /**
+   * 是否固定显示。
+   *
+   * @since 1.0.0
+   */
   fixed: ColumnFixed
 }
 
+/**
+ * 与父组件同步的绑定值。
+ *
+ * @since 1.0.0
+ */
 const modelValue = defineModel<boolean>()
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
-  // 当前列（Table 传入已叠加用户偏好的渲染列）
+  /**
+   * 当前列（Table 传入已叠加用户偏好的渲染列）
+   *
+   * @since 1.0.0
+   */
   columns: {
     type: Array as PropType<TableColumn[]>,
+    /**
+     * 为 columns 提供未传入属性时的默认值。
+     *
+     * @returns 独立的空数组
+     * @since 1.0.0
+     */
     default: () => []
   },
-  // “还原”使用的默认列；未传或为空时，使用第一份非空 columns 的备份
+  /**
+   * “还原”使用的默认列；未传或为空时，使用第一份非空 columns 的备份。
+   *
+   * @since 1.0.0
+   */
   defaultColumns: {
     type: Array as PropType<TableColumn[]>,
     default: undefined
   }
 })
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
+  /**
+   * 确认操作事件。
+   *
+   * @since 1.0.0
+   */
   confirm: [preferences: ColumnPreference[]]
 }>()
 
-// 列转换为设置项：跳过 selection / expand 等特殊列；key 为空或重复时只取第一项
+/**
+ * 列转换为设置项：跳过 selection / expand 等特殊列；key 为空或重复时只取第一项。
+ *
+ * @param columns - 表格列配置
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 const toSettingItems = (columns: TableColumn[] = []): SettingItem[] => {
   const used = new Set<string>()
   const items: SettingItem[] = []
@@ -61,16 +126,30 @@ const toSettingItems = (columns: TableColumn[] = []): SettingItem[] => {
   return items
 }
 
-// 当前抽屉中的草稿（顺序 / 固定）与勾选的显示列
+/**
+ * 当前抽屉中的草稿（顺序 / 固定）与勾选的显示列。
+ *
+ * @since 1.0.0
+ */
 const draftItems = ref<SettingItem[]>([])
 const checkedKeys = ref<(string | number)[]>([])
 
+/**
+ * 加载上次保存的草稿。
+ *
+ * @param items - 数据项列表
+ * @since 1.0.0
+ */
 const loadDraft = (items: SettingItem[]) => {
   draftItems.value = items.map((item) => ({ ...item }))
   checkedKeys.value = items.filter((item) => !item.hidden).map((item) => item.key)
 }
 
-// 未传 defaultColumns 时的默认备份：第一份非空列建立（支持列异步到达），之后只吸收列的新增和删除
+/**
+ * 未传 defaultColumns 时的默认备份：第一份非空列建立（支持列异步到达），之后只吸收列的新增和删除。
+ *
+ * @since 1.0.0
+ */
 const backupItems = ref<SettingItem[]>([])
 
 watch(
@@ -116,15 +195,32 @@ const isIndeterminate = computed(
   () => checkedKeys.value.length > 0 && checkedKeys.value.length < draftItems.value.length
 )
 
+/**
+ * 同步全选状态变化。
+ *
+ * @param value - 当前取值
+ * @since 1.0.0
+ */
 const handleCheckAllChange = (value: CheckboxValueType) => {
   checkedKeys.value = value ? draftItems.value.map((item) => item.key) : []
 }
 
+/**
+ * 处理固定变更。
+ *
+ * @param item - 当前数据项
+ * @param value - 当前取值
+ * @since 1.0.0
+ */
 const handleFixedChange = (item: SettingItem, value: unknown) => {
   item.fixed = normalizeColumnFixed(value)
 }
 
-// 还原只改草稿：按默认列的顺序、显隐和固定重建，点击“确定”后才生效
+/**
+ * 还原只改草稿：按默认列的顺序、显隐和固定重建，点击“确定”后才生效。
+ *
+ * @since 1.0.0
+ */
 const restore = () => {
   const currentItems = toSettingItems(props.columns)
   const currentMap = new Map(currentItems.map((item) => [item.key, item]))
@@ -150,7 +246,11 @@ const restore = () => {
   loadDraft(items)
 }
 
-// 只发出偏好（按草稿顺序），不发出列对象
+/**
+ * 只发出偏好（按草稿顺序），不发出列对象。
+ *
+ * @since 1.0.0
+ */
 const confirm = () => {
   const checked = new Set(checkedKeys.value)
   emit(
@@ -164,6 +264,11 @@ const confirm = () => {
   modelValue.value = false
 }
 
+/**
+ * 取消当前编辑并退出。
+ *
+ * @since 1.0.0
+ */
 const cancel = () => {
   modelValue.value = false
 }

@@ -10,23 +10,46 @@ import org.apache.ibatis.annotations.Mapper;
 import com.ruoyi.infra.demo.model.vo.*;
 
 /**
- * 分类 Mapper
+ * 分类数据访问接口
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Mapper
 public interface InfraCategoryMapper extends BaseMapperX<InfraCategoryDO> {
 
+    /**
+     * 按条件查询匹配的记录。
+     *
+     * @param reqVO 查询条件
+     * @return 查询命中的记录
+     * @since 1.0.0
+     */
     default List<InfraCategoryDO> selectList(InfraCategoryListReqVO reqVO) {
         return selectList(new LambdaQueryWrapperX<InfraCategoryDO>()
                 .likeIfPresent(InfraCategoryDO::getName, reqVO.getName())
                 .orderByDesc(InfraCategoryDO::getId));
     }
 
+	/**
+	 * 按条件查询匹配的记录。
+	 *
+	 * @param parentId 父记录编号
+	 * @param name 待校验或写入的数据
+	 * @return 查询命中的记录
+	 * @since 1.0.0
+	 */
 	default InfraCategoryDO selectByParentIdAndName(Long parentId, String name) {
 	    return selectOne(InfraCategoryDO::getParentId, parentId, InfraCategoryDO::getName, name);
 	}
 
+    /**
+     * 统计指定父级下的记录数。
+     *
+     * @param parentId 父记录编号
+     * @return 符合条件的记录数
+     * @since 1.0.0
+     */
     default Long selectCountByParentId(Long parentId) {
         return selectCount(InfraCategoryDO::getParentId, parentId);
     }

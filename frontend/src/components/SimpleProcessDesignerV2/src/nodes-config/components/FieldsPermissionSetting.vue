@@ -64,21 +64,43 @@ import { getSubFieldPermission } from '../../utils'
 
 defineOptions({ name: 'FieldsPermissionSetting' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
-  // 标题，为空时不展示
+  /**
+   * 标题，为空时不展示。
+   *
+   * @since 1.0.0
+   */
   title: {
     type: String,
     default: ''
   },
-  // 是否允许「可编辑」。例如说：抄送节点仅能查看
+  /**
+   * 是否允许「可编辑」。例如说：抄送节点仅能查看。
+   *
+   * @since 1.0.0
+   */
   writable: {
     type: Boolean,
     default: true
   }
 })
-const emit = defineEmits(['change']) // 用户修改权限后触发
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
+const emit = defineEmits(['change'])
 
-// 字段权限配置：field、title、permission；子表单还有 children 子字段权限，permission 为空表示继承子表单
+/**
+ * 字段权限配置：field、title、permission；子表单还有 children 子字段权限，permission 为空表示继承子表单。
+ *
+ * @since 1.0.0
+ */
 const fieldsPermission = defineModel<Array<Record<string, any>>>({ required: true })
 
 const PERMISSION_OPTIONS = [
@@ -87,7 +109,14 @@ const PERMISSION_OPTIONS = [
   { label: '隐藏', value: FieldPermissionType.NONE }
 ]
 
-/** 是否禁用权限选项：不允许「可编辑」时；子字段不能超过子表单的权限 */
+/**
+ * 是否禁用权限选项：不允许「可编辑」时；子字段不能超过子表单的权限。
+ *
+ * @param permission - 待校验的权限标识
+ * @param subFormPermission - 子表表单权限
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isPermissionDisabled = (permission: string, subFormPermission?: string) => {
   if (permission !== FieldPermissionType.WRITE) {
     return false
@@ -95,7 +124,12 @@ const isPermissionDisabled = (permission: string, subFormPermission?: string) =>
   return !props.writable || subFormPermission === FieldPermissionType.READ
 }
 
-/** 批量设置字段权限：子表单的子字段，一并恢复为继承 */
+/**
+ * 批量设置字段权限：子表单的子字段，一并恢复为继承。
+ *
+ * @param permission - 待校验的权限标识
+ * @since 1.0.0
+ */
 const updateAllPermission = (permission: string) => {
   if (isPermissionDisabled(permission)) {
     return
@@ -107,7 +141,14 @@ const updateAllPermission = (permission: string) => {
   emit('change')
 }
 
-/** 设置子字段权限：选择与子表单相同的权限时，恢复为继承 */
+/**
+ * 设置子字段权限：选择与子表单相同的权限时，恢复为继承。
+ *
+ * @param item - 当前数据项
+ * @param child - 子级
+ * @param permission - 待校验的权限标识
+ * @since 1.0.0
+ */
 const updateSubFieldPermission = (
   item: Record<string, any>,
   child: Record<string, any>,

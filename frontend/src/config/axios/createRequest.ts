@@ -25,10 +25,25 @@ import axios, {
   type CreateAxiosDefaults
 } from 'axios'
 
+/**
+ * MaybePromise 的数据结构。
+ *
+ * @author HuWillis
+ * @typeParam Value - 调用方指定的泛型类型
+ * @since 1.0.0
+ */
 type MaybePromise<Value> = Value | Promise<Value>
 
 // 等待 value 完成；期间 signal 中止则立即以 CanceledError 拒绝，不再等待 value，其后的结果或异常被忽略
-// （与默认请求 requestCancellation 的“取消即拒绝”一致）
+/**
+ * （与默认请求 requestCancellation 的“取消即拒绝”一致）
+ *
+ * @typeParam Value - 调用方指定的泛型类型
+ * @param value - 当前取值
+ * @param signal - 取消异步请求的信号
+ * @returns （与默认请求 requestCancellation 的“取消即拒绝”一致）的结果
+ * @since 1.0.0
+ */
 const untilAborted = <Value>(value: MaybePromise<Value>, signal: AbortSignal) =>
   new Promise<Value>((resolve, reject) => {
     const onAbort = () => reject(new CanceledError())
@@ -39,32 +54,125 @@ const untilAborted = <Value>(value: MaybePromise<Value>, signal: AbortSignal) =>
       .finally(() => signal.removeEventListener('abort', onAbort))
   })
 
+/**
+ * 请求配置。
+ *
+ * @author HuWillis
+ * @typeParam Data - 调用方指定的泛型类型
+ * @since 1.0.0
+ */
 export interface RequestConfig<Data = unknown> extends AxiosRequestConfig<Data> {
-  /** 取消登记的键，只用于 cancelRequest，发送前移除，不会传给 axios */
+  /**
+   * 取消登记的键，只用于 cancelRequest，发送前移除，不会传给 axios。
+   *
+   * @since 1.0.0
+   */
   requestKey?: string
 }
 
+/**
+ * 创建请求选项。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface CreateRequestOptions {
+  /**
+   * 当前请求的Axios配置。
+   *
+   * @since 1.0.0
+   */
   axiosConfig?: CreateAxiosDefaults
+  /**
+   * 前置请求。
+   *
+   * @since 1.0.0
+   */
   beforeRequest?: <Data>(config: RequestConfig<Data>) => MaybePromise<RequestConfig<Data>>
+  /**
+   * 供调用方处理 transformResponse 事件的回调。
+   *
+   * @since 1.0.0
+   */
   transformResponse?: (response: AxiosResponse) => MaybePromise<unknown>
-  /** 请求前置、发送、响应转换中的错误都会经过这里（包括取消，可用 isCancel 区分），之后原样抛出 */
+  /**
+   * 请求前置、发送、响应转换中的错误都会经过这里（包括取消，可用 isCancel 区分），之后原样抛出。
+   *
+   * @since 1.0.0
+   */
   onError?: (error: unknown) => MaybePromise<void>
-  /** 未传 requestKey 时生成取消键；默认不设置，取消键回退为 url。返回空串时只能被 cancelAllRequest 取消 */
+  /**
+   * 未传 requestKey 时生成取消键；默认不设置，取消键回退为 url。返回空串时只能被 cancelAllRequest 取消。
+   *
+   * @since 1.0.0
+   */
   getRequestKey?: <Data>(config: RequestConfig<Data>) => string
 }
 
+/**
+ * 请求客户端。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface RequestClient {
+  /**
+   * 实例。
+   *
+   * @since 1.0.0
+   */
   instance: AxiosInstance
+  /**
+   * 请求对象。
+   *
+   * @since 1.0.0
+   */
   request: <Response = unknown, Data = unknown>(config: RequestConfig<Data>) => Promise<Response>
+  /**
+   * 供调用方处理 get 事件的回调。
+   *
+   * @since 1.0.0
+   */
   get: <Response = unknown>(config: RequestConfig) => Promise<Response>
+  /**
+   * 岗位。
+   *
+   * @since 1.0.0
+   */
   post: <Response = unknown, Data = unknown>(config: RequestConfig<Data>) => Promise<Response>
+  /**
+   * 供调用方处理 put 事件的回调。
+   *
+   * @since 1.0.0
+   */
   put: <Response = unknown, Data = unknown>(config: RequestConfig<Data>) => Promise<Response>
+  /**
+   * 删除。
+   *
+   * @since 1.0.0
+   */
   delete: <Response = unknown, Data = unknown>(config: RequestConfig<Data>) => Promise<Response>
+  /**
+   * 取消请求。
+   *
+   * @since 1.0.0
+   */
   cancelRequest: (key: string | readonly string[]) => void
+  /**
+   * 取消所有进行中的请求。
+   *
+   * @since 1.0.0
+   */
   cancelAllRequest: () => void
 }
 
+/**
+ * 创建请求对象。
+ *
+ * @param options - 可选项列表
+ * @returns 类型为 `RequestClient` 的结果
+ * @since 1.0.0
+ */
 export const createRequest = (options: CreateRequestOptions = {}): RequestClient => {
   const instance = axios.create(options.axiosConfig)
   const controllers = new Set<AbortController>()
@@ -177,9 +285,37 @@ export const createRequest = (options: CreateRequestOptions = {}): RequestClient
   return {
     instance,
     request,
+    /**
+     * 读取当前值。
+     *
+     * @param config - 配置选项
+     * @returns 当前值
+     * @since 1.0.0
+     */
     get: (config) => request({ ...config, method: 'get' }),
+    /**
+     * 发送HTTP提交请求。
+     *
+     * @param config - 配置选项
+     * @returns 发送HTTP提交请求的结果
+     * @since 1.0.0
+     */
     post: (config) => request({ ...config, method: 'post' }),
+    /**
+     * 发送HTTP更新请求。
+     *
+     * @param config - 配置选项
+     * @returns 发送HTTP更新请求的结果
+     * @since 1.0.0
+     */
     put: (config) => request({ ...config, method: 'put' }),
+    /**
+     * 发送HTTP删除请求。
+     *
+     * @param config - 配置选项
+     * @returns 发送HTTP删除请求的结果
+     * @since 1.0.0
+     */
     delete: (config) => request({ ...config, method: 'delete' }),
     cancelRequest,
     cancelAllRequest

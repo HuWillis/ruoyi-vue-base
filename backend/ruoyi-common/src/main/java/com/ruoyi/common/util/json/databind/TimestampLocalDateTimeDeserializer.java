@@ -16,14 +16,30 @@ import java.util.regex.Pattern;
 /**
  * LocalDateTime 反序列化器，支持毫秒时间戳、常见日期时间字符串和 ISO-8601 日期。
  *
- * @author 老五
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class TimestampLocalDateTimeDeserializer extends JsonDeserializer<LocalDateTime> {
 
+    /**
+     * 将时间戳解析为本地日期时间的共享反序列化器。
+     *
+     * @since 1.0.0
+     */
     public static final TimestampLocalDateTimeDeserializer INSTANCE = new TimestampLocalDateTimeDeserializer();
 
+    /**
+     * 匹配时间戳的正则表达式。
+     *
+     * @since 1.0.0
+     */
     private static final Pattern TIMESTAMP_PATTERN = Pattern.compile("-?\\d+");
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public LocalDateTime deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
         String text = p.getText();

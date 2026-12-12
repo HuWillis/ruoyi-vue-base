@@ -36,34 +36,92 @@ import static org.mockito.Mockito.when;
  * <p>通过 Flowable 的时钟，控制任务的创建时间、审批时间；审批人使用独立的用户，避免其它测试的数据干扰。</p>
  * <p>测试代码兼容 JDK 8，与 JDK 8 分支仅 Resource 注解的包名不同。</p>
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmTaskPageFlowableTest extends BaseFlowableUnitTest {
 
+    /**
+     * 用户编号。
+     *
+     * @since 1.0.0
+     */
     private static final Long USER_ID = 9527L;
+    /**
+     * 开始。
+     *
+     * @since 1.0.0
+     */
     private static final LocalDateTime START = LocalDateTime.of(2020, 1, 1, 10, 0);
+    /**
+     * 结束。
+     *
+     * @since 1.0.0
+     */
     private static final LocalDateTime END = LocalDateTime.of(2020, 1, 1, 12, 0);
 
+    /**
+     * 管理流程模型、流程定义与部署记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RepositoryService repositoryService;
+    /**
+     * 操作 Flowable 运行时任务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TaskService flowableTaskService;
+    /**
+     * 流程引擎配置。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ProcessEngineConfiguration processEngineConfiguration;
 
+    /**
+     * 任务查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskQueryServiceImpl taskQueryService;
+    /**
+     * 任务更新服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskUpdateServiceImpl taskUpdateService;
+    /**
+     * 流程实例更新服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceUpdateServiceImpl processInstanceUpdateService;
 
+    /**
+     * 部署编号。
+     *
+     * @since 1.0.0
+     */
     private String deploymentId;
     /**
-     * 任务编号，key 为任务的标识
+     * 任务编号，key 为任务的标识。
+     *
+     * @since 1.0.0
      */
     private final Map<String, String> taskIds = new HashMap<>();
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         // 简单审批流程：审批人为 USER_ID
@@ -82,22 +140,42 @@ public class BpmTaskPageFlowableTest extends BaseFlowableUnitTest {
         createApprovedTask("newer", END.plusNanos(1_000_000)); // 区间外较新：晚 1 毫秒
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         processEngineConfiguration.getClock().reset();
         repositoryService.deleteDeployment(deploymentId, true);
     }
 
+    /**
+     * 验证 getTaskDonePage 在 createTime 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetTaskDonePage_createTime() {
         assertCreateTimePages(reqVO -> taskQueryService.getTaskDonePage(USER_ID, reqVO));
     }
 
+    /**
+     * 验证 getTaskPage 在 createTime 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetTaskPage_createTime() {
         assertCreateTimePages(reqVO -> taskQueryService.getTaskPage(USER_ID, reqVO));
     }
 
+    /**
+     * 核对 getTaskTodoPage 在 createTime 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetTaskTodoPage_createTime() {
         // 准备参数：待办任务，按时间从旧到新创建
@@ -106,7 +184,6 @@ public class BpmTaskPageFlowableTest extends BaseFlowableUnitTest {
         createTodoTask("todoEnd", END); // 恰好结束
         createTodoTask("todoNewer", END.plusNanos(1_000_000)); // 区间外较新：晚 1 毫秒
 
-        // 调用
         PageResult<Task> pageResult = taskQueryService.getTaskTodoPage(USER_ID,
                 buildPageReqVO(1, 10, new LocalDateTime[]{START, END}));
         // 断言：包含区间两端，按创建时间倒序
@@ -115,6 +192,11 @@ public class BpmTaskPageFlowableTest extends BaseFlowableUnitTest {
                 convertList(pageResult.getList(), Task::getId));
     }
 
+    /**
+     * 验证 getTaskDonePage 在 noCreateTime 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetTaskDonePage_noCreateTime() {
         // 调用 + 断言：不筛选创建时间时，保持原有行为，返回全部
@@ -123,7 +205,10 @@ public class BpmTaskPageFlowableTest extends BaseFlowableUnitTest {
     }
 
     /**
-     * 断言创建时间筛选：包含区间两端，总数为筛选后的数量，并且按审批时间倒序跨页
+     * 断言创建时间筛选：包含区间两端，总数为筛选后的数量，并且按审批时间倒序跨页。
+     *
+     * @param pageFunction 分页函数
+     * @since 1.0.0
      */
     private void assertCreateTimePages(Function<BpmTaskPageReqVO, PageResult<HistoricTaskInstance>> pageFunction) {
         LocalDateTime[] createTime = new LocalDateTime[]{START, END};
@@ -138,11 +223,26 @@ public class BpmTaskPageFlowableTest extends BaseFlowableUnitTest {
                 START.minusDays(1), END.minusDays(1)})), 0);
     }
 
+    /**
+     * 构造已审批的任务。
+     *
+     * @param key 键
+     * @param time 时间
+     * @since 1.0.0
+     */
     private void createApprovedTask(String key, LocalDateTime time) {
         Task task = createTodoTask(key, time);
         taskUpdateService.approveTask(USER_ID, new BpmTaskApproveReqVO().setId(task.getId()).setReason("同意"));
     }
 
+    /**
+     * 构造待办任务。
+     *
+     * @param key 键
+     * @param time 时间
+     * @return 流程任务
+     * @since 1.0.0
+     */
     private Task createTodoTask(String key, LocalDateTime time) {
         processEngineConfiguration.getClock().setCurrentTime(DateUtils.of(time));
         String processInstanceId = processInstanceUpdateService.createProcessInstance(1L,
@@ -153,6 +253,15 @@ public class BpmTaskPageFlowableTest extends BaseFlowableUnitTest {
         return task;
     }
 
+    /**
+     * 构建分页查询条件。
+     *
+     * @param pageNo 页码，从第1页开始
+     * @param pageSize 每页条数，单位为条
+     * @param createTime 创建时间
+     * @return 分页查询条件
+     * @since 1.0.0
+     */
     private static BpmTaskPageReqVO buildPageReqVO(int pageNo, int pageSize, LocalDateTime[] createTime) {
         BpmTaskPageReqVO reqVO = new BpmTaskPageReqVO();
         reqVO.setPageNo(pageNo);
@@ -161,6 +270,14 @@ public class BpmTaskPageFlowableTest extends BaseFlowableUnitTest {
         return reqVO;
     }
 
+    /**
+     * 核对分页信息。
+     *
+     * @param pageResult 分页查询结果
+     * @param total 总条数
+     * @param keys 键集合
+     * @since 1.0.0
+     */
     private void assertPage(PageResult<HistoricTaskInstance> pageResult, long total, String... keys) {
         assertEquals(total, pageResult.getTotal().longValue());
         assertEquals(convertList(Arrays.asList(keys), taskIds::get),

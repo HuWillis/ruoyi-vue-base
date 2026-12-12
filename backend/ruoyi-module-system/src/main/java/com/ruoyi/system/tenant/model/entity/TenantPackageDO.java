@@ -12,9 +12,10 @@ import lombok.*;
 import java.util.Set;
 
 /**
- * 租户套餐 DO
+ * 租户套餐持久化对象，映射表 {@code system_tenant_package}。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName(value = "system_tenant_package", autoResultMap = true)
 @KeySequence("system_tenant_package_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -28,25 +29,35 @@ import java.util.Set;
 public class TenantPackageDO extends BaseDO {
 
     /**
-     * 套餐编号，自增
+     * 套餐编号，自增。
+     *
+     * @since 1.0.0
      */
     private Long id;
     /**
-     * 套餐名，唯一
+     * 套餐名，唯一。
+     *
+     * @since 1.0.0
      */
     private String name;
     /**
-     * 租户套餐状态
+     * 租户套餐状态。
      *
      * 枚举 {@link CommonStatusEnum}
+     *
+     * @since 1.0.0
      */
     private Integer status;
     /**
-     * 备注
+     * 备注。
+     *
+     * @since 1.0.0
      */
     private String remark;
     /**
-     * 关联的菜单编号
+     * 关联的菜单编号。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private Set<Long> menuIds;

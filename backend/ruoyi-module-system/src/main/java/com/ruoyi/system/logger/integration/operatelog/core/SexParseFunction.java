@@ -8,26 +8,47 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * 行业的 {@link IParseFunction} 实现类
+ * 行业的 {@link IParseFunction} 实现类。
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 @Slf4j
 public class SexParseFunction implements IParseFunction {
 
+    /**
+     * 名称。
+     *
+     * @since 1.0.0
+     */
     public static final String NAME = "getSex";
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean executeBefore() {
         return true; // 先转换值后对比
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String functionName() {
         return NAME;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String apply(Object value) {
         if (StrUtil.isEmptyIfStr(value)) {

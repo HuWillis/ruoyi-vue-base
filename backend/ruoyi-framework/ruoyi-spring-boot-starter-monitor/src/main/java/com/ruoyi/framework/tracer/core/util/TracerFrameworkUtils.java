@@ -7,17 +7,19 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 
 /**
- * 链路追踪 Util
+ * 链路追踪 Util。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class TracerFrameworkUtils {
 
     /**
-     * 将异常记录到 Span 中，参考自 com.aliyuncs.utils.TraceUtils
+     * 将异常记录到 Span 中，参考自 com.aliyuncs.utils.TraceUtils。
      *
      * @param throwable 异常
-     * @param span Span
+     * @param span 链路中的跟踪片段
+     * @since 1.0.0
      */
     public static void onError(Throwable throwable, Span span) {
         // 忽略无效 Span

@@ -14,18 +14,29 @@ import org.springframework.validation.annotation.Validated;
 import java.time.LocalDateTime;
 
 /**
- * Job 日志 Service 实现类
+ * Job 日志服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class JobLogServiceImpl implements JobLogService {
 
+    /**
+     * 任务日志数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private JobLogMapper jobLogMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createJobLog(Long jobId, LocalDateTime beginTime,
                              String jobHandlerName, String jobHandlerParam, Integer executeIndex) {
@@ -36,6 +47,11 @@ public class JobLogServiceImpl implements JobLogService {
         return log.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Async
     public void updateJobLogResultAsync(Long logId, LocalDateTime endTime, Integer duration, boolean success, String result) {
@@ -50,6 +66,11 @@ public class JobLogServiceImpl implements JobLogService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("DuplicatedCode")
     public Integer cleanJobLog(Integer exceedDay, Integer deleteLimit) {
@@ -67,11 +88,21 @@ public class JobLogServiceImpl implements JobLogService {
         return count;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public JobLogDO getJobLog(Long id) {
         return jobLogMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<JobLogDO> getJobLogPage(JobLogPageReqVO pageReqVO) {
         return jobLogMapper.selectPage(pageReqVO);

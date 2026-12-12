@@ -6,14 +6,20 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 
 /**
- * 手机确认扫码登录 Request VO
+ * 手机确认扫码登录 请求参数。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Schema(description = "管理后台 - 手机确认扫码登录 Request VO")
 @Data
 public class AuthQrcodeConfirmReqVO {
 
+    /**
+     * 二维码编号。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "二维码编号", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "二维码编号不能为空")
     @Pattern(regexp = "[a-f0-9]{32}", message = "二维码编号格式不正确")

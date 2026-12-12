@@ -59,14 +59,33 @@ import * as ApiAccessLog from '@/api/infra/apiAccessLog'
 
 defineOptions({ name: 'ApiAccessLogDetail' })
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单地加载中
-const detailData = ref({} as ApiAccessLog.ApiAccessLogVO) // 详情数据
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 表单地加载中。
+ *
+ * @since 1.0.0
+ */
+const detailLoading = ref(false)
+/**
+ * 详情数据。
+ *
+ * @since 1.0.0
+ */
+const detailData = ref({} as ApiAccessLog.ApiAccessLogVO)
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param data - 当前数据项
+ * @since 1.0.0
+ */
 const open = async (data: ApiAccessLog.ApiAccessLogVO) => {
   dialogVisible.value = true
-  // 设置数据
   detailLoading.value = true
   try {
     detailData.value = data

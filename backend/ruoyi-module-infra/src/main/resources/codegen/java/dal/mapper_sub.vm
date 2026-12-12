@@ -14,15 +14,24 @@ import ${basePackage}.${javaModuleName}.${table.businessName}.model.entity.${sub
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * ${subTable.classComment} Mapper
+ * ${subTable.classComment}数据访问接口
  *
- * @author ${subTable.author}
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Mapper
 public interface ${subTable.className}Mapper extends BaseMapperX<${subTable.className}DO> {
 
 ## 情况一：MASTER_ERP 时，需要分查询页子表
 #if ( $table.templateType == 11 )
+    /**
+     * 按筛选条件分页读取记录。
+     *
+     * @param reqVO 查询条件
+     * @param ${subJoinColumn.javaField} 关联字段值
+     * @return 匹配的记录及总数
+     * @since 1.0.0
+     */
     default PageResult<${subTable.className}DO> selectPage(PageParam reqVO, ${subJoinColumn.javaType} ${subJoinColumn.javaField}) {
         return selectPage(reqVO, new LambdaQueryWrapperX<${subTable.className}DO>()
             .eq(${subTable.className}DO::get${SubJoinColumnName}, ${subJoinColumn.javaField})
@@ -31,6 +40,13 @@ public interface ${subTable.className}Mapper extends BaseMapperX<${subTable.clas
     }
 ## 主表与子表是一对一时 
     #if (!$subTable.subJoinMany)
+        /**
+         * 按条件查询匹配的记录。
+         *
+         * @param ${subJoinColumn.javaField} 关联字段值
+         * @return 查询命中的记录
+         * @since 1.0.0
+         */
         default ${subTable.className}DO selectBy${SubJoinColumnName}(${subJoinColumn.javaType} ${subJoinColumn.javaField}) {
         return selectOne(${subTable.className}DO::get${SubJoinColumnName}, ${subJoinColumn.javaField});
         }
@@ -39,22 +55,50 @@ public interface ${subTable.className}Mapper extends BaseMapperX<${subTable.clas
 ## 情况二：非 MASTER_ERP 时，需要列表查询子表
 #else
     #if ( $subTable.subJoinMany)
+    /**
+     * 按条件查询匹配的记录。
+     *
+     * @param ${subJoinColumn.javaField} 关联字段值
+     * @return 查询命中的记录
+     * @since 1.0.0
+     */
     default List<${subTable.className}DO> selectListBy${SubJoinColumnName}(${subJoinColumn.javaType} ${subJoinColumn.javaField}) {
         return selectList(${subTable.className}DO::get${SubJoinColumnName}, ${subJoinColumn.javaField});
     }
 
     #else
+    /**
+     * 按条件查询匹配的记录。
+     *
+     * @param ${subJoinColumn.javaField} 关联字段值
+     * @return 查询命中的记录
+     * @since 1.0.0
+     */
     default ${subTable.className}DO selectBy${SubJoinColumnName}(${subJoinColumn.javaType} ${subJoinColumn.javaField}) {
         return selectOne(${subTable.className}DO::get${SubJoinColumnName}, ${subJoinColumn.javaField});
     }
 
     #end
     #end
+    /**
+     * 按关联键删除子表记录。
+     *
+     * @param ${subJoinColumn.javaField} 关联字段值
+     * @return 删除的记录数
+     * @since 1.0.0
+     */
     default int deleteBy${SubJoinColumnName}(${subJoinColumn.javaType} ${subJoinColumn.javaField}) {
         return delete(${subTable.className}DO::get${SubJoinColumnName}, ${subJoinColumn.javaField});
     }
 
 #if ( $table.templateType != 2 && $deleteBatchEnable)
+	/**
+	 * 按关联键删除子表记录。
+	 *
+	 * @param ${subJoinColumn.javaField}s 关联字段值
+	 * @return 删除的记录数
+	 * @since 1.0.0
+	 */
 	default int deleteBy${SubJoinColumnName}s(List<${subJoinColumn.javaType}> ${subJoinColumn.javaField}s) {
 	    return deleteBatch(${subTable.className}DO::get${SubJoinColumnName}, ${subJoinColumn.javaField}s);
 	}

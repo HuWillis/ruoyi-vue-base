@@ -1,6 +1,12 @@
 import { generateUUID } from '@/utils'
 import { localeProps, makeRequiredRule } from '@/components/FormCreate/src/utils'
 
+/**
+ * 创建图片上传字段的配置规则。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useUploadImgRule = () => {
   const label = '单图上传'
   const name = 'UploadImg'
@@ -8,6 +14,12 @@ export const useUploadImgRule = () => {
     icon: 'icon-upload',
     label,
     name,
+    /**
+     * 构造表单设计器使用的字段规则。
+     *
+     * @returns 字段对应的表单规则
+     * @since 1.0.0
+     */
     rule() {
       return {
         type: name,
@@ -17,6 +29,13 @@ export const useUploadImgRule = () => {
         $required: false
       }
     },
+    /**
+     * 组装传递给组件的属性。
+     *
+     * @param _ - 回调签名中未使用的参数
+     * @returns 组件的属性配置
+     * @since 1.0.0
+     */
     props(_, { t }) {
       return localeProps(t, name + '.props', [
         makeRequiredRule(),

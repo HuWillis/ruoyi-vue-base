@@ -50,26 +50,69 @@ import static com.ruoyi.common.util.collection.CollectionUtils.*;
 import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.MODEL_IMPORT_FAIL_INVALID;
 
+/**
+ * 管理端流程模型接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 流程模型")
 @RestController("bpmModelController")
 @RequestMapping("/bpm/model")
 @Validated
 public class AdminBpmModelController {
 
+    /**
+     * 流程模型接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmModelService modelService;
+    /**
+     * 动态表单服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmFormService formService;
+    /**
+     * BPM 流程分类服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmCategoryService categoryService;
+    /**
+     * 流程定义接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessDefinitionService processDefinitionService;
 
+    /**
+     * 后台用户跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserApi adminUserApi;
+    /**
+     * 部门跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DeptApi deptApi;
 
+    /**
+     * 获取模型分页。
+     *
+     * @param name 模型名称
+     * @return 管理端流程模型列表
+     * @since 1.0.0
+     */
     @GetMapping("/list")
     @Operation(summary = "获得模型分页")
     @Parameter(name = "name", description = "模型名称", example = "芋艿")
@@ -110,6 +153,13 @@ public class AdminBpmModelController {
                 formMap, categoryMap, deploymentMap, processDefinitionMap, userMap, deptMap));
     }
 
+    /**
+     * 获取模型。
+     *
+     * @param id 编号
+     * @return 模型，未匹配时为 null
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得模型")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -124,6 +174,13 @@ public class AdminBpmModelController {
         return success(BpmModelConvert.INSTANCE.buildModel(model, bpmnBytes, simpleModel));
     }
 
+    /**
+     * 导出模型。
+     *
+     * @param id 编号
+     * @return 管理端流程模型的保存
+     * @since 1.0.0
+     */
     @GetMapping("/export")
     @Operation(summary = "导出模型")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -132,6 +189,13 @@ public class AdminBpmModelController {
         return success(modelService.exportModel(id));
     }
 
+    /**
+     * 新建模型。
+     *
+     * @param createRetVO 管理端流程模型的保存
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "新建模型")
     @PreAuthorize("@ss.hasPermission('bpm:model:create')")
@@ -139,6 +203,16 @@ public class AdminBpmModelController {
         return success(modelService.createModel(createRetVO));
     }
 
+    /**
+     * 导入模型。
+     *
+     * @param file 流程模型 JSON 文件
+     * @param key 流程标识，替换导入文件中的标识
+     * @param name 流程名称，替换导入文件中的名称
+     * @return 封装处理结果的统一响应
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     @PostMapping("/import")
     @Operation(summary = "导入模型")
     @Parameters({
@@ -169,6 +243,13 @@ public class AdminBpmModelController {
         return success(modelService.importModel(reqVO));
     }
 
+    /**
+     * 修改模型。
+     *
+     * @param modelVO 管理端流程模型的保存
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "修改模型")
     @PreAuthorize("@ss.hasPermission('bpm:model:update')")
@@ -177,6 +258,13 @@ public class AdminBpmModelController {
         return success(true);
     }
 
+    /**
+     * 批量修改模型排序。
+     *
+     * @param ids 编号数组
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update-sort-batch")
     @Operation(summary = "批量修改模型排序")
     @Parameter(name = "ids", description = "编号数组", required = true, example = "1,2,3")
@@ -185,6 +273,13 @@ public class AdminBpmModelController {
         return success(true);
     }
 
+    /**
+     * 部署模型。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/deploy")
     @Operation(summary = "部署模型")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -194,6 +289,13 @@ public class AdminBpmModelController {
         return success(true);
     }
 
+    /**
+     * 修改模型的状态。
+     *
+     * @param reqVO 管理端流程模型更新状态
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update-state")
     @Operation(summary = "修改模型的状态", description = "实际更新的部署的流程定义的状态")
     @PreAuthorize("@ss.hasPermission('bpm:model:update')")
@@ -202,6 +304,13 @@ public class AdminBpmModelController {
         return success(true);
     }
 
+    /**
+     * 修改模型的 BPMN。
+     *
+     * @param reqVO 管理端流程模型的更新 BPMN XML
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @Deprecated
     @PutMapping("/update-bpmn")
     @Operation(summary = "修改模型的 BPMN")
@@ -211,6 +320,13 @@ public class AdminBpmModelController {
         return success(true);
     }
 
+    /**
+     * 删除模型。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除模型")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -220,6 +336,13 @@ public class AdminBpmModelController {
         return success(true);
     }
 
+    /**
+     * 清理模型。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/clean")
     @Operation(summary = "清理模型")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -231,6 +354,13 @@ public class AdminBpmModelController {
 
     // ========== 仿钉钉/飞书的精简模型 =========
 
+    /**
+     * 获取仿钉钉流程设计模型。
+     *
+     * @param modelId 流程模型编号
+     * @return 仿钉钉流程设计模型
+     * @since 1.0.0
+     */
     @GetMapping("/simple/get")
     @Operation(summary = "获得仿钉钉流程设计模型")
     @Parameter(name = "modelId", description = "流程模型编号", required = true, example = "a2c5eee0-eb6c-11ee-abf4-0c37967c420a")
@@ -238,6 +368,13 @@ public class AdminBpmModelController {
         return success(modelService.getSimpleModel(modelId));
     }
 
+    /**
+     * 保存仿钉钉流程设计模型。
+     *
+     * @param reqVO 管理端仿钉钉流程设计模型的新增/修改
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     @Deprecated
     @PostMapping("/simple/update")
     @Operation(summary = "保存仿钉钉流程设计模型")

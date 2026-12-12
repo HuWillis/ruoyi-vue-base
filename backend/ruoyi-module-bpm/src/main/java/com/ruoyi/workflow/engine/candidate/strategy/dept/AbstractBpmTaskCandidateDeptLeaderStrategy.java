@@ -13,23 +13,35 @@ import jakarta.annotation.Resource;
 import java.util.*;
 
 /**
- * 部门的负责人 {@link BpmTaskCandidateStrategy} 抽象类
+ * 部门的负责人 {@link BpmTaskCandidateStrategy} 抽象类。
  *
- * @author jason
+ * @author HuWillis
+ * @since 1.0.0
  */
 public abstract class AbstractBpmTaskCandidateDeptLeaderStrategy implements BpmTaskCandidateStrategy {
 
+    /**
+     * 部门跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     protected DeptApi deptApi;
+    /**
+     * 后台用户跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     protected AdminUserApi adminUserApi;
 
     /**
-     * 获得指定层级的部门负责人，只有第 level 的负责人
+     * 获取指定层级的部门负责人，只有第 level 的负责人。
      *
      * @param dept 指定部门
      * @param level 第几级
      * @return 部门负责人的编号
+     * @since 1.0.0
      */
     protected Long getAssignLevelDeptLeaderId(DeptRespDTO dept, Integer level) {
         Assert.isTrue(level > 0, "level 必须大于 0");
@@ -48,11 +60,12 @@ public abstract class AbstractBpmTaskCandidateDeptLeaderStrategy implements BpmT
     }
 
     /**
-     * 获得连续层级的部门负责人，包含 [1, level] 的负责人
+     * 获取连续层级的部门负责人，包含 [1, level] 的负责人。
      *
      * @param deptIds 指定部门编号数组
      * @param level 最大层级
      * @return 连续部门负责人 Id
+     * @since 1.0.0
      */
     protected Set<Long> getMultiLevelDeptLeaderIds(List<Long> deptIds, Integer level) {
         Assert.isTrue(level > 0, "level 必须大于 0");
@@ -77,9 +90,11 @@ public abstract class AbstractBpmTaskCandidateDeptLeaderStrategy implements BpmT
     }
 
     /**
-     * 获取发起人的部门
+     * 获取发起人的部门。
      *
      * @param startUserId 发起人 Id
+     * @return 发起人的部门，未匹配时为 null
+     * @since 1.0.0
      */
     protected DeptRespDTO getStartUserDept(Long startUserId) {
         AdminUserRespDTO startUser = adminUserApi.getUser(startUserId);
@@ -95,6 +110,7 @@ public abstract class AbstractBpmTaskCandidateDeptLeaderStrategy implements BpmT
      * @param startUserId 发起人 Id（流程变量不存在时使用）
      * @param processVariables 流程变量
      * @return 发起人的部门
+     * @since 1.0.0
      */
     protected DeptRespDTO getStartUserDept(Long startUserId, Map<String, Object> processVariables) {
         Long processStartUserId = FlowableUtils.getProcessInstanceStartUserId(processVariables);

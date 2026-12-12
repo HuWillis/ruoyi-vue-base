@@ -9,13 +9,29 @@ import java.time.LocalDateTime;
 
 import static com.ruoyi.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
+/**
+ * 管理端流程实例抄送的分页。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Schema(description = "管理后台 - 流程实例抄送的分页 Request VO")
 @Data
 public class BpmProcessInstanceCopyPageReqVO extends PageParam {
 
+    /**
+     * 流程名称。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "流程名称", example = "芋道")
     private String processInstanceName;
 
+    /**
+     * 创建时间。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "创建时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;

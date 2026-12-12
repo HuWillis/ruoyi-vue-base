@@ -1,10 +1,13 @@
+# 仅在 unit-test 环境加载，隔离本模块测试使用的数据库和缓存配置。
+# @since 1.0.0
 spring:
+  # 测试上下文的加载方式和启动输出设置。
   main:
     lazy-initialization: true # 开启懒加载，加快速度
     banner-mode: off # 单元测试，禁用 Banner
 
-  # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
   data:
+    # 测试使用的 Redis 连接和逻辑库，需与测试环境一致。
     redis:
       host: 127.0.0.1 # 地址
       port: 16379 # 端口（单元测试，使用 16379 端口）

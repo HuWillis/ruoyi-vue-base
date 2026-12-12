@@ -14,14 +14,19 @@ const API_ENCRYPT_REQUEST_KEY = import.meta.env.VITE_APP_API_ENCRYPT_REQUEST_KEY
 const API_ENCRYPT_RESPONSE_KEY = import.meta.env.VITE_APP_API_ENCRYPT_RESPONSE_KEY || '' // AES密钥 或 RSA私钥
 
 /**
- * AES 加密工具类
+ * AES 加密工具类。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 export class AES {
   /**
-   * AES 加密
-   * @param data 要加密的数据
-   * @param key 加密密钥
+   * AES 加密。
+   *
+   * @param data - 要加密的数据
+   * @param key - 加密密钥
    * @returns 加密后的字符串
+   * @since 1.0.0
    */
   static encrypt(data: string, key: string): string {
     try {
@@ -45,10 +50,12 @@ export class AES {
   }
 
   /**
-   * AES 解密
-   * @param encryptedData 加密的数据
-   * @param key 解密密钥
+   * AES 解密。
+   *
+   * @param encryptedData - 加密的数据
+   * @param key - 解密密钥
    * @returns 解密后的字符串
+   * @since 1.0.0
    */
   static decrypt(encryptedData: string, key: string): string {
     try {
@@ -80,14 +87,19 @@ export class AES {
 }
 
 /**
- * RSA 加密工具类
+ * RSA 加密工具类。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 export class RSA {
   /**
-   * RSA 加密
-   * @param data 要加密的数据
-   * @param publicKey 公钥（必需）
+   * RSA 加密。
+   *
+   * @param data - 要加密的数据
+   * @param publicKey - 公钥（必需）
    * @returns 加密后的字符串
+   * @since 1.0.0
    */
   static encrypt(data: string, publicKey: string): string | false {
     try {
@@ -109,10 +121,12 @@ export class RSA {
   }
 
   /**
-   * RSA 解密
-   * @param encryptedData 加密的数据
-   * @param privateKey 私钥（必需）
+   * RSA 解密。
+   *
+   * @param encryptedData - 加密的数据
+   * @param privateKey - 私钥（必需）
    * @returns 解密后的字符串
+   * @since 1.0.0
    */
   static decrypt(encryptedData: string, privateKey: string): string | false {
     try {
@@ -138,20 +152,28 @@ export class RSA {
 }
 
 /**
- * API 加解密主类
+ * API 加解密主类。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 export class ApiEncrypt {
   /**
-   * 获取加密头名称
+   * 获取加密头名称。
+   *
+   * @returns 处理后的文本
+   * @since 1.0.0
    */
   static getEncryptHeader(): string {
     return API_ENCRYPT_HEADER
   }
 
   /**
-   * 加密请求数据
-   * @param data 要加密的数据
+   * 加密请求数据。
+   *
+   * @param data - 要加密的数据
    * @returns 加密后的数据
+   * @since 1.0.0
    */
   static encryptRequest(data: any): string {
     if (!API_ENCRYPT_ENABLE) {
@@ -185,9 +207,11 @@ export class ApiEncrypt {
   }
 
   /**
-   * 解密响应数据
-   * @param encryptedData 加密的响应数据
+   * 解密响应数据。
+   *
+   * @param encryptedData - 加密的响应数据
    * @returns 解密后的数据
+   * @since 1.0.0
    */
   static decryptResponse(encryptedData: string): any {
     if (!API_ENCRYPT_ENABLE) {

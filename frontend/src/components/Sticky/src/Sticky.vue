@@ -4,16 +4,44 @@ import type { CSSProperties } from 'vue'
 
 defineOptions({ name: 'Sticky' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
-  // 距离顶部或者底部的距离(单位px)
+  /**
+   * 距离顶部或者底部的距离(单位px)
+   *
+   * @since 1.0.0
+   */
   offset: { type: Number, default: 0 },
-  // 设置元素的堆叠顺序
+  /**
+   * 设置元素的堆叠顺序。
+   *
+   * @since 1.0.0
+   */
   zIndex: { type: Number, default: 999 },
-  // 设置指定的class
+  /**
+   * 设置指定的class。
+   *
+   * @since 1.0.0
+   */
   className: { type: String, default: '' },
-  // 定位方式，默认为(top)，表示距离顶部位置，可以设置为top或者bottom
+  /**
+   * 定位方式，默认为(top)，表示距离顶部位置，可以设置为top或者bottom。
+   *
+   * @since 1.0.0
+   */
   position: {
     type: String,
+    /**
+     * 校验输入并反馈不满足约束的原因。
+     *
+     * @param value - 当前取值
+     * @returns 输入是否满足校验规则
+     * @since 1.0.0
+     */
     validator: function (value: string) {
       return ['top', 'bottom'].indexOf(value) !== -1
     },
@@ -38,10 +66,25 @@ onActivated(() => {
   handleScroll()
 })
 
+/**
+ * 转换为驼峰标识。
+ *
+ * @param str - 待处理的字符串
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 const camelize = (str: string): string => {
   return str.replace(/-(\w)/g, (_, c) => (c ? c.toUpperCase() : ''))
 }
 
+/**
+ * 获取自定义样式。
+ *
+ * @param element - 目标元素
+ * @param styleName - 样式名称
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 const getStyle = (element: HTMLElement, styleName: keyof CSSProperties): string => {
   if (!isClient || !element || !styleName) return ''
 
@@ -56,6 +99,14 @@ const getStyle = (element: HTMLElement, styleName: keyof CSSProperties): string 
     return element.style[styleName]
   }
 }
+/**
+ * 判断是否符合 Scroll 条件。
+ *
+ * @param el - 目标页面元素
+ * @param isVertical - 是否纵向排列
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isScroll = (el: HTMLElement, isVertical?: boolean): boolean => {
   if (!isClient) return false
   const key = (
@@ -69,6 +120,14 @@ const isScroll = (el: HTMLElement, isVertical?: boolean): boolean => {
   return ['scroll', 'auto', 'overlay'].some((s) => overflow.includes(s))
 }
 
+/**
+ * 读取 ScrollContainer 信息。
+ *
+ * @param el - 目标页面元素
+ * @param isVertical - 是否纵向排列
+ * @returns  ScrollContainer 信息
+ * @since 1.0.0
+ */
 const getScrollContainer = (
   el: HTMLElement,
   isVertical: boolean
@@ -83,6 +142,11 @@ const getScrollContainer = (
   return parent
 }
 
+/**
+ * 处理 Scroll 事件。
+ *
+ * @since 1.0.0
+ */
 const handleScroll = () => {
   width.value = refSticky.value!.getBoundingClientRect().width! + 'px'
   if (props.position === 'top') {
@@ -102,17 +166,32 @@ const handleScroll = () => {
     reset()
   }
 }
+/**
+ * 处理 Resize 事件。
+ *
+ * @since 1.0.0
+ */
 const handleResize = () => {
   if (isSticky.value && refSticky.value) {
     width.value = refSticky.value.getBoundingClientRect().width + 'px'
   }
 }
+/**
+ * 更新吸顶状态。
+ *
+ * @since 1.0.0
+ */
 const sticky = () => {
   if (isSticky.value) {
     return
   }
   isSticky.value = true
 }
+/**
+ * 恢复初始状态。
+ *
+ * @since 1.0.0
+ */
 const reset = () => {
   if (!isSticky.value) {
     return

@@ -21,56 +21,60 @@
     </description>
 
     <dependencies>
+        <!-- 接入用户、部门、权限和租户服务。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-module-system</artifactId>
             <version>${revision}</version>
         </dependency>
 
-        <!-- 业务组件 -->
+        <!-- 按数据权限规则限制查询范围。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-biz-data-permission</artifactId>
         </dependency>
+        <!-- 传递租户上下文并隔离租户数据。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-biz-tenant</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- 统一处理 HTTP 请求、响应和接口异常。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-web</artifactId>
         </dependency>
 
+        <!-- 解析登录身份并执行接口授权。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-security</artifactId>
         </dependency>
 
-        <!-- DB 相关 -->
+        <!-- 复用 Mapper 扩展、分页和审计字段填充。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-mybatis</artifactId>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- 复用单元测试基类、数据构造和断言工具。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-test</artifactId>
         </dependency>
 
-        <!-- 工具类相关 -->
+        <!-- 复用表格导入、导出和单元格转换能力。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-excel</artifactId>
         </dependency>
 
-        <!-- Flowable 工作流相关 -->
+        <!-- 装配 Flowable 流程引擎和任务服务。 @since 1.0.0 -->
         <dependency>
             <groupId>org.flowable</groupId>
             <artifactId>flowable-spring-boot-starter-process</artifactId>
         </dependency>
+        <!-- 暴露 Flowable 的 Actuator 管理端点。 @since 1.0.0 -->
         <dependency>
             <groupId>org.flowable</groupId>
             <artifactId>flowable-spring-boot-starter-actuator</artifactId>

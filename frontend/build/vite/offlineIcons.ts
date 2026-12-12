@@ -29,20 +29,79 @@ const CONFIG_NAME_REG = new RegExp(`^(${NAME_PART}):(${NAME_PART})$`)
 // 子集保留的集合级属性：默认尺寸与偏移
 const COLLECTION_PROPS = ['width', 'height', 'left', 'top']
 
+/**
+ * 离线图标集合。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface IconifyCollection {
+  /**
+   * 前缀。
+   *
+   * @since 1.0.0
+   */
   prefix: string
+  /**
+   * 可用的图标集合。
+   *
+   * @since 1.0.0
+   */
   icons: Record<string, Record<string, unknown>>
-  aliases?: Record<string, { parent: string } & Record<string, unknown>>
+  /**
+   * 图标别名映射。
+   *
+   * @since 1.0.0
+   */
+  aliases?: Record<
+    string,
+    {
+      /**
+       * 父节点信息。
+       *
+       * @since 1.0.0
+       */
+      parent: string
+    } & Record<string, unknown>
+  >
   [key: string]: unknown
 }
 
+/**
+ * 离线图标加载结果。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface OfflineIconsResult {
+  /**
+   * 集合列表。
+   *
+   * @since 1.0.0
+   */
   collections: IconifyCollection[]
+  /**
+   * 图标数量。
+   *
+   * @since 1.0.0
+   */
   iconCount: number
+  /**
+   * 额外加载的图标数量。
+   *
+   * @since 1.0.0
+   */
   extraCount: number
 }
 
-// 递归列出目录下需要扫描的文件
+/**
+ * 递归列出目录下需要扫描的文件。
+ *
+ * @param dir - 相对项目根目录的路径
+ * @param files - 文件
+ * @returns 类型为 `string[]` 的结果
+ * @since 1.0.0
+ */
 const listFiles = (dir: string, files: string[] = []): string[] => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     // 不跟随源码符号链接，避免目录环路或扫描项目外内容。
@@ -57,7 +116,14 @@ const listFiles = (dir: string, files: string[] = []): string[] => {
   return files
 }
 
-// 去掉一次 vi- 前缀；去掉后不是已安装的集合时保持原样
+/**
+ * 去掉一次 vi- 前缀；去掉后不是已安装的集合时保持原样。
+ *
+ * @param prefix - 前缀
+ * @param available - 当前可用项
+ * @returns 前缀
+ * @since 1.0.0
+ */
 const normalizePrefix = (prefix: string, available: Set<string>) => {
   if (prefix.startsWith(ICON_PREFIX)) {
     const stripped = prefix.slice(ICON_PREFIX.length)
@@ -66,6 +132,13 @@ const normalizePrefix = (prefix: string, available: Set<string>) => {
   return prefix
 }
 
+/**
+ * 创建离线图标打包插件。
+ *
+ * @param env - 构建环境参数
+ * @returns 离线图标插件实例
+ * @since 1.0.0
+ */
 export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plugin => {
   const enabled = env.VITE_USE_ONLINE_ICON === 'false'
   const root = process.cwd()
@@ -185,9 +258,20 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
 
   return {
     name: 'yudao:offline-icons',
+    /**
+     * 读取Vite解析后的最终配置。
+     *
+     * @param resolvedConfig - 解析后的构建配置
+     * @since 1.0.0
+     */
     configResolved(resolvedConfig) {
       config = resolvedConfig
     },
+    /**
+     * 构建起始位置。
+     *
+     * @since 1.0.0
+     */
     buildStart() {
       if (!enabled || result) return
       result = generate()
@@ -196,9 +280,23 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
           `（VITE_OFFLINE_ICONS 有效项 ${result.extraCount} 个），${FULL_COLLECTIONS.join('/')} 全量注册`
       )
     },
+    /**
+     * 解析模块导入标识。
+     *
+     * @param id - 记录编号
+     * @returns 解析模块导入标识的结果
+     * @since 1.0.0
+     */
     resolveId(id) {
       return id === VIRTUAL_ID ? RESOLVED_VIRTUAL_ID : undefined
     },
+    /**
+     * 加载当前视图需要的数据。
+     *
+     * @param id - 记录编号
+     * @returns 加载当前视图需要的数据的结果
+     * @since 1.0.0
+     */
     load(id) {
       if (id !== RESOLVED_VIRTUAL_ID) return
       if (!enabled) return 'export const offline = false\nexport const collections = []\n'

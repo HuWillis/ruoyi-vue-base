@@ -19,19 +19,38 @@ import static com.ruoyi.system.common.constants.RedisKeyConstants.OAUTH2_ACCESS_
 /**
  * {@link OAuth2AccessTokenDO} 的 RedisDAO
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Repository
 public class OAuth2AccessTokenRedisDAO {
 
+    /**
+     * 字符串缓存操作模板。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
+    /**
+     * 读取指定值。
+     *
+     * @param accessToken 访问令牌
+     * @return 指定值
+     * @since 1.0.0
+     */
     public OAuth2AccessTokenDO get(String accessToken) {
         String redisKey = formatKey(accessToken);
         return JsonUtils.parseObject(stringRedisTemplate.opsForValue().get(redisKey), OAuth2AccessTokenDO.class);
     }
 
+    /**
+     * 写入指定值。
+     *
+     * @param accessTokenDO OAuth2 访问令牌持久化对象
+     * @since 1.0.0
+     */
     public void set(OAuth2AccessTokenDO accessTokenDO) {
         String redisKey = formatKey(accessTokenDO.getAccessToken());
         // 清理多余字段，避免缓存
@@ -42,16 +61,35 @@ public class OAuth2AccessTokenRedisDAO {
         }
     }
 
+    /**
+     * 删除指定记录。
+     *
+     * @param accessToken 访问令牌
+     * @since 1.0.0
+     */
     public void delete(String accessToken) {
         String redisKey = formatKey(accessToken);
         stringRedisTemplate.delete(redisKey);
     }
 
+    /**
+     * 批量删除记录。
+     *
+     * @param accessTokens 参与处理的元素集合
+     * @since 1.0.0
+     */
     public void deleteList(Collection<String> accessTokens) {
         List<String> redisKeys = CollectionUtils.convertList(accessTokens, OAuth2AccessTokenRedisDAO::formatKey);
         stringRedisTemplate.delete(redisKeys);
     }
 
+    /**
+     * 按约定格式拼接缓存键。
+     *
+     * @param accessToken 访问令牌
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String formatKey(String accessToken) {
         return String.format(OAUTH2_ACCESS_TOKEN, accessToken);
     }

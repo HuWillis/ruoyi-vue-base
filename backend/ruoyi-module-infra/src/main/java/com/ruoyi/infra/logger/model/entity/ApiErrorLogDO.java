@@ -11,9 +11,10 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * API 异常数据
+ * API 异常数据，映射表 {@code infra_api_error_log}。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName("infra_api_error_log")
 @Data
@@ -27,134 +28,180 @@ public class ApiErrorLogDO extends BaseDO {
 
     /**
      * {@link #requestParams} 的最大长度
+     *
+     * @since 1.0.0
      */
     public static final Integer REQUEST_PARAMS_MAX_LENGTH = 8000;
 
     /**
-     * 编号
+     * 编号。
+     *
+     * @since 1.0.0
      */
     @TableId
     private Long id;
     /**
-     * 用户编号
+     * 用户编号。
+     *
+     * @since 1.0.0
      */
     private Long userId;
     /**
-     * 链路追踪编号
+     * 链路追踪编号。
      *
      * 一般来说，通过链路追踪编号，可以将访问日志，错误日志，链路追踪日志，logger 打印日志等，结合在一起，从而进行排错。
+     *
+     * @since 1.0.0
      */
     private String traceId;
     /**
-     * 用户类型
+     * 用户类型。
      *
      * 枚举 {@link UserTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer userType;
     /**
-     * 应用名
+     * 应用名。
      *
      * 目前读取 spring.application.name
+     *
+     * @since 1.0.0
      */
     private String applicationName;
 
     // ========== 请求相关字段 ==========
 
     /**
-     * 请求方法名
+     * 请求方法名。
+     *
+     * @since 1.0.0
      */
     private String requestMethod;
     /**
-     * 访问地址
+     * 访问地址。
+     *
+     * @since 1.0.0
      */
     private String requestUrl;
     /**
-     * 请求参数
+     * 请求参数。
      *
      * query: Query String
      * body: Quest Body
+     *
+     * @since 1.0.0
      */
     private String requestParams;
     /**
-     * 用户 IP
+     * 用户 IP。
+     *
+     * @since 1.0.0
      */
     private String userIp;
     /**
-     * 浏览器 UA
+     * 浏览器 UA。
+     *
+     * @since 1.0.0
      */
     private String userAgent;
 
     // ========== 异常相关字段 ==========
 
     /**
-     * 异常发生时间
+     * 异常发生时间。
+     *
+     * @since 1.0.0
      */
     private LocalDateTime exceptionTime;
     /**
-     * 异常名
+     * 异常名。
      *
      * {@link Throwable#getClass()} 的类全名
+     *
+     * @since 1.0.0
      */
     private String exceptionName;
     /**
-     * 异常导致的消息
+     * 异常导致的消息。
      *
      * {@link cn.hutool.core.exceptions.ExceptionUtil#getMessage(Throwable)}
+     *
+     * @since 1.0.0
      */
     private String exceptionMessage;
     /**
-     * 异常导致的根消息
+     * 异常导致的根消息。
      *
      * {@link cn.hutool.core.exceptions.ExceptionUtil#getRootCauseMessage(Throwable)}
+     *
+     * @since 1.0.0
      */
     private String exceptionRootCauseMessage;
     /**
-     * 异常的栈轨迹
+     * 异常的栈轨迹。
      *
      * {@link org.apache.commons.lang3.exception.ExceptionUtils#getStackTrace(Throwable)}
+     *
+     * @since 1.0.0
      */
     private String exceptionStackTrace;
     /**
-     * 异常发生的类全名
+     * 异常发生的类全名。
      *
      * {@link StackTraceElement#getClassName()}
+     *
+     * @since 1.0.0
      */
     private String exceptionClassName;
     /**
-     * 异常发生的类文件
+     * 异常发生的类文件。
      *
      * {@link StackTraceElement#getFileName()}
+     *
+     * @since 1.0.0
      */
     private String exceptionFileName;
     /**
-     * 异常发生的方法名
+     * 异常发生的方法名。
      *
      * {@link StackTraceElement#getMethodName()}
+     *
+     * @since 1.0.0
      */
     private String exceptionMethodName;
     /**
-     * 异常发生的方法所在行
+     * 异常发生的方法所在行。
      *
      * {@link StackTraceElement#getLineNumber()}
+     *
+     * @since 1.0.0
      */
     private Integer exceptionLineNumber;
 
     // ========== 处理相关字段 ==========
 
     /**
-     * 处理状态
+     * 处理状态。
      *
      * 枚举 {@link ApiErrorLogProcessStatusEnum}
+     *
+     * @since 1.0.0
      */
     private Integer processStatus;
     /**
-     * 处理时间
+     * 处理时间。
+     *
+     * @since 1.0.0
      */
     private LocalDateTime processTime;
     /**
-     * 处理用户编号
+     * 处理用户编号。
      *
      * 关联 com.ruoyi.adminserver.modules.system.dal.dataobject.user.SysUserDO.SysUserDO#getId()
+     *
+     * @since 1.0.0
      */
     private Long processUserId;
 

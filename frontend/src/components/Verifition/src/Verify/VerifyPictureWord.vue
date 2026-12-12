@@ -55,22 +55,51 @@ import { aesEncrypt } from '../utils/ase'
 import { getCode, reqCheck } from '@/api/login'
 import { getCurrentInstance, nextTick, onMounted, reactive, ref, toRefs } from 'vue'
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
-  // 弹出式 pop，固定 fixed
+  /**
+   * 弹出式 pop，固定 fixed。
+   *
+   * @since 1.0.0
+   */
   mode: {
     type: String,
     default: 'fixed'
   },
+  /**
+   * 验证码类型。
+   *
+   * @since 1.0.0
+   */
   captchaType: {
     type: String
   },
-  // 间隔
+  /**
+   * 间隔。
+   *
+   * @since 1.0.0
+   */
   vSpace: {
     type: Number,
     default: 5
   },
+  /**
+   * 图片尺寸。
+   *
+   * @since 1.0.0
+   */
   imgSize: {
     type: Object,
+    /**
+     * 为 imgSize 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 imgSize 时使用的值
+     * @since 1.0.0
+     */
     default() {
       return {
         width: '310px',
@@ -78,8 +107,19 @@ const props = defineProps({
       }
     }
   },
+  /**
+   * 滑动条尺寸。
+   *
+   * @since 1.0.0
+   */
   barSize: {
     type: Object,
+    /**
+     * 为 barSize 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 barSize 时使用的值
+     * @since 1.0.0
+     */
     default() {
       return {
         width: '310px',
@@ -109,6 +149,11 @@ let secretKey = ref(''), // 后端返回的ase加密秘钥
   // bindingClick = ref(true)
   checking = ref(false)
 
+/**
+ * 初始化当前组件所需的数据。
+ *
+ * @since 1.0.0
+ */
 const init = () => {
   // 加载页面
   getPicture()
@@ -130,6 +175,11 @@ onMounted(() => {
 })
 const canvas = ref(null)
 
+/**
+ * 提交当前编辑内容。
+ *
+ * @since 1.0.0
+ */
 const submit = () => {
   checking.value = true
   // 发送后端请求
@@ -146,7 +196,6 @@ const submit = () => {
       barAreaColor.value = '#4cae4c'
       barAreaBorderColor.value = '#5cb85c'
       text.value = t('captcha.success')
-      // bindingClick.value = false
       if (mode.value === 'pop') {
         setTimeout(() => {
           proxy.$parent.clickShow = false
@@ -167,6 +216,11 @@ const submit = () => {
   })
 }
 
+/**
+ * 重新加载当前数据。
+ *
+ * @since 1.0.0
+ */
 const refresh = async function () {
   barAreaColor.value = '#000'
   barAreaBorderColor.value = '#ddd'
@@ -178,7 +232,11 @@ const refresh = async function () {
   showRefresh.value = true
 }
 
-// 请求背景图片和验证图片
+/**
+ * 请求背景图片和验证图片。
+ *
+ * @since 1.0.0
+ */
 const getPicture = async () => {
   let data = {
     captchaType: captchaType.value

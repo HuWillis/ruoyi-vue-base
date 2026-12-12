@@ -43,25 +43,61 @@ import * as ModelApi from '@/api/bpm/model'
 
 defineOptions({ name: 'BpmModelImportForm' })
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['success'])
 const message = useMessage()
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
 const dialogVisible = ref(false)
+/**
+ * 加载或提交表单时阻止重复操作。
+ *
+ * @since 1.0.0
+ */
 const formLoading = ref(false)
 const file = ref<File>()
 const fileList = ref<UploadUserFile[]>([])
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref<FormInstance>()
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData = reactive({ key: '', name: '' })
 const formRules: FormRules = {
   key: [{ required: true, message: '请输入流程标识' }],
   name: [{ required: true, message: '请输入流程名称' }]
 }
 
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @since 1.0.0
+ */
 const open = () => {
   dialogVisible.value = true
   resetForm()
 }
 defineExpose({ open })
 
+/**
+ * 同步用户修改后的值。
+ *
+ * @param uploadFile - 待上传的文件
+ * @since 1.0.0
+ */
 const handleChange = async (uploadFile: UploadFile) => {
   if (!uploadFile.raw) return
   if (!uploadFile.name.toLowerCase().endsWith('.json')) {
@@ -80,6 +116,11 @@ const handleChange = async (uploadFile: UploadFile) => {
   }
 }
 
+/**
+ * 校验并提交表单。
+ *
+ * @since 1.0.0
+ */
 const submitForm = async () => {
   if (!file.value) return message.warning('请上传流程模型文件')
   await formRef.value?.validate()
@@ -94,11 +135,21 @@ const submitForm = async () => {
   }
 }
 
+/**
+ * 重置文件对象。
+ *
+ * @since 1.0.0
+ */
 const resetFile = () => {
   file.value = undefined
   fileList.value = []
 }
 
+/**
+ * 恢复表单初始值并清除校验提示。
+ *
+ * @since 1.0.0
+ */
 const resetForm = () => {
   resetFile()
   formData.key = ''

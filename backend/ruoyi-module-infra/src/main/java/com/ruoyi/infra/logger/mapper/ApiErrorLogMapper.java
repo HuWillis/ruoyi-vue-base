@@ -12,13 +12,21 @@ import org.apache.ibatis.annotations.Param;
 import java.time.LocalDateTime;
 
 /**
- * API 错误日志 Mapper
+ * API 错误日志数据访问接口。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Mapper
 public interface ApiErrorLogMapper extends BaseMapperX<ApiErrorLogDO> {
 
+    /**
+     * 按查询条件分页读取记录。
+     *
+     * @param reqVO 管理端API 错误日志分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     default PageResult<ApiErrorLogDO> selectPage(ApiErrorLogPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<ApiErrorLogDO>()
                 .eqIfPresent(ApiErrorLogDO::getUserId, reqVO.getUserId())
@@ -32,11 +40,12 @@ public interface ApiErrorLogMapper extends BaseMapperX<ApiErrorLogDO> {
     }
 
     /**
-     * 物理删除指定时间之前的日志
+     * 物理删除指定时间之前的日志。
      *
      * @param createTime 最大时间
-     * @param limit      删除条数，防止一次删除太多
+     * @param limit 删除条数，防止一次删除太多
      * @return 删除条数
+     * @since 1.0.0
      */
     @Delete("${@com.ruoyi.framework.mybatis.core.util.SqlDialectUtils@deleteBatchByLessThan('infra_api_error_log', 'create_time', 'createTime', 'limit')}")
     Integer deleteByCreateTimeLt(@Param("createTime") LocalDateTime createTime, @Param("limit") Integer limit);

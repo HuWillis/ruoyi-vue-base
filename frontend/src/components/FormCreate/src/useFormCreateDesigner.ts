@@ -14,7 +14,7 @@ import { apiSelectRule } from '@/components/FormCreate/src/config/selectRule'
 import { generateUUID } from '@/utils'
 
 /**
- * 表单设计器增强 hook
+ * 表单设计器增强 hook。
  * 新增
  * - 文件上传
  * - 单图上传
@@ -23,6 +23,9 @@ import { generateUUID } from '@/utils'
  * - 用户选择器
  * - 部门选择器
  * - 富文本
+ *
+ * @param designer - 流程设计器实例
+ * @since 1.0.0
  */
 export const useFormCreateDesigner = async (designer: Ref) => {
   const editorRule = useEditorRule()

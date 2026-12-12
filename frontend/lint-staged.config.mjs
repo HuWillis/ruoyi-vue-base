@@ -1,3 +1,9 @@
+/**
+ * 只处理本次暂存的源码。Vue 文件同时检查脚本和样式。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export default {
   'src/**/*.{js,ts,tsx,vue}': [
     'eslint --fix --cache --cache-location node_modules/.cache/eslint/',

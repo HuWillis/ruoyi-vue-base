@@ -7,14 +7,46 @@ import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 
 const { wsCache } = useCache()
 
+/**
+ * 权限状态。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface PermissionState {
+  /**
+   * 已注册的页面路由。
+   *
+   * @since 1.0.0
+   */
   routers: AppRouteRecordRaw[]
+  /**
+   * 按访问权限追加的路由。
+   *
+   * @since 1.0.0
+   */
   addRouters: AppRouteRecordRaw[]
+  /**
+   * 顶部菜单对应的路由。
+   *
+   * @since 1.0.0
+   */
   menuTabRouters: AppRouteRecordRaw[]
+  /**
+   * 菜单根节点路径。
+   *
+   * @since 1.0.0
+   */
   menuRootPath: string
 }
 
 export const usePermissionStore = defineStore('permission', {
+  /**
+   * 生成状态仓库的初始值。
+   *
+   * @returns 当前模块的初始状态
+   * @since 1.0.0
+   */
   state: (): PermissionState => ({
     routers: [],
     addRouters: [],
@@ -22,21 +54,49 @@ export const usePermissionStore = defineStore('permission', {
     menuRootPath: ''
   }),
   getters: {
+    /**
+     * 读取 Routers 信息。
+     *
+     * @returns  Routers 信息
+     * @since 1.0.0
+     */
     getRouters(): AppRouteRecordRaw[] {
       return this.routers
     },
+    /**
+     * 读取 AddRouters 信息。
+     *
+     * @returns  AddRouters 信息
+     * @since 1.0.0
+     */
     getAddRouters(): AppRouteRecordRaw[] {
       return flatMultiLevelRoutes(cloneDeep(this.addRouters))
     },
+    /**
+     * 读取 MenuTabRouters 信息。
+     *
+     * @returns  MenuTabRouters 信息
+     * @since 1.0.0
+     */
     getMenuTabRouters(): AppRouteRecordRaw[] {
       return this.menuTabRouters
     },
+    /**
+     * 获取菜单根节点路径。
+     *
+     * @returns 处理后的文本
+     * @since 1.0.0
+     */
     getMenuRootPath(): string {
       return this.menuRootPath
     }
   },
   actions: {
-    // 生成失败（如菜单数据异常导致 generateRoute 抛错）时返回的 Promise 拒绝，且不修改 addRouters、routers
+    /**
+     * 生成失败（如菜单数据异常导致 generateRoute 抛错）时返回的 Promise 拒绝，且不修改 addRouters、routers。
+     *
+     * @since 1.0.0
+     */
     async generateRoutes(): Promise<void> {
       // 获得菜单列表，它在登录的时候，setUserInfoAction 方法中已经进行获取
       let res: AppCustomRouteRecordRaw[] = []
@@ -50,7 +110,12 @@ export const usePermissionStore = defineStore('permission', {
       const addRouters = routerMap.concat([
         {
           path: '/:path(.*)*',
-          // redirect: '/404',
+          /**
+           * 按需加载路由对应的页面组件。
+           *
+           * @returns 异步加载的页面组件
+           * @since 1.0.0
+           */
           component: () => import('@/views/Error/404.vue'),
           name: '404Page',
           meta: {
@@ -65,9 +130,21 @@ export const usePermissionStore = defineStore('permission', {
       this.addRouters = addRouters
       this.routers = routers
     },
+    /**
+     * 更新 MenuTabRouters 配置。
+     *
+     * @param routers - 已注册的页面路由
+     * @since 1.0.0
+     */
     setMenuTabRouters(routers: AppRouteRecordRaw[]): void {
       this.menuTabRouters = routers
     },
+    /**
+     * 设置菜单根节点路径。
+     *
+     * @param path - 访问路径
+     * @since 1.0.0
+     */
     setMenuRootPath(path: string): void {
       this.menuRootPath = path
     }
@@ -75,6 +152,12 @@ export const usePermissionStore = defineStore('permission', {
   persist: false
 })
 
+/**
+ * 提供 PermissionStoreWithOut 的状态与操作。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const usePermissionStoreWithOut = () => {
   return usePermissionStore(store)
 }

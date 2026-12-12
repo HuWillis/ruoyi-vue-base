@@ -5,7 +5,7 @@ import org.springframework.util.LinkedCaseInsensitiveMap;
 import java.util.Locale;
 
 /**
- * key 大小写不敏感的 MyBatis 查询结果 Map
+ * key 大小写不敏感的 MyBatis 查询结果 Map。
  *
  * 背景：使用 Map 接收查询结果时，key 为 JDBC 返回的列标签。PostgreSQL 等会将未加引号的列名、别名折叠为小写，
  * Oracle、达梦等会折叠为大写，导致 map.get("conversationId") 这类按固定 key 取值的代码，在 MySQL 以外的数据库取不到值。
@@ -21,22 +21,28 @@ import java.util.Locale;
  *
  * 注意：仅大小写不同的多个 key，会合并为一个，保留后写入的 key 和值
  *
- * @author 芋道源码
+ * @param <V> 值的类型
  * @see <a href="https://t.zsxq.com/kPvqm">星球讨论：Map 查询结果的跨数据库兼容问题</a>
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class CaseInsensitiveResultMap<V> extends LinkedCaseInsensitiveMap<V> {
 
     /**
-     * 注解 SQL 使用的 resultMap 编号
+     * 注解 SQL 使用的 resultMap 编号。
      *
      * 由 RuoyiMybatisAutoConfiguration 注册到 MyBatis 全局配置；包含“.”，所以不会拼接 Mapper 的 namespace
+     *
+     * @since 1.0.0
      */
     public static final String RESULT_MAP_ID = "com.ruoyi.framework.mybatis.core.util.CaseInsensitiveResultMap";
 
     /**
-     * 创建空的结果 Map
+     * 创建空的结果 Map。
      *
      * 用途：MyBatis 通过无参构造方法，实例化结果行
+     *
+     * @since 1.0.0
      */
     public CaseInsensitiveResultMap() {
         super(Locale.ROOT);

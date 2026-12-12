@@ -4,31 +4,23 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
- * 项目的启动类
+ * 应用启动入口。按 ruoyi.info.component-scan-packages 指定的范围扫描系统、基础设施和工作流组件。
  *
- * 如果你碰到启动的问题，请认真阅读 https://doc.iocoder.cn/quick-start/ 文章
- * 如果你碰到启动的问题，请认真阅读 https://doc.iocoder.cn/quick-start/ 文章
- * 如果你碰到启动的问题，请认真阅读 https://doc.iocoder.cn/quick-start/ 文章
- *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
-@SuppressWarnings("SpringComponentScan") // 忽略 IDEA 无法识别 ${ruoyi.info.base-package}
+@SuppressWarnings("SpringComponentScan") // 组件扫描范围由运行时配置决定，IDE 无法静态解析占位符。
 @SpringBootApplication(scanBasePackages = "${ruoyi.info.component-scan-packages}")
 public class RuoyiServerApplication {
 
+    /**
+     * 启动 Spring Boot 应用并传入命令行参数。
+     *
+     * @param args 启动应用时传入的命令行参数
+     * @since 1.0.0
+     */
     public static void main(String[] args) {
-        // 如果你碰到启动的问题，请认真阅读 https://doc.iocoder.cn/quick-start/ 文章
-        // 如果你碰到启动的问题，请认真阅读 https://doc.iocoder.cn/quick-start/ 文章
-        // 如果你碰到启动的问题，请认真阅读 https://doc.iocoder.cn/quick-start/ 文章
-
         SpringApplication.run(RuoyiServerApplication.class, args);
-//        new SpringApplicationBuilder(RuoyiServerApplication.class)
-//                .applicationStartup(new BufferingApplicationStartup(20480))
-//                .run(args);
-
-        // 如果你碰到启动的问题，请认真阅读 https://doc.iocoder.cn/quick-start/ 文章
-        // 如果你碰到启动的问题，请认真阅读 https://doc.iocoder.cn/quick-start/ 文章
-        // 如果你碰到启动的问题，请认真阅读 https://doc.iocoder.cn/quick-start/ 文章
     }
 
 }

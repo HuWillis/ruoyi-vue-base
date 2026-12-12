@@ -5,13 +5,31 @@ import { selectRule } from '@/components/FormCreate/src/config/selectRule'
 import { cloneDeep } from 'lodash-es'
 
 /**
- * 字典选择器规则，如果规则使用到动态数据则需要单独配置不能使用 useSelectRule
+ * 字典选择器规则，如果规则使用到动态数据则需要单独配置不能使用 useSelectRule。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
  */
 export const useDictSelectRule = () => {
   const label = '字典选择器'
   const name = 'DictSelect'
   const rules = cloneDeep(selectRule)
-  const dictOptions = ref<{ label: string; value: string }[]>([]) // 字典类型下拉数据
+  const dictOptions = ref<
+    {
+      /**
+       * 界面显示的标签。
+       *
+       * @since 1.0.0
+       */
+      label: string
+      /**
+       * 当前取值。
+       *
+       * @since 1.0.0
+       */
+      value: string
+    }[]
+  >([]) // 字典类型下拉数据
   onMounted(async () => {
     const data = await DictDataApi.getSimpleDictTypeList()
     if (!data || data.length === 0) {
@@ -27,6 +45,12 @@ export const useDictSelectRule = () => {
     icon: 'icon-doc-text',
     label,
     name,
+    /**
+     * 构造表单设计器使用的字段规则。
+     *
+     * @returns 字段对应的表单规则
+     * @since 1.0.0
+     */
     rule() {
       return {
         type: name,
@@ -36,6 +60,13 @@ export const useDictSelectRule = () => {
         $required: false
       }
     },
+    /**
+     * 组装传递给组件的属性。
+     *
+     * @param _ - 回调签名中未使用的参数
+     * @returns 组件的属性配置
+     * @since 1.0.0
+     */
     props(_, { t }) {
       return localeProps(t, name + '.props', [
         makeRequiredRule(),

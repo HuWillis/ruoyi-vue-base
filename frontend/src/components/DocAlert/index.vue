@@ -12,11 +12,26 @@
 defineOptions({ name: 'DocAlert' })
 
 defineProps({
+  /**
+   * 显示标题。
+   *
+   * @since 1.0.0
+   */
   title: { type: String },
+  /**
+   * 访问地址。
+   *
+   * @since 1.0.0
+   */
   url: { type: String }
 })
 
-/** 是否开启 */
+/**
+ * 是否开启。
+ *
+ * @returns 是否开启
+ * @since 1.0.0
+ */
 const getEnable = () => {
   return import.meta.env.VITE_APP_DOCALERT_ENABLE !== 'false'
 }

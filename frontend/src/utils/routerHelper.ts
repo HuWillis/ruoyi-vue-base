@@ -25,6 +25,11 @@ const modules = import.meta.glob([
  * 按视图路径（相对 src/views，可带前导 /、可带扩展名）查找组件模块的键：
  * 先精确匹配 .vue、.tsx 文件，未命中再按原有的包含规则匹配。
  * 精确优先，避免 oa/leave/index 这类路径先命中后缀相同的 bpm/oa/leave/index.vue
+ *
+ * @param viewPath - 视图路径
+ * @param modulesKeys - 模块路径列表
+ * @returns 类型为 `string | undefined` 的结果
+ * @since 1.0.0
  */
 const resolveViewModuleKey = (
   viewPath: string,
@@ -40,8 +45,10 @@ const resolveViewModuleKey = (
 }
 
 /**
- * 注册一个异步组件
- * @param componentPath 例:/bpm/oa/leave/detail
+ * 注册一个异步组件。
+ *
+ * @param componentPath - 例:/bpm/oa/leave/detail
+ * @since 1.0.0
  */
 export const registerComponent = (componentPath: string) => {
   const key = resolveViewModuleKey(componentPath)
@@ -52,22 +59,52 @@ export const registerComponent = (componentPath: string) => {
   }
 }
 /* Layout */
+/**
+ * 加载主布局组件。
+ *
+ * @returns 加载主布局组件的结果
+ * @since 1.0.0
+ */
 export const Layout = () => import('@/layout/Layout.vue')
 
 // 嵌套动态目录只需要透传子路由；不能再次渲染完整 Layout，否则内容区会重复出现顶部栏和侧边栏。
 // vue-router 5 对 component 更严格，这里必须返回带 render 的真实组件，不能只返回 { name: 'ParentLayout' }。
 const ParentLayout = defineComponent({
   name: 'ParentLayout',
+  /**
+   * 初始化组件的响应式状态与事件处理器。
+   *
+   * @returns 组件渲染函数或公开给模板的状态
+   * @since 1.0.0
+   */
   setup() {
     return () => h(RouterView)
   }
 })
 
+/**
+ * 读取 ParentLayout 信息。
+ *
+ * @returns  ParentLayout 信息
+ * @since 1.0.0
+ */
 export const getParentLayout = () => ParentLayout
 
+/**
+ * 加载内嵌页面组件。
+ *
+ * @returns 加载内嵌页面组件的结果
+ * @since 1.0.0
+ */
 export const IFrameView = () => import('@/views/IFrame/index.vue')
 
-// 按照路由中meta下的rank等级升序来排序路由
+/**
+ * 按照路由中meta下的rank等级升序来排序路由。
+ *
+ * @param arr - 待处理的数组
+ * @returns 按照路由中meta下的rank等级升序来排序路由的结果
+ * @since 1.0.0
+ */
 export const ascending = (arr: any[]) => {
   arr.forEach((v) => {
     if (v?.meta?.rank === null) v.meta.rank = undefined
@@ -77,11 +114,51 @@ export const ascending = (arr: any[]) => {
       }
     }
   })
-  return arr.sort((a: { meta: { rank: number } }, b: { meta: { rank: number } }) => {
-    return a?.meta?.rank - b?.meta?.rank
-  })
+  return arr.sort(
+    (
+      a: {
+        /**
+         * 路由附加信息。
+         *
+         * @since 1.0.0
+         */
+        meta: {
+          /**
+           * 显示顺序。
+           *
+           * @since 1.0.0
+           */
+          rank: number
+        }
+      },
+      b: {
+        /**
+         * 路由附加信息。
+         *
+         * @since 1.0.0
+         */
+        meta: {
+          /**
+           * 显示顺序。
+           *
+           * @since 1.0.0
+           */
+          rank: number
+        }
+      }
+    ) => {
+      return a?.meta?.rank - b?.meta?.rank
+    }
+  )
 }
 
+/**
+ * 读取 RawRoute 信息。
+ *
+ * @param route - 路由信息
+ * @returns  RawRoute 信息
+ * @since 1.0.0
+ */
 export const getRawRoute = (route: RouteLocationNormalized): RouteLocationNormalized => {
   if (!route) return route
   const { matched, ...opt } = route
@@ -98,10 +175,15 @@ export const getRawRoute = (route: RouteLocationNormalized): RouteLocationNormal
 }
 
 /**
- * 查找后端菜单对应的视图组件：后端传了 component 时按 component 匹配（精确路径优先，未命中再模糊包含），
+ * 查找后端菜单对应的视图组件：后端传了 component 时按 component 匹配（精确路径优先，未命中再模糊包含），。
  * 未传时按 path 匹配（模糊包含，规则同原逻辑）。
  * 找不到时输出诊断，仍返回 undefined，不阻断路由注册与登录；
  * 构建时去除 console（VITE_DROP_CONSOLE）的环境看不到该日志
+ *
+ * @param route - 路由信息
+ * @param modulesRoutesKeys - 路由模块路径列表
+ * @returns 查找后端菜单对应的视图组件：后端传了 component 时按 component 匹配（精确路径优先，未命中再模糊包含），的结果
+ * @since 1.0.0
  */
 const findViewComponent = (route: AppCustomRouteRecordRaw, modulesRoutesKeys: string[]) => {
   const key = route?.component
@@ -118,7 +200,13 @@ const findViewComponent = (route: AppCustomRouteRecordRaw, modulesRoutesKeys: st
   return modules[key]
 }
 
-// 后端控制路由生成
+/**
+ * 后端控制路由生成。
+ *
+ * @param routes - 路由配置列表
+ * @returns 类型为 `AppRouteRecordRaw[]` 的结果
+ * @since 1.0.0
+ */
 export const generateRoute = (routes: AppCustomRouteRecordRaw[]): AppRouteRecordRaw[] => {
   const res: AppRouteRecordRaw[] = []
   const modulesRoutesKeys = Object.keys(modules)
@@ -275,9 +363,13 @@ export const generateRoute = (routes: AppCustomRouteRecordRaw[]): AppRouteRecord
 
 /**
  * 在已生成的子路由树里查找第一个同名后代路由。
- *
  * vue-router 5 要求 name 全局唯一；后端菜单可能生成“父目录”和“默认子页面”同名的结构。
  * 调用方会用返回的同名叶子节点做折叠处理，所以这里返回原始节点引用，供 removeDescendantRoute 精确移除。
+ *
+ * @param routes - 路由配置列表
+ * @param name - 名称
+ * @returns 子级
+ * @since 1.0.0
  */
 const findDescendantRouteByName = (
   routes: AppRouteRecordRaw[] | undefined,
@@ -296,9 +388,13 @@ const findDescendantRouteByName = (
 
 /**
  * 从路由树中移除指定节点，并保留其它兄弟节点和子树。
- *
  * target 来自 findDescendantRouteByName，和 routes 属于同一棵对象树，因此可以用引用相等精确定位。
  * 不按 name 删除，是为了避免误删其它层级里可能同名但不应该折叠的节点。
+ *
+ * @param routes - 路由配置列表
+ * @param target - 目标对象
+ * @returns 类型为 `AppRouteRecordRaw[]` 的结果
+ * @since 1.0.0
  */
 const removeDescendantRoute = (
   routes: AppRouteRecordRaw[] | undefined,
@@ -320,6 +416,13 @@ const removeDescendantRoute = (
   })
 }
 
+/**
+ * 获取重定向地址。
+ *
+ * @param parentPath - 父级路径
+ * @param children - 下级节点列表
+ * @since 1.0.0
+ */
 export const getRedirect = (parentPath: string, children: AppCustomRouteRecordRaw[]) => {
   if (!children || children.length == 0) {
     return parentPath
@@ -331,12 +434,16 @@ export const getRedirect = (parentPath: string, children: AppCustomRouteRecordRa
 
 /**
  * 目录的默认跳转（getRedirect 未生成时使用），基于 generateRoute 已生成的子路由沿首个子路由向下查找。
- *
  * 只有叶子是生成后实际存在的静态页面才返回其完整路径，否则返回 undefined，保持菜单等使用方原有的 fallback：
  * 每层须可见、为站内相对路径（外链已生成为绝对路径的独立父路由），meta 中无 query / params / hash
  * （包含 path / component 携带的 ?、#）；叶子须有页面组件、无显式 redirect，完整路径无动态参数。
  * 同名折叠后的节点（children 为 []，meta 沿用父目录、不含原子节点的 hidden / query / hash）不作为默认跳转，
  * 后端 children 缺省 / null 的普通叶子生成后没有 children
+ *
+ * @param parentPath - 父级路径
+ * @param children - 下级节点列表
+ * @returns 目录的默认跳转（getRedirect 未生成时使用），基于 generateRoute 已生成的子路由沿首个子路由向下查找
+ * @since 1.0.0
  */
 const getDefaultRedirect = (
   parentPath: string,
@@ -367,10 +474,24 @@ const getDefaultRedirect = (
   return path
 }
 
-// 可见，且无 query / params / hash（包含 path / component 携带的 ?、#）
+/**
+ * 可见，且无 query / params / hash（包含 path / component 携带的 ?、#）
+ *
+ * @param meta - 路由附加信息
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isPlainRouteMeta = (meta?: RouteMeta) => {
   return !meta?.hidden && !meta?.query && !meta?.params && !meta?.hash
 }
+/**
+ * 生成路由路径。
+ *
+ * @param parentPath - 父级路径
+ * @param path - 访问路径
+ * @returns 访问路径
+ * @since 1.0.0
+ */
 const generateRoutePath = (parentPath: string, path: string) => {
   // 与 pathResolve 一致：以 / 开头的子路由由 vue-router 按绝对路径注册，默认跳转不拼接父路径
   if (path.startsWith('/')) {
@@ -384,6 +505,14 @@ const generateRoutePath = (parentPath: string, path: string) => {
   }
   return parentPath + path
 }
+/**
+ * 拼接父级路径和当前路由路径。
+ *
+ * @param parentPath - 父级路径
+ * @param path - 访问路径
+ * @returns 访问路径
+ * @since 1.0.0
+ */
 export const pathResolve = (parentPath: string, path: string) => {
   if (isUrl(path)) return path
   if (!path) return parentPath // 修复 path 为空时返回 parentPath，避免拼接出错 https://t.zsxq.com/QVr6b
@@ -393,7 +522,13 @@ export const pathResolve = (parentPath: string, path: string) => {
   return `${parentPath}/${path}`.replace(/\/+/g, '/')
 }
 
-// 路由降级
+/**
+ * 路由降级。
+ *
+ * @param routes - 路由配置列表
+ * @returns 路由降级的结果
+ * @since 1.0.0
+ */
 export const flatMultiLevelRoutes = (routes: AppRouteRecordRaw[]) => {
   const modules: AppRouteRecordRaw[] = cloneDeep(routes)
   for (let index = 0; index < modules.length; index++) {
@@ -406,7 +541,13 @@ export const flatMultiLevelRoutes = (routes: AppRouteRecordRaw[]) => {
   return modules
 }
 
-// 层级是否大于2
+/**
+ * 层级是否大于2。
+ *
+ * @param route - 路由信息
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isMultipleRoute = (route: AppRouteRecordRaw) => {
   if (!route || !Reflect.has(route, 'children') || !route.children?.length) {
     return false
@@ -425,7 +566,12 @@ const isMultipleRoute = (route: AppRouteRecordRaw) => {
   return flag
 }
 
-// 生成二级路由
+/**
+ * 生成二级路由。
+ *
+ * @param route - 路由信息
+ * @since 1.0.0
+ */
 const promoteRouteLevel = (route: AppRouteRecordRaw) => {
   let router: Router | null = createRouter({
     routes: [route as RouteRecordRaw],
@@ -439,7 +585,14 @@ const promoteRouteLevel = (route: AppRouteRecordRaw) => {
   route.children = route.children?.map((item) => omit(item, 'children'))
 }
 
-// 添加所有子菜单
+/**
+ * 添加所有子菜单。
+ *
+ * @param routes - 路由配置列表
+ * @param children - 下级节点列表
+ * @param routeModule - 路由模块
+ * @since 1.0.0
+ */
 const addToChildren = (
   routes: RouteRecordNormalized[],
   children: AppRouteRecordRaw[],
@@ -460,6 +613,14 @@ const addToChildren = (
     }
   }
 }
+/**
+ * 将标识转换为驼峰命名。
+ *
+ * @param str - 待处理的字符串
+ * @param upperCaseFirst - 是否将首字母转为大写
+ * @returns 待处理的字符串
+ * @since 1.0.0
+ */
 const toCamelCase = (str: string, upperCaseFirst: boolean) => {
   str = (str || '')
     .replace(/-(.)/g, function (group1: string) {

@@ -19,18 +19,19 @@
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
+        <!-- 复用通用返回值、分页参数、异常和工具类。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-common</artifactId>
         </dependency>
 
-        <!-- Job 定时任务相关 -->
+        <!-- 装配 Quartz 调度器和任务存储。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-quartz</artifactId>
         </dependency>
 
-        <!-- 工具类相关 -->
+        <!-- 声明参数约束并执行 Bean 校验。 @since 1.0.0 -->
         <dependency>
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>

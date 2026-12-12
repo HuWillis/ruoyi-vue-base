@@ -10,12 +10,28 @@ import org.springframework.stereotype.Component;
 import jakarta.annotation.Resource;
 import java.util.List;
 
+/**
+ * 示例定时任务。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Component
 public class DemoJob implements JobHandler {
 
+    /**
+     * 后台用户数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserMapper adminUserMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @TenantJob // 标记多租户
     public String execute(String param) {

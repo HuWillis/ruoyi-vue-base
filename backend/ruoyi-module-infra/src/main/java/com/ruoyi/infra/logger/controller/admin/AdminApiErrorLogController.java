@@ -28,15 +28,34 @@ import static com.ruoyi.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.ruoyi.common.model.CommonResult.success;
 import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
+/**
+ * 管理端API 错误日志接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - API 错误日志")
 @RestController("apiErrorLogController")
 @RequestMapping("/infra/api-error-log")
 @Validated
 public class AdminApiErrorLogController {
 
+    /**
+     * API 错误日志服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ApiErrorLogService apiErrorLogService;
 
+    /**
+     * 更新 API 错误日志的状态。
+     *
+     * @param id 编号
+     * @param processStatus 处理状态
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update-status")
     @Operation(summary = "更新 API 错误日志的状态")
     @Parameters({
@@ -50,6 +69,13 @@ public class AdminApiErrorLogController {
         return success(true);
     }
 
+    /**
+     * 获取 API 错误日志。
+     *
+     * @param id 编号
+     * @return API 错误日志
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得 API 错误日志")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -59,6 +85,13 @@ public class AdminApiErrorLogController {
         return success(BeanUtils.toBean(apiErrorLog, ApiErrorLogRespVO.class));
     }
 
+    /**
+     * 获取 API 错误日志分页。
+     *
+     * @param pageReqVO 管理端API 错误日志分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得 API 错误日志分页")
     @PreAuthorize("@ss.hasPermission('infra:api-error-log:query')")
@@ -67,6 +100,14 @@ public class AdminApiErrorLogController {
         return success(BeanUtils.toBean(pageResult, ApiErrorLogRespVO.class));
     }
 
+    /**
+     * 导出 API 错误日志 Excel。
+     *
+     * @param exportReqVO 管理端API 错误日志分页
+     * @param response 用于写入响应头和响应内容的 HTTP 响应
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/export-excel")
     @Operation(summary = "导出 API 错误日志 Excel")
     @PreAuthorize("@ss.hasPermission('infra:api-error-log:export')")

@@ -58,15 +58,23 @@ import ${basePackage}.${javaModuleName}.${table.businessName}.model.vo.*;
 #end
 #end
 /**
- * ${table.classComment} Mapper
+ * ${table.classComment}数据访问接口
  *
- * @author ${table.author}
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Mapper
 public interface ${table.className}Mapper extends BaseMapperX<${table.className}DO> {
 
 ## 特殊：树表专属逻辑（树不需要分页接口）
 #if ( $table.templateType != 2 )
+    /**
+     * 按筛选条件分页读取记录。
+     *
+     * @param reqVO 查询条件
+     * @return 匹配的记录及总数
+     * @since 1.0.0
+     */
     default PageResult<${table.className}DO> selectPage(${sceneEnum.prefixClass}${table.className}PageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<${table.className}DO>()
 			#listCondition()
@@ -74,6 +82,13 @@ public interface ${table.className}Mapper extends BaseMapperX<${table.className}
 
     }
 #else
+    /**
+     * 按条件查询匹配的记录。
+     *
+     * @param reqVO 查询条件
+     * @return 查询命中的记录
+     * @since 1.0.0
+     */
     default List<${table.className}DO> selectList(${sceneEnum.prefixClass}${table.className}ListReqVO reqVO) {
         return selectList(new LambdaQueryWrapperX<${table.className}DO>()
 			#listCondition()
@@ -86,10 +101,25 @@ public interface ${table.className}Mapper extends BaseMapperX<${table.className}
 #if ( $table.templateType == 2 )
 #set ($TreeParentJavaField = $treeParentColumn.javaField.substring(0,1).toUpperCase() + ${treeParentColumn.javaField.substring(1)})##首字母大写
 #set ($TreeNameJavaField = $treeNameColumn.javaField.substring(0,1).toUpperCase() + ${treeNameColumn.javaField.substring(1)})##首字母大写
+	/**
+	 * 按条件查询匹配的记录。
+	 *
+	 * @param ${treeParentColumn.javaField} 父记录编号
+	 * @param ${treeNameColumn.javaField} 待校验或写入的数据
+	 * @return 查询命中的记录
+	 * @since 1.0.0
+	 */
 	default ${table.className}DO selectBy${TreeParentJavaField}And${TreeNameJavaField}(Long ${treeParentColumn.javaField}, String ${treeNameColumn.javaField}) {
 	    return selectOne(${table.className}DO::get${TreeParentJavaField}, ${treeParentColumn.javaField}, ${table.className}DO::get${TreeNameJavaField}, ${treeNameColumn.javaField});
 	}
 
+    /**
+     * 统计指定父级下的记录数。
+     *
+     * @param ${treeParentColumn.javaField} 父记录编号
+     * @return 符合条件的记录数
+     * @since 1.0.0
+     */
     default Long selectCountBy${TreeParentJavaField}(${treeParentColumn.javaType} ${treeParentColumn.javaField}) {
         return selectCount(${table.className}DO::get${TreeParentJavaField}, ${treeParentColumn.javaField});
     }
@@ -101,6 +131,8 @@ public interface ${table.className}Mapper extends BaseMapperX<${table.className}
      * 构建集合字段“包含该元素”的查询条件
      *
      * 集合字段通过 JacksonTypeHandler 存储为 JSON 数组字符串，例如说 ["a","b"]、[1,2]，所以按照元素的边界匹配
+     *
+     * @since 1.0.0
      */
     private static Consumer<LambdaQueryWrapper<${table.className}DO>> jsonArrayContains(SFunction<${table.className}DO, ?> column, Object value) {
         String json = JsonUtils.toJsonString(value);

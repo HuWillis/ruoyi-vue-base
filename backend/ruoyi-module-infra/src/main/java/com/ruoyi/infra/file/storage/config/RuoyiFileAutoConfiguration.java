@@ -6,13 +6,20 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 文件配置类
+ * 文件配置类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Configuration(proxyBeanMethods = false)
 public class RuoyiFileAutoConfiguration {
 
+    /**
+     * 根据存储配置创建和管理文件客户端。
+     *
+     * @return 交由 Spring 管理的 FileClientFactory 实例
+     * @since 1.0.0
+     */
     @Bean
     public FileClientFactory fileClientFactory() {
         return new FileClientFactoryImpl();

@@ -46,40 +46,86 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static java.util.Collections.singleton;
 
 /**
- * 租户 Service 实现类
+ * 租户服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class TenantServiceImpl implements TenantService {
 
+    /**
+     * 租户隔离和忽略路径配置。
+     *
+     * @since 1.0.0
+     */
     @SuppressWarnings("SpringJavaAutowiredFieldsWarningInspection")
     @Autowired(required = false) // 由于 ruoyi.tenant.enable 配置项，可以关闭多租户的功能，所以这里只能不强制注入
     private TenantProperties tenantProperties;
 
+    /**
+     * 租户数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TenantMapper tenantMapper;
 
+    /**
+     * 租户套餐服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TenantPackageService tenantPackageService;
+    /**
+     * 后台用户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 延迟，避免循环依赖报错
     private AdminUserService userService;
+    /**
+     * 角色服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RoleService roleService;
+    /**
+     * 菜单服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MenuService menuService;
+    /**
+     * 权限服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PermissionService permissionService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<Long> getTenantIdList() {
         List<TenantDO> tenants = tenantMapper.selectList();
         return CollectionUtils.convertList(tenants, TenantDO::getId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validTenant(Long id) {
         TenantDO tenant = getTenant(id);
@@ -94,9 +140,16 @@ public class TenantServiceImpl implements TenantService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 参见 https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1154 说明。
+     *
+     * @since 1.0.0
+     */
     @Override
     @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
-    @DataPermission(enable = false) // 参见 https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1154 说明
+    @DataPermission(enable = false)
     public Long createTenant(TenantSaveReqVO createReqVO) {
         // 校验租户名称是否重复
         validTenantNameDuplicate(createReqVO.getName(), null);
@@ -120,6 +173,14 @@ public class TenantServiceImpl implements TenantService {
         return tenant.getId();
     }
 
+    /**
+     * 创建用户信息。
+     *
+     * @param roleId 角色编号
+     * @param createReqVO 管理端租户创建/修改
+     * @return 新建的用户编号
+     * @since 1.0.0
+     */
     private Long createUser(Long roleId, TenantSaveReqVO createReqVO) {
         // 创建用户
         Long userId = userService.createUser(TenantConvert.INSTANCE.convert02(createReqVO));
@@ -128,6 +189,13 @@ public class TenantServiceImpl implements TenantService {
         return userId;
     }
 
+    /**
+     * 创建角色。
+     *
+     * @param tenantPackage 租户套餐持久化对象
+     * @return 新建的角色编号
+     * @since 1.0.0
+     */
     private Long createRole(TenantPackageDO tenantPackage) {
         // 创建角色
         RoleSaveReqVO reqVO = new RoleSaveReqVO();
@@ -139,10 +207,14 @@ public class TenantServiceImpl implements TenantService {
         return roleId;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
     public void updateTenant(TenantSaveReqVO updateReqVO) {
-        // 校验存在
         TenantDO tenant = validateUpdateTenant(updateReqVO.getId());
         // 校验租户名称是否重复
         validTenantNameDuplicate(updateReqVO.getName(), updateReqVO.getId());
@@ -160,6 +232,13 @@ public class TenantServiceImpl implements TenantService {
         }
     }
 
+    /**
+     * 检查租户名称是否重复。
+     *
+     * @param name 名称
+     * @param id 编号
+     * @since 1.0.0
+     */
     private void validTenantNameDuplicate(String name, Long id) {
         TenantDO tenant = tenantMapper.selectByName(name);
         if (tenant == null) {
@@ -174,6 +253,13 @@ public class TenantServiceImpl implements TenantService {
         }
     }
 
+    /**
+     * 检查租户域名是否重复。
+     *
+     * @param websites 绑定域名数组
+     * @param excludeId 校验时排除的当前记录编号
+     * @since 1.0.0
+     */
     private void validTenantWebsiteDuplicate(List<String> websites, Long excludeId) {
         if (CollUtil.isEmpty(websites)) {
             return;
@@ -189,6 +275,11 @@ public class TenantServiceImpl implements TenantService {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @DSTransactional
     public void updateTenantRoleMenu(Long tenantId, Set<Long> menuIds) {
@@ -214,23 +305,37 @@ public class TenantServiceImpl implements TenantService {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteTenant(Long id) {
-        // 校验存在
         validateUpdateTenant(id);
-        // 删除
         tenantMapper.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteTenantList(List<Long> ids) {
-        // 1. 校验存在
         ids.forEach(this::validateUpdateTenant);
 
         // 2. 批量删除
         tenantMapper.deleteByIds(ids);
     }
 
+    /**
+     * 校验更新租户。
+     *
+     * @param id 编号
+     * @return 租户持久化对象
+     * @since 1.0.0
+     */
     private TenantDO validateUpdateTenant(Long id) {
         TenantDO tenant = tenantMapper.selectById(id);
         if (tenant == null) {
@@ -243,42 +348,82 @@ public class TenantServiceImpl implements TenantService {
         return tenant;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public TenantDO getTenant(Long id) {
         return tenantMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<TenantDO> getTenantPage(TenantPageReqVO pageReqVO) {
         return tenantMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public TenantDO getTenantByName(String name) {
         return tenantMapper.selectByName(name);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public TenantDO getTenantByWebsite(String website) {
         List<TenantDO> tenants = tenantMapper.selectListByWebsite(website);
         return CollUtil.getFirst(tenants);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long getTenantCountByPackageId(Long packageId) {
         return tenantMapper.selectCountByPackageId(packageId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<TenantDO> getTenantListByPackageId(Long packageId) {
         return tenantMapper.selectListByPackageId(packageId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<TenantDO> getTenantListByStatus(Integer status) {
         return tenantMapper.selectListByStatus(status);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void handleTenantInfo(TenantInfoHandler handler) {
         // 如果禁用，则不执行逻辑
@@ -291,6 +436,11 @@ public class TenantServiceImpl implements TenantService {
         handler.handle(tenant);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void handleTenantMenu(TenantMenuHandler handler) {
         // 如果禁用，则不执行逻辑
@@ -309,10 +459,23 @@ public class TenantServiceImpl implements TenantService {
         handler.handle(menuIds);
     }
 
+    /**
+     * 判断是否为系统租户。
+     *
+     * @param tenant 租户持久化对象
+     * @return 符合“系统租户”条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     private static boolean isSystemTenant(TenantDO tenant) {
         return Objects.equals(tenant.getPackageId(), TenantDO.PACKAGE_ID_SYSTEM);
     }
 
+    /**
+     * 判断是否为租户停用。
+     *
+     * @return 符合“租户停用”条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     private boolean isTenantDisable() {
         return tenantProperties == null || Boolean.FALSE.equals(tenantProperties.getEnable());
     }

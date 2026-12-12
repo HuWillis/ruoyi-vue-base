@@ -43,15 +43,22 @@ import static com.ruoyi.workflow.engine.util.BpmnModelUtils.*;
 import static java.util.Arrays.asList;
 
 /**
- * 仿钉钉/飞书的模型相关的工具方法
+ * 仿钉钉/飞书的模型相关的工具方法。
+ *
  * <p>
  * 1. 核心的逻辑实现，可见 {@link #buildBpmnModel(String, String, BpmSimpleModelNodeVO)} 方法
  * 2. 所有的 BpmSimpleModelNodeVO 转换成 BPMN FlowNode 元素，可见 {@link NodeConvert} 实现类
  *
- * @author jason
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class SimpleModelUtils {
 
+    /**
+     * 按节点类型选择的模型转换器。
+     *
+     * @since 1.0.0
+     */
     private static final Map<BpmSimpleModelNodeTypeEnum, NodeConvert> NODE_CONVERTS = MapUtil.newHashMap();
 
     static {
@@ -64,17 +71,19 @@ public class SimpleModelUtils {
     }
 
     /**
-     * 仿钉钉流程设计模型数据结构（json）转换成 Bpmn Model
+     * 仿钉钉流程设计模型数据结构（json）转换成 Bpmn Model。
+     *
      * <p>
      * 整体逻辑如下：
      * 1. 创建：BpmnModel、Process 对象
      * 2. 转换：将 BpmSimpleModelNodeVO 转换成 BPMN FlowNode 元素
      * 3. 连接：构建并添加节点之间的连线 Sequence Flow
      *
-     * @param processId       流程标识
-     * @param processName     流程名称
+     * @param processId 流程标识
+     * @param processName 流程名称
      * @param simpleModelNode 仿钉钉流程设计模型数据结构
      * @return Bpmn Model
+     * @since 1.0.0
      */
     public static BpmnModel buildBpmnModel(String processId, String processName, BpmSimpleModelNodeVO simpleModelNode) {
         // 1. 创建 BpmnModel
@@ -103,6 +112,12 @@ public class SimpleModelUtils {
         return bpmnModel;
     }
 
+    /**
+     * 构建开始节点。
+     *
+     * @return 开始节点
+     * @since 1.0.0
+     */
     private static BpmSimpleModelNodeVO buildStartNode() {
         return new BpmSimpleModelNodeVO().setId(START_EVENT_NODE_ID)
                 .setName(BpmSimpleModelNodeTypeEnum.START_NODE.getName())
@@ -110,10 +125,11 @@ public class SimpleModelUtils {
     }
 
     /**
-     * 遍历节点，构建 FlowNode 元素
+     * 遍历节点，构建 FlowNode 元素。
      *
-     * @param node    SIMPLE 节点
+     * @param node SIMPLE 节点
      * @param process BPMN 流程
+     * @since 1.0.0
      */
     private static void traverseNodeToBuildFlowNode(BpmSimpleModelNodeVO node, Process process) {
         // 1. 判断是否有效节点
@@ -141,11 +157,12 @@ public class SimpleModelUtils {
     }
 
     /**
-     * 遍历节点，构建 SequenceFlow 元素
+     * 遍历节点，构建 SequenceFlow 元素。
      *
-     * @param process      Bpmn 流程
-     * @param node         当前节点
+     * @param process Bpmn 流程
+     * @param node 当前节点
      * @param targetNodeId 目标节点 ID
+     * @since 1.0.0
      */
     private static void traverseNodeToBuildSequenceFlow(Process process, BpmSimpleModelNodeVO node, String targetNodeId) {
         // 1.1 无效节点返回
@@ -169,11 +186,12 @@ public class SimpleModelUtils {
     }
 
     /**
-     * 遍历普通（非条件）节点，构建 SequenceFlow 元素
+     * 遍历普通（非条件）节点，构建 SequenceFlow 元素。
      *
-     * @param process      Bpmn 流程
-     * @param node         当前节点
+     * @param process Bpmn 流程
+     * @param node 当前节点
      * @param targetNodeId 目标节点 ID
+     * @since 1.0.0
      */
     private static void traverseNormalNodeToBuildSequenceFlow(Process process, BpmSimpleModelNodeVO node, String targetNodeId) {
         BpmSimpleModelNodeVO childNode = node.getChildNode();
@@ -199,11 +217,13 @@ public class SimpleModelUtils {
     }
 
     /**
-     * 构建有附加节点的连线
+     * 构建有附加节点的连线。
      *
-     * @param nodeId       当前节点 ID
+     * @param nodeId 当前节点 ID
      * @param attachNodeId 附属节点 ID
      * @param targetNodeId 目标节点 ID
+     * @return 匹配记录列表
+     * @since 1.0.0
      */
     private static List<SequenceFlow> buildAttachNodeSequenceFlow(String nodeId, String attachNodeId, String targetNodeId) {
         SequenceFlow sequenceFlow = buildBpmnSequenceFlow(nodeId, attachNodeId, null, null, null);
@@ -212,11 +232,12 @@ public class SimpleModelUtils {
     }
 
     /**
-     * 遍历条件节点，构建 SequenceFlow 元素
+     * 遍历条件节点，构建 SequenceFlow 元素。
      *
-     * @param process      Bpmn 流程
-     * @param node         当前节点
+     * @param process Bpmn 流程
+     * @param node 当前节点
      * @param targetNodeId 目标节点 ID
+     * @since 1.0.0
      */
     private static void traverseBranchNodeToBuildSequenceFlow(Process process, BpmSimpleModelNodeVO node, String targetNodeId) {
         BpmSimpleModelNodeTypeEnum nodeType = BpmSimpleModelNodeTypeEnum.valueOf(node.getType());
@@ -280,10 +301,29 @@ public class SimpleModelUtils {
         traverseNodeToBuildSequenceFlow(process, childNode, targetNodeId);
     }
 
+    /**
+     * 构建BPMN顺序连线。
+     *
+     * @param sourceId 来源编号
+     * @param targetId 目标编号
+     * @return BPMN顺序连线
+     * @since 1.0.0
+     */
     private static SequenceFlow buildBpmnSequenceFlow(String sourceId, String targetId) {
         return buildBpmnSequenceFlow(sourceId, targetId, null, null, null);
     }
 
+    /**
+     * 构建BPMN顺序连线。
+     *
+     * @param sourceId 来源编号
+     * @param targetId 目标编号
+     * @param sequenceFlowId 顺序连线编号
+     * @param sequenceFlowName 顺序连线名称
+     * @param conditionExpression 条件表达式
+     * @return BPMN顺序连线
+     * @since 1.0.0
+     */
     private static SequenceFlow buildBpmnSequenceFlow(String sourceId, String targetId,
                                                       String sequenceFlowId, String sequenceFlowName,
                                                       String conditionExpression) {
@@ -304,10 +344,24 @@ public class SimpleModelUtils {
         return sequenceFlow;
     }
 
+    /**
+     * 判断是否为有效节点。
+     *
+     * @param node 管理端仿钉钉流程设计模型节点
+     * @return 符合“有效节点”条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     public static boolean isValidNode(BpmSimpleModelNodeVO node) {
         return node != null && node.getId() != null;
     }
 
+    /**
+     * 判断节点是否采用依次审批。
+     *
+     * @param node 管理端仿钉钉流程设计模型节点
+     * @return 节点采用依次审批时为 true，否则为 false
+     * @since 1.0.0
+     */
     public static boolean isSequentialApproveNode(BpmSimpleModelNodeVO node) {
         return BpmSimpleModelNodeTypeEnum.APPROVE_NODE.getType().equals(node.getType())
                 && BpmUserTaskApproveMethodEnum.SEQUENTIAL.getMethod().equals(node.getApproveMethod());
@@ -315,22 +369,59 @@ public class SimpleModelUtils {
 
     // ========== 各种 convert 节点的方法: BpmSimpleModelNodeVO => BPMN FlowElement ==========
 
+    /**
+     * 转换节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     private interface NodeConvert {
 
+        /**
+         * 将源数据逐项转换为列表。
+         *
+         * @param node 管理端仿钉钉流程设计模型节点
+         * @return 匹配记录列表
+         * @since 1.0.0
+         */
         default List<? extends FlowElement> convertList(BpmSimpleModelNodeVO node) {
             return Collections.singletonList(convert(node));
         }
 
+        /**
+         * 转换源对象并映射目标字段。
+         *
+         * @param node 管理端仿钉钉流程设计模型节点
+         * @return 转换后的目标对象
+         * @since 1.0.0
+         */
         default FlowElement convert(BpmSimpleModelNodeVO node) {
             throw new UnsupportedOperationException("请实现该方法");
         }
 
+        /**
+         * 读取当前对象的类型标识。
+         *
+         * @return 当前对象的类型标识
+         * @since 1.0.0
+         */
         BpmSimpleModelNodeTypeEnum getType();
 
     }
 
+    /**
+     * 转换开始节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     private static class StartNodeConvert implements NodeConvert {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public StartEvent convert(BpmSimpleModelNodeVO node) {
             StartEvent startEvent = new StartEvent();
@@ -339,6 +430,11 @@ public class SimpleModelUtils {
             return startEvent;
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.START_NODE;
@@ -346,8 +442,19 @@ public class SimpleModelUtils {
 
     }
 
+    /**
+     * 转换结束节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     private static class EndNodeConvert implements NodeConvert {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public EndEvent convert(BpmSimpleModelNodeVO node) {
             EndEvent endEvent = new EndEvent();
@@ -358,6 +465,11 @@ public class SimpleModelUtils {
             return endEvent;
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.END_NODE;
@@ -365,8 +477,19 @@ public class SimpleModelUtils {
 
     }
 
+    /**
+     * 转换发起人节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     private static class StartUserNodeConvert implements NodeConvert {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public UserTask convert(BpmSimpleModelNodeVO node) {
             UserTask userTask = new UserTask();
@@ -388,6 +511,11 @@ public class SimpleModelUtils {
             return userTask;
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.START_USER_NODE;
@@ -395,8 +523,19 @@ public class SimpleModelUtils {
 
     }
 
+    /**
+     * 转换审批节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     private static class ApproveNodeConvert implements NodeConvert {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public List<FlowElement> convertList(BpmSimpleModelNodeVO node) {
             List<FlowElement> flowElements = new ArrayList<>(2);
@@ -412,17 +551,23 @@ public class SimpleModelUtils {
             return flowElements;
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.APPROVE_NODE;
         }
 
         /**
-         * 添加 UserTask 用户的审批超时 BoundaryEvent 事件
+         * 添加 UserTask 用户的审批超时 BoundaryEvent 事件。
          *
-         * @param userTask       审批任务
+         * @param userTask 审批任务
          * @param timeoutHandler 超时处理器
          * @return BoundaryEvent 超时事件
+         * @since 1.0.0
          */
         private BoundaryEvent buildUserTaskTimeoutBoundaryEvent(UserTask userTask,
                                                                 BpmSimpleModelNodeVO.TimeoutHandler timeoutHandler) {
@@ -445,6 +590,13 @@ public class SimpleModelUtils {
             return boundaryEvent;
         }
 
+        /**
+         * 构建BPMN用户任务。
+         *
+         * @param node 管理端仿钉钉流程设计模型节点
+         * @return BPMN用户任务
+         * @since 1.0.0
+         */
         private UserTask buildBpmnUserTask(BpmSimpleModelNodeVO node) {
             UserTask userTask = new UserTask();
             userTask.setId(node.getId());
@@ -491,6 +643,13 @@ public class SimpleModelUtils {
             return userTask;
         }
 
+        /**
+         * 添加用户任务监听器。
+         *
+         * @param node 管理端仿钉钉流程设计模型节点
+         * @param userTask BPMN UserTask 用户任务
+         * @since 1.0.0
+         */
         private void addUserTaskListener(BpmSimpleModelNodeVO node, UserTask userTask) {
             List<FlowableListener> flowableListeners = new ArrayList<>(3);
             if (node.getTaskCreateListener() != null
@@ -525,6 +684,14 @@ public class SimpleModelUtils {
             }
         }
 
+        /**
+         * 设置多实例节点的循环执行规则。
+         *
+         * @param approveMethod 审批方法
+         * @param approveRatio 审批通过比例
+         * @param userTask BPMN UserTask 用户任务
+         * @since 1.0.0
+         */
         private void processMultiInstanceLoopCharacteristics(Integer approveMethod, Integer approveRatio, UserTask userTask) {
             BpmUserTaskApproveMethodEnum approveMethodEnum = BpmUserTaskApproveMethodEnum.valueOf(approveMethod);
             Assert.notNull(approveMethodEnum, "审批方式({})不能为空", approveMethodEnum);
@@ -557,8 +724,19 @@ public class SimpleModelUtils {
 
     }
 
+    /**
+     * 转换办理人节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     private static class TransactorNodeConvert extends ApproveNodeConvert {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.TRANSACTOR_NODE;
@@ -566,8 +744,19 @@ public class SimpleModelUtils {
 
     }
 
+    /**
+     * 转换抄送节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     private static class CopyNodeConvert implements NodeConvert {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public ServiceTask convert(BpmSimpleModelNodeVO node) {
             ServiceTask serviceTask = new ServiceTask();
@@ -583,6 +772,11 @@ public class SimpleModelUtils {
             return serviceTask;
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.COPY_NODE;
@@ -590,8 +784,19 @@ public class SimpleModelUtils {
 
     }
 
+    /**
+     * 转换条件分支节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     private static class ConditionBranchNodeConvert implements NodeConvert {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public ExclusiveGateway convert(BpmSimpleModelNodeVO node) {
             ExclusiveGateway exclusiveGateway = new ExclusiveGateway();
@@ -606,6 +811,11 @@ public class SimpleModelUtils {
             return exclusiveGateway;
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.CONDITION_BRANCH_NODE;
@@ -613,12 +823,21 @@ public class SimpleModelUtils {
 
     }
 
+    /**
+     * 转换并行分支节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     private static class ParallelBranchNodeConvert implements NodeConvert {
 
         /**
-         * 并行分支使用包容网关。需要设置所有出口条件表达式的值为 true 。原因是，解决 https://t.zsxq.com/m6GXh 反馈问题
+         * 并行分支使用包容网关。需要设置所有出口条件表达式的值为 true 。原因是，解决 https://t.zsxq.com/m6GXh 反馈问题。
          *
+         * @param node 管理端仿钉钉流程设计模型节点
+         * @return 匹配记录列表
          * @see {@link ConditionNodeConvert#buildSequenceFlow}
+         * @since 1.0.0
          */
         @Override
         public List<InclusiveGateway> convertList(BpmSimpleModelNodeVO node) {
@@ -632,6 +851,11 @@ public class SimpleModelUtils {
             return CollUtil.newArrayList(inclusiveGateway, joinParallelGateway);
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.PARALLEL_BRANCH_NODE;
@@ -639,8 +863,19 @@ public class SimpleModelUtils {
 
     }
 
+    /**
+     * 转换包容分支节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     private static class InclusiveBranchNodeConvert implements NodeConvert {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public List<InclusiveGateway> convertList(BpmSimpleModelNodeVO node) {
             InclusiveGateway inclusiveGateway = new InclusiveGateway();
@@ -657,6 +892,11 @@ public class SimpleModelUtils {
             return CollUtil.newArrayList(inclusiveGateway, joinInclusiveGateway);
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.INCLUSIVE_BRANCH_NODE;
@@ -664,19 +904,45 @@ public class SimpleModelUtils {
 
     }
 
+    /**
+     * 转换条件节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     public static class ConditionNodeConvert implements NodeConvert {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public List<? extends FlowElement> convertList(BpmSimpleModelNodeVO node) {
             // 原因是：正常情况下，它不会被调用到
             throw new UnsupportedOperationException("条件节点不支持转换");
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.CONDITION_NODE;
         }
 
+        /**
+         * 构建顺序连线。
+         *
+         * @param sourceId 来源编号
+         * @param targetId 目标编号
+         * @param nodeType 节点类型
+         * @param node 管理端仿钉钉流程设计模型节点
+         * @return 顺序连线
+         * @since 1.0.0
+         */
         public static SequenceFlow buildSequenceFlow(String sourceId, String targetId,
                                                      BpmSimpleModelNodeTypeEnum nodeType, BpmSimpleModelNodeVO node) {
             String conditionExpression;
@@ -691,7 +957,11 @@ public class SimpleModelUtils {
     }
 
     /**
-     * 构造条件表达式
+     * 构造条件表达式。
+     *
+     * @param conditionSetting 管理端仿钉钉流程设计模型节点
+     * @return 处理后的字符串，无结果时为 null
+     * @since 1.0.0
      */
     public static String buildConditionExpression(BpmSimpleModelNodeVO.ConditionSetting conditionSetting) {
         if (conditionSetting == null) {
@@ -701,11 +971,27 @@ public class SimpleModelUtils {
                 conditionSetting.getConditionGroups());
     }
 
+    /**
+     * 构建条件表达式。
+     *
+     * @param routerSetting 管理端仿钉钉流程设计模型节点
+     * @return 条件表达式
+     * @since 1.0.0
+     */
     public static String buildConditionExpression(BpmSimpleModelNodeVO.RouterSetting routerSetting) {
         return buildConditionExpression(routerSetting.getConditionType(), routerSetting.getConditionExpression(),
                 routerSetting.getConditionGroups());
     }
 
+    /**
+     * 构建条件表达式。
+     *
+     * @param conditionType 条件类型
+     * @param conditionExpression 条件表达式
+     * @param conditionGroups 条件组
+     * @return 条件表达式，未匹配时为 null
+     * @since 1.0.0
+     */
     public static String buildConditionExpression(Integer conditionType, String conditionExpression, ConditionGroups conditionGroups) {
         BpmSimpleModeConditionTypeEnum conditionTypeEnum = BpmSimpleModeConditionTypeEnum.valueOf(conditionType);
         if (conditionTypeEnum == BpmSimpleModeConditionTypeEnum.EXPRESSION) {
@@ -736,8 +1022,19 @@ public class SimpleModelUtils {
         return null;
     }
 
+    /**
+     * 转换延迟计时器节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     public static class DelayTimerNodeConvert implements NodeConvert {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public List<FlowElement> convertList(BpmSimpleModelNodeVO node) {
             List<FlowElement> flowElements = new ArrayList<>(2);
@@ -764,14 +1061,30 @@ public class SimpleModelUtils {
             return flowElements;
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.DELAY_TIMER_NODE;
         }
     }
 
+    /**
+     * 转换触发器节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     public static class TriggerNodeConvert implements NodeConvert {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public List<? extends FlowElement> convertList(BpmSimpleModelNodeVO node) {
             Assert.notNull(node.getTriggerSetting(), "触发器节点设置不能为空");
@@ -805,14 +1118,30 @@ public class SimpleModelUtils {
             return flowElements;
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.TRIGGER_NODE;
         }
     }
 
+    /**
+     * 转换路由分支节点相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     public static class RouteBranchNodeConvert implements NodeConvert {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public ExclusiveGateway convert(BpmSimpleModelNodeVO node) {
             ExclusiveGateway exclusiveGateway = new ExclusiveGateway();
@@ -824,11 +1153,24 @@ public class SimpleModelUtils {
             return exclusiveGateway;
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.ROUTER_BRANCH_NODE;
         }
 
+        /**
+         * 构建顺序连线。
+         *
+         * @param nodeId 节点编号
+         * @param router 管理端仿钉钉流程设计模型节点
+         * @return 顺序连线
+         * @since 1.0.0
+         */
         public static SequenceFlow buildSequenceFlow(String nodeId, BpmSimpleModelNodeVO.RouterSetting router) {
             String conditionExpression = SimpleModelUtils.buildConditionExpression(router);
             return buildBpmnSequenceFlow(nodeId, router.getNodeId(), null, null, conditionExpression);
@@ -836,8 +1178,19 @@ public class SimpleModelUtils {
 
     }
 
+    /**
+     * 转换子级流程相关的数据对象。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     private static class ChildProcessConvert implements NodeConvert {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public List<FlowElement> convertList(BpmSimpleModelNodeVO node) {
             List<FlowElement> flowElements = new ArrayList<>(2);
@@ -924,6 +1277,11 @@ public class SimpleModelUtils {
             return flowElements;
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
             return BpmSimpleModelNodeTypeEnum.CHILD_PROCESS;
@@ -931,10 +1289,28 @@ public class SimpleModelUtils {
 
     }
 
+    /**
+     * 生成分支汇聚网关的标识。
+     *
+     * @param id 编号
+     * @return 分支汇聚网关的标识
+     * @since 1.0.0
+     */
     private static String buildGatewayJoinId(String id) {
         return id + "_join";
     }
 
+    /**
+     * 构造任务超时边界事件。
+     *
+     * @param attachedToRef 边界事件依附的节点标识
+     * @param type 类型
+     * @param timeDuration 时间时长
+     * @param timeCycle 循环触发表达式
+     * @param timeDate 时间日期
+     * @return 绑定到目标节点的超时边界事件
+     * @since 1.0.0
+     */
     private static BoundaryEvent buildTimeoutBoundaryEvent(Activity attachedToRef, Integer type,
                                                            String timeDuration, String timeCycle, String timeDate) {
         // 1.1 定时器边界事件
@@ -963,16 +1339,18 @@ public class SimpleModelUtils {
     // ========== SIMPLE 审批超时自动跳转相关的方法 ==========
 
     /**
-     * 判断审批节点的审批超时【自动跳转】是否有效
+     * 判断审批节点的审批超时【自动跳转】是否有效。
+     *
      * <p>
      * 当前节点、目标节点都需要满足 {@link #isTimeoutJumpNode(BpmSimpleModelNodeVO, boolean)}，并且不能跳转到当前节点。
      * 另外，目标节点的审批人不能是【审批人自选】、【发起人自选】：跨分支跳转时，没有经过正常的审批、发起环节选择审批人，
      * 目标节点会因为找不到审批人而创建任务失败
      *
-     * @param rootNode   SIMPLE 模型的根节点
-     * @param nodeId     当前节点 Id
+     * @param rootNode SIMPLE 模型的根节点
+     * @param nodeId 当前节点 Id
      * @param jumpNodeId 跳转的目标节点 Id
      * @return 是否有效
+     * @since 1.0.0
      */
     public static boolean isValidTimeoutJump(BpmSimpleModelNodeVO rootNode, String nodeId, String jumpNodeId) {
         if (StrUtil.isEmpty(nodeId) || StrUtil.isEmpty(jumpNodeId) || nodeId.equals(jumpNodeId)) {
@@ -992,10 +1370,11 @@ public class SimpleModelUtils {
     }
 
     /**
-     * 获得审批超时【自动跳转】配置无效的第一个节点，见 {@link #isValidTimeoutJump(BpmSimpleModelNodeVO, String, String)}
+     * 获取审批超时【自动跳转】配置无效的第一个节点，见 {@link #isValidTimeoutJump(BpmSimpleModelNodeVO, String, String)}。
      *
      * @param rootNode SIMPLE 模型的根节点
      * @return 配置无效的节点；全部有效时，返回 null
+     * @since 1.0.0
      */
     public static BpmSimpleModelNodeVO findInvalidTimeoutJumpNode(BpmSimpleModelNodeVO rootNode) {
         return CollUtil.findOne(getTimeoutJumpNodes(rootNode), node ->
@@ -1003,10 +1382,11 @@ public class SimpleModelUtils {
     }
 
     /**
-     * 获得开启审批超时【自动跳转】的节点们
+     * 获取开启审批超时【自动跳转】的节点们。
      *
      * @param rootNode SIMPLE 模型的根节点
      * @return 节点们，按照模型的结构顺序
+     * @since 1.0.0
      */
     public static List<BpmSimpleModelNodeVO> getTimeoutJumpNodes(BpmSimpleModelNodeVO rootNode) {
         List<BpmSimpleModelNodeVO> timeoutJumpNodes = new ArrayList<>();
@@ -1022,15 +1402,17 @@ public class SimpleModelUtils {
 
     /**
      * 判断节点能否作为审批超时【自动跳转】的当前节点、目标节点：
+     *
      * <p>
      * 1. 只能是人工审批的审批节点：发起人、办理、抄送、延迟器、子流程等其它节点不支持
      * 2. 不能位于并行分支、包容分支内：分支内可能有多个任务同时进行，跳转后，其它分支的任务会挂起，或者在聚合时重复执行后续节点
      * <p>
      * 补充说明：条件分支、路由分支同时只会执行其中一条分支，所以支持跨分支跳转；子流程是独立的流程实例，它的节点不在当前模型中
      *
-     * @param node       节点
+     * @param node 节点
      * @param concurrent 是否位于并行分支、包容分支内
      * @return 是否
+     * @since 1.0.0
      */
     private static boolean isTimeoutJumpNode(BpmSimpleModelNodeVO node, boolean concurrent) {
         return !concurrent && BpmSimpleModelNodeTypeEnum.APPROVE_NODE.getType().equals(node.getType())
@@ -1042,17 +1424,19 @@ public class SimpleModelUtils {
      *
      * @param rootNode SIMPLE 模型的根节点
      * @param consumer 节点的处理
+     * @since 1.0.0
      */
     public static void traverseNode(BpmSimpleModelNodeVO rootNode, Consumer<BpmSimpleModelNodeVO> consumer) {
         traverseNodeWithConcurrent(rootNode, false, (node, concurrent) -> consumer.accept(node));
     }
 
     /**
-     * 遍历所有节点（不包括条件节点自身），并标记节点是否位于并行分支、包容分支内
+     * 遍历所有节点（不包括条件节点自身），并标记节点是否位于并行分支、包容分支内。
      *
-     * @param node       当前节点
+     * @param node 当前节点
      * @param concurrent 当前节点是否位于并行分支、包容分支内
-     * @param consumer   节点的处理
+     * @param consumer 节点的处理
+     * @since 1.0.0
      */
     private static void traverseNodeWithConcurrent(BpmSimpleModelNodeVO node, boolean concurrent,
                                                    BiConsumer<BpmSimpleModelNodeVO, Boolean> consumer) {
@@ -1073,6 +1457,14 @@ public class SimpleModelUtils {
 
     // ========== SIMPLE 流程预测相关的方法 ==========
 
+    /**
+     * 根据流程条件推演审批路径。
+     *
+     * @param rootNode 管理端仿钉钉流程设计模型节点
+     * @param variables 流程变量
+     * @return 管理端仿钉钉流程设计模型节点列表
+     * @since 1.0.0
+     */
     public static List<BpmSimpleModelNodeVO> simulateProcess(BpmSimpleModelNodeVO rootNode, Map<String, Object> variables) {
         List<BpmSimpleModelNodeVO> resultNodes = new ArrayList<>();
 
@@ -1081,6 +1473,14 @@ public class SimpleModelUtils {
         return resultNodes;
     }
 
+    /**
+     * 推演当前节点之后的可达节点。
+     *
+     * @param currentNode 管理端仿钉钉流程设计模型节点
+     * @param variables 流程变量
+     * @param resultNodes 结果节点
+     * @since 1.0.0
+     */
     private static void simulateNextNode(BpmSimpleModelNodeVO currentNode, Map<String, Object> variables,
                                          List<BpmSimpleModelNodeVO> resultNodes) {
         // 如果不合法（包括为空），则直接结束
@@ -1145,16 +1545,18 @@ public class SimpleModelUtils {
     }
 
     /**
-     * 预测指定节点们之后的节点：用于审批超时【自动跳转】过的流程实例
+     * 预测指定节点们之后的节点：用于审批超时【自动跳转】过的流程实例。
+     *
      * <p>
      * 为什么不使用 {@link #simulateProcess(BpmSimpleModelNodeVO, Map)} 从头预测？跨条件分支跳转后，流程实例不再按流程变量选择的分支执行，
      * 从头预测会展示已经绕过的节点，并漏掉跳转目标之后的节点。所以，改成从当前进行中的节点开始，沿着后继预测：
      * 当前节点所在链路的后续节点，再加上外层每个分支节点聚合之后的节点。后续节点中的分支，仍然按流程变量预测
      *
-     * @param rootNode  SIMPLE 模型的根节点
-     * @param nodeIds   当前进行中的节点 Id 们
+     * @param rootNode SIMPLE 模型的根节点
+     * @param nodeIds 当前进行中的节点 Id 们
      * @param variables 流程变量
      * @return 之后的节点（不包括 nodeIds 自身，已经去重）；nodeIds 都不在模型中时，返回空列表
+     * @since 1.0.0
      */
     public static List<BpmSimpleModelNodeVO> simulateProcessAfterNodes(BpmSimpleModelNodeVO rootNode, Collection<String> nodeIds,
                                                                        Map<String, Object> variables) {
@@ -1178,9 +1580,14 @@ public class SimpleModelUtils {
     }
 
     /**
-     * 在 node 开始的链路中查找 nodeId 节点，找到时，预测它之后的节点
+     * 在 node 开始的链路中查找 nodeId 节点，找到时，预测它之后的节点。
      *
+     * @param node 管理端仿钉钉流程设计模型节点
+     * @param nodeId 节点编号
+     * @param variables 流程变量
+     * @param resultNodes 结果节点
      * @return 是否找到
+     * @since 1.0.0
      */
     private static boolean simulateAfterNode(BpmSimpleModelNodeVO node, String nodeId, Map<String, Object> variables,
                                              List<BpmSimpleModelNodeVO> resultNodes) {
@@ -1202,7 +1609,12 @@ public class SimpleModelUtils {
     }
 
     /**
-     * 根据跳过表达式，判断是否跳过此节点
+     * 根据跳过表达式，判断是否跳过此节点。
+     *
+     * @param currentNode 管理端仿钉钉流程设计模型节点
+     * @param variables 流程变量
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
      */
     public static boolean isSkipNode(BpmSimpleModelNodeVO currentNode, Map<String, Object> variables) {
         if (StrUtil.isEmpty(currentNode.getSkipExpression())) {
@@ -1211,6 +1623,14 @@ public class SimpleModelUtils {
         return BpmnModelUtils.evalConditionExpress(variables, currentNode.getSkipExpression());
     }
 
+    /**
+     * 计算流程分支表达式的匹配结果。
+     *
+     * @param variables 流程变量
+     * @param conditionSetting 管理端仿钉钉流程设计模型节点
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     public static boolean evalConditionExpress(Map<String, Object> variables, BpmSimpleModelNodeVO.ConditionSetting conditionSetting) {
         return BpmnModelUtils.evalConditionExpress(variables, buildConditionExpression(conditionSetting));
     }

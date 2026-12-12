@@ -30,15 +30,33 @@ import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.MODEL_DEPLO
 /**
  * {@link BpmTaskCandidateStrategy} 的调用者，用于调用对应的策略，实现任务的候选人的计算
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class BpmTaskCandidateInvoker {
 
+    /**
+     * 策略映射表。
+     *
+     * @since 1.0.0
+     */
     private final Map<BpmTaskCandidateStrategyEnum, BpmTaskCandidateStrategy> strategyMap = new HashMap<>();
 
+    /**
+     * 后台用户跨模块接口。
+     *
+     * @since 1.0.0
+     */
     private final AdminUserApi adminUserApi;
 
+    /**
+     * 创建 BpmTaskCandidateInvoker 实例并初始化策略列表、后台用户接口。
+     *
+     * @param strategyList 策略列表
+     * @param adminUserApi 后台用户跨模块接口
+     * @since 1.0.0
+     */
     public BpmTaskCandidateInvoker(List<BpmTaskCandidateStrategy> strategyList,
                                    AdminUserApi adminUserApi) {
         strategyList.forEach(strategy -> {
@@ -49,10 +67,12 @@ public class BpmTaskCandidateInvoker {
     }
 
     /**
-     * 校验流程模型的任务分配规则全部都配置了
+     * 校验流程模型的任务分配规则全部都配置了。
+     *
      * 目的：如果有规则未配置，会导致流程任务找不到负责人，进而流程无法进行下去！
      *
-     * @param bpmnBytes BPMN XML
+     * @param bpmnBytes BPMN字节数组
+     * @since 1.0.0
      */
     public void validateBpmnConfig(byte[] bpmnBytes) {
         BpmnModel bpmnModel = BpmnModelUtils.getBpmnModel(bpmnBytes);
@@ -83,12 +103,15 @@ public class BpmTaskCandidateInvoker {
     }
 
     /**
-     * 计算任务的候选人
+     * 计算任务的候选人。
+     *
+     * 忽略数据权限，避免因为过滤，导致找不到候选人。
      *
      * @param execution 执行任务
      * @return 用户编号集合
+     * @since 1.0.0
      */
-    @DataPermission(enable = false) // 忽略数据权限，避免因为过滤，导致找不到候选人
+    @DataPermission(enable = false)
     public Set<Long> calculateUsersByTask(DelegateExecution execution) {
         // 注意：解决极端情况下，Flowable 异步调用，导致租户 id 丢失的情况
         // 例如说，SIMPLE 延迟器在 trigger 的时候！！！
@@ -125,7 +148,20 @@ public class BpmTaskCandidateInvoker {
         });
     }
 
-    @DataPermission(enable = false) // 忽略数据权限，避免因为过滤，导致找不到候选人
+    /**
+     * 根据流程活动的配置计算候选用户。
+     *
+     * 忽略数据权限，避免因为过滤，导致找不到候选人。
+     *
+     * @param bpmnModel BPMN模型
+     * @param activityId 活动节点编号
+     * @param startUserId 发起人编号
+     * @param processDefinitionId 流程定义编号
+     * @param processVariables 流程变量
+     * @return 匹配记录集合
+     * @since 1.0.0
+     */
+    @DataPermission(enable = false)
     public Set<Long> calculateUsersByActivity(BpmnModel bpmnModel, String activityId,
                                               Long startUserId, String processDefinitionId, Map<String, Object> processVariables) {
         // 如果是 CallActivity 子流程，不进行计算候选人
@@ -161,6 +197,12 @@ public class BpmTaskCandidateInvoker {
         return userIds;
     }
 
+    /**
+     * 移除停用用户。
+     *
+     * @param assigneeUserIds 办理人用户编号集合
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void removeDisableUsers(Set<Long> assigneeUserIds) {
         if (CollUtil.isEmpty(assigneeUserIds)) {
@@ -174,13 +216,14 @@ public class BpmTaskCandidateInvoker {
     }
 
     /**
-     * 如果“审批人与发起人相同时”，配置了 SKIP 跳过，则移除发起人
+     * 如果“审批人与发起人相同时”，配置了 SKIP 跳过，则移除发起人。
      *
      * 注意：如果只有一个候选人，则不处理，避免无法审批
      *
      * @param assigneeUserIds 当前分配的候选人
      * @param flowElement 当前节点
      * @param startUserId 发起人
+     * @since 1.0.0
      */
     @VisibleForTesting
     void removeStartUserIfSkip(Set<Long> assigneeUserIds, FlowElement flowElement, Long startUserId) {
@@ -194,6 +237,13 @@ public class BpmTaskCandidateInvoker {
         assigneeUserIds.remove(startUserId);
     }
 
+    /**
+     * 获取候选人策略。
+     *
+     * @param strategy 处理策略
+     * @return 候选人策略
+     * @since 1.0.0
+     */
     private BpmTaskCandidateStrategy getCandidateStrategy(Integer strategy) {
         BpmTaskCandidateStrategyEnum strategyEnum = BpmTaskCandidateStrategyEnum.valueOf(strategy);
         Assert.notNull(strategyEnum, "策略(%s) 不存在", strategy);

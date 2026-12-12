@@ -10,6 +10,11 @@ const { replace } = useRouter()
 const userStore = useUserStore()
 
 const password = ref('')
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
 const loading = ref(false)
 const errMsg = ref(false)
 const showDate = ref(true)
@@ -26,9 +31,18 @@ const { hour, month, minute, meridiem, year, day, week } = useNow(true)
 
 const { t } = useI18n()
 
-const passwordInputRef = ref() // 密码输入框 Ref
+/**
+ * 密码输入框 Ref。
+ *
+ * @since 1.0.0
+ */
+const passwordInputRef = ref()
 
-// 解锁
+/**
+ * 解除当前锁定状态。
+ *
+ * @since 1.0.0
+ */
 async function unLock() {
   if (!password.value || loading.value) {
     return
@@ -43,7 +57,11 @@ async function unLock() {
   }
 }
 
-// 返回登录
+/**
+ * 返回登录。
+ *
+ * @since 1.0.0
+ */
 async function goLogin() {
   // 登出时统一清理 token、用户缓存、标签页与本会话的动态路由（接口失败时同样清理）
   await userStore.loginOut().catch(() => {})
@@ -51,12 +69,23 @@ async function goLogin() {
   replace('/login')
 }
 
-// 回车解锁；输入法组合输入（确认候选词）与按住重复触发时忽略
+/**
+ * 回车解锁；输入法组合输入（确认候选词）与按住重复触发时忽略。
+ *
+ * @param e - 触发操作的事件
+ * @since 1.0.0
+ */
 function handleEnter(e: KeyboardEvent) {
   if (e.isComposing || e.keyCode === 229 || e.repeat) return
   unLock()
 }
 
+/**
+ * 处理 ShowForm 事件。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 function handleShowForm(show = false) {
   showDate.value = show
   if (!show) {

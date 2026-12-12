@@ -31,6 +31,12 @@ import ${DictConvertClassName};
 import ${converterClassName};
 #end
 
+/**
+ * ${sceneEnum.name} - ${table.classComment}响应数据。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Schema(description = "${sceneEnum.name} - ${table.classComment} Response VO")
 @Data
 @ExcelIgnoreUnannotated
@@ -40,16 +46,21 @@ public class ${sceneEnum.prefixClass}${table.className}RespVO {
 #foreach ($column in $columns)
 #if (${column.listOperationResult})
 ## 1. 处理 Swagger 注解
+    /**
+     * ${column.columnComment}。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "${column.columnComment}"#if (!${column.nullable}), requiredMode = Schema.RequiredMode.REQUIRED#end#if ("$!column.example" != ""), example = "${column.example}"#end)
 ## 2. 处理 Excel 导出
 #if ($codegenHelper.isCollection($column))## 集合字段
     @ExcelProperty(value = "${column.columnComment}", converter = ${codegenHelper.getExcelConverter($column)}.class)
 #if ("$!column.dictType" != "")
-    @DictFormat("${column.dictType}") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat("${column.dictType}")
 #end
 #elseif ("$!column.dictType" != "")##处理枚举值
     @ExcelProperty(value = "${column.columnComment}", converter = DictConvert.class)
-    @DictFormat("${column.dictType}") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat("${column.dictType}")
 #else
     @ExcelProperty("${column.columnComment}")
 #end

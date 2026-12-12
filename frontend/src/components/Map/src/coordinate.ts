@@ -6,20 +6,48 @@
  * 参数统一先经度、后纬度
  */
 
-/** 经纬度坐标 */
+/**
+ * 经纬度坐标。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface MapCoordinate {
-  latitude: number // 纬度
-  longitude: number // 经度
+  /**
+   * 纬度。
+   *
+   * @since 1.0.0
+   */
+  latitude: number
+  /**
+   * 经度。
+   *
+   * @since 1.0.0
+   */
+  longitude: number
 }
 
 const X_PI = (Math.PI * 3000) / 180
 
-/** 判断坐标是否位于中国大陆转换范围外 */
+/**
+ * 判断坐标是否位于中国大陆转换范围外。
+ *
+ * @param longitude - 经度
+ * @param latitude - 纬度
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isOutsideChina = (longitude: number, latitude: number) => {
   return longitude < 72.004 || longitude > 137.8347 || latitude < 0.8293 || latitude > 55.8271
 }
 
-/** 转换为有限数字，空白和非数字返回 undefined */
+/**
+ * 转换为有限数字，空白和非数字返回 undefined。
+ *
+ * @param value - 当前取值
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 const toFiniteNumber = (value: unknown) => {
   if (typeof value === 'number') {
     return Number.isFinite(value) ? value : undefined
@@ -31,7 +59,14 @@ const toFiniteNumber = (value: unknown) => {
   return undefined
 }
 
-/** 解析经纬度，任一值缺失或非有限数字时返回 undefined；0 是合法坐标 */
+/**
+ * 解析经纬度，任一值缺失或非有限数字时返回 undefined；0 是合法坐标。
+ *
+ * @param longitude - 经度
+ * @param latitude - 纬度
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 export const toMapCoordinate = (
   longitude: unknown,
   latitude: unknown
@@ -44,7 +79,14 @@ export const toMapCoordinate = (
   return { longitude: lng, latitude: lat }
 }
 
-/** GCJ02 转 BD09，中国大陆范围外不偏移 */
+/**
+ * GCJ02 转 BD09，中国大陆范围外不偏移。
+ *
+ * @param longitude - 经度
+ * @param latitude - 纬度
+ * @returns 类型为 `MapCoordinate` 的结果
+ * @since 1.0.0
+ */
 export const gcj02ToBd09 = (longitude: number, latitude: number): MapCoordinate => {
   if (isOutsideChina(longitude, latitude)) {
     return { longitude, latitude }
@@ -57,7 +99,14 @@ export const gcj02ToBd09 = (longitude: number, latitude: number): MapCoordinate 
   }
 }
 
-/** BD09 转 GCJ02：先按公式近似反算，再用正算结果迭代校正；中国大陆范围外不偏移 */
+/**
+ * BD09 转 GCJ02：先按公式近似反算，再用正算结果迭代校正；中国大陆范围外不偏移。
+ *
+ * @param longitude - 经度
+ * @param latitude - 纬度
+ * @returns 类型为 `MapCoordinate` 的结果
+ * @since 1.0.0
+ */
 export const bd09ToGcj02 = (longitude: number, latitude: number): MapCoordinate => {
   if (isOutsideChina(longitude, latitude)) {
     return { longitude, latitude }

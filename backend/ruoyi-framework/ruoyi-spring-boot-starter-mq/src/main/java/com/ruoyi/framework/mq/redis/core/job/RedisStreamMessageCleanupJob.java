@@ -12,43 +12,70 @@ import org.springframework.scheduling.annotation.Scheduled;
 import java.util.List;
 
 /**
- * Redis Stream 消息清理任务
+ * Redis Stream 消息清理任务。
+ *
  * 用于定期清理已消费的消息，防止内存占用过大
  *
  * @see <a href="https://www.cnblogs.com/nanxiang/p/16179519.html">记一次 redis stream 数据类型内存不释放问题</a>
- *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @AllArgsConstructor
 public class RedisStreamMessageCleanupJob {
 
     /**
-     * 业务 MQ（Spring 容器内 AbstractRedisStreamMessageListener）清理任务使用的分布式锁
+     * 业务 MQ（Spring 容器内 AbstractRedisStreamMessageListener）清理任务使用的分布式锁。
+     *
+     * @since 1.0.0
      */
     public static final String DEFAULT_CLEANUP_LOCK_KEY = "redis:stream:message-cleanup:lock";
 
     /**
-     * IoT Redis 总线清理任务使用的分布式锁（须与 {@link #DEFAULT_CLEANUP_LOCK_KEY} 区分，否则会共抢一把锁，
+     * IoT Redis 总线清理任务使用的分布式锁（须与 {@link #DEFAULT_CLEANUP_LOCK_KEY} 区分，否则会共抢一把锁，。
+     *
      * 同一时刻只有一侧能执行 XTRIM，另一侧 Stream 可能无限积压）
+     *
+     * @since 1.0.0
      */
     public static final String IOT_CLEANUP_LOCK_KEY = "redis:stream:message-cleanup:lock:iot";
 
     /**
-     * 保留的消息数量，默认保留最近 10000 条消息
+     * 保留的消息数量，默认保留最近 10000 条消息。
+     *
+     * @since 1.0.0
      */
     private static final long MAX_COUNT = 10000;
 
+    /**
+     * 事件监听器列表。
+     *
+     * @since 1.0.0
+     */
     private final List<AbstractRedisStreamMessageListener<?>> listeners;
+    /**
+     * Redis操作模板。
+     *
+     * @since 1.0.0
+     */
     private final RedisMQTemplate redisTemplate;
+    /**
+     * Redisson客户端。
+     *
+     * @since 1.0.0
+     */
     private final RedissonClient redissonClient;
     /**
      * Redisson 锁键（多 Bean 注册清理任务时必须各不相同）
+     *
+     * @since 1.0.0
      */
     private final String cleanupLockKey;
 
     /**
-     * 每小时执行一次清理任务
+     * 每小时执行一次清理任务。
+     *
+     * @since 1.0.0
      */
     @Scheduled(cron = "0 0 * * * ?")
     public void cleanup() {
@@ -69,7 +96,9 @@ public class RedisStreamMessageCleanupJob {
     }
 
     /**
-     * 执行清理逻辑
+     * 执行清理逻辑。
+     *
+     * @since 1.0.0
      */
     private void execute() {
         StreamOperations<String, Object, Object> ops = redisTemplate.getRedisTemplate().opsForStream();

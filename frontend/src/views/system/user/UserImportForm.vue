@@ -49,16 +49,45 @@ defineOptions({ name: 'SystemUserImportForm' })
 
 const message = useMessage() // 消息弹窗
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 加载或提交表单时阻止重复操作。
+ *
+ * @since 1.0.0
+ */
+const formLoading = ref(false)
 const uploadRef = ref()
 const importUrl =
   import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + '/system/user/import'
-const uploadHeaders = ref() // 上传 Header 头
-const fileList = ref([]) // 文件列表
-const updateSupport = ref(0) // 是否更新已经存在的用户数据
+/**
+ * 上传 Header 头。
+ *
+ * @since 1.0.0
+ */
+const uploadHeaders = ref()
+/**
+ * 文件列表。
+ *
+ * @since 1.0.0
+ */
+const fileList = ref([])
+/**
+ * 是否更新已经存在的用户数据。
+ *
+ * @since 1.0.0
+ */
+const updateSupport = ref(0)
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @since 1.0.0
+ */
 const open = () => {
   dialogVisible.value = true
   updateSupport.value = 0
@@ -67,7 +96,11 @@ const open = () => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-/** 提交表单 */
+/**
+ * 校验并提交表单。
+ *
+ * @since 1.0.0
+ */
 const submitForm = async () => {
   if (fileList.value.length == 0) {
     message.error('请上传文件')
@@ -82,8 +115,18 @@ const submitForm = async () => {
   uploadRef.value!.submit()
 }
 
-/** 文件上传成功 */
+/**
+ * 文件上传成功。
+ *
+ * @since 1.0.0
+ */
 const emits = defineEmits(['success'])
+/**
+ * 提交表单成功。
+ *
+ * @param response - 响应对象
+ * @since 1.0.0
+ */
 const submitFormSuccess = (response: any) => {
   if (response.code !== 0) {
     message.error(response.msg)
@@ -111,13 +154,21 @@ const submitFormSuccess = (response: any) => {
   emits('success')
 }
 
-/** 上传错误提示 */
+/**
+ * 上传错误提示。
+ *
+ * @since 1.0.0
+ */
 const submitFormError = (): void => {
   message.error('上传失败，请您重新上传！')
   formLoading.value = false
 }
 
-/** 重置表单 */
+/**
+ * 恢复表单初始值并清除校验提示。
+ *
+ * @since 1.0.0
+ */
 const resetForm = async (): Promise<void> => {
   // 重置上传状态和文件
   formLoading.value = false
@@ -125,12 +176,20 @@ const resetForm = async (): Promise<void> => {
   uploadRef.value?.clearFiles()
 }
 
-/** 文件数超出提示 */
+/**
+ * 文件数超出提示。
+ *
+ * @since 1.0.0
+ */
 const handleExceed = (): void => {
   message.error('最多只能上传一个文件！')
 }
 
-/** 下载模板操作 */
+/**
+ * 下载模板操作。
+ *
+ * @since 1.0.0
+ */
 const importTemplate = async () => {
   const res = await UserApi.importUserTemplate()
   download.excel(res, '用户导入模版.xls')

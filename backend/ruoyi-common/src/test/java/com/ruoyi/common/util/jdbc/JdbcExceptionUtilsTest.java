@@ -10,12 +10,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link JdbcExceptionUtils} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class JdbcExceptionUtilsTest {
 
     // ========== 表不存在：SQLState、错误码 ==========
 
+    /**
+     * 验证 isTableNotExists 在 mysql 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTableNotExists_mysql() {
         assertTrue(JdbcExceptionUtils.isTableNotExists(
@@ -24,18 +30,33 @@ public class JdbcExceptionUtilsTest {
         assertTrue(JdbcExceptionUtils.isTableNotExists(new SQLException("unknown", "42S02", 1146)));
     }
 
+    /**
+     * 验证 isTableNotExists 在 postgresql 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTableNotExists_postgresql() {
         assertTrue(JdbcExceptionUtils.isTableNotExists(
                 new SQLException("ERROR: relation \"bpm_category\" does not exist", "42P01")));
     }
 
+    /**
+     * 验证 isTableNotExists 在 oracle 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTableNotExists_oracle() {
         assertTrue(JdbcExceptionUtils.isTableNotExists(
                 new SQLException("ORA-00942: table or view does not exist\n", "42000", 942)));
     }
 
+    /**
+     * 验证 isTableNotExists 在 sqlServer 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTableNotExists_sqlServer() {
         // mssql-jdbc
@@ -46,6 +67,11 @@ public class JdbcExceptionUtilsTest {
                 new SQLException("Invalid object name 'bpm_category'.", "42S02", 208)));
     }
 
+    /**
+     * 验证 isTableNotExists 在 messageFallback 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTableNotExists_messageFallback() {
         // 未携带 SQLState 时，兜底匹配 MySQL 文案
@@ -57,6 +83,11 @@ public class JdbcExceptionUtilsTest {
 
     // ========== 表不存在：异常链 ==========
 
+    /**
+     * 验证 isTableNotExists 在 causeChain 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTableNotExists_causeChain() {
         SQLException sqlException = new SQLException("ERROR: relation \"mp_account\" does not exist", "42P01");
@@ -65,6 +96,11 @@ public class JdbcExceptionUtilsTest {
                 new RuntimeException("nested exception", new IllegalStateException(sqlException))));
     }
 
+    /**
+     * 验证 isTableNotExists 在 nextExceptionChain 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTableNotExists_nextExceptionChain() {
         SQLException batchException = new SQLException("Batch entry 0 was aborted", "25P02");
@@ -74,6 +110,11 @@ public class JdbcExceptionUtilsTest {
 
     // ========== 非表不存在：原样返回 false ==========
 
+    /**
+     * 验证 isTableNotExists 在 columnNotExists 场景下的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTableNotExists_columnNotExists() {
         // MySQL
@@ -90,6 +131,11 @@ public class JdbcExceptionUtilsTest {
                 new SQLException("Invalid column name 'xxx'.", "S0001", 207)));
     }
 
+    /**
+     * 验证 isTableNotExists 在 permissionDenied 场景下的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTableNotExists_permissionDenied() {
         // MySQL
@@ -103,6 +149,11 @@ public class JdbcExceptionUtilsTest {
                 new SQLException("ORA-01031: insufficient privileges\n", "42000", 1031)));
     }
 
+    /**
+     * 验证 isTableNotExists 在 sqlStateTakesPrecedenceOverLegacyMessage 场景下的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTableNotExists_sqlStateTakesPrecedenceOverLegacyMessage() {
         // 用户名或外层包装信息可能包含旧文案，明确的权限/列错误仍应保留。
@@ -114,6 +165,11 @@ public class JdbcExceptionUtilsTest {
                 new SQLException("column missing", "42703"))));
     }
 
+    /**
+     * 验证 isTableNotExists 在 otherErrors 场景下的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTableNotExists_otherErrors() {
         // 语法错误：与 Oracle ORA-00942 同为 42000，但错误码不同
@@ -134,6 +190,11 @@ public class JdbcExceptionUtilsTest {
         assertFalse(JdbcExceptionUtils.isTableNotExists(new RuntimeException("Table does not exist")));
     }
 
+    /**
+     * 验证 isTableNotExists 在 nullAndEmpty 场景下的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTableNotExists_nullAndEmpty() {
         assertFalse(JdbcExceptionUtils.isTableNotExists(null));
@@ -143,6 +204,11 @@ public class JdbcExceptionUtilsTest {
                 new RuntimeException(null, new SQLException(null, null, 0))));
     }
 
+    /**
+     * 验证 isTableNotExists 在 cycle 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTableNotExists_cycle() {
         // cause 链循环

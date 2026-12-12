@@ -16,62 +16,68 @@
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
+        <!-- 复用通用返回值、分页参数、异常和工具类。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-common</artifactId>
         </dependency>
 
-        <!-- Spring 核心 -->
+        <!-- 装配基于注解的 Spring 切面。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-aop</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- 处理 HTTP 请求和媒体类型。设置为 provided，只有 TraceFilter 使用。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-web</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有 TraceFilter 使用 -->
+            <scope>provided</scope>
         </dependency>
 
+        <!-- 提供 Servlet 请求和响应接口。设置为 provided，只有 TraceFilter 使用。 @since 1.0.0 -->
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有 TraceFilter 使用 -->
+            <scope>provided</scope>
         </dependency>
 
-        <!-- 监控相关 -->
+        <!-- 读取当前链路上下文并记录遥测信息。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>io.opentelemetry</groupId>
             <artifactId>opentelemetry-api</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 采集并处理 OpenTelemetry 遥测数据。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>io.opentelemetry</groupId>
             <artifactId>opentelemetry-sdk</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 通过 OTLP 上报遥测数据。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>io.opentelemetry</groupId>
             <artifactId>opentelemetry-exporter-otlp</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 在 Logback 日志中关联 SkyWalking 链路标识。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>org.apache.skywalking</groupId>
             <artifactId>apm-toolkit-logback-1.x</artifactId>
             <optional>true</optional>
         </dependency>
 
-        <!-- Micrometer 对 Prometheus 的支持 -->
+        <!-- 将 Micrometer 指标导出为 Prometheus 格式。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus</artifactId>
             <optional>true</optional>
         </dependency>
 
+        <!-- 向 Spring Boot Admin 注册应用实例。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>de.codecentric</groupId>
-            <artifactId>spring-boot-admin-starter-client</artifactId> <!-- 实现 Spring Boot Admin Client 客户端 -->
+            <artifactId>spring-boot-admin-starter-client</artifactId>
             <optional>true</optional>
         </dependency>
     </dependencies>

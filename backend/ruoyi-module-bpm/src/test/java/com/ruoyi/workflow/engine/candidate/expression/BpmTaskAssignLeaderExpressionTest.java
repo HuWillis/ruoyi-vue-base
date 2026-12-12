@@ -21,21 +21,51 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
+/**
+ * 验证 BpmTaskAssignLeaderExpression 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 public class BpmTaskAssignLeaderExpressionTest extends BaseMockitoUnitTest {
 
+    /**
+     * 表达式。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private BpmTaskAssignLeaderExpression expression;
 
+    /**
+     * 模拟后台用户跨模块接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private AdminUserApi adminUserApi;
+    /**
+     * 模拟部门跨模块接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private DeptApi deptApi;
+    /**
+     * 模拟流程实例查询服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessInstanceQueryService processInstanceQueryService;
 
+    /**
+     * 核对 calculateUsers 在 noDept 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCalculateUsers_noDept() {
-        // 准备参数
         DelegateExecution execution = mockDelegateExecution(1L);
         // mock 方法(startUser)
         AdminUserRespDTO startUser = randomPojo(AdminUserRespDTO.class, o -> o.setDeptId(10L));
@@ -43,15 +73,17 @@ public class BpmTaskAssignLeaderExpressionTest extends BaseMockitoUnitTest {
         // mock 方法(getStartUserDept)没有部门
         when(deptApi.getDept(eq(10L))).thenReturn(null);
 
-        // 调用
         Set<Long> result = expression.calculateUsers(execution, 1);
-        // 断言
         assertEquals(0, result.size());
     }
 
+    /**
+     * 核对 calculateUsers 在 noParentDept 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCalculateUsers_noParentDept() {
-        // 准备参数
         DelegateExecution execution = mockDelegateExecution(1L);
         // mock 方法(startUser)
         AdminUserRespDTO startUser = randomPojo(AdminUserRespDTO.class, o -> o.setDeptId(10L));
@@ -62,15 +94,17 @@ public class BpmTaskAssignLeaderExpressionTest extends BaseMockitoUnitTest {
         when(deptApi.getDept(eq(10L))).thenReturn(startUserDept);
         when(deptApi.getDept(eq(100L))).thenReturn(null);
 
-        // 调用
         Set<Long> result = expression.calculateUsers(execution, 2);
-        // 断言
         assertEquals(asSet(20L), result);
     }
 
+    /**
+     * 核对 calculateUsers 在 existParentDept 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCalculateUsers_existParentDept() {
-        // 准备参数
         DelegateExecution execution = mockDelegateExecution(1L);
         // mock 方法(startUser)
         AdminUserRespDTO startUser = randomPojo(AdminUserRespDTO.class, o -> o.setDeptId(10L));
@@ -83,12 +117,17 @@ public class BpmTaskAssignLeaderExpressionTest extends BaseMockitoUnitTest {
                 .setLeaderUserId(200L));
         when(deptApi.getDept(eq(100L))).thenReturn(parentDept);
 
-        // 调用
         Set<Long> result = expression.calculateUsers(execution, 2);
-        // 断言
         assertEquals(asSet(200L), result);
     }
 
+    /**
+     * 模拟委派执行上下文。
+     *
+     * @param startUserId 发起人编号
+     * @return 按当前测试场景配置的 DelegateExecution 模拟对象
+     * @since 1.0.0
+     */
     @SuppressWarnings("SameParameterValue")
     private DelegateExecution mockDelegateExecution(Long startUserId) {
         ExecutionEntityImpl execution = new ExecutionEntityImpl();

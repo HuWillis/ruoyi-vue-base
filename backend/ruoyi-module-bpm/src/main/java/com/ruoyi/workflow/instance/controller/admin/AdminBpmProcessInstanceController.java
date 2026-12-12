@@ -52,31 +52,84 @@ import static com.ruoyi.common.util.collection.CollectionUtils.*;
 import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.PROCESS_INSTANCE_NOT_EXISTS;
 
+/**
+ * 管理端流程实例接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 流程实例") // 流程实例，通过流程定义创建的一次“申请”
 @RestController("bpmProcessInstanceController")
 @RequestMapping("/bpm/process-instance")
 @Validated
 public class AdminBpmProcessInstanceController {
 
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryService processInstanceQueryService;
+    /**
+     * 流程实例变更服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceUpdateService processInstanceUpdateService;
+    /**
+     * 流程任务实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskQueryService taskQueryService;
+    /**
+     * 流程定义接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessDefinitionService processDefinitionService;
+    /**
+     * BPM 流程分类服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmCategoryService categoryService;
 
+    /**
+     * 安全框架服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SecurityFrameworkService securityFrameworkService;
 
+    /**
+     * 后台用户跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserApi adminUserApi;
+    /**
+     * 部门跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DeptApi deptApi;
 
+    /**
+     * 获取我的实例分页列表。
+     *
+     * @param pageReqVO 管理端流程实例分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/my-page")
     @Operation(summary = "获得我的实例分页列表", description = "在【我的流程】菜单中，进行调用")
     @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
@@ -107,6 +160,13 @@ public class AdminBpmProcessInstanceController {
                 processDefinitionMap, categoryMap, taskMap, userMap, deptMap, processDefinitionInfoMap));
     }
 
+    /**
+     * 获取管理流程实例的分页列表。
+     *
+     * @param pageReqVO 管理端流程实例分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/manager-page")
     @Operation(summary = "获得管理流程实例的分页列表", description = "在【流程实例】菜单中，进行调用")
     @PreAuthorize("@ss.hasPermission('bpm:process-instance:manager-query')")
@@ -136,6 +196,13 @@ public class AdminBpmProcessInstanceController {
                 processDefinitionMap, categoryMap, taskMap, userMap, deptMap, processDefinitionInfoMap));
     }
 
+    /**
+     * 新建流程实例。
+     *
+     * @param createReqVO 管理端流程实例的创建
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "新建流程实例")
     @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
@@ -143,6 +210,13 @@ public class AdminBpmProcessInstanceController {
         return success(processInstanceUpdateService.createProcessInstance(getLoginUserId(), createReqVO));
     }
 
+    /**
+     * 获取指定流程实例。
+     *
+     * @param id 流程实例的编号
+     * @return 指定流程实例
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得指定流程实例", description = "在【流程详细】界面中，进行调用")
     @Parameter(name = "id", description = "流程实例的编号", required = true)
@@ -167,6 +241,13 @@ public class AdminBpmProcessInstanceController {
                 processDefinition, processDefinitionInfo, startUser, dept));
     }
 
+    /**
+     * 用户取消流程实例。
+     *
+     * @param cancelReqVO 管理端流程实例的取消
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/cancel-by-start-user")
     @Operation(summary = "用户取消流程实例", description = "取消发起的流程")
     @PreAuthorize("@ss.hasPermission('bpm:process-instance:cancel')")
@@ -176,6 +257,13 @@ public class AdminBpmProcessInstanceController {
         return success(true);
     }
 
+    /**
+     * 管理员取消流程实例。
+     *
+     * @param cancelReqVO 管理端流程实例的取消
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/cancel-by-admin")
     @Operation(summary = "管理员取消流程实例", description = "管理员撤回流程")
     @PreAuthorize("@ss.hasPermission('bpm:process-instance:cancel-by-admin')")
@@ -185,6 +273,13 @@ public class AdminBpmProcessInstanceController {
         return success(true);
     }
 
+    /**
+     * 获取审批详情。
+     *
+     * @param reqVO 管理端审批详情
+     * @return 审批详情
+     * @since 1.0.0
+     */
     @GetMapping("/get-approval-detail")
     @Operation(summary = "获得审批详情")
     @Parameter(name = "id", description = "流程实例的编号", required = true)
@@ -198,6 +293,13 @@ public class AdminBpmProcessInstanceController {
         return success(processInstanceQueryService.getApprovalDetail(getLoginUserId(), reqVO));
     }
 
+    /**
+     * 获取下一个执行的流程节点。
+     *
+     * @param reqVO 管理端审批详情
+     * @return 管理端审批详情列表
+     * @since 1.0.0
+     */
     @GetMapping("/get-next-approval-nodes")
     @Operation(summary = "获取下一个执行的流程节点")
     @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
@@ -209,6 +311,13 @@ public class AdminBpmProcessInstanceController {
         return success(processInstanceQueryService.getNextApprovalNodes(getLoginUserId(), reqVO));
     }
 
+    /**
+     * 获取流程实例的 BPMN 模型视图。
+     *
+     * @param id 流程实例的编号
+     * @return 流程实例的 BPMN 模型视图
+     * @since 1.0.0
+     */
     @GetMapping("/get-bpmn-model-view")
     @Operation(summary = "获取流程实例的 BPMN 模型视图", description = "在【流程详细】界面中，进行调用")
     @Parameter(name = "id", description = "流程实例的编号", required = true)
@@ -221,12 +330,14 @@ public class AdminBpmProcessInstanceController {
 
     /**
      * 校验是否可以读取流程实例的审批详情（包括流程图）
+     *
      * <p>
      * 拥有【流程实例查询】权限时，可以读取；否则，仅拥有【任务查询】权限时，只有当前用户是该流程实例的修改人（退回修改中），
      * 才可以读取，用于【待我修改】的修改、重新提交，不放宽其它流程实例的读取
      *
      * @param processInstanceId 流程实例编号
-     * @param taskId            任务编号，可以为空
+     * @param taskId 任务编号，可以为空
+     * @since 1.0.0
      */
     private void validateApprovalDetailReadable(String processInstanceId, String taskId) {
         if (securityFrameworkService.hasPermission("bpm:process-instance:query")) {
@@ -238,6 +349,13 @@ public class AdminBpmProcessInstanceController {
         }
     }
 
+    /**
+     * 获取流程实例的打印数据。
+     *
+     * @param processInstanceId 流程实例编号
+     * @return 流程实例的打印数据
+     * @since 1.0.0
+     */
     @GetMapping("/get-print-data")
     @Operation(summary = "获得流程实例的打印数据")
     @Parameter(name = "id", description = "流程实例的编号", required = true)

@@ -227,9 +227,29 @@ defineOptions({ name: 'SystemUser' })
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<UserApi.UserVO[]>([]) // 列表的数
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref<UserApi.UserVO[]>([])
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -239,9 +259,18 @@ const queryParams = reactive({
   deptId: undefined as number | undefined,
   createTime: []
 })
-const queryFormRef = ref() // 搜索的表单
+/**
+ * 查询表单实例，用于重置筛选条件。
+ *
+ * @since 1.0.0
+ */
+const queryFormRef = ref()
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -253,19 +282,32 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = () => {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 处理部门被点击 */
+/**
+ * 处理部门被点击。
+ *
+ * @param deptId - 所属部门编号
+ * @since 1.0.0
+ */
 const handleDeptNodeClick = async (deptId: number | undefined) => {
   queryParams.deptId = deptId
   // 切换或清空部门后回到第一页，避免沿用旧页码查不到数据
@@ -273,19 +315,44 @@ const handleDeptNodeClick = async (deptId: number | undefined) => {
   await getList()
 }
 
-/** 添加/修改操作 */
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref()
+/**
+ * 根据操作类型打开新增或编辑表单。
+ *
+ * @param type - 类型标识
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
 }
 
-/** 用户导入 */
+/**
+ * 用户导入。
+ *
+ * @since 1.0.0
+ */
 const importFormRef = ref()
+/**
+ * 处理导入。
+ *
+ * @since 1.0.0
+ */
 const handleImport = () => {
   importFormRef.value.open()
 }
 
-/** 修改用户状态 */
+/**
+ * 修改用户状态。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleStatusChange = async (row: UserApi.UserVO) => {
   try {
     // 修改状态的二次确认
@@ -293,7 +360,6 @@ const handleStatusChange = async (row: UserApi.UserVO) => {
     await message.confirm('确认要"' + text + '""' + row.username + '"用户吗?')
     // 发起修改状态
     await UserApi.updateUserStatus(row.id, row.status)
-    // 刷新列表
     await getList()
   } catch {
     // 取消后，进行恢复按钮
@@ -302,8 +368,17 @@ const handleStatusChange = async (row: UserApi.UserVO) => {
   }
 }
 
-/** 导出按钮操作 */
+/**
+ * 导出当前查询结果。
+ *
+ * @since 1.0.0
+ */
 const exportLoading = ref(false)
+/**
+ * 按当前筛选条件导出数据。
+ *
+ * @since 1.0.0
+ */
 const handleExport = async () => {
   try {
     // 导出的二次确认
@@ -318,7 +393,13 @@ const handleExport = async () => {
   }
 }
 
-/** 操作分发 */
+/**
+ * 操作分发。
+ *
+ * @param command - 操作命令
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleCommand = (command: string, row: UserApi.UserVO) => {
   switch (command) {
     case 'handleDelete':
@@ -335,7 +416,12 @@ const handleCommand = (command: string, row: UserApi.UserVO) => {
   }
 }
 
-/** 删除按钮操作 */
+/**
+ * 确认后删除选中的记录。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const handleDelete = async (id: number) => {
   try {
     // 删除的二次确认
@@ -343,17 +429,31 @@ const handleDelete = async (id: number) => {
     // 发起删除
     await UserApi.deleteUser(id)
     message.success(t('common.delSuccess'))
-    // 刷新列表
     await getList()
   } catch {}
 }
 
-/** 批量删除按钮操作 */
+/**
+ * 批量删除选中的记录。
+ *
+ * @since 1.0.0
+ */
 const checkedIds = ref<number[]>([])
+/**
+ * 根据表格勾选结果更新待操作的记录。
+ *
+ * @param rows - 选中的数据行
+ * @since 1.0.0
+ */
 const handleRowCheckboxChange = (rows: UserApi.UserVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
+/**
+ * 批量删除当前勾选的记录。
+ *
+ * @since 1.0.0
+ */
 const handleDeleteBatch = async () => {
   try {
     // 删除的二次确认
@@ -362,12 +462,16 @@ const handleDeleteBatch = async () => {
     await UserApi.deleteUserList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
-    // 刷新列表
     await getList()
   } catch {}
 }
 
-/** 重置密码 */
+/**
+ * 重置密码。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleResetPwd = async (row: UserApi.UserVO) => {
   try {
     // 重置的二次确认
@@ -378,6 +482,13 @@ const handleResetPwd = async (row: UserApi.UserVO) => {
         confirmButtonText: t('common.ok'),
         cancelButtonText: t('common.cancel'),
         type: 'warning',
+        /**
+         * 检查输入是否满足约束。
+         *
+         * @param value - 当前取值
+         * @returns 检查输入是否满足约束的结果
+         * @since 1.0.0
+         */
         inputValidator: (value) => (value.length >= 4 && value.length <= 16) || '密码长度为 4-16 位'
       }
     )
@@ -388,8 +499,18 @@ const handleResetPwd = async (row: UserApi.UserVO) => {
   } catch {}
 }
 
-/** 分配角色 */
+/**
+ * 分配角色。
+ *
+ * @since 1.0.0
+ */
 const assignRoleFormRef = ref()
+/**
+ * 处理角色。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleRole = (row: UserApi.UserVO) => {
   assignRoleFormRef.value.open(row)
 }

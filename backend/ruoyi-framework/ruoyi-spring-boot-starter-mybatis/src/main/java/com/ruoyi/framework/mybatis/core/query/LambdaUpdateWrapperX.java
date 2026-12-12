@@ -7,25 +7,37 @@ import java.util.Objects;
 
 /**
  * 拓展 MyBatis Plus LambdaUpdateWrapper 类，主要增加如下功能：
+ *
  * <p>
  * 1. 增加 setNullIfAbsent 方法，在字段值为 null 时，显式更新为空；空字符串、空集合不视为缺失。
  * 2. 支持传入实体和多个字段，统一处理空值更新；实体不加入 WHERE 条件。
  *
  * @param <T> 数据类型
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class LambdaUpdateWrapperX<T> extends LambdaUpdateWrapper<T> {
 
+    /**
+     * 缺少取值时显式设置空值。
+     *
+     * @param column 列名
+     * @param value 值
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public LambdaUpdateWrapperX<T> setNullIfAbsent(SFunction<T, ?> column, Object value) {
         super.set(value == null, column, null);
         return this;
     }
 
     /**
-     * 根据实体中的值，统一处理指定字段的空值更新
+     * 根据实体中的值，统一处理指定字段的空值更新。
      *
      * @param entity 提供字段值的实体，不加入 WHERE 条件
      * @param columns 允许清空的字段
      * @return 更新条件
+     * @since 1.0.0
      */
     @SafeVarargs
     public final LambdaUpdateWrapperX<T> setNullIfAbsent(T entity, SFunction<T, ?>... columns) {
@@ -38,12 +50,22 @@ public class LambdaUpdateWrapperX<T> extends LambdaUpdateWrapper<T> {
 
     // ========== 重写父类方法，方便链式调用 ==========
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public LambdaUpdateWrapperX<T> eq(boolean condition, SFunction<T, ?> column, Object value) {
         super.eq(condition, column, value);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public LambdaUpdateWrapperX<T> eq(SFunction<T, ?> column, Object value) {
         super.eq(column, value);

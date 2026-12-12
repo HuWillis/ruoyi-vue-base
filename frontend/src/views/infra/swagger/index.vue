@@ -10,9 +10,18 @@ import * as ConfigApi from '@/api/infra/config'
 
 defineOptions({ name: 'InfraSwagger' })
 
-const loading = ref(true) // 是否加载中
-const src = ref(import.meta.env.VITE_BASE_URL + '/doc.html') // Knife4j UI
-// const src = ref(import.meta.env.VITE_BASE_URL + '/swagger-ui') // Swagger UI
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 源数据。
+ *
+ * @since 1.0.0
+ */
+const src = ref(import.meta.env.VITE_BASE_URL + '/doc.html')
 
 /** 初始化 */
 onMounted(async () => {

@@ -5,10 +5,18 @@ import { BACKEND_TITLE_SOURCE, getRouteTitle } from '@/utils/routeTitle'
 import { useAppStoreWithOut } from '@/store/modules/app'
 import { useLocaleStoreWithOut } from '@/store/modules/locale'
 
-// 当前页面标题（路由 meta.title，可为语言 key 或后端菜单原文）及其来源标记，每次导航由 useTitle 更新
+/**
+ * 当前页面标题（路由 meta.title，可为语言 key 或后端菜单原文）及其来源标记，每次导航由 useTitle 更新。
+ *
+ * @since 1.0.0
+ */
 const titleMeta = ref<RouteMeta>({})
 
-// 全局唯一的页面标题：随导航、系统标题及不刷新的语言切换响应式更新
+/**
+ * 全局唯一的页面标题：随导航、系统标题及不刷新的语言切换响应式更新。
+ *
+ * @since 1.0.0
+ */
 const title = computed(() => {
   // 每次求值时获取 store，避免持有已 $dispose 的旧实例
   const appStore = useAppStoreWithOut()
@@ -20,7 +28,14 @@ const title = computed(() => {
 
 let titleWatching = false
 
-// backendTitle 为 true 时 newTitle 是后端菜单原文，原样展示不翻译（见 isBackendTitle）
+/**
+ * backendTitle 为 true 时 newTitle 是后端菜单原文，原样展示不翻译（见 isBackendTitle）
+ *
+ * @param newTitle - 新标题
+ * @param backendTitle - 后端提供的标题
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useTitle = (newTitle?: string, backendTitle = false) => {
   titleMeta.value = {
     title: newTitle,

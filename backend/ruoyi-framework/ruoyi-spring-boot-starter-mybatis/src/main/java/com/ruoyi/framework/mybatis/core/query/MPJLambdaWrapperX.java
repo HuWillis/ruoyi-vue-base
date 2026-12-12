@@ -12,14 +12,26 @@ import java.util.function.Consumer;
 
 /**
  * 拓展 MyBatis Plus Join QueryWrapper 类，主要增加如下功能：
+ *
  * <p>
  * 1. 拼接条件的方法，增加 xxxIfPresent 方法，用于判断值不存在的时候，不要拼接到条件中。
  * 2. SFunction<S, ?> column + <S> 泛型：支持任意类字段（主表、子表、三表），推荐写法, 让编译器自动推断 S 类型
  *
  * @param <T> 数据类型
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
 
+    /**
+     * 参数有效时追加模糊匹配条件。
+     *
+     * @param <S> 源对象类型
+     * @param column 列名
+     * @param val 比较值
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <S> MPJLambdaWrapperX<T> likeIfPresent(SFunction<S, ?> column, String val) {
         if (StringUtils.hasText(val)) {
             return (MPJLambdaWrapperX<T>) super.like(column, val);
@@ -27,6 +39,15 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
         return this;
     }
 
+    /**
+     * 参数有效时追加前缀匹配条件。
+     *
+     * @param <S> 源对象类型
+     * @param column 列名
+     * @param val 比较值
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <S> MPJLambdaWrapperX<T> likeRightIfPresent(SFunction<S, ?> column, String val) {
         if (StringUtils.hasText(val)) {
             return (MPJLambdaWrapperX<T>) super.likeRight(column, val);
@@ -34,6 +55,15 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
         return this;
     }
 
+    /**
+     * 参数有效时追加集合包含条件。
+     *
+     * @param <S> 源对象类型
+     * @param column 列名
+     * @param values 值集合
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <S> MPJLambdaWrapperX<T> inIfPresent(SFunction<S, ?> column, Collection<?> values) {
         if (ObjectUtil.isAllNotEmpty(values) && !ArrayUtil.isEmpty(values)) {
             return (MPJLambdaWrapperX<T>) super.in(column, values);
@@ -41,6 +71,15 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
         return this;
     }
 
+    /**
+     * 参数有效时追加集合包含条件。
+     *
+     * @param <S> 源对象类型
+     * @param column 列名
+     * @param values 值集合
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <S> MPJLambdaWrapperX<T> inIfPresent(SFunction<S, ?> column, Object... values) {
         if (ObjectUtil.isAllNotEmpty(values) && !ArrayUtil.isEmpty(values)) {
             return (MPJLambdaWrapperX<T>) super.in(column, values);
@@ -48,6 +87,15 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
         return this;
     }
 
+    /**
+     * 参数有效时追加相等条件。
+     *
+     * @param <S> 源对象类型
+     * @param column 列名
+     * @param val 比较值
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <S> MPJLambdaWrapperX<T> eqIfPresent(SFunction<S, ?> column, Object val) {
         if (ObjectUtil.isNotEmpty(val)) {
             return (MPJLambdaWrapperX<T>) super.eq(column, val);
@@ -55,6 +103,15 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
         return this;
     }
 
+    /**
+     * 参数有效时追加不等条件。
+     *
+     * @param <S> 源对象类型
+     * @param column 列名
+     * @param val 比较值
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <S> MPJLambdaWrapperX<T> neIfPresent(SFunction<S, ?> column, Object val) {
         if (ObjectUtil.isNotEmpty(val)) {
             return (MPJLambdaWrapperX<T>) super.ne(column, val);
@@ -62,6 +119,15 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
         return this;
     }
 
+    /**
+     * 参数有效时追加大于条件。
+     *
+     * @param <S> 源对象类型
+     * @param column 列名
+     * @param val 比较值
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <S> MPJLambdaWrapperX<T> gtIfPresent(SFunction<S, ?> column, Object val) {
         if (val != null) {
             return (MPJLambdaWrapperX<T>) super.gt(column, val);
@@ -69,6 +135,15 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
         return this;
     }
 
+    /**
+     * 参数有效时追加大于等于条件。
+     *
+     * @param <S> 源对象类型
+     * @param column 列名
+     * @param val 比较值
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <S> MPJLambdaWrapperX<T> geIfPresent(SFunction<S, ?> column, Object val) {
         if (val != null) {
             return (MPJLambdaWrapperX<T>) super.ge(column, val);
@@ -76,6 +151,15 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
         return this;
     }
 
+    /**
+     * 参数有效时追加小于条件。
+     *
+     * @param <S> 源对象类型
+     * @param column 列名
+     * @param val 比较值
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <S> MPJLambdaWrapperX<T> ltIfPresent(SFunction<S, ?> column, Object val) {
         if (val != null) {
             return (MPJLambdaWrapperX<T>) super.lt(column, val);
@@ -83,6 +167,15 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
         return this;
     }
 
+    /**
+     * 参数有效时追加小于等于条件。
+     *
+     * @param <S> 源对象类型
+     * @param column 列名
+     * @param val 比较值
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <S> MPJLambdaWrapperX<T> leIfPresent(SFunction<S, ?> column, Object val) {
         if (val != null) {
             return (MPJLambdaWrapperX<T>) super.le(column, val);
@@ -90,12 +183,31 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
         return this;
     }
 
+    /**
+     * 参数有效时追加范围筛选条件。
+     *
+     * @param <S> 源对象类型
+     * @param column 列名
+     * @param values 值集合
+     * @return 追加区间条件后的查询构造器
+     * @since 1.0.0
+     */
     public <S> MPJLambdaWrapperX<T> betweenIfPresent(SFunction<S, ?> column, Object[] values) {
         Object val1 = ArrayUtils.get(values, 0);
         Object val2 = ArrayUtils.get(values, 1);
         return betweenIfPresent(column, val1, val2);
     }
 
+    /**
+     * 参数有效时追加范围筛选条件。
+     *
+     * @param <S> 源对象类型
+     * @param column 列名
+     * @param val1 第一个边界值
+     * @param val2 第二个边界值
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <S> MPJLambdaWrapperX<T> betweenIfPresent(SFunction<S, ?> column, Object val1, Object val2) {
         if (val1 != null && val2 != null) {
             return (MPJLambdaWrapperX<T>) super.between(column, val1, val2);
@@ -111,210 +223,385 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
 
     // ========== 重写父类方法，方便链式调用 ==========
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <X> MPJLambdaWrapperX<T> eq(boolean condition, SFunction<X, ?> column, Object val) {
         super.eq(condition, column, val);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <X> MPJLambdaWrapperX<T> eq(SFunction<X, ?> column, Object val) {
         super.eq(column, val);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <X> MPJLambdaWrapperX<T> orderByDesc(SFunction<X, ?> column) {
         super.orderByDesc(true, column);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <X> MPJLambdaWrapperX<T> orderByAsc(SFunction<X, ?> column) {
         super.orderByAsc(true, column);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public MPJLambdaWrapperX<T> last(String lastSql) {
         super.last(lastSql);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <X> MPJLambdaWrapperX<T> in(SFunction<X, ?> column, Collection<?> coll) {
         super.in(column, coll);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public MPJLambdaWrapperX<T> selectAll(Class<?> clazz) {
         super.selectAll(clazz);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public MPJLambdaWrapperX<T> selectAll(Class<?> clazz, String prefix) {
         super.selectAll(clazz, prefix);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S> MPJLambdaWrapperX<T> selectAs(SFunction<S, ?> column, String alias) {
         super.selectAs(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <E> MPJLambdaWrapperX<T> selectAs(String column, SFunction<E, ?> alias) {
         super.selectAs(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S, X> MPJLambdaWrapperX<T> selectAs(SFunction<S, ?> column, SFunction<X, ?> alias) {
         super.selectAs(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <E, X> MPJLambdaWrapperX<T> selectAs(String index, SFunction<E, ?> column, SFunction<X, ?> alias) {
         super.selectAs(index, column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <E> MPJLambdaWrapperX<T> selectAsClass(Class<E> source, Class<?> tag) {
         super.selectAsClass(source, tag);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <E, F> MPJLambdaWrapperX<T> selectSub(Class<E> clazz, Consumer<MPJLambdaWrapper<E>> consumer, SFunction<F, ?> alias) {
         super.selectSub(clazz, consumer, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <E, F> MPJLambdaWrapperX<T> selectSub(Class<E> clazz, String st, Consumer<MPJLambdaWrapper<E>> consumer, SFunction<F, ?> alias) {
         super.selectSub(clazz, st, consumer, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S> MPJLambdaWrapperX<T> selectCount(SFunction<S, ?> column) {
         super.selectCount(column);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public MPJLambdaWrapperX<T> selectCount(Object column, String alias) {
         super.selectCount(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <X> MPJLambdaWrapperX<T> selectCount(Object column, SFunction<X, ?> alias) {
         super.selectCount(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S> MPJLambdaWrapperX<T> selectCount(SFunction<S, ?> column, String alias) {
         super.selectCount(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S, X> MPJLambdaWrapperX<T> selectCount(SFunction<S, ?> column, SFunction<X, ?> alias) {
         super.selectCount(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S> MPJLambdaWrapperX<T> selectSum(SFunction<S, ?> column) {
         super.selectSum(column);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S> MPJLambdaWrapperX<T> selectSum(SFunction<S, ?> column, String alias) {
         super.selectSum(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S, X> MPJLambdaWrapperX<T> selectSum(SFunction<S, ?> column, SFunction<X, ?> alias) {
         super.selectSum(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S> MPJLambdaWrapperX<T> selectMax(SFunction<S, ?> column) {
         super.selectMax(column);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S> MPJLambdaWrapperX<T> selectMax(SFunction<S, ?> column, String alias) {
         super.selectMax(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S, X> MPJLambdaWrapperX<T> selectMax(SFunction<S, ?> column, SFunction<X, ?> alias) {
         super.selectMax(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S> MPJLambdaWrapperX<T> selectMin(SFunction<S, ?> column) {
         super.selectMin(column);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S> MPJLambdaWrapperX<T> selectMin(SFunction<S, ?> column, String alias) {
         super.selectMin(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S, X> MPJLambdaWrapperX<T> selectMin(SFunction<S, ?> column, SFunction<X, ?> alias) {
         super.selectMin(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S> MPJLambdaWrapperX<T> selectAvg(SFunction<S, ?> column) {
         super.selectAvg(column);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S> MPJLambdaWrapperX<T> selectAvg(SFunction<S, ?> column, String alias) {
         super.selectAvg(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S, X> MPJLambdaWrapperX<T> selectAvg(SFunction<S, ?> column, SFunction<X, ?> alias) {
         super.selectAvg(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S> MPJLambdaWrapperX<T> selectLen(SFunction<S, ?> column) {
         super.selectLen(column);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S> MPJLambdaWrapperX<T> selectLen(SFunction<S, ?> column, String alias) {
         super.selectLen(column, alias);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <S, X> MPJLambdaWrapperX<T> selectLen(SFunction<S, ?> column, SFunction<X, ?> alias) {
         super.selectLen(column, alias);
@@ -322,18 +609,33 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
     }
 
     // ========== 关键重写：使 leftJoin 返回当前类型 this ==========
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <A, B> MPJLambdaWrapperX<T> leftJoin(Class<A> clazz, SFunction<A, ?> left, SFunction<B, ?> right) {
         super.leftJoin(clazz, left, right);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <A, B> MPJLambdaWrapperX<T> rightJoin(Class<A> clazz, SFunction<A, ?> left, SFunction<B, ?> right) {
         super.rightJoin(clazz, left, right);
         return this;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <A, B> MPJLambdaWrapperX<T> innerJoin(Class<A> clazz, SFunction<A, ?> left, SFunction<B, ?> right) {
         super.innerJoin(clazz, left, right);
@@ -341,18 +643,54 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
     }
 
     // ========== 添加扩展 Join 支持 ext 函数式参数 ==========
+    /**
+     * 添加左连接条件。
+     *
+     * @param <A> 注解类型
+     * @param <B> B 对应的类型参数
+     * @param clazz 目标类型
+     * @param left 左侧操作数
+     * @param right 右侧操作数
+     * @param ext 扩展信息
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <A, B> MPJLambdaWrapperX<T> leftJoin(Class<A> clazz, SFunction<A, ?> left, SFunction<B, ?> right, Consumer<MPJLambdaWrapperX<T>> ext) {
         super.leftJoin(clazz, left, right);
         if (ext != null) ext.accept(this);
         return this;
     }
 
+    /**
+     * 添加右连接条件。
+     *
+     * @param <A> 注解类型
+     * @param <B> B 对应的类型参数
+     * @param clazz 目标类型
+     * @param left 左侧操作数
+     * @param right 右侧操作数
+     * @param ext 扩展信息
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <A, B> MPJLambdaWrapperX<T> rightJoin(Class<A> clazz, SFunction<A, ?> left, SFunction<B, ?> right, Consumer<MPJLambdaWrapperX<T>> ext) {
         super.rightJoin(clazz, left, right);
         if (ext != null) ext.accept(this);
         return this;
     }
 
+    /**
+     * 添加内连接条件。
+     *
+     * @param <A> 注解类型
+     * @param <B> B 对应的类型参数
+     * @param clazz 目标类型
+     * @param left 左侧操作数
+     * @param right 右侧操作数
+     * @param ext 扩展信息
+     * @return 当前实例，可继续链式调用
+     * @since 1.0.0
+     */
     public <A, B> MPJLambdaWrapperX<T> innerJoin(Class<A> clazz, SFunction<A, ?> left, SFunction<B, ?> right, Consumer<MPJLambdaWrapperX<T>> ext) {
         super.innerJoin(clazz, left, right);
         if (ext != null) ext.accept(this);

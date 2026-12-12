@@ -20,16 +20,39 @@ import java.util.Set;
 
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端权限接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 权限")
 @RestController("permissionController")
 @RequestMapping("/system/permission")
 public class AdminPermissionController {
 
+    /**
+     * 权限服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PermissionService permissionService;
+    /**
+     * 租户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TenantService tenantService;
 
+    /**
+     * 获取角色拥有的菜单编号。
+     *
+     * @param roleId 角色编号
+     * @return 匹配记录集合
+     * @since 1.0.0
+     */
     @Operation(summary = "获得角色拥有的菜单编号")
     @Parameter(name = "roleId", description = "角色编号", required = true)
     @GetMapping("/list-role-menus")
@@ -38,6 +61,13 @@ public class AdminPermissionController {
         return success(permissionService.getRoleMenuListByRoleId(roleId));
     }
 
+    /**
+     * 赋予角色菜单。
+     *
+     * @param reqVO 管理端赋予角色菜单
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/assign-role-menu")
     @Operation(summary = "赋予角色菜单")
     @PreAuthorize("@ss.hasPermission('system:permission:assign-role-menu')")
@@ -50,6 +80,13 @@ public class AdminPermissionController {
         return success(true);
     }
 
+    /**
+     * 赋予角色数据权限。
+     *
+     * @param reqVO 管理端赋予角色数据权限
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/assign-role-data-scope")
     @Operation(summary = "赋予角色数据权限")
     @PreAuthorize("@ss.hasPermission('system:permission:assign-role-data-scope')")
@@ -58,6 +95,13 @@ public class AdminPermissionController {
         return success(true);
     }
 
+    /**
+     * 获取管理员拥有的角色编号列表。
+     *
+     * @param userId 用户编号
+     * @return 匹配记录集合
+     * @since 1.0.0
+     */
     @Operation(summary = "获得管理员拥有的角色编号列表")
     @Parameter(name = "userId", description = "用户编号", required = true)
     @GetMapping("/list-user-roles")
@@ -66,6 +110,13 @@ public class AdminPermissionController {
         return success(permissionService.getUserRoleIdListByUserId(userId));
     }
 
+    /**
+     * 赋予用户角色。
+     *
+     * @param reqVO 管理端赋予用户角色
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @Operation(summary = "赋予用户角色")
     @PostMapping("/assign-user-role")
     @PreAuthorize("@ss.hasPermission('system:permission:assign-user-role')")

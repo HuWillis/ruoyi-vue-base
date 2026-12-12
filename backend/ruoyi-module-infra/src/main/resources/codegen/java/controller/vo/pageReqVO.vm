@@ -22,10 +22,21 @@ import static ${DateUtilsClassName}.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 #end
 ## 字段模板
 #macro(columnTpl $prefix $prefixStr)
+    /**
+     * ${prefixStr}${column.columnComment}。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "${prefixStr}${column.columnComment}"#if ("$!column.example" != ""), example = "${column.example}"#end)
     private ${column.javaType}#if ("$!prefix" != "") ${prefix}${JavaField}#else ${column.javaField}#end;
 #end
 
+/**
+ * ${sceneEnum.name} - ${table.classComment}分页请求参数。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Schema(description = "${sceneEnum.name} - ${table.classComment}分页 Request VO")
 @Data
 public class ${sceneEnum.prefixClass}${table.className}PageReqVO extends PageParam {
@@ -33,6 +44,11 @@ public class ${sceneEnum.prefixClass}${table.className}PageReqVO extends PagePar
 #foreach ($column in $columns)
 #if (${column.listOperation})##查询操作
 #if (${column.listOperationCondition} == "BETWEEN")## 情况一，Between 的时候
+    /**
+     * ${column.columnComment}。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "${column.columnComment}"#if ("$!column.example" != ""), example = "${column.example}"#end)
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private ${column.javaType}[] ${column.javaField};

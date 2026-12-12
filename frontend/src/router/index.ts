@@ -14,6 +14,12 @@ const router = createRouter({
   strict: true,
   // 首次加载失败时跳转登录页的守卫，见 bootstrapTarget.ts
   routes: withBootstrapFailureGuard(remainingRouter as RouteRecordRaw[]),
+  /**
+   * 确定页面切换后恢复的滚动位置。
+   *
+   * @returns 路由切换后的滚动位置
+   * @since 1.0.0
+   */
   scrollBehavior: () => {
     // 新开标签时、返回标签时，滚动条回到顶部，否则会保留上次标签的滚动位置。
     const scrollbarWrap = document.querySelector('.v-layout-content-scrollbar .el-scrollbar__wrap')
@@ -41,10 +47,20 @@ router.onError((error, to) => {
 // 创建路由实例时注册的全部静态路由（登录、SSO、第三方登录、分享页、业务详情页等）的路由名，重置时保留
 const staticRouteNames = new Set(router.getRoutes().map((route) => route.name))
 
-// 是否为初始静态路由名：动态路由不能与之同名，否则 addRoute 会覆盖、删除静态路由
+/**
+ * 是否为初始静态路由名：动态路由不能与之同名，否则 addRoute 会覆盖、删除静态路由。
+ *
+ * @param name - 名称
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 export const isStaticRouteName = (name: string | symbol): boolean => staticRouteNames.has(name)
 
-// 重置为初始静态路由表：只移除之后动态注册的路由
+/**
+ * 重置为初始静态路由表：只移除之后动态注册的路由。
+ *
+ * @since 1.0.0
+ */
 export const resetRouter = (): void => {
   router.getRoutes().forEach((route) => {
     const { name } = route
@@ -54,6 +70,12 @@ export const resetRouter = (): void => {
   })
 }
 
+/**
+ * 更新 upRouter 配置。
+ *
+ * @param app - Vue应用实例
+ * @since 1.0.0
+ */
 export const setupRouter = (app: App<Element>) => {
   app.use(router)
 }

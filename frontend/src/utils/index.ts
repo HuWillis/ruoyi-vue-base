@@ -2,16 +2,22 @@ import { toNumber } from 'lodash-es'
 import { isObject } from './is'
 
 /**
- * @param str 需要转下划线的驼峰字符串
- * @returns 字符串下划线
+ * 将驼峰标识转换为下划线形式。
+ *
+ * @param str - 待处理的字符串
+ * @returns 下划线形式的名称
+ * @since 1.0.0
  */
 export const humpToUnderline = (str: string): string => {
   return str.replace(/([A-Z])/g, '-$1').toLowerCase()
 }
 
 /**
- * @param str 需要转驼峰的下划线字符串
- * @returns 字符串驼峰
+ * 将下划线标识转换为驼峰形式。
+ *
+ * @param str - 待处理的字符串
+ * @returns 驼峰形式的名称
+ * @since 1.0.0
  */
 export const underlineToHump = (str: string): string => {
   if (!str) return ''
@@ -21,29 +27,49 @@ export const underlineToHump = (str: string): string => {
 }
 
 /**
- * 驼峰转横杠
+ * 驼峰转横杠。
+ *
+ * @param str - 待处理的字符串
+ * @returns 处理后的文本
+ * @since 1.0.0
  */
 export const humpToDash = (str: string): string => {
   return str.replace(/([A-Z])/g, '-$1').toLowerCase()
 }
 
+/**
+ * 更新 CssVar 配置。
+ *
+ * @param prop - 属性名
+ * @param val - 输入值
+ * @param dom - 目标DOM元素
+ * @since 1.0.0
+ */
 export const setCssVar = (prop: string, val: any, dom = document.documentElement) => {
   dom.style.setProperty(prop, val)
 }
 
 /**
- * 读取 CSS 变量的计算值，未定义时返回空字符串
- *
+ * 读取 CSS 变量的计算值，未定义时返回空字符串。
  * 与上游不同：结果会去掉首尾空白
+ *
+ * @param prop - 属性名
+ * @param dom - 目标DOM元素
+ * @returns 处理后的文本
+ * @since 1.0.0
  */
 export const getCssVar = (prop: string, dom = document.documentElement): string => {
   return getComputedStyle(dom).getPropertyValue(prop).trim()
 }
 
 /**
- * 查找数组对象的某个下标
- * @param {Array} ary 查找的数组
- * @param {Functon} fn 判断的方法
+ * 查找数组对象的某个下标。
+ *
+ * @typeParam T - 输入数据的类型
+ * @param ary - 待处理的数组
+ * @param fn - 待执行的回调函数
+ * @returns 当前位置索引
+ * @since 1.0.0
  */
 export const findIndex = <T = Recordable>(ary: Array<T>, fn: Fn): number => {
   if (ary.findIndex) {
@@ -60,13 +86,23 @@ export const findIndex = <T = Recordable>(ary: Array<T>, fn: Fn): number => {
   return index
 }
 
+/**
+ * 移除文本首尾的空白字符。
+ *
+ * @param str - 待处理的字符串
+ * @returns 移除首尾空白后的文本
+ * @since 1.0.0
+ */
 export const trim = (str: string) => {
   return str.replace(/(^\s*)|(\s*$)/g, '')
 }
 
 /**
- * @param {Date | number | string} time 需要转换的时间
- * @param {String} fmt 需要转换的格式 如 yyyy-MM-dd、yyyy-MM-dd HH:mm:ss
+ * 格式化时间。
+ *
+ * @param time - 时间
+ * @param fmt - 格式化模板
+ * @since 1.0.0
  */
 export function formatTime(time: Date | number | string, fmt: string) {
   if (!time) return ''
@@ -97,7 +133,10 @@ export function formatTime(time: Date | number | string, fmt: string) {
 }
 
 /**
- * 生成随机字符串
+ * 生成随机字符串。
+ *
+ * @returns 待处理的字符串
+ * @since 1.0.0
  */
 export function toAnyString() {
   const str: string = 'xxxxx-xxxxx-4xxxx-yxxxx-xxxxx'.replace(/[xy]/g, (c: string) => {
@@ -109,9 +148,11 @@ export function toAnyString() {
 }
 
 /**
- * 生成指定长度的随机字符串
+ * 生成指定长度的随机字符串。
  *
- * @param length 字符串长度
+ * @param length - 字符串长度
+ * @returns 处理后的文本
+ * @since 1.0.0
  */
 export function generateRandomStr(length: number): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
@@ -123,10 +164,11 @@ export function generateRandomStr(length: number): string {
 }
 
 /**
- * 根据支持的文件类型生成 accept 属性值
+ * 根据支持的文件类型生成 accept 属性值。
  *
- * @param supportedFileTypes 支持的文件类型数组，如 ['PDF', 'DOC', 'DOCX']
+ * @param supportedFileTypes - 支持的文件类型数组，如 ['PDF', 'DOC', 'DOCX']
  * @returns 用于文件上传组件 accept 属性的字符串
+ * @since 1.0.0
  */
 export const generateAcceptedFileTypes = (supportedFileTypes: string[]): string => {
   const allowedExtensions = supportedFileTypes.map((ext) => ext.toLowerCase())
@@ -181,12 +223,22 @@ export const generateAcceptedFileTypes = (supportedFileTypes: string[]): string 
 }
 
 /**
- * 首字母大写
+ * 首字母大写。
+ *
+ * @param str - 待处理的字符串
+ * @returns 首字母大写的结果
+ * @since 1.0.0
  */
 export function firstUpperCase(str: string) {
   return str.toLowerCase().replace(/( |^)[a-z]/g, (L) => L.toUpperCase())
 }
 
+/**
+ * 生成 UUID。
+ *
+ * @returns 生成 UUID的结果
+ * @since 1.0.0
+ */
 export const generateUUID = () => {
   if (typeof crypto === 'object') {
     if (typeof crypto.randomUUID === 'function') {
@@ -219,11 +271,13 @@ export const generateUUID = () => {
 }
 
 /**
- * element plus 的文件大小 Formatter 实现
+ * 按文件字节数选择适合展示的容量单位。
  *
- * @param row 行数据
- * @param column 字段
- * @param cellValue 字段值
+ * @param row - 当前数据行
+ * @param column - 列配置
+ * @param cellValue - 当前单元格的值
+ * @returns 适合展示的文件大小文本
+ * @since 1.0.0
  */
 // @ts-ignore
 export const fileSizeFormatter = (row, column, cellValue) => {
@@ -237,9 +291,11 @@ export const fileSizeFormatter = (row, column, cellValue) => {
 }
 
 /**
- * 将值复制到目标对象，且以目标对象属性为准，例：target: {a:1} source:{a:2,b:3} 结果为：{a:2}
- * @param target 目标对象
- * @param source 源对象
+ * 将值复制到目标对象，且以目标对象属性为准，例：target: {a:1} source:{a:2,b:3} 结果为：{a:2}。
+ *
+ * @param target - 目标对象
+ * @param source - 源对象
+ * @since 1.0.0
  */
 export const copyValueToTarget = (target: any, source: any) => {
   const newObj = Object.assign({}, target, source)
@@ -255,9 +311,12 @@ export const copyValueToTarget = (target: any, source: any) => {
 }
 
 /**
- * 获取链接的参数值
- * @param key 参数键名
- * @param urlStr 链接地址，默认为当前浏览器的地址
+ * 获取链接的参数值。
+ *
+ * @param key - 参数键名
+ * @param urlStr - 链接地址，默认为当前浏览器的地址
+ * @returns 处理后的文本
+ * @since 1.0.0
  */
 export const getUrlValue = (key: string, urlStr: string = location.href): string => {
   if (!urlStr || !key) return ''
@@ -267,17 +326,21 @@ export const getUrlValue = (key: string, urlStr: string = location.href): string
 
 /**
  * 获取链接的参数值（值类型）
- * @param key 参数键名
- * @param urlStr 链接地址，默认为当前浏览器的地址
+ *
+ * @param key - 参数键名
+ * @param urlStr - 链接地址，默认为当前浏览器的地址
+ * @returns 链接的参数值（值类型）
+ * @since 1.0.0
  */
 export const getUrlNumberValue = (key: string, urlStr: string = location.href): number => {
   return toNumber(getUrlValue(key, urlStr))
 }
 
 /**
- * 构建排序字段
- * @param prop 字段名称
- * @param order 顺序
+ * 构建排序字段。
+ *
+ * @returns 组装后的配置对象
+ * @since 1.0.0
  */
 export const buildSortingField = ({ prop, order }) => {
   return { field: prop, order: order === 'ascending' ? 'asc' : 'desc' }
@@ -286,10 +349,11 @@ export const buildSortingField = ({ prop, order }) => {
 // ========== NumberUtils 数字方法 ==========
 
 /**
- * 数组求和
+ * 数组求和。
  *
- * @param values 数字数组
- * @return 求和结果，默认为 0
+ * @param values - 数字数组
+ * @returns 求和结果，默认为 0
+ * @since 1.0.0
  */
 export const getSumValue = (values: number[]): number => {
   return values.reduce((prev, curr) => {
@@ -305,8 +369,11 @@ export const getSumValue = (values: number[]): number => {
 // ========== 通用金额方法 ==========
 
 /**
- * 将一个整数转换为分数保留两位小数
- * @param num
+ * 将一个整数转换为分数保留两位小数。
+ *
+ * @param num - 数量
+ * @returns 处理后的文本
+ * @since 1.0.0
  */
 export const formatToFraction = (num: number | string | undefined): string => {
   if (typeof num === 'undefined') return '0.00'
@@ -315,12 +382,12 @@ export const formatToFraction = (num: number | string | undefined): string => {
 }
 
 /**
- * 将一个数转换为 1.00 这样
- * 数据呈现的时候使用
+ * 将数值格式化为两位小数。
  *
- * @param num 整数
+ * @param num - 数量
+ * @returns 保留两位小数的数值
+ * @since 1.0.0
  */
-// TODO @芋艿：看看怎么融合掉
 export const floatToFixed2 = (num: number | string | undefined): string => {
   let str = '0.00'
   if (typeof num === 'undefined') {
@@ -344,10 +411,12 @@ export const floatToFixed2 = (num: number | string | undefined): string => {
 }
 
 /**
- * 将一个分数转换为整数
- * @param num
+ * 将输入转换为整数。
+ *
+ * @param num - 数量
+ * @returns 转换得到的整数
+ * @since 1.0.0
  */
-// TODO @芋艿：看看怎么融合掉
 export const convertToInteger = (num: number | string | undefined): number => {
   if (typeof num === 'undefined') return 0
   const parsedNumber = typeof num === 'string' ? parseFloat(num) : num
@@ -356,31 +425,45 @@ export const convertToInteger = (num: number | string | undefined): number => {
 }
 
 /**
- * 元转分
+ * 元转分。
+ *
+ * @param amount - 变化量
+ * @returns 类型为 `number` 的结果
+ * @since 1.0.0
  */
 export const yuanToFen = (amount: string | number): number => {
   return convertToInteger(amount)
 }
 
 /**
- * 分转元
+ * 分转元。
+ *
+ * @param price - 待格式化的价格
+ * @returns 处理后的文本
+ * @since 1.0.0
  */
 export const fenToYuan = (price: string | number): string => {
   return formatToFraction(price)
 }
 
 /**
- * 分转元，返回数字
+ * 分转元，返回数字。
+ *
+ * @param price - 待格式化的价格
+ * @returns 类型为 `number` 的结果
+ * @since 1.0.0
  */
 export const fenToYuanNumber = (price: string | number): number => {
   return Number(fenToYuan(price))
 }
 
 /**
- * 计算环比
+ * 计算环比。
  *
- * @param value 当前数值
- * @param reference 对比数值
+ * @param value - 当前数值
+ * @param reference - 对比数值
+ * @returns 计算环比的结果
+ * @since 1.0.0
  */
 export const calculateRelativeRate = (value?: number, reference?: number) => {
   // 防止除0
@@ -395,13 +478,14 @@ const ERP_COUNT_DIGIT = 3
 const ERP_PRICE_DIGIT = 2
 
 /**
- * 【ERP】格式化 Input 数字
- *
+ * 【ERP】格式化 Input 数字。
  * 例如说：库存数量
  *
- * @param num 数量
  * @package digit 保留的小数位数
- * @return 格式化后的数量
+ * @param num - 数量
+ * @param digit - 保留位数
+ * @returns 格式化后的数量
+ * @since 1.0.0
  */
 export const erpNumberFormatter = (num: number | string | undefined, digit: number) => {
   if (num == null) {
@@ -418,12 +502,12 @@ export const erpNumberFormatter = (num: number | string | undefined, digit: numb
 }
 
 /**
- * 【ERP】格式化数量，保留三位小数
- *
+ * 【ERP】格式化数量，保留三位小数。
  * 例如说：库存数量
  *
- * @param num 数量
- * @return 格式化后的数量
+ * @param num - 数量
+ * @returns 格式化后的数量
+ * @since 1.0.0
  */
 export const erpCountInputFormatter = (num: number | string | undefined) => {
   return erpNumberFormatter(num, ERP_COUNT_DIGIT)
@@ -431,22 +515,26 @@ export const erpCountInputFormatter = (num: number | string | undefined) => {
 
 // noinspection JSCommentMatchesSignature
 /**
- * 【ERP】格式化数量，保留三位小数
+ * 【ERP】格式化数量，保留三位小数。
  *
- * @param cellValue 数量
- * @return 格式化后的数量
+ * @param _ - 回调签名中未使用的参数
+ * @param __ - 回调签名中未使用的参数
+ * @param cellValue - 数量
+ * @param ___ - 回调签名中未使用的参数
+ * @returns 格式化后的数量
+ * @since 1.0.0
  */
 export const erpCountTableColumnFormatter = (_, __, cellValue: any, ___) => {
   return erpNumberFormatter(cellValue, ERP_COUNT_DIGIT)
 }
 
 /**
- * 【ERP】格式化金额，保留二位小数
- *
+ * 【ERP】格式化金额，保留二位小数。
  * 例如说：库存数量
  *
- * @param num 数量
- * @return 格式化后的数量
+ * @param num - 数量
+ * @returns 格式化后的数量
+ * @since 1.0.0
  */
 export const erpPriceInputFormatter = (num: number | string | undefined) => {
   return erpNumberFormatter(num, ERP_PRICE_DIGIT)
@@ -454,21 +542,26 @@ export const erpPriceInputFormatter = (num: number | string | undefined) => {
 
 // noinspection JSCommentMatchesSignature
 /**
- * 【ERP】格式化金额，保留二位小数
+ * 【ERP】格式化金额，保留二位小数。
  *
- * @param cellValue 数量
- * @return 格式化后的数量
+ * @param _ - 回调签名中未使用的参数
+ * @param __ - 回调签名中未使用的参数
+ * @param cellValue - 数量
+ * @param ___ - 回调签名中未使用的参数
+ * @returns 格式化后的数量
+ * @since 1.0.0
  */
 export const erpPriceTableColumnFormatter = (_, __, cellValue: any, ___) => {
   return erpNumberFormatter(cellValue, ERP_PRICE_DIGIT)
 }
 
 /**
- * 【ERP】价格计算，四舍五入保留两位小数
+ * 【ERP】价格计算，四舍五入保留两位小数。
  *
- * @param price 价格
- * @param count 数量
- * @return 总价格。如果有任一为空，则返回 undefined
+ * @param price - 价格
+ * @param count - 数量
+ * @returns 总价格。如果有任一为空，则返回 undefined
+ * @since 1.0.0
  */
 export const erpPriceMultiply = (price: number, count: number) => {
   if (price == null || count == null) {
@@ -478,12 +571,13 @@ export const erpPriceMultiply = (price: number, count: number) => {
 }
 
 /**
- * 【ERP】百分比计算，四舍五入保留两位小数
- *
+ * 【ERP】百分比计算，四舍五入保留两位小数。
  * 如果 total 为 0，则返回 0
  *
- * @param value 当前值
- * @param total 总值
+ * @param value - 当前值
+ * @param total - 总值
+ * @returns 【ERP】百分比计算，四舍五入保留两位小数的结果
+ * @since 1.0.0
  */
 export const erpCalculatePercentage = (value: number, total: number) => {
   if (total === 0) return 0
@@ -491,9 +585,11 @@ export const erpCalculatePercentage = (value: number, total: number) => {
 }
 
 /**
- * 适配 echarts map 的地名
+ * 适配 echarts map 的地名。
  *
- * @param areaName 地区名称
+ * @param areaName - 地区名称
+ * @returns 地区名称
+ * @since 1.0.0
  */
 export const areaReplace = (areaName: string) => {
   if (!areaName) {
@@ -508,9 +604,10 @@ export const areaReplace = (areaName: string) => {
 }
 
 /**
- * 解析 JSON 字符串
+ * 解析 JSON 字符串。
  *
- * @param str
+ * @param str - 待处理的字符串
+ * @since 1.0.0
  */
 export function jsonParse(str: string) {
   try {
@@ -522,10 +619,11 @@ export function jsonParse(str: string) {
 }
 
 /**
- * 解析 JSON 对象字符串
+ * 解析 JSON 对象字符串。
  *
- * @param str JSON 字符串
- * @return JSON 对象；为空、格式错误或不是对象时，返回 undefined
+ * @param str - JSON 字符串
+ * @returns JSON 对象；为空、格式错误或不是对象时，返回 undefined
+ * @since 1.0.0
  */
 export const jsonParseObject = (str?: string): Record<string, any> | undefined => {
   if (!str?.trim()) {
@@ -540,11 +638,13 @@ export const jsonParseObject = (str?: string): Record<string, any> | undefined =
 }
 
 /**
- * 截取字符串
+ * 截取字符串。
  *
- * @param str 字符串
- * @param start 开始位置
- * @param end 结束位置
+ * @param str - 字符串
+ * @param start - 开始位置
+ * @param end - 结束位置
+ * @returns 待处理的字符串
+ * @since 1.0.0
  */
 export const subString = (str: string, start: number, end: number) => {
   if (str.length > end) {
@@ -553,7 +653,13 @@ export const subString = (str: string, start: number, end: number) => {
   return str
 }
 
-/** HTML 转义函数，防止 XSS */
+/**
+ * HTML 转义函数，防止 XSS。
+ *
+ * @param text - 显示文本
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 export const escapeHtml = (text: string): string => {
   const map: Record<string, string> = {
     '&': '&amp;',
@@ -566,11 +672,14 @@ export const escapeHtml = (text: string): string => {
 }
 
 /**
- * 把对象转为 FormData
- *
+ * 把对象转为 FormData。
  * 与上游不同：值为 undefined、null 的字段跳过，不写入 'undefined'、'null' 字符串；
  * 0、false、'' 照常写入；Blob / File 原样写入（File 保留文件名），其它值按字符串写入，
  * 不展开嵌套对象或数组，需要时请先自行 JSON.stringify
+ *
+ * @param obj - 待处理对象
+ * @returns 表单数据
+ * @since 1.0.0
  */
 export const objToFormData = (obj: Recordable): FormData => {
   const formData = new FormData()

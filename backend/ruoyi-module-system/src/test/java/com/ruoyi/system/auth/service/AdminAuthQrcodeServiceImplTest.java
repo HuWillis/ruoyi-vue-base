@@ -20,19 +20,34 @@ import static org.mockito.Mockito.*;
 /**
  * {@link AdminAuthQrcodeServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Import(AdminAuthQrcodeServiceImpl.class)
 public class AdminAuthQrcodeServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 扫码登录服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminAuthQrcodeServiceImpl authQrcodeService;
+    /**
+     * 后台认证二维码的Redis读写操作。
+     *
+     * @since 1.0.0
+     */
     @MockitoBean
     private AdminAuthQrcodeRedisDAO authQrcodeRedisDAO;
 
+    /**
+     * 核对 createAuthQrcode 的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateAuthQrcode() {
-        // 调用
         AuthQrcodeCreateRespVO result = authQrcodeService.createAuthQrcode();
 
         // 校验：二维码不包含领取凭证，Redis 只保存凭证摘要。
@@ -45,19 +60,26 @@ public class AdminAuthQrcodeServiceImplTest extends BaseDbUnitTest {
         verify(authQrcodeRedisDAO).create(result.getQrcodeId(), DigestUtil.sha256Hex(result.getSecret()));
     }
 
+    /**
+     * 核对 confirmAuthQrcode 的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testConfirmAuthQrcode() {
-        // 准备参数
         String qrcodeId = randomString();
         Long userId = randomLongId();
 
-        // 调用
         authQrcodeService.confirmAuthQrcode(qrcodeId, userId);
 
-        // 校验
         verify(authQrcodeRedisDAO).confirm(qrcodeId, userId);
     }
 
+    /**
+     * 核对 pollAuthQrcode 的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPollAuthQrcode() {
         // 准备参数与 mock
@@ -67,7 +89,6 @@ public class AdminAuthQrcodeServiceImplTest extends BaseDbUnitTest {
         when(authQrcodeRedisDAO.poll(reqVO.getQrcodeId(), DigestUtil.sha256Hex(reqVO.getSecret())))
                 .thenReturn(expected);
 
-        // 调用
         Pair<AuthQrcodeStatusEnum, Long> result = authQrcodeService.pollAuthQrcode(reqVO);
 
         // 校验：领取时同样使用摘要，不把原始凭证传入 Redis。

@@ -23,59 +23,88 @@ import static org.mockito.Mockito.when;
 /**
  * {@link OAuth2GrantServiceImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class OAuth2GrantServiceImplTest extends BaseMockitoUnitTest {
 
+    /**
+     * OAuth2授权服务。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private OAuth2GrantServiceImpl oauth2GrantService;
 
+    /**
+     * OAuth2 令牌服务。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private OAuth2TokenService oauth2TokenService;
+    /**
+     * OAuth2 编码服务。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private OAuth2CodeService oauth2CodeService;
+    /**
+     * 模拟管理后台的认证服务接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private AdminAuthService adminAuthService;
 
+    /**
+     * 逐项核对 grantImplicit 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGrantImplicit() {
-        // 准备参数
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
         String clientId = randomString();
         List<String> scopes = Lists.newArrayList("read", "write");
-        // mock 方法
         OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class);
         when(oauth2TokenService.createAccessToken(eq(userId), eq(userType),
                 eq(clientId), eq(scopes))).thenReturn(accessTokenDO);
 
-        // 调用，并断言
         assertPojoEquals(accessTokenDO, oauth2GrantService.grantImplicit(
                 userId, userType, clientId, scopes));
     }
 
+    /**
+     * 核对 grantAuthorizationCodeForCode 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGrantAuthorizationCodeForCode() {
-        // 准备参数
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
         String clientId = randomString();
         List<String> scopes = Lists.newArrayList("read", "write");
         String redirectUri = randomString();
         String state = randomString();
-        // mock 方法
         OAuth2CodeDO codeDO = randomPojo(OAuth2CodeDO.class);
         when(oauth2CodeService.createAuthorizationCode(eq(userId), eq(userType),
                 eq(clientId), eq(scopes), eq(redirectUri), eq(state))).thenReturn(codeDO);
 
-        // 调用，并断言
         assertEquals(codeDO.getCode(), oauth2GrantService.grantAuthorizationCodeForCode(userId, userType,
                 clientId, scopes, redirectUri, state));
     }
 
+    /**
+     * 逐项核对 grantAuthorizationCodeForAccessToken 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGrantAuthorizationCodeForAccessToken() {
-        // 准备参数
         String clientId = randomString();
         String code = randomString();
         List<String> scopes = Lists.newArrayList("read", "write");
@@ -94,14 +123,17 @@ public class OAuth2GrantServiceImplTest extends BaseMockitoUnitTest {
         when(oauth2TokenService.createAccessToken(eq(codeDO.getUserId()), eq(codeDO.getUserType()),
                 eq(codeDO.getClientId()), eq(codeDO.getScopes()))).thenReturn(accessTokenDO);
 
-        // 调用，并断言
         assertPojoEquals(accessTokenDO, oauth2GrantService.grantAuthorizationCodeForAccessToken(
                 clientId, code, redirectUri, state));
     }
 
+    /**
+     * 逐项核对 grantPassword 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGrantPassword() {
-        // 准备参数
         String username = randomString();
         String password = randomString();
         String clientId = randomString();
@@ -114,42 +146,49 @@ public class OAuth2GrantServiceImplTest extends BaseMockitoUnitTest {
         when(oauth2TokenService.createAccessToken(eq(user.getId()), eq(UserTypeEnum.ADMIN.getValue()),
                 eq(clientId), eq(scopes))).thenReturn(accessTokenDO);
 
-        // 调用，并断言
         assertPojoEquals(accessTokenDO, oauth2GrantService.grantPassword(
                 username, password, clientId, scopes));
     }
 
+    /**
+     * 逐项核对 grantRefreshToken 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGrantRefreshToken() {
-        // 准备参数
         String refreshToken = randomString();
         String clientId = randomString();
-        // mock 方法
         OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class);
         when(oauth2TokenService.refreshAccessToken(eq(refreshToken), eq(clientId)))
                 .thenReturn(accessTokenDO);
 
-        // 调用，并断言
         assertPojoEquals(accessTokenDO, oauth2GrantService.grantRefreshToken(
                 refreshToken, clientId));
     }
 
+    /**
+     * 验证 revokeToken 在 clientIdError 场景下的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRevokeToken_clientIdError() {
-        // 准备参数
         String clientId = randomString();
         String accessToken = randomString();
-        // mock 方法
         OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class);
         when(oauth2TokenService.getAccessToken(eq(accessToken))).thenReturn(accessTokenDO);
 
-        // 调用，并断言
         assertFalse(oauth2GrantService.revokeToken(clientId, accessToken));
     }
 
+    /**
+     * 验证 revokeToken 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRevokeToken_success() {
-        // 准备参数
         String clientId = randomString();
         String accessToken = randomString();
         // mock 方法（访问令牌）
@@ -158,7 +197,6 @@ public class OAuth2GrantServiceImplTest extends BaseMockitoUnitTest {
         // mock 方法（移除）
         when(oauth2TokenService.removeAccessToken(eq(accessToken))).thenReturn(accessTokenDO);
 
-        // 调用，并断言
         assertTrue(oauth2GrantService.revokeToken(clientId, accessToken));
     }
 

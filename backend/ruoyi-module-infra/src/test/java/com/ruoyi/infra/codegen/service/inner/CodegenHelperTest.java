@@ -12,12 +12,23 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link CodegenHelper} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class CodegenHelperTest {
 
+    /**
+     * 代码生成辅助类。
+     *
+     * @since 1.0.0
+     */
     private final CodegenHelper codegenHelper = new CodegenHelper();
 
+    /**
+     * 验证 isCollection 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsCollection() {
         assertTrue(codegenHelper.isCollection(column("String", "checkbox")));
@@ -29,6 +40,11 @@ public class CodegenHelperTest {
         assertFalse(codegenHelper.isLongCollection(column("Integer", "checkbox")));
     }
 
+    /**
+     * 核对 hasCollection 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testHasCollection() {
         CodegenColumnDO collection = column("String", "checkbox").setDictType("system_user_sex")
@@ -47,6 +63,11 @@ public class CodegenHelperTest {
         assertTrue(codegenHelper.hasSubCollectionFormColumn(List.of(List.of(scalar), List.of(collection))));
     }
 
+    /**
+     * 核对 type 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testType() {
         assertEquals("List<String>", codegenHelper.getJavaType(column("String", "checkbox")));
@@ -58,6 +79,11 @@ public class CodegenHelperTest {
         assertEquals("(number | string)[]", codegenHelper.getCollectionTsType(column("Long", "checkbox")));
     }
 
+    /**
+     * 验证 excel 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExcel() {
         CodegenColumnDO dict = column("Integer", "checkbox").setDictType("system_user_sex")
@@ -75,6 +101,11 @@ public class CodegenHelperTest {
                 codegenHelper.getExcelConverterClassNames(columns, CodegenHelper.EXCEL_SCENE_IMPORT));
     }
 
+    /**
+     * 核对 formImport 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormImport() {
         CodegenColumnDO id = column("Long", "input").setPrimaryKey(true).setNullable(false).setUpdateOperation(true);
@@ -100,6 +131,14 @@ public class CodegenHelperTest {
         assertFalse(codegenHelper.hasFormRequiredColumn(formColumns));
     }
 
+    /**
+     * 构造测试用的列定义。
+     *
+     * @param javaType Java 属性类型
+     * @param htmlType 显示类型
+     * @return 代码生成 column 字段定义
+     * @since 1.0.0
+     */
     private static CodegenColumnDO column(String javaType, String htmlType) {
         return new CodegenColumnDO().setJavaType(javaType).setHtmlType(htmlType).setPrimaryKey(false)
                 .setCreateOperation(false).setUpdateOperation(false)

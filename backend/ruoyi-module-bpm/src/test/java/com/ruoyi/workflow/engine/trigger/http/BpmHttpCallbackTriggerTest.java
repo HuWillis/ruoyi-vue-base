@@ -21,20 +21,35 @@ import static org.mockito.Mockito.*;
 /**
  * {@link BpmHttpCallbackTrigger} 的单元测试
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmHttpCallbackTriggerTest extends BaseMockitoUnitTest {
 
+    /**
+     * HTTP回调触发器。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private BpmHttpCallbackTrigger httpCallbackTrigger;
 
+    /**
+     * 模拟流程实例查询服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessInstanceQueryService processInstanceQueryService;
 
+    /**
+     * 核对 execute 在 bodyNull 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     @SuppressWarnings("unchecked")
     public void testExecute_bodyNull() {
-        // mock 方法
         ProcessInstance processInstance = mock(ProcessInstance.class);
         when(processInstanceQueryService.getProcessInstance("process-instance-1")).thenReturn(processInstance);
         // 准备参数：回调配置未配置 body
@@ -44,7 +59,6 @@ public class BpmHttpCallbackTriggerTest extends BaseMockitoUnitTest {
         setting.setCallbackTaskDefineKey("task1");
 
         try (MockedStatic<BpmHttpRequestUtils> httpRequestUtilsMockedStatic = mockStatic(BpmHttpRequestUtils.class)) {
-            // 调用
             httpCallbackTrigger.execute("process-instance-1", JsonUtils.toJsonString(setting));
 
             // 断言：body 为空时不会空指针，并追加回调的 taskDefineKey

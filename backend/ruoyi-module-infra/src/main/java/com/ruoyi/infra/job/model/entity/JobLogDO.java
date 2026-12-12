@@ -11,9 +11,10 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * 定时任务的执行日志
+ * 定时任务的执行日志，映射表 {@code infra_job_log}。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName("infra_job_log")
 @KeySequence("infra_job_log_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -27,57 +28,77 @@ import java.time.LocalDateTime;
 public class JobLogDO extends BaseDO {
 
     /**
-     * 日志编号
+     * 日志编号。
+     *
+     * @since 1.0.0
      */
     private Long id;
     /**
-     * 任务编号
+     * 任务编号。
      *
      * 关联 {@link JobDO#getId()}
+     *
+     * @since 1.0.0
      */
     private Long jobId;
     /**
-     * 处理器的名字
+     * 处理器的名字。
      *
      * 冗余字段 {@link JobDO#getHandlerName()}
+     *
+     * @since 1.0.0
      */
     private String handlerName;
     /**
-     * 处理器的参数
+     * 处理器的参数。
      *
      * 冗余字段 {@link JobDO#getHandlerParam()}
+     *
+     * @since 1.0.0
      */
     private String handlerParam;
     /**
-     * 第几次执行
+     * 第几次执行。
      *
      * 用于区分是不是重试执行。如果是重试执行，则 index 大于 1
+     *
+     * @since 1.0.0
      */
     private Integer executeIndex;
 
     /**
-     * 开始执行时间
+     * 开始执行时间。
+     *
+     * @since 1.0.0
      */
     private LocalDateTime beginTime;
     /**
-     * 结束执行时间
+     * 结束执行时间。
+     *
+     * @since 1.0.0
      */
     private LocalDateTime endTime;
     /**
-     * 执行时长，单位：毫秒
+     * 执行时长，单位：毫秒。
+     *
+     * @since 1.0.0
      */
     private Integer duration;
     /**
-     * 状态
+     * 状态。
      *
      * 枚举 {@link JobLogStatusEnum}
+     *
+     * @since 1.0.0
      */
     private Integer status;
     /**
-     * 结果数据
+     * 结果数据。
      *
      * 成功时，使用 {@link JobHandler#execute(String)} 的结果
      * 失败时，使用 {@link JobHandler#execute(String)} 的异常堆栈
+     *
+     * @since 1.0.0
      */
     private String result;
 

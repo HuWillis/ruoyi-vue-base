@@ -13,19 +13,38 @@ import org.springframework.data.redis.cache.RedisCacheWriter;
 import java.util.Set;
 
 /**
- * 多租户的 {@link RedisCacheManager} 实现类
+ * 多租户的 {@link RedisCacheManager} 实现类。
  *
  * 操作指定 name 的 {@link Cache} 时，自动拼接租户后缀，格式为 name + ":" + tenantId + 后缀
  *
- * @author airhead
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class TenantRedisCacheManager extends TimeoutRedisCacheManager {
 
+    /**
+     * 拆分。
+     *
+     * @since 1.0.0
+     */
     private static final String SPLIT = "#";
 
+    /**
+     * 不按租户隔离的缓存名称集合。
+     *
+     * @since 1.0.0
+     */
     private final Set<String> ignoreCaches;
 
+    /**
+     * 创建 TenantRedisCacheManager 实例并初始化缓存写入器、默认缓存配置。
+     *
+     * @param cacheWriter 缓存写入器
+     * @param defaultCacheConfiguration 默认缓存配置
+     * @param ignoreCaches 参与处理的元素集合
+     * @since 1.0.0
+     */
     public TenantRedisCacheManager(RedisCacheWriter cacheWriter,
                                    RedisCacheConfiguration defaultCacheConfiguration,
                                    Set<String> ignoreCaches) {
@@ -33,6 +52,11 @@ public class TenantRedisCacheManager extends TimeoutRedisCacheManager {
         this.ignoreCaches = ignoreCaches;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Cache getCache(String name) {
         String[] names = StrUtil.splitToArray(name, SPLIT);

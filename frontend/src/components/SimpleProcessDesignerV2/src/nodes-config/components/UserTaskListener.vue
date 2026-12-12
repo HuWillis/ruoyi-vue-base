@@ -44,22 +44,54 @@
 <script setup lang="ts">
 import HttpRequestParamSetting from './HttpRequestParamSetting.vue'
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: {
     type: Object,
     required: true
   },
+  /**
+   * 表单字段选项。
+   *
+   * @since 1.0.0
+   */
   formFieldOptions: {
     type: Object,
     required: true
   }
 })
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:modelValue'])
 const listenerFormRef = ref()
 const configForm = computed({
+  /**
+   * 读取当前值。
+   *
+   * @returns 当前值
+   * @since 1.0.0
+   */
   get() {
     return props.modelValue
   },
+  /**
+   * 写入新的绑定值。
+   *
+   * @param newValue - 新值
+   * @since 1.0.0
+   */
   set(newValue) {
     emit('update:modelValue', newValue)
   }
@@ -79,6 +111,12 @@ const taskListener = ref([
   }
 ])
 
+/**
+ * 根据当前规则校验输入。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const validate = async () => {
   if (!listenerFormRef) return false
   return await listenerFormRef.value.validate()

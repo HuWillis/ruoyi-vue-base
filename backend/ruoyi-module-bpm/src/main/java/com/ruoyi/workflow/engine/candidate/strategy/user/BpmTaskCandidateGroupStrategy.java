@@ -15,27 +15,48 @@ import java.util.Set;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
 /**
- * 用户组 {@link BpmTaskCandidateStrategy} 实现类
+ * 用户组 {@link BpmTaskCandidateStrategy} 实现类。
  *
- * @author kyle
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 public class BpmTaskCandidateGroupStrategy implements BpmTaskCandidateStrategy {
 
+    /**
+     * 用户组服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmUserGroupService userGroupService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmTaskCandidateStrategyEnum getStrategy() {
         return BpmTaskCandidateStrategyEnum.USER_GROUP;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validateParam(String param) {
         Set<Long> groupIds = StrUtils.splitToLongSet(param);
         userGroupService.validUserGroups(groupIds);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<Long> calculateUsers(String param) {
         Set<Long> groupIds = StrUtils.splitToLongSet(param);

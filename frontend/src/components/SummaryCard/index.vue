@@ -38,15 +38,59 @@ import { toNumber } from 'lodash-es'
 defineOptions({ name: 'SummaryCard' })
 
 defineProps({
+  /**
+   * 显示标题。
+   *
+   * @since 1.0.0
+   */
   title: { type: String, default: '' },
+  /**
+   * 悬停时的提示文字。
+   *
+   * @since 1.0.0
+   */
   tooltip: { type: String, default: '' },
+  /**
+   * 图标标识。
+   *
+   * @since 1.0.0
+   */
   icon: { type: String, default: '' },
+  /**
+   * 图标颜色。
+   *
+   * @since 1.0.0
+   */
   iconColor: { type: String, default: '' },
+  /**
+   * 图标背景颜色。
+   *
+   * @since 1.0.0
+   */
   iconBgColor: { type: String, default: '' },
+  /**
+   * 前缀。
+   *
+   * @since 1.0.0
+   */
   prefix: { type: String, default: '' },
+  /**
+   * 当前取值。
+   *
+   * @since 1.0.0
+   */
   value: { type: Number, default: 0 },
+  /**
+   * 保留的小数位数。
+   *
+   * @since 1.0.0
+   */
   decimals: { type: Number, default: 0 },
-  // 未传时不设默认值（原 .def(undefined) 即无默认值）
+  /**
+   * 未传时不设默认值（原 .def(undefined) 即无默认值）
+   *
+   * @since 1.0.0
+   */
   percent: { type: [Number, String] }
 })
 </script>

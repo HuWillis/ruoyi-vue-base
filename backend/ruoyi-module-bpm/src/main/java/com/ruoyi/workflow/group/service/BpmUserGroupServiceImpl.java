@@ -22,17 +22,28 @@ import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.USER_GROUP_
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.USER_GROUP_NOT_EXISTS;
 
 /**
- * 用户组 Service 实现类
+ * 用户组服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class BpmUserGroupServiceImpl implements BpmUserGroupService {
 
+    /**
+     * 用户组数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmUserGroupMapper userGroupMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createUserGroup(BpmUserGroupSaveReqVO createReqVO) {
         BpmUserGroupDO userGroup = BeanUtils.toBean(createReqVO, BpmUserGroupDO.class);
@@ -40,50 +51,87 @@ public class BpmUserGroupServiceImpl implements BpmUserGroupService {
         return userGroup.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateUserGroup(BpmUserGroupSaveReqVO updateReqVO) {
-        // 校验存在
         validateUserGroupExists(updateReqVO.getId());
-        // 更新
         BpmUserGroupDO updateObj = BeanUtils.toBean(updateReqVO, BpmUserGroupDO.class);
         userGroupMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteUserGroup(Long id) {
-        // 校验存在
         this.validateUserGroupExists(id);
-        // 删除
         userGroupMapper.deleteById(id);
     }
 
+    /**
+     * 校验用户组是否存在。
+     *
+     * @param id 编号
+     * @since 1.0.0
+     */
     private void validateUserGroupExists(Long id) {
         if (userGroupMapper.selectById(id) == null) {
             throw exception(USER_GROUP_NOT_EXISTS);
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmUserGroupDO getUserGroup(Long id) {
         return userGroupMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<BpmUserGroupDO> getUserGroupList(Collection<Long> ids) {
         return userGroupMapper.selectByIds(ids);
     }
 
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<BpmUserGroupDO> getUserGroupListByStatus(Integer status) {
         return userGroupMapper.selectListByStatus(status);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<BpmUserGroupDO> getUserGroupPage(BpmUserGroupPageReqVO pageReqVO) {
         return userGroupMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validUserGroups(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
@@ -92,7 +140,6 @@ public class BpmUserGroupServiceImpl implements BpmUserGroupService {
         // 获得用户组信息
         List<BpmUserGroupDO> userGroups = userGroupMapper.selectByIds(ids);
         Map<Long, BpmUserGroupDO> userGroupMap = convertMap(userGroups, BpmUserGroupDO::getId);
-        // 校验
         ids.forEach(id -> {
             BpmUserGroupDO userGroup = userGroupMap.get(id);
             if (userGroup == null) {

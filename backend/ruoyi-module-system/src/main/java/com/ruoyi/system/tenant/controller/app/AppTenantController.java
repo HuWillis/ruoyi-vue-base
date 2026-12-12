@@ -21,15 +21,33 @@ import org.springframework.web.bind.annotation.RestController;
 
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 应用端租户接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "用户 App - 租户")
 @RestController("appTenantController")
 @RequestMapping("/system/tenant")
 @Validated
 public class AppTenantController {
 
+    /**
+     * 租户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TenantService tenantService;
 
+    /**
+     * 使用域名，获取租户信息。
+     *
+     * @param website 域名
+     * @return 应用端租户 响应数据
+     * @since 1.0.0
+     */
     @GetMapping("/get-by-website")
     @PermitAll
     @TenantIgnore

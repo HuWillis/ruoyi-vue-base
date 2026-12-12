@@ -15,18 +15,29 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.List;
 
 /**
- * 操作日志 ILogRecordService 实现类
+ * 操作日志 ILogRecordService 实现类。
  *
  * 基于 {@link OperateLogCommonApi} 实现，记录操作日志
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class LogRecordServiceImpl implements ILogRecordService {
 
+    /**
+     * 操作日志跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OperateLogCommonApi operateLogApi;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void record(LogRecord logRecord) {
         OperateLogCreateReqDTO reqDTO = new OperateLogCreateReqDTO();
@@ -47,6 +58,12 @@ public class LogRecordServiceImpl implements ILogRecordService {
         }
     }
 
+    /**
+     * 填充用户字段。
+     *
+     * @param reqDTO 系统操作日志 Create Request DTO
+     * @since 1.0.0
+     */
     private static void fillUserFields(OperateLogCreateReqDTO reqDTO) {
         // 使用 SecurityFrameworkUtils。因为要考虑，rpc、mq、job，它其实不是 web；
         LoginUser loginUser = SecurityFrameworkUtils.getLoginUser();
@@ -57,6 +74,13 @@ public class LogRecordServiceImpl implements ILogRecordService {
         reqDTO.setUserType(loginUser.getUserType());
     }
 
+    /**
+     * 填充模块字段。
+     *
+     * @param reqDTO 系统操作日志 Create Request DTO
+     * @param logRecord 日志记录
+     * @since 1.0.0
+     */
     public static void fillModuleFields(OperateLogCreateReqDTO reqDTO, LogRecord logRecord) {
         reqDTO.setType(logRecord.getType()); // 大模块类型，例如：CRM 客户
         reqDTO.setSubType(logRecord.getSubType());// 操作名称，例如：转移客户
@@ -65,6 +89,12 @@ public class LogRecordServiceImpl implements ILogRecordService {
         reqDTO.setExtra(logRecord.getExtra()); // 拓展字段，有些复杂的业务，需要记录一些字段 ( JSON 格式 )，例如说，记录订单编号，{ orderId: "1"}
     }
 
+    /**
+     * 填充请求字段。
+     *
+     * @param reqDTO 系统操作日志 Create Request DTO
+     * @since 1.0.0
+     */
     private static void fillRequestFields(OperateLogCreateReqDTO reqDTO) {
         // 获得 Request 对象
         HttpServletRequest request = ServletUtils.getRequest();
@@ -78,11 +108,21 @@ public class LogRecordServiceImpl implements ILogRecordService {
         reqDTO.setUserAgent(ServletUtils.getUserAgent(request));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<LogRecord> queryLog(String bizNo, String type) {
         throw new UnsupportedOperationException("使用 OperateLogApi 进行操作日志的查询");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<LogRecord> queryLogByBizNo(String bizNo, String type, String subType) {
         throw new UnsupportedOperationException("使用 OperateLogApi 进行操作日志的查询");

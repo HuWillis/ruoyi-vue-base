@@ -9,15 +9,19 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * bpm 模块的 web 组件的 Configuration
+ * bpm 模块的 web 组件的 Configuration。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Configuration(proxyBeanMethods = false)
 public class BpmWebConfiguration {
 
     /**
-     * bpm 模块的 API 分组
+     * bpm 模块的 API 分组。
+     *
+     * @return 交由 Spring 管理的 GroupedOpenApi 实例
+     * @since 1.0.0
      */
     @Bean
     public GroupedOpenApi bpmGroupedOpenApi() {
@@ -25,7 +29,10 @@ public class BpmWebConfiguration {
     }
 
     /**
-     * 配置 Flowable Web 过滤器
+     * 配置 Flowable Web 过滤器。
+     *
+     * @return 交由 Spring 管理的 FilterRegistrationBean 实例
+     * @since 1.0.0
      */
     @Bean
     public FilterRegistrationBean<FlowableWebFilter> flowableWebFilter() {

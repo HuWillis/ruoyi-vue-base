@@ -11,12 +11,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * {@link PageUtils} 的单元测试
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class PageUtilsTest {
 
+    /**
+     * 核对 buildPageResult 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildPageResult() {
-        // 准备参数
         PageParam pageParam = new PageParam();
         pageParam.setPageSize(2);
         List<Integer> list = List.of(1, 2, 3);
@@ -32,6 +39,11 @@ public class PageUtilsTest {
         assertEquals(List.of(1, 2, 3), list);
     }
 
+    /**
+     * 验证 buildPageResult 对空集合的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildPageResult_empty() {
         PageParam pageParam = new PageParam();
@@ -39,6 +51,11 @@ public class PageUtilsTest {
         assertTrue(PageUtils.buildPageResult(pageParam, null).getList().isEmpty());
     }
 
+    /**
+     * 验证 buildPageResult 在 pastLastPage 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildPageResult_pastLastPage() {
         PageParam pageParam = new PageParam();
@@ -51,6 +68,11 @@ public class PageUtilsTest {
         assertTrue(result.getList().isEmpty());
     }
 
+    /**
+     * 核对 buildPageResult 在 noPagination 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildPageResult_noPagination() {
         PageParam pageParam = new PageParam();

@@ -32,24 +32,45 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 监听 {@link Task} 的开始与完成
+ * 监听 {@link Task} 的开始与完成。
  *
- * @author jason
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 @Slf4j
 public class BpmTaskEventListener extends AbstractFlowableEngineEventListener {
 
+    /**
+     * 流程模型接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 延迟加载，避免循环依赖
     private BpmModelService modelService;
+    /**
+     * 流程任务实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 解决循环依赖
     private BpmTaskQueryService taskQueryService;
+    /**
+     * 流程任务实例变更服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 解决循环依赖
     private BpmTaskUpdateService taskUpdateService;
 
+    /**
+     * 需要监听的任务事件集合。
+     *
+     * @since 1.0.0
+     */
     public static final Set<FlowableEngineEventType> TASK_EVENTS = ImmutableSet.<FlowableEngineEventType>builder()
             .add(FlowableEngineEventType.TASK_CREATED)
             .add(FlowableEngineEventType.TASK_ASSIGNED)
@@ -58,28 +79,53 @@ public class BpmTaskEventListener extends AbstractFlowableEngineEventListener {
             .add(FlowableEngineEventType.TIMER_FIRED) // 监听审批超时
             .build();
 
+    /**
+     * 创建 BpmTaskEventListener 实例。
+     *
+     * @since 1.0.0
+     */
     public BpmTaskEventListener() {
         super(TASK_EVENTS);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void taskCreated(FlowableEngineEntityEvent event) {
         Task entity = (Task) event.getEntity();
         FlowableUtils.execute(entity.getTenantId(), () -> taskUpdateService.processTaskCreated(entity));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void taskAssigned(FlowableEngineEntityEvent event) {
         Task entity = (Task) event.getEntity();
         FlowableUtils.execute(entity.getTenantId(), () -> taskUpdateService.processTaskAssigned(entity));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void taskCompleted(FlowableEngineEntityEvent event) {
         Task entity = (Task) event.getEntity();
         FlowableUtils.execute(entity.getTenantId(), () -> taskUpdateService.processTaskCompleted(entity));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void activityCancelled(FlowableActivityCancelledEvent event) {
         List<HistoricActivityInstance> activityList = taskQueryService.getHistoricActivityListByExecutionId(event.getExecutionId());
@@ -96,6 +142,11 @@ public class BpmTaskEventListener extends AbstractFlowableEngineEventListener {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("PatternVariableCanBeUsed")
     protected void timerFired(FlowableEngineEntityEvent event) {

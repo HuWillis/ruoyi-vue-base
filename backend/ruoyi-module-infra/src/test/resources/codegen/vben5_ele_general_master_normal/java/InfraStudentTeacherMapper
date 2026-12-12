@@ -10,21 +10,43 @@ import com.ruoyi.infra.demo.model.entity.InfraStudentTeacherDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 学生班主任 Mapper
+ * 学生班主任数据访问接口
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Mapper
 public interface InfraStudentTeacherMapper extends BaseMapperX<InfraStudentTeacherDO> {
 
+    /**
+     * 按条件查询匹配的记录。
+     *
+     * @param studentId 关联字段值
+     * @return 查询命中的记录
+     * @since 1.0.0
+     */
     default InfraStudentTeacherDO selectByStudentId(Long studentId) {
         return selectOne(InfraStudentTeacherDO::getStudentId, studentId);
     }
 
+    /**
+     * 按关联键删除子表记录。
+     *
+     * @param studentId 关联字段值
+     * @return 删除的记录数
+     * @since 1.0.0
+     */
     default int deleteByStudentId(Long studentId) {
         return delete(InfraStudentTeacherDO::getStudentId, studentId);
     }
 
+	/**
+	 * 按关联键删除子表记录。
+	 *
+	 * @param studentIds 关联字段值
+	 * @return 删除的记录数
+	 * @since 1.0.0
+	 */
 	default int deleteByStudentIds(List<Long> studentIds) {
 	    return deleteBatch(InfraStudentTeacherDO::getStudentId, studentIds);
 	}

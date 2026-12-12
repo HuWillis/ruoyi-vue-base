@@ -1,7 +1,19 @@
+/**
+ * 判断输入是否为数组。
+ *
+ * @param obj - 待处理对象
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isArray = function (obj: any): boolean {
   return Object.prototype.toString.call(obj) === '[object Array]'
 }
 
+/**
+ * 初始化日志输出工具。
+ *
+ * @since 1.0.0
+ */
 const Logger = () => {}
 
 Logger.typeColor = function (type: string) {

@@ -48,12 +48,42 @@ defineOptions({ name: 'DictSelect' })
 
 const attrs = useAttrs()
 
-// 接受父组件参数
+/**
+ * 接受父组件参数。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface Props {
-  dictType: string // 字典类型
-  modelValue?: any // 选中值，由 form-create 默认 modelValue 绑定
-  valueType?: 'str' | 'int' | 'bool' // 字典值类型
-  selectType?: 'select' | 'radio' | 'checkbox' // 选择器类型，下拉框 select、多选框 checkbox、单选框 radio
+  /**
+   * 字典类型。
+   *
+   * @since 1.0.0
+   */
+  dictType: string
+  /**
+   * 选中值，由 form-create 默认 modelValue 绑定。
+   *
+   * @since 1.0.0
+   */
+  modelValue?: any
+  /**
+   * 字典值类型。
+   *
+   * @since 1.0.0
+   */
+  valueType?: 'str' | 'int' | 'bool'
+  /**
+   * 选择器类型，下拉框 select、多选框 checkbox、单选框 radio。
+   *
+   * @since 1.0.0
+   */
+  selectType?: 'select' | 'radio' | 'checkbox'
+  /**
+   * 表单设计器注入的上下文。
+   *
+   * @since 1.0.0
+   */
   formCreateInject?: any
 }
 
@@ -62,6 +92,11 @@ const props = withDefaults(defineProps<Props>(), {
   selectType: 'select'
 })
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
   (e: 'update:modelValue', value: any): void
 }>()
@@ -76,7 +111,11 @@ watch(
   { immediate: true }
 )
 
-// 获得字典配置
+/**
+ * 获得字典配置。
+ *
+ * @since 1.0.0
+ */
 const getDictOptions = computed(() => {
   switch (props.valueType) {
     case 'str':
@@ -90,6 +129,12 @@ const getDictOptions = computed(() => {
   }
 })
 
+/**
+ * 同步用户修改后的值。
+ *
+ * @param value - 当前取值
+ * @since 1.0.0
+ */
 const handleChange = (value: any) => {
   emit('update:modelValue', value)
 }

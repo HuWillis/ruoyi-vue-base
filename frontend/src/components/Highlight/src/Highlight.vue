@@ -7,11 +7,24 @@ export default defineComponent({
     tag: { type: String, default: 'span' },
     keys: {
       type: Array as PropType<string[]>,
+      /**
+       * 为 keys 提供未传入属性时的默认值。
+       *
+       * @returns 独立的空数组
+       * @since 1.0.0
+       */
       default: () => []
     },
     color: { type: String, default: 'var(--el-color-primary)' }
   },
   emits: ['click'],
+  /**
+   * 初始化组件的响应式状态与事件处理器。
+   *
+   * @param props - 组件接收的属性
+   * @returns 组件渲染函数或公开给模板的状态
+   * @since 1.0.0
+   */
   setup(props, { emit, slots }) {
     const instance = getCurrentInstance()
 
@@ -28,6 +41,12 @@ export default defineComponent({
         ? {
             role: 'button',
             tabindex: 0,
+            /**
+             * 向父组件发送 click 事件。
+             *
+             * @param event - 触发操作的事件
+             * @since 1.0.0
+             */
             onKeydown: (event: KeyboardEvent) => {
               if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault()
@@ -40,6 +59,11 @@ export default defineComponent({
         'span',
         {
           ...keyboardProps,
+          /**
+           * 响应点击。
+           *
+           * @since 1.0.0
+           */
           onClick: () => {
             emit('click', key)
           },

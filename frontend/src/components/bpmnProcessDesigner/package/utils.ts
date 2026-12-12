@@ -1,5 +1,19 @@
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
-// 创建监听器实例
+/**
+ * 创建监听器实例。
+ *
+ * @param options - 可选项列表
+ * @param isTask - is任务
+ * @param prefix - 前缀
+ * @returns 创建的监听器实例
+ * @since 1.0.0
+ */
 export function createListenerObject(options, isTask, prefix) {
   const listenerObj = Object.create(null)
   listenerObj.event = options.event
@@ -40,14 +54,28 @@ export function createListenerObject(options, isTask, prefix) {
   )
 }
 
-// 创建 监听器的注入字段 实例
+/**
+ * 创建 监听器的注入字段 实例。
+ *
+ * @param option - 当前选项
+ * @param prefix - 前缀
+ * @returns 创建的 监听器的注入字段 实例
+ * @since 1.0.0
+ */
 export function createFieldObject(option, prefix) {
   const { name, fieldType, string, expression } = option
   const fieldConfig = fieldType === 'string' ? { name, string } : { name, expression }
   return bpmnInstances().moddle.create(`${prefix}:Field`, fieldConfig)
 }
 
-// 创建脚本实例
+/**
+ * 创建脚本实例。
+ *
+ * @param options - 可选项列表
+ * @param prefix - 前缀
+ * @returns 创建的脚本实例
+ * @since 1.0.0
+ */
 export function createScriptObject(options, prefix) {
   const { scriptType, scriptFormat, value, resource } = options
   const scriptConfig =
@@ -55,7 +83,13 @@ export function createScriptObject(options, prefix) {
   return bpmnInstances().moddle.create(`${prefix}:Script`, scriptConfig)
 }
 
-// 更新元素扩展属性
+/**
+ * 将扩展属性写回当前流程元素。
+ *
+ * @param element - 目标元素
+ * @param extensionList - 扩展列表
+ * @since 1.0.0
+ */
 export function updateElementExtensions(element, extensionList) {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: extensionList
@@ -66,7 +100,14 @@ export function updateElementExtensions(element, extensionList) {
   })
 }
 
-// 创建一个id
+/**
+ * 生成唯一标识。
+ *
+ * @param length - 长度
+ * @param chars - 待处理的字符集合
+ * @returns 处理结果
+ * @since 1.0.0
+ */
 export function uuid(length = 8, chars?) {
   let result = ''
   const charsString = chars || '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'

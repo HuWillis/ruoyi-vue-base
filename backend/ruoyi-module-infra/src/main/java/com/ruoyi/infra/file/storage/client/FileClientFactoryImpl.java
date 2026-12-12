@@ -9,19 +9,28 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * 文件客户端的工厂实现类
+ * 文件客户端的工厂实现类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class FileClientFactoryImpl implements FileClientFactory {
 
     /**
-     * 文件客户端 Map
+     * 文件客户端 Map。
+     *
      * key：配置编号
+     *
+     * @since 1.0.0
      */
     private final ConcurrentMap<Long, AbstractFileClient<?>> clients = new ConcurrentHashMap<>();
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public FileClient getFileClient(Long configId) {
         AbstractFileClient<?> client = clients.get(configId);
@@ -31,6 +40,11 @@ public class FileClientFactoryImpl implements FileClientFactory {
         return client;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("unchecked")
     public <Config extends FileClientConfig> void createOrUpdateFileClient(Long configId, Integer storage, Config config) {
@@ -44,6 +58,16 @@ public class FileClientFactoryImpl implements FileClientFactory {
         }
     }
 
+    /**
+     * 创建文件客户端。
+     *
+     * @param <Config> Config 对应的类型参数
+     * @param configId 配置编号
+     * @param storage 存储器
+     * @param config 配置项
+     * @return 指定存储类型的文件客户端
+     * @since 1.0.0
+     */
     @SuppressWarnings("unchecked")
     private <Config extends FileClientConfig> AbstractFileClient<Config> createFileClient(
             Long configId, Integer storage, Config config) {

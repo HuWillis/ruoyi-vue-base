@@ -1,16 +1,36 @@
+/**
+ * 加载对应环境的客户端参数并配置开发代理、样式注入和生产分包。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 import { dirname, relative, resolve } from 'path'
 import type { ConfigEnv, UserConfig } from 'vite'
 import { loadEnv, normalizePath } from 'vite'
 import { createVitePlugins } from './build/vite'
 import { exclude, include } from './build/vite/optimize'
-// 当前执行node命令时文件夹的地址(工作目录)
+// 以执行 Vite 的目录为根目录，统一解析别名与环境文件。
 const root = process.cwd()
 
-// 路径查找
+/**
+ * 以当前项目目录为基准解析文件路径。
+ *
+ * @param dir - 相对项目根目录的路径
+ * @returns 文件在项目中的绝对路径
+ * @since 1.0.0
+ */
 function pathResolve(dir: string) {
   return resolve(root, '.', dir)
 }
 
+/**
+ * 从当前样式文件计算Sass模块的相对导入路径。
+ *
+ * @param filename - 文件名
+ * @param targetPath - 目标路径
+ * @returns 可用于Sass导入的相对路径
+ * @since 1.0.0
+ */
 function getRelativeScssUsePath(filename: string, targetPath: string) {
   const cleanFilename = filename.split('?')[0]
   const relativePath = normalizePath(relative(dirname(cleanFilename), targetPath))
@@ -31,9 +51,9 @@ export default ({ command, mode }: ConfigEnv): UserConfig => {
     .filter(Boolean)
   return {
     base: env.VITE_BASE_PATH,
-    // 服务端渲染
+    // 开发服务器仅监听本机，文档和管理接口请求转发到同一后端。
     server: {
-      port: env.VITE_PORT, // 端口号
+      port: env.VITE_PORT,
       host: '127.0.0.1',
       open: env.VITE_OPEN === 'true',
       proxy: {
@@ -48,15 +68,23 @@ export default ({ command, mode }: ConfigEnv): UserConfig => {
         }
       }
     },
-    // 项目使用的vite插件。 单独提取到build/vite/plugin中管理
+    // 插件按构建环境选择，注册顺序由 build/vite 统一管理。
     plugins: createVitePlugins(isBuild, env),
     css: {
       lightningcss: {
-        // Preserve legacy star-hack declarations by stripping invalid syntax during minification.
+        // 压缩时兼容旧样式表中的星号前缀声明。
         errorRecovery: true
       },
       preprocessorOptions: {
         scss: {
+          /**
+           * 为样式入口注入共享变量。
+           *
+           * @param source - 来源对象
+           * @param filename - 文件名
+           * @returns 补充共享依赖的样式源码
+           * @since 1.0.0
+           */
           additionalData: (source: string, filename: string) => {
             const normalizedFilename = normalizePath(filename)
             // Windows 下更容易触发重复注入：定义或显式转导变量的文件，不能再次注入同一个

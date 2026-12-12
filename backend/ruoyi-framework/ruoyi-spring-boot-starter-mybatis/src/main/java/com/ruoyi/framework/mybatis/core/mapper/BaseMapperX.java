@@ -40,40 +40,75 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 在 MyBatis Plus 的 BaseMapper 的基础上拓展，提供更多的能力
+ * 在 MyBatis Plus 的 BaseMapper 的基础上拓展，提供更多的能力。
  *
  * 1. {@link BaseMapper} 为 MyBatis Plus 的基础接口，提供基础的 CRUD 能力
  * 2. {@link MPJBaseMapper} 为 MyBatis Plus Join 的基础接口，提供连表 Join 能力
+ *
+ * @param <T> 数据类型
+ * @author HuWillis
+ * @since 1.0.0
  */
 public interface BaseMapperX<T> extends MPJBaseMapper<T> {
 
     /**
-     * Wrapper 的 set(column, null, mapping) 使用：显式声明 VARCHAR 类型
+     * Wrapper 的 set(column, null, mapping) 使用：显式声明 VARCHAR 类型。
      *
      * 原因：未指定 jdbcType 时，null 值按 MyBatis 的 jdbcTypeForNull（默认 OTHER）传入，Oracle、达梦等数据库可能报错
+     *
+     * @since 1.0.0
      */
     String JDBC_TYPE_VARCHAR = "jdbcType=VARCHAR";
     /**
-     * Wrapper 的 set(column, null, mapping) 使用：显式声明 INTEGER 类型，用于整数字段
+     * Wrapper 的 set(column, null, mapping) 使用：显式声明 INTEGER 类型，用于整数字段。
      *
      * 原因：同 {@link #JDBC_TYPE_VARCHAR}；整数字段不能用 VARCHAR，否则 PostgreSQL 等强类型数据库会报类型不匹配
+     *
+     * @since 1.0.0
      */
     String JDBC_TYPE_INTEGER = "jdbcType=INTEGER";
     /**
-     * Wrapper 的 set(column, null, mapping) 使用：显式声明 DOUBLE 类型，用于浮点数字段
+     * Wrapper 的 set(column, null, mapping) 使用：显式声明 DOUBLE 类型，用于浮点数字段。
      *
      * 原因：同 {@link #JDBC_TYPE_INTEGER}
+     *
+     * @since 1.0.0
      */
     String JDBC_TYPE_DOUBLE = "jdbcType=DOUBLE";
 
+    /**
+     * 按查询条件分页读取记录。
+     *
+     * @param pageParam 分页参数
+     * @param queryWrapper 查询条件
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     default PageResult<T> selectPage(SortablePageParam pageParam, @Param("ew") Wrapper<T> queryWrapper) {
         return selectPage(pageParam, pageParam.getSortingFields(), queryWrapper);
     }
 
+    /**
+     * 按查询条件分页读取记录。
+     *
+     * @param pageParam 分页参数
+     * @param queryWrapper 查询条件
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     default PageResult<T> selectPage(PageParam pageParam, @Param("ew") Wrapper<T> queryWrapper) {
         return selectPage(pageParam, null, queryWrapper);
     }
 
+    /**
+     * 按查询条件分页读取记录。
+     *
+     * @param pageParam 分页参数
+     * @param sortingFields 参与处理的元素集合
+     * @param queryWrapper 查询条件
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     default PageResult<T> selectPage(PageParam pageParam, Collection<SortingField> sortingFields, @Param("ew") Wrapper<T> queryWrapper) {
         // 特殊：不分页，直接查询全部
         if (PageParam.PAGE_SIZE_NONE.equals(pageParam.getPageSize())) {
@@ -89,6 +124,16 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
         return new PageResult<>(mpPage.getRecords(), mpPage.getTotal());
     }
 
+    /**
+     * 分页查询关联表中的记录。
+     *
+     * @param <D> 目标对象类型
+     * @param pageParam 分页参数
+     * @param clazz 目标类型
+     * @param lambdaWrapper 类型安全的查询条件
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     default <D> PageResult<D> selectJoinPage(PageParam pageParam, Class<D> clazz, MPJLambdaWrapper<T> lambdaWrapper) {
         // 特殊：不分页，直接查询全部
         if (PageParam.PAGE_SIZE_NONE.equals(pageParam.getPageSize())) {
@@ -106,11 +151,12 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
     /**
      * 执行分页查询并返回结果。
      *
+     * @param <D> 结果集的泛型类型
      * @param pageParam 分页参数，包含页码、每页条数和排序字段信息。如果 pageSize 为 {@link PageParam#PAGE_SIZE_NONE}，则不分页，直接查询所有数据。
-     * @param clazz     结果集的类类型
+     * @param clazz 结果集的类类型
      * @param lambdaWrapper MyBatis Plus Join 查询条件包装器
-     * @param <D>       结果集的泛型类型
      * @return 返回分页查询的结果，包括总记录数和当前页的数据列表
+     * @since 1.0.0
      */
     default <D> PageResult<D> selectJoinPage(SortablePageParam pageParam, Class<D> clazz, MPJLambdaWrapper<T> lambdaWrapper) {
         // 特殊：不分页，直接查询全部
@@ -126,6 +172,16 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
         return new PageResult<>(mpPage.getRecords(), mpPage.getTotal());
     }
 
+    /**
+     * 分页查询关联表中的记录。
+     *
+     * @param <DTO> DTO 对应的类型参数
+     * @param pageParam 分页参数
+     * @param resultTypeClass 结果类型类
+     * @param joinQueryWrapper 关联查询条件
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     default <DTO> PageResult<DTO> selectJoinPage(PageParam pageParam, Class<DTO> resultTypeClass, MPJBaseJoin<T> joinQueryWrapper) {
         IPage<DTO> mpPage = MyBatisUtils.buildPage(pageParam);
         selectJoinPage(mpPage, resultTypeClass, joinQueryWrapper);
@@ -133,40 +189,103 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
         return new PageResult<>(mpPage.getRecords(), mpPage.getTotal());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("unchecked")
     default Map<String, Object> selectJoinMap(@Param(Constants.WRAPPER) MPJBaseJoin<T> wrapper) {
         return selectJoinOne(CaseInsensitiveResultMap.class, wrapper);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("unchecked")
     default List<Map<String, Object>> selectJoinMaps(@Param(Constants.WRAPPER) MPJBaseJoin<T> wrapper) {
         return (List<Map<String, Object>>) ((Object) selectJoinList(CaseInsensitiveResultMap.class, wrapper));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     default <P extends IPage<Map<String, Object>>> P selectJoinMapsPage(P page, @Param(Constants.WRAPPER) MPJBaseJoin<T> wrapper) {
         return (P) selectJoinPage((IPage) page, CaseInsensitiveResultMap.class, wrapper);
     }
 
+    /**
+     * 查询满足条件的单条记录。
+     *
+     * @param field 字段
+     * @param value 值
+     * @return 匹配的记录，未找到时为 null
+     * @since 1.0.0
+     */
     default T selectOne(String field, Object value) {
         return selectOne(new QueryWrapper<T>().eq(field, value));
     }
 
+    /**
+     * 查询满足条件的单条记录。
+     *
+     * @param field 字段
+     * @param value 值
+     * @return 匹配的记录，未找到时为 null
+     * @since 1.0.0
+     */
     default T selectOne(SFunction<T, ?> field, Object value) {
         return selectOne(new LambdaQueryWrapper<T>().eq(field, value));
     }
 
+    /**
+     * 查询满足条件的单条记录。
+     *
+     * @param field1 字段1
+     * @param value1 值1
+     * @param field2 字段2
+     * @param value2 值2
+     * @return 匹配的记录，未找到时为 null
+     * @since 1.0.0
+     */
     default T selectOne(String field1, Object value1, String field2, Object value2) {
         return selectOne(new QueryWrapper<T>().eq(field1, value1).eq(field2, value2));
     }
 
+    /**
+     * 查询满足条件的单条记录。
+     *
+     * @param field1 字段1
+     * @param value1 值1
+     * @param field2 字段2
+     * @param value2 值2
+     * @return 匹配的记录，未找到时为 null
+     * @since 1.0.0
+     */
     default T selectOne(SFunction<T, ?> field1, Object value1, SFunction<T, ?> field2, Object value2) {
         return selectOne(new LambdaQueryWrapper<T>().eq(field1, value1).eq(field2, value2));
     }
 
+    /**
+     * 查询满足条件的单条记录。
+     *
+     * @param field1 字段1
+     * @param value1 值1
+     * @param field2 字段2
+     * @param value2 值2
+     * @param field3 字段3
+     * @param value3 值3
+     * @return 匹配的记录，未找到时为 null
+     * @since 1.0.0
+     */
     default T selectOne(SFunction<T, ?> field1, Object value1, SFunction<T, ?> field2, Object value2,
                         SFunction<T, ?> field3, Object value3) {
         return selectOne(new LambdaQueryWrapper<T>().eq(field1, value1).eq(field2, value2).eq(field3, value3));
@@ -175,12 +294,13 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
     // ========== 锁定读：需要在事务中调用；Wrapper 不能使用 last、groupBy、having、参数别名 ==========
 
     /**
-     * 获得满足条件的一条记录，并使用 FOR UPDATE 锁定。
+     * 获取满足条件的一条记录，并使用 FOR UPDATE 锁定。
      *
      * 注意：需要在事务中调用，否则锁会立即释放；多于 1 条时抛出 {@link TooManyResultsException}（已锁定的记录在事务结束时释放）
      *
      * @param queryWrapper 查询条件
      * @return 实体
+     * @since 1.0.0
      */
     default T selectOneForUpdate(LambdaQueryWrapper<T> queryWrapper) {
         List<T> list = selectListForUpdate(queryWrapper);
@@ -190,35 +310,82 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
         return CollUtil.getFirst(list);
     }
 
+    /**
+     * 查询单条记录并加锁，供当前事务后续更新。
+     *
+     * @param field 字段
+     * @param value 值
+     * @return 匹配的记录，未找到时为 null
+     * @since 1.0.0
+     */
     default T selectOneForUpdate(SFunction<T, ?> field, Object value) {
         return selectOneForUpdate(new LambdaQueryWrapper<T>().eq(field, value));
     }
 
+    /**
+     * 查询单条记录并加锁，供当前事务后续更新。
+     *
+     * @param field1 字段1
+     * @param value1 值1
+     * @param field2 字段2
+     * @param value2 值2
+     * @return 匹配的记录，未找到时为 null
+     * @since 1.0.0
+     */
     default T selectOneForUpdate(SFunction<T, ?> field1, Object value1, SFunction<T, ?> field2, Object value2) {
         return selectOneForUpdate(new LambdaQueryWrapper<T>().eq(field1, value1).eq(field2, value2));
     }
 
+    /**
+     * 查询单条记录并加锁，供当前事务后续更新。
+     *
+     * @param field1 字段1
+     * @param value1 值1
+     * @param field2 字段2
+     * @param value2 值2
+     * @param field3 字段3
+     * @param value3 值3
+     * @return 匹配的记录，未找到时为 null
+     * @since 1.0.0
+     */
     default T selectOneForUpdate(SFunction<T, ?> field1, Object value1, SFunction<T, ?> field2, Object value2,
                                  SFunction<T, ?> field3, Object value3) {
         return selectOneForUpdate(new LambdaQueryWrapper<T>().eq(field1, value1).eq(field2, value2).eq(field3, value3));
     }
 
     /**
-     * 获得满足条件的全部记录，并使用 FOR UPDATE 锁定。
+     * 获取满足条件的全部记录，并使用 FOR UPDATE 锁定。
      *
      * 注意：需要在事务中调用，否则锁会立即释放；返回顺序为 queryWrapper 的排序，未设置时不排序
      *
      * @param queryWrapper 查询条件
      * @return 实体列表
+     * @since 1.0.0
      */
     default List<T> selectListForUpdate(LambdaQueryWrapper<T> queryWrapper) {
         return selectListByForUpdateMethod(SelectForUpdateMethod.Kind.LOCK, queryWrapper, null);
     }
 
+    /**
+     * 锁定查询命中的记录，供当前事务后续更新。
+     *
+     * @param field 字段
+     * @param value 值
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     default List<T> selectListForUpdate(SFunction<T, ?> field, Object value) {
         return selectListForUpdate(new LambdaQueryWrapper<T>().eq(field, value));
     }
 
+    /**
+     * 锁定查询命中的记录，供当前事务后续更新。
+     *
+     * @param field 字段
+     * @param values 值集合
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     default List<T> selectListForUpdate(SFunction<T, ?> field, Collection<?> values) {
         if (CollUtil.isEmpty(values)) {
             return CollUtil.newArrayList();
@@ -245,6 +412,13 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
      * @return 实体
      */
     // DONE @AI：方法内注释噢；（处理：已按“情况一 非 Oracle 单条锁定、情况二 Oracle 2.1～2.3 候选、加锁、重读”补充步骤注释）
+    /**
+     * 查询首条匹配记录并为更新加锁。
+     *
+     * @param queryWrapper 查询条件
+     * @return 加锁后的首条匹配记录，未找到时为null，无结果时为 null
+     * @since 1.0.0
+     */
     default T selectFirstOneForUpdate(LambdaQueryWrapper<T> queryWrapper) {
         // 情况一：非 Oracle，单条 LIMIT 1 FOR UPDATE 锁定首行（SQL Server 由 ForUpdateInnerInterceptor 改写）
         DbType dbType = JdbcUtils.getDbType();
@@ -279,12 +453,14 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
 
     // DONE @AI：方法内注释噢；（处理：已补充校验、构建参数、执行内置查询三步注释）
     /**
-     * 执行锁定读的内置查询，见 {@link SelectForUpdateMethod}
+     * 执行锁定读的内置查询，见 {@link SelectForUpdateMethod}。
      *
-     * @param kind         内置查询的类型
+     * @param <E> 元素类型
+     * @param kind 内置查询的类型
      * @param queryWrapper 查询条件
-     * @param id           主键；仅 {@link SelectForUpdateMethod.Kind#LOCK} 使用，为 null 时不限制
+     * @param id 主键；仅 {@link SelectForUpdateMethod.Kind#LOCK} 使用，为 null 时不限制
      * @return 实体或主键列表
+     * @since 1.0.0
      */
     private <E> List<E> selectListByForUpdateMethod(SelectForUpdateMethod.Kind kind, LambdaQueryWrapper<T> queryWrapper,
                                                     Object id) {
@@ -306,9 +482,10 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
     // DONE @AI：方法内注释噢；（处理：已补充 last、groupBy/having、参数别名的校验注释）
     // DONE @AI：notequals；isNotEmpty 等等，减少取反；（处理：已改为 ObjectUtil.notEqual、CollUtil.isNotEmpty）
     /**
-     * 校验锁定读的查询条件：内置查询只使用实体条件、普通条件与排序
+     * 校验锁定读的查询条件：内置查询只使用实体条件、普通条件与排序。
      *
      * @param queryWrapper 查询条件
+     * @since 1.0.0
      */
     private void checkForUpdateWrapper(LambdaQueryWrapper<T> queryWrapper) {
         if (queryWrapper == null) {
@@ -330,13 +507,14 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
     }
 
     /**
-     * 获取满足条件的第 1 条记录
+     * 获取满足条件的第 1 条记录。
      *
      * 目的：解决并发场景下，插入多条记录后，使用 selectOne 会报错的问题
      *
      * @param field 字段名
      * @param value 字段值
      * @return 实体
+     * @since 1.0.0
      */
     default T selectFirstOne(SFunction<T, ?> field, Object value) {
         List<T> list = selectList(new LambdaQueryWrapper<T>().eq(field, value));
@@ -344,20 +522,43 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
     }
 
     /**
-     * 获取满足条件的第 1 条记录
+     * 获取满足条件的第 1 条记录。
      *
      * @param queryWrapper 查询条件
      * @return 实体
+     * @since 1.0.0
      */
     default T selectFirstOne(LambdaQueryWrapper<T> queryWrapper) {
         return selectFirstOne((Wrapper<T>) queryWrapper);
     }
 
+    /**
+     * 读取查询命中的第一条记录。
+     *
+     * @param field1 字段1
+     * @param value1 值1
+     * @param field2 字段2
+     * @param value2 值2
+     * @return 首条匹配记录，未找到时为null
+     * @since 1.0.0
+     */
     default T selectFirstOne(SFunction<T, ?> field1, Object value1, SFunction<T, ?> field2, Object value2) {
         List<T> list = selectList(new LambdaQueryWrapper<T>().eq(field1, value1).eq(field2, value2));
         return CollUtil.getFirst(list);
     }
 
+    /**
+     * 读取查询命中的第一条记录。
+     *
+     * @param field1 字段1
+     * @param value1 值1
+     * @param field2 字段2
+     * @param value2 值2
+     * @param field3 字段3
+     * @param value3 值3
+     * @return 首条匹配记录，未找到时为null
+     * @since 1.0.0
+     */
     default T selectFirstOne(SFunction<T,?> field1, Object value1, SFunction<T,?> field2, Object value2,
                              SFunction<T,?> field3, Object value3) {
         List<T> list = selectList(new LambdaQueryWrapper<T>().eq(field1, value1).eq(field2, value2).eq(field3, value3));
@@ -365,29 +566,32 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
     }
 
     /**
-     * 获取满足条件的最新一条记录
+     * 获取满足条件的最新一条记录。
+     *
      * <p>
      * 目的：解决并发场景下，插入多条记录后，使用 selectOne 会报错的问题
      *
      * @param queryWrapper 查询条件
      * @return 最新一条；不存在返回 null
+     * @since 1.0.0
      */
     default T selectLastOne(LambdaQueryWrapper<T> queryWrapper) {
         return CollUtil.getLast(selectList(queryWrapper));
     }
 
     /**
-     * 获取满足条件的第 1 条记录，见 {@link #selectListLimitN(Wrapper, int)}
+     * 获取满足条件的第 1 条记录，见 {@link #selectListLimitN(Wrapper, int)}。
      *
      * @param queryWrapper 查询条件
      * @return 第 1 条；不存在返回 null
+     * @since 1.0.0
      */
     default T selectFirstOne(Wrapper<T> queryWrapper) {
         return CollUtil.getFirst(selectListLimitN(queryWrapper, 1));
     }
 
     /**
-     * 获取满足条件的前 limit 条记录
+     * 获取满足条件的前 limit 条记录。
      *
      * 使用 MyBatis Plus 分页插件，按执行时连接的数据库类型生成 LIMIT、ROWNUM、OFFSET FETCH 等语句，并且不执行 COUNT 查询；
      * 保留 queryWrapper 的排序与 select 投影，不能再通过 last 追加行数限制
@@ -395,8 +599,9 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
      * 注意：SQL Server 的分页语句要求有 ORDER BY，queryWrapper 需要设置排序
      *
      * @param queryWrapper 查询条件
-     * @param limit        条数，不能为负数；为 0 时不查询，直接返回空列表
+     * @param limit 条数，不能为负数；为 0 时不查询，直接返回空列表
      * @return 记录列表
+     * @since 1.0.0
      */
     default List<T> selectListLimitN(Wrapper<T> queryWrapper, int limit) {
         if (limit < 0) {
@@ -409,30 +614,82 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
         return selectPage(MyBatisUtils.<T>buildPage(0, limit, false), queryWrapper).getRecords();
     }
 
+    /**
+     * 统计符合条件的记录数。
+     *
+     * @return 满足条件的记录数
+     * @since 1.0.0
+     */
     default Long selectCount() {
         return selectCount(new QueryWrapper<>());
     }
 
+    /**
+     * 统计符合条件的记录数。
+     *
+     * @param field 字段
+     * @param value 值
+     * @return 满足条件的记录数
+     * @since 1.0.0
+     */
     default Long selectCount(String field, Object value) {
         return selectCount(new QueryWrapper<T>().eq(field, value));
     }
 
+    /**
+     * 统计符合条件的记录数。
+     *
+     * @param field 字段
+     * @param value 值
+     * @return 满足条件的记录数
+     * @since 1.0.0
+     */
     default Long selectCount(SFunction<T, ?> field, Object value) {
         return selectCount(new LambdaQueryWrapper<T>().eq(field, value));
     }
 
+    /**
+     * 查询满足筛选条件的记录列表。
+     *
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     default List<T> selectList() {
         return selectList(new QueryWrapper<>());
     }
 
+    /**
+     * 查询满足筛选条件的记录列表。
+     *
+     * @param field 字段
+     * @param value 值
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     default List<T> selectList(String field, Object value) {
         return selectList(new QueryWrapper<T>().eq(field, value));
     }
 
+    /**
+     * 查询满足筛选条件的记录列表。
+     *
+     * @param field 字段
+     * @param value 值
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     default List<T> selectList(SFunction<T, ?> field, Object value) {
         return selectList(new LambdaQueryWrapper<T>().eq(field, value));
     }
 
+    /**
+     * 查询满足筛选条件的记录列表。
+     *
+     * @param field 字段
+     * @param values 值集合
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     default List<T> selectList(String field, Collection<?> values) {
         if (CollUtil.isEmpty(values)) {
             return CollUtil.newArrayList();
@@ -440,6 +697,14 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
         return selectList(new QueryWrapper<T>().in(field, values));
     }
 
+    /**
+     * 查询满足筛选条件的记录列表。
+     *
+     * @param field 字段
+     * @param values 值集合
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     default List<T> selectList(SFunction<T, ?> field, Collection<?> values) {
         if (CollUtil.isEmpty(values)) {
             return CollUtil.newArrayList();
@@ -447,14 +712,26 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
         return selectList(new LambdaQueryWrapper<T>().in(field, values));
     }
 
+    /**
+     * 查询满足筛选条件的记录列表。
+     *
+     * @param field1 字段1
+     * @param value1 值1
+     * @param field2 字段2
+     * @param value2 值2
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     default List<T> selectList(SFunction<T, ?> field1, Object value1, SFunction<T, ?> field2, Object value2) {
         return selectList(new LambdaQueryWrapper<T>().eq(field1, value1).eq(field2, value2));
     }
 
     /**
-     * 批量插入，适合大量数据插入
+     * 批量插入，适合大量数据插入。
      *
      * @param entities 实体们
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
      */
     default Boolean insertBatch(Collection<T> entities) {
         // 特殊：SQL Server 批量插入后，获取 id 会报错，因此通过循环处理
@@ -467,10 +744,12 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
     }
 
     /**
-     * 批量插入，适合大量数据插入
+     * 批量插入，适合大量数据插入。
      *
      * @param entities 实体们
-     * @param size     插入数量 Db.saveBatch 默认为 1000
+     * @param size 插入数量 Db.saveBatch 默认为 1000
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
      */
     default Boolean insertBatch(Collection<T> entities, int size) {
         // 特殊：SQL Server 批量插入后，获取 id 会报错，因此通过循环处理
@@ -482,26 +761,72 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
         return Db.saveBatch(entities, size);
     }
 
+    /**
+     * 批量更新记录。
+     *
+     * @param update 更新
+     * @return 受影响的记录数
+     * @since 1.0.0
+     */
     default int updateBatch(T update) {
         return update(update, new QueryWrapper<>());
     }
 
+    /**
+     * 批量更新记录。
+     *
+     * @param entities 参与处理的元素集合
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     default Boolean updateBatch(Collection<T> entities) {
         return Db.updateBatchById(entities);
     }
 
+    /**
+     * 批量更新记录。
+     *
+     * @param entities 参与处理的元素集合
+     * @param size 大小
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     default Boolean updateBatch(Collection<T> entities, int size) {
         return Db.updateBatchById(entities, size);
     }
 
+    /**
+     * 删除指定记录。
+     *
+     * @param field 字段
+     * @param value 值
+     * @return 受影响的记录数
+     * @since 1.0.0
+     */
     default int delete(String field, String value) {
         return delete(new QueryWrapper<T>().eq(field, value));
     }
 
+    /**
+     * 删除指定记录。
+     *
+     * @param field 字段
+     * @param value 值
+     * @return 受影响的记录数
+     * @since 1.0.0
+     */
     default int delete(SFunction<T, ?> field, Object value) {
         return delete(new LambdaQueryWrapper<T>().eq(field, value));
     }
 
+    /**
+     * 删除批量。
+     *
+     * @param field 字段
+     * @param values 值集合
+     * @return 受影响的记录数
+     * @since 1.0.0
+     */
     default int deleteBatch(SFunction<T, ?> field, Collection<?> values) {
         if (CollUtil.isEmpty(values)) {
             return 0;

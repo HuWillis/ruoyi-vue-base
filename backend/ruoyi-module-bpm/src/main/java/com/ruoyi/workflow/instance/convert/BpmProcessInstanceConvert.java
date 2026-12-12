@@ -48,15 +48,34 @@ import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 
 /**
- * 流程实例 Convert
+ * 流程实例对象转换器。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Mapper
 public interface BpmProcessInstanceConvert {
 
+    /**
+     * 由 MapStruct 创建的共享转换器。
+     *
+     * @since 1.0.0
+     */
     BpmProcessInstanceConvert INSTANCE = Mappers.getMapper(BpmProcessInstanceConvert.class);
 
+    /**
+     * 构建流程实例分页。
+     *
+     * @param pageResult 分页查询结果
+     * @param processDefinitionMap 流程定义映射表
+     * @param categoryMap 分类映射表
+     * @param taskMap 任务映射表
+     * @param userMap 用户映射表
+     * @param deptMap 部门映射表
+     * @param processDefinitionInfoMap 流程定义信息映射表
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     default PageResult<BpmProcessInstanceRespVO> buildProcessInstancePage(PageResult<HistoricProcessInstance> pageResult,
                                                                           Map<String, ProcessDefinition> processDefinitionMap,
                                                                           Map<String, BpmCategoryDO> categoryMap,
@@ -99,6 +118,17 @@ public interface BpmProcessInstanceConvert {
         return vpPageResult;
     }
 
+    /**
+     * 构建流程实例。
+     *
+     * @param processInstance 流程实例
+     * @param processDefinition 流程定义
+     * @param processDefinitionInfo BPM 流程定义的扩展信息
+     * @param startUser 后台用户 Response DTO
+     * @param dept 部门 Response DTO
+     * @return 流程实例
+     * @since 1.0.0
+     */
     default BpmProcessInstanceRespVO buildProcessInstance(HistoricProcessInstance processInstance,
                                                           ProcessDefinition processDefinition,
                                                           BpmProcessDefinitionInfoDO processDefinitionInfo,
@@ -120,15 +150,39 @@ public interface BpmProcessInstanceConvert {
         return respVO;
     }
 
+    /**
+     * 将源对象的属性写入目标对象。
+     *
+     * @param from BPM 流程定义的扩展信息
+     * @param to 管理端流程定义
+     * @since 1.0.0
+     */
     @Mapping(source = "from.id", target = "to.id", ignore = true)
     void copyTo(BpmProcessDefinitionInfoDO from, @MappingTarget BpmProcessDefinitionRespVO to);
 
+    /**
+     * 构建流程实例状态事件。
+     *
+     * @param source 源数据
+     * @param instance 流程实例
+     * @param status 状态
+     * @param reason 原因
+     * @return 流程实例状态事件
+     * @since 1.0.0
+     */
     default BpmProcessInstanceStatusEvent buildProcessInstanceStatusEvent(Object source, ProcessInstance instance,
                                                                           Integer status, String reason) {
         return new BpmProcessInstanceStatusEvent(source).setId(instance.getId()).setStatus(status).setReason(reason)
                 .setProcessDefinitionKey(instance.getProcessDefinitionKey()).setBusinessKey(instance.getBusinessKey());
     }
 
+    /**
+     * 构建流程实例审批消息。
+     *
+     * @param instance 流程实例
+     * @return 流程实例审批消息
+     * @since 1.0.0
+     */
     default BpmMessageSendWhenProcessInstanceApproveReqDTO buildProcessInstanceApproveMessage(ProcessInstance instance) {
         return new BpmMessageSendWhenProcessInstanceApproveReqDTO()
                 .setStartUserId(NumberUtils.parseLong(instance.getStartUserId()))
@@ -136,6 +190,14 @@ public interface BpmProcessInstanceConvert {
                 .setProcessInstanceName(instance.getName());
     }
 
+    /**
+     * 构建流程实例驳回消息。
+     *
+     * @param instance 流程实例
+     * @param reason 原因
+     * @return 流程实例驳回消息
+     * @since 1.0.0
+     */
     default BpmMessageSendWhenProcessInstanceRejectReqDTO buildProcessInstanceRejectMessage(ProcessInstance instance, String reason) {
         return new BpmMessageSendWhenProcessInstanceRejectReqDTO()
                 .setProcessInstanceName(instance.getName())
@@ -144,6 +206,22 @@ public interface BpmProcessInstanceConvert {
                 .setStartUserId(NumberUtils.parseLong(instance.getStartUserId()));
     }
 
+    /**
+     * 组装流程实例的BPMN模型视图。
+     *
+     * @param processInstance 流程实例
+     * @param taskInstances 任务实例
+     * @param bpmnModel BPMN模型
+     * @param simpleModel 管理端仿钉钉流程设计模型节点
+     * @param unfinishedTaskActivityIds 参与处理的元素集合
+     * @param finishedTaskActivityIds 已结束任务活动编号集合
+     * @param finishedSequenceFlowActivityIds 已结束顺序连线活动编号集合
+     * @param rejectTaskActivityIds 驳回任务活动编号集合
+     * @param userMap 用户映射表
+     * @param deptMap 部门映射表
+     * @return 管理端流程示例的 BPMN 视图
+     * @since 1.0.0
+     */
     default BpmProcessInstanceBpmnModelViewRespVO buildProcessInstanceBpmnModelView(HistoricProcessInstance processInstance,
                                                                                     List<HistoricTaskInstance> taskInstances,
                                                                                     BpmnModel bpmnModel,
@@ -173,6 +251,15 @@ public interface BpmProcessInstanceConvert {
         return respVO;
     }
 
+    /**
+     * 构建用户信息。
+     *
+     * @param userIdStr 用户编号字符串
+     * @param userMap 用户映射表
+     * @param deptMap 部门映射表
+     * @return 用户信息，未匹配时为 null
+     * @since 1.0.0
+     */
     default UserSimpleBaseVO buildUser(String userIdStr,
                                        Map<Long, AdminUserRespDTO> userMap,
                                        Map<Long, DeptRespDTO> deptMap) {
@@ -183,6 +270,15 @@ public interface BpmProcessInstanceConvert {
         return buildUser(userId, userMap, deptMap);
     }
 
+    /**
+     * 构建用户信息。
+     *
+     * @param userId 用户编号
+     * @param userMap 用户映射表
+     * @param deptMap 部门映射表
+     * @return 用户信息，未匹配时为 null
+     * @since 1.0.0
+     */
     default UserSimpleBaseVO buildUser(Long userId,
                                        Map<Long, AdminUserRespDTO> userMap,
                                        Map<Long, DeptRespDTO> deptMap) {
@@ -201,6 +297,14 @@ public interface BpmProcessInstanceConvert {
         return userVO;
     }
 
+    /**
+     * 构建审批任务信息。
+     *
+     * @param task 任务信息
+     * @param attachments 附件
+     * @return 审批任务信息，未匹配时为 null
+     * @since 1.0.0
+     */
     default BpmApprovalDetailRespVO.ActivityNodeTask buildApprovalTaskInfo(HistoricTaskInstance task, List<Attachment> attachments) {
         if (task == null) {
             return null;
@@ -211,6 +315,15 @@ public interface BpmProcessInstanceConvert {
                 .setAttachments(convertList(attachments, Attachment::getUrl));
     }
 
+    /**
+     * 解析用户编号集合。
+     *
+     * @param processInstance 流程实例
+     * @param activityNodes 活动节点
+     * @param todoTask 管理端流程任务
+     * @return 匹配记录集合
+     * @since 1.0.0
+     */
     default Set<Long> parseUserIds(HistoricProcessInstance processInstance,
                                    List<BpmApprovalDetailRespVO.ActivityNode> activityNodes,
                                    BpmTaskRespVO todoTask) {
@@ -235,6 +348,14 @@ public interface BpmProcessInstanceConvert {
         return userIds;
     }
 
+    /**
+     * 解析用户编号集合02。
+     *
+     * @param processInstance 流程实例
+     * @param tasks 任务
+     * @return 匹配记录集合
+     * @since 1.0.0
+     */
     default Set<Long> parseUserIds02(HistoricProcessInstance processInstance,
                                      List<HistoricTaskInstance> tasks) {
         Set<Long> userIds = SetUtils.asSet(Long.valueOf(processInstance.getStartUserId()));
@@ -245,6 +366,22 @@ public interface BpmProcessInstanceConvert {
         return userIds;
     }
 
+    /**
+     * 构建审批详情。
+     *
+     * @param bpmnModel BPMN模型
+     * @param processDefinition 流程定义
+     * @param processDefinitionInfo BPM 流程定义的扩展信息
+     * @param processInstance 流程实例
+     * @param processInstanceStatus 流程实例状态
+     * @param activityNodes 活动节点
+     * @param todoTask 管理端流程任务
+     * @param formFieldsPermission 表单字段权限
+     * @param userMap 用户映射表
+     * @param deptMap 部门映射表
+     * @return 审批详情
+     * @since 1.0.0
+     */
     default BpmApprovalDetailRespVO buildApprovalDetail(BpmnModel bpmnModel,
                                                         ProcessDefinition processDefinition,
                                                         BpmProcessDefinitionInfoDO processDefinitionInfo,
@@ -300,6 +437,17 @@ public interface BpmProcessInstanceConvert {
                 .setActivityNodes(activityNodes);
     }
 
+    /**
+     * 构建流程实例打印数据。
+     *
+     * @param historicProcessInstance 历史流程实例
+     * @param processDefinitionInfo BPM 流程定义的扩展信息
+     * @param tasks 任务
+     * @param userMap 用户映射表
+     * @param startUser 用户精简信息 VO
+     * @return 流程实例打印数据
+     * @since 1.0.0
+     */
     default BpmProcessPrintDataRespVO buildProcessInstancePrintData(HistoricProcessInstance historicProcessInstance,
                                                                     BpmProcessDefinitionInfoDO processDefinitionInfo,
                                                                     List<HistoricTaskInstance> tasks,

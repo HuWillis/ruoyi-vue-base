@@ -371,7 +371,17 @@ import { convertTimeUnit } from '../utils'
 defineOptions({
   name: 'ChildProcessNodeConfig'
 })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
     required: true
@@ -383,11 +393,23 @@ const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 const currentNode = useWatchNode(props)
 // 节点名称
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.CHILD_PROCESS_NODE)
-// 激活的 Tab 标签页
+/**
+ * 激活的 Tab 标签页。
+ *
+ * @since 1.0.0
+ */
 const activeTabName = ref('child')
-// 子流程表单配置
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref() // 表单 Ref
-// 表单校验规则
+/**
+ * 按字段配置的表单校验规则。
+ *
+ * @since 1.0.0
+ */
 const formRules = reactive({
   async: [{ required: true, message: '是否异步不能为空', trigger: 'change' }],
   calledProcessDefinitionKey: [{ required: true, message: '子流程不能为空', trigger: 'change' }],
@@ -405,24 +427,120 @@ const formRules = reactive({
   dateTime: [{ required: true, message: '超时设置时间不能为空', trigger: 'change' }],
   multiInstanceEnable: [{ required: true, message: '多实例设置不能为空', trigger: 'change' }]
 })
+/**
+ * 子级流程表单类型。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type ChildProcessFormType = {
+  /**
+   * 异步。
+   *
+   * @since 1.0.0
+   */
   async: boolean
+  /**
+   * 被调用流程定义的标识。
+   *
+   * @since 1.0.0
+   */
   calledProcessDefinitionKey: string
+  /**
+   * 是否启用 skipStartUserNode。
+   *
+   * @since 1.0.0
+   */
   skipStartUserNode: boolean
+  /**
+   * 子流程输入变量。
+   *
+   * @since 1.0.0
+   */
   inVariables?: IOParameter[]
+  /**
+   * 子流程输出变量。
+   *
+   * @since 1.0.0
+   */
   outVariables?: IOParameter[]
+  /**
+   * 发起人类型。
+   *
+   * @since 1.0.0
+   */
   startUserType: ChildProcessStartUserTypeEnum
+  /**
+   * 发起人空值类型。
+   *
+   * @since 1.0.0
+   */
   startUserEmptyType: ChildProcessStartUserEmptyTypeEnum
+  /**
+   * 发起人表单字段。
+   *
+   * @since 1.0.0
+   */
   startUserFormField: string
+  /**
+   * 超时启用。
+   *
+   * @since 1.0.0
+   */
   timeoutEnable: boolean
+  /**
+   * 超时类型。
+   *
+   * @since 1.0.0
+   */
   timeoutType: DelayTypeEnum
+  /**
+   * 时间时长。
+   *
+   * @since 1.0.0
+   */
   timeDuration: number
+  /**
+   * 时间单位。
+   *
+   * @since 1.0.0
+   */
   timeUnit: TimeUnitType
+  /**
+   * 日期时间。
+   *
+   * @since 1.0.0
+   */
   dateTime: string
+  /**
+   * 多级实例启用。
+   *
+   * @since 1.0.0
+   */
   multiInstanceEnable: boolean
+  /**
+   * 是否启用 sequential。
+   *
+   * @since 1.0.0
+   */
   sequential: boolean
+  /**
+   * 审批通过比例。
+   *
+   * @since 1.0.0
+   */
   approveRatio: number
+  /**
+   * 多级实例来源类型。
+   *
+   * @since 1.0.0
+   */
   multiInstanceSourceType: ChildProcessMultiInstanceSourceTypeEnum
+  /**
+   * 多级实例来源。
+   *
+   * @since 1.0.0
+   */
   multiInstanceSource: string
 }
 const configForm = ref<ChildProcessFormType>({
@@ -454,14 +572,31 @@ const multiFormFieldOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'select' || item.type === 'checkbox')
 })
 const multiInstanceSourceNumber = computed({
+  /**
+   * 读取当前值。
+   *
+   * @returns 当前值
+   * @since 1.0.0
+   */
   get: () => Number(configForm.value.multiInstanceSource || 1),
+  /**
+   * 写入新的绑定值。
+   *
+   * @param value - 当前取值
+   * @since 1.0.0
+   */
   set: (value?: number) => {
     configForm.value.multiInstanceSource = String(value || '')
   }
 })
 const childFormFieldOptions = ref()
 
-// 保存配置
+/**
+ * 保存配置。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const saveConfig = async () => {
   activeTabName.value = 'child'
   if (!formRef) return false
@@ -523,7 +658,12 @@ const saveConfig = async () => {
   settingVisible.value = false
   return true
 }
-// 显示子流程节点配置， 由父组件传过来
+/**
+ * 显示子流程节点配置， 由父组件传过来。
+ *
+ * @param node - 当前节点
+ * @since 1.0.0
+ */
 const showChildProcessNodeConfig = (node: SimpleFlowNode) => {
   nodeName.value = node.name
   if (node.childProcessSetting) {
@@ -582,20 +722,43 @@ const showChildProcessNodeConfig = (node: SimpleFlowNode) => {
 
 defineExpose({ openDrawer, showChildProcessNodeConfig }) // 暴露方法给父组件
 
+/**
+ * 添加变量。
+ *
+ * @param arr - 待处理的数组
+ * @since 1.0.0
+ */
 const addVariable = (arr?: IOParameter[]) => {
   arr?.push({
     source: '',
     target: ''
   })
 }
+/**
+ * 删除变量。
+ *
+ * @param index - 当前位置索引
+ * @param arr - 待处理的数组
+ * @since 1.0.0
+ */
 const deleteVariable = (index: number, arr?: IOParameter[]) => {
   arr?.splice(index, 1)
 }
+/**
+ * 处理 CalledElementChange 事件。
+ *
+ * @since 1.0.0
+ */
 const handleCalledElementChange = () => {
   configForm.value.inVariables = []
   configForm.value.outVariables = []
   loadFormInfo()
 }
+/**
+ * 加载表单信息。
+ *
+ * @since 1.0.0
+ */
 const loadFormInfo = async () => {
   const childInfo = childProcessOptions.value.find(
     (option) => option.key === configForm.value.calledProcessDefinitionKey
@@ -608,6 +771,12 @@ const loadFormInfo = async () => {
     })
   }
 }
+/**
+ * 将时间间隔转换为ISO时长表示。
+ *
+ * @returns 将时间间隔转换为ISO时长表示
+ * @since 1.0.0
+ */
 const getIsoTimeDuration = () => {
   let strTimeDuration = 'P'
   if (configForm.value.timeUnit === TimeUnitType.MINUTE) {
@@ -621,6 +790,11 @@ const getIsoTimeDuration = () => {
   }
   return strTimeDuration
 }
+/**
+ * 处理多级实例来源类型变更。
+ *
+ * @since 1.0.0
+ */
 const handleMultiInstanceSourceTypeChange = () => {
   configForm.value.multiInstanceSource = ''
 }

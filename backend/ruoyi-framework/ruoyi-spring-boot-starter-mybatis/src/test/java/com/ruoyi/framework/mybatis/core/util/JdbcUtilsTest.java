@@ -28,12 +28,23 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link JdbcUtils} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class JdbcUtilsTest {
 
+    /**
+     * ConfigurableListable组件工厂。
+     *
+     * @since 1.0.0
+     */
     private ConfigurableListableBeanFactory originBeanFactory;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         try {
@@ -43,12 +54,22 @@ public class JdbcUtilsTest {
         }
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         DynamicDataSourceContextHolder.clear();
         new SpringUtil().postProcessBeanFactory(originBeanFactory);
     }
 
+    /**
+     * 核对 getDbType 在 cachedPerDataSource 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDbType_cachedPerDataSource() {
         FakeDataSource mysql = new FakeDataSource("MySQL", "jdbc:mysql://127.0.0.1:3306/a");
@@ -62,6 +83,11 @@ public class JdbcUtilsTest {
         assertEquals(1, sqlServer.getConnectionCount());
     }
 
+    /**
+     * 核对 getDbType 在 followsDynamicRouting 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDbType_followsDynamicRouting() {
         FakeDataSource postgresql = new FakeDataSource("PostgreSQL", "jdbc:postgresql://127.0.0.1:5432/a");
@@ -84,6 +110,11 @@ public class JdbcUtilsTest {
         assertEquals(1, oracle.getConnectionCount());
     }
 
+    /**
+     * 核对 getDbType 在 withoutDynamicRoutingDataSource 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDbType_withoutDynamicRoutingDataSource() {
         FakeDataSource h2 = new FakeDataSource("H2", "jdbc:h2:mem:testdb;MODE=MYSQL");
@@ -93,6 +124,12 @@ public class JdbcUtilsTest {
         assertEquals(DbType.H2, JdbcUtils.getDbType());
     }
 
+    /**
+     * 核对 getDbType 在 transactionConnectionDoesNotBorrowOrClose 场景下的返回值。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetDbType_transactionConnectionDoesNotBorrowOrClose() throws SQLException {
         FakeDataSource h2 = new FakeDataSource("H2", "jdbc:h2:mem:single_connection");
@@ -110,6 +147,12 @@ public class JdbcUtilsTest {
         }
     }
 
+    /**
+     * 核对 getDbType 在 transactionUsesBoundConnectionWithoutPoisoningRouteCache 场景下的返回值。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetDbType_transactionUsesBoundConnectionWithoutPoisoningRouteCache() throws SQLException {
         FakeDataSource postgresql = new FakeDataSource("PostgreSQL", "jdbc:postgresql://probe/transaction");
@@ -135,6 +178,11 @@ public class JdbcUtilsTest {
         assertEquals(1, oracle.getConnectionCount());
     }
 
+    /**
+     * 验证 getDbType 在异常分支抛出 IllegalArgumentException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDbType_unregisteredProductName() {
         // 产品名未登记时，按明确的原生驱动 URL 识别，与 getDbType(url) 的归类一致
@@ -149,6 +197,11 @@ public class JdbcUtilsTest {
         assertFalse(ex.getMessage().contains("secret"));
     }
 
+    /**
+     * 核对 getDbType 在 mariaDB 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDbType_mariaDB() {
         // 产品名 MariaDB 已登记：原生驱动、p6spy 包装、MySQL 驱动 URL 均识别为 MARIADB
@@ -160,11 +213,21 @@ public class JdbcUtilsTest {
                 new FakeDataSource("MariaDB", "jdbc:mysql://127.0.0.1:3306/a").getDataSource()));
     }
 
+    /**
+     * 验证 getDbType 在 blankProductName 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDbType_blankProductName() {
         assertNull(JdbcUtils.getDbType(new FakeDataSource("", "jdbc:mysql://127.0.0.1:3306/a").getDataSource()));
     }
 
+    /**
+     * 验证 getDbType 在异常分支抛出 IllegalArgumentException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDbType_failureNotCached() {
         FakeDataSource broken = new FakeDataSource("MySQL", "jdbc:mysql://127.0.0.1:3306/a");
@@ -177,9 +240,13 @@ public class JdbcUtilsTest {
         assertEquals(DbType.MYSQL, JdbcUtils.getDbType(broken.getDataSource()));
     }
 
+    /**
+     * 验证 throwIfDataAccessExceptionInTransaction 在异常分支抛出 QueryTimeoutException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testThrowIfDataAccessExceptionInTransaction() {
-        // 准备参数
         QueryTimeoutException dataAccessException = new QueryTimeoutException("redis read timeout");
         IllegalStateException otherException = new IllegalStateException("other failed");
 
@@ -197,6 +264,13 @@ public class JdbcUtilsTest {
         }
     }
 
+    /**
+     * 模拟组件工厂。
+     *
+     * @param beanName 组件名称
+     * @param bean 目标实例
+     * @since 1.0.0
+     */
     private static void mockBeanFactory(String beanName, Object bean) {
         DefaultListableBeanFactory beanFactory = new DefaultListableBeanFactory();
         beanFactory.registerSingleton(beanName, bean);
@@ -204,40 +278,111 @@ public class JdbcUtilsTest {
     }
 
     /**
-     * 基于 JDK 动态代理的数据源，只提供识别 DB 类型所需的元数据，并记录获取连接的次数
+     * 基于 JDK 动态代理的数据源，只提供识别 DB 类型所需的元数据，并记录获取连接的次数。
+     *
+     * @author HuWillis
+     * @since 1.0.0
      */
     private static class FakeDataSource implements InvocationHandler {
 
+        /**
+         * 数据库产品名称。
+         *
+         * @since 1.0.0
+         */
         private final String productName;
+        /**
+         * 访问地址。
+         *
+         * @since 1.0.0
+         */
         private final String url;
+        /**
+         * 数据源。
+         *
+         * @since 1.0.0
+         */
         private final DataSource dataSource;
+        /**
+         * 连接数量。
+         *
+         * @since 1.0.0
+         */
         private int connectionCount;
+        /**
+         * 关闭数量。
+         *
+         * @since 1.0.0
+         */
         private int closeCount;
+        /**
+         * 是否模拟获取连接失败。
+         *
+         * @since 1.0.0
+         */
         private boolean failOnConnection;
 
+        /**
+         * 创建 FakeDataSource 实例并初始化数据库产品名称、访问地址。
+         *
+         * @param productName 数据库产品名称
+         * @param url 访问地址
+         * @since 1.0.0
+         */
         FakeDataSource(String productName, String url) {
             this.productName = productName;
             this.url = url;
             this.dataSource = proxy(DataSource.class);
         }
 
+        /**
+         * 获取当前使用的数据源。
+         *
+         * @return 当前使用的数据源
+         * @since 1.0.0
+         */
         DataSource getDataSource() {
             return dataSource;
         }
 
+        /**
+         * 统计当前连接数。
+         *
+         * @return 当前连接数
+         * @since 1.0.0
+         */
         int getConnectionCount() {
             return connectionCount;
         }
 
+        /**
+         * 设置是否模拟获取连接失败。
+         *
+         * @param failOnConnection 是否模拟获取连接失败
+         * @since 1.0.0
+         */
         void setFailOnConnection(boolean failOnConnection) {
             this.failOnConnection = failOnConnection;
         }
 
+        /**
+         * 创建用于拦截方法调用的代理。
+         *
+         * @param <T> 数据类型
+         * @param type 类型
+         * @return 拦截方法调用的代理对象
+         * @since 1.0.0
+         */
         @SuppressWarnings("unchecked")
         private <T> T proxy(Class<T> type) {
             return (T) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{type}, this);
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
             switch (method.getName()) {

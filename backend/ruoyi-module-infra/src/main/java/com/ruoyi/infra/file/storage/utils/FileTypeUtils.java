@@ -18,59 +18,71 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * 文件类型 Utils
+ * 文件类型 Utils。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class FileTypeUtils {
 
+    /**
+     * 检测文件媒体类型的解析器。
+     *
+     * @since 1.0.0
+     */
     private static final Tika TIKA = new Tika();
 
     /**
-     * 通过文件流探测类型时，最多读取的文件头部字节数
+     * 通过文件流探测类型时，最多读取的文件头部字节数。
      *
      * 目的：探测只缓冲有限的头部，避免大文件整体读入内存
+     *
+     * @since 1.0.0
      */
     private static final int DETECT_LIMIT = 256 * 1024;
 
     /**
-     * 获得文件的 mineType，对于 doc，jar 等文件会有误差
+     * 获取文件的 mineType，对于 doc，jar 等文件会有误差。
      *
      * @param data 文件内容
      * @return mineType 无法识别时会返回“application/octet-stream”
+     * @since 1.0.0
      */
     public static String getMineType(byte[] data) {
         return detectContent(data, null);
     }
 
     /**
-     * 已知文件名，获取文件类型，在某些情况下比通过字节数组准确，例如使用 jar 文件时，通过名字更为准确
+     * 已知文件名，获取文件类型，在某些情况下比通过字节数组准确，例如使用 jar 文件时，通过名字更为准确。
      *
      * @param name 文件名
      * @return mineType 无法识别时会返回“application/octet-stream”
+     * @since 1.0.0
      */
     public static String getMineType(String name) {
         return detectByName(name);
     }
 
     /**
-     * 在拥有文件和数据的情况下，最好使用此方法，最为准确
+     * 在拥有文件和数据的情况下，最好使用此方法，最为准确。
      *
      * @param data 文件内容
      * @param name 文件名
      * @return mineType 无法识别时会返回“application/octet-stream”
+     * @since 1.0.0
      */
     public static String getMineType(byte[] data, String name) {
         return detectContent(data, name);
     }
 
     /**
-     * 通过文件流和文件名获得 mineType，只读取文件头部，读取后重置到原位置，不会吞掉已读取的内容
+     * 通过文件流和文件名获取 mineType，只读取文件头部，读取后重置到原位置，不会吞掉已读取的内容。
      *
      * @param data 文件流，必须支持 mark / reset
      * @param name 文件名
      * @return mineType 无法识别时会返回“application/octet-stream”
+     * @since 1.0.0
      */
     @SneakyThrows
     public static String getMineType(InputStream data, String name) {
@@ -84,15 +96,29 @@ public class FileTypeUtils {
         return detectContent(head, name);
     }
 
+    /**
+     * 识别文件内容类型。
+     *
+     * @param data 数据
+     * @param name 名称
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String detectContent(byte[] data, String name) {
         return detectContent(TIKA, data, name);
     }
 
     /**
-     * 按内容和文件名识别，失败时只按文件名识别
+     * 按内容和文件名识别，失败时只按文件名识别。
      *
      * 例如说：Tika 4 的 Detector 接口与 classpath 上旧的 {@code org.gagravarr.tika.OggDetector} 不兼容，
      * 识别时抛出 AbstractMethodError（LinkageError），会把正常的文件上传、下载打成 500
+     *
+     * @param tika 文件类型检测器
+     * @param data 数据
+     * @param name 名称
+     * @return 处理后的字符串
+     * @since 1.0.0
      */
     @VisibleForTesting
     static String detectContent(Tika tika, byte[] data, String name) {
@@ -105,7 +131,11 @@ public class FileTypeUtils {
     }
 
     /**
-     * 只按扩展名识别，不能调用 {@link Tika#detect(String)}：该方法同样会调用全部 SPI Detector
+     * 只按扩展名识别，不能调用 {@link Tika#detect(String)}：该方法同样会调用全部 SPI Detector。
+     *
+     * @param name 名称
+     * @return 处理后的字符串
+     * @since 1.0.0
      */
     private static String detectByName(String name) {
         if (StrUtil.isBlank(name)) {
@@ -115,12 +145,13 @@ public class FileTypeUtils {
     }
 
     /**
-     * 根据 mineType 获得文件后缀
+     * 根据 mineType 获取文件后缀。
      *
      * 注意：如果获取不到，或者发生异常，都返回 null
      *
      * @param mineType 类型
-     * @return 后缀，例如说 .pdf
+     * @return 后缀，例如 .pdf
+     * @since 1.0.0
      */
     public static String getExtension(String mineType) {
         try {
@@ -132,11 +163,13 @@ public class FileTypeUtils {
     }
 
     /**
-     * 返回附件
+     * 返回附件。
      *
      * @param response 响应
      * @param filename 文件名
-     * @param content  附件内容
+     * @param content 附件内容
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
      */
     public static void writeAttachment(HttpServletResponse response, String filename, byte[] content) throws IOException {
         // 设置 header 和 contentType
@@ -170,14 +203,16 @@ public class FileTypeUtils {
     }
 
     /**
-     * 返回附件，边读边写，不把整个文件读入内存
+     * 返回附件，边读边写，不把整个文件读入内存。
      *
      * 注意：流式输出不设置 Content-Length 和 Accept-Ranges：真实长度未知时不能凭空声明，且不支持 Range 分段请求，
      * 带 Range 的请求仍返回完整内容
      *
      * @param response 响应
      * @param filename 文件名
-     * @param content  附件内容，由调用方关闭
+     * @param content 附件内容，由调用方关闭
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
      */
     public static void writeAttachment(HttpServletResponse response, String filename, InputStream content) throws IOException {
         // 设置 header 和 contentType：按文件头部和文件名探测类型
@@ -205,11 +240,26 @@ public class FileTypeUtils {
         IoUtil.copy(input, response.getOutputStream());
     }
 
+    /**
+     * 生成附件下载使用的响应头。
+     *
+     * @param dispositionType 响应内容的处理方式
+     * @param filename 文件名
+     * @return 附件下载使用的响应头
+     * @since 1.0.0
+     */
     private static String buildContentDisposition(String dispositionType, String filename) {
         return StrUtil.format("{};filename=\"{}\";filename*=UTF-8''{}",
                 dispositionType, buildFallbackFilename(filename), HttpUtils.encodeUrlPathSegment(filename));
     }
 
+    /**
+     * 生成兼容旧客户端的备用文件名。
+     *
+     * @param filename 文件名
+     * @return 兼容旧客户端的备用文件名
+     * @since 1.0.0
+     */
     private static String buildFallbackFilename(String filename) {
         if (StrUtil.isEmpty(filename)) {
             return "download";
@@ -229,22 +279,24 @@ public class FileTypeUtils {
     }
 
     /**
-     * 判断是否是图片
+     * 判断是否是图片。
      *
      * @param mineType 类型
      * @return 是否是图片
+     * @since 1.0.0
      */
     public static boolean isImage(String mineType) {
         return StrUtil.startWith(mineType, "image/");
     }
 
     /**
-     * 判断是否是可携带脚本的类型，例如说 SVG、HTML、XHTML、XML，同源直接打开时会执行其中的脚本
+     * 判断是否是可携带脚本的类型，例如 SVG、HTML、XHTML、XML，同源直接打开时会执行其中的脚本。
      *
      * 注意：Office 的 openxmlformats 类型以 document、sheet 等结尾，不属于此类
      *
      * @param mineType 类型
      * @return 是否可携带脚本
+     * @since 1.0.0
      */
     public static boolean isScriptable(String mineType) {
         return StrUtil.containsAnyIgnoreCase(mineType, "svg", "html") || StrUtil.endWithIgnoreCase(mineType, "xml");

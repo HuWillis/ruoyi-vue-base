@@ -7,18 +7,21 @@ import lombok.SneakyThrows;
 import java.io.File;
 
 /**
- * 文件工具类
+ * 文件工具类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class FileUtils {
 
     /**
-     * 创建临时文件
+     * 创建临时文件。
+     *
      * 该文件会在 JVM 退出时，进行删除
      *
      * @param data 文件内容
      * @return 文件
+     * @since 1.0.0
      */
     @SneakyThrows
     public static File createTempFile(String data) {
@@ -29,11 +32,13 @@ public class FileUtils {
     }
 
     /**
-     * 创建临时文件
+     * 创建临时文件。
+     *
      * 该文件会在 JVM 退出时，进行删除
      *
      * @param data 文件内容
      * @return 文件
+     * @since 1.0.0
      */
     @SneakyThrows
     public static File createTempFile(byte[] data) {
@@ -44,10 +49,12 @@ public class FileUtils {
     }
 
     /**
-     * 创建临时文件，无内容
+     * 创建临时文件，无内容。
+     *
      * 该文件会在 JVM 退出时，进行删除
      *
      * @return 文件
+     * @since 1.0.0
      */
     @SneakyThrows
     public static File createTempFile() {

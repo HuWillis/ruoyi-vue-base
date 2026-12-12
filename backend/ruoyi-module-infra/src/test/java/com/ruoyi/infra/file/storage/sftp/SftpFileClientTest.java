@@ -21,7 +21,8 @@ import static org.mockito.Mockito.*;
 /**
  * {@link SftpFileClient} 集成测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class SftpFileClientTest {
 
@@ -30,6 +31,11 @@ public class SftpFileClientTest {
 //    atmoz/sftp \
 //    foo:pass:1001
 
+    /**
+     * 验证 SftpFileClient 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     @Disabled
     public void test() {
@@ -57,9 +63,13 @@ public class SftpFileClientTest {
         }
     }
 
+    /**
+     * 验证 getContent 在流式传输时的结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetContent_stream() {
-        // 准备参数
         Sftp sftp = mock(Sftp.class);
         SftpFileClient client = buildMockClient(sftp);
         byte[] content = "synthetic-sftp-content".getBytes(StandardCharsets.UTF_8);
@@ -69,38 +79,42 @@ public class SftpFileClientTest {
             return null;
         }).when(sftp).download(eq("/upload/test.txt"), any(OutputStream.class));
 
-        // 调用
         byte[] result = client.getContent("test.txt");
 
-        // 断言
         assertArrayEquals(content, result);
         verify(sftp).reconnectIfTimeout();
         verify(sftp).download(eq("/upload/test.txt"), any(OutputStream.class));
         verifyNoMoreInteractions(sftp);
     }
 
+    /**
+     * 验证 getContent 在异常分支抛出 JschRuntimeException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetContent_downloadFailure() {
-        // 准备参数
         Sftp sftp = mock(Sftp.class);
         SftpFileClient client = buildMockClient(sftp);
         JschRuntimeException failure = new JschRuntimeException("synthetic failure");
         // mock 下载失败
         doThrow(failure).when(sftp).download(eq("/upload/test.txt"), any(OutputStream.class));
 
-        // 调用，并断言异常
         JschRuntimeException result = assertThrows(JschRuntimeException.class, () -> client.getContent("test.txt"));
 
-        // 断言
         assertSame(failure, result);
         verify(sftp).reconnectIfTimeout();
         verify(sftp).download(eq("/upload/test.txt"), any(OutputStream.class));
         verifyNoMoreInteractions(sftp);
     }
 
+    /**
+     * 验证 upload 在流式传输时的结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpload_stream() {
-        // 准备参数
         Sftp sftp = mock(Sftp.class);
         SftpFileClient client = buildMockClient(sftp);
         byte[] content = "synthetic-upload-content".getBytes(StandardCharsets.UTF_8);
@@ -110,10 +124,8 @@ public class SftpFileClientTest {
             return true;
         });
 
-        // 调用
         String result = client.upload(content, "test.txt", "text/plain");
 
-        // 断言
         assertEquals("http://localhost/admin-api/infra/file/0/get/test.txt", result);
         verify(sftp).reconnectIfTimeout();
         verify(sftp).mkDirs("/upload/");
@@ -121,6 +133,11 @@ public class SftpFileClientTest {
         verifyNoMoreInteractions(sftp);
     }
 
+    /**
+     * 核对 upload 在 nestedPath 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpload_nestedPath() {
         // 准备参数：默认会生成「日期目录/文件名」这种带子目录的 path
@@ -130,7 +147,6 @@ public class SftpFileClientTest {
         // mock 上传方法
         when(sftp.upload(eq("/upload/20260101/"), eq("test.txt"), any(InputStream.class))).thenReturn(true);
 
-        // 调用
         String result = client.upload(content, "20260101/test.txt", "text/plain");
 
         // 断言：远程路径只能使用 /，与服务端运行的操作系统无关
@@ -141,25 +157,34 @@ public class SftpFileClientTest {
         verifyNoMoreInteractions(sftp);
     }
 
+    /**
+     * 验证 upload 在异常分支抛出 JschRuntimeException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpload_failure() {
-        // 准备参数
         Sftp sftp = mock(Sftp.class);
         SftpFileClient client = buildMockClient(sftp);
         // mock 上传失败
         when(sftp.upload(eq("/upload/"), eq("test.txt"), any(InputStream.class))).thenReturn(false);
 
-        // 调用，并断言异常
         assertThrows(JschRuntimeException.class,
                 () -> client.upload(new byte[0], "test.txt", "text/plain"));
 
-        // 断言
         verify(sftp).reconnectIfTimeout();
         verify(sftp).mkDirs("/upload/");
         verify(sftp).upload(eq("/upload/"), eq("test.txt"), any(InputStream.class));
         verifyNoMoreInteractions(sftp);
     }
 
+    /**
+     * 构建模拟客户端。
+     *
+     * @param sftp SFTP客户端
+     * @return 模拟客户端
+     * @since 1.0.0
+     */
     private SftpFileClient buildMockClient(Sftp sftp) {
         SftpFileClientConfig config = new SftpFileClientConfig();
         config.setBasePath("/upload");

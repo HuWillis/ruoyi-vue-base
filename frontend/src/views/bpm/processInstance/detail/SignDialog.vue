@@ -31,12 +31,22 @@ const message = useMessage() // 消息弹窗
 const signDialogVisible = ref(false)
 const signature = ref()
 
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @since 1.0.0
+ */
 const open = async () => {
   signDialogVisible.value = true
 }
 defineExpose({ open })
 
 const emits = defineEmits(['success'])
+/**
+ * 提交当前编辑内容。
+ *
+ * @since 1.0.0
+ */
 const submit = async () => {
   message.success('签名上传中请稍等。。。')
   const res = await FileApi.updateFile({

@@ -25,15 +25,22 @@ import static cn.hutool.core.util.RandomUtil.randomInt;
 
 /**
  * 代码生成器的 Builder，负责：
+ *
  * 1. 将数据库的表 {@link TableInfo} 定义，构建成 {@link CodegenTableDO}
  * 2. 将数据库的列 {@link TableField} 构定义，建成 {@link CodegenColumnDO}
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 public class CodegenBuilder {
 
     /**
-     * 字段名与 {@link CodegenColumnListConditionEnum} 的默认映射
+     * 字段名与 {@link CodegenColumnListConditionEnum} 的默认映射。
+     *
      * 注意，字段的匹配以后缀的方式
+     *
+     * @since 1.0.0
      */
     private static final Map<String, CodegenColumnListConditionEnum> COLUMN_LIST_OPERATION_CONDITION_MAPPINGS =
             MapUtil.<String, CodegenColumnListConditionEnum>builder()
@@ -43,8 +50,11 @@ public class CodegenBuilder {
                     .build();
 
     /**
-     * 字段名与 {@link CodegenColumnHtmlTypeEnum} 的默认映射
+     * 字段名与 {@link CodegenColumnHtmlTypeEnum} 的默认映射。
+     *
      * 注意，字段的匹配以后缀的方式
+     *
+     * @since 1.0.0
      */
     private static final Map<String, CodegenColumnHtmlTypeEnum> COLUMN_HTML_TYPE_MAPPINGS =
             MapUtil.<String, CodegenColumnHtmlTypeEnum>builder()
@@ -61,27 +71,39 @@ public class CodegenBuilder {
                     .build();
 
     /**
-     * 多租户编号的字段名
+     * 多租户编号的字段名。
+     *
+     * @since 1.0.0
      */
     public static final String TENANT_ID_FIELD = "tenantId";
     /**
      * {@link com.ruoyi.framework.mybatis.core.dataobject.BaseDO} 的字段
+     *
+     * @since 1.0.0
      */
     public static final Set<String> BASE_DO_FIELDS = new HashSet<>();
     /**
-     * 新增操作，不需要传递的字段
+     * 新增操作，不需要传递的字段。
+     *
+     * @since 1.0.0
      */
     private static final Set<String> CREATE_OPERATION_EXCLUDE_COLUMN = Sets.newHashSet("id");
     /**
-     * 修改操作，不需要传递的字段
+     * 修改操作，不需要传递的字段。
+     *
+     * @since 1.0.0
      */
     private static final Set<String> UPDATE_OPERATION_EXCLUDE_COLUMN = Sets.newHashSet();
     /**
-     * 列表操作的条件，不需要传递的字段
+     * 列表操作的条件，不需要传递的字段。
+     *
+     * @since 1.0.0
      */
     private static final Set<String> LIST_OPERATION_EXCLUDE_COLUMN = Sets.newHashSet("id");
     /**
-     * 列表操作的结果，不需要返回的字段
+     * 列表操作的结果，不需要返回的字段。
+     *
+     * @since 1.0.0
      */
     private static final Set<String> LIST_OPERATION_RESULT_EXCLUDE_COLUMN = Sets.newHashSet();
 
@@ -97,6 +119,13 @@ public class CodegenBuilder {
         LIST_OPERATION_RESULT_EXCLUDE_COLUMN.remove("createTime"); // 创建时间，还是需要返回的
     }
 
+    /**
+     * 构建表信息。
+     *
+     * @param tableInfo 表格信息
+     * @return 表信息
+     * @since 1.0.0
+     */
     public CodegenTableDO buildTable(TableInfo tableInfo) {
         CodegenTableDO table = CodegenConvert.INSTANCE.convert(tableInfo);
         initTableDefault(table);
@@ -104,9 +133,10 @@ public class CodegenBuilder {
     }
 
     /**
-     * 初始化 Table 表的默认字段
+     * 初始化 Table 表的默认字段。
      *
      * @param table 表定义
+     * @since 1.0.0
      */
     private void initTableDefault(CodegenTableDO table) {
         // 以 system_dept 举例子。moduleName 为 system、businessName 为 dept、className 为 Dept
@@ -123,6 +153,14 @@ public class CodegenBuilder {
         table.setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
     }
 
+    /**
+     * 构建列。
+     *
+     * @param tableId 表编号
+     * @param tableFields 表格字段
+     * @return 代码生成 column 字段定义列表
+     * @since 1.0.0
+     */
     public List<CodegenColumnDO> buildColumns(Long tableId, List<TableField> tableFields) {
         List<CodegenColumnDO> columns = CodegenConvert.INSTANCE.convertList(tableFields);
         int index = 1;
@@ -142,6 +180,12 @@ public class CodegenBuilder {
         return columns;
     }
 
+    /**
+     * 处理列操作。
+     *
+     * @param column 代码生成 column 字段定义
+     * @since 1.0.0
+     */
     private void processColumnOperation(CodegenColumnDO column) {
         // 处理 createOperation 字段
         column.setCreateOperation(!CREATE_OPERATION_EXCLUDE_COLUMN.contains(column.getJavaField())
@@ -163,6 +207,12 @@ public class CodegenBuilder {
         column.setListOperationResult(!LIST_OPERATION_RESULT_EXCLUDE_COLUMN.contains(column.getJavaField()));
     }
 
+    /**
+     * 处理列UI。
+     *
+     * @param column 代码生成 column 字段定义
+     * @since 1.0.0
+     */
     private void processColumnUI(CodegenColumnDO column) {
         // 基于后缀进行匹配
         COLUMN_HTML_TYPE_MAPPINGS.entrySet().stream()
@@ -183,9 +233,10 @@ public class CodegenBuilder {
     }
 
     /**
-     * 处理字段的 swagger example 示例
+     * 处理字段的 swagger example 示例。
      *
      * @param column 字段
+     * @since 1.0.0
      */
     private void processColumnExample(CodegenColumnDO column) {
         // id、price、count 等可能是整数的后缀
@@ -220,10 +271,11 @@ public class CodegenBuilder {
     }
 
     /**
-     * 将注释中的英文引号替换为中文引号，避免破坏生成代码中的字符串字面量
+     * 将注释中的英文引号替换为中文引号，避免破坏生成代码中的字符串字面量。
      *
      * @param comment 原始注释
      * @return 清理后的注释
+     * @since 1.0.0
      */
     @VisibleForTesting
     String sanitizeComment(String comment) {

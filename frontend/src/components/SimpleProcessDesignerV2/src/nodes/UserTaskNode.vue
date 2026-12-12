@@ -125,14 +125,34 @@ import { DICT_TYPE } from '@/utils/dict'
 defineOptions({
   name: 'UserTaskNode'
 })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
     required: true
   }
 })
 const emits = defineEmits<{
+  /**
+   * 更新 flowNode 绑定值时传递的新值。
+   *
+   * @since 1.0.0
+   */
   'update:flowNode': [node: SimpleFlowNode | undefined]
+  /**
+   * 查找父节点时使用的条件。
+   *
+   * @since 1.0.0
+   */
   'find:parentNode': [nodeList: SimpleFlowNode[], nodeType: NodeType]
 }>()
 
@@ -145,6 +165,11 @@ const currentNode = useWatchNode(props)
 const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, NodeType.START_USER_NODE)
 const nodeSetting = ref()
 
+/**
+ * 处理树节点的选中操作。
+ *
+ * @since 1.0.0
+ */
 const nodeClick = () => {
   if (readonly) {
     if (tasks && tasks.value) {
@@ -162,10 +187,20 @@ const nodeClick = () => {
   }
 }
 
+/**
+ * 删除当前节点。
+ *
+ * @since 1.0.0
+ */
 const deleteNode = () => {
   emits('update:flowNode', currentNode.value.childNode)
 }
-// 查找可以驳回用户节点
+/**
+ * 查找可以驳回用户节点。
+ *
+ * @param matchNodeList - 匹配节点列表
+ * @since 1.0.0
+ */
 const findReturnTaskNodes = (
   matchNodeList: SimpleFlowNode[] // 匹配的节点
 ) => {
@@ -173,9 +208,23 @@ const findReturnTaskNodes = (
   emits('find:parentNode', matchNodeList, NodeType.USER_TASK_NODE)
 }
 
-// 任务的弹窗显示，用于只读模式
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
 const dialogVisible = ref(false) // 弹窗可见性
-const dialogTitle = ref<string | undefined>(undefined) // 弹窗标题
-const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
+/**
+ * 对话框标题。
+ *
+ * @since 1.0.0
+ */
+const dialogTitle = ref<string | undefined>(undefined)
+/**
+ * 选中的任务数组。
+ *
+ * @since 1.0.0
+ */
+const selectTasks = ref<any[] | undefined>([])
 </script>
 <style lang="scss" scoped></style>

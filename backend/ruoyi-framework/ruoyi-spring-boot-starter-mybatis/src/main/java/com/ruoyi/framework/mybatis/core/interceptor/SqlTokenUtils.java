@@ -14,33 +14,36 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * 按 JSqlParser 的 token 位置修改原 SQL 的工具类
+ * 按 JSqlParser 的 token 位置修改原 SQL 的工具类。
  *
  * 只替换识别出的 token，不使用 JSqlParser 重新生成整条 SQL，保留原有的字符串、注释、提示与格式
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @UtilityClass
 class SqlTokenUtils {
 
     /**
-     * 解析 SQL，保留 token 位置
+     * 解析 SQL，保留 token 位置。
      *
      * 注意：不使用 {@link JsqlParserGlobal#parse(String)}，其缓存返回反序列化后的语句，不包含 token 位置，也不能被修改
      *
-     * @param sql SQL
+     * @param sql SQL语句
      * @return 语句
      * @throws JSQLParserException 解析失败
+     * @since 1.0.0
      */
     static Statement parse(String sql) throws JSQLParserException {
         return CCJSqlParserUtil.parse(sql, JsqlParserGlobal.getExecutorService(), null);
     }
 
     /**
-     * 计算每行的起始位置，与 JavaCC 的行号规则一致：\r\n、\r、\n 均为换行
+     * 计算每行的起始位置，与 JavaCC 的行号规则一致：\r\n、\r、\n 均为换行。
      *
-     * @param sql SQL
+     * @param sql SQL语句
      * @return 每行的起始位置，下标为行号减 1
+     * @since 1.0.0
      */
     static int[] lineStarts(String sql) {
         List<Integer> starts = new ArrayList<>();
@@ -58,12 +61,13 @@ class SqlTokenUtils {
     }
 
     /**
-     * 获得 token 在 SQL 中的起始位置，并校验原文与 token 一致
+     * 获取 token 在 SQL 中的起始位置，并校验原文与 token 一致。
      *
-     * @param sql        SQL
+     * @param sql SQL语句
      * @param lineStarts {@link #lineStarts(String)} 的结果
-     * @param token      token
+     * @param token 令牌
      * @return 起始位置
+     * @since 1.0.0
      */
     static int begin(String sql, int[] lineStarts, Token token) {
         if (token.beginLine < 1 || token.beginLine > lineStarts.length) {
@@ -78,23 +82,25 @@ class SqlTokenUtils {
     }
 
     /**
-     * 获得 token 在 SQL 中的结束位置（不含）
+     * 获取 token 在 SQL 中的结束位置（不含）
      *
-     * @param sql        SQL
+     * @param sql SQL语句
      * @param lineStarts {@link #lineStarts(String)} 的结果
-     * @param token      token
+     * @param token 令牌
      * @return 结束位置
+     * @since 1.0.0
      */
     static int end(String sql, int[] lineStarts, Token token) {
         return begin(sql, lineStarts, token) + token.image.length();
     }
 
     /**
-     * 按位置替换 SQL；相同位置的相同替换只执行一次，其它重叠的替换视为错误
+     * 按位置替换 SQL；相同位置的相同替换只执行一次，其它重叠的替换视为错误。
      *
-     * @param sql     SQL
+     * @param sql SQL语句
      * @param patches 替换
      * @return 替换后的 SQL
+     * @since 1.0.0
      */
     static String apply(String sql, List<Patch> patches) {
         List<Patch> sorted = new ArrayList<>(patches);
@@ -120,22 +126,31 @@ class SqlTokenUtils {
     }
 
     /**
-     * 替换：将 [start, end) 替换为 replacement；start 等于 end 时为插入
+     * 替换：将 [start, end) 替换为 replacement；start 等于 end 时为插入。
+     *
+     * @author HuWillis
+     * @since 1.0.0
      */
     @Value
     @Accessors(fluent = true)
     static class Patch {
 
         /**
-         * 起始位置
+         * 起始位置。
+         *
+         * @since 1.0.0
          */
         int start;
         /**
          * 结束位置（不含）
+         *
+         * @since 1.0.0
          */
         int end;
         /**
-         * 替换的文本
+         * 替换的文本。
+         *
+         * @since 1.0.0
          */
         String replacement;
 

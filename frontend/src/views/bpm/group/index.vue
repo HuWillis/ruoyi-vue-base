@@ -126,9 +126,29 @@ defineOptions({ name: 'BpmUserGroup' })
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref([])
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -136,10 +156,24 @@ const queryParams = reactive({
   status: null,
   createTime: []
 })
-const queryFormRef = ref() // 搜索的表单
-const userList = ref<UserVO[]>([]) // 用户列表
+/**
+ * 查询表单实例，用于重置筛选条件。
+ *
+ * @since 1.0.0
+ */
+const queryFormRef = ref()
+/**
+ * 用户列表。
+ *
+ * @since 1.0.0
+ */
+const userList = ref<UserVO[]>([])
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -151,25 +185,49 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
 }
 
-/** 添加/修改操作 */
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref()
+/**
+ * 根据操作类型打开新增或编辑表单。
+ *
+ * @param type - 类型标识
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
 }
 
-/** 删除按钮操作 */
+/**
+ * 确认后删除选中的记录。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const handleDelete = async (id: number) => {
   try {
     // 删除的二次确认
@@ -177,7 +235,6 @@ const handleDelete = async (id: number) => {
     // 发起删除
     await UserGroupApi.deleteUserGroup(id)
     message.success(t('common.delSuccess'))
-    // 刷新列表
     await getList()
   } catch {}
 }

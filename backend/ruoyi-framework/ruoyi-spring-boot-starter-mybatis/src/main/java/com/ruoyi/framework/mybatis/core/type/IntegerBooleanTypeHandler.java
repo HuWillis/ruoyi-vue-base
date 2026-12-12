@@ -22,10 +22,16 @@ import java.sql.Types;
  * 注意：仅按字段使用，
  * 不要注册为全局的 Boolean 类型转换器，否则会影响真正的 boolean / bit 列。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class IntegerBooleanTypeHandler extends BaseTypeHandler<Boolean> {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void setParameter(PreparedStatement ps, int i, Boolean parameter, JdbcType jdbcType) throws SQLException {
         if (parameter == null) {
@@ -36,23 +42,43 @@ public class IntegerBooleanTypeHandler extends BaseTypeHandler<Boolean> {
         setNonNullParameter(ps, i, parameter, jdbcType);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void setNonNullParameter(PreparedStatement ps, int i, Boolean parameter, JdbcType jdbcType) throws SQLException {
         ps.setInt(i, parameter ? 1 : 0);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Boolean getNullableResult(ResultSet rs, String columnName) throws SQLException {
         int value = rs.getInt(columnName);
         return rs.wasNull() ? null : value != 0;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Boolean getNullableResult(ResultSet rs, int columnIndex) throws SQLException {
         int value = rs.getInt(columnIndex);
         return rs.wasNull() ? null : value != 0;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Boolean getNullableResult(CallableStatement cs, int columnIndex) throws SQLException {
         int value = cs.getInt(columnIndex);

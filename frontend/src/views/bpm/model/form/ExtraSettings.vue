@@ -265,7 +265,11 @@ import PrintTemplate from './PrintTemplate/Index.vue'
 
 const modelData = defineModel<any>()
 
-/** 自定义 ID 流程编码 */
+/**
+ * 自定义 ID 流程编码。
+ *
+ * @since 1.0.0
+ */
 const timeOptions = ref([
   {
     value: '',
@@ -318,8 +322,18 @@ const numberExample = computed(() => {
   }
 })
 
-/** 是否开启流程前置通知 */
+/**
+ * 是否开启流程前置通知。
+ *
+ * @since 1.0.0
+ */
 const processBeforeTriggerEnable = ref(false)
+/**
+ * 处理流程前置触发器启用变更。
+ *
+ * @param val - 输入值
+ * @since 1.0.0
+ */
 const handleProcessBeforeTriggerEnableChange = (val: boolean | string | number) => {
   if (val) {
     modelData.value.processBeforeTriggerSetting = {
@@ -333,8 +347,18 @@ const handleProcessBeforeTriggerEnableChange = (val: boolean | string | number) 
   }
 }
 
-/** 是否开启流程后置通知 */
+/**
+ * 是否开启流程后置通知。
+ *
+ * @since 1.0.0
+ */
 const processAfterTriggerEnable = ref(false)
+/**
+ * 处理流程后置触发器启用变更。
+ *
+ * @param val - 输入值
+ * @since 1.0.0
+ */
 const handleProcessAfterTriggerEnableChange = (val: boolean | string | number) => {
   if (val) {
     modelData.value.processAfterTriggerSetting = {
@@ -348,8 +372,18 @@ const handleProcessAfterTriggerEnableChange = (val: boolean | string | number) =
   }
 }
 
-/** 是否开启任务前置通知 */
+/**
+ * 是否开启任务前置通知。
+ *
+ * @since 1.0.0
+ */
 const taskBeforeTriggerEnable = ref(false)
+/**
+ * 处理任务前置触发器启用变更。
+ *
+ * @param val - 输入值
+ * @since 1.0.0
+ */
 const handleTaskBeforeTriggerEnableChange = (val: boolean | string | number) => {
   if (val) {
     modelData.value.taskBeforeTriggerSetting = {
@@ -363,8 +397,18 @@ const handleTaskBeforeTriggerEnableChange = (val: boolean | string | number) => 
   }
 }
 
-/** 是否开启任务后置通知 */
+/**
+ * 是否开启任务后置通知。
+ *
+ * @since 1.0.0
+ */
 const taskAfterTriggerEnable = ref(false)
+/**
+ * 处理任务后置触发器启用变更。
+ *
+ * @param val - 输入值
+ * @since 1.0.0
+ */
 const handleTaskAfterTriggerEnableChange = (val: boolean | string | number) => {
   if (val) {
     modelData.value.taskAfterTriggerSetting = {
@@ -378,8 +422,27 @@ const handleTaskAfterTriggerEnableChange = (val: boolean | string | number) => {
   }
 }
 
-/** 已解析表单字段 */
-const formFields = ref<Array<{ field: string; title: string }>>([])
+/**
+ * 已解析表单字段。
+ *
+ * @since 1.0.0
+ */
+const formFields = ref<
+  Array<{
+    /**
+     * 绑定的数据字段。
+     *
+     * @since 1.0.0
+     */
+    field: string
+    /**
+     * 显示标题。
+     *
+     * @since 1.0.0
+     */
+    title: string
+  }>
+>([])
 const formFieldOptions4Title = computed(() => {
   let cloneFormField = formFields.value.map((item) => {
     return {
@@ -411,13 +474,21 @@ const formFieldOptions4Summary = computed(() => {
   })
 })
 
-/** 未解析的表单字段 */
+/**
+ * 未解析的表单字段。
+ *
+ * @since 1.0.0
+ */
 const unParsedFormFields = ref<string[]>([])
 /** 暴露给子组件 HttpRequestSetting 使用 */
 provide('formFields', unParsedFormFields)
 provide('formFieldsObj', formFields)
 
-/** 兼容以前未配置更多设置的流程 */
+/**
+ * 兼容以前未配置更多设置的流程。
+ *
+ * @since 1.0.0
+ */
 const initData = () => {
   if (!modelData.value.processIdRule) {
     modelData.value.processIdRule = {
@@ -472,7 +543,20 @@ watch(
   async (newFormId) => {
     if (newFormId && modelData.value.formType === BpmModelFormType.NORMAL) {
       const data = await FormApi.getForm(newFormId)
-      const result: Array<{ field: string; title: string }> = []
+      const result: Array<{
+        /**
+         * 绑定的数据字段。
+         *
+         * @since 1.0.0
+         */
+        field: string
+        /**
+         * 显示标题。
+         *
+         * @since 1.0.0
+         */
+        title: string
+      }> = []
       if (data.fields) {
         unParsedFormFields.value = data.fields
         data.fields.forEach((fieldStr: string) => {
@@ -490,6 +574,12 @@ watch(
 
 const defaultTemplate =
   '<p style="text-align: center;"><span data-w-e-type="mention" data-w-e-is-void="" data-w-e-is-inline="" data-value="流程名称" data-info="%7B%22id%22%3A%22processName%22%7D">@流程名称</span></p><p style="text-align: right;">打印人：<span data-w-e-type="mention" data-w-e-is-void="" data-w-e-is-inline="" data-value="打印人" data-info="%7B%22id%22%3A%22printUser%22%7D">@打印人</span></p><p style="text-align: right;">流程编号：<span data-w-e-type="mention" data-w-e-is-void="" data-w-e-is-inline="" data-value="流程编号" data-info="%7B%22id%22%3A%22processNum%22%7D">@流程编号</span> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;打印时间：<span data-w-e-type="mention" data-w-e-is-void="" data-w-e-is-inline="" data-value="打印时间" data-info="%7B%22id%22%3A%22printTime%22%7D">@打印时间</span></p><table style="width: 100%;"><tbody><tr><td colSpan="1" rowSpan="1" width="auto">发起人</td><td colSpan="1" rowSpan="1" width="auto"><span data-w-e-type="mention" data-w-e-is-void data-w-e-is-inline data-value="发起人" data-info="%7B%22id%22%3A%22startUser%22%7D">@发起人</span></td><td colSpan="1" rowSpan="1" width="auto">发起时间</td><td colSpan="1" rowSpan="1" width="auto"><span data-w-e-type="mention" data-w-e-is-void data-w-e-is-inline data-value="发起时间" data-info="%7B%22id%22%3A%22startTime%22%7D">@发起时间</span></td></tr><tr><td colSpan="1" rowSpan="1" width="auto">所属部门</td><td colSpan="1" rowSpan="1" width="auto"><span data-w-e-type="mention" data-w-e-is-void data-w-e-is-inline data-value="发起人部门" data-info="%7B%22id%22%3A%22startUserDept%22%7D">@发起人部门</span></td><td colSpan="1" rowSpan="1" width="auto">流程状态</td><td colSpan="1" rowSpan="1" width="auto"><span data-w-e-type="mention" data-w-e-is-void data-w-e-is-inline data-value="流程状态" data-info="%7B%22id%22%3A%22processStatus%22%7D">@流程状态</span></td></tr></tbody></table><p><span data-w-e-type="process-record" data-w-e-is-void data-w-e-is-inline>流程记录</span></p>'
+/**
+ * 处理打印模板启用变更。
+ *
+ * @param val - 输入值
+ * @since 1.0.0
+ */
 const handlePrintTemplateEnableChange = (val: boolean) => {
   if (val) {
     if (!modelData.value.printTemplateSetting.template) {
@@ -498,9 +588,20 @@ const handlePrintTemplateEnableChange = (val: boolean) => {
   }
 }
 const printTemplateRef = ref()
+/**
+ * 处理编辑打印模板。
+ *
+ * @since 1.0.0
+ */
 const handleEditPrintTemplate = () => {
   printTemplateRef.value.open(modelData.value.printTemplateSetting.template)
 }
+/**
+ * 确认当前打印模板。
+ *
+ * @param template - 模板
+ * @since 1.0.0
+ */
 const confirmPrintTemplate = (template: any) => {
   modelData.value.printTemplateSetting.template = template
 }

@@ -15,21 +15,28 @@ import java.time.LocalDateTime;
 import static cn.hutool.core.date.DatePattern.*;
 
 /**
- * BPM 流程 Id 编码的 Redis DAO
+ * BPM 流程 Id 编码的 Redis DAO。
  *
- * @author Lesan
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Repository
 public class BpmProcessIdRedisDAO {
 
+    /**
+     * 字符串缓存操作模板。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
     /**
-     * 生成序号，使用定义的 processIdRule 规则生成
+     * 生成序号，使用定义的 processIdRule 规则生成。
      *
      * @param processIdRule 规则
      * @return 序号
+     * @since 1.0.0
      */
     public String generate(BpmModelMetaInfoVO.ProcessIdRule processIdRule) {
         // 生成日期前缀

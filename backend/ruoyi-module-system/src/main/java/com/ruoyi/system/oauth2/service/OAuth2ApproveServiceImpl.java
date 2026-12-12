@@ -18,25 +18,43 @@ import java.util.*;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 
 /**
- * OAuth2 批准 Service 实现类
+ * OAuth2 批准服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class OAuth2ApproveServiceImpl implements OAuth2ApproveService {
 
     /**
-     * 批准的过期时间，默认 30 天
+     * 批准的过期时间，默认 30 天。
+     *
+     * @since 1.0.0
      */
     private static final Integer TIMEOUT = 30 * 24 * 60 * 60; // 单位：秒
 
+    /**
+     * OAuth2 客户端服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2ClientService oauth2ClientService;
 
+    /**
+     * OAuth2审批数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2ApproveMapper oauth2ApproveMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional
     public boolean checkForPreApproval(Long userId, Integer userType, String clientId, Collection<String> requestedScopes) {
@@ -59,6 +77,11 @@ public class OAuth2ApproveServiceImpl implements OAuth2ApproveService {
         return CollUtil.containsAll(scopes, requestedScopes);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional
     public boolean updateAfterApproval(Long userId, Integer userType, String clientId, Map<String, Boolean> requestedScopes) {
@@ -79,6 +102,11 @@ public class OAuth2ApproveServiceImpl implements OAuth2ApproveService {
         return success;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<OAuth2ApproveDO> getApproveList(Long userId, Integer userType, String clientId) {
         List<OAuth2ApproveDO> approveDOs = oauth2ApproveMapper.selectListByUserIdAndUserTypeAndClientId(
@@ -87,6 +115,17 @@ public class OAuth2ApproveServiceImpl implements OAuth2ApproveService {
         return approveDOs;
     }
 
+    /**
+     * 保存审批。
+     *
+     * @param userId 用户编号
+     * @param userType 用户类型
+     * @param clientId 客户端标识
+     * @param scope 范围
+     * @param approved 是否已通过审批
+     * @param expireTime 过期时间
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void saveApprove(Long userId, Integer userType, String clientId,
                      String scope, Boolean approved, LocalDateTime expireTime) {

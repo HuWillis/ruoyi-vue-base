@@ -10,7 +10,20 @@ import { assign } from 'min-dash'
 
 defineOptions({ name: 'MyProcessPalette' })
 
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any).bpmnInstances
+/**
+ * 添加任务信息。
+ *
+ * @param event - 触发操作的事件
+ * @param options - 可选项列表
+ * @since 1.0.0
+ */
 const addTask = (event, options: any = {}) => {
   const ElementFactory = bpmnInstances().elementFactory
   const create = bpmnInstances().modeler.get('create')

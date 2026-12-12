@@ -22,17 +22,28 @@ import static com.ruoyi.common.util.collection.CollectionUtils.convertMap;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
- * 岗位 Service 实现类
+ * 岗位服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class PostServiceImpl implements PostService {
 
+    /**
+     * 岗位数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PostMapper postMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createPost(PostSaveReqVO createReqVO) {
         // 校验正确性
@@ -44,6 +55,11 @@ public class PostServiceImpl implements PostService {
         return post.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updatePost(PostSaveReqVO updateReqVO) {
         // 校验正确性
@@ -54,6 +70,11 @@ public class PostServiceImpl implements PostService {
         postMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deletePost(Long id) {
         // 校验是否存在
@@ -62,11 +83,24 @@ public class PostServiceImpl implements PostService {
         postMapper.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deletePostList(List<Long> ids) {
         postMapper.deleteByIds(ids);
     }
 
+    /**
+     * 校验新增或更新时的岗位信息。
+     *
+     * @param id 编号
+     * @param name 名称
+     * @param code 编码
+     * @since 1.0.0
+     */
     private void validatePostForCreateOrUpdate(Long id, String name, String code) {
         // 校验自己存在
         validatePostExists(id);
@@ -76,6 +110,13 @@ public class PostServiceImpl implements PostService {
         validatePostCodeUnique(id, code);
     }
 
+    /**
+     * 校验岗位名称是否唯一。
+     *
+     * @param id 编号
+     * @param name 名称
+     * @since 1.0.0
+     */
     private void validatePostNameUnique(Long id, String name) {
         PostDO post = postMapper.selectByName(name);
         if (post == null) {
@@ -90,6 +131,13 @@ public class PostServiceImpl implements PostService {
         }
     }
 
+    /**
+     * 校验岗位编码是否唯一。
+     *
+     * @param id 编号
+     * @param code 编码
+     * @since 1.0.0
+     */
     private void validatePostCodeUnique(Long id, String code) {
         PostDO post = postMapper.selectByCode(code);
         if (post == null) {
@@ -104,6 +152,12 @@ public class PostServiceImpl implements PostService {
         }
     }
 
+    /**
+     * 校验岗位是否存在。
+     *
+     * @param id 编号
+     * @since 1.0.0
+     */
     private void validatePostExists(Long id) {
         if (id == null) {
             return;
@@ -113,6 +167,11 @@ public class PostServiceImpl implements PostService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<PostDO> getPostList(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
@@ -121,21 +180,41 @@ public class PostServiceImpl implements PostService {
         return postMapper.selectByIds(ids);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<PostDO> getPostList(Collection<Long> ids, Collection<Integer> statuses) {
         return postMapper.selectList(ids, statuses);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<PostDO> getPostPage(PostPageReqVO reqVO) {
         return postMapper.selectPage(reqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PostDO getPost(Long id) {
         return postMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validatePostList(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
@@ -144,7 +223,6 @@ public class PostServiceImpl implements PostService {
         // 获得岗位信息
         List<PostDO> posts = postMapper.selectByIds(ids);
         Map<Long, PostDO> postMap = convertMap(posts, PostDO::getId);
-        // 校验
         ids.forEach(id -> {
             PostDO post = postMap.get(id);
             if (post == null) {

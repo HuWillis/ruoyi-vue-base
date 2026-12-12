@@ -8,10 +8,16 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link JsonUtils} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class JsonUtilsTest {
 
+    /**
+     * 验证 parseTreeQuietly 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testParseTreeQuietly() {
         // 调用，并断言：解析成功

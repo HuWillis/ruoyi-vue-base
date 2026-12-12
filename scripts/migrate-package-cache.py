@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Migrate Java type names in this project's single Redis instance without deleting keys or TTLs.
+"""迁移单个 Redis 实例中 JSON 缓存的 Java 类型标识，保留原有键和有效期。
 
-Defaults to a dry run. Stop the old backend and back up Redis before --apply.
-Only JSON string/hash cache entries are updated; identifiers and counters stay unchanged.
+默认只读预览。使用 --apply 前先停止旧后端并备份 Redis。仅转换字符串和哈希中的
+JSON 类型元数据，不修改编号与计数器。
+
+@author HuWillis
+@since 1.0.0
 """
 import argparse
 from collections import Counter
@@ -16,7 +19,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Redis:
+    """通过单个连接读写 Redis 命令和响应，调用结束后需关闭连接。
+
+    @author HuWillis
+    @since 1.0.0
+    """
     def __init__(self, host, port, password, database):
+        """连接指定主机和端口，按需认证并选择目标逻辑库。
+
+        @since 1.0.0
+        """
         self.socket = socket.create_connection((host, port), timeout=15)
         self.stream = self.socket.makefile('rwb')
         if password:
@@ -24,6 +36,10 @@ class Redis:
         self.command('SELECT', database)
 
     def command(self, *args):
+        """按 RESP 协议发送一条命令，并返回对应的解码结果。
+
+        @since 1.0.0
+        """
         args = [a if isinstance(a, bytes) else str(a).encode() for a in args]
         self.stream.write(b'*%d\r\n' % len(args) + b''.join(
             b'$%d\r\n' % len(a) + a + b'\r\n' for a in args))
@@ -31,6 +47,10 @@ class Redis:
         return self.read()
 
     def read(self):
+        """按响应类型读取字符串、整数或数组，遇到 Redis 错误响应时抛出异常。
+
+        @since 1.0.0
+        """
         line = self.stream.readline()
         if not line.endswith(b'\r\n'):
             raise RuntimeError('Redis connection ended unexpectedly')
@@ -54,13 +74,21 @@ class Redis:
         raise RuntimeError('Unsupported Redis response')
 
     def close(self):
+        """关闭读写流及底层网络连接。
+
+        @since 1.0.0
+        """
         self.stream.close()
         self.socket.close()
 
 
 def migrate(redis, mapping, apply=False):
+    """按 mapping 替换缓存中的类型标识，返回各类键及命中数量。只有 apply 为真才写回。
+
+    @since 1.0.0
+    """
     names = {key.encode(): value.encode() for key, value in mapping.items()}
-    # Jackson writes both @class attributes and array-style type metadata. Also retain nested-class suffixes.
+    # 同时处理 Jackson 的 @class 属性和数组类型标记，保留内部类后缀。
     pattern = re.compile(rb'(?<=")(' + b'|'.join(re.escape(k) for k in sorted(names, key=len, reverse=True))
                          + rb')(?=["$])')
     types, examined, changed = Counter(), 0, 0
@@ -88,7 +116,7 @@ def migrate(redis, mapping, apply=False):
                 new = pattern.sub(lambda match: names[match[0]], old)
                 if old == new:
                     continue
-                # Never rewrite arbitrary binary data containing a coincidental name.
+                # 二进制内容即使碰巧包含相同名称也不能替换。
                 json.loads(old)
                 json.loads(new)
                 if apply:
@@ -110,6 +138,10 @@ def migrate(redis, mapping, apply=False):
 
 
 def main():
+    """读取类型迁移映射，根据命令行选项预览或执行迁移并汇总结果。
+
+    @since 1.0.0
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true')
     args = parser.parse_args()

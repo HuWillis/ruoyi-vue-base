@@ -36,20 +36,40 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
+/**
+ * 配置接口路径前缀、全局异常处理和请求过滤器。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @AutoConfiguration
 @EnableConfigurationProperties(WebProperties.class)
 public class RuoyiWebAutoConfiguration {
 
     /**
-     * 应用名
+     * 应用名。
+     *
+     * @since 1.0.0
      */
     @Value("${spring.application.name}")
     private String applicationName;
 
+    /**
+     * 为MVC请求映射注册工程扩展。
+     *
+     * @param webProperties Web配置属性
+     * @return 交由 Spring 管理的 WebMvcRegistrations 实例
+     * @since 1.0.0
+     */
     @Bean
     public WebMvcRegistrations webMvcRegistrations(WebProperties webProperties) {
         return new WebMvcRegistrations() {
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public RequestMappingHandlerMapping getRequestMappingHandlerMapping() {
                 RequestMappingHandlerMapping mapping = new RequestMappingHandlerMapping();
@@ -59,7 +79,11 @@ public class RuoyiWebAutoConfiguration {
             }
 
             /**
-             * 构建 prefix → 匹配条件的映射
+             * 构建 prefix → 匹配条件的映射。
+             *
+             * @param webProperties Web配置属性
+             * @return 匹配记录的键值映射
+             * @since 1.0.0
              */
             private Map<String, Predicate<Class<?>>> buildPathPrefixes(WebProperties webProperties) {
                 AntPathMatcher antPathMatcher = new AntPathMatcher(".");
@@ -70,7 +94,12 @@ public class RuoyiWebAutoConfiguration {
             }
 
             /**
-             * 设置 API 前缀，仅仅匹配 controller 包下的
+             * 设置 API 前缀，仅仅匹配 controller 包下的。
+             *
+             * @param pathPrefixes 按键组织的映射数据
+             * @param api 接口
+             * @param matcher 匹配器
+             * @since 1.0.0
              */
             private void putPathPrefix(Map<String, Predicate<Class<?>>> pathPrefixes, WebProperties.Api api, AntPathMatcher matcher) {
                 if (api == null || StrUtil.isEmpty(api.getPrefix())) {
@@ -84,16 +113,34 @@ public class RuoyiWebAutoConfiguration {
         };
     }
 
+    /**
+     * 统一将请求处理异常转换为接口错误响应。
+     *
+     * @param apiErrorLogApi API 错误日志的跨模块接口
+     * @return 交由 Spring 管理的 GlobalExceptionHandler 实例
+     * @since 1.0.0
+     */
     @Bean
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
     public GlobalExceptionHandler globalExceptionHandler(ApiErrorLogCommonApi apiErrorLogApi) {
         return new GlobalExceptionHandler(applicationName, apiErrorLogApi);
     }
 
+    /**
+     * 将全局异常处理器接入MVC异常处理链。
+     *
+     * @return 交由 Spring 管理的 WebMvcConfigurer 实例
+     * @since 1.0.0
+     */
     @Bean
     public WebMvcConfigurer globalExceptionWebMvcConfigurer() {
         return new WebMvcConfigurer() {
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public void extendHandlerExceptionResolvers(List<HandlerExceptionResolver> resolvers) {
                 // 放在最前面，保证在 GlobalExceptionHandler 处理异常前，预设 JSON 的 Content-Type
@@ -103,11 +150,24 @@ public class RuoyiWebAutoConfiguration {
         };
     }
 
+    /**
+     * 对控制器返回的统一响应执行后置处理。
+     *
+     * @return 交由 Spring 管理的 GlobalResponseBodyHandler 实例
+     * @since 1.0.0
+     */
     @Bean
     public GlobalResponseBodyHandler globalResponseBodyHandler() {
         return new GlobalResponseBodyHandler();
     }
 
+    /**
+     * 绑定请求地址前缀与终端识别规则。
+     *
+     * @param webProperties Web配置属性
+     * @return 交由 Spring 管理的 WebFrameworkUtils 实例
+     * @since 1.0.0
+     */
     @Bean
     @SuppressWarnings("InstantiationOfUtilityClass")
     public WebFrameworkUtils webFrameworkUtils(WebProperties webProperties) {
@@ -118,7 +178,10 @@ public class RuoyiWebAutoConfiguration {
     // ========== Filter 相关 ==========
 
     /**
-     * 创建 CorsFilter Bean，解决跨域问题
+     * 创建 CorsFilter Bean，解决跨域问题。
+     *
+     * @return 交由 Spring 管理的 FilterRegistrationBean 实例
+     * @since 1.0.0
      */
     @Bean
     @Order(value = WebFilterOrderEnum.CORS_FILTER) // 特殊：修复因执行顺序影响到跨域配置不生效问题
@@ -136,7 +199,10 @@ public class RuoyiWebAutoConfiguration {
     }
 
     /**
-     * 创建 RequestBodyCacheFilter Bean，可重复读取请求内容
+     * 创建 RequestBodyCacheFilter Bean，可重复读取请求内容。
+     *
+     * @return 交由 Spring 管理的 FilterRegistrationBean 实例
+     * @since 1.0.0
      */
     @Bean
     public FilterRegistrationBean<CacheRequestBodyFilter> requestBodyCacheFilter() {
@@ -144,7 +210,10 @@ public class RuoyiWebAutoConfiguration {
     }
 
     /**
-     * 创建 DemoFilter Bean，演示模式
+     * 创建 DemoFilter Bean，演示模式。
+     *
+     * @return 交由 Spring 管理的 FilterRegistrationBean 实例
+     * @since 1.0.0
      */
     @Bean
     @ConditionalOnProperty(value = "ruoyi.demo", havingValue = "true")
@@ -152,6 +221,15 @@ public class RuoyiWebAutoConfiguration {
         return createFilterBean(new DemoFilter(), WebFilterOrderEnum.DEMO_FILTER);
     }
 
+    /**
+     * 创建过滤条件组件。
+     *
+     * @param <T> 数据类型
+     * @param filter 过滤条件
+     * @param order 顺序
+     * @return 包含过滤器和执行顺序的注册信息
+     * @since 1.0.0
+     */
     public static <T extends Filter> FilterRegistrationBean<T> createFilterBean(T filter, Integer order) {
         FilterRegistrationBean<T> bean = new FilterRegistrationBean<>(filter);
         bean.setOrder(order);
@@ -159,9 +237,11 @@ public class RuoyiWebAutoConfiguration {
     }
 
     /**
-     * 创建 RestTemplate 实例
+     * 创建 RestTemplate 实例。
      *
      * @param restTemplateBuilder {@link RestTemplateAutoConfiguration#restTemplateBuilder}
+     * @return 交由 Spring 管理的 RestTemplate 实例
+     * @since 1.0.0
      */
     @Bean
     @ConditionalOnMissingBean

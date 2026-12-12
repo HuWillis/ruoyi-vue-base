@@ -8,13 +8,24 @@ import lombok.RequiredArgsConstructor;
 /**
  * {@link RedisWebSocketMessage} 广播消息的消费者，真正把消息发送出去
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @RequiredArgsConstructor
 public class RedisWebSocketMessageConsumer extends AbstractRedisChannelMessageListener<RedisWebSocketMessage> {
 
+    /**
+     * 基于Redis的WebSocket发送器。
+     *
+     * @since 1.0.0
+     */
     private final RedisWebSocketMessageSender redisWebSocketMessageSender;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void onMessage(RedisWebSocketMessage message) {
         redisWebSocketMessageSender.send(BeanUtils.toBean(message, WebSocketPushMessage.class));

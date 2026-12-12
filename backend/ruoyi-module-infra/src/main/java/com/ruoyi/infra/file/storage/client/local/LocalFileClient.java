@@ -14,20 +14,38 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.FILE_PATH_INVALID;
 
 /**
- * 本地文件客户端
+ * 本地文件客户端。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
 
+    /**
+     * 创建 LocalFileClient 实例并初始化编号、配置项。
+     *
+     * @param id 编号
+     * @param config 配置项
+     * @since 1.0.0
+     */
     public LocalFileClient(Long id, LocalFileClientConfig config) {
         super(id, config);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void doInit() {
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String upload(byte[] content, String path, String type) {
         // 执行写入
@@ -37,6 +55,11 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
         return super.formatFileUrl(config.getDomain(), path);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String upload(InputStream content, long size, String path, String type) {
         // 边读边写到目标文件
@@ -46,12 +69,22 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
         return super.formatFileUrl(config.getDomain(), path);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void delete(String path) {
         String filePath = getFilePath(path);
         FileUtil.del(filePath);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public byte[] getContent(String path) {
         String filePath = getFilePath(path);
@@ -65,6 +98,11 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public InputStream getStream(String path) {
         File file = new File(getFilePath(path));
@@ -74,6 +112,13 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
         return FileUtil.getInputStream(file);
     }
 
+    /**
+     * 获取文件在存储中的路径。
+     *
+     * @param path 路径
+     * @return 文件在存储中的路径
+     * @since 1.0.0
+     */
     private String getFilePath(String path) {
         FilePathUtils.validatePath(path);
         Path basePath = Paths.get(config.getBasePath()).toAbsolutePath().normalize();

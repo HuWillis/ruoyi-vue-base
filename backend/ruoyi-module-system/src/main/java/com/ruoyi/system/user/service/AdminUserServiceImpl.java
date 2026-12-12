@@ -58,47 +58,118 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static com.ruoyi.system.common.constants.LogRecordConstants.*;
 
 /**
- * 后台用户 Service 实现类
+ * 管理后台用户的创建、维护、权限关联与导入。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service("adminUserService")
 @Slf4j
 public class AdminUserServiceImpl implements AdminUserService {
 
+    /**
+     * 新建用户时读取初始密码的系统配置键。
+     *
+     * @since 1.0.0
+     */
     static final String USER_INIT_PASSWORD_KEY = "system.user.init-password";
 
+    /**
+     * 控制后台账号自助注册的系统配置键。
+     *
+     * @since 1.0.0
+     */
     static final String USER_REGISTER_ENABLED_KEY = "system.user.register-enabled";
 
+    /**
+     * 后台用户数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserMapper userMapper;
 
+    /**
+     * 部门服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DeptService deptService;
+    /**
+     * 岗位服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PostService postService;
+    /**
+     * 权限服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PermissionService permissionService;
+    /**
+     * 角色服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RoleService roleService;
+    /**
+     * 密码编码器。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PasswordEncoder passwordEncoder;
+    /**
+     * 租户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 延迟，避免循环依赖报错
     private TenantService tenantService;
+    /**
+     * OAuth2 令牌服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 懒加载，避免循环依赖
     private OAuth2TokenService oauth2TokenService;
 
+    /**
+     * 用户岗位数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private UserPostMapper userPostMapper;
 
+    /**
+     * 参数配置跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ConfigApi configApi;
 
+    /**
+     * 后台用户生产者。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserProducer adminUserProducer;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_CREATE_SUB_TYPE, bizNo = "{{#user.id}}",
@@ -130,6 +201,11 @@ public class AdminUserServiceImpl implements AdminUserService {
         return user.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public AdminUserDO registerUser(AuthRegisterReqVO registerReqVO) {
         // 1.1 校验是否开启注册
@@ -154,6 +230,11 @@ public class AdminUserServiceImpl implements AdminUserService {
         return user;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}",
@@ -177,6 +258,13 @@ public class AdminUserServiceImpl implements AdminUserService {
         LogRecordContext.putVariable("user", oldUser);
     }
 
+    /**
+     * 更新用户岗位。
+     *
+     * @param reqVO 管理端用户创建/修改
+     * @param updateObj 管理后台的用户持久化对象
+     * @since 1.0.0
+     */
     private void updateUserPost(UserSaveReqVO reqVO, AdminUserDO updateObj) {
         Long userId = reqVO.getId();
         Set<Long> dbPostIds = convertSet(userPostMapper.selectListByUserId(userId), UserPostDO::getPostId);
@@ -194,11 +282,21 @@ public class AdminUserServiceImpl implements AdminUserService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateUserLogin(Long id, String loginIp) {
         userMapper.updateById(new AdminUserDO().setId(id).setLoginIp(loginIp).setLoginDate(LocalDateTime.now()));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateUserProfile(Long id, UserProfileUpdateReqVO reqVO) {
         // 1. 校验正确性
@@ -214,7 +312,12 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 仅当 nickname 或 avatar 跟旧值不一致时，发送 AdminUserProfileUpdateMessage
+     * 仅当 nickname 或 avatar 跟旧值不一致时，发送 AdminUserProfileUpdateMessage。
+     *
+     * @param oldUser 管理后台的用户持久化对象
+     * @param newNickname 新昵称
+     * @param newAvatar 更新后的头像地址
+     * @since 1.0.0
      */
     private void publishUserProfileUpdatedIfChanged(AdminUserDO oldUser, String newNickname, String newAvatar) {
         boolean nicknameChanged = newNickname != null && !ObjUtil.equal(oldUser.getNickname(), newNickname);
@@ -227,6 +330,11 @@ public class AdminUserServiceImpl implements AdminUserService {
                 avatarChanged ? newAvatar : null);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateUserPassword(Long id, UserProfileUpdatePasswordReqVO reqVO) {
         // 校验旧密码密码
@@ -237,6 +345,11 @@ public class AdminUserServiceImpl implements AdminUserService {
         userMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_UPDATE_PASSWORD_SUB_TYPE, bizNo = "{{#id}}",
             success = SYSTEM_USER_UPDATE_PASSWORD_SUCCESS)
@@ -254,6 +367,11 @@ public class AdminUserServiceImpl implements AdminUserService {
         LogRecordContext.putVariable("nickname", user.getNickname());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     // MySQL 默认的 REPEATABLE_READ 会沿用首次查询的快照，可能漏掉账号校验后、状态更新前提交的令牌。
     // READ_COMMITTED 让撤权查询读取当时已提交的令牌，将这些令牌一并作废。
@@ -278,6 +396,11 @@ public class AdminUserServiceImpl implements AdminUserService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     // MySQL 默认的 REPEATABLE_READ 会沿用首次查询的快照，可能漏掉账号校验后、状态更新前提交的令牌。
     // READ_COMMITTED 让撤权查询读取当时已提交的令牌，将这些令牌一并作废。
@@ -303,6 +426,11 @@ public class AdminUserServiceImpl implements AdminUserService {
         LogRecordContext.putVariable("user", user);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     // MySQL 默认的 REPEATABLE_READ 会沿用首次查询的快照，可能漏掉账号校验后、状态更新前提交的令牌。
     // READ_COMMITTED 让撤权查询读取当时已提交的令牌，将这些令牌一并作废。
@@ -327,6 +455,13 @@ public class AdminUserServiceImpl implements AdminUserService {
         });
     }
 
+    /**
+     * 校验用户不后台。
+     *
+     * @param id 编号
+     * @param errorCode 错误码
+     * @since 1.0.0
+     */
     private void validateUserNotAdmin(Long id, ErrorCode errorCode) {
         Set<Long> roleIds = permissionService.getUserRoleIdListByUserId(id);
         if (CollUtil.isEmpty(roleIds)) {
@@ -340,16 +475,31 @@ public class AdminUserServiceImpl implements AdminUserService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public AdminUserDO getUserByUsername(String username) {
         return userMapper.selectByUsername(username);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public AdminUserDO getUserByMobile(String mobile) {
         return userMapper.selectByMobile(mobile);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<AdminUserDO> getUserPage(UserPageReqVO reqVO) {
         // 如果有角色编号，查询角色对应的用户编号
@@ -365,11 +515,21 @@ public class AdminUserServiceImpl implements AdminUserService {
         return userMapper.selectPage(reqVO, getDeptCondition(reqVO.getDeptId()), userIds);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public AdminUserDO getUser(Long id) {
         return userMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<AdminUserDO> getUserListByDeptIds(Collection<Long> deptIds) {
         if (CollUtil.isEmpty(deptIds)) {
@@ -378,6 +538,11 @@ public class AdminUserServiceImpl implements AdminUserService {
         return userMapper.selectListByDeptIds(deptIds);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<AdminUserDO> getUserListByPostIds(Collection<Long> postIds) {
         if (CollUtil.isEmpty(postIds)) {
@@ -390,6 +555,11 @@ public class AdminUserServiceImpl implements AdminUserService {
         return userMapper.selectByIds(userIds);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<AdminUserDO> getUserList(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
@@ -398,11 +568,22 @@ public class AdminUserServiceImpl implements AdminUserService {
         return userMapper.selectByIds(ids);
     }
 
+    /**
+     * 查询全部用户。
+     *
+     * @return 管理后台的用户列表
+     * @since 1.0.0
+     */
     public List<AdminUserDO> getUserListAll() {
         return userMapper.selectList();
     }
 
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public AdminUserDO validateUser(Long id) {
         AdminUserDO user = userMapper.selectById(id);
@@ -415,6 +596,11 @@ public class AdminUserServiceImpl implements AdminUserService {
         return user;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validateUserList(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
@@ -423,7 +609,6 @@ public class AdminUserServiceImpl implements AdminUserService {
         // 获得岗位信息
         List<AdminUserDO> users = userMapper.selectByIds(ids);
         Map<Long, AdminUserDO> userMap = CollectionUtils.convertMap(users, AdminUserDO::getId);
-        // 校验
         ids.forEach(id -> {
             AdminUserDO user = userMap.get(id);
             if (user == null) {
@@ -435,16 +620,22 @@ public class AdminUserServiceImpl implements AdminUserService {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<AdminUserDO> getUserListByNickname(String nickname) {
         return userMapper.selectListByNickname(nickname);
     }
 
     /**
-     * 获得部门条件：查询指定部门的子部门编号们，包括自身
+     * 获取部门条件：查询指定部门的子部门编号集合，包括自身。
      *
      * @param deptId 部门编号
      * @return 部门编号集合
+     * @since 1.0.0
      */
     private Set<Long> getDeptCondition(Long deptId) {
         if (deptId == null) {
@@ -455,6 +646,18 @@ public class AdminUserServiceImpl implements AdminUserService {
         return deptIds;
     }
 
+    /**
+     * 校验新增或更新时的用户信息。
+     *
+     * @param id 编号
+     * @param username 用户账号
+     * @param mobile 手机号码
+     * @param email 电子邮箱
+     * @param deptId 部门编号
+     * @param postIds 岗位编号集合
+     * @return 管理后台的用户持久化对象
+     * @since 1.0.0
+     */
     private AdminUserDO validateUserForCreateOrUpdate(Long id, String username, String mobile, String email,
                                                Long deptId, Set<Long> postIds) {
         // 关闭数据权限，避免因为没有数据权限，查询不到数据，进而导致唯一校验不正确
@@ -475,6 +678,13 @@ public class AdminUserServiceImpl implements AdminUserService {
         });
     }
 
+    /**
+     * 校验用户是否存在。
+     *
+     * @param id 编号
+     * @return 管理后台的用户持久化对象，无结果时为 null
+     * @since 1.0.0
+     */
     @VisibleForTesting
     AdminUserDO validateUserExists(Long id) {
         if (id == null) {
@@ -487,6 +697,13 @@ public class AdminUserServiceImpl implements AdminUserService {
         return user;
     }
 
+    /**
+     * 校验用户名是否唯一。
+     *
+     * @param id 编号
+     * @param username 用户账号
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateUsernameUnique(Long id, String username) {
         if (StrUtil.isBlank(username)) {
@@ -505,6 +722,13 @@ public class AdminUserServiceImpl implements AdminUserService {
         }
     }
 
+    /**
+     * 校验电子邮箱是否唯一。
+     *
+     * @param id 编号
+     * @param email 电子邮箱
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateEmailUnique(Long id, String email) {
         if (StrUtil.isBlank(email)) {
@@ -523,6 +747,13 @@ public class AdminUserServiceImpl implements AdminUserService {
         }
     }
 
+    /**
+     * 校验手机号是否唯一。
+     *
+     * @param id 编号
+     * @param mobile 手机号码
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateMobileUnique(Long id, String mobile) {
         if (StrUtil.isBlank(mobile)) {
@@ -542,9 +773,11 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 校验旧密码
-     * @param id          用户 id
+     * 校验旧密码。
+     *
+     * @param id 用户 id
      * @param oldPassword 旧密码
+     * @since 1.0.0
      */
     @VisibleForTesting
     void validateOldPassword(Long id, String oldPassword) {
@@ -557,12 +790,16 @@ public class AdminUserServiceImpl implements AdminUserService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     // MySQL 默认的 REPEATABLE_READ 会沿用首次查询的快照，可能漏掉账号校验后、状态更新前提交的令牌。
     // READ_COMMITTED 让撤权查询读取当时已提交的令牌，将这些令牌一并作废。
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public UserImportRespVO importUserList(List<UserImportExcelVO> importUsers, boolean isUpdateSupport) {
-        // 1.1 参数校验
         if (CollUtil.isEmpty(importUsers)) {
             throw exception(USER_IMPORT_LIST_IS_EMPTY);
         }
@@ -631,26 +868,42 @@ public class AdminUserServiceImpl implements AdminUserService {
         return respVO;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<AdminUserDO> getUserListByStatus(Integer status) {
         return getUserListByStatus(status, null);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<AdminUserDO> getUserListByStatus(Integer status, Long deptId) {
         return userMapper.selectListByStatusAndDeptId(status, deptId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean isPasswordMatch(String rawPassword, String encodedPassword) {
         return passwordEncoder.matches(rawPassword, encodedPassword);
     }
 
     /**
-     * 对密码进行加密
+     * 对密码进行加密。
      *
      * @param password 密码
      * @return 加密后的密码
+     * @since 1.0.0
      */
     private String encodePassword(String password) {
         return passwordEncoder.encode(password);

@@ -2,6 +2,13 @@ import { dateUtil } from '@/utils/dateUtil'
 import { reactive, toRefs } from 'vue'
 import { tryOnMounted, tryOnUnmounted } from '@vueuse/core'
 
+/**
+ * 提供 Now 的状态与操作。
+ *
+ * @param immediate - 是否立即执行
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useNow = (immediate = true) => {
   let timer: IntervalHandle
 
@@ -34,12 +41,22 @@ export const useNow = (immediate = true) => {
     state.meridiem = now.format('A')
   }
 
+  /**
+   * 启动当前任务。
+   *
+   * @since 1.0.0
+   */
   function start() {
     update()
     clearInterval(timer)
     timer = setInterval(() => update(), 1000)
   }
 
+  /**
+   * 停止当前任务。
+   *
+   * @since 1.0.0
+   */
   function stop() {
     clearInterval(timer)
   }

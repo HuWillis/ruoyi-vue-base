@@ -44,32 +44,92 @@ import { Delete, Plus } from '@element-plus/icons-vue'
 
 defineOptions({ name: 'HttpHeaderEditor' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: {
     type: Boolean,
     default: false
   },
+  /**
+   * 请求头集合。
+   *
+   * @since 1.0.0
+   */
   headers: {
     type: String,
     default: ''
   }
 })
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:modelValue', 'save'])
 
+/**
+ * 顶部栏项。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface HeaderItem {
+  /**
+   * 唯一键。
+   *
+   * @since 1.0.0
+   */
   key: string
+  /**
+   * 当前取值。
+   *
+   * @since 1.0.0
+   */
   value: string
 }
 
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
 const dialogVisible = computed({
+  /**
+   * 读取当前值。
+   *
+   * @returns 当前值
+   * @since 1.0.0
+   */
   get: () => props.modelValue,
+  /**
+   * 写入新的绑定值。
+   *
+   * @param val - 输入值
+   * @returns 写入新的绑定值的结果
+   * @since 1.0.0
+   */
   set: (val) => emit('update:modelValue', val)
 })
 
 const headerList = ref<HeaderItem[]>([])
 
-// 解析请求头字符串为列表
+/**
+ * 解析请求头字符串为列表。
+ *
+ * @param headersStr - 请求头字符串
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 const parseHeaders = (headersStr: string): HeaderItem[] => {
   if (!headersStr || !headersStr.trim()) {
     return [{ key: '', value: '' }]
@@ -90,7 +150,13 @@ const parseHeaders = (headersStr: string): HeaderItem[] => {
   return parsed.length > 0 ? parsed : [{ key: '', value: '' }]
 }
 
-// 将列表转换为请求头字符串
+/**
+ * 将列表转换为请求头字符串。
+ *
+ * @param headers - 请求头集合
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 const stringifyHeaders = (headers: HeaderItem[]): string => {
   return headers
     .filter((item) => item.key.trim())
@@ -98,12 +164,21 @@ const stringifyHeaders = (headers: HeaderItem[]): string => {
     .join('\n')
 }
 
-// 添加请求头
+/**
+ * 添加请求头。
+ *
+ * @since 1.0.0
+ */
 const addHeader = () => {
   headerList.value.push({ key: '', value: '' })
 }
 
-// 移除请求头
+/**
+ * 移除请求头。
+ *
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const removeHeader = (index: number) => {
   if (headerList.value.length === 1) {
     // 至少保留一行
@@ -113,14 +188,22 @@ const removeHeader = (index: number) => {
   }
 }
 
-// 保存
+/**
+ * 保存。
+ *
+ * @since 1.0.0
+ */
 const handleSave = () => {
   const headersStr = stringifyHeaders(headerList.value)
   emit('save', headersStr)
   dialogVisible.value = false
 }
 
-// 关闭
+/**
+ * 关闭。
+ *
+ * @since 1.0.0
+ */
 const handleClose = () => {
   dialogVisible.value = false
 }

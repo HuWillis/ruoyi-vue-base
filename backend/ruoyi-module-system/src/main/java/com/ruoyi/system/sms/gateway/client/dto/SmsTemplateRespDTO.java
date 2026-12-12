@@ -4,29 +4,38 @@ import com.ruoyi.system.sms.gateway.enums.SmsTemplateAuditStatusEnum;
 import lombok.Data;
 
 /**
- * 短信模板 Response DTO
+ * 短信模板 Response DTO。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Data
 public class SmsTemplateRespDTO {
 
     /**
-     * 模板编号
+     * 模板编号。
+     *
+     * @since 1.0.0
      */
     private String id;
     /**
-     * 短信内容
+     * 短信内容。
+     *
+     * @since 1.0.0
      */
     private String content;
     /**
-     * 审核状态
+     * 审核状态。
      *
      * 枚举 {@link SmsTemplateAuditStatusEnum}
+     *
+     * @since 1.0.0
      */
     private Integer auditStatus;
     /**
-     * 审核未通过的理由
+     * 审核未通过的理由。
+     *
+     * @since 1.0.0
      */
     private String auditReason;
 

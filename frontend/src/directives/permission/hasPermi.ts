@@ -1,7 +1,12 @@
 import type { App } from 'vue'
 import { useUserStoreWithOut } from '@/store/modules/user'
 
-/** 判断权限的指令 directive */
+/**
+ * 判断权限的指令 directive。
+ *
+ * @param app - Vue应用实例
+ * @since 1.0.0
+ */
 export function hasPermi(app: App<Element>) {
   app.directive('hasPermi', (el, binding) => {
     const { value } = binding
@@ -22,6 +27,13 @@ export function hasPermi(app: App<Element>) {
 
 /** 判断权限的方法 function */
 const all_permission = '*:*:*'
+/**
+ * 判断是否具有待校验的权限标识。
+ *
+ * @param permission - 待校验的权限标识
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 export const hasPermission = (permission: string[]) => {
   // 调用时再获取 store：模块可能在 setupStore 之前加载，此时还没有激活的 Pinia
   const userStore = useUserStoreWithOut()

@@ -13,29 +13,50 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 表单内用户字段 {@link BpmTaskCandidateUserStrategy} 实现类
+ * 表单内用户字段 {@link BpmTaskCandidateUserStrategy} 实现类。
  *
- * @author jason
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 public class BpmTaskCandidateFormUserStrategy implements BpmTaskCandidateStrategy {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmTaskCandidateStrategyEnum getStrategy() {
         return BpmTaskCandidateStrategyEnum.FORM_USER;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validateParam(String param) {
         Assert.notEmpty(param, "表单内用户字段不能为空");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<Long> calculateUsersByTask(DelegateExecution execution, String param) {
         Object result = execution.getVariable(param);
         return CollectionUtils.toLinkedHashSet(Long.class, result);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<Long> calculateUsersByActivity(BpmnModel bpmnModel, String activityId,
                                               String param, Long startUserId, String processDefinitionId,

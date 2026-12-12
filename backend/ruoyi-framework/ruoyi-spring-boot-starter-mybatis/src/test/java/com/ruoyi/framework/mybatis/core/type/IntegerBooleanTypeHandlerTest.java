@@ -21,14 +21,26 @@ import static org.mockito.Mockito.when;
 /**
  * {@link IntegerBooleanTypeHandler} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class IntegerBooleanTypeHandlerTest {
 
+    /**
+     * 处理器。
+     *
+     * @since 1.0.0
+     */
     private final IntegerBooleanTypeHandler handler = new IntegerBooleanTypeHandler();
 
     // ========== 写入 ==========
 
+    /**
+     * 核对 setParameter 在 true 场景下的调用参数与执行次数。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSetParameter_true() throws SQLException {
         PreparedStatement ps = mock(PreparedStatement.class);
@@ -39,6 +51,12 @@ public class IntegerBooleanTypeHandlerTest {
         verify(ps, never()).setBoolean(anyInt(), anyBoolean());
     }
 
+    /**
+     * 核对 setParameter 在 false 场景下的调用参数与执行次数。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSetParameter_false() throws SQLException {
         PreparedStatement ps = mock(PreparedStatement.class);
@@ -48,6 +66,12 @@ public class IntegerBooleanTypeHandlerTest {
         verify(ps).setInt(2, 0);
     }
 
+    /**
+     * 核对 setParameter 在 nullWithoutJdbcType 场景下的调用参数与执行次数。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSetParameter_nullWithoutJdbcType() throws SQLException {
         PreparedStatement ps = mock(PreparedStatement.class);
@@ -60,6 +84,12 @@ public class IntegerBooleanTypeHandlerTest {
         verify(ps).setNull(2, Types.INTEGER);
     }
 
+    /**
+     * 核对 setParameter 在 nullWithJdbcType 场景下的调用参数与执行次数。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSetParameter_nullWithJdbcType() throws SQLException {
         PreparedStatement ps = mock(PreparedStatement.class);
@@ -71,6 +101,12 @@ public class IntegerBooleanTypeHandlerTest {
 
     // ========== 读取 ==========
 
+    /**
+     * 验证 getResult 在 byColumnName 场景下的空值结果。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetResult_byColumnName() throws SQLException {
         ResultSet rs = mock(ResultSet.class);
@@ -83,6 +119,12 @@ public class IntegerBooleanTypeHandlerTest {
         assertNull(handler.getResult(rs, "used")); // NULL
     }
 
+    /**
+     * 验证 getResult 在 byColumnIndex 场景下的空值结果。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetResult_byColumnIndex() throws SQLException {
         ResultSet rs = mock(ResultSet.class);
@@ -94,6 +136,12 @@ public class IntegerBooleanTypeHandlerTest {
         assertNull(handler.getResult(rs, 3));
     }
 
+    /**
+     * 验证 getResult 在 callableStatement 场景下的空值结果。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetResult_callableStatement() throws SQLException {
         CallableStatement cs = mock(CallableStatement.class);

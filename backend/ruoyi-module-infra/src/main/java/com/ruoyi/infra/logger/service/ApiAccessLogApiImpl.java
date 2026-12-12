@@ -8,17 +8,28 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * API 访问日志的 API 实现类
+ * API 访问日志的跨模块接口实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class ApiAccessLogApiImpl implements ApiAccessLogCommonApi {
 
+    /**
+     * API 访问日志服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ApiAccessLogService apiAccessLogService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void createApiAccessLog(ApiAccessLogCreateReqDTO createDTO) {
         apiAccessLogService.createApiAccessLog(createDTO);

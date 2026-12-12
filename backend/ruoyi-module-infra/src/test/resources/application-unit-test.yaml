@@ -1,12 +1,15 @@
+# 仅在 unit-test 环境加载，隔离本模块测试使用的数据库和缓存配置。
+# @since 1.0.0
 spring:
+  # 测试上下文的加载方式和启动输出设置。
   main:
     lazy-initialization: true # 开启懒加载，加快速度
     banner-mode: off # 单元测试，禁用 Banner
 
---- #################### 数据库相关配置 ####################
+---
 
 spring:
-  # 数据源配置项
+  # 指定测试专用数据源，避免测试写入应用主库。
   datasource:
     name: ruoyi-vue-pro
     url: jdbc:h2:mem:testdb;MODE=MYSQL;DATABASE_TO_UPPER=false;NON_KEYWORDS=value; # MODE 使用 MySQL 模式；DATABASE_TO_UPPER 配置表和字段使用小写
@@ -17,12 +20,13 @@ spring:
       async-init: true # 单元测试，异步初始化 Druid 连接池，提升启动速度
       initial-size: 1 # 单元测试，配置为 1，提升启动速度
   sql:
+    # 按资源路径加载当前模块的测试表结构。
     init:
       schema-locations: classpath:/sql/create_tables.sql
       encoding: UTF-8
 
-  # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
   data:
+    # 测试使用的 Redis 连接和逻辑库，需与测试环境一致。
     redis:
       host: 127.0.0.1 # 地址
       port: 16379 # 端口（单元测试，使用 16379 端口）
@@ -32,19 +36,18 @@ mybatis-plus:
   lazy-initialization: true # 单元测试，设置 MyBatis Mapper 延迟加载，加速每个单元测试
   type-aliases-package: ${ruoyi.info.base-package}.**.model.entity
 
---- #################### 定时任务相关配置 ####################
+---
 
---- #################### 配置中心相关配置 ####################
+---
 
---- #################### 服务保障相关配置 ####################
+---
 
-# Lock4j 配置项（单元测试，禁用 Lock4j）
 
---- #################### 监控相关配置 ####################
+---
 
---- #################### 芋道相关配置 ####################
+---
 
-# 芋道配置项，设置当前项目所有自定义的配置
+# 测试范围内生效的框架参数。
 ruoyi:
   info:
     base-package: com.ruoyi

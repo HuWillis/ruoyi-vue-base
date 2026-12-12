@@ -10,17 +10,28 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Resource;
 
 /**
- * 邮件发送 API 实现类
+ * 邮件发送跨模块接口实现。
  *
- * @author wangjingyi
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class MailSendApiImpl implements MailSendApi {
 
+    /**
+     * 邮件发送服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailSendService mailSendService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long sendSingleMailToAdmin(MailSendSingleToUserReqDTO reqDTO) {
         return mailSendService.sendSingleMailToAdmin(reqDTO.getUserId(),

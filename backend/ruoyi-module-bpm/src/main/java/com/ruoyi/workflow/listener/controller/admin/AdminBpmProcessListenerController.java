@@ -19,15 +19,33 @@ import org.springframework.web.bind.annotation.*;
 
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端BPM 流程监听器接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - BPM 流程监听器")
 @RestController("bpmProcessListenerController")
 @RequestMapping("/bpm/process-listener")
 @Validated
 public class AdminBpmProcessListenerController {
 
+    /**
+     * BPM 流程监听器服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessListenerService processListenerService;
 
+    /**
+     * 创建流程监听器。
+     *
+     * @param createReqVO 管理端BPM 流程监听器新增/修改
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建流程监听器")
     @PreAuthorize("@ss.hasPermission('bpm:process-listener:create')")
@@ -35,6 +53,13 @@ public class AdminBpmProcessListenerController {
         return success(processListenerService.createProcessListener(createReqVO));
     }
 
+    /**
+     * 更新流程监听器。
+     *
+     * @param updateReqVO 管理端BPM 流程监听器新增/修改
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "更新流程监听器")
     @PreAuthorize("@ss.hasPermission('bpm:process-listener:update')")
@@ -43,6 +68,13 @@ public class AdminBpmProcessListenerController {
         return success(true);
     }
 
+    /**
+     * 删除流程监听器。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除流程监听器")
     @Parameter(name = "id", description = "编号", required = true)
@@ -52,6 +84,13 @@ public class AdminBpmProcessListenerController {
         return success(true);
     }
 
+    /**
+     * 获取流程监听器。
+     *
+     * @param id 编号
+     * @return 流程监听器
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得流程监听器")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -61,6 +100,13 @@ public class AdminBpmProcessListenerController {
         return success(BeanUtils.toBean(processListener, BpmProcessListenerRespVO.class));
     }
 
+    /**
+     * 获取流程监听器分页。
+     *
+     * @param pageReqVO 管理端BPM 流程监听器分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得流程监听器分页")
     @PreAuthorize("@ss.hasPermission('bpm:process-listener:query')")

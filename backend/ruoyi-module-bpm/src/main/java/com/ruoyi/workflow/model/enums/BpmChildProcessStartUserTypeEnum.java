@@ -8,26 +8,64 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * BPM 子流程发起人类型枚举
+ * BPM 子流程发起人类型枚举。
  *
- * @author Lesan
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Getter
 @AllArgsConstructor
 public enum BpmChildProcessStartUserTypeEnum implements ArrayValuable<Integer> {
 
+    /**
+     * 同主流程发起人。
+     *
+     * @since 1.0.0
+     */
     MAIN_PROCESS_START_USER(1, "同主流程发起人"),
+    /**
+     * 表单。
+     *
+     * @since 1.0.0
+     */
     FROM_FORM(2, "表单");
 
+    /**
+     * 类型。
+     *
+     * @since 1.0.0
+     */
     private final Integer type;
+    /**
+     * 名称。
+     *
+     * @since 1.0.0
+     */
     private final String name;
 
+    /**
+     * 供枚举校验器使用的可选值数组。
+     *
+     * @since 1.0.0
+     */
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(BpmChildProcessStartUserTypeEnum::getType).toArray(Integer[]::new);
 
+    /**
+     * 按类型值查找对应的枚举项。
+     *
+     * @param type 类型
+     * @return BPM 子流程发起人类型枚举
+     * @since 1.0.0
+     */
     public static BpmChildProcessStartUserTypeEnum typeOf(Integer type) {
         return ArrayUtil.firstMatch(item -> item.getType().equals(type), values());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Integer[] array() {
         return ARRAYS;

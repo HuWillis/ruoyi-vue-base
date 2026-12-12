@@ -77,27 +77,100 @@ import { UploadFile } from 'element-plus/es/components/upload/src/upload'
 defineOptions({ name: 'UploadFile' })
 
 const message = useMessage() // 消息弹窗
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:modelValue', 'update:fileSize'])
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: { type: [String, Array] as PropType<string | string[]>, required: true },
-  fileType: { type: Array, default: () => ['doc', 'xls', 'ppt', 'txt', 'pdf'] }, // 文件类型，空数组表示不限制格式
-  fileSize: { type: Number, default: 5 }, // 大小限制(MB)
-  limit: { type: Number, default: 5 }, // 数量限制
-  autoUpload: { type: Boolean, default: true }, // 自动上传
-  drag: { type: Boolean, default: false }, // 拖拽上传
-  isShowTip: { type: Boolean, default: true }, // 是否显示提示
-  disabled: { type: Boolean, default: false }, // 是否禁用上传组件 ==> 非必传（默认为 false）
-  directory: { type: String } // 上传目录 ==> 非必传（默认为 undefined）
+  /**
+   * 文件类型，空数组表示不限制格式。
+   *
+   * @since 1.0.0
+   */
+  fileType: {
+    type: Array,
+    /**
+     * 为 fileType 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 fileType 时使用的值
+     * @since 1.0.0
+     */
+    default: () => ['doc', 'xls', 'ppt', 'txt', 'pdf']
+  },
+  /**
+   * 大小限制(MB)
+   *
+   * @since 1.0.0
+   */
+  fileSize: { type: Number, default: 5 },
+  /**
+   * 数量限制。
+   *
+   * @since 1.0.0
+   */
+  limit: { type: Number, default: 5 },
+  /**
+   * 自动上传。
+   *
+   * @since 1.0.0
+   */
+  autoUpload: { type: Boolean, default: true },
+  /**
+   * 拖拽上传。
+   *
+   * @since 1.0.0
+   */
+  drag: { type: Boolean, default: false },
+  /**
+   * 是否显示提示。
+   *
+   * @since 1.0.0
+   */
+  isShowTip: { type: Boolean, default: true },
+  /**
+   * 是否禁用上传组件，可选（默认为 false）
+   *
+   * @since 1.0.0
+   */
+  disabled: { type: Boolean, default: false },
+  /**
+   * 上传目录，可选（默认为 undefined）
+   *
+   * @since 1.0.0
+   */
+  directory: { type: String }
 })
 
-// ========== 上传相关 ==========
+/**
+ * ========== 上传相关 ==========。
+ *
+ * @since 1.0.0
+ */
 const fileList = ref<UploadUserFile[]>([])
 let emittedModelValue: string | string[] | undefined // 区分自身回写与切换表单后的外部重置
 
 const { uploadUrl, httpRequest } = useUpload(props.directory)
 
-// 移除校验未通过的待上传文件
+/**
+ * 移除校验未通过的待上传文件。
+ *
+ * @param file - 文件对象
+ * @since 1.0.0
+ */
 const removeRejectedFile = (file: UploadRawFile) => {
   const index = fileList.value.findIndex((item) => item.uid === file.uid)
   if (index > -1) {
@@ -105,7 +178,13 @@ const removeRejectedFile = (file: UploadRawFile) => {
   }
 }
 
-// 文件上传之前判断
+/**
+ * 文件上传之前判断。
+ *
+ * @param file - 文件对象
+ * @returns 条件满足时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const beforeUpload: UploadProps['beforeUpload'] = (file: UploadRawFile) => {
   if (fileList.value.length >= props.limit) {
     message.error(`上传文件数量不能超过${props.limit}个!`)
@@ -140,14 +219,27 @@ const beforeUpload: UploadProps['beforeUpload'] = (file: UploadRawFile) => {
 // const handleFileChange = (uploadFile: UploadFile): void => {
 //   uploadRef.value.data.path = uploadFile.name
 // }
-// 文件上传成功
+/**
+ * 文件上传成功。
+ *
+ * @param res - 返回的数据
+ * @param uploadFile - 待上传的文件
+ * @since 1.0.0
+ */
 const handleFileSuccess: UploadProps['onSuccess'] = (res: any, uploadFile): void => {
   // 按上传文件定位；表单切换或文件删除后到达的旧回调不能写入新列表。
   const index = fileList.value.findIndex((item) => item.uid === uploadFile.uid)
   if (index < 0) {
     return
   }
-  const response = res as { data: string }
+  const response = res as {
+    /**
+     * 当前数据项。
+     *
+     * @since 1.0.0
+     */
+    data: string
+  }
   const fileSize = uploadFile.raw?.size
   fileList.value[index] = {
     ...fileList.value[index],
@@ -159,15 +251,28 @@ const handleFileSuccess: UploadProps['onSuccess'] = (res: any, uploadFile): void
   emitUpdateModelValue()
   emit('update:fileSize', fileSize)
 }
-// 文件数超出提示
+/**
+ * 文件数超出提示。
+ *
+ * @since 1.0.0
+ */
 const handleExceed: UploadProps['onExceed'] = (): void => {
   message.error(`上传文件数量不能超过${props.limit}个!`)
 }
-// 上传错误提示
+/**
+ * 上传错误提示。
+ *
+ * @since 1.0.0
+ */
 const excelUploadError: UploadProps['onError'] = (): void => {
   message.error('导入数据失败，请您重新上传！')
 }
-// 删除上传文件
+/**
+ * 删除上传文件。
+ *
+ * @param file - 文件对象
+ * @since 1.0.0
+ */
 const handleRemove = (file: UploadFile) => {
   const index = fileList.value.findIndex((item) => item.uid === file.uid)
   if (index > -1) {
@@ -176,6 +281,12 @@ const handleRemove = (file: UploadFile) => {
     emit('update:fileSize', undefined)
   }
 }
+/**
+ * 预览选中的文件。
+ *
+ * @param uploadFile - 待上传的文件
+ * @since 1.0.0
+ */
 const handlePreview: UploadProps['onPreview'] = (uploadFile) => {
   console.log(uploadFile)
 }
@@ -205,7 +316,11 @@ watch(
   },
   { immediate: true, deep: true }
 )
-// 发送文件链接列表更新
+/**
+ * 发送文件链接列表更新。
+ *
+ * @since 1.0.0
+ */
 const emitUpdateModelValue = () => {
   // 情况1：数组结果
   let result: string | string[] = fileList.value

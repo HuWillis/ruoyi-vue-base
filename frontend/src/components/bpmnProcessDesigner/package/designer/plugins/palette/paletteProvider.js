@@ -1,7 +1,17 @@
 import { assign } from 'min-dash'
 
 /**
- * A palette provider for BPMN 2.0 elements.
+ * 注册流程绘图工具。
+ *
+ * @param palette - 流程绘图工具栏
+ * @param create - 创建
+ * @param elementFactory - 元素工厂
+ * @param spaceTool - 画布空间调整工具
+ * @param lassoTool - 画布框选工具
+ * @param handTool - 画布拖动工具
+ * @param globalConnect - 全局连线工具
+ * @param translate - 文本翻译函数
+ * @since 1.0.0
  */
 export default function PaletteProvider(
   palette,
@@ -46,7 +56,24 @@ PaletteProvider.prototype.getPaletteEntries = function () {
     globalConnect = this._globalConnect,
     translate = this._translate
 
+  /**
+   * 创建操作标识。
+   *
+   * @param type - 类型标识
+   * @param group - 分组
+   * @param className - 类名
+   * @param title - 显示标题
+   * @param options - 可选项列表
+   * @returns 组装后的配置对象
+   * @since 1.0.0
+   */
   function createAction(type, group, className, title, options) {
+    /**
+     * 创建事件监听器。
+     *
+     * @param event - 触发操作的事件
+     * @since 1.0.0
+     */
     function createListener(event) {
       const shape = elementFactory.createShape(assign({ type: type }, options))
 
@@ -70,6 +97,12 @@ PaletteProvider.prototype.getPaletteEntries = function () {
     }
   }
 
+  /**
+   * 创建子流程节点。
+   *
+   * @param event - 触发操作的事件
+   * @since 1.0.0
+   */
   function createSubprocess(event) {
     const subProcess = elementFactory.createShape({
       type: 'bpmn:SubProcess',
@@ -92,6 +125,12 @@ PaletteProvider.prototype.getPaletteEntries = function () {
     })
   }
 
+  /**
+   * 创建流程参与者泳池。
+   *
+   * @param event - 触发操作的事件
+   * @since 1.0.0
+   */
   function createParticipant(event) {
     create.start(event, elementFactory.createParticipantShape())
   }
@@ -102,6 +141,12 @@ PaletteProvider.prototype.getPaletteEntries = function () {
       className: 'bpmn-icon-hand-tool',
       title: translate('Activate the hand tool'),
       action: {
+        /**
+         * 处理点击事件。
+         *
+         * @param event - 触发操作的事件
+         * @since 1.0.0
+         */
         click: function (event) {
           handTool.activateHand(event)
         }
@@ -112,6 +157,12 @@ PaletteProvider.prototype.getPaletteEntries = function () {
       className: 'bpmn-icon-lasso-tool',
       title: translate('Activate the lasso tool'),
       action: {
+        /**
+         * 处理点击事件。
+         *
+         * @param event - 触发操作的事件
+         * @since 1.0.0
+         */
         click: function (event) {
           lassoTool.activateSelection(event)
         }
@@ -122,6 +173,12 @@ PaletteProvider.prototype.getPaletteEntries = function () {
       className: 'bpmn-icon-space-tool',
       title: translate('Activate the create/remove space tool'),
       action: {
+        /**
+         * 处理点击事件。
+         *
+         * @param event - 触发操作的事件
+         * @since 1.0.0
+         */
         click: function (event) {
           spaceTool.activateSelection(event)
         }
@@ -132,6 +189,12 @@ PaletteProvider.prototype.getPaletteEntries = function () {
       className: 'bpmn-icon-connection-multi',
       title: translate('Activate the global connect tool'),
       action: {
+        /**
+         * 处理点击事件。
+         *
+         * @param event - 触发操作的事件
+         * @since 1.0.0
+         */
         click: function (event) {
           globalConnect.toggle(event)
         }

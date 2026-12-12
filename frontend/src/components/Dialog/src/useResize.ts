@@ -1,13 +1,35 @@
 import { useDesign } from '@/hooks/web/useDesign'
 
+/**
+ * UseResizeOptions 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface UseResizeOptions {
-  // 最小宽度（px）
+  /**
+   * 最小宽度（px）
+   *
+   * @since 1.0.0
+   */
   minWidth: () => number
-  // 最小内容高度（px）
+  /**
+   * 最小内容高度（px）
+   *
+   * @since 1.0.0
+   */
   minHeight: () => number
-  // 宽度变化：拖拽中实时回调
+  /**
+   * 宽度变化：拖拽中实时回调。
+   *
+   * @since 1.0.0
+   */
   onWidthChange: (width: number) => void
-  // 内容高度变化：拖拽中实时回调
+  /**
+   * 内容高度变化：拖拽中实时回调。
+   *
+   * @since 1.0.0
+   */
   onHeightChange: (height: number) => void
 }
 
@@ -29,11 +51,14 @@ const CURSOR_MAP: Record<string, string> = {
 }
 
 /**
- * 对话框拖拽调整尺寸
- *
+ * 对话框拖拽调整尺寸。
  * 不注册全局指令、不使用 MutationObserver；由调用方在对话框打开后 attach 到自己的 .el-dialog 元素，
  * 关闭、卸载时 detach。document 上的 mousemove / mouseup 只在拖拽期间通过 addEventListener 添加，
  * 不覆盖 document.onmousemove / onmouseup。全屏时不响应拖拽，也不写入宽高内联样式
+ *
+ * @param options - 可选项列表
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
  */
 export const useResize = (options: UseResizeOptions) => {
   const { variables } = useDesign()

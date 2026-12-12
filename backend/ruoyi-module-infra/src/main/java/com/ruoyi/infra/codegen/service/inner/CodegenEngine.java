@@ -55,21 +55,25 @@ import static com.ruoyi.infra.common.constants.ErrorCodeConstants.CODEGEN_MASTER
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.CODEGEN_MASTER_TABLE_NAME_DUPLICATE;
 
 /**
- * 代码生成的引擎，用于具体生成代码
+ * 代码生成的引擎，用于具体生成代码。
+ *
  * 目前基于 {@link org.apache.velocity.app.Velocity} 模板引擎实现
  *
  * 考虑到 Java 模板引擎的框架非常多，Freemarker、Velocity、Thymeleaf 等等，所以我们采用 hutool 封装的 {@link cn.hutool.extra.template.Template} 抽象
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 public class CodegenEngine {
 
     /**
-     * 后端的模板配置
+     * 后端的模板配置。
      *
      * key：模板在 resources 的地址
      * value：生成的路径
+     *
+     * @since 1.0.0
      */
     private static final Map<String, String> SERVER_TEMPLATES = MapUtil.<String, String>builder(new LinkedHashMap<>()) // 有序
             // 功能包 Main
@@ -104,11 +108,13 @@ public class CodegenEngine {
             .build();
 
     /**
-     * 前端的配置模版
+     * 前端的配置模版。
      *
      * key1：UI 模版的类型 {@link CodegenFrontTypeEnum#getType()}
      * key2：模板在 resources 的地址
      * value：生成的路径
+     *
+     * @since 1.0.0
      */
     private static final Table<Integer, String, String> FRONT_TEMPLATES = ImmutableTable.<Integer, String, String>builder()
             // VUE2_ELEMENT_UI
@@ -298,27 +304,43 @@ public class CodegenEngine {
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-list.vue"))
             .build();
 
+    /**
+     * 代码生成配置属性。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private CodegenProperties codegenProperties;
 
     /**
-     * 是否使用 jakarta 包，用于解决 Spring Boot 2.X 和 3.X 的兼容性问题
+     * 是否使用 jakarta 包，用于解决 Spring Boot 2.X 和 3.X 的兼容性问题。
      *
      * true  - 使用 jakarta.validation.constraints.*
      * false - 使用 javax.validation.constraints.*
+     *
+     * @since 1.0.0
      */
     @Setter // 允许设置的原因，是因为单测需要手动改变
     private Boolean jakartaEnable;
 
     /**
-     * 模板引擎，由 hutool 实现
+     * 模板引擎，由 hutool 实现。
+     *
+     * @since 1.0.0
      */
     private final TemplateEngine templateEngine;
     /**
-     * 全局通用变量映射
+     * 全局通用变量映射。
+     *
+     * @since 1.0.0
      */
     private final Map<String, Object> globalBindingMap = new HashMap<>();
 
+    /**
+     * 创建 CodegenEngine 实例。
+     *
+     * @since 1.0.0
+     */
     public CodegenEngine() {
         // 初始化 TemplateEngine 属性
         TemplateConfig config = new TemplateConfig();
@@ -329,6 +351,11 @@ public class CodegenEngine {
                 && ClassUtils.isPresent("jakarta.annotation.Resource", ClassUtils.getDefaultClassLoader());
     }
 
+    /**
+     * 初始化所有模板共用的渲染变量。
+     *
+     * @since 1.0.0
+     */
     @PostConstruct
     @VisibleForTesting
     void initGlobalBindingMap() {
@@ -369,14 +396,15 @@ public class CodegenEngine {
     }
 
     /**
-     * 生成代码
+     * 生成代码。
      *
-     * @param dbType         数据库类型
-     * @param table          表定义
-     * @param columns        table 的字段定义数组
-     * @param subTables      子表数组，当且仅当主子表时使用
+     * @param dbType 数据库类型
+     * @param table 表定义
+     * @param columns table 的字段定义数组
+     * @param subTables 子表数组，当且仅当主子表时使用
      * @param subColumnsList subTables 的字段定义数组
      * @return 生成的代码，key 是路径，value 是对应代码
+     * @since 1.0.0
      */
     public Map<String, String> execute(DbType dbType, CodegenTableDO table, List<CodegenColumnDO> columns,
                                        List<CodegenTableDO> subTables, List<List<CodegenColumnDO>> subColumnsList) {
@@ -420,6 +448,16 @@ public class CodegenEngine {
         return result;
     }
 
+    /**
+     * 生成编码。
+     *
+     * @param result 处理结果
+     * @param generatedSources 按键组织的映射数据
+     * @param vmPath vm路径
+     * @param filePath 文件路径
+     * @param bindingMap 按键组织的映射数据
+     * @since 1.0.0
+     */
     private void generateCode(Map<String, String> result, Map<String, String> generatedSources, String vmPath,
                               String filePath, Map<String, Object> bindingMap) {
         filePath = formatFilePath(filePath, bindingMap);
@@ -430,6 +468,15 @@ public class CodegenEngine {
         result.put(filePath, content);
     }
 
+    /**
+     * 登记生成的源文件及其路径。
+     *
+     * @param generatedSources 按键组织的映射数据
+     * @param filePath 文件路径
+     * @param vmPath vm路径
+     * @param bindingMap 按键组织的映射数据
+     * @since 1.0.0
+     */
     @VisibleForTesting
     static void registerGeneratedSource(Map<String, String> generatedSources, String filePath, String vmPath,
                                         Map<String, Object> bindingMap) {
@@ -442,6 +489,18 @@ public class CodegenEngine {
         }
     }
 
+    /**
+     * 生成子表编码。
+     *
+     * @param table 代码生成 table 表定义
+     * @param subTables 子表表
+     * @param result 处理结果
+     * @param generatedSources 按键组织的映射数据
+     * @param vmPath vm路径
+     * @param filePath 文件路径
+     * @param bindingMap 按键组织的映射数据
+     * @since 1.0.0
+     */
     private void generateSubCode(CodegenTableDO table, List<CodegenTableDO> subTables,
                                  Map<String, String> result, Map<String, String> generatedSources, String vmPath,
                                  String filePath, Map<String, Object> bindingMap) {
@@ -472,7 +531,7 @@ public class CodegenEngine {
     }
 
     /**
-     * 格式化生成后的代码
+     * 格式化生成后的代码。
      *
      * 因为尽量让 vm 模版简单，所以统一的处理都在这个方法。
      * 如果不处理，Vue 的 Pretty 格式校验可能会报错
@@ -480,6 +539,7 @@ public class CodegenEngine {
      * @param content 格式化前的代码
      * @param vmPath 模板路径
      * @return 格式化后的代码
+     * @since 1.0.0
      */
     private String prettyCode(String content, String vmPath) {
         // Vue 界面：去除字段后面多余的 , 逗号，解决前端的 Pretty 代码格式检查的报错（需要排除 vben5、vue3_admin_uniapp）
@@ -517,6 +577,17 @@ public class CodegenEngine {
         return content;
     }
 
+    /**
+     * 初始化当前模板使用的变量。
+     *
+     * @param dbType 数据库类型
+     * @param table 代码生成 table 表定义
+     * @param columns 列
+     * @param subTables 子表表
+     * @param subColumnsList 子表列列表
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
+     */
     private Map<String, Object> initBindingMap(DbType dbType, CodegenTableDO table, List<CodegenColumnDO> columns,
                                                List<CodegenTableDO> subTables, List<List<CodegenColumnDO>> subColumnsList) {
         // 创建 bindingMap
@@ -580,7 +651,7 @@ public class CodegenEngine {
             for (int i = 0; i < subTables.size(); i++) {
                 CodegenTableDO subTable = subTables.get(i);
                 List<CodegenColumnDO> subColumns = subColumnsList.get(i);
-                subPrimaryColumns.add(CollectionUtils.findFirst(subColumns, CodegenColumnDO::getPrimaryKey)); //
+                subPrimaryColumns.add(CollectionUtils.findFirst(subColumns, CodegenColumnDO::getPrimaryKey));
                 CodegenColumnDO subColumn = CollectionUtils.findFirst(subColumns, // 关联的字段
                         column -> Objects.equals(column.getId(), subTable.getSubJoinColumnId()));
                 subJoinColumns.add(subColumn);
@@ -628,6 +699,13 @@ public class CodegenEngine {
         return bindingMap;
     }
 
+    /**
+     * 获取适用的代码生成模板。
+     *
+     * @param frontType 前端模板类型
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
+     */
     private Map<String, String> getTemplates(Integer frontType) {
         Map<String, String> templates = new LinkedHashMap<>();
         templates.putAll(SERVER_TEMPLATES);
@@ -645,6 +723,14 @@ public class CodegenEngine {
         return templates;
     }
 
+    /**
+     * 格式化文件路径。
+     *
+     * @param filePath 文件路径
+     * @param bindingMap 按键组织的映射数据
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     @SuppressWarnings("unchecked")
     private String formatFilePath(String filePath, Map<String, Object> bindingMap) {
         filePath = StrUtil.replace(filePath, "${basePackage}",
@@ -679,112 +765,284 @@ public class CodegenEngine {
         return filePath;
     }
 
+    /**
+     * 确定 java 的模板位置。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String javaTemplatePath(String path) {
         return "codegen/java/" + path + ".vm";
     }
 
+    /**
+     * 确定 javaModuleImplVO 的生成文件路径。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String javaModuleImplVOFilePath(String path) {
         return javaModuleFilePath("${table.businessName}/model/vo/" +
                 "${sceneEnum.prefixClass}${table.className}" + path, "main");
     }
 
+    /**
+     * 确定 javaModuleImplController 的生成文件路径。
+     *
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String javaModuleImplControllerFilePath() {
         return javaModuleFilePath("${table.businessName}/controller/${sceneEnum.basePackage}/" +
                 "${controllerPrefix}${table.className}Controller", "main");
     }
 
+    /**
+     * 确定 javaModuleImplMain 的生成文件路径。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String javaModuleImplMainFilePath(String path) {
         return javaModuleFilePath(path, "main");
     }
 
+    /**
+     * 确定 javaModuleApiMain 的生成文件路径。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String javaModuleApiMainFilePath(String path) {
         return javaModuleFilePath(path, "main");
     }
 
+    /**
+     * 确定 javaModuleImplTest 的生成文件路径。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String javaModuleImplTestFilePath(String path) {
         return javaModuleFilePath(path, "test");
     }
 
+    /**
+     * 确定 javaModule 的生成文件路径。
+     *
+     * @param path 路径
+     * @param src 源数据
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String javaModuleFilePath(String path, String src) {
         return "ruoyi-module-${table.moduleName}/" + // 顶级模块
                 "src/" + src + "/java/${basePackage}/${javaModuleName}/" + path + ".java";
     }
 
+    /**
+     * 确定 mapperXml 的生成文件路径。
+     *
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String mapperXmlFilePath() {
         return "ruoyi-module-${table.moduleName}/" + // 顶级模块
                 "src/main/resources/mapper/${table.businessName}/${table.className}Mapper.xml";
     }
 
+    /**
+     * 确定 vue 的模板位置。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vueTemplatePath(String path) {
         return "codegen/vue/" + path + ".vm";
     }
 
+    /**
+     * 确定 vue 的生成文件路径。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vueFilePath(String path) {
         return "ruoyi-ui-${sceneEnum.basePackage}-vue2/" + // 顶级目录
                 "src/" + path;
     }
 
+    /**
+     * 确定 vue3 的模板位置。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vue3TemplatePath(String path) {
         return "codegen/vue3/" + path + ".vm";
     }
 
+    /**
+     * 确定 vue3 的生成文件路径。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vue3FilePath(String path) {
         return "ruoyi-ui-${sceneEnum.basePackage}-vue3/" + // 顶级目录
                 "src/" + path;
     }
 
+    /**
+     * 确定 vue3AdminUniapp 的模板位置。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vue3AdminUniappTemplatePath(String path) {
         return "codegen/vue3_admin_uniapp/" + path + ".vm";
     }
 
+    /**
+     * 确定 vue3Uniapp 的生成文件路径。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vue3UniappFilePath(String path) {
         return "ruoyi-ui-${sceneEnum.basePackage}-uniapp/" + // 顶级目录
                 "src/" + path;
     }
 
+    /**
+     * 确定 vue3Vben 的生成文件路径。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vue3VbenFilePath(String path) {
         return "ruoyi-ui-${sceneEnum.basePackage}-vben/" + // 顶级目录
                 "src/" + path;
     }
 
+    /**
+     * 确定 vue3Vben 的模板位置。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vue3VbenTemplatePath(String path) {
         return "codegen/vue3_vben/" + path + ".vm";
     }
 
+    /**
+     * 确定 vue3Vben5AntdSchema 的模板位置。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vue3Vben5AntdSchemaTemplatePath(String path) {
         return "codegen/vue3_vben5_antd/schema/" + path + ".vm";
     }
 
+    /**
+     * 确定 vue3Vben5AntdGeneral 的模板位置。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vue3Vben5AntdGeneralTemplatePath(String path) {
         return "codegen/vue3_vben5_antd/general/" + path + ".vm";
     }
 
+    /**
+     * 确定 vue3Vben5EpSchema 的模板位置。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vue3Vben5EpSchemaTemplatePath(String path) {
         return "codegen/vue3_vben5_ele/schema/" + path + ".vm";
     }
 
+    /**
+     * 确定 vue3Vben5EpGeneral 的模板位置。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vue3Vben5EpGeneralTemplatePath(String path) {
         return "codegen/vue3_vben5_ele/general/" + path + ".vm";
     }
 
+    /**
+     * 确定 vue3Vben5AntdvNextSchema 的模板位置。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vue3Vben5AntdvNextSchemaTemplatePath(String path) {
         return "codegen/vue3_vben5_antdv_next/schema/" + path + ".vm";
     }
 
+    /**
+     * 确定 vue3Vben5AntdvNextGeneral 的模板位置。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String vue3Vben5AntdvNextGeneralTemplatePath(String path) {
         return "codegen/vue3_vben5_antdv_next/general/" + path + ".vm";
     }
 
+    /**
+     * 判断是否为子表模板。
+     *
+     * @param path 路径
+     * @return 符合“子表模板”条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     private static boolean isSubTemplate(String path) {
         return path.contains("_sub");
     }
 
+    /**
+     * 判断是否使用Vue3管理端的UniApp模板。
+     *
+     * @param path 路径
+     * @return 使用Vue3管理端的UniApp模板时为 true，否则为 false
+     * @since 1.0.0
+     */
     private static boolean isVue3AdminUniappTemplate(String path) {
         return path.contains("codegen/vue3_admin_uniapp/");
     }
 
     /**
-     * 匹配 Uniapp 不同表类型的专用页面模版
+     * 匹配 Uniapp 不同表类型的专用页面模版。
+     *
+     * @param table 代码生成 table 表定义
+     * @param path 路径
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
      */
     private static boolean matchVue3AdminUniappTemplate(CodegenTableDO table, String path) {
         boolean tree = CodegenTemplateTypeEnum.isTree(table.getTemplateType());
@@ -806,14 +1064,35 @@ public class CodegenEngine {
         return !(masterSubmit || masterErp) || !path.endsWith("views/detail/index.vue.vm");
     }
 
+    /**
+     * 判断是否为分页请求参数模板。
+     *
+     * @param path 路径
+     * @return 符合“分页请求参数模板”条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     private static boolean isPageReqVOTemplate(String path) {
         return path.contains("pageReqVO");
     }
 
+    /**
+     * 判断是否为列表请求参数模板。
+     *
+     * @param path 路径
+     * @return 符合“列表请求参数模板”条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     private static boolean isListReqVOTemplate(String path) {
         return path.contains("listReqVO");
     }
 
+    /**
+     * 判断是否为导入模板。
+     *
+     * @param path 路径
+     * @return 符合“导入模板”条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     private static boolean isImportTemplate(String path) {
         return path.contains("importExcelVO") || path.contains("importRespVO")
                 || path.contains("views/import.vue");

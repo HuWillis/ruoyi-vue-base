@@ -20,13 +20,29 @@ import static org.mockito.Mockito.*;
 /**
  * {@link FtpFileClient} 文件流读写的单元测试：使用独立连接，关闭时释放
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class FtpFileClientStreamTest {
 
+    /**
+     * 客户端。
+     *
+     * @since 1.0.0
+     */
     private FtpFileClient client;
+    /**
+     * 测试复用的FTP连接。
+     *
+     * @since 1.0.0
+     */
     private Ftp sharedFtp;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         // 不建立真实连接：跳过构造方法，只注入配置和共享连接
@@ -40,6 +56,12 @@ public class FtpFileClientStreamTest {
         ReflectionTestUtils.setField(client, "ftp", sharedFtp);
     }
 
+    /**
+     * 核对 getStream 在 dedicatedConnectionReleasedOnClose 场景下的调用参数与执行次数。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetStream_dedicatedConnectionReleasedOnClose() throws Exception {
         // 准备参数：独立连接返回数据流
@@ -50,7 +72,6 @@ public class FtpFileClientStreamTest {
         when(streamFtp.getClient()).thenReturn(ftpClient);
         when(ftpClient.retrieveFileStream("a.txt")).thenReturn(new ByteArrayInputStream(new byte[]{1, 2}));
 
-        // 调用
         try (InputStream input = client.getStream("docs/a.txt")) {
             assertArrayEquals(new byte[]{1, 2}, input.readAllBytes());
             verify(streamFtp, never()).close();
@@ -64,6 +85,12 @@ public class FtpFileClientStreamTest {
         verify(client, never()).getContent(anyString());
     }
 
+    /**
+     * 验证 getStream 在 returnNullWhenFileMissing 场景下的空值结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetStream_returnNullWhenFileMissing() throws Exception {
         // 准备参数：文件不存在时数据流为空，服务端回复 550
@@ -81,6 +108,12 @@ public class FtpFileClientStreamTest {
         verifyNoInteractions(sharedFtp);
     }
 
+    /**
+     * 验证 getStream 在 returnNullWhenDirectoryMissing 场景下的空值结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetStream_returnNullWhenDirectoryMissing() throws Exception {
         // 准备参数：目录不存在，切换目录失败且服务端回复 550
@@ -97,6 +130,12 @@ public class FtpFileClientStreamTest {
         verify(streamFtp).close();
     }
 
+    /**
+     * 验证 getStream 在异常分支抛出 FtpException。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetStream_throwWhenRetrieveFailsForOtherReason() throws Exception {
         // 准备参数：数据连接无法建立（425），不属于文件不存在
@@ -113,6 +152,12 @@ public class FtpFileClientStreamTest {
         verify(streamFtp).close();
     }
 
+    /**
+     * 验证 getStream 在异常分支抛出 FtpException。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetStream_throwWhenChangeDirectoryFailsForOtherReason() throws Exception {
         // 准备参数：切换目录因未登录（530）失败，不属于目录不存在
@@ -129,6 +174,12 @@ public class FtpFileClientStreamTest {
         verify(streamFtp).close();
     }
 
+    /**
+     * 验证 getStream 在异常分支抛出 IOException。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetStream_releaseConnectionWhenRetrieveThrows() throws Exception {
         // 准备参数：读取时网络中断
@@ -144,15 +195,19 @@ public class FtpFileClientStreamTest {
         verify(streamFtp).close();
     }
 
+    /**
+     * 核对 upload 在 streamOnDedicatedConnection 场景下的调用参数与执行次数。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testUpload_streamOnDedicatedConnection() throws Exception {
-        // 准备参数
         Ftp streamFtp = mock(Ftp.class);
         doReturn(streamFtp).when(client).createFtp();
         InputStream content = new ByteArrayInputStream(new byte[]{1, 2, 3});
         when(streamFtp.upload("/home/ftp/docs/", "a.txt", content)).thenReturn(true);
 
-        // 调用
         String url = client.upload(content, 3, "docs/a.txt", "text/plain");
 
         // 断言：独立连接边读边写后释放，不使用共享连接
@@ -161,6 +216,12 @@ public class FtpFileClientStreamTest {
         verifyNoInteractions(sharedFtp);
     }
 
+    /**
+     * 验证 upload 在异常分支抛出 IORuntimeException。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testUpload_releaseConnectionWhenFailed() throws Exception {
         // 准备参数：上传中断

@@ -11,21 +11,39 @@ import org.springframework.data.redis.cache.RedisCacheWriter;
 import java.time.Duration;
 
 /**
- * 支持自定义过期时间的 {@link RedisCacheManager} 实现类
+ * 支持自定义过期时间的 {@link RedisCacheManager} 实现类。
  *
  * 在 {@link Cacheable#cacheNames()} 格式为 "key#ttl" 时，# 后面的 ttl 为过期时间。
  * 单位为最后一个字母（支持的单位有：d 天，h 小时，m 分钟，s 秒），默认单位为 s 秒
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class TimeoutRedisCacheManager extends RedisCacheManager {
 
+    /**
+     * 拆分。
+     *
+     * @since 1.0.0
+     */
     private static final String SPLIT = "#";
 
+    /**
+     * 创建 TimeoutRedisCacheManager 实例并初始化缓存写入器、默认缓存配置。
+     *
+     * @param cacheWriter 缓存写入器
+     * @param defaultCacheConfiguration 默认缓存配置
+     * @since 1.0.0
+     */
     public TimeoutRedisCacheManager(RedisCacheWriter cacheWriter, RedisCacheConfiguration defaultCacheConfiguration) {
         super(cacheWriter, defaultCacheConfiguration);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected RedisCache createRedisCache(String name, RedisCacheConfiguration cacheConfig) {
         if (StrUtil.isEmpty(name)) {
@@ -52,10 +70,11 @@ public class TimeoutRedisCacheManager extends RedisCacheManager {
     }
 
     /**
-     * 解析过期时间 Duration
+     * 解析过期时间 Duration。
      *
      * @param ttlStr 过期时间字符串
      * @return 过期时间 Duration
+     * @since 1.0.0
      */
     private Duration parseDuration(String ttlStr) {
         String timeUnit = StrUtil.subSuf(ttlStr, -1);
@@ -74,10 +93,11 @@ public class TimeoutRedisCacheManager extends RedisCacheManager {
     }
 
     /**
-     * 移除多余的后缀，返回具体的时间
+     * 移除多余的后缀，返回具体的时间。
      *
      * @param ttlStr 过期时间字符串
      * @return 时间
+     * @since 1.0.0
      */
     private Long removeDurationSuffix(String ttlStr) {
         return NumberUtil.parseLong(StrUtil.sub(ttlStr, 0, ttlStr.length() - 1));

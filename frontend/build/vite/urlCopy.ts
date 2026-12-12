@@ -6,6 +6,12 @@ import type { Plugin, ViteDevServer } from 'vite'
 // 仅 VITE_DEV_URL_COPY=local|network 时启用，复制 Vite 实际监听的首个 local / network 地址（端口被占用自动换口时为新端口）；
 // build、preview 及 CI 环境不触发。通过系统剪贴板命令的 stdin 写入，不经过 shell；任何失败只提示，不影响 dev 服务。
 
+/**
+ * 复制操作方式。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type CopyMode = 'local' | 'network'
 
 // 剪贴板命令最长等待时间，超时结束子进程
@@ -14,9 +20,20 @@ const COPY_TIMEOUT = 3000
 // 本进程最近一次复制的地址：vite.config 变更触发 server 重启且地址未变时，不重复写入剪贴板
 const LAST_COPIED_KEY = Symbol.for('yudao:url-copy:last')
 
+/**
+ * 判断当前是否在持续集成环境运行。
+ *
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isCI = () => !!process.env.CI && process.env.CI !== 'false'
 
-// 按平台依次尝试的剪贴板命令，前一个不存在时尝试下一个
+/**
+ * 按平台依次尝试的剪贴板命令，前一个不存在时尝试下一个。
+ *
+ * @returns 按平台依次尝试的剪贴板命令，前一个不存在时尝试下一个
+ * @since 1.0.0
+ */
 const getClipboardCommands = (): [string, string[]][] => {
   if (process.platform === 'darwin') return [['pbcopy', []]]
   if (process.platform === 'win32') return [['clip', []]]
@@ -29,7 +46,16 @@ const getClipboardCommands = (): [string, string[]][] => {
   return commands
 }
 
-// 执行剪贴板命令并通过 stdin 写入文本；命令不存在返回 'missing'，成功返回 'ok'，其余返回失败原因
+/**
+ * 执行剪贴板命令并通过 stdin 写入文本；命令不存在返回 'missing'，成功返回 'ok'，其余返回失败原因。
+ *
+ * @param command - 操作命令
+ * @param args - 调用参数
+ * @param text - 显示文本
+ * @param children - 下级节点列表
+ * @returns 执行剪贴板命令并通过 stdin 写入文本；命令不存在返回 'missing'，成功返回 'ok'，其余返回失败原因的结果
+ * @since 1.0.0
+ */
 const runCommand = (command: string, args: string[], text: string, children: Set<ChildProcess>) =>
   new Promise<string>((resolve) => {
     let settled = false
@@ -56,6 +82,14 @@ const runCommand = (command: string, args: string[], text: string, children: Set
     child.stdin?.end(text)
   })
 
+/**
+ * 复制服务端地址。
+ *
+ * @param server - 服务端
+ * @param mode - 运行模式
+ * @param children - 下级节点列表
+ * @since 1.0.0
+ */
 const copyServerUrl = async (
   server: ViteDevServer,
   mode: CopyMode,
@@ -90,12 +124,25 @@ const copyServerUrl = async (
   )
 }
 
+/**
+ * 创建地址抄送插件。
+ *
+ * @param env - 构建环境参数
+ * @returns 类型为 `Plugin | undefined` 的结果
+ * @since 1.0.0
+ */
 export const createUrlCopyPlugin = (env: Record<string, string> = {}): Plugin | undefined => {
   const mode = env.VITE_DEV_URL_COPY
   if (mode !== 'local' && mode !== 'network') return undefined
   return {
     name: 'yudao:url-copy',
     apply: 'serve',
+    /**
+     * 注册开发服务器启动后的处理逻辑。
+     *
+     * @param server - 服务端
+     * @since 1.0.0
+     */
     configureServer(server) {
       const httpServer = server.httpServer
       // 中间件模式没有自身的 http 服务，CI 环境不操作剪贴板

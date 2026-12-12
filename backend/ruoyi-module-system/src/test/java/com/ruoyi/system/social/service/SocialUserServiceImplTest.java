@@ -42,22 +42,48 @@ import static org.mockito.Mockito.when;
 /**
  * {@link SocialUserServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Import(SocialUserServiceImpl.class)
 public class SocialUserServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 第三方用户服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SocialUserServiceImpl socialUserService;
 
+    /**
+     * 第三方用户数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SocialUserMapper socialUserMapper;
+    /**
+     * 第三方用户绑定数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SocialUserBindMapper socialUserBindMapper;
 
+    /**
+     * 模拟社交应用服务接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @MockitoBean
     private SocialClientService socialClientService;
 
+    /**
+     * 逐项核对 getSocialUserList 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetSocialUserList() {
         Long userId = 1L;
@@ -73,16 +99,18 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
         socialUserBindMapper.insert(randomPojo(SocialUserBindDO.class) // 不可被查询到
                 .setUserId(2L).setUserType(userType).setSocialType(SocialTypeEnum.DINGTALK.getType()));
 
-        // 调用
         List<SocialUserDO> result = socialUserService.getSocialUserList(userId, userType);
-        // 断言
         assertEquals(1, result.size());
         assertPojoEquals(socialUser, result.get(0));
     }
 
+    /**
+     * 核对 bindSocialUser 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBindSocialUser() {
-        // 准备参数
         SocialUserBindReqDTO reqDTO = new SocialUserBindReqDTO()
                 .setUserId(1L).setUserType(UserTypeEnum.ADMIN.getValue())
                 .setSocialType(SocialTypeEnum.GITEE.getType()).setCode("test_code").setState("test_state");
@@ -97,17 +125,19 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
         socialUserBindMapper.insert(randomPojo(SocialUserBindDO.class).setUserType(UserTypeEnum.ADMIN.getValue())
                 .setSocialType(SocialTypeEnum.GITEE.getType()).setSocialUserId(socialUser.getId()));
 
-        // 调用
         String openid = socialUserService.bindSocialUser(reqDTO);
-        // 断言
         List<SocialUserBindDO> socialUserBinds = socialUserBindMapper.selectList();
         assertEquals(1, socialUserBinds.size());
         assertEquals(socialUser.getOpenid(), openid);
     }
 
+    /**
+     * 验证 unbindSocialUser 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUnbindSocialUser_success() {
-        // 准备参数
         Long userId = 1L;
         Integer userType = UserTypeEnum.ADMIN.getValue();
         Integer type = SocialTypeEnum.GITEE.getType();
@@ -120,24 +150,30 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
                 .setUserId(userId).setSocialType(type);
         socialUserBindMapper.insert(socialUserBind);
 
-        // 调用
         socialUserService.unbindSocialUser(userId, userType, type, openid);
-        // 断言
         assertEquals(0, socialUserBindMapper.selectCount(null).intValue());
     }
 
+    /**
+     * 验证 unbindSocialUser 在 notFound 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUnbindSocialUser_notFound() {
-        // 调用，并断言
         assertServiceException(
                 () -> socialUserService.unbindSocialUser(randomLong(), UserTypeEnum.ADMIN.getValue(),
                         SocialTypeEnum.GITEE.getType(), "test_openid"),
                 SOCIAL_USER_NOT_FOUND);
     }
 
+    /**
+     * 核对 getSocialUser 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetSocialUser() {
-        // 准备参数
         Integer userType = UserTypeEnum.ADMIN.getValue();
         Integer type = SocialTypeEnum.GITEE.getType();
         String code = "tudou";
@@ -151,88 +187,94 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
                 .setSocialType(type).setSocialUserId(socialUserDO.getId());
         socialUserBindMapper.insert(socialUserBind);
 
-        // 调用
         SocialUserRespDTO socialUser = socialUserService.getSocialUserByCode(userType, type, code, state, null);
-        // 断言
         assertEquals(userId, socialUser.getUserId());
         assertEquals(socialUserDO.getOpenid(), socialUser.getOpenid());
     }
 
+    /**
+     * 验证 authSocialUser 目标已存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testAuthSocialUser_exists() {
-        // 准备参数
         Integer socialType = SocialTypeEnum.GITEE.getType();
         Integer userType = randomEle(SocialTypeEnum.values()).getType();
         String code = "tudou";
         String state = "yuanma";
-        // mock 方法
         SocialUserDO socialUser = randomPojo(SocialUserDO.class).setType(socialType).setCode(code).setState(state);
         socialUserMapper.insert(socialUser);
 
-        // 调用
         SocialUserDO result = socialUserService.authSocialUser(socialType, userType, code, state, null);
-        // 断言
         assertPojoEquals(socialUser, result);
     }
 
+    /**
+     * 逐项核对 authSocialUser 在 notNull 场景下处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testAuthSocialUser_notNull() {
-        // mock 数据
         SocialUserDO socialUser = randomPojo(SocialUserDO.class,
                 o -> o.setType(SocialTypeEnum.GITEE.getType()).setCode("tudou").setState("yuanma"));
         socialUserMapper.insert(socialUser);
-        // 准备参数
         Integer socialType = SocialTypeEnum.GITEE.getType();
         Integer userType = randomEle(SocialTypeEnum.values()).getType();
         String code = "tudou";
         String state = "yuanma";
 
-        // 调用
         SocialUserDO result = socialUserService.authSocialUser(socialType, userType, code, state, null);
-        // 断言
         assertPojoEquals(socialUser, result);
     }
 
+    /**
+     * 核对 authSocialUser 在 insert 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testAuthSocialUser_insert() {
-        // 准备参数
         Integer socialType = SocialTypeEnum.GITEE.getType();
         Integer userType = randomEle(SocialTypeEnum.values()).getType();
         String code = "tudou";
         String state = "yuanma";
-        // mock 方法
         AuthUser authUser = randomPojo(AuthUser.class);
         when(socialClientService.getAuthUser(eq(socialType), eq(userType), eq(code), eq(state), isNull())).thenReturn(authUser);
 
-        // 调用
         SocialUserDO result = socialUserService.authSocialUser(socialType, userType, code, state, null);
-        // 断言
         assertBindSocialUser(socialType, result, authUser);
         assertEquals(code, result.getCode());
         assertEquals(state, result.getState());
     }
 
+    /**
+     * 核对 authSocialUser 在 update 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testAuthSocialUser_update() {
-        // 准备参数
         Integer socialType = SocialTypeEnum.GITEE.getType();
         Integer userType = randomEle(SocialTypeEnum.values()).getType();
         String code = "tudou";
         String state = "yuanma";
-        // mock 数据
         socialUserMapper.insert(randomPojo(SocialUserDO.class).setType(socialType).setOpenid("test_openid"));
-        // mock 方法
         AuthUser authUser = randomPojo(AuthUser.class);
         when(socialClientService.getAuthUser(eq(socialType), eq(userType), eq(code), eq(state), isNull())).thenReturn(authUser);
 
-        // 调用
         SocialUserDO result = socialUserService.authSocialUser(socialType, userType, code, state, null);
-        // 断言
         assertBindSocialUser(socialType, result, authUser);
         assertEquals(code, result.getCode());
         assertEquals(state, result.getState());
     }
 
+    /**
+     * 验证 getAuthUser 在 redirectUriAndAutoBind 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSocialLogin_redirectUriAndAutoBind() {
         // 准备参数：会员 QQ 登录，回调地址由登录请求带回
@@ -259,6 +301,11 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
         assertEquals(100L, socialUserBindMapper.selectByUserTypeAndSocialUserId(userType, dbSocialUser.getId()).getUserId());
     }
 
+    /**
+     * 核对 bindSocialUser 在 redirectUri 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBindSocialUser_redirectUri() {
         // 准备参数：已登录会员直接绑定微博，回调地址由绑定请求带回
@@ -269,13 +316,20 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
         when(socialClientService.getAuthUser(eq(socialType), eq(userType), eq("C1"), eq("S1"), eq(redirectUri)))
                 .thenReturn(authUser);
 
-        // 调用
         String openid = socialUserService.bindSocialUser(
                 new SocialUserBindReqDTO(100L, userType, socialType, "C1", "S1", redirectUri));
         // 断言：换取令牌使用绑定请求的回调地址
         assertEquals(authUser.getUuid(), openid);
     }
 
+    /**
+     * 核对绑定第三方用户。
+     *
+     * @param type 类型
+     * @param socialUser 社交（三方）用户
+     * @param authUser 认证用户
+     * @since 1.0.0
+     */
     private void assertBindSocialUser(Integer type, SocialUserDO socialUser, AuthUser authUser) {
         assertEquals(authUser.getToken().getAccessToken(), socialUser.getToken());
         assertEquals(toJsonString(authUser.getToken()), socialUser.getRawTokenInfo());
@@ -286,23 +340,29 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
         assertEquals(authUser.getUuid(), socialUser.getOpenid());
     }
 
+    /**
+     * 逐项核对 getSocialUser 在 id 场景下处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetSocialUser_id() {
-        // mock 数据
         SocialUserDO socialUserDO = randomPojo(SocialUserDO.class);
         socialUserMapper.insert(socialUserDO);
         // 参数准备
         Long id = socialUserDO.getId();
 
-        // 调用
         SocialUserDO dbSocialUserDO = socialUserService.getSocialUser(id);
-        // 断言
         assertPojoEquals(socialUserDO, dbSocialUserDO);
     }
 
+    /**
+     * 逐项核对 getSocialUserPage 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetSocialUserPage() {
-        // mock 数据
         SocialUserDO dbSocialUser = randomPojo(SocialUserDO.class, o -> { // 等会查询到
             o.setType(SocialTypeEnum.GITEE.getType());
             o.setNickname("芋艿");
@@ -318,16 +378,13 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
         socialUserMapper.insert(cloneIgnoreId(dbSocialUser, o -> o.setOpenid("java")));
         // 测试 createTime 不匹配
         socialUserMapper.insert(cloneIgnoreId(dbSocialUser, o -> o.setCreateTime(buildTime(2020, 1, 21))));
-        // 准备参数
         SocialUserPageReqVO reqVO = new SocialUserPageReqVO();
         reqVO.setType(SocialTypeEnum.GITEE.getType());
         reqVO.setNickname("芋");
         reqVO.setOpenid("ruoyi");
         reqVO.setCreateTime(buildBetweenTime(2020, 1, 10, 2020, 1, 20));
 
-        // 调用
         PageResult<SocialUserDO> pageResult = socialUserService.getSocialUserPage(reqVO);
-        // 断言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbSocialUser, pageResult.getList().get(0));

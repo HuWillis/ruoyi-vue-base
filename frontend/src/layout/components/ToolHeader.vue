@@ -7,7 +7,6 @@ import { Screenfull } from '@/layout/components/Screenfull'
 import { Breadcrumb } from '@/layout/components/Breadcrumb'
 import { SizeDropdown } from '@/layout/components/SizeDropdown'
 import { LocaleDropdown } from '@/layout/components/LocaleDropdown'
-// import { LayoutSwitcher } from '@/layout/components/LayoutSwitcher'
 import { ThemeSwitch } from '@/layout/components/ThemeSwitch'
 import RouterSearch from '@/components/RouterSearch/index.vue'
 import TenantVisit from '@/layout/components/TenantVisit/index.vue'
@@ -24,43 +23,89 @@ const prefixCls = getPrefixCls('tool-header')
 
 const appStore = useAppStore()
 
-// 面包屑
+/**
+ * 面包屑。
+ *
+ * @since 1.0.0
+ */
 const breadcrumb = computed(() => appStore.getBreadcrumb)
 
-// 折叠图标
+/**
+ * 折叠图标。
+ *
+ * @since 1.0.0
+ */
 const hamburger = computed(() => appStore.getHamburger)
 
-// 全屏图标
+/**
+ * 全屏图标。
+ *
+ * @since 1.0.0
+ */
 const screenfull = computed(() => appStore.getScreenfull)
 
-// 搜索图片
+/**
+ * 搜索图片。
+ *
+ * @since 1.0.0
+ */
 const search = computed(() => appStore.search)
 
-// 尺寸图标
+/**
+ * 尺寸图标。
+ *
+ * @since 1.0.0
+ */
 const size = computed(() => appStore.getSize)
 
-// 布局
+/**
+ * 布局。
+ *
+ * @since 1.0.0
+ */
 const layout = computed(() => appStore.getLayout)
 
-// 多语言图标
+/**
+ * 多语言图标。
+ *
+ * @since 1.0.0
+ */
 const locale = computed(() => appStore.getLocale)
 
-// 消息图标
+/**
+ * 消息图标。
+ *
+ * @since 1.0.0
+ */
 const message = computed(() => appStore.getMessage)
 
 // 是否隐藏全局设置入口，仅 VITE_HIDE_GLOBAL_SETTING 为 'true' 时隐藏
 const hideSetting = import.meta.env.VITE_HIDE_GLOBAL_SETTING === 'true'
 
-// 是否是移动端
+/**
+ * 是否是移动端。
+ *
+ * @since 1.0.0
+ */
 const mobile = computed(() => appStore.getMobile)
 
-// 租户切换权限
+/**
+ * 租户切换权限。
+ *
+ * @since 1.0.0
+ */
 const hasTenantVisitPermission = computed(
   () => import.meta.env.VITE_APP_TENANT_ENABLE === 'true' && checkPermi(['system:tenant:visit'])
 )
 
 export default defineComponent({
   name: 'ToolHeader',
+  /**
+   * 初始化组件的响应式状态与事件处理器。
+   *
+   * @returns 组件渲染函数或公开给模板的状态
+   * @since 1.0.0
+   */
   setup() {
     const { t } = useI18n()
     const { openSetting } = useSetting()
@@ -245,7 +290,16 @@ export default defineComponent({
               */}
               <ThemeSwitch
                 modelValue={appStore.getIsDark}
-                {...{ 'onUpdate:modelValue': (value: boolean) => appStore.setIsDark(value) }}
+                {...{
+                  /**
+                   * 响应更新模型值。
+                   *
+                   * @param value - 当前取值
+                   * @returns 响应更新模型值的结果
+                   * @since 1.0.0
+                   */
+                  'onUpdate:modelValue': (value: boolean) => appStore.setIsDark(value)
+                }}
                 class={['header-action', `${prefixCls}__theme-switch`]}
               ></ThemeSwitch>
             </div>

@@ -1,6 +1,12 @@
 const OPENABLE_PROTOCOLS = new Set(['http:', 'https:', 'blob:'])
 
-/** 判断 URL 是否允许在新窗口打开 */
+/**
+ * 判断 URL 是否允许在新窗口打开。
+ *
+ * @param url - 访问地址
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 export function isOpenableUrl(url?: string | null): boolean {
   if (!url) {
     return false
@@ -13,7 +19,12 @@ export function isOpenableUrl(url?: string | null): boolean {
   }
 }
 
-/** 安全打开 URL */
+/**
+ * 安全打开 URL。
+ *
+ * @param url - 访问地址
+ * @since 1.0.0
+ */
 export function openSafeUrl(url?: string | null): void {
   if (!url || !isOpenableUrl(url)) {
     return
@@ -22,8 +33,11 @@ export function openSafeUrl(url?: string | null): void {
 }
 
 /**
- * 在新窗口打开异步获取的地址：点击时同步打开空白窗口，避免浏览器拦截异步弹窗；
+ * 在新窗口打开异步获取的地址：点击时同步打开空白窗口，避免浏览器拦截异步弹窗；。
  * 获取失败或地址不允许打开时关闭该窗口
+ *
+ * @param getUrl - get地址
+ * @since 1.0.0
  */
 export async function openAsyncUrlWindow(getUrl: () => Promise<string>): Promise<void> {
   const newWindow = window.open('', '_blank')

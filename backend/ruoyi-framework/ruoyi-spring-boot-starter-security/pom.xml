@@ -19,43 +19,44 @@
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
+        <!-- 复用通用返回值、分页参数、异常和工具类。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-common</artifactId>
         </dependency>
 
-        <!-- Spring 核心 -->
+        <!-- 装配基于注解的 Spring 切面。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-aop</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- 统一处理 HTTP 请求、响应和接口异常。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-web</artifactId>
         </dependency>
-        <!-- spring boot 配置所需依赖 -->
+        <!-- 编译时生成配置属性元数据供 IDE 提示。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
         </dependency>
 
+        <!-- 装配 Spring Security 过滤器链和认证机制。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
-        <!-- 工具类相关 -->
+        <!-- Guava 为集合转换和本地缓存工具提供支持。 @since 1.0.0 -->
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
         </dependency>
 
+        <!-- 通过注解记录业务操作日志。 @since 1.0.0 -->
         <dependency>
-            <!-- Spring Boot 通用操作日志组件，基于注解实现 -->
-            <!-- 此组件解决的问题是：「谁」在「什么时间」对「什么」做了「什么事」 -->
             <groupId>io.github.mouzt</groupId>
             <artifactId>bizlog-sdk</artifactId>
         </dependency>

@@ -10,7 +10,17 @@ const { getPrefixCls } = useDesign()
 
 const prefixCls = getPrefixCls('size-dropdown')
 
-withDefaults(defineProps<{ color?: string }>(), { color: '' })
+withDefaults(
+  defineProps<{
+    /**
+     * 显示颜色。
+     *
+     * @since 1.0.0
+     */
+    color?: string
+  }>(),
+  { color: '' }
+)
 
 const { t } = useI18n()
 
@@ -18,6 +28,12 @@ const appStore = useAppStore()
 
 const sizeMap = computed(() => appStore.sizeMap)
 
+/**
+ * 设置当前大小。
+ *
+ * @param size - 尺寸
+ * @since 1.0.0
+ */
 const setCurrentSize = (size: ElementPlusSize) => {
   appStore.setCurrentSize(size)
 }

@@ -13,12 +13,21 @@ import org.springframework.data.redis.core.RedisTemplate;
 /**
  * JustAuth 配置类 TODO 芋艿：等 justauth 1.4.1 版本发布！！！
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties({JustAuthProperties.class})
 public class RuoyiJustAuthConfiguration {
 
+    /**
+     * 按第三方平台配置创建授权请求。
+     *
+     * @param properties 配置属性
+     * @param authStateCache 认证状态缓存
+     * @return 交由 Spring 管理的 AuthRequestFactory 实例
+     * @since 1.0.0
+     */
     @Bean
     @ConditionalOnProperty(
             prefix = "justauth",
@@ -30,6 +39,14 @@ public class RuoyiJustAuthConfiguration {
         return new AuthRequestFactory(properties, authStateCache);
     }
 
+    /**
+     * 暂存第三方授权请求的状态值。
+     *
+     * @param justAuthRedisCacheTemplate 第三方登录状态缓存
+     * @param justAuthProperties 第三方登录配置
+     * @return 交由 Spring 管理的 AuthStateCache 实例
+     * @since 1.0.0
+     */
     @Bean
     public AuthStateCache authStateCache(RedisTemplate<String, String> justAuthRedisCacheTemplate,
                                          JustAuthProperties justAuthProperties) {

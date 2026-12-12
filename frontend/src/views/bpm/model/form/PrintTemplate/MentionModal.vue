@@ -1,10 +1,20 @@
 <script setup lang="ts">
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['hideMentionModal', 'insertMention'])
 
 const inputRef = ref()
 const top = ref('')
 const left = ref('')
 const searchVal = ref('')
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
 const list = ref([
   { id: 'startUser', name: '发起人' },
   { id: 'startUserDept', name: '发起人部门' },
@@ -23,6 +33,12 @@ const searchedList = computed(() => {
     return name.indexOf(searchValStr) >= 0
   })
 })
+/**
+ * 向父组件发送 hideMentionModal 事件。
+ *
+ * @param event - 触发操作的事件
+ * @since 1.0.0
+ */
 const inputKeyupHandler = (event: any) => {
   if (event.key === 'Escape') {
     emit('hideMentionModal')
@@ -35,6 +51,13 @@ const inputKeyupHandler = (event: any) => {
     }
   }
 }
+/**
+ * 向父组件发送 insertMention 事件。
+ *
+ * @param id - 记录编号
+ * @param name - 名称
+ * @since 1.0.0
+ */
 const insertMentionHandler = (id: any, name: any) => {
   emit('insertMention', id, name)
   emit('hideMentionModal')

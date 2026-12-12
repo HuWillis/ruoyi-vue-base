@@ -28,9 +28,10 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * BPM 模块的 Flowable 配置类
+ * BPM 模块的 Flowable 配置类。
  *
- * @author jason
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(BpmHttpRequestProperties.class)
@@ -38,9 +39,13 @@ import java.util.List;
 public class BpmFlowableConfiguration {
 
     /**
-     * 参考 {@link org.flowable.spring.boot.FlowableJobConfiguration} 类，创建对应的 AsyncListenableTaskExecutor Bean
+     * 参考 {@link org.flowable.spring.boot.FlowableJobConfiguration} 类，创建对应的 AsyncListenableTaskExecutor Bean。
+     *
      * <p>
      * 如果不创建，会导致项目启动时，Flowable 报错的问题
+     *
+     * @return 交由 Spring 管理的 AsyncTaskExecutor 实例
+     * @since 1.0.0
      */
     @Bean(name = "applicationTaskExecutor")
     @ConditionalOnMissingBean(name = "applicationTaskExecutor")
@@ -63,6 +68,12 @@ public class BpmFlowableConfiguration {
      * 1. 设置各种监听器
      * 2. 设置自定义的 ActivityBehaviorFactory 实现
      * 3. 设置华为 GaussDB、openGauss（含 MogDB）、神通的数据库类型
+     *
+     * @param listeners 事件监听器列表
+     * @param customFlowableFunctionDelegates 自定义流程函数集合
+     * @param bpmActivityBehaviorFactory 流程活动行为工厂
+     * @return 交由 Spring 管理的 EngineConfigurationConfigurer 实例
+     * @since 1.0.0
      */
     @Bean
     public EngineConfigurationConfigurer<SpringProcessEngineConfiguration> bpmProcessEngineConfigurationConfigurer(
@@ -83,6 +94,7 @@ public class BpmFlowableConfiguration {
 
     /**
      * 以下原生驱动返回的 ProductName，Flowable 无法识别，启动时会报错：
+     *
      * 1. 华为 GaussDB 的原生驱动（jdbc:gaussdb:），返回 GaussDB
      * 2. org.opengauss 的 openGauss JDBC 驱动（jdbc:opengauss:），返回 openGauss，连接 MogDB 时也是如此
      * 3. 神通的 JDBC 驱动（jdbc:oscar:），返回 OSCAR
@@ -92,6 +104,7 @@ public class BpmFlowableConfiguration {
      * 只读取 Flowable 自身数据源的元数据，其它数据库不做处理，仍由 Flowable 自动识别
      *
      * @param configuration Flowable 配置
+     * @since 1.0.0
      */
     private static void initDatabaseType(SpringProcessEngineConfiguration configuration) {
         if (configuration.getDatabaseType() != null || configuration.getDataSource() == null) {
@@ -113,6 +126,13 @@ public class BpmFlowableConfiguration {
 
     // =========== 审批人相关的 Bean ==========
 
+    /**
+     * 配置流程引擎创建活动节点行为的方式。
+     *
+     * @param bpmTaskCandidateInvoker 流程任务候选人调用器
+     * @return 交由 Spring 管理的 BpmActivityBehaviorFactory 实例
+     * @since 1.0.0
+     */
     @Bean
     public BpmActivityBehaviorFactory bpmActivityBehaviorFactory(BpmTaskCandidateInvoker bpmTaskCandidateInvoker) {
         BpmActivityBehaviorFactory bpmActivityBehaviorFactory = new BpmActivityBehaviorFactory();
@@ -120,6 +140,14 @@ public class BpmFlowableConfiguration {
         return bpmActivityBehaviorFactory;
     }
 
+    /**
+     * 按节点的候选人策略计算可办理用户。
+     *
+     * @param strategyList 策略列表
+     * @param adminUserApi 后台用户跨模块接口
+     * @return 交由 Spring 管理的 BpmTaskCandidateInvoker 实例
+     * @since 1.0.0
+     */
     @Bean
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection") // adminUserApi 可以注入成功
     public BpmTaskCandidateInvoker bpmTaskCandidateInvoker(List<BpmTaskCandidateStrategy> strategyList,
@@ -129,6 +157,13 @@ public class BpmFlowableConfiguration {
 
     // =========== 自己拓展的 Bean ==========
 
+    /**
+     * 发布流程实例状态变更事件。
+     *
+     * @param publisher 事件发布器
+     * @return 交由 Spring 管理的 BpmProcessInstanceEventPublisher 实例
+     * @since 1.0.0
+     */
     @Bean
     public BpmProcessInstanceEventPublisher processInstanceEventPublisher(ApplicationEventPublisher publisher) {
         return new BpmProcessInstanceEventPublisher(publisher);

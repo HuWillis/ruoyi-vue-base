@@ -4,19 +4,45 @@ import { IDomEditor } from '@wangeditor-next/editor'
 import MentionModal from './MentionModal.vue'
 import { setupWangEditorPlugin } from '@/views/bpm/model/form/PrintTemplate'
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['confirm'])
 
 // wangEditor 插件注册（流程记录、@mention）：需在创建编辑器之前完成
 setupWangEditorPlugin()
 
-// @mention 相关
+/**
+ * isShowModal 的响应式状态。
+ *
+ * @since 1.0.0
+ */
 const isShowModal = ref(false)
+/**
+ * 显示对话框。
+ *
+ * @since 1.0.0
+ */
 const showModal = () => {
   isShowModal.value = true
 }
+/**
+ * 隐藏对话框。
+ *
+ * @since 1.0.0
+ */
 const hideModal = () => {
   isShowModal.value = false
 }
+/**
+ * 在光标位置插入提及的用户。
+ *
+ * @param id - 记录编号
+ * @param name - 名称
+ * @since 1.0.0
+ */
 const insertMention = (id: any, name: any) => {
   const mentionNode = {
     type: 'mention',
@@ -33,19 +59,38 @@ const insertMention = (id: any, name: any) => {
   }
 }
 
-// Dialog 相关
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
 const dialogVisible = ref(false)
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param template - 模板
+ * @since 1.0.0
+ */
 const open = async (template: string) => {
   dialogVisible.value = true
   valueHtml.value = template
 }
 defineExpose({ open })
+/**
+ * 处理确认操作事件。
+ *
+ * @since 1.0.0
+ */
 const handleConfirm = () => {
   emit('confirm', valueHtml.value)
   dialogVisible.value = false
 }
 
-// Editor 相关
+/**
+ * Editor 相关。
+ *
+ * @since 1.0.0
+ */
 const editorRef = shallowRef<IDomEditor>()
 const editorId = ref('wangEditor-1')
 const toolbarConfig = {
@@ -65,6 +110,12 @@ const editorConfig = {
   }
 }
 const valueHtml = ref()
+/**
+ * 处理 Created 事件。
+ *
+ * @param editor - 编辑器实例
+ * @since 1.0.0
+ */
 const handleCreated = (editor: IDomEditor) => {
   editorRef.value = editor
 }

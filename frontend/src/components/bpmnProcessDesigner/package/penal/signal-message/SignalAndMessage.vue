@@ -89,13 +89,23 @@ defineOptions({ name: 'SignalAndMassage' })
 const message = useMessage()
 const signalList = ref<any[]>([])
 const messageList = ref<any[]>([])
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
 const dialogVisible = ref(false)
 const modelType = ref('')
 const modelObjectForm = ref<any>({})
 const rootElements = ref()
 const messageIdMap = ref()
 const signalIdMap = ref()
-const editingIndex = ref(-1) // 正在编辑的索引，-1 表示新建
+/**
+ * 正在编辑的索引，-1 表示新建。
+ *
+ * @since 1.0.0
+ */
+const editingIndex = ref(-1)
 const modelConfig = computed(() => {
   const isEdit = editingIndex.value !== -1
   if (modelType.value === 'message') {
@@ -112,9 +122,21 @@ const modelConfig = computed(() => {
     }
   }
 })
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
-// 生成规范化的ID
+/**
+ * 生成规范化的ID。
+ *
+ * @param type - 类型标识
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 const generateStandardId = (type: string): string => {
   const prefix = type === 'message' ? 'Message_' : 'Signal_'
   const timestamp = Date.now()
@@ -122,6 +144,11 @@ const generateStandardId = (type: string): string => {
   return `${prefix}${timestamp}_${random}`
 }
 
+/**
+ * 初始化数据列表。
+ *
+ * @since 1.0.0
+ */
 const initDataList = () => {
   console.log(window, 'window')
   rootElements.value = bpmnInstances().modeler.getDefinitions().rootElements
@@ -140,6 +167,12 @@ const initDataList = () => {
     }
   })
 }
+/**
+ * 打开绑定的表单数据。
+ *
+ * @param type - 类型标识
+ * @since 1.0.0
+ */
 const openModel = (type) => {
   modelType.value = type
   editingIndex.value = -1
@@ -150,12 +183,25 @@ const openModel = (type) => {
   dialogVisible.value = true
 }
 
+/**
+ * 打开编辑模型。
+ *
+ * @param type - 类型标识
+ * @param row - 当前数据行
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const openEditModel = (type, row, index) => {
   modelType.value = type
   editingIndex.value = index
   modelObjectForm.value = { ...row }
   dialogVisible.value = true
 }
+/**
+ * 添加新对象。
+ *
+ * @since 1.0.0
+ */
 const addNewObject = () => {
   if (modelType.value === 'message') {
     // 编辑模式
@@ -206,6 +252,13 @@ const addNewObject = () => {
   initDataList()
 }
 
+/**
+ * 移除目标对象。
+ *
+ * @param type - 类型标识
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const removeObject = (type, row) => {
   ElMessageBox.confirm(`确认移除该${type === 'message' ? '消息' : '信号'}吗？`, '提示', {
     confirmButtonText: '确 认',
@@ -222,14 +275,17 @@ const removeObject = (type, row) => {
       }
       // 触发建模器更新以保存更改
       saveChanges()
-      // 刷新列表
       initDataList()
       message.success('移除成功')
     })
     .catch(() => console.info('操作取消'))
 }
 
-// 触发建模器更新以保存更改
+/**
+ * 触发建模器更新以保存更改。
+ *
+ * @since 1.0.0
+ */
 const saveChanges = () => {
   const modeler = bpmnInstances().modeler
   if (!modeler) return

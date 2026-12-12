@@ -10,7 +10,8 @@ import org.apache.rocketmq.spring.core.RocketMQListener;
 /**
  * {@link RocketMQWebSocketMessage} 广播消息的消费者，真正把消息发送出去
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @RocketMQMessageListener( // 重点：添加 @RocketMQMessageListener 注解，声明消费的 topic
         topic = "${ruoyi.websocket.sender-rocketmq.topic}",
@@ -20,8 +21,18 @@ import org.apache.rocketmq.spring.core.RocketMQListener;
 @RequiredArgsConstructor
 public class RocketMQWebSocketMessageConsumer implements RocketMQListener<RocketMQWebSocketMessage> {
 
+    /**
+     * 基于RocketMQ的WebSocket发送器。
+     *
+     * @since 1.0.0
+     */
     private final RocketMQWebSocketMessageSender rocketMQWebSocketMessageSender;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void onMessage(RocketMQWebSocketMessage message) {
         rocketMQWebSocketMessageSender.send(BeanUtils.toBean(message, WebSocketPushMessage.class));

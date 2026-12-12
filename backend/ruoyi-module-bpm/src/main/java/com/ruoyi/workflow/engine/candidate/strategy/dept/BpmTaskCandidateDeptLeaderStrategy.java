@@ -14,27 +14,48 @@ import java.util.Set;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 
 /**
- * 部门的负责人 {@link BpmTaskCandidateStrategy} 实现类
+ * 部门的负责人 {@link BpmTaskCandidateStrategy} 实现类。
  *
- * @author kyle
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 public class BpmTaskCandidateDeptLeaderStrategy implements BpmTaskCandidateStrategy {
 
+    /**
+     * 部门跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DeptApi deptApi;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmTaskCandidateStrategyEnum getStrategy() {
         return BpmTaskCandidateStrategyEnum.DEPT_LEADER;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validateParam(String param) {
         Set<Long> deptIds = StrUtils.splitToLongSet(param);
         deptApi.validateDeptList(deptIds);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<Long> calculateUsers(String param) {
         Set<Long> deptIds = StrUtils.splitToLongSet(param);

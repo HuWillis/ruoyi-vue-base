@@ -24,25 +24,51 @@ import static com.ruoyi.common.util.date.DateUtils.isToday;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
- * 短信验证码 Service 实现类
+ * 短信验证码服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class SmsCodeServiceImpl implements SmsCodeService {
 
+    /**
+     * 短信验证码配置属性。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsCodeProperties smsCodeProperties;
 
+    /**
+     * 短信验证码数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsCodeMapper smsCodeMapper;
+    /**
+     * 短信验证码的Redis读写操作。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsCodeRedisDAO smsCodeRedisDAO;
 
+    /**
+     * 短信发送服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsSendService smsSendService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void sendSmsCode(SmsCodeSendReqDTO reqDTO) {
         SmsSceneEnum sceneEnum = SmsSceneEnum.getCodeByScene(reqDTO.getScene());
@@ -54,6 +80,15 @@ public class SmsCodeServiceImpl implements SmsCodeService {
                 sceneEnum.getTemplateCode(), MapUtil.of("code", code));
     }
 
+    /**
+     * 创建短信验证码。
+     *
+     * @param mobile 手机号码
+     * @param scene 发送场景
+     * @param ip IP地址
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private String createSmsCode(String mobile, Integer scene, String ip) {
         // 校验发送间隔：按手机号 + 场景，避免刚发过登录验证码时挡住注册、找回密码等其它场景
         SmsCodeDO lastSmsCode = smsCodeMapper.selectLastByMobile(mobile, null, null);
@@ -92,6 +127,11 @@ public class SmsCodeServiceImpl implements SmsCodeService {
         return code;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void useSmsCode(SmsCodeUseReqDTO reqDTO) {
         // 检测验证码是否有效
@@ -104,11 +144,25 @@ public class SmsCodeServiceImpl implements SmsCodeService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validateSmsCode(SmsCodeValidateReqDTO reqDTO) {
         validateSmsCode0(reqDTO.getMobile(), reqDTO.getCode(), reqDTO.getScene());
     }
 
+    /**
+     * 校验短信验证码0。
+     *
+     * @param mobile 手机号码
+     * @param code 编码
+     * @param scene 发送场景
+     * @return 手机验证码持久化对象
+     * @since 1.0.0
+     */
     private SmsCodeDO validateSmsCode0(String mobile, String code, Integer scene) {
         // 获得最后一个验证码，只有最后一个验证码有效，避免错误次数分散到历史验证码上
         SmsCodeDO lastSmsCode = smsCodeMapper.selectLastByMobile(mobile, null, scene);

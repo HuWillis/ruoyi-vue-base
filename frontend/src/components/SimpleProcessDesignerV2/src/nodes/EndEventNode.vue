@@ -71,9 +71,25 @@ import { DICT_TYPE } from '@/utils/dict'
 defineOptions({
   name: 'EndEventNode'
 })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
+    /**
+     * 为 flowNode 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 flowNode 时使用的值
+     * @since 1.0.0
+     */
     default: () => null
   }
 })
@@ -82,10 +98,24 @@ const currentNode = useWatchNode(props)
 // 是否只读
 const readonly = inject<Boolean>('readonly')
 const processInstance = inject<Ref<any>>('processInstance', ref({}))
-// 审批信息的弹窗显示，用于只读模式
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
 const dialogVisible = ref(false) // 弹窗可见性
-const processInstanceInfos = ref<any[]>([]) // 流程的审批信息
+/**
+ * 流程的审批信息。
+ *
+ * @since 1.0.0
+ */
+const processInstanceInfos = ref<any[]>([])
 
+/**
+ * 处理树节点的选中操作。
+ *
+ * @since 1.0.0
+ */
 const nodeClick = () => {
   if (readonly) {
     if (processInstance && processInstance.value) {

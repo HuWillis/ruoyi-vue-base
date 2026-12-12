@@ -16,16 +16,27 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.NOTICE_NOT_FOUND;
 
 /**
- * 通知公告 Service 实现类
+ * 通知公告服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 public class NoticeServiceImpl implements NoticeService {
 
+    /**
+     * 公告数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private NoticeMapper noticeMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createNotice(NoticeSaveReqVO createReqVO) {
         NoticeDO notice = BeanUtils.toBean(createReqVO, NoticeDO.class);
@@ -33,6 +44,11 @@ public class NoticeServiceImpl implements NoticeService {
         return notice.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateNotice(NoticeSaveReqVO updateReqVO) {
         // 校验是否存在
@@ -42,6 +58,11 @@ public class NoticeServiceImpl implements NoticeService {
         noticeMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteNotice(Long id) {
         // 校验是否存在
@@ -50,21 +71,42 @@ public class NoticeServiceImpl implements NoticeService {
         noticeMapper.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteNoticeList(List<Long> ids) {
         noticeMapper.deleteByIds(ids);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<NoticeDO> getNoticePage(NoticePageReqVO reqVO) {
         return noticeMapper.selectPage(reqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public NoticeDO getNotice(Long id) {
         return noticeMapper.selectById(id);
     }
 
+    /**
+     * 校验公告是否存在。
+     *
+     * @param id 编号
+     * @since 1.0.0
+     */
     @VisibleForTesting
     public void validateNoticeExists(Long id) {
         if (id == null) {

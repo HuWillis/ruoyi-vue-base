@@ -14,74 +14,107 @@ import java.util.Map;
 /**
  * {@link CodegenEngine} 的 Vue3 + Vben5 + AntD + Schema 单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class CodegenEngineVben5AntdSchemaTest extends CodegenEngineAbstractTest {
 
+    /**
+     * 生成测试所使用的前端模板类型。
+     *
+     * @since 1.0.0
+     */
     private static final Integer FRONT_TYPE = CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_SCHEMA.getType();
 
+    /**
+     * 验证 execute 生成的单表结构。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_one() {
-        // 准备参数
         CodegenTableDO table = getTable("student")
                 .setFrontType(FRONT_TYPE)
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
         List<CodegenColumnDO> columns = getColumnList("student");
 
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
-        // 断言
         assertResult(result, "/vben5_antd_schema_one");
     }
 
+    /**
+     * 验证 execute 在单表启用导入时的生成结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_one_importEnable() {
         // 开启 import 开关
         codegenProperties.setImportEnable(true);
         codegenEngine.initGlobalBindingMap();
-        // 准备参数
         CodegenTableDO table = getTable("student")
                 .setFrontType(FRONT_TYPE)
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
         List<CodegenColumnDO> columns = getColumnList("student");
 
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
-        // 断言
         assertResult(result, "/vben5_antd_schema_one_importEnable");
     }
 
+    /**
+     * 验证 execute 生成的树形结构。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_tree() {
-        // 准备参数
         CodegenTableDO table = getTable("category")
                 .setFrontType(FRONT_TYPE)
                 .setTemplateType(CodegenTemplateTypeEnum.TREE.getType());
         List<CodegenColumnDO> columns = getColumnList("category");
 
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
-        // 断言
         assertResult(result, "/vben5_antd_schema_tree");
     }
 
+    /**
+     * 验证 execute 在主子表普通模式的生成结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_master_normal() {
         testExecute_master(CodegenTemplateTypeEnum.MASTER_NORMAL, "/vben5_antd_schema_master_normal");
     }
 
+    /**
+     * 验证 execute 在主子表ERP模式的生成结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_master_erp() {
         testExecute_master(CodegenTemplateTypeEnum.MASTER_ERP, "/vben5_antd_schema_master_erp");
     }
 
+    /**
+     * 验证 execute 在主子表内嵌模式的生成结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_master_inner() {
         testExecute_master(CodegenTemplateTypeEnum.MASTER_INNER, "/vben5_antd_schema_master_inner");
     }
 
+    /**
+     * 验证 execute 在 master 场景下的处理行为。
+     *
+     * @param templateType 模版类型
+     * @param path 路径
+     * @since 1.0.0
+     */
     private void testExecute_master(CodegenTemplateTypeEnum templateType, String path) {
-        // 准备参数
         CodegenTableDO table = getTable("student")
                 .setFrontType(FRONT_TYPE)
                 .setTemplateType(templateType.getType());
@@ -99,10 +132,8 @@ public class CodegenEngineVben5AntdSchemaTest extends CodegenEngineAbstractTest 
                 .setSubJoinColumnId(200L).setSubJoinMany(false);
         List<CodegenColumnDO> teacherColumns = getColumnList("teacher");
 
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns,
                 Arrays.asList(contactTable, teacherTable), Arrays.asList(contactColumns, teacherColumns));
-        // 断言
         assertResult(result, path);
     }
 

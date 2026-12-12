@@ -28,7 +28,24 @@
 
 <script setup>
 import { ref, watch, computed } from 'vue'
-const props = defineProps({ value: String })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
+const props = defineProps({
+  /**
+   * 当前取值。
+   *
+   * @since 1.0.0
+   */
+  value: String
+})
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['change'])
 
 const units = [
@@ -42,6 +59,13 @@ const units = [
 const custom = ref({ Y: '', M: '', D: '', H: '', m: '', S: '' })
 const isoString = ref('')
 
+/**
+ * 更新 Unit 配置。
+ *
+ * @param key - 唯一键
+ * @param val - 输入值
+ * @since 1.0.0
+ */
 function setUnit(key, val) {
   if (!val || isNaN(val)) {
     custom.value[key] = ''
@@ -51,6 +75,11 @@ function setUnit(key, val) {
   updateIsoString()
 }
 
+/**
+ * 将时间设置转换为ISO格式字符串。
+ *
+ * @since 1.0.0
+ */
 function updateIsoString() {
   let str = 'P'
   if (custom.value.Y) str += custom.value.Y + 'Y'

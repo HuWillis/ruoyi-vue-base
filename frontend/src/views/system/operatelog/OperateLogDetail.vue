@@ -49,14 +49,33 @@ import * as OperateLogApi from '@/api/system/operatelog'
 
 defineOptions({ name: 'SystemOperateLogDetail' })
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref({} as OperateLogApi.OperateLogVO) // 详情数据
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 表单的加载中。
+ *
+ * @since 1.0.0
+ */
+const detailLoading = ref(false)
+/**
+ * 详情数据。
+ *
+ * @since 1.0.0
+ */
+const detailData = ref({} as OperateLogApi.OperateLogVO)
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param data - 当前数据项
+ * @since 1.0.0
+ */
 const open = async (data: OperateLogApi.OperateLogVO) => {
   dialogVisible.value = true
-  // 设置数据
   detailLoading.value = true
   try {
     detailData.value = data

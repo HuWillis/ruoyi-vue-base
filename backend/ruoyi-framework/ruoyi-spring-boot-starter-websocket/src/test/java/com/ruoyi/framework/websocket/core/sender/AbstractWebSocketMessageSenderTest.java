@@ -16,13 +16,29 @@ import static org.mockito.Mockito.verify;
 /**
  * {@link AbstractWebSocketMessageSender} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class AbstractWebSocketMessageSenderTest {
 
+    /**
+     * 会话。
+     *
+     * @since 1.0.0
+     */
     private WebSocketSession session;
+    /**
+     * 消息发送方。
+     *
+     * @since 1.0.0
+     */
     private LocalWebSocketMessageSender sender;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         WebSocketSessionManagerImpl sessionManager = new WebSocketSessionManagerImpl();
@@ -31,18 +47,27 @@ public class AbstractWebSocketMessageSenderTest {
         sender = new LocalWebSocketMessageSender(sessionManager);
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         TenantContextHolder.clear();
     }
 
+    /**
+     * 验证 publish 正常输入时的处理结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testPublish_success() throws Exception {
-        // 准备参数
         TenantContextHolder.setTenantId(1L);
         WebSocketPushMessage message = new WebSocketPushMessage().setUserType(1).setUserId(100L).setMessageType("t");
 
-        // 调用
         sender.publish(message);
         // 断言：补全 eventId、tenantId、timestamp
         verify(session).sendMessage(any());
@@ -51,23 +76,29 @@ public class AbstractWebSocketMessageSenderTest {
         assertNotNull(message.getTimestamp());
     }
 
+    /**
+     * 核对 publish 在 withEventId 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPublish_withEventId() {
-        // 准备参数
         WebSocketPushMessage message = new WebSocketPushMessage().setEventId("E1").setUserType(1);
 
-        // 调用
         sender.publish(message);
-        // 断言
         assertEquals("E1", message.getEventId());
     }
 
+    /**
+     * 验证 send 正常输入时的处理结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSend_success() throws Exception {
-        // 准备参数
         TenantContextHolder.setTenantId(1L);
 
-        // 调用
         String eventId1 = sender.send(null, 1, 100L, "t", "c");
         String eventId2 = sender.send(null, 1, 100L, "t", "c");
         // 断言：每条消息生成新的 eventId

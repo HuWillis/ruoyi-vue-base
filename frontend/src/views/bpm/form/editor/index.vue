@@ -64,7 +64,11 @@ const { push, currentRoute } = useRouter() // 路由
 const { query } = useRoute() // 路由信息
 const { delView } = useTagsViewStore() // 视图操作
 
-// 表单设计器配置
+/**
+ * 表单设计器配置。
+ *
+ * @since 1.0.0
+ */
 const designerConfig = ref({
   switchType: [], // 是否可以切换组件类型,或者可以相互切换的字段
   autoActive: true, // 是否自动选中拖入的组件
@@ -93,27 +97,65 @@ const designerConfig = ref({
   showDevice: true, // 是否显示多端适配选项
   appendConfigData: [] // 定义渲染规则所需的formData
 })
-const designer = ref() // 表单设计器
+/**
+ * 表单设计器。
+ *
+ * @since 1.0.0
+ */
+const designer = ref()
 useFormCreateDesigner(designer) // 表单设计器增强
-const dialogVisible = ref(false) // 弹窗是否展示
-const formLoading = ref(false) // 表单的加载中：提交的按钮禁用
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 加载或提交表单时阻止重复操作。
+ *
+ * @since 1.0.0
+ */
+const formLoading = ref(false)
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData = ref({
   name: '',
   status: CommonStatusEnum.ENABLE,
   remark: ''
 })
+/**
+ * 按字段配置的表单校验规则。
+ *
+ * @since 1.0.0
+ */
 const formRules = reactive({
   name: [{ required: true, message: '表单名不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }]
 })
-const formRef = ref() // 表单 Ref
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
+const formRef = ref()
 
-/** 处理保存按钮 */
+/**
+ * 处理保存按钮。
+ *
+ * @since 1.0.0
+ */
 const handleSave = () => {
   dialogVisible.value = true
 }
 
-/** 提交表单 */
+/**
+ * 校验并提交表单。
+ *
+ * @since 1.0.0
+ */
 const submitForm = async () => {
   // 校验表单
   if (!formRef) return
@@ -138,7 +180,11 @@ const submitForm = async () => {
     formLoading.value = false
   }
 }
-/** 关闭按钮 */
+/**
+ * 关闭当前面板。
+ *
+ * @since 1.0.0
+ */
 const close = () => {
   delView(unref(currentRoute))
   push('/bpm/manager/form')

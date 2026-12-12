@@ -10,10 +10,10 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * 部门表
+ * 部门表，映射表 {@code system_dept}。
  *
- * @author ruoyi
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName("system_dept")
 @KeySequence("system_dept_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -21,45 +21,66 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 public class DeptDO extends TenantBaseDO {
 
+    /**
+     * 父级编号根节点。
+     *
+     * @since 1.0.0
+     */
     public static final Long PARENT_ID_ROOT = 0L;
 
     /**
-     * 部门ID
+     * 部门ID。
+     *
+     * @since 1.0.0
      */
     @TableId
     private Long id;
     /**
-     * 部门名称
+     * 部门名称。
+     *
+     * @since 1.0.0
      */
     private String name;
     /**
-     * 父部门ID
+     * 父部门ID。
      *
      * 关联 {@link #id}
+     *
+     * @since 1.0.0
      */
     private Long parentId;
     /**
-     * 显示顺序
+     * 显示顺序。
+     *
+     * @since 1.0.0
      */
     private Integer sort;
     /**
-     * 负责人
+     * 负责人。
      *
      * 关联 {@link AdminUserDO#getId()}
+     *
+     * @since 1.0.0
      */
     private Long leaderUserId;
     /**
-     * 联系电话
+     * 联系电话。
+     *
+     * @since 1.0.0
      */
     private String phone;
     /**
-     * 邮箱
+     * 邮箱。
+     *
+     * @since 1.0.0
      */
     private String email;
     /**
-     * 部门状态
+     * 部门状态。
      *
      * 枚举 {@link CommonStatusEnum}
+     *
+     * @since 1.0.0
      */
     private Integer status;
 

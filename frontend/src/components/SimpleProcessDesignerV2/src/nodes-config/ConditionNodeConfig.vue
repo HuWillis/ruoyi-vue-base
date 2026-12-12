@@ -52,11 +52,26 @@ import { cloneDeep } from 'lodash-es'
 defineOptions({
   name: 'ConditionNodeConfig'
 })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 条件节点。
+   *
+   * @since 1.0.0
+   */
   conditionNode: {
     type: Object as () => SimpleFlowNode,
     required: true
   },
+  /**
+   * 节点索引。
+   *
+   * @since 1.0.0
+   */
   nodeIndex: {
     type: Number,
     required: true
@@ -83,6 +98,11 @@ const condition = ref<any>({
     ]
   }
 })
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @since 1.0.0
+ */
 const open = () => {
   // 如果有已存在的配置则使用，否则使用默认值
   if (currentNode.value.conditionSetting) {
@@ -118,13 +138,26 @@ watch(
     currentNode.value = newValue
   }
 )
-// 显示名称输入框
+/**
+ * 显示名称输入框。
+ *
+ * @since 1.0.0
+ */
 const showInput = ref(false)
 
+/**
+ * 将点击的图标设为当前值。
+ *
+ * @since 1.0.0
+ */
 const clickIcon = () => {
   showInput.value = true
 }
-// 输入框失去焦点
+/**
+ * 输入框失去焦点。
+ *
+ * @since 1.0.0
+ */
 const blurEvent = () => {
   showInput.value = false
   currentNode.value.name =
@@ -134,11 +167,21 @@ const blurEvent = () => {
 
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-// 关闭
+/**
+ * 关闭。
+ *
+ * @since 1.0.0
+ */
 const closeDrawer = () => {
   settingVisible.value = false
 }
 
+/**
+ * 处理请求关闭组件的事件。
+ *
+ * @param done - 回调函数
+ * @since 1.0.0
+ */
 const handleClose = async (done: (cancel?: boolean) => void) => {
   const isSuccess = await saveConfig()
   if (!isSuccess) {
@@ -151,6 +194,12 @@ const handleClose = async (done: (cancel?: boolean) => void) => {
 /** 保存配置 */
 const fieldOptions = useFormFieldsAndStartUser() // 流程表单字段和发起人字段
 const conditionRef = ref()
+/**
+ * 保存配置选项。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const saveConfig = async () => {
   if (!currentNode.value.conditionSetting?.defaultFlow) {
     // 校验表单

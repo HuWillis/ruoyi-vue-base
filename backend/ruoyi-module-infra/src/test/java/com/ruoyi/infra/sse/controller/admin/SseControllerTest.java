@@ -25,30 +25,49 @@ import static org.mockito.Mockito.when;
 /**
  * {@link AdminSseController} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class SseControllerTest extends BaseMockitoUnitTest {
 
+    /**
+     * SSE控制器。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private AdminSseController sseController;
 
+    /**
+     * SSE消息发送器。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private SseMessageSender sseMessageSender;
 
+    /**
+     * 验证 getSseConfig 在 disabled 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetSseConfig_disabled() {
         // mock 方法：WebSocket、SSE 都关闭
         ReflectUtil.setFieldValue(sseController, "sseMessageSender", null);
 
-        // 调用
         SseConfigRespVO config = sseController.getSseConfig().getData();
-        // 断言
         assertFalse(config.getWebsocketEnabled());
         assertFalse(config.getSseEnabled());
         assertNull(config.getSsePath());
         assertNull(config.getSseHeartbeatInterval());
     }
 
+    /**
+     * 验证 getSseConfig 在 enabled 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetSseConfig_enabled() {
         // mock 方法：WebSocket、SSE 都开启
@@ -57,9 +76,7 @@ public class SseControllerTest extends BaseMockitoUnitTest {
         ReflectUtil.setFieldValue(sseController, "sseProperties", sseProperties);
         ReflectUtil.setFieldValue(sseController, "webSocketProperties", new WebSocketProperties());
 
-        // 调用
         SseConfigRespVO config = sseController.getSseConfig().getData();
-        // 断言
         assertTrue(config.getWebsocketEnabled());
         assertTrue(config.getSseEnabled());
         assertEquals("/infra/sse2", config.getSsePath());
@@ -67,49 +84,54 @@ public class SseControllerTest extends BaseMockitoUnitTest {
         assertEquals(5000L, config.getSseRetryInterval());
     }
 
+    /**
+     * 验证 sendDemoMessage 在 toUser 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSendDemoMessage_toUser() {
-        // 准备参数
         SseDemoSendReqVO reqVO = new SseDemoSendReqVO();
         reqVO.setToUserId(1L);
         reqVO.setText("hello");
-        // mock 方法
         ArgumentCaptor<String> contentCaptor = ArgumentCaptor.forClass(String.class);
         when(sseMessageSender.send(isNull(), eq(UserTypeEnum.ADMIN.getValue()), eq(1L),
                 eq(AdminSseController.DEMO_MESSAGE_TYPE), contentCaptor.capture())).thenReturn("event-1");
 
-        // 调用
         CommonResult<String> result = sseController.sendDemoMessage(reqVO);
-        // 断言
         assertEquals("event-1", result.getData());
         assertTrue(contentCaptor.getValue().contains("\"text\":\"hello\""));
         assertTrue(contentCaptor.getValue().contains("\"single\":true"));
     }
 
+    /**
+     * 核对 sendDemoMessage 在 allAdmins 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSendDemoMessage_allAdmins() {
-        // 准备参数
         SseDemoSendReqVO reqVO = new SseDemoSendReqVO();
         reqVO.setText("hello");
-        // mock 方法
         when(sseMessageSender.send(isNull(), eq(UserTypeEnum.ADMIN.getValue()), isNull(),
                 eq(AdminSseController.DEMO_MESSAGE_TYPE), contains("\"single\":false"))).thenReturn("event-2");
 
-        // 调用
         CommonResult<String> result = sseController.sendDemoMessage(reqVO);
-        // 断言
         assertEquals("event-2", result.getData());
     }
 
+    /**
+     * 验证 sendDemoMessage 在异常分支抛出 ServiceException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSendDemoMessage_sseDisabled() {
-        // 准备参数
         SseDemoSendReqVO reqVO = new SseDemoSendReqVO();
         reqVO.setText("hello");
         // mock 方法：SSE 关闭
         ReflectUtil.setFieldValue(sseController, "sseMessageSender", null);
 
-        // 调用，并断言异常
         ServiceException ex = assertThrows(ServiceException.class, () -> sseController.sendDemoMessage(reqVO));
         assertEquals(NOT_IMPLEMENTED.getCode(), ex.getCode());
     }

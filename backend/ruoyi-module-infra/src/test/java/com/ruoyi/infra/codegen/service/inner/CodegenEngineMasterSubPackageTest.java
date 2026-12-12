@@ -23,16 +23,38 @@ import static org.junit.jupiter.api.Assertions.*;
  * 子表的 DO、Mapper 统一生成在主表的 module/businessName 下，所以子表的 package、以及其它类对它们的 import，
  * 也需要基于主表，即使子表配置了不同的 moduleName、businessName
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class CodegenEngineMasterSubPackageTest extends CodegenEngineAbstractTest {
 
+    /**
+     * 用于匹配Java源文件的正则表达式。
+     *
+     * @since 1.0.0
+     */
     private static final Pattern JAVA_FILE_PATTERN = Pattern.compile("src/(?:main|test)/java/(.+)\\.java$");
+    /**
+     * 用于匹配套餐的正则表达式。
+     *
+     * @since 1.0.0
+     */
     private static final Pattern PACKAGE_PATTERN = Pattern.compile("^package ([\\w.]+);", Pattern.MULTILINE);
+    /**
+     * 用于匹配子表导入的正则表达式。
+     *
+     * @since 1.0.0
+     */
     private static final Pattern SUB_IMPORT_PATTERN = Pattern.compile(
             "^import (com\\.ruoyi\\.[\\w.]+\\.(?:InfraStudentContact|InfraStudentTeacher)(?:DO|Mapper));",
             Pattern.MULTILINE);
 
+    /**
+     * 验证 execute 在 subTableDifferentModuleAndBusiness 场景下的成立条件。
+     *
+     * @param templateType 模版类型
+     * @since 1.0.0
+     */
     @ParameterizedTest
     @EnumSource(value = CodegenTemplateTypeEnum.class, names = {"MASTER_NORMAL", "MASTER_ERP", "MASTER_INNER"})
     public void testExecute_subTableDifferentModuleAndBusiness(CodegenTemplateTypeEnum templateType) {
@@ -53,7 +75,6 @@ public class CodegenEngineMasterSubPackageTest extends CodegenEngineAbstractTest
                 .setSubJoinColumnId(200L).setSubJoinMany(false);
         List<CodegenColumnDO> teacherColumns = getColumnList("teacher");
 
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns,
                 Arrays.asList(contactTable, teacherTable), Arrays.asList(contactColumns, teacherColumns));
 

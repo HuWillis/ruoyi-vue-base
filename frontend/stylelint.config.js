@@ -1,3 +1,9 @@
+/**
+ * 以 HTML 语法提取 Vue 组件中的样式块，再检查样式规则与声明顺序。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 module.exports = {
   root: true,
   plugins: ['stylelint-order'],

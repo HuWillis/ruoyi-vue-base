@@ -16,54 +16,59 @@
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
+        <!-- 复用通用返回值、分页参数、异常和工具类。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-common</artifactId>
         </dependency>
 
-        <!-- Spring 核心 -->
+        <!-- 提供 Spring Boot 自动配置和日志基础设施。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- 处理 HTTP 请求和媒体类型。设置为 provided，只有 ExcelUtils 使用。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-web</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有 ExcelUtils 使用 -->
+            <scope>provided</scope>
         </dependency>
 
+        <!-- 提供 Servlet 请求和响应接口。设置为 provided，只有 ExcelUtils 使用。 @since 1.0.0 -->
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有 ExcelUtils 使用 -->
+            <scope>provided</scope>
         </dependency>
 
-        <!-- 工具类相关 -->
+        <!-- 读写 Excel 工作簿并映射行数据。 @since 1.0.0 -->
         <dependency>
             <groupId>org.apache.fesod</groupId>
             <artifactId>fesod-sheet</artifactId>
         </dependency>
 
+        <!-- 声明参数约束并执行 Bean 校验。设置为 provided，校验实现由接入应用提供。 @since 1.0.0 -->
         <dependency>
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>
             <scope>provided</scope>
         </dependency>
 
+        <!-- Guava 为集合转换和本地缓存工具提供支持。 @since 1.0.0 -->
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
         </dependency>
 
+        <!-- 根据 IP 地址解析归属地。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-biz-ip</artifactId>
-            <optional>true</optional> <!-- 设置为 optional，只有在 AreaConvert 的时候使用 -->
+            <optional>true</optional>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- 复用单元测试基类、数据构造和断言工具。仅在测试时使用。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-test</artifactId>

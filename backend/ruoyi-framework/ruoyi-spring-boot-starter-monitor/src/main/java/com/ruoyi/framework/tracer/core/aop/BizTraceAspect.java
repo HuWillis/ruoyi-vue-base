@@ -21,17 +21,37 @@ import static java.util.Arrays.asList;
 /**
  * {@link BizTrace} 切面，记录业务链路
  *
- * @author mashu
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Aspect
 @AllArgsConstructor
 @Slf4j
 public class BizTraceAspect {
 
+    /**
+     * 业务操作名称前缀。
+     *
+     * @since 1.0.0
+     */
     private static final String BIZ_OPERATION_NAME_PREFIX = "Biz/";
 
+    /**
+     * 链路跟踪器。
+     *
+     * @since 1.0.0
+     */
     private final Tracer tracer;
 
+    /**
+     * 在目标方法执行前后应用切面逻辑。
+     *
+     * @param joinPoint 切面连接点
+     * @param trace 打印业务编号 / 业务类型注解
+     * @return 目标方法的返回值
+     * @throws Throwable 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @Around(value = "@annotation(trace)")
     public Object around(ProceedingJoinPoint joinPoint, BizTrace trace) throws Throwable {
         // 创建 span
@@ -53,6 +73,14 @@ public class BizTraceAspect {
         }
     }
 
+    /**
+     * 获取操作名称。
+     *
+     * @param joinPoint 切面连接点
+     * @param trace 打印业务编号 / 业务类型注解
+     * @return 操作名称
+     * @since 1.0.0
+     */
     private String getOperationName(ProceedingJoinPoint joinPoint, BizTrace trace) {
         // 自定义操作名
         if (StrUtil.isNotEmpty(trace.operationName())) {
@@ -64,6 +92,14 @@ public class BizTraceAspect {
                 + "/" + joinPoint.getSignature().getName();
     }
 
+    /**
+     * 向当前链路写入业务标签。
+     *
+     * @param span 链路中的跟踪片段
+     * @param joinPoint 切面连接点
+     * @param trace 打印业务编号 / 业务类型注解
+     * @since 1.0.0
+     */
     private void setBizTag(Span span, ProceedingJoinPoint joinPoint, BizTrace trace) {
         try {
             Map<String, Object> result = SpringExpressionUtils.parseExpressions(joinPoint, asList(trace.type(), trace.id()));

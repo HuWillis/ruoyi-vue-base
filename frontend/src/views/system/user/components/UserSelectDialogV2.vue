@@ -159,15 +159,41 @@ import { dateFormatter } from '@/utils/formatTime'
 
 defineOptions({ name: 'UserSelectDialogV2' })
 
+/**
+ * 用户选择行。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type UserSelectRow = UserApi.UserVO & {
+  /**
+   * 是否禁用交互。
+   *
+   * @since 1.0.0
+   */
   disabled?: boolean
 }
 
 const props = withDefaults(
   defineProps<{
+    /**
+     * 显示标题。
+     *
+     * @since 1.0.0
+     */
     title?: string
-    multiple?: boolean // true 多选（checkbox），false 单选（radio）
-    deptId?: number // 部门 ID
+    /**
+     * true 多选（checkbox），false 单选（radio）
+     *
+     * @since 1.0.0
+     */
+    multiple?: boolean
+    /**
+     * 部门 ID。
+     *
+     * @since 1.0.0
+     */
+    deptId?: number
   }>(),
   {
     title: '人员选择',
@@ -176,51 +202,140 @@ const props = withDefaults(
 )
 
 const message = useMessage()
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
+  /**
+   * 当前选中项。
+   *
+   * @since 1.0.0
+   */
   selected: [rows: UserApi.UserVO[], activityId?: any]
 }>()
 
-const dialogVisible = ref(false) // 弹窗是否展示
-const loading = ref(false) // 列表加载中
-const list = ref<UserSelectRow[]>([]) // 用户列表
-const total = ref(0) // 总条数
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(false)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref<UserSelectRow[]>([])
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
 const activityId = ref()
 
-// ==================== 部门树 ====================
+/**
+ * ==================== 部门树 ====================。
+ *
+ * @since 1.0.0
+ */
 const deptTreeRef = ref() // 部门树 Ref
 
-/** 部门节点点击 */
+/**
+ * 部门节点点击。
+ *
+ * @param deptId - 所属部门编号
+ * @since 1.0.0
+ */
 const handleDeptNodeClick = (deptId: number | undefined) => {
   queryParams.deptId = deptId
   handleQuery()
 }
 
-// ==================== 选中状态 ====================
+/**
+ * 表格实例，用于读取或更新选中状态。
+ *
+ * @since 1.0.0
+ */
 const tableRef = ref() // 表格 Ref
-const selectedRows = ref<UserSelectRow[]>([]) // 多选模式：选中行
-const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<UserSelectRow>() // 单选模式：选中行对象
-const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
-const preDisabledIds = ref<number[]>([]) // 打开弹窗时传入的禁选 ID
+/**
+ * 多选模式：选中行。
+ *
+ * @since 1.0.0
+ */
+const selectedRows = ref<UserSelectRow[]>([])
+/**
+ * 单选模式：选中 ID。
+ *
+ * @since 1.0.0
+ */
+const selectedRadioId = ref<number>()
+/**
+ * 单选模式：选中行对象。
+ *
+ * @since 1.0.0
+ */
+const currentRadioRow = ref<UserSelectRow>()
+/**
+ * 打开弹窗时传入的已选 ID。
+ *
+ * @since 1.0.0
+ */
+const preSelectedIds = ref<number[]>([])
+/**
+ * 打开弹窗时传入的禁选 ID。
+ *
+ * @since 1.0.0
+ */
+const preDisabledIds = ref<number[]>([])
 
-/** 多选：是否可以选中 */
+/**
+ * 多选：是否可以选中。
+ *
+ * @param row - 当前数据行
+ * @returns 多选：是否可以选中的结果
+ * @since 1.0.0
+ */
 const selectable = (row: UserSelectRow) => {
   return !preDisabledIds.value.includes(row.id)
 }
 
-/** 多选：checkbox 变化 */
+/**
+ * 多选：checkbox 变化。
+ *
+ * @param rows - 选中的数据行
+ * @since 1.0.0
+ */
 const handleSelectionChange = (rows: UserSelectRow[]) => {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
-/** 单选：radio 变化 */
+/**
+ * 单选：radio 变化。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleRadioChange = (row: UserSelectRow) => {
   currentRadioRow.value = row
 }
 
-/** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
+/**
+ * 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突）
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleRowClick = (row: UserSelectRow) => {
   if (row.disabled) {
     return
@@ -232,7 +347,12 @@ const handleRowClick = (row: UserSelectRow) => {
   currentRadioRow.value = row
 }
 
-/** 双击行：多选模式切换勾选，单选模式直接确认 */
+/**
+ * 双击行：多选模式切换勾选，单选模式直接确认。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleRowDblClick = (row: UserSelectRow) => {
   if (row.disabled) {
     return
@@ -246,7 +366,11 @@ const handleRowDblClick = (row: UserSelectRow) => {
   confirmSelect()
 }
 
-// ==================== 用户查询 ====================
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1, // 页码
   pageSize: 10, // 每页条数
@@ -257,7 +381,11 @@ const queryParams = reactive({
   deptId: undefined as number | undefined // 部门 ID（从左侧树选择）
 })
 
-/** 查询用户列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -274,7 +402,11 @@ const getList = async () => {
   }
 }
 
-/** 恢复预选状态（当前页可见范围内） */
+/**
+ * 恢复预选状态（当前页可见范围内）
+ *
+ * @since 1.0.0
+ */
 const applyPreSelection = () => {
   if (preSelectedIds.value.length === 0) {
     return
@@ -298,13 +430,21 @@ const applyPreSelection = () => {
   }
 }
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置查询条件 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = () => {
   queryParams.username = undefined
   queryParams.mobile = undefined
@@ -315,7 +455,11 @@ const resetQuery = () => {
   handleQuery()
 }
 
-/** 确认选择 */
+/**
+ * 确认选择。
+ *
+ * @since 1.0.0
+ */
 const confirmSelect = () => {
   if (props.multiple) {
     if (selectedRows.value.length === 0) {
@@ -335,7 +479,14 @@ const confirmSelect = () => {
 
 // ==================== 打开弹窗 ====================
 
-/** 打开弹窗，可传入已选 ID 用于预选高亮 */
+/**
+ * 打开弹窗，可传入已选 ID 用于预选高亮。
+ *
+ * @param selectedIds - 已选项编号集合
+ * @param disabledIds - 停用编号集合
+ * @param _activityId - 活动编号
+ * @since 1.0.0
+ */
 const open = async (selectedIds?: number[], disabledIds?: number[], _activityId?: any) => {
   preDisabledIds.value = disabledIds ?? []
   activityId.value = _activityId

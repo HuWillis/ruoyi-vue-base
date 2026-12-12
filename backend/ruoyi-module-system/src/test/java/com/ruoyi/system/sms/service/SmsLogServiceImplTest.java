@@ -30,18 +30,38 @@ import static com.ruoyi.framework.test.core.util.RandomUtils.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+/**
+ * 验证 SmsLogServiceImpl 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Import(SmsLogServiceImpl.class)
 public class SmsLogServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 短信日志服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsLogServiceImpl smsLogService;
 
+    /**
+     * 短信日志数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsLogMapper smsLogMapper;
 
+    /**
+     * 逐项核对 getSmsLogPage 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetSmsLogPage() {
-        // mock 数据
         SmsLogDO dbSmsLog = randomSmsLogDO(o -> { // 等会查询到
             o.setChannelId(1L);
             o.setTemplateId(10L);
@@ -66,7 +86,6 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         smsLogMapper.insert(cloneIgnoreId(dbSmsLog, o -> o.setReceiveStatus(SmsReceiveStatusEnum.SUCCESS.getStatus())));
         // 测试 receiveTime 不匹配
         smsLogMapper.insert(cloneIgnoreId(dbSmsLog, o -> o.setReceiveTime(buildTime(2021, 12, 12))));
-        // 准备参数
         SmsLogPageReqVO reqVO = new SmsLogPageReqVO();
         reqVO.setChannelId(1L);
         reqVO.setTemplateId(10L);
@@ -76,17 +95,19 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         reqVO.setReceiveStatus(SmsReceiveStatusEnum.INIT.getStatus());
         reqVO.setReceiveTime(buildBetweenTime(2021, 11, 1, 2021, 11, 30));
 
-        // 调用
         PageResult<SmsLogDO> pageResult = smsLogService.getSmsLogPage(reqVO);
-        // 断言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbSmsLog, pageResult.getList().get(0));
     }
 
+    /**
+     * 核对 createSmsLog 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateSmsLog() {
-        // 准备参数
         String mobile = randomString();
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
@@ -95,12 +116,9 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
                 o -> o.setType(randomEle(SmsTemplateTypeEnum.values()).getType()));
         String templateContent = randomString();
         Map<String, Object> templateParams = randomTemplateParams();
-        // mock 方法
 
-        // 调用
         Long logId = smsLogService.createSmsLog(mobile, userId, userType, isSend,
                 templateDO, templateContent, templateParams);
-        // 断言
         SmsLogDO logDO = smsLogMapper.selectById(logId);
         assertEquals(isSend ? SmsSendStatusEnum.INIT.getStatus() : SmsSendStatusEnum.IGNORE.getStatus(),
                 logDO.getSendStatus());
@@ -117,13 +135,16 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         assertEquals(SmsReceiveStatusEnum.INIT.getStatus(), logDO.getReceiveStatus());
     }
 
+    /**
+     * 核对 updateSmsSendResult 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateSmsSendResult() {
-        // mock 数据
         SmsLogDO dbSmsLog = randomSmsLogDO(
                 o -> o.setSendStatus(SmsSendStatusEnum.IGNORE.getStatus()));
         smsLogMapper.insert(dbSmsLog);
-        // 准备参数
         Long id = dbSmsLog.getId();
         Boolean success = randomBoolean();
         String apiSendCode = randomString();
@@ -131,10 +152,8 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         String apiRequestId = randomString();
         String apiSerialNo = randomString();
 
-        // 调用
         smsLogService.updateSmsSendResult(id, success,
                 apiSendCode, apiSendMsg, apiRequestId, apiSerialNo);
-        // 断言
         dbSmsLog = smsLogMapper.selectById(id);
         assertEquals(success ? SmsSendStatusEnum.SUCCESS.getStatus() : SmsSendStatusEnum.FAILURE.getStatus(),
                 dbSmsLog.getSendStatus());
@@ -145,13 +164,16 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         assertEquals(apiSerialNo, dbSmsLog.getApiSerialNo());
     }
 
+    /**
+     * 核对 updateSmsReceiveResult 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateSmsReceiveResult() {
-        // mock 数据
         SmsLogDO dbSmsLog = randomSmsLogDO(
                 o -> o.setReceiveStatus(SmsReceiveStatusEnum.INIT.getStatus()));
         smsLogMapper.insert(dbSmsLog);
-        // 准备参数
         Long id = dbSmsLog.getId();
         String apiSerialNo = dbSmsLog.getApiSerialNo();
         Boolean success = randomBoolean();
@@ -159,9 +181,7 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         String apiReceiveCode = randomString();
         String apiReceiveMsg = randomString();
 
-        // 调用
         smsLogService.updateSmsReceiveResult(id, apiSerialNo, success, receiveTime, apiReceiveCode, apiReceiveMsg);
-        // 断言
         dbSmsLog = smsLogMapper.selectById(id);
         assertEquals(success ? SmsReceiveStatusEnum.SUCCESS.getStatus()
                 : SmsReceiveStatusEnum.FAILURE.getStatus(), dbSmsLog.getReceiveStatus());
@@ -172,6 +192,13 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
 
     // ========== 随机对象 ==========
 
+    /**
+     * 为测试构造短信日志数据对象。
+     *
+     * @param consumers 消费者集合
+     * @return 短信日志持久化对象
+     * @since 1.0.0
+     */
     @SafeVarargs
     private static SmsLogDO randomSmsLogDO(Consumer<SmsLogDO>... consumers) {
         Consumer<SmsLogDO> consumer = (o) -> {
@@ -184,6 +211,12 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         return randomPojo(SmsLogDO.class, ArrayUtils.append(consumer, consumers));
     }
 
+    /**
+     * 为测试构造模板参数。
+     *
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
+     */
     private static Map<String, Object> randomTemplateParams() {
         return MapUtil.<String, Object>builder().put(randomString(), randomString())
                 .put(randomString(), randomString()).build();

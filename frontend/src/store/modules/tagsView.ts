@@ -6,36 +6,91 @@ import { store } from '../index'
 import { findIndex } from '@/utils'
 import { useUserStoreWithOut } from './user'
 
+/**
+ * 标签视图状态。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface TagsViewState {
+  /**
+   * 已打开的标签页。
+   *
+   * @since 1.0.0
+   */
   visitedViews: RouteLocationNormalizedLoaded[]
+  /**
+   * 保留组件实例的页面集合。
+   *
+   * @since 1.0.0
+   */
   cachedViews: Set<string>
+  /**
+   * 当前选中的标签页。
+   *
+   * @since 1.0.0
+   */
   selectedTag?: RouteLocationNormalizedLoaded
 }
 
 export const useTagsViewStore = defineStore('tagsView', {
+  /**
+   * 生成状态仓库的初始值。
+   *
+   * @returns 当前模块的初始状态
+   * @since 1.0.0
+   */
   state: (): TagsViewState => ({
     visitedViews: [],
     cachedViews: new Set(),
     selectedTag: undefined
   }),
   getters: {
+    /**
+     * 读取 VisitedViews 信息。
+     *
+     * @returns  VisitedViews 信息
+     * @since 1.0.0
+     */
     getVisitedViews(): RouteLocationNormalizedLoaded[] {
       return this.visitedViews
     },
+    /**
+     * 读取 CachedViews 信息。
+     *
+     * @returns  CachedViews 信息
+     * @since 1.0.0
+     */
     getCachedViews(): string[] {
       return Array.from(this.cachedViews)
     },
+    /**
+     * 获取当前选中的标签页。
+     *
+     * @returns 当前选中的标签页
+     * @since 1.0.0
+     */
     getSelectedTag(): RouteLocationNormalizedLoaded | undefined {
       return this.selectedTag
     }
   },
   actions: {
-    // 新增缓存和tag
+    /**
+     * 添加标签页并缓存对应视图。
+     *
+     * @param view - 目标视图
+     * @since 1.0.0
+     */
     addView(view: RouteLocationNormalizedLoaded): void {
       this.addVisitedView(view)
       this.addCachedView()
     },
-    // 新增tag
+    /**
+     * 新增标签页。
+     *
+     * @param view - 目标视图
+     * @since 1.0.0
+     */
     addVisitedView(view: RouteLocationNormalizedLoaded) {
       if (this.visitedViews.some((v) => v.fullPath === view.fullPath)) return
       if (view.meta?.noTagsView) return
@@ -59,7 +114,11 @@ export const useTagsViewStore = defineStore('tagsView', {
 
       this.visitedViews.push(visitedView)
     },
-    // 新增缓存
+    /**
+     * 新增缓存。
+     *
+     * @since 1.0.0
+     */
     addCachedView() {
       const cacheMap: Set<string> = new Set()
       for (const v of this.visitedViews) {
@@ -83,12 +142,22 @@ export const useTagsViewStore = defineStore('tagsView', {
         return
       this.cachedViews = cacheMap
     },
-    // 删除某个
+    /**
+     * 删除某个。
+     *
+     * @param view - 目标视图
+     * @since 1.0.0
+     */
     delView(view: RouteLocationNormalizedLoaded) {
       this.delVisitedView(view)
       this.addCachedView()
     },
-    // 删除tag
+    /**
+     * 关闭指定标签页。
+     *
+     * @param view - 目标视图
+     * @since 1.0.0
+     */
     delVisitedView(view: RouteLocationNormalizedLoaded) {
       for (const [i, v] of this.visitedViews.entries()) {
         if (v.fullPath === view.fullPath) {
@@ -97,7 +166,12 @@ export const useTagsViewStore = defineStore('tagsView', {
         }
       }
     },
-    // 删除缓存（按路由名）：传入 view 时删除该页的缓存，未传入时删除当前路由的缓存
+    /**
+     * 删除缓存（按路由名）：传入 view 时删除该页的缓存，未传入时删除当前路由的缓存。
+     *
+     * @param view - 目标视图
+     * @since 1.0.0
+     */
     delCachedView(view?: RouteLocationNormalizedLoaded) {
       const route = view || router.currentRoute.value
       const index = findIndex<string>(this.getCachedViews, (v) => v === route.name)
@@ -112,7 +186,13 @@ export const useTagsViewStore = defineStore('tagsView', {
       }
     },
     // view 的路由名是否只对应一个缓存实例：AppView 的 KeepAlive 以 meta.viewKey || fullPath 为 key、
-    // 按路由名 include，同名多个实例（如同一路径不同 query）时按名删除缓存会一并清掉其它实例
+    /**
+     * 按路由名 include，同名多个实例（如同一路径不同 query）时按名删除缓存会一并清掉其它实例。
+     *
+     * @param view - 目标视图
+     * @returns 满足条件时返回 true，否则返回 false
+     * @since 1.0.0
+     */
     isSingleCachedInstance(view: RouteLocationNormalizedLoaded): boolean {
       const keys = new Set<string>([view.meta?.viewKey || view.fullPath])
       for (const v of this.visitedViews) {
@@ -124,12 +204,20 @@ export const useTagsViewStore = defineStore('tagsView', {
       }
       return keys.size === 1
     },
-    // 删除所有缓存和tag
+    /**
+     * 清理全部视图缓存和标签页。
+     *
+     * @since 1.0.0
+     */
     delAllViews() {
       this.delAllVisitedViews()
       this.addCachedView()
     },
-    // 删除所有tag
+    /**
+     * 关闭所有标签页。
+     *
+     * @since 1.0.0
+     */
     delAllVisitedViews() {
       const userStore = useUserStoreWithOut()
 
@@ -139,18 +227,33 @@ export const useTagsViewStore = defineStore('tagsView', {
         ? this.visitedViews.filter((tag) => tag?.meta?.affix)
         : []
     },
-    // 删除其他
+    /**
+     * 删除其他。
+     *
+     * @param view - 目标视图
+     * @since 1.0.0
+     */
     delOthersViews(view: RouteLocationNormalizedLoaded) {
       this.delOthersVisitedViews(view)
       this.addCachedView()
     },
-    // 删除其他tag
+    /**
+     * 关闭其他标签页。
+     *
+     * @param view - 目标视图
+     * @since 1.0.0
+     */
     delOthersVisitedViews(view: RouteLocationNormalizedLoaded) {
       this.visitedViews = this.visitedViews.filter((v) => {
         return v?.meta?.affix || v.fullPath === view.fullPath
       })
     },
-    // 删除左侧
+    /**
+     * 删除左侧。
+     *
+     * @param view - 目标视图
+     * @since 1.0.0
+     */
     delLeftViews(view: RouteLocationNormalizedLoaded) {
       const index = findIndex<RouteLocationNormalizedLoaded>(
         this.visitedViews,
@@ -163,7 +266,12 @@ export const useTagsViewStore = defineStore('tagsView', {
         this.addCachedView()
       }
     },
-    // 删除右侧
+    /**
+     * 删除右侧。
+     *
+     * @param view - 目标视图
+     * @since 1.0.0
+     */
     delRightViews(view: RouteLocationNormalizedLoaded) {
       const index = findIndex<RouteLocationNormalizedLoaded>(
         this.visitedViews,
@@ -176,12 +284,23 @@ export const useTagsViewStore = defineStore('tagsView', {
         this.addCachedView()
       }
     },
-    // 设置当前选中的 tag
+    /**
+     * 设置当前选中的 tag。
+     *
+     * @param tag - 标签标识
+     * @since 1.0.0
+     */
     setSelectedTag(tag: RouteLocationNormalizedLoaded) {
       this.selectedTag = tag
     },
     // 设置 tag 标题：显式传入 path（含空字符串）时修改该 path 的第一个 tag；
-    // 未传入（undefined / null）时修改当前选中的 tag，没有选中的 tag 则不修改
+    /**
+     * 未传入（undefined / null）时修改当前选中的 tag，没有选中的 tag 则不修改。
+     *
+     * @param title - 显示标题
+     * @param path - 访问路径
+     * @since 1.0.0
+     */
     setTitle(title: string, path?: string) {
       const selectedTag = this.selectedTag
       if (path == null && !selectedTag) return
@@ -205,6 +324,12 @@ export const useTagsViewStore = defineStore('tagsView', {
   persist: false
 })
 
+/**
+ * 提供 TagsViewStoreWithOut 的状态与操作。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useTagsViewStoreWithOut = () => {
   return useTagsViewStore(store)
 }

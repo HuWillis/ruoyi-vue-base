@@ -2,15 +2,14 @@
 
 import { isFunction, isObject, some } from 'min-dash'
 
-// const isFunction = isFunction,
-//   isObject = isObject,
-//   some = some
-// const isFunction = require('min-dash').isFunction,
-//   isObject = require('min-dash').isObject,
-//   some = require('min-dash').some
-
 const WILDCARD = '*'
 
+/**
+ * 装配Camunda流程扩展。
+ *
+ * @param eventBus - 事件总线
+ * @since 1.0.0
+ */
 function CamundaModdleExtension(eventBus) {
   const self = this
 
@@ -103,16 +102,40 @@ export default CamundaModdleExtension
 
 // helpers //////////
 
+/**
+ * 判断输入是否属于指定类型。
+ *
+ * @param element - 目标元素
+ * @param type - 类型标识
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 function is(element, type) {
   return element && isFunction(element.$instanceOf) && element.$instanceOf(type)
 }
 
+/**
+ * 判断是否符合 Any 条件。
+ *
+ * @param element - 目标元素
+ * @param types - 类型
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 function isAny(element, types) {
   return some(types, function (t) {
     return is(element, t)
   })
 }
 
+/**
+ * 获取父节点信息。
+ *
+ * @param element - 目标元素
+ * @param type - 类型标识
+ * @returns 父节点信息
+ * @since 1.0.0
+ */
 function getParent(element, type) {
   if (!type) {
     return element.$parent
@@ -129,6 +152,14 @@ function getParent(element, type) {
   return getParent(element.$parent, type)
 }
 
+/**
+ * 判断是否符合 AllowedInParent 条件。
+ *
+ * @param property - 属性
+ * @param parent - 父节点信息
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 function isAllowedInParent(property, parent) {
   // (1) find property descriptor
   const descriptor = property.$type && property.$model.getTypeDescriptor(property.$type)
@@ -145,6 +176,13 @@ function isAllowedInParent(property, parent) {
   })
 }
 
+/**
+ * 判断是否符合 Wildcard 条件。
+ *
+ * @param allowedIn - 允许插入的目标类型
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 function isWildcard(allowedIn) {
   return allowedIn.indexOf(WILDCARD) !== -1
 }

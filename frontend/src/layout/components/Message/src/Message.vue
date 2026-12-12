@@ -5,31 +5,63 @@ import { useUserStoreWithOut } from '@/store/modules/user'
 
 defineOptions({ name: 'Message' })
 
-withDefaults(defineProps<{ color?: string }>(), { color: '' })
+withDefaults(
+  defineProps<{
+    /**
+     * 显示颜色。
+     *
+     * @since 1.0.0
+     */
+    color?: string
+  }>(),
+  { color: '' }
+)
 
 const { t } = useI18n()
 const { push } = useRouter()
 const userStore = useUserStoreWithOut()
 const activeName = ref('notice')
-const unreadCount = ref(0) // 未读消息数量
-const list = ref<any[]>([]) // 消息列表
+/**
+ * 未读消息数量。
+ *
+ * @since 1.0.0
+ */
+const unreadCount = ref(0)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref<any[]>([])
 let unreadCountTimer: ReturnType<typeof setInterval> | undefined
 
-// 获得消息列表
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   list.value = await NotifyMessageApi.getUnreadNotifyMessageList()
   // 强制设置 unreadCount 为 0，避免小红点因为轮询太慢，不消除
   unreadCount.value = 0
 }
 
-// 获得未读消息数
+/**
+ * 获得未读消息数。
+ *
+ * @since 1.0.0
+ */
 const getUnreadCount = async () => {
   NotifyMessageApi.getUnreadNotifyMessageCount().then((data) => {
     unreadCount.value = data
   })
 }
 
-// 跳转我的站内信
+/**
+ * 跳转我的站内信。
+ *
+ * @since 1.0.0
+ */
 const goMyList = () => {
   push({
     name: 'MyNotifyMessage'

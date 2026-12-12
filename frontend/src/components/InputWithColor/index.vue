@@ -15,10 +15,30 @@ import { useVModels } from '@vueuse/core'
  */
 defineOptions({ name: 'InputWithColor' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: { type: String, default: '' },
+  /**
+   * 显示颜色。
+   *
+   * @since 1.0.0
+   */
   color: { type: String, default: '' }
 })
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:modelValue', 'update:color'])
 const { modelValue, color } = useVModels(props, emit)
 </script>

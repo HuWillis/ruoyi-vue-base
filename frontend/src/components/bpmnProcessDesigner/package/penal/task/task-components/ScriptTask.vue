@@ -46,8 +46,23 @@
 
 <script lang="ts" setup>
 defineOptions({ name: 'ScriptTask' })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String
 })
 const defaultTaskForm = ref({
@@ -59,8 +74,19 @@ const defaultTaskForm = ref({
 const scriptTaskForm = ref<any>({})
 const bpmnElement = ref()
 
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
+/**
+ * 重置任务表单。
+ *
+ * @since 1.0.0
+ */
 const resetTaskForm = () => {
   for (let key in defaultTaskForm.value) {
     let value = bpmnElement.value?.businessObject[key] || defaultTaskForm.value[key]
@@ -68,6 +94,11 @@ const resetTaskForm = () => {
   }
   scriptTaskForm.value.scriptType = scriptTaskForm.value.script ? 'inline' : 'external'
 }
+/**
+ * 更新元素任务。
+ *
+ * @since 1.0.0
+ */
 const updateElementTask = () => {
   let taskAttr = Object.create(null)
   taskAttr.scriptFormat = scriptTaskForm.value.scriptFormat || null

@@ -20,23 +20,68 @@ defineOptions({
   name: 'ConditionDialog'
 })
 
+/**
+ * 编辑中的条件数据。
+ *
+ * @since 1.0.0
+ */
 const condition = ref<{
+  /**
+   * 条件类型。
+   *
+   * @since 1.0.0
+   */
   conditionType: ConditionType
+  /**
+   * 条件表达式。
+   *
+   * @since 1.0.0
+   */
   conditionExpression?: string
+  /**
+   * 条件组。
+   *
+   * @since 1.0.0
+   */
   conditionGroups?: ConditionGroup
 }>({
   conditionType: ConditionType.RULE,
   conditionGroups: cloneDeep(DEFAULT_CONDITION_GROUP_VALUE)
-}) // 编辑中的条件数据
+})
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
+  /**
+   * 更新条件。
+   *
+   * @since 1.0.0
+   */
   updateCondition: [condition: object]
 }>()
 const message = useMessage() // 消息弹窗
-const dialogVisible = ref(false) // 弹窗的是否展示
-const conditionRef = ref() // 条件表单 Ref
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 条件表单 Ref。
+ *
+ * @since 1.0.0
+ */
+const conditionRef = ref()
 
-/** 打开弹窗，conditionObj 非空时回显已有的条件配置 */
+/**
+ * 打开弹窗，conditionObj 非空时回显已有的条件配置。
+ *
+ * @param conditionObj - 条件Obj
+ * @since 1.0.0
+ */
 const open = (conditionObj: any | undefined) => {
   condition.value = {
     conditionType: conditionObj?.conditionType ?? ConditionType.RULE,
@@ -46,7 +91,11 @@ const open = (conditionObj: any | undefined) => {
   dialogVisible.value = true
 }
 
-/** 保存条件设置 */
+/**
+ * 校验并提交表单。
+ *
+ * @since 1.0.0
+ */
 const submitForm = async () => {
   // 校验表单
   if (!conditionRef.value) return

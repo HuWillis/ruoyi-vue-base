@@ -49,32 +49,73 @@ import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 
 /**
- * OAuth2.0 Token Service 实现类
+ * OAuth2.0 Token服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Slf4j
 public class OAuth2TokenServiceImpl implements OAuth2TokenService {
 
+    /**
+     * 每批移除的后台用户令牌数量上限。
+     *
+     * @since 1.0.0
+     */
     private static final int REMOVE_ADMIN_USER_TOKENS_BATCH_SIZE = 500;
 
+    /**
+     * OAuth2访问令牌数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2AccessTokenMapper oauth2AccessTokenMapper;
+    /**
+     * OAuth2刷新令牌数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2RefreshTokenMapper oauth2RefreshTokenMapper;
+    /**
+     * OAuth2编码数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2CodeMapper oauth2CodeMapper;
 
+    /**
+     * OAuth2访问令牌的Redis读写操作。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2AccessTokenRedisDAO oauth2AccessTokenRedisDAO;
 
+    /**
+     * OAuth2 客户端服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2ClientService oauth2ClientService;
+    /**
+     * 后台用户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 懒加载，避免循环依赖
     private AdminUserService adminUserService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public OAuth2AccessTokenDO createAccessToken(Long userId, Integer userType, String clientId, List<String> scopes) {
@@ -85,6 +126,11 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         return createOAuth2AccessToken(refreshTokenDO, clientDO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(noRollbackFor = ServiceException.class)
     public OAuth2AccessTokenDO refreshAccessToken(String refreshToken, String clientId) {
@@ -114,6 +160,11 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         return createOAuth2AccessToken(refreshTokenDO, clientDO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public OAuth2AccessTokenDO getAccessToken(String accessToken) {
         // 优先从 Redis 中获取
@@ -141,6 +192,11 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         return accessTokenDO;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public OAuth2AccessTokenDO checkAccessToken(String accessToken) {
         OAuth2AccessTokenDO accessTokenDO = getAccessToken(accessToken);
@@ -153,6 +209,11 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         return accessTokenDO;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public OAuth2AccessTokenDO removeAccessToken(String accessToken) {
@@ -170,6 +231,11 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         return accessTokenDO;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void removeAccessToken(Long userId, Integer userType) {
         List<OAuth2AccessTokenDO> accessTokens = oauth2AccessTokenMapper.selectListByUserIdAndUserType(userId, userType);
@@ -186,6 +252,11 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
     public void removeAdminUserTokens(Collection<Long> userIds) {
@@ -218,6 +289,11 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         // 2. 提交后清理 Redis，回滚时保留原会话缓存
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public void afterCompletion(int status) {
                 // 即使其他提交回调失败，也要清理令牌缓存
@@ -240,11 +316,24 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<OAuth2AccessTokenDO> getAccessTokenPage(OAuth2AccessTokenPageReqVO reqVO) {
         return oauth2AccessTokenMapper.selectPage(reqVO);
     }
 
+    /**
+     * 创建并保存客户端访问令牌。
+     *
+     * @param refreshTokenDO OAuth2 刷新令牌
+     * @param clientDO OAuth2 客户端持久化对象
+     * @return OAuth2 访问令牌持久化对象
+     * @since 1.0.0
+     */
     private OAuth2AccessTokenDO createOAuth2AccessToken(OAuth2RefreshTokenDO refreshTokenDO, OAuth2ClientDO clientDO) {
         OAuth2AccessTokenDO accessTokenDO = new OAuth2AccessTokenDO().setAccessToken(generateAccessToken())
                 .setUserId(refreshTokenDO.getUserId()).setUserType(refreshTokenDO.getUserType())
@@ -265,6 +354,16 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         return accessTokenDO;
     }
 
+    /**
+     * 创建并保存用于续期的刷新令牌。
+     *
+     * @param userId 用户编号
+     * @param userType 用户类型
+     * @param clientDO OAuth2 客户端持久化对象
+     * @param scopes 授权范围
+     * @return OAuth2 刷新令牌
+     * @since 1.0.0
+     */
     private OAuth2RefreshTokenDO createOAuth2RefreshToken(Long userId, Integer userType, OAuth2ClientDO clientDO, List<String> scopes) {
         OAuth2RefreshTokenDO refreshToken = new OAuth2RefreshTokenDO().setRefreshToken(generateRefreshToken())
                 .setUserId(userId).setUserType(userType)
@@ -275,10 +374,11 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     /**
-     * 删除刷新令牌下的所有访问令牌
+     * 删除刷新令牌下的所有访问令牌。
      *
      * @param refreshToken 刷新令牌
      * @param accessTokenDO 登出时提供的访问令牌
+     * @since 1.0.0
      */
     private void removeAccessTokenListByRefreshToken(String refreshToken, OAuth2AccessTokenDO accessTokenDO) {
         List<OAuth2AccessTokenDO> accessTokenDOs = new ArrayList<>(oauth2AccessTokenMapper.selectListByRefreshToken(refreshToken));
@@ -292,11 +392,24 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         oauth2AccessTokenRedisDAO.deleteList(convertSet(accessTokenDOs, OAuth2AccessTokenDO::getAccessToken));
     }
 
+    /**
+     * 移除访问令牌及对应的缓存记录。
+     *
+     * @param accessTokens 参与处理的元素集合
+     * @since 1.0.0
+     */
     private void deleteAccessTokens(List<OAuth2AccessTokenDO> accessTokens) {
         // 撤权、登出和过期刷新都先按主键顺序删除访问令牌，再删除刷新令牌
         accessTokens.stream().map(OAuth2AccessTokenDO::getId).sorted().forEach(oauth2AccessTokenMapper::deleteById);
     }
 
+    /**
+     * 将授权结果转换为访问令牌。
+     *
+     * @param refreshTokenDO OAuth2 刷新令牌
+     * @return OAuth2 访问令牌持久化对象
+     * @since 1.0.0
+     */
     private OAuth2AccessTokenDO convertToAccessToken(OAuth2RefreshTokenDO refreshTokenDO) {
         OAuth2AccessTokenDO accessTokenDO = BeanUtils.toBean(refreshTokenDO, OAuth2AccessTokenDO.class)
                 .setAccessToken(refreshTokenDO.getRefreshToken());
@@ -306,11 +419,12 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     /**
-     * 加载用户信息，方便 {@link com.ruoyi.framework.security.core.LoginUser} 获取到昵称、部门等信息
+     * 加载用户信息，方便 {@link com.ruoyi.framework.security.core.LoginUser} 获取到昵称、部门等信息。
      *
      * @param userId 用户编号
      * @param userType 用户类型
      * @return 用户信息
+     * @since 1.0.0
      */
     private Map<String, String> buildUserInfo(Long userId, Integer userType) {
         if (userId == null || userId <= 0) {
@@ -327,14 +441,31 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         throw new IllegalArgumentException("未知用户类型：" + userType);
     }
 
+    /**
+     * 生成访问令牌。
+     *
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String generateAccessToken() {
         return IdUtil.fastSimpleUUID();
     }
 
+    /**
+     * 生成刷新令牌。
+     *
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String generateRefreshToken() {
         return IdUtil.fastSimpleUUID();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Integer cleanRefreshToken(Integer exceedDay, Integer deleteLimit) {
         int count = 0;
@@ -351,6 +482,11 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         return count;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Integer cleanAccessToken(Integer exceedDay, Integer deleteLimit) {
         int count = 0;

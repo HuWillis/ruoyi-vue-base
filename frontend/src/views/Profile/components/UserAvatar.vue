@@ -22,12 +22,22 @@ import { generateUUID } from '@/utils'
 defineOptions({ name: 'UserAvatar' })
 
 defineProps({
+  /**
+   * 图片资源。
+   *
+   * @since 1.0.0
+   */
   img: propTypes.string.def('')
 })
 
 const userStore = useUserStore()
 
 const cropperRef = ref()
+/**
+ * 上传用户选择的文件。
+ *
+ * @since 1.0.0
+ */
 const handelUpload = async ({ data }) => {
   const { httpRequest } = useUpload()
   // 裁剪结果为 PNG Blob，包装为带唯一文件名的 File，避免同日同名的头像相互覆盖
@@ -36,7 +46,14 @@ const handelUpload = async ({ data }) => {
     (await httpRequest({
       file,
       filename: file.name
-    } as UploadRequestOptions)) as unknown as { data: string }
+    } as UploadRequestOptions)) as unknown as {
+      /**
+       * 当前数据项。
+       *
+       * @since 1.0.0
+       */
+      data: string
+    }
   ).data
   await updateUserProfile({ avatar })
 

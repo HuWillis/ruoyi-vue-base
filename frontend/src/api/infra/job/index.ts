@@ -1,54 +1,159 @@
 import request from '@/config/axios'
 
+/**
+ * 定时任务数据。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface JobVO {
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: number
+  /**
+   * 名称。
+   *
+   * @since 1.0.0
+   */
   name: string
+  /**
+   * 当前状态。
+   *
+   * @since 1.0.0
+   */
   status: number
+  /**
+   * 处理器的名字。
+   *
+   * @since 1.0.0
+   */
   handlerName: string
+  /**
+   * 处理器的参数。
+   *
+   * @since 1.0.0
+   */
   handlerParam: string
+  /**
+   * Cron表达式。
+   *
+   * @since 1.0.0
+   */
   cronExpression: string
+  /**
+   * 重试次数。
+   *
+   * @since 1.0.0
+   */
   retryCount: number
+  /**
+   * 重试间隔。
+   *
+   * @since 1.0.0
+   */
   retryInterval: number
+  /**
+   * 监控超时时间。
+   *
+   * @since 1.0.0
+   */
   monitorTimeout: number
+  /**
+   * 创建时间。
+   *
+   * @since 1.0.0
+   */
   createTime: Date
 }
 
-// 任务列表
+/**
+ * 任务列表。
+ *
+ * @param params - 查询条件和分页参数
+ * @returns 请求成功后返回当前页的记录和总数
+ * @since 1.0.0
+ */
 export const getJobPage = (params: PageParam) => {
   return request.get({ url: '/infra/job/page', params })
 }
 
-// 任务详情
+/**
+ * 任务详情。
+ *
+ * @param id - 目标记录编号
+ * @returns 请求成功后返回接口响应数据
+ * @since 1.0.0
+ */
 export const getJob = (id: number) => {
   return request.get({ url: '/infra/job/get?id=' + id })
 }
 
-// 新增任务
+/**
+ * 新增任务。
+ *
+ * @param data - 提交给接口的数据
+ * @returns 请求成功后返回接口响应数据
+ * @since 1.0.0
+ */
 export const createJob = (data: JobVO) => {
   return request.post({ url: '/infra/job/create', data })
 }
 
-// 修改定时任务调度
+/**
+ * 修改定时任务调度。
+ *
+ * @param data - 提交给接口的数据
+ * @returns 请求成功后返回操作结果
+ * @since 1.0.0
+ */
 export const updateJob = (data: JobVO) => {
   return request.put({ url: '/infra/job/update', data })
 }
 
-// 删除定时任务调度
+/**
+ * 删除定时任务调度。
+ *
+ * @param id - 目标记录编号
+ * @returns 请求成功后返回操作结果
+ * @since 1.0.0
+ */
 export const deleteJob = (id: number) => {
   return request.delete({ url: '/infra/job/delete?id=' + id })
 }
 
-// 批量删除定时任务调度
+/**
+ * 批量删除定时任务调度。
+ *
+ * @param ids - 编号集合
+ * @returns 请求成功后返回符合条件的记录列表
+ * @since 1.0.0
+ */
 export const deleteJobList = (ids: number[]) => {
   return request.delete({ url: '/infra/job/delete-list', params: { ids: ids.join(',') } })
 }
 
-// 导出定时任务调度
+/**
+ * 导出定时任务调度。
+ *
+ * @param params - 接口查询参数
+ * @returns 可供浏览器保存的文件内容
+ * @since 1.0.0
+ */
 export const exportJob = (params) => {
   return request.download({ url: '/infra/job/export-excel', params })
 }
 
-// 任务状态修改
+/**
+ * 任务状态修改。
+ *
+ * @param id - 目标记录编号
+ * @param status - 当前状态
+ * @returns 请求成功后返回操作结果
+ * @since 1.0.0
+ */
 export const updateJobStatus = (id: number, status: number) => {
   const params = {
     id,
@@ -57,17 +162,34 @@ export const updateJobStatus = (id: number, status: number) => {
   return request.put({ url: '/infra/job/update-status', params })
 }
 
-// 定时任务立即执行一次
+/**
+ * 定时任务立即执行一次。
+ *
+ * @param id - 目标记录编号
+ * @returns 请求成功后返回接口响应数据
+ * @since 1.0.0
+ */
 export const runJob = (id: number) => {
   return request.put({ url: '/infra/job/trigger?id=' + id })
 }
 
-// 获得定时任务的下 n 次执行时间
+/**
+ * 获得定时任务的下 n 次执行时间。
+ *
+ * @param id - 目标记录编号
+ * @returns 请求成功后返回定时任务的下 n 次执行时间
+ * @since 1.0.0
+ */
 export const getJobNextTimes = (id: number) => {
   return request.get({ url: '/infra/job/get_next_times?id=' + id })
 }
 
-// 同步定时任务到 Quartz
+/**
+ * 同步定时任务到 Quartz。
+ *
+ * @returns 请求成功后返回接口响应数据
+ * @since 1.0.0
+ */
 export const syncJob = () => {
   return request.post({ url: '/infra/job/sync' })
 }

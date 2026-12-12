@@ -2,11 +2,13 @@ import { DOMElement } from './utils/dom'
 import { IDomEditor, SlateDescendant, SlateElement } from '@wangeditor-next/editor'
 
 /**
- * 解析 HTML 字符串，生成“附件”元素
- * @param domElem HTML 对应的 DOM Element
- * @param children 子节点
- * @param editor editor 实例
+ * 解析 HTML 字符串，生成“附件”元素。
+ *
+ * @param _domElem - 回调接收的DOM元素
+ * @param _children - 子节点
+ * @param _editor - 编辑器实例
  * @returns “附件”元素，如上文的 myResume
+ * @since 1.0.0
  */
 function parseHtml(
   _domElem: DOMElement,

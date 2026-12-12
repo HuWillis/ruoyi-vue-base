@@ -30,15 +30,33 @@ import com.ruoyi.infra.demo.model.vo.*;
 import com.ruoyi.infra.demo.model.entity.InfraStudentDO;
 import com.ruoyi.infra.demo.service.InfraStudentService;
 
+/**
+ * 管理后台的学生接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 学生")
 @RestController
 @RequestMapping("/infra/student")
 @Validated
 public class AdminInfraStudentController {
 
+    /**
+     * 学生服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private InfraStudentService studentService;
 
+    /**
+     * 创建学生。
+     *
+     * @param createReqVO 待写入的记录信息
+     * @return 新记录的编号
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建学生")
     @PreAuthorize("@ss.hasPermission('infra:student:create')")
@@ -46,6 +64,13 @@ public class AdminInfraStudentController {
         return success(studentService.createStudent(createReqVO));
     }
 
+    /**
+     * 更新学生。
+     *
+     * @param updateReqVO 待写入的记录信息
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "更新学生")
     @PreAuthorize("@ss.hasPermission('infra:student:update')")
@@ -54,6 +79,13 @@ public class AdminInfraStudentController {
         return success(true);
     }
 
+    /**
+     * 删除学生。
+     *
+     * @param id 记录编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除学生")
     @Parameter(name = "id", description = "编号", required = true)
@@ -63,6 +95,13 @@ public class AdminInfraStudentController {
         return success(true);
     }
 
+    /**
+     * 批量删除学生。
+     *
+     * @param ids 记录编号集合
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete-list")
     @Parameter(name = "ids", description = "编号", required = true)
     @Operation(summary = "批量删除学生")
@@ -72,6 +111,13 @@ public class AdminInfraStudentController {
         return success(true);
     }
 
+    /**
+     * 获取学生。
+     *
+     * @param id 记录编号
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得学生")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -81,6 +127,13 @@ public class AdminInfraStudentController {
         return success(BeanUtils.toBean(student, InfraStudentRespVO.class));
     }
 
+    /**
+     * 获取学生分页。
+     *
+     * @param pageReqVO 分页查询条件
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得学生分页")
     @PreAuthorize("@ss.hasPermission('infra:student:query')")
@@ -89,6 +142,14 @@ public class AdminInfraStudentController {
         return success(BeanUtils.toBean(pageResult, InfraStudentRespVO.class));
     }
 
+    /**
+     * 导出学生 Excel。
+     *
+     * @param pageReqVO 导出筛选条件，导出时不限制页大小
+     * @param response 接收 Excel 文件的 HTTP 响应
+     * @throws IOException 写入响应流失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/export-excel")
     @Operation(summary = "导出学生 Excel")
     @PreAuthorize("@ss.hasPermission('infra:student:export')")
@@ -102,6 +163,13 @@ public class AdminInfraStudentController {
                         BeanUtils.toBean(list, InfraStudentRespVO.class));
     }
 
+    /**
+     * 获取导入学生模板。
+     *
+     * @param response 用于输出下载文件的响应
+     * @throws IOException 写入模板文件失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/get-import-template")
     @Operation(summary = "获得导入学生模板")
     @PreAuthorize("@ss.hasPermission('infra:student:import')")
@@ -110,6 +178,14 @@ public class AdminInfraStudentController {
                 InfraStudentImportExcelVO.class, Collections.emptyList());
     }
 
+    /**
+     * 导入学生。
+     *
+     * @param file 待导入的表格文件
+     * @return 导入成功数量和失败明细
+     * @throws Exception 读取表格或导入数据失败时抛出
+     * @since 1.0.0
+     */
     @PostMapping("/import")
     @Operation(summary = "导入学生")
     @Parameter(name = "file", description = "Excel 文件", required = true)

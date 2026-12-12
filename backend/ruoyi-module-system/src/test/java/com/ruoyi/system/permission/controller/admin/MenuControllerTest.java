@@ -22,26 +22,40 @@ import static org.mockito.Mockito.*;
 /**
  * {@link AdminMenuController} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class MenuControllerTest extends BaseMockitoUnitTest {
 
+    /**
+     * 菜单控制器。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private AdminMenuController menuController;
 
+    /**
+     * 模拟菜单服务接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private MenuService menuService;
 
+    /**
+     * 核对 getMenuList 在 filterByTenant 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMenuList_filterByTenant() {
-        // 准备参数
         MenuListReqVO reqVO = new MenuListReqVO();
         // mock 方法：租户过滤后的菜单
         MenuDO menu1 = randomPojo(MenuDO.class, o -> o.setId(1L).setSort(2));
         MenuDO menu2 = randomPojo(MenuDO.class, o -> o.setId(2L).setSort(1));
         when(menuService.getMenuListByTenant(same(reqVO))).thenReturn(new ArrayList<>(Arrays.asList(menu1, menu2)));
 
-        // 调用
         CommonResult<List<MenuRespVO>> result = menuController.getMenuList(reqVO);
         // 断言：按照 sort 排序，且只使用租户过滤后的菜单
         assertEquals(Arrays.asList(2L, 1L), convertList(result.getData(), MenuRespVO::getId));

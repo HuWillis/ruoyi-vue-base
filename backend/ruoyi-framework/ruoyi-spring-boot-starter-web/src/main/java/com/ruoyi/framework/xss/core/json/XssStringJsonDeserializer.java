@@ -16,25 +16,41 @@ import java.io.IOException;
 
 /**
  * XSS 过滤 jackson 反序列化器。
+ *
  * 在反序列化的过程中，会对字符串进行 XSS 过滤。
  *
- * @author Hccake
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @AllArgsConstructor
 public class XssStringJsonDeserializer extends StringDeserializer {
 
     /**
-     * 属性
+     * 属性。
+     *
+     * @since 1.0.0
      */
     private final XssProperties properties;
     /**
-     * 路径匹配器
+     * 路径匹配器。
+     *
+     * @since 1.0.0
      */
     private final PathMatcher pathMatcher;
 
+    /**
+     * 过滤不安全HTML内容的清理器。
+     *
+     * @since 1.0.0
+     */
     private final XssCleaner xssCleaner;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
         // 1. 白名单 URL 的处理

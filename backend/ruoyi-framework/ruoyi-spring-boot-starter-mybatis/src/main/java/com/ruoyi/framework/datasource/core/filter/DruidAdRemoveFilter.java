@@ -10,17 +10,25 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
- * Druid 底部广告过滤器
+ * Druid 底部广告过滤器。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class DruidAdRemoveFilter extends OncePerRequestFilter {
 
     /**
-     * common.js 的路径
+     * common.js 的路径。
+     *
+     * @since 1.0.0
      */
     private static final String COMMON_JS_ILE_PATH = "support/http/resources/js/common.js";
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {

@@ -6,9 +6,10 @@ import jakarta.validation.Valid;
 import java.util.Map;
 
 /**
- * 流程实例 Api 接口
+ * 流程实例 Api 接口。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public interface BpmProcessInstanceApi {
 
@@ -18,6 +19,7 @@ public interface BpmProcessInstanceApi {
      * @param userId 用户编号
      * @param reqDTO 创建信息
      * @return 实例的编号
+     * @since 1.0.0
      */
     String createProcessInstance(Long userId, @Valid BpmProcessInstanceCreateReqDTO reqDTO);
 
@@ -27,16 +29,19 @@ public interface BpmProcessInstanceApi {
      * @param userId 发起人用户编号
      * @param processInstanceId 流程实例编号
      * @param reason 取消原因
+     * @since 1.0.0
      */
     void cancelProcessInstanceByStartUser(Long userId, String processInstanceId, String reason);
 
     /**
      * 更新流程实例的变量（提供给内部）
+     *
      * <p>
      * 例如说：业务表单在审批中修改后，同步用于条件分支的流程变量
      *
      * @param processInstanceId 流程实例编号
      * @param variables 流程变量
+     * @since 1.0.0
      */
     void updateProcessInstanceVariables(String processInstanceId, Map<String, Object> variables);
 

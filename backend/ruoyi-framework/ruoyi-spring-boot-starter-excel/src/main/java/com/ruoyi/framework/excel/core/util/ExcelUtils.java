@@ -20,20 +20,28 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Excel 工具类
+ * Excel 工具类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class ExcelUtils {
 
     /**
-     * Long 转 String 的转换器，避免 Long 类型丢失精度
+     * Long 转 String 的转换器，避免 Long 类型丢失精度。
      *
      * 参考 https://t.zsxq.com/a0w1V 帖子：Fesod 写入 xlsx 时，按 supportExcelTypeKey 为 null 查找全局转换器，
      * 所以需要返回 null，否则 registerConverter 的 LongStringConverter 不生效。关联 https://github.com/apache/fesod/issues/648
+     *
+     * @since 1.0.0
      */
     private static final Converter<Long> LONG_STRING_CONVERTER = new LongStringConverter() {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public CellDataTypeEnum supportExcelTypeKey() {
             return null;
@@ -42,15 +50,16 @@ public class ExcelUtils {
     };
 
     /**
-     * 将列表以 Excel 响应给前端
+     * 将列表以 Excel 响应给前端。
      *
-     * @param response  响应
-     * @param filename  文件名
+     * @param <T> 泛型，保证 head 和 data 类型的一致性
+     * @param response 响应
+     * @param filename 文件名
      * @param sheetName Excel sheet 名
-     * @param head      Excel head 头
-     * @param data      数据列表哦
-     * @param <T>       泛型，保证 head 和 data 类型的一致性
+     * @param head Excel head 头
+     * @param data 数据列表哦
      * @throws IOException 写入失败的情况
+     * @since 1.0.0
      */
     public static <T> void write(HttpServletResponse response, String filename, String sheetName,
                                  Class<T> head, List<T> data) throws IOException {
@@ -67,7 +76,7 @@ public class ExcelUtils {
     }
 
     /**
-     * 将动态表头和数据以 Excel 响应给前端
+     * 将动态表头和数据以 Excel 响应给前端。
      *
      * @param response 响应
      * @param filename 文件名
@@ -75,6 +84,7 @@ public class ExcelUtils {
      * @param head Excel head 头
      * @param data 数据列表
      * @throws IOException 写入失败的情况
+     * @since 1.0.0
      */
     public static void write(HttpServletResponse response, String filename, String sheetName,
                              List<List<String>> head, List<List<Object>> data) throws IOException {
@@ -89,6 +99,16 @@ public class ExcelUtils {
         response.setContentType("application/vnd.ms-excel;charset=UTF-8");
     }
 
+    /**
+     * 读取输入内容。
+     *
+     * @param <T> 数据类型
+     * @param file 文件
+     * @param head 表头信息
+     * @return 匹配记录列表
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     public static <T> List<T> read(MultipartFile file, Class<T> head) throws IOException {
         if (file == null || file.isEmpty()) {
             return Collections.emptyList();
@@ -104,10 +124,13 @@ public class ExcelUtils {
     /**
      * 读取指定数量以内的 Excel 数据，达到上限后停止继续解析。
      *
+     * @param <T> 数据类型
      * @param file Excel 文件，可为空
      * @param head Excel 表头类型
      * @param maxRowCount 最大读取行数
      * @return Excel 数据
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
      */
     public static <T> List<T> read(MultipartFile file, Class<T> head, int maxRowCount) throws IOException {
         if (file == null || file.isEmpty()) {
@@ -120,16 +143,31 @@ public class ExcelUtils {
         try (InputStream inputStream = file.getInputStream()) {
             FesodSheet.read(inputStream, head, new ReadListener<T>() {
 
+                /**
+                 * {@inheritDoc}
+                 *
+                 * @since 1.0.0
+                 */
                 @Override
                 public void invoke(T data, AnalysisContext context) {
                     rows.add(data);
                 }
 
+                /**
+                 * {@inheritDoc}
+                 *
+                 * @since 1.0.0
+                 */
                 @Override
                 public void doAfterAllAnalysed(AnalysisContext context) {
                     // 无需处理
                 }
 
+                /**
+                 * {@inheritDoc}
+                 *
+                 * @since 1.0.0
+                 */
                 @Override
                 public boolean hasNext(AnalysisContext context) {
                     return rows.size() < maxRowCount;
@@ -141,11 +179,12 @@ public class ExcelUtils {
     }
 
     /**
-     * 读取动态表头 Excel 数据
+     * 读取动态表头 Excel 数据。
      *
      * @param file Excel 文件，可为空
      * @return 按列下标存储的行数据
      * @throws IOException 读取失败
+     * @since 1.0.0
      */
     public static List<Map<Integer, String>> read(MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) {

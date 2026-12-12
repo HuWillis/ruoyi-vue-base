@@ -7,43 +7,56 @@ import lombok.Data;
 import org.hibernate.validator.constraints.URL;
 
 /**
- * Sftp 文件客户端的配置类
+ * Sftp 文件客户端的配置类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Data
 public class SftpFileClientConfig implements FileClientConfig {
 
     /**
-     * 基础路径
+     * 基础路径。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "基础路径不能为空")
     private String basePath;
 
     /**
-     * 自定义域名
+     * 自定义域名。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "domain 不能为空")
     @URL(message = "domain 必须是 URL 格式")
     private String domain;
 
     /**
-     * 主机地址
+     * 主机地址。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "host 不能为空")
     private String host;
     /**
-     * 主机端口
+     * 主机端口。
+     *
+     * @since 1.0.0
      */
     @NotNull(message = "port 不能为空")
     private Integer port;
     /**
-     * 用户名
+     * 用户名。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "用户名不能为空")
     private String username;
     /**
-     * 密码
+     * 密码。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "密码不能为空")
     private String password;

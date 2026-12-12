@@ -86,12 +86,25 @@ import static org.junit.jupiter.api.Assertions.*;
  * 2. 运行时：将真实生成的 DO、Mapper、VO 代码动态编译，基于 H2 + MyBatis Plus 验证 JSON 数组的保存、读取、更新、查询，
  * 以及基于真实 Excel 文件的导入、导出
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
+    /**
+     * 生成的Java源码根目录。
+     *
+     * @since 1.0.0
+     */
     private static final String JAVA_SOURCE_ROOT = "/src/main/java/";
 
+    /**
+     * 验证按功能分包时各端生成的源码均可编译。
+     *
+     * @param scene 发送场景
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     @ParameterizedTest
     @EnumSource(CodegenSceneEnum.class)
     void featureLayoutGeneratesCompilableSourcesForEachChannel(CodegenSceneEnum scene) throws IOException {
@@ -119,23 +132,33 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 超过 JavaScript 安全整数范围的 Long，序列化为字符串
+     * 超过 JavaScript 安全整数范围的 Long，序列化为字符串。
+     *
+     * @since 1.0.0
      */
     private static final long BIG_LONG = 9007199254740993L;
 
+    /**
+     * 测试文件所在的临时目录。
+     *
+     * @since 1.0.0
+     */
     @TempDir
     Path tempDir;
 
     // ==================== 后端 ====================
 
+    /**
+     * 验证 execute 在 backend_vo 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_backend_vo() {
-        // 准备参数
         CodegenTableDO table = getTable("student").setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
         List<CodegenColumnDO> columns = buildCollectionColumns(getColumnList("student"));
 
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
         assertNoUnresolvedReference(result);
         exportResult(result, "backend_vo");
@@ -181,6 +204,11 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         assertTrue(h2.contains("\"ref_ids\" varchar,"));
     }
 
+    /**
+     * 验证 execute 在 backend_do 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_backend_do() {
         // 准备参数：DO 模式
@@ -190,7 +218,6 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
         List<CodegenColumnDO> columns = buildCollectionColumns(getColumnList("student"));
 
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
         assertNoUnresolvedReference(result);
         exportResult(result, "backend_do");
@@ -198,7 +225,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         // 断言：DO 同时承担 VO 的 Excel 注解
         String doContent = findFile(result, "/InfraStudentDO.java");
         assertTrue(doContent.contains("@ExcelProperty(value = \"标签\", converter = MultiDictConvert.class)\n"
-                + "    @DictFormat(\"system_user_sex\") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中\n"
+                + "    @DictFormat(\"system_user_sex\")\n"
                 + "    @TableField(typeHandler = JacksonTypeHandler.class)\n"
                 + "    private List<String> tags;"));
         assertTrue(doContent.contains("@ExcelProperty(value = \"分数\", converter = JsonConvert.class)\n"
@@ -206,16 +233,19 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 + "    private List<Long> scores;"));
     }
 
+    /**
+     * 验证启用导入时生成的集合字段与 Excel 转换器匹配。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_backend_importEnable() {
-        // 准备参数
         codegenProperties.setImportEnable(true);
         codegenEngine.initGlobalBindingMap();
         CodegenTableDO table = getTable("student").setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
         List<CodegenColumnDO> columns = buildCollectionColumns(getColumnList("student"));
 
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
         assertNoUnresolvedReference(result);
         exportResult(result, "backend_import");
@@ -229,6 +259,12 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         assertFalse(importVO.contains("scores"));
     }
 
+    /**
+     * 验证 execute 在 backend_subTable 场景下的处理行为。
+     *
+     * @param templateType 模版类型
+     * @since 1.0.0
+     */
     @ParameterizedTest
     @EnumSource(value = CodegenTemplateTypeEnum.class, names = {"MASTER_NORMAL", "MASTER_ERP", "MASTER_INNER"})
     public void testExecute_backend_subTable(CodegenTemplateTypeEnum templateType) {
@@ -250,15 +286,19 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     // ==================== 前端 ====================
 
+    /**
+     * 验证 execute 在 frontend_one 场景下的成立条件。
+     *
+     * @param frontType 前端模板类型
+     * @since 1.0.0
+     */
     @ParameterizedTest
     @EnumSource(value = CodegenFrontTypeEnum.class, names = {"VUE3_VBEN2_ANTD_SCHEMA"}, mode = EnumSource.Mode.EXCLUDE)
     public void testExecute_frontend_one(CodegenFrontTypeEnum frontType) {
-        // 准备参数
         CodegenTableDO table = getTable("student").setFrontType(frontType.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
         List<CodegenColumnDO> columns = buildCollectionColumns(getColumnList("student"));
 
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
         assertNoUnresolvedReference(result);
         exportResult(result, "one_" + frontType.name());
@@ -321,10 +361,15 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         }
     }
 
+    /**
+     * 验证 execute 在 frontend_masterNormal 场景下的成立条件。
+     *
+     * @param frontType 前端模板类型
+     * @since 1.0.0
+     */
     @ParameterizedTest
     @EnumSource(value = CodegenFrontTypeEnum.class, names = {"VUE3_VBEN2_ANTD_SCHEMA"}, mode = EnumSource.Mode.EXCLUDE)
     public void testExecute_frontend_masterNormal(CodegenFrontTypeEnum frontType) {
-        // 调用
         Map<String, String> result = generateSubTable(frontType, CodegenTemplateTypeEnum.MASTER_NORMAL);
         exportResult(result, "master_normal_" + frontType.name());
 
@@ -371,13 +416,18 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         }
     }
 
+    /**
+     * 验证 execute 在 frontend_masterErpAndInner 场景下的成立条件。
+     *
+     * @param frontType 前端模板类型
+     * @since 1.0.0
+     */
     @ParameterizedTest
     @EnumSource(value = CodegenFrontTypeEnum.class, names = {"VUE3_VBEN2_ANTD_SCHEMA"}, mode = EnumSource.Mode.EXCLUDE)
     public void testExecute_frontend_masterErpAndInner(CodegenFrontTypeEnum frontType) {
         // 调用：ERP 模式，子表独立表单
         Map<String, String> erpResult = generateSubTable(frontType, CodegenTemplateTypeEnum.MASTER_ERP);
         exportResult(erpResult, "master_erp_" + frontType.name());
-        // 断言
         if (frontType == CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT) {
             String contactForm = findFile(erpResult, "/student-contact/form/index.vue");
             assertTrue(contactForm.contains("<wd-checkbox-group v-model=\"formData.tags\">"));
@@ -393,10 +443,16 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     // ==================== 运行时：H2 ====================
 
+    /**
+     * 验证 execute 在 runtime_h2 场景下的处理行为。
+     *
+     * @param voType 代码生成的 VO 类型枚举
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @ParameterizedTest
     @EnumSource(CodegenVOTypeEnum.class)
     public void testExecute_runtime_h2(CodegenVOTypeEnum voType) throws Exception {
-        // 准备参数
         codegenProperties.setVoType(voType.getType()).setImportEnable(true);
         codegenEngine.initGlobalBindingMap();
         CodegenTableDO table = new CodegenTableDO().setId(1L).setScene(CodegenSceneEnum.ADMIN.getScene())
@@ -436,11 +492,18 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 断言：JSON 数组的保存、读取，Mapper 生成的“包含该元素”“不包含该元素”查询，以及更新
+     * 断言：JSON 数组的保存、读取，Mapper 生成的“包含该元素”“不包含该元素”查询，以及更新。
+     *
+     * @param mapper 数据访问接口
+     * @param doClass 数据对象类
+     * @param selectPage 选择分页
+     * @param pageReqVOClass 分页请求参数类
+     * @param dataSource 数据源
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
      */
     private void assertCrudAndQuery(BaseMapperX<Object> mapper, Class<?> doClass, Method selectPage,
                                     Class<?> pageReqVOClass, DataSource dataSource) throws Exception {
-        // 新增
         Object a = newDO(doClass, "a", List.of("1", "2"), List.of(1, 12), List.of(1L, BIG_LONG));
         Object b = newDO(doClass, "b", List.of("2"), Collections.emptyList(), null);
         Object c = newDO(doClass, "c", List.of("12"), null, List.of(2L));
@@ -483,7 +546,11 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 断言：SaveReqVO 按 JSON 数组反序列化为对应元素类型的 List；必填集合使用 @NotEmpty
+     * 断言：SaveReqVO 按 JSON 数组反序列化为对应元素类型的 List；必填集合使用 @NotEmpty。
+     *
+     * @param saveReqVOClass 保存请求参数类
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
      */
     private static void assertSaveReqVOJson(Class<?> saveReqVOClass) throws Exception {
         Object reqVO = JsonUtils.parseObject("{\"name\":\"a\",\"tags\":[\"1\"],\"levels\":[1,2],\"refIds\":[\""
@@ -495,10 +562,15 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 断言：Excel 导入、导出
+     * 断言：Excel 导入、导出。
      *
      * 1. 设置字典：MultiDictConvert，Excel 中为“、”分隔的字典标签，导入后元素的值、类型不变
      * 2. 未设置字典：JsonConvert 导出 JSON 数组
+     *
+     * @param importExcelVOClass 导入表格的行对象类型
+     * @param exportClass 导出类
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
      */
     private static void assertExcel(Class<?> importExcelVOClass, Class<?> exportClass) throws Exception {
         // 导入：写入真实的 Excel 文件后，按照项目的导入方式读取
@@ -525,6 +597,18 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         assertEquals("[1,\"" + BIG_LONG + "\"]", exportRow.get("分数"));
     }
 
+    /**
+     * 查询名称列表。
+     *
+     * @param mapper 数据访问接口
+     * @param selectPage 选择分页
+     * @param pageReqVOClass 分页请求参数类
+     * @param field 字段
+     * @param value 值
+     * @return 匹配记录集合
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @SuppressWarnings("unchecked")
     private static Set<String> selectNames(BaseMapperX<Object> mapper, Method selectPage, Class<?> pageReqVOClass,
                                            String field, Object value) throws Exception {
@@ -550,6 +634,9 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
      * 2. levels：Integer + 字典，非必填，“=” 查询
      * 3. refIds：Long + 字典，非必填，“!=” 查询
      * 4. scores：Long，未设置字典，仅列表展示（以及 Excel 导出）
+     *
+     * @return 代码生成 column 字段定义列表
+     * @since 1.0.0
      */
     private static List<CodegenColumnDO> buildRuntimeColumns() {
         List<CodegenColumnDO> columns = new ArrayList<>();
@@ -569,6 +656,17 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         return columns;
     }
 
+    /**
+     * 构造单值列的生成配置。
+     *
+     * @param columnName 列名
+     * @param javaField Java 属性名
+     * @param javaType Java 属性类型
+     * @param htmlType 显示类型
+     * @param comment 备注内容
+     * @return 代码生成 column 字段定义
+     * @since 1.0.0
+     */
     private static CodegenColumnDO buildScalarColumn(String columnName, String javaField, String javaType,
                                                      String htmlType, String comment) {
         return new CodegenColumnDO().setColumnName(columnName).setColumnComment(comment)
@@ -578,6 +676,18 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 .setListOperation(false).setListOperationResult(false);
     }
 
+    /**
+     * 创建用于测试的持久化对象。
+     *
+     * @param doClass 数据对象类
+     * @param name 名称
+     * @param tags 参与处理的元素集合
+     * @param levels 参与处理的元素集合
+     * @param refIds 引用编号集合
+     * @return 新建的持久化对象
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     private static Object newDO(Class<?> doClass, String name, List<String> tags, List<Integer> levels,
                                 List<Long> refIds) throws Exception {
         Object object = newInstance(doClass);
@@ -591,7 +701,11 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     // ==================== 运行时：编译、数据库、Excel ====================
 
     /**
-     * 获得需要编译的 Java 代码：DO、Mapper、VO
+     * 获取需要编译的 Java 代码：DO、Mapper、VO。
+     *
+     * @param result 处理结果
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
      */
     private static Map<String, String> filterJavaSources(Map<String, String> result) {
         return result.entrySet().stream()
@@ -600,6 +714,14 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a, LinkedHashMap::new));
     }
 
+    /**
+     * 编译生成的源文件以验证其依赖和语法。
+     *
+     * @param sources 按键组织的映射数据
+     * @return 编译输出
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     private Path compile(Map<String, String> sources) throws IOException {
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         assertNotNull(compiler, "需要使用 JDK（而不是 JRE）运行该单测");
@@ -633,9 +755,12 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 解析单测的 classpath
+     * 解析单测的 classpath。
      *
      * Maven Surefire 可能使用 manifest-only jar 启动，所以需要展开 jar 中 Manifest 的 Class-Path
+     *
+     * @return 处理后的字符串
+     * @since 1.0.0
      */
     private static String resolveClasspath() {
         String classpath = System.getProperty("surefire.test.class.path");
@@ -649,6 +774,13 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         return String.join(File.pathSeparator, entries);
     }
 
+    /**
+     * 将依赖路径加入生成代码的编译类路径。
+     *
+     * @param entries 键值对
+     * @param entry 当前条目
+     * @since 1.0.0
+     */
     private static void addClasspathEntry(Set<String> entries, String entry) {
         if (StrUtil.isBlank(entry) || !entries.add(entry)) {
             return;
@@ -675,8 +807,14 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 使用编译后的类执行回调：模拟 RuoyiJacksonAutoConfiguration + RuoyiMybatisAutoConfiguration，
+     * 使用编译后的类执行回调：模拟 RuoyiJacksonAutoConfiguration + RuoyiMybatisAutoConfiguration，。
+     *
      * Long 超过安全范围时序列化为字符串；执行结束后，还原 JsonUtils、JacksonTypeHandler 的 ObjectMapper
+     *
+     * @param classesDir 编译产物目录
+     * @param callback 回调函数
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
      */
     private static void runWithClassLoader(Path classesDir, RuntimeCallback callback) throws Exception {
         ObjectMapper oldJsonUtilsMapper = JsonUtils.getObjectMapper();
@@ -699,7 +837,11 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 使用测试字典数据执行回调；执行结束后，还原 DictFrameworkUtils 的字典 API，并清空缓存
+     * 使用测试字典数据执行回调；执行结束后，还原 DictFrameworkUtils 的字典 API，并清空缓存。
+     *
+     * @param runnable 待执行任务
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
      */
     private static void runWithDictData(ThrowingRunnable runnable) throws Exception {
         Field field = DictFrameworkUtils.class.getDeclaredField("dictDataApi");
@@ -720,7 +862,13 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 按照项目的导出方式（{@link ExcelUtils#write}），生成真实的 Excel 文件
+     * 按照项目的导出方式（{@link ExcelUtils#write}），生成真实的 Excel 文件。
+     *
+     * @param head 表头信息
+     * @param data 数据
+     * @return 写入表格后的文件内容
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
      */
     @SuppressWarnings("unchecked")
     private static byte[] writeExcel(Class<?> head, List<?> data) throws IOException {
@@ -730,7 +878,11 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 读取 Excel 文件的单元格原文，按照表头转换为 Map
+     * 读取 Excel 文件的单元格原文，按照表头转换为 Map。
+     *
+     * @param excel 输入元素数组
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
      */
     private static List<Map<String, String>> readExcelRows(byte[] excel) {
         List<Map<Integer, String>> rows = FesodSheet.read(new ByteArrayInputStream(excel)).sheet()
@@ -745,6 +897,15 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         return result;
     }
 
+    /**
+     * 创建数据源。
+     *
+     * @param name 名称
+     * @param sql SQL语句
+     * @return 按配置创建的数据源
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     private static DataSource createDataSource(String name, String sql) throws Exception {
         String url = "jdbc:h2:mem:codegen_collection_" + name
                 + ";MODE=MYSQL;DATABASE_TO_UPPER=false;NON_KEYWORDS=value;DB_CLOSE_DELAY=-1";
@@ -762,6 +923,14 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         return dataSource;
     }
 
+    /**
+     * 创建SQL会话工厂。
+     *
+     * @param dataSource 数据源
+     * @param mapperClass 数据访问接口类
+     * @return 当前数据源的SQL会话工厂
+     * @since 1.0.0
+     */
     private static SqlSessionFactory createSqlSessionFactory(DataSource dataSource, Class<?> mapperClass) {
         MybatisConfiguration configuration = new MybatisConfiguration();
         configuration.setMapUnderscoreToCamelCase(true);
@@ -778,6 +947,16 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         return new MybatisSqlSessionFactoryBuilder().build(configuration);
     }
 
+    /**
+     * 读取未转换的数据库原始值。
+     *
+     * @param dataSource 数据源
+     * @param id 编号
+     * @param column 列名
+     * @return 处理后的字符串
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     private static String selectRaw(DataSource dataSource, Long id, String column) throws Exception {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(
@@ -790,32 +969,82 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         }
     }
 
+    /**
+     * 供 CodegenEngineCollectionTest 验证运行时回调行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @FunctionalInterface
     private interface RuntimeCallback {
 
+        /**
+         * 运行测试回调。
+         *
+         * @param classLoader 类型加载器
+         * @throws Exception 测试执行或环境初始化失败时抛出
+         * @since 1.0.0
+         */
         void run(ClassLoader classLoader) throws Exception;
 
     }
 
+    /**
+     * 供 CodegenEngineCollectionTest 验证ThrowingRunnable行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @FunctionalInterface
     private interface ThrowingRunnable {
 
+        /**
+         * 运行测试回调。
+         *
+         * @throws Exception 测试执行或环境初始化失败时抛出
+         * @since 1.0.0
+         */
         void run() throws Exception;
 
     }
 
     // ==================== 运行时：反射工具 ====================
 
+    /**
+     * 查找类名。
+     *
+     * @param sources 按键组织的映射数据
+     * @param suffix 后缀
+     * @return 类名
+     * @since 1.0.0
+     */
     private static String findClassName(Map<String, String> sources, String suffix) {
         String path = sources.keySet().stream().filter(key -> key.endsWith(suffix)).findFirst()
                 .orElseThrow(() -> new AssertionError("缺少生成文件：" + suffix));
         return StrUtil.removeSuffix(StrUtil.subAfter(path, JAVA_SOURCE_ROOT, false), ".java").replace('/', '.');
     }
 
+    /**
+     * 创建新的对象实例。
+     *
+     * @param clazz 目标类型
+     * @return 创建的实例
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     private static Object newInstance(Class<?> clazz) throws Exception {
         return clazz.getDeclaredConstructor().newInstance();
     }
 
+    /**
+     * 写入指定值。
+     *
+     * @param object 目标对象
+     * @param field 字段
+     * @param value 值
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     private static void set(Object object, String field, Object value) throws Exception {
         String methodName = "set" + StrUtil.upperFirst(field);
         for (Method method : object.getClass().getMethods()) {
@@ -827,6 +1056,15 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         fail(object.getClass().getName() + " 缺少方法：" + methodName);
     }
 
+    /**
+     * 读取指定值。
+     *
+     * @param object 目标对象
+     * @param field 字段
+     * @return 指定值
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     private static Object get(Object object, String field) throws Exception {
         return object.getClass().getMethod("get" + StrUtil.upperFirst(field)).invoke(object);
     }
@@ -834,11 +1072,16 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     // ==================== 辅助方法 ====================
 
     /**
-     * 生成主子表：主表（学生）无集合字段；子表（联系人，一对多）、子表（班主任，一对一）有集合字段
+     * 生成主子表：主表（学生）无集合字段；子表（联系人，一对多）、子表（班主任，一对一）有集合字段。
      *
      * 1. 联系人 tags：String + 字典，必填，“!=” 查询
      * 2. 联系人 refIds：Long + 字典，非必填，“=” 查询
      * 3. 班主任 levels：Integer + 字典，必填
+     *
+     * @param frontType 前端模板类型
+     * @param templateType 模版类型
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
      */
     private Map<String, String> generateSubTable(CodegenFrontTypeEnum frontType, CodegenTemplateTypeEnum templateType) {
         CodegenTableDO table = getTable("student").setFrontType(frontType.getType())
@@ -867,6 +1110,10 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
      * 2. levels：Integer + 字典，非必填，“=” 查询
      * 3. refIds：Long + 字典，非必填，“!=” 查询
      * 4. scores：Long，未设置字典，仅列表展示（以及 Excel 导出）
+     *
+     * @param columns 列
+     * @return 代码生成 column 字段定义列表
+     * @since 1.0.0
      */
     private static List<CodegenColumnDO> buildCollectionColumns(List<CodegenColumnDO> columns) {
         List<CodegenColumnDO> result = new ArrayList<>(columns);
@@ -881,6 +1128,18 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         return result;
     }
 
+    /**
+     * 构建列名。
+     *
+     * @param columnName 列名
+     * @param javaField Java 属性名
+     * @param javaType Java 属性类型
+     * @param dictType 字典类型
+     * @param comment 备注内容
+     * @param nullable 是否允许为空
+     * @return 列名
+     * @since 1.0.0
+     */
     private static CodegenColumnDO buildColumn(String columnName, String javaField, String javaType, String dictType,
                                                String comment, boolean nullable) {
         return new CodegenColumnDO().setColumnName(columnName).setDataType("VARCHAR")
@@ -891,12 +1150,13 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 【调试 / 验收使用】导出真实生成结果
+     * 【调试 / 验收使用】导出真实生成结果。
      *
      * 命令行加 {@code -Dcodegen.collectionOutput=/path/to/dir} 启用，供前端项目的类型检查等真实验证使用
      *
      * @param result 生成结果
-     * @param name   导出目录名
+     * @param name 导出目录名
+     * @since 1.0.0
      */
     private void exportResult(Map<String, String> result, String name) {
         String outputPath = System.getProperty("codegen.collectionOutput");
@@ -907,6 +1167,9 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     /**
      * 断言生成结果中，没有未解析的 Velocity 变量（例如说模板中拼写错误的 $codegenHelper）
+     *
+     * @param result 处理结果
+     * @since 1.0.0
      */
     private static void assertNoUnresolvedReference(Map<String, String> result) {
         result.forEach((path, content) -> {
@@ -918,6 +1181,14 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         });
     }
 
+    /**
+     * 查找文件。
+     *
+     * @param result 处理结果
+     * @param suffix 后缀
+     * @return 文件
+     * @since 1.0.0
+     */
     private static String findFile(Map<String, String> result, String suffix) {
         return result.entrySet().stream().filter(entry -> entry.getKey().endsWith(suffix))
                 .findFirst().orElseThrow(() -> new AssertionError("缺少生成文件：" + suffix)).getValue();

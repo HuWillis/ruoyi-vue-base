@@ -102,52 +102,126 @@ import static com.ruoyi.workflow.task.service.BpmTaskQueryServiceImpl.isSignTask
 import static com.ruoyi.workflow.task.service.BpmTaskQueryServiceImpl.isWaitRevisionTask;
 
 /**
- * 流程任务实例【写】Service 实现类
+ * 流程任务实例【写】Service 实现类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @Service
 public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
+    /**
+     * 任务服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TaskService taskService;
+    /**
+     * 查询历史流程实例和任务记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private HistoryService historyService;
+    /**
+     * 查询和操作运行中的流程实例。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RuntimeService runtimeService;
+    /**
+     * 访问流程引擎的管理与作业接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ManagementService managementService;
 
+    /**
+     * 流程任务实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskQueryService taskQueryService;
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryService processInstanceQueryService;
+    /**
+     * 流程实例变更服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceUpdateService processInstanceUpdateService;
+    /**
+     * 流程定义接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessDefinitionService bpmProcessDefinitionService;
+    /**
+     * 流程抄送服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceCopyService processInstanceCopyService;
+    /**
+     * 流程评论服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 延迟加载，避免循环依赖
     private BpmCommentService commentService;
+    /**
+     * 流程模型接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmModelService modelService;
+    /**
+     * BPM 消息服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmMessageService messageService;
 
+    /**
+     * 后台用户跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserApi adminUserApi;
+    /**
+     * 部门跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DeptApi deptApi;
 
     // ========== Update 写入相关方法 ==========
 
     /**
-     * 自动审批通过，供事务完成后的回调调用
+     * 自动审批通过，供事务完成后的回调调用。
      *
+     * @param userId 用户编号
+     * @param reqVO 管理端通过流程任务的
      * @see <a href="https://wx.zsxq.com/group/88858522214142/topic/22258281454841411">自动审批事务问题</a>
+     * @since 1.0.0
      */
     @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRES_NEW)
     @DataPermission(enable = false)
@@ -155,19 +229,27 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         approveTask(userId, reqVO, false);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     public void approveTask(Long userId, @Valid BpmTaskApproveReqVO reqVO) {
         approveTask(userId, reqVO, true);
     }
 
     /**
-     * 审批通过
+     * 审批通过。
      *
      * @param userId 用户编号
-     * @param reqVO  通过请求
+     * @param reqVO 通过请求
      * @param manual 是否为用户的人工操作：需要校验退回修改的批次。系统自动通过（超时、审批人为空、自动审批）时为 false
+     * @since 1.0.0
      */
     private void approveTask(Long userId, BpmTaskApproveReqVO reqVO, boolean manual) {
         // 1.1 校验任务存在
@@ -257,7 +339,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 完成流程节点的任务时，清理退回设置的不自动通过的变量
+     * 完成流程节点的任务时，清理退回设置的不自动通过的变量。
+     *
      * <p>
      * 加签的子任务和父任务共用节点 key，子任务完成时节点并未完成，需要保留标记，
      * 避免父任务（例如说：归还委派人）重新分配时，被误判为非退回，从而自动审批通过
@@ -265,6 +348,7 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
      * 仅在该标记存在时才删除，避免每次完成任务都产生无谓的 DB delete
      *
      * @param task 即将完成的任务
+     * @since 1.0.0
      */
     private void clearReturnFlagIfNodeTask(Task task) {
         if (task.getParentTaskId() != null) {
@@ -278,16 +362,19 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 校验选择的下一个节点的审批人，是否合法
+     * 校验选择的下一个节点的审批人，是否合法。
+     *
      * <p>
      * 1. 是否有漏选：没有选择审批人
      * 2. 是否有多选：非下一个节点
      *
      * @param taskDefinitionKey 当前任务节点标识
-     * @param variables         流程变量
-     * @param bpmnModel         流程模型
-     * @param nextAssignees     下一个节点审批人集合（参数）
-     * @param processInstance   流程实例
+     * @param variables 流程变量
+     * @param bpmnModel 流程模型
+     * @param nextAssignees 下一个节点审批人集合（参数）
+     * @param processInstance 流程实例
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
      */
     @SuppressWarnings("unchecked")
     private Map<String, Object> validateAndSetNextAssignees(String taskDefinitionKey, Map<String, Object> variables, BpmnModel bpmnModel,
@@ -356,13 +443,15 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * 审批通过存在“后加签”的任务。
+     *
      * <p>
      * 注意：该任务不能马上完成，需要一个中间状态（APPROVING），并激活剩余所有子任务（PROCESS）为可审批处理
      * 如果马上完成，则会触发下一个任务，甚至如果没有下一个任务则流程实例就直接结束了！
      *
-     * @param task  当前任务
+     * @param task 当前任务
      * @param reqVO 前端请求参数
      * @return 是否已按后加签处理。没有加签任务时返回 false，由调用方继续按委派、普通任务审批
+     * @since 1.0.0
      */
     private boolean approveAfterSignTask(Task task, BpmTaskApproveReqVO reqVO) {
         // 1. 更新父 task 状态 + 原因
@@ -387,11 +476,13 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * 如果父任务是有前后【加签】的任务，如果它【加签】出来的子任务都被处理，需要处理父任务：
+     *
      * <p>
      * 1. 如果是【向前】加签，则需要重新激活父任务，让它可以被审批
      * 2. 如果是【向后】加签，则需要完成父任务，让它完成审批
      *
      * @param parentTaskId 父任务编号
+     * @since 1.0.0
      */
     private void handleParentTaskIfSign(String parentTaskId) {
         if (StrUtil.isBlank(parentTaskId)) {
@@ -442,12 +533,14 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 审批被委派的任务：归还给直接委派人
+     * 审批被委派的任务：归还给直接委派人。
+     *
      * <p>
      * 多次委派时（A 委派 B，B 再委派 C），逐层归还（C 归还 B，B 再归还 A），期间任务一直处于委派中，不推进节点
      *
-     * @param task   当前被审批的任务，需要包含任务变量
+     * @param task 当前被审批的任务，需要包含任务变量
      * @param reason 审批意见
+     * @since 1.0.0
      */
     private void approveDelegateTask(Task task, String reason) {
         // 1. 获得归还人：直接委派人。历史数据没有记录归还顺序时，归还给 owner
@@ -495,10 +588,11 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 获得委派的归还顺序
+     * 获取委派的归还顺序。
      *
      * @param task 任务，需要包含任务变量
      * @return 用户编号数组（可修改），最后一个是直接委派人
+     * @since 1.0.0
      */
     private List<String> getDelegateReturnUserIds(Task task) {
         String returnUserIds = (String) task.getTaskLocalVariables().get(BpmnVariableConstants.TASK_DELEGATE_RETURN_USERS);
@@ -506,9 +600,12 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 自动审批拒绝，供事务完成后的回调调用
+     * 自动审批拒绝，供事务完成后的回调调用。
      *
+     * @param userId 用户编号
+     * @param reqVO 管理端不通过流程任务的
      * @see <a href="https://wx.zsxq.com/group/88858522214142/topic/22258281454841411">自动审批事务问题</a>
+     * @since 1.0.0
      */
     @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRES_NEW)
     @DataPermission(enable = false)
@@ -516,21 +613,27 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         rejectTask(userId, reqVO, false);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     public void rejectTask(Long userId, @Valid BpmTaskRejectReqVO reqVO) {
         rejectTask(userId, reqVO, true);
     }
 
     /**
-     * 审批不通过
+     * 审批不通过。
      *
      * @param userId 用户编号
-     * @param reqVO  不通过请求
-     * @param manual 是否为用户的人工操作：需要校验退回修改的批次，并允许退回修改（【从当前节点审批】）。
-     *               系统自动不通过（超时、审批人为空、自动审批）时为 false，按常规的退回处理：
-     *               否则任务等待修改、重新提交后，仍然没有人处理，或者再次超时又进入等待修改
+     * @param reqVO 不通过请求
+     * @param manual 是否为用户的人工操作：需要校验退回修改的批次，并允许退回修改（【从当前节点审批】）。 系统自动不通过（超时、审批人为空、自动审批）时为 false，按常规的退回处理： 否则任务等待修改、重新提交后，仍然没有人处理，或者再次超时又进入等待修改
+     * @since 1.0.0
      */
     private void rejectTask(Long userId, BpmTaskRejectReqVO reqVO, boolean manual) {
         // 1.1 校验任务存在
@@ -601,21 +704,23 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 更新流程任务的 status 状态
+     * 更新流程任务的 status 状态。
      *
-     * @param id     任务编号
+     * @param id 任务编号
      * @param status 状态
+     * @since 1.0.0
      */
     private void updateTaskStatus(String id, Integer status) {
         taskService.setVariableLocal(id, BpmnVariableConstants.TASK_VARIABLE_STATUS, status);
     }
 
     /**
-     * 更新流程任务的 status 状态、reason 理由
+     * 更新流程任务的 status 状态、reason 理由。
      *
-     * @param id     任务编号
+     * @param id 任务编号
      * @param status 状态
      * @param reason 理由（审批通过、审批不通过的理由）
+     * @since 1.0.0
      */
     private void updateTaskStatusAndReason(String id, Integer status, String reason) {
         updateTaskStatus(id, status);
@@ -623,14 +728,16 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 保存【加签】等待中的任务：记录等待人、置空 assignee，并更新状态为 WAIT
+     * 保存【加签】等待中的任务：记录等待人、置空 assignee，并更新状态为 WAIT。
+     *
      * <p>
      * 适用于向前加签的父任务、向后加签的子任务，它们需要等待其它任务审批后，再通过 {@link #resolveWaitTask(String)} 恢复审批
      * <p>
      * 特殊：被委派的任务，owner 需要保留给委派归还使用，所以等待人记录到 {@link BpmnVariableConstants#TASK_SIGN_WAIT_ASSIGNEE} 任务变量
      *
-     * @param task  任务
+     * @param task 任务
      * @param owner 等待恢复审批的用户编号
+     * @since 1.0.0
      */
     private void saveWaitTask(TaskEntityImpl task, String owner) {
         // 1. 普通任务用 owner 记录等待人，委派任务保留 owner 供后续归还
@@ -651,9 +758,10 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 恢复【加签】等待中的任务：将等待人（owner）重新赋值给 assignee，并更新状态为 RUNNING，这样它就可以被审批
+     * 恢复【加签】等待中的任务：将等待人（owner）重新赋值给 assignee，并更新状态为 RUNNING，这样它就可以被审批。
      *
      * @param id 任务编号
+     * @since 1.0.0
      */
     private void resolveWaitTask(String id) {
         // 情况一：被委派的任务，恢复为记录的等待人，并保持委派中，审批后继续归还委派人
@@ -668,19 +776,27 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         updateTaskStatus(id, BpmTaskStatusEnum.RUNNING.getStatus());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     public void returnTask(Long userId, BpmTaskReturnReqVO reqVO) {
         returnTask(userId, reqVO, true);
     }
 
     /**
-     * 退回任务
+     * 退回任务。
      *
-     * @param userId          用户编号
-     * @param reqVO           退回请求
+     * @param userId 用户编号
+     * @param reqVO 退回请求
      * @param revisionEnabled 是否允许退回修改（【从当前节点审批】），见 {@link #rejectTask(Long, BpmTaskRejectReqVO, boolean)}
+     * @since 1.0.0
      */
     private void returnTask(Long userId, BpmTaskReturnReqVO reqVO, boolean revisionEnabled) {
         // 1.1 当前任务 task
@@ -708,7 +824,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 获得任务退回时，【从当前节点审批】的修改人。人工驳回、退回共用该判断
+     * 获取任务退回时，【从当前节点审批】的修改人。人工驳回、退回共用该判断。
+     *
      * <p>
      * 以下情况，不支持【从当前节点审批】，返回 null，按【重新依次审批】处理：
      * 1. 节点未配置【从当前节点审批】，或者不是流程表单：修改人需要在流程详情中修改流程表单
@@ -717,10 +834,11 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
      * 4. 目标节点没有有效的修改人，例如说：目标节点自动通过、审批人为空时自动通过
      * 补充说明：被委派中的任务支持，重新提交后仍由被委派人审批，再归还委派人
      *
-     * @param task          当前任务
+     * @param task 当前任务
      * @param sourceElement 当前任务的节点
      * @param targetElement 退回的目标节点
      * @return 修改人编号；不支持时，返回 null
+     * @since 1.0.0
      */
     private String getRevisionAssignee(Task task, FlowElement sourceElement, FlowElement targetElement) {
         // 1.1 节点配置、加签
@@ -759,12 +877,13 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 退回修改：任务不跳转，标记为退回修改中（WAIT_REVISION），由目标节点的处理人修改表单后重新提交
+     * 退回修改：任务不跳转，标记为退回修改中（WAIT_REVISION），由目标节点的处理人修改表单后重新提交。
      *
-     * @param task             当前任务
-     * @param targetElement    退回的目标节点
+     * @param task 当前任务
+     * @param targetElement 退回的目标节点
      * @param revisionAssignee 修改人编号，见 {@link #getRevisionAssignee(Task, FlowElement, FlowElement)}
-     * @param reason           退回意见
+     * @param reason 退回意见
+     * @since 1.0.0
      */
     private void returnTaskToRevision(Task task, FlowElement targetElement, String revisionAssignee, String reason) {
         if (task.isSuspended()) {
@@ -781,11 +900,13 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 结束任务的退回修改：恢复为审批中（RUNNING），由当前审批人继续审批
+     * 结束任务的退回修改：恢复为审批中（RUNNING），由当前审批人继续审批。
+     *
      * <p>
      * 保留批次编号：审批人需要传递该批次审批，避免使用修改前的页面审批
      *
      * @param taskId 任务编号
+     * @since 1.0.0
      */
     private void resumeRevisionTask(String taskId) {
         taskService.removeVariablesLocal(taskId, List.of(BpmnVariableConstants.TASK_VARIABLE_REASON,
@@ -793,9 +914,16 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         updateTaskStatus(taskId, BpmTaskStatusEnum.RUNNING.getStatus());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     public void resubmitTask(Long userId, BpmTaskResubmitReqVO reqVO) {
         // 1.1 校验是该用户待修改的任务，并且是当前批次：避免上一次退回修改的页面，提交到之后的退回修改
         Task task = taskQueryService.getRevisionTask(userId, null, reqVO.getTaskId());
@@ -829,17 +957,19 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * 校验退回修改后，重新提交的表单变量。和 ruoyi-ui-admin-vue3 流程详情的表单字段权限保持一致：
+     *
      * <p>
      * 1. 不能修改工作流的保留变量，即使表单中配置了同名的字段，见 {@link FlowableUtils#isReservedVariable}
      * 2. 只能修改流程表单的字段，不能修改流程变量、子表单内部的子字段等其它变量
      * 3. 只能修改退回目标节点【可编辑】的字段。未配置权限的字段，前端默认只读，所以也不能修改
      * 4. 子表单（表格表单、子表单）的值，格式与组件生成的一致，并且【只读】、【隐藏】的子字段不能修改，见 {@link #validateRevisionSubFormValue}
      *
-     * @param variables             修改的表单变量
+     * @param variables 修改的表单变量
      * @param processDefinitionInfo 流程定义信息
-     * @param bpmnModel             流程模型
-     * @param fieldsPermission      退回目标节点的表单字段权限
-     * @param processVariables      修改前的流程变量
+     * @param bpmnModel 流程模型
+     * @param fieldsPermission 退回目标节点的表单字段权限
+     * @param processVariables 修改前的流程变量
+     * @since 1.0.0
      */
     private void validateRevisionVariables(Map<String, Object> variables, BpmProcessDefinitionInfoDO processDefinitionInfo,
                                            BpmnModel bpmnModel, Map<String, String> fieldsPermission,
@@ -863,9 +993,12 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 比较 JSON 值：数字按数值比较，忽略序列化的差异（例如说 10 和 10.0，Integer 和 Long）
+     * 比较 JSON 值：数字按数值比较，忽略序列化的差异（例如 10 和 10.0，Integer 和 Long）
+     *
      * <p>
      * 补充说明：对象按键比较，本身就忽略键的顺序，见 {@link com.fasterxml.jackson.databind.node.ObjectNode#equals(Comparator, JsonNode)}
+     *
+     * @since 1.0.0
      */
     private static final Comparator<JsonNode> JSON_VALUE_COMPARATOR = (o1, o2) -> {
         if (o1.isNumber() && o2.isNumber()) {
@@ -875,7 +1008,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     };
 
     /**
-     * 校验子表单（表格表单、子表单）的值
+     * 校验子表单（表格表单、子表单）的值。
+     *
      * <p>
      * 1. 值的格式，和 form-create 组件生成的一致，否则不能修改：
      *    1.1 表格表单（tableForm）、子表单（group）：每一行是【子字段 - 值】的对象，不能包含未知的子字段
@@ -884,11 +1018,12 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
      *    未单独配置时，继承子表单的权限（这里一定是【可编辑】）。
      *    因为可以新增、删除行，所以按行匹配：每一行的【只读】、【隐藏】子字段，与修改前的某一行一致（已有的行），或者为空、默认值（新增的行）
      *
-     * @param field            子表单字段
-     * @param fieldRule        子表单的规则
-     * @param value            修改后的值
-     * @param oldValue         修改前的值
+     * @param field 子表单字段
+     * @param fieldRule 子表单的规则
+     * @param value 修改后的值
+     * @param oldValue 修改前的值
      * @param fieldsPermission 表单字段权限
+     * @since 1.0.0
      */
     private static void validateRevisionSubFormValue(String field, JsonNode fieldRule, Object value, Object oldValue,
                                                      Map<String, String> fieldsPermission) {
@@ -954,12 +1089,13 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 获得子表单一行中，不能修改的子字段的值
+     * 获取子表单一行中，不能修改的子字段的值。
      *
-     * @param row       子表单的一行
-     * @param rowField  子表单（group）的 props.field。非空时，和 form-create 的 group 组件一致，一行是该子字段的值
+     * @param row 子表单的一行
+     * @param rowField 子表单（group）的 props.field。非空时，和 form-create 的 group 组件一致，一行是该子字段的值
      * @param subFields 不能修改的子字段
      * @return 【子字段 - 值】；行的格式不正确时，子字段的值为 null
+     * @since 1.0.0
      */
     private static Map<String, Object> getReadonlySubFieldValues(Object row, String rowField, Collection<String> subFields) {
         Map<?, ?> rowMap = rowField != null ? Collections.singletonMap(rowField, row)
@@ -970,7 +1106,12 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 判断两个值，转换成 JSON 后是否一致，见 {@link #JSON_VALUE_COMPARATOR}
+     * 判断两个值，转换成 JSON 后是否一致，见 {@link #JSON_VALUE_COMPARATOR}。
+     *
+     * @param value1 值1
+     * @param value2 值2
+     * @return 两个值，转换成 JSON 后一致，见 {@link #JSON_VALUE_COMPARATOR}时为 true，否则为 false
+     * @since 1.0.0
      */
     private static boolean isSameJsonValue(Object value1, Object value2) {
         JsonNode node1 = ObjectUtil.defaultIfNull(JsonUtils.convertObject(value1, JsonNode.class), NullNode.getInstance());
@@ -978,17 +1119,25 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         return node1.equals(JSON_VALUE_COMPARATOR, node2);
     }
 
+    /**
+     * 判断字段是否具有写权限。
+     *
+     * @param permission 权限标识
+     * @return 字段具有写权限时为 true，否则为 false
+     * @since 1.0.0
+     */
     private static boolean isWritePermission(String permission) {
         return String.valueOf(BpmFieldPermissionEnum.WRITE.getPermission()).equals(permission);
     }
 
     /**
-     * 退回流程节点时，校验目标任务节点是否可退回
+     * 退回流程节点时，校验目标任务节点是否可退回。
      *
      * @param bpmnModel 流程模型
      * @param sourceKey 当前任务节点 Key
      * @param targetKey 目标任务节点 key
      * @return 目标任务节点元素
+     * @since 1.0.0
      */
     private FlowElement validateTargetTaskCanReturn(BpmnModel bpmnModel, String sourceKey, String targetKey) {
         // 1.1 获取当前任务节点元素
@@ -1007,13 +1156,14 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 执行退回逻辑
+     * 执行退回逻辑。
      *
-     * @param userId        用户编号
-     * @param bpmnModel     流程模型
-     * @param currentTask   当前退回的任务
+     * @param userId 用户编号
+     * @param bpmnModel 流程模型
+     * @param currentTask 当前退回的任务
      * @param targetElement 需要退回到的目标任务
-     * @param reqVO         前端参数封装
+     * @param reqVO 前端参数封装
+     * @since 1.0.0
      */
     public void returnTask(Long userId, BpmnModel bpmnModel, Task currentTask, FlowElement targetElement, BpmTaskReturnReqVO reqVO) {
         // 1. 获得所有需要回撤的任务 taskDefinitionKey，用于稍后的 moveActivityIdsToSingleActivityId 回撤
@@ -1067,6 +1217,15 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
                 .changeState();
     }
 
+    /**
+     * 收集需要推演的任务节点标识。
+     *
+     * @param bpmnModel BPMN模型
+     * @param currentTask 流程任务
+     * @param targetElement 目标元素
+     * @return 匹配记录集合
+     * @since 1.0.0
+     */
     private Set<String> getNeedSimulateTaskDefinitionKeys(BpmnModel bpmnModel, Task currentTask, FlowElement targetElement) {
         // 1. 获取需要预测的任务的 definition key。因为当前任务还没完成，也需要预测
         Set<String> taskDefinitionKeys = CollUtil.newHashSet(currentTask.getTaskDefinitionKey());
@@ -1095,9 +1254,16 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         return taskDefinitionKeys;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     public void delegateTask(Long userId, BpmTaskDelegateReqVO reqVO) {
         String taskId = reqVO.getId();
         // 1.1 校验任务
@@ -1135,9 +1301,16 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         // 补充说明：委托不单独设置状态。如果需要，可通过 Task 的 DelegationState 字段，判断是否为 DelegationState.PENDING 委托中
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     public void transferTask(Long userId, BpmTaskTransferReqVO reqVO) {
         String taskId = reqVO.getId();
         // 1.1 校验任务
@@ -1166,9 +1339,16 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         taskService.setAssignee(taskId, reqVO.getAssigneeUserId().toString());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     public void moveTaskToEnd(String processInstanceId, String reason) {
         List<Task> taskList = taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, null);
         if (CollUtil.isEmpty(taskList)) {
@@ -1205,9 +1385,16 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     public void createSignTask(Long userId, BpmTaskSignCreateReqVO reqVO) {
         // 1. 获取和校验任务
         TaskEntityImpl taskEntity = validateTaskCanCreateSign(userId, reqVO);
@@ -1242,14 +1429,16 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * 校验任务是否可以加签，主要校验加签类型是否一致：
+     *
      * <p>
      * 0. 加签类型必须存在
      * 1. 如果存在“向前加签”的任务，则不能“向后加签”
      * 2. 如果存在“向后加签”的任务，则不能“向前加签”
      *
      * @param userId 当前用户 ID
-     * @param reqVO  请求参数，包含任务 ID 和加签类型
+     * @param reqVO 请求参数，包含任务 ID 和加签类型
      * @return 当前任务
+     * @since 1.0.0
      */
     private TaskEntityImpl validateTaskCanCreateSign(Long userId, BpmTaskSignCreateReqVO reqVO) {
         if (BpmTaskSignTypeEnum.of(reqVO.getType()) == null) {
@@ -1277,10 +1466,11 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 创建加签子任务
+     * 创建加签子任务。
      *
-     * @param userIds    被加签的用户 ID
+     * @param userIds 被加签的用户 ID
      * @param taskEntity 被加签的任务
+     * @since 1.0.0
      */
     private void createSignTaskList(List<String> userIds, TaskEntityImpl taskEntity) {
         if (CollUtil.isEmpty(userIds)) {
@@ -1296,10 +1486,11 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 创建加签子任务
+     * 创建加签子任务。
      *
      * @param parentTask 父任务
-     * @param assignee   子任务的执行人
+     * @param assignee 子任务的执行人
+     * @since 1.0.0
      */
     private void createSignTask(TaskEntityImpl parentTask, String assignee) {
         // 1. 生成子任务
@@ -1316,9 +1507,16 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         saveWaitTask(task, assignee);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     @SuppressWarnings("DataFlowIssue")
     public void deleteSignTask(Long userId, BpmTaskSignDeleteReqVO reqVO) {
         // 1.1 校验 task 可以被减签
@@ -1352,14 +1550,26 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         handleParentTaskIfSign(task.getParentTaskId());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void copyTask(Long userId, BpmTaskCopyReqVO reqVO) {
         processInstanceCopyService.createProcessInstanceCopy(reqVO.getCopyUserIds(), reqVO.getReason(), reqVO.getId());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     public void withdrawTask(Long userId, String taskId) {
         // 1.1 查询本人已办任务
         HistoricTaskInstance taskInstance = historyService.createHistoricTaskInstanceQuery()
@@ -1416,14 +1626,16 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 校验任务是否能被减签
+     * 校验任务是否能被减签。
+     *
      * <p>
      * 1. 被减签的任务，必须是通过加签生成的任务
      * 2. 当前用户，必须是父任务（或祖先任务）的审批人、拥有人，即加签人
      *
      * @param userId 当前用户编号
-     * @param id     任务编号
+     * @param id 任务编号
      * @return 任务信息
+     * @since 1.0.0
      */
     private Task validateTaskCanSignDelete(Long userId, String id) {
         Task task = taskQueryService.validateTaskExists(id);
@@ -1444,13 +1656,15 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 判断指定用户，是否为父任务（或祖先任务）的审批人、拥有人
+     * 判断指定用户，是否为父任务（或祖先任务）的审批人、拥有人。
+     *
      * <p>
      * 为什么包含祖先任务？多层加签时，最上层的加签人，可以减签它下面所有层级的加签任务
      *
-     * @param userId     用户编号
+     * @param userId 用户编号
      * @param parentTask 父任务
      * @return 是否
+     * @since 1.0.0
      */
     private boolean isSignCreateUser(Long userId, Task parentTask) {
         if (userId == null) {
@@ -1470,12 +1684,14 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 校验退回修改的批次：任务退回修改过时，前端传递的批次需要与任务当前的一致，避免过期的页面（修改前的表单、上一次退回的修改）提交
+     * 校验退回修改的批次：任务退回修改过时，前端传递的批次需要与任务当前的一致，避免过期的页面（修改前的表单、上一次退回的修改）提交。
+     *
      * <p>
      * 从未退回修改的任务没有批次，无需校验
      *
-     * @param task       任务，需要包含任务变量
+     * @param task 任务，需要包含任务变量
      * @param revisionId 前端传递的批次编号
+     * @since 1.0.0
      */
     private static void validateRevisionId(TaskInfo task, String revisionId) {
         Object currentRevisionId = task.getTaskLocalVariables().get(BpmnVariableConstants.TASK_VARIABLE_REVISION_ID);
@@ -1485,10 +1701,11 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 获取子任务个数
+     * 获取子任务个数。
      *
      * @param parentTaskId 父任务 ID
      * @return 剩余子任务个数
+     * @since 1.0.0
      */
     private Long getTaskCountByParentTaskId(String parentTaskId) {
         String tableName = managementService.getTableName(TaskEntity.class);
@@ -1497,10 +1714,11 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 获得所有子任务列表
+     * 获取所有子任务列表。
      *
      * @param parentTask 父任务
      * @return 所有子任务列表
+     * @since 1.0.0
      */
     private List<Task> getAllChildTaskList(Task parentTask) {
         List<Task> result = new ArrayList<>();
@@ -1525,10 +1743,11 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 获得任务根任务的父任务编号
+     * 获取任务根任务的父任务编号。
      *
      * @param task 任务
      * @return 根任务的父任务编号
+     * @since 1.0.0
      */
     private String getTaskRootParentId(Task task) {
         if (task == null || task.getParentTaskId() == null) {
@@ -1549,6 +1768,11 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     // ========== Event 事件相关方法 ==========
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void processTaskCreated(Task task) {
         // 1. 设置为待办中
@@ -1586,9 +1810,13 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 
             /**
-             * 特殊情况：部分情况下，TransactionSynchronizationManager 注册 afterCommit 监听时，不会被调用，但是 afterCompletion 可以
+             * 特殊情况：部分情况下，TransactionSynchronizationManager 注册 afterCommit 监听时，不会被调用，但是 afterCompletion 可以。
+             *
              * 例如说：第一个 task 就是配置【自动通过】或者【自动拒绝】时
              * 参见 <a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/IB7V7Q">issue</a> 反馈
+             *
+             * @param transactionStatus 当前事务状态
+             * @since 1.0.0
              */
             @Override
             public void afterCompletion(int transactionStatus) {
@@ -1631,9 +1859,13 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * 重要补充说明：该方法目前主要有两个情况会调用到：
+     *
      * <p>
      * 1. 或签场景 + 审批通过：一个或签有多个审批时，如果 A 审批通过，其它或签 B、C 等任务会被 Flowable 自动删除，此时需要通过该方法更新状态为已取消
      * 2. 审批不通过：在 {@link #rejectTask(Long, BpmTaskRejectReqVO)} 不通过时，对于加签的任务，不会被 Flowable 删除，此时需要通过该方法更新状态为已取消
+     *
+     * @param taskId 任务编号
+     * @since 1.0.0
      */
     @Override
     public void processTaskCanceled(String taskId) {
@@ -1654,16 +1886,27 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         // 补充说明：由于 Task 被删除成 HistoricTask 后，无法通过 Flowable Comment 添加理由，所以无法存储具体的取消理由
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 忽略数据权限，避免因为过滤，导致找不到候选人。
+     *
+     * @since 1.0.0
+     */
     @Override
-    @DataPermission(enable = false) // 忽略数据权限，避免因为过滤，导致找不到候选人
+    @DataPermission(enable = false)
     public void processTaskAssigned(Task task) {
         // 发送通知。在事务提交时，批量执行操作，所以直接查询会无法查询到 ProcessInstance，所以这里是通过监听事务的提交来实现。
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 
             /**
-             * 特殊情况：部分情况下，TransactionSynchronizationManager 注册 afterCommit 监听时，不会被调用，但是 afterCompletion 可以
+             * 特殊情况：部分情况下，TransactionSynchronizationManager 注册 afterCommit 监听时，不会被调用，但是 afterCompletion 可以。
+             *
              * 例如说：第一个 task 就是配置【自动通过】或者【自动拒绝】时
              * 参见 <a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/IB7V7Q">issue</a> 反馈
+             *
+             * @param transactionStatus 当前事务状态
+             * @since 1.0.0
              */
             @Override
             public void afterCompletion(int transactionStatus) {
@@ -1793,6 +2036,11 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void processTaskCompleted(Task task) {
         ProcessInstance processInstance = processInstanceQueryService.getProcessInstance(task.getProcessInstanceId());
@@ -1815,6 +2063,11 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void processTaskTimeout(String processInstanceId, String taskDefineKey, Integer handlerType) {
@@ -1874,7 +2127,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 审批超时，自动跳转到配置的审批节点
+     * 审批超时，自动跳转到配置的审批节点。
+     *
      * <p>
      * 1. 当前节点未处理的任务（包括加签、退回修改中的任务），标记为跳过，并记录跳转的原因
      * 2. 使用 Flowable 的 ChangeActivityState，在原流程实例中跳转：结束当前节点的执行（包括多实例、超时定时器），在目标节点创建任务。
@@ -1884,7 +2138,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
      * 只记录日志，任务保持审批中，避免跳转后其它任务挂起、或者重复处理
      *
      * @param processInstance 流程实例
-     * @param taskDefineKey   超时的任务节点
+     * @param taskDefineKey 超时的任务节点
+     * @since 1.0.0
      */
     private void jumpTaskWhenTimeout(ProcessInstance processInstance, String taskDefineKey) {
         // 1.1 获得跳转的目标节点
@@ -1941,6 +2196,11 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
                 .changeState();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void processChildProcessTimeout(String processInstanceId, String taskDefineKey) {
@@ -1951,6 +2211,11 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
                 () -> moveTaskToEnd(activityInstance.getCalledProcessInstanceId(), BpmReasonEnum.TIMEOUT_APPROVE.getReason())));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void triggerTask(String processInstanceId, String taskDefineKey) {
         Execution execution = runtimeService.createExecutionQuery()
@@ -1968,9 +2233,10 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 获得自身的代理对象，解决 AOP 生效问题
+     * 获取自身的代理对象，解决 AOP 生效问题。
      *
      * @return 自己
+     * @since 1.0.0
      */
     private BpmTaskUpdateServiceImpl getSelf() {
         return SpringUtil.getBean(getClass());

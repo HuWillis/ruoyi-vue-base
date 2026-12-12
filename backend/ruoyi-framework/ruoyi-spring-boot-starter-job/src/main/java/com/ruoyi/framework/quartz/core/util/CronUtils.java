@@ -10,28 +10,31 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * Quartz Cron 表达式的工具类
+ * Quartz Cron 表达式的工具类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class CronUtils {
 
     /**
-     * 校验 CRON 表达式是否有效
+     * 校验 CRON 表达式是否有效。
      *
      * @param cronExpression CRON 表达式
      * @return 是否有效
+     * @since 1.0.0
      */
     public static boolean isValid(String cronExpression) {
         return CronExpression.isValidExpression(cronExpression);
     }
 
     /**
-     * 基于 CRON 表达式，获得下 n 个满足执行的时间
+     * 基于 CRON 表达式，获取下 n 个满足执行的时间。
      *
      * @param cronExpression CRON 表达式
      * @param n 数量
      * @return 满足条件的执行时间
+     * @since 1.0.0
      */
     public static List<LocalDateTime> getNextTimes(String cronExpression, int n) {
         // 1. 获得 CronExpression 对象

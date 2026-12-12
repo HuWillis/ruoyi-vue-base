@@ -5,12 +5,13 @@ import { jsonParse } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
 
 /**
- * 获得接口选择器的选项：请求配置的接口，并解析为 { label, value } 列表
- *
+ * 获得接口选择器的选项：请求配置的接口，并解析为 { label, value } 列表。
  * 流程打印也使用它，把接口选择器的值转换为选项名称
  *
- * @param props 接口选择器的配置，例如 url、method、data、parseFunc、labelField、valueField 等
- * @param query 远程搜索时输入的值
+ * @param props - 接口选择器的配置，例如 url、method、data、parseFunc、labelField、valueField 等
+ * @param query - 远程搜索时输入的值
+ * @returns 接口选择器的选项：请求配置的接口，并解析为 { label, value } 列表
+ * @since 1.0.0
  */
 export const getApiSelectOptions = async (
   props: Record<string, any>,
@@ -44,6 +45,14 @@ export const getApiSelectOptions = async (
   return []
 }
 
+/**
+ * 解析可选项列表。
+ *
+ * @param props - 组件接收的属性
+ * @param data - 当前数据项
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 const parseOptions = (props: Record<string, any>, data: any) => {
   //  情况一：如果有自定义解析函数优先使用自定义解析
   if (!isEmpty(props.parseFunc)) {
@@ -63,6 +72,14 @@ const parseOptions = (props: Record<string, any>, data: any) => {
   return []
 }
 
+/**
+ * 解析选项0。
+ *
+ * @param props - 组件接收的属性
+ * @param data - 当前数据项
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 const parseOptions0 = (props: Record<string, any>, data: any[]) => {
   return data.map((item: any) => {
     const label = parseExpression(item, props.labelField)
@@ -81,6 +98,13 @@ const parseOptions0 = (props: Record<string, any>, data: any[]) => {
   })
 }
 
+/**
+ * 解析处理函数。
+ *
+ * @param props - 组件接收的属性
+ * @returns 解析
+ * @since 1.0.0
+ */
 const parseFunc = (props: Record<string, any>) => {
   let parse: any = null
   if (!!props.parseFunc) {
@@ -90,6 +114,14 @@ const parseFunc = (props: Record<string, any>) => {
   return parse
 }
 
+/**
+ * 解析表达式。
+ *
+ * @param data - 当前数据项
+ * @param template - 模板
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 const parseExpression = (data: any, template: string) => {
   // 检测是否使用了表达式
   if (template.indexOf('${') === -1) {
@@ -110,6 +142,13 @@ const parseExpression = (data: any, template: string) => {
   })
 }
 
+/**
+ * 提供接口选择。
+ *
+ * @param option - 当前选项
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useApiSelect = (option: ApiSelectProps) => {
   return defineComponent({
     name: option.name,
@@ -117,16 +156,34 @@ export const useApiSelect = (option: ApiSelectProps) => {
       // 选项标签
       labelField: {
         type: String,
+        /**
+         * 为 labelField 提供未传入属性时的默认值。
+         *
+         * @returns 未指定 labelField 时使用的值
+         * @since 1.0.0
+         */
         default: () => option.labelField ?? 'label'
       },
       // 选项的值
       valueField: {
         type: String,
+        /**
+         * 为 valueField 提供未传入属性时的默认值。
+         *
+         * @returns 未指定 valueField 时使用的值
+         * @since 1.0.0
+         */
         default: () => option.valueField ?? 'value'
       },
       // api 接口
       url: {
         type: String,
+        /**
+         * 为 url 提供未传入属性时的默认值。
+         *
+         * @returns 未指定 url 时使用的值
+         * @since 1.0.0
+         */
         default: () => option.url ?? ''
       },
       // 请求类型
@@ -175,6 +232,13 @@ export const useApiSelect = (option: ApiSelectProps) => {
         default: false
       }
     },
+    /**
+     * 初始化组件的响应式状态与事件处理器。
+     *
+     * @param props - 组件接收的属性
+     * @returns 组件渲染函数或公开给模板的状态
+     * @since 1.0.0
+     */
     setup(props, { emit }) {
       const attrs = useAttrs()
       const options = ref<any[]>([]) // 下拉数据

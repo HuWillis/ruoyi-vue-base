@@ -19,34 +19,60 @@ import org.springframework.security.web.authentication.SavedRequestAwareAuthenti
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 
 /**
- * Spring Boot Admin Server 配置
+ * Spring Boot Admin Server 配置。
  *
  * 包含 Admin Server 的启用配置和安全配置
  * 安全配置独立于 {@link com.ruoyi.framework.security.config.RuoyiWebSecurityConfigurerAdapter}，
  * 使用 HTTP Basic 认证保护 Admin Server 端点，不影响现有的 Token 认证机制
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Configuration(proxyBeanMethods = false)
 @EnableAdminServer
 @ConditionalOnClass(name = "de.codecentric.boot.admin.server.config.AdminServerProperties") // 目的：按需启动 spring boot admin 监控服务
 public class AdminServerConfiguration {
 
+    /**
+     * 管理服务的上下文路径。
+     *
+     * @since 1.0.0
+     */
     @Value("${spring.boot.admin.context-path:''}")
     private String adminSeverContextPath;
 
+    /**
+     * 用户账号。
+     *
+     * @since 1.0.0
+     */
     @Value("${spring.boot.admin.client.username:admin}")
     private String username;
 
+    /**
+     * 密码。
+     *
+     * @since 1.0.0
+     */
     @Value("${spring.boot.admin.client.password:admin}")
     private String password;
 
+    /**
+     * 允许嵌入当前页面的来源。
+     *
+     * @since 1.0.0
+     */
     @Value("${spring.boot.admin.frame-ancestors:'self'}")
     private String frameAncestors;
 
     /**
-     * Spring Boot Admin 专用的 InMemoryUserDetailsManager
+     * Spring Boot Admin 专用的 InMemoryUserDetailsManager。
+     *
      * 使用内存存储，与系统用户隔离
+     *
+     * @param passwordEncoder 密码编码器
+     * @return 交由 Spring 管理的 InMemoryUserDetailsManager 实例
+     * @since 1.0.0
      */
     @Bean("adminUserDetailsManager")
     public InMemoryUserDetailsManager adminUserDetailsManager(PasswordEncoder passwordEncoder) {
@@ -59,8 +85,15 @@ public class AdminServerConfiguration {
     }
 
     /**
-     * Spring Boot Admin Server 的 SecurityFilterChain
+     * Spring Boot Admin Server 的 SecurityFilterChain。
+     *
      * 使用 @Order(1) 确保优先于默认的 SecurityFilterChain 匹配
+     *
+     * @param httpSecurity HTTP安全
+     * @param adminUserDetailsManager 后台用户详情管理器
+     * @return 交由 Spring 管理的 SecurityFilterChain 实例
+     * @throws Exception 底层调用失败时向调用方传递异常
+     * @since 1.0.0
      */
     @Bean("adminServerSecurityFilterChain")
     @Order(1)

@@ -135,18 +135,48 @@ import * as DictDataApi from '@/api/system/dict/dict.type'
 
 defineOptions({ name: 'InfraCodegenColumInfoForm' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 表格列配置。
+   *
+   * @since 1.0.0
+   */
   columns: {
     type: Array as unknown as PropType<CodegenApi.CodegenColumnVO[]>,
+    /**
+     * 为 columns 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 columns 时使用的值
+     * @since 1.0.0
+     */
     default: () => null
   }
 })
 
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData = ref<CodegenApi.CodegenColumnVO[]>([])
 const tableHeight = document.documentElement.scrollHeight - 350 + 'px'
 
-/** 查询字典下拉列表 */
+/**
+ * 查询字典下拉列表。
+ *
+ * @since 1.0.0
+ */
 const dictOptions = ref<DictDataApi.DictTypeVO[]>()
+/**
+ * 按字典类型获取可选项。
+ *
+ * @since 1.0.0
+ */
 const getDictOptions = async () => {
   dictOptions.value = await DictDataApi.getSimpleDictTypeList()
 }

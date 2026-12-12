@@ -27,11 +27,14 @@ import static com.ruoyi.common.model.CommonResult.success;
 import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 /**
- * 管理后台 - SSE 配置与演示
+ * 管理端SSE接口。
  *
  * 与 starter 中的 {@link com.ruoyi.framework.sse.core.controller.AdminSseController} 职责不同：
  * 1. starter 的 AdminSseController：裸路径 /infra/sse/connect、/infra/sse/close，负责建立和关闭连接，管理端与用户端共用
  * 2. 本类：/admin-api/infra/sse/get-config、/admin-api/infra/sse/send-demo，提供前端配置与演示消息发送
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Tag(name = "管理后台 - SSE")
 @RestController("infraSseController")
@@ -40,22 +43,45 @@ import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getL
 public class AdminSseController {
 
     /**
-     * 演示消息的类型
+     * 演示消息的类型。
+     *
+     * @since 1.0.0
      */
     public static final String DEMO_MESSAGE_TYPE = "demo-sse-test";
 
+    /**
+     * WebSocket 配置项。
+     *
+     * @since 1.0.0
+     */
     @SuppressWarnings("SpringJavaAutowiredFieldsWarningInspection")
     @Autowired(required = false) // 由于 ruoyi.websocket.enable 配置项，可以关闭 WebSocket 的功能，所以这里只能不强制注入
     private WebSocketProperties webSocketProperties;
 
+    /**
+     * SSE 配置项。
+     *
+     * @since 1.0.0
+     */
     @SuppressWarnings("SpringJavaAutowiredFieldsWarningInspection")
     @Autowired(required = false) // 由于 ruoyi.sse.enable 配置项默认关闭 SSE 的功能，所以这里只能不强制注入
     private SseProperties sseProperties;
 
+    /**
+     * SSE消息发送器。
+     *
+     * @since 1.0.0
+     */
     @SuppressWarnings("SpringJavaAutowiredFieldsWarningInspection")
     @Autowired(required = false)
     private SseMessageSender sseMessageSender;
 
+    /**
+     * 获取 SSE 配置。
+     *
+     * @return SSE 配置
+     * @since 1.0.0
+     */
     @GetMapping("/get-config")
     @Operation(summary = "获得 SSE 配置", description = "SSE 页面建立连接使用；通知推送弹窗也通过 websocketEnabled、sseEnabled 判断可选的推送方式")
     public CommonResult<SseConfigRespVO> getSseConfig() {
@@ -70,6 +96,13 @@ public class AdminSseController {
         return success(respVO);
     }
 
+    /**
+     * 发送 SSE 演示消息。
+     *
+     * @param reqVO 管理端SSE 演示消息发送
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
+     */
     @PostMapping("/send-demo")
     @Operation(summary = "发送 SSE 演示消息", description = "SSE 没有上行通道，通过该接口发布测试事件")
     @PreAuthorize("@ss.hasPermission('infra:sse:send')")

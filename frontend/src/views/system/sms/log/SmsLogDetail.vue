@@ -64,15 +64,39 @@ import * as SmsChannelApi from '@/api/system/sms/smsChannel'
 
 defineOptions({ name: 'SystemSmsLogDetail' })
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 表单的加载中
-const detailData = ref<SmsLogApi.SmsLogVO>({} as SmsLogApi.SmsLogVO) // 详情数据
-const channelList = ref<SmsChannelApi.SmsChannelVO[]>([]) // 短信渠道列表
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 表单的加载中。
+ *
+ * @since 1.0.0
+ */
+const detailLoading = ref(false)
+/**
+ * 详情数据。
+ *
+ * @since 1.0.0
+ */
+const detailData = ref<SmsLogApi.SmsLogVO>({} as SmsLogApi.SmsLogVO)
+/**
+ * 短信渠道列表。
+ *
+ * @since 1.0.0
+ */
+const channelList = ref<SmsChannelApi.SmsChannelVO[]>([])
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param data - 当前数据项
+ * @since 1.0.0
+ */
 const open = async (data: SmsLogApi.SmsLogVO) => {
   dialogVisible.value = true
-  // 设置数据
   detailLoading.value = true
   try {
     detailData.value = data

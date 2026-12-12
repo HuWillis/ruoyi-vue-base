@@ -20,49 +20,72 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
+/**
+ * 验证 DatabaseTableServiceImpl 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Import(DatabaseTableServiceImpl.class)
 public class DatabaseTableServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 数据库表格服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DatabaseTableServiceImpl databaseTableService;
 
+    /**
+     * 模拟数据源配置服务接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @MockitoBean
     private DataSourceConfigService dataSourceConfigService;
 
+    /**
+     * 核对 getTableList 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetTableList() {
-        // 准备参数
         Long dataSourceConfigId = randomLongId();
-        // mock 方法
         DataSourceConfigDO dataSourceConfig = new DataSourceConfigDO().setUsername("sa").setPassword("")
                 .setUrl("jdbc:h2:mem:testdb");
         when(dataSourceConfigService.getDataSourceConfig(eq(dataSourceConfigId)))
                 .thenReturn(dataSourceConfig);
 
-        // 调用
         List<TableInfo> tables = databaseTableService.getTableList(dataSourceConfigId,
                 "config", "参数");
-        // 断言
         assertEquals(1, tables.size());
         assertTableInfo(tables.get(0));
     }
 
+    /**
+     * 验证 getTable 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetTable() {
-        // 准备参数
         Long dataSourceConfigId = randomLongId();
-        // mock 方法
         DataSourceConfigDO dataSourceConfig = new DataSourceConfigDO().setUsername("sa").setPassword("")
                 .setUrl("jdbc:h2:mem:testdb");
         when(dataSourceConfigService.getDataSourceConfig(eq(dataSourceConfigId)))
                 .thenReturn(dataSourceConfig);
 
-        // 调用
         TableInfo tableInfo = databaseTableService.getTable(dataSourceConfigId, "infra_config");
-        // 断言
         assertTableInfo(tableInfo);
     }
 
+    /**
+     * 核对 oscarTypeConvertHandler 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testOscarTypeConvertHandler() {
         TypeRegistry typeRegistry = new TypeRegistry(new GlobalConfig.Builder().build());
@@ -76,6 +99,14 @@ public class DatabaseTableServiceImplTest extends BaseDbUnitTest {
                 .convert(null, typeRegistry, buildMetaInfo(JdbcType.BIGINT, "BIGINT")));
     }
 
+    /**
+     * 构造流程模型元数据。
+     *
+     * @param jdbcType 数据库字段类型
+     * @param typeName 类型名称
+     * @return 模型元数据
+     * @since 1.0.0
+     */
     private static TableField.MetaInfo buildMetaInfo(JdbcType jdbcType, String typeName) {
         TableField.MetaInfo metaInfo = new TableField.MetaInfo(null, null);
         metaInfo.setJdbcType(jdbcType);
@@ -83,6 +114,12 @@ public class DatabaseTableServiceImplTest extends BaseDbUnitTest {
         return metaInfo;
     }
 
+    /**
+     * 核对表格信息。
+     *
+     * @param tableInfo 表格信息
+     * @since 1.0.0
+     */
     private void assertTableInfo(TableInfo tableInfo) {
         assertEquals("infra_config", tableInfo.getName());
         assertEquals("参数配置表", tableInfo.getComment());

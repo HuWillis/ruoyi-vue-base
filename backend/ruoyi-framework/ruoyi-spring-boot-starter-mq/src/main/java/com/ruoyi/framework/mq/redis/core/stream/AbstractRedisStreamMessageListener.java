@@ -16,49 +16,74 @@ import java.lang.reflect.Type;
 import java.util.List;
 
 /**
- * Redis Stream 监听器抽象类，用于实现集群消费
+ * Redis Stream 监听器抽象类，用于实现集群消费。
  *
  * @param <T> 消息类型。一定要填写噢，不然会报错
- *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public abstract class AbstractRedisStreamMessageListener<T extends AbstractRedisStreamMessage>
         implements StreamListener<String, ObjectRecord<String, String>> {
 
     /**
-     * 消息类型
+     * 消息类型。
+     *
+     * @since 1.0.0
      */
     private final Class<T> messageType;
     /**
-     * Redis Channel
+     * Redis Channel。
+     *
+     * @since 1.0.0
      */
     @Getter
     private final String streamKey;
 
     /**
-     * Redis 消费者分组，默认使用 spring.application.name 名字
+     * Redis 消费者分组，默认使用 spring.application.name 名字。
+     *
+     * @since 1.0.0
      */
     @Value("${spring.application.name}")
     @Getter
     private String group;
     /**
-     * RedisMQTemplate
+     * RedisMQTemplate。
+     *
+     * @since 1.0.0
      */
     @Setter
     private RedisMQTemplate redisMQTemplate;
 
+    /**
+     * 创建 AbstractRedisStreamMessageListener 实例。
+     *
+     * @since 1.0.0
+     */
     @SneakyThrows
     protected AbstractRedisStreamMessageListener() {
         this.messageType = getMessageClass();
         this.streamKey = messageType.getDeclaredConstructor().newInstance().getStreamKey();
     }
 
+    /**
+     * 创建 AbstractRedisStreamMessageListener 实例并初始化流键、分组。
+     *
+     * @param streamKey 流键
+     * @param group 分组
+     * @since 1.0.0
+     */
     protected AbstractRedisStreamMessageListener(String streamKey, String group) {
         this.messageType = null;
         this.streamKey = streamKey;
         this.group = group;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void onMessage(ObjectRecord<String, String> message) {
         // 消费消息
@@ -69,7 +94,7 @@ public abstract class AbstractRedisStreamMessageListener<T extends AbstractRedis
             this.onMessage(messageObj);
             // ack 消息消费完成
             redisMQTemplate.getRedisTemplate().opsForStream().acknowledge(group, message);
-            // TODO 芋艿：需要额外考虑以下几个点：
+            // 需要额外考虑以下几个点：
             // 1. 处理异常的情况
             // 2. 发送日志；以及事务的结合
             // 3. 消费日志；以及通用的幂等性
@@ -80,16 +105,18 @@ public abstract class AbstractRedisStreamMessageListener<T extends AbstractRedis
     }
 
     /**
-     * 处理消息
+     * 处理消息。
      *
      * @param message 消息
+     * @since 1.0.0
      */
     public abstract void onMessage(T message);
 
     /**
-     * 通过解析类上的泛型，获得消息类型
+     * 通过解析类上的泛型，获取消息类型。
      *
      * @return 消息类型
+     * @since 1.0.0
      */
     @SuppressWarnings("unchecked")
     private Class<T> getMessageClass() {
@@ -100,6 +127,12 @@ public abstract class AbstractRedisStreamMessageListener<T extends AbstractRedis
         return (Class<T>) type;
     }
 
+    /**
+     * 消费消息前准备处理上下文。
+     *
+     * @param message 消息内容
+     * @since 1.0.0
+     */
     private void consumeMessageBefore(AbstractRedisMessage message) {
         assert redisMQTemplate != null;
         List<RedisMessageInterceptor> interceptors = redisMQTemplate.getInterceptors();
@@ -107,6 +140,12 @@ public abstract class AbstractRedisStreamMessageListener<T extends AbstractRedis
         interceptors.forEach(interceptor -> interceptor.consumeMessageBefore(message));
     }
 
+    /**
+     * 消费消息后清理处理上下文。
+     *
+     * @param message 消息内容
+     * @since 1.0.0
+     */
     private void consumeMessageAfter(AbstractRedisMessage message) {
         assert redisMQTemplate != null;
         List<RedisMessageInterceptor> interceptors = redisMQTemplate.getInterceptors();

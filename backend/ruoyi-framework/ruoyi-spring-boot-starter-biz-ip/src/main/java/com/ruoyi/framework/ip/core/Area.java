@@ -11,11 +11,12 @@ import lombok.ToString;
 import java.util.List;
 
 /**
- * 区域节点，包括国家、省份、城市、地区等信息
+ * 区域节点，包括国家、省份、城市、地区等信息。
  *
  * 数据可见 resources/area.csv 文件
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Data
 @AllArgsConstructor
@@ -24,36 +25,50 @@ import java.util.List;
 public class Area {
 
     /**
-     * 编号 - 全球，即根目录
+     * 编号 - 全球，即根目录。
+     *
+     * @since 1.0.0
      */
     public static final Integer ID_GLOBAL = 0;
     /**
-     * 编号 - 中国
+     * 编号 - 中国。
+     *
+     * @since 1.0.0
      */
     public static final Integer ID_CHINA = 1;
 
     /**
-     * 编号
+     * 编号。
+     *
+     * @since 1.0.0
      */
     private Integer id;
     /**
-     * 名字
+     * 名字。
+     *
+     * @since 1.0.0
      */
     private String name;
     /**
-     * 类型
+     * 类型。
      *
      * 枚举 {@link AreaTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer type;
 
     /**
-     * 父节点
+     * 父节点。
+     *
+     * @since 1.0.0
      */
     @JsonManagedReference
     private Area parent;
     /**
-     * 子节点
+     * 子节点。
+     *
+     * @since 1.0.0
      */
     @JsonBackReference
     private List<Area> children;

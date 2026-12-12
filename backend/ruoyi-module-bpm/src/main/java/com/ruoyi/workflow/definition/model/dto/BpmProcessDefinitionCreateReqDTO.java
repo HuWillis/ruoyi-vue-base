@@ -8,7 +8,10 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 流程定义创建 Request DTO
+ * 流程定义创建 Request DTO。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Data
 public class BpmProcessDefinitionCreateReqDTO {
@@ -16,31 +19,43 @@ public class BpmProcessDefinitionCreateReqDTO {
     // ========== 模型相关 ==========
 
     /**
-     * 流程模型的编号
+     * 流程模型的编号。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "流程模型编号不能为空")
     private String modelId;
     /**
-     * 流程标识
+     * 流程标识。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "流程标识不能为空")
     private String key;
     /**
-     * 流程名称
+     * 流程名称。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "流程名称不能为空")
     private String name;
     /**
-     * 流程描述
+     * 流程描述。
+     *
+     * @since 1.0.0
      */
     private String description;
     /**
-     * 流程分类
+     * 流程分类。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "流程分类不能为空")
     private String category;
     /**
-     * BPMN XML
+     * BPMN XML。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "BPMN XML 不能为空")
     private byte[] bpmnBytes;
@@ -48,33 +63,50 @@ public class BpmProcessDefinitionCreateReqDTO {
     // ========== 表单相关 ==========
 
     /**
-     * 表单类型
+     * 表单类型。
+     *
+     * @since 1.0.0
      */
     @NotNull(message = "表单类型不能为空")
     private Integer formType;
     /**
-     * 动态表单编号
+     * 动态表单编号。
+     *
      * 在表单类型为 {@link BpmModelFormTypeEnum#NORMAL} 时
+     *
+     * @since 1.0.0
      */
     private Long formId;
     /**
-     * 表单的配置
+     * 表单的配置。
+     *
      * 在表单类型为 {@link BpmModelFormTypeEnum#NORMAL} 时
+     *
+     * @since 1.0.0
      */
     private String formConf;
     /**
-     * 表单项的数组
+     * 表单项的数组。
+     *
      * 在表单类型为 {@link BpmModelFormTypeEnum#NORMAL} 时
+     *
+     * @since 1.0.0
      */
     private List<String> formFields;
     /**
-     * 自定义表单的提交路径，使用 Vue 的路由地址
+     * 自定义表单的提交路径，使用 Vue 的路由地址。
+     *
      * 在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时
+     *
+     * @since 1.0.0
      */
     private String formCustomCreatePath;
     /**
-     * 自定义表单的查看路径，使用 Vue 的路由地址
+     * 自定义表单的查看路径，使用 Vue 的路由地址。
+     *
      * 在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时
+     *
+     * @since 1.0.0
      */
     private String formCustomViewPath;
 

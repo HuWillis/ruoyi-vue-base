@@ -8,42 +8,48 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 角色 API 接口
+ * 角色跨模块接口。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public interface RoleApi {
 
     /**
      * 校验角色们是否有效。如下情况，视为无效：
+     *
      * 1. 角色编号不存在
      * 2. 角色被禁用
      *
      * @param ids 角色编号数组
+     * @since 1.0.0
      */
     void validRoleList(Collection<Long> ids);
 
     /**
-     * 获得角色信息
+     * 获取角色信息。
      *
      * @param id 角色编号
      * @return 角色信息
+     * @since 1.0.0
      */
     RoleRespDTO getRole(Long id);
 
     /**
-     * 获得角色信息数组
+     * 获取角色信息数组。
      *
      * @param ids 角色编号数组
      * @return 角色信息数组
+     * @since 1.0.0
      */
     List<RoleRespDTO> getRoleList(Collection<Long> ids);
 
     /**
-     * 获得指定编号的角色 Map
+     * 获取指定编号的角色 Map。
      *
      * @param ids 角色编号数组
      * @return 角色 Map
+     * @since 1.0.0
      */
     default Map<Long, RoleRespDTO> getRoleMap(Collection<Long> ids) {
         List<RoleRespDTO> list = getRoleList(ids);

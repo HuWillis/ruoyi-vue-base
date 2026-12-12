@@ -26,17 +26,30 @@ import java.util.TreeMap;
 import static com.ruoyi.common.exception.enums.GlobalErrorCodeConstants.BAD_REQUEST;
 
 /**
- * 拦截声明了 {@link ApiSignature} 注解的方法，实现签名
+ * 拦截声明了 {@link ApiSignature} 注解的方法，实现签名。
  *
- * @author Zhougang
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Aspect
 @Slf4j
 @AllArgsConstructor
 public class ApiSignatureAspect {
 
+    /**
+     * 接口Signature的Redis读写操作。
+     *
+     * @since 1.0.0
+     */
     private final ApiSignatureRedisDAO signatureRedisDAO;
 
+    /**
+     * 执行前准备切点。
+     *
+     * @param joinPoint 切面连接点
+     * @param signature 短信签名
+     * @since 1.0.0
+     */
     @Before("@annotation(signature)")
     public void beforePointCut(JoinPoint joinPoint, ApiSignature signature) {
         // 1. 验证通过，直接结束
@@ -51,6 +64,14 @@ public class ApiSignatureAspect {
                 StrUtil.blankToDefault(signature.message(), BAD_REQUEST.getMsg()));
     }
 
+    /**
+     * 校验请求签名。
+     *
+     * @param signature 短信签名
+     * @param request 当前 HTTP 请求
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     public boolean verifySignature(ApiSignature signature, HttpServletRequest request) {
         // 1.1 校验 Header
         if (!verifyHeaders(signature, request)) {
@@ -80,16 +101,18 @@ public class ApiSignatureAspect {
     }
 
     /**
-     * 校验请求头加签参数
+     * 校验请求头加签参数。
+     *
      * <p>
      * 1. appId 是否为空
      * 2. timestamp 是否为空，请求是否已经超时，默认 10 分钟
      * 3. nonce 是否为空，随机数是否 10 位以上，是否在规定时间内已经访问过了
      * 4. sign 是否为空
      *
-     * @param signature signature
-     * @param request   request
+     * @param signature 短信签名
+     * @param request 当前 HTTP 请求
      * @return 是否校验 Header 通过
+     * @since 1.0.0
      */
     private boolean verifyHeaders(ApiSignature signature, HttpServletRequest request) {
         // 1. 非空校验
@@ -123,14 +146,16 @@ public class ApiSignatureAspect {
     }
 
     /**
-     * 构建签名字符串
+     * 构建签名字符串。
+     *
      * <p>
      * 格式为 = 请求参数 + 请求体 + 请求头 + 密钥
      *
-     * @param signature signature
-     * @param request   request
-     * @param appSecret appSecret
+     * @param signature 短信签名
+     * @param request 当前 HTTP 请求
+     * @param appSecret 应用密钥
      * @return 签名字符串
+     * @since 1.0.0
      */
     private String buildSignatureString(ApiSignature signature, HttpServletRequest request, String appSecret) {
         SortedMap<String, String> parameterMap = getRequestParameterMap(request); // 请求头
@@ -143,11 +168,12 @@ public class ApiSignatureAspect {
     }
 
     /**
-     * 获取请求头加签参数 Map
+     * 获取请求头加签参数 Map。
      *
-     * @param request   请求
      * @param signature 签名注解
+     * @param request 请求
      * @return signature params
+     * @since 1.0.0
      */
     private static SortedMap<String, String> getRequestHeaderMap(ApiSignature signature, HttpServletRequest request) {
         SortedMap<String, String> sortedMap = new TreeMap<>();
@@ -158,10 +184,11 @@ public class ApiSignatureAspect {
     }
 
     /**
-     * 获取请求参数 Map
+     * 获取请求参数 Map。
      *
      * @param request 请求
      * @return queryParams
+     * @since 1.0.0
      */
     private static SortedMap<String, String> getRequestParameterMap(HttpServletRequest request) {
         SortedMap<String, String> sortedMap = new TreeMap<>();

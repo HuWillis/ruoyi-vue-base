@@ -1,4 +1,5 @@
+<!-- 日志输出与归档配置。 @since 1.0.0 -->
 <configuration>
-    <!-- 引用 Spring Boot 的 logback 基础配置 -->
+    <!-- 加载 Spring Boot 提供的日志格式和颜色转换规则。 -->
     <include resource="org/springframework/boot/logging/logback/defaults.xml" />
 </configuration>

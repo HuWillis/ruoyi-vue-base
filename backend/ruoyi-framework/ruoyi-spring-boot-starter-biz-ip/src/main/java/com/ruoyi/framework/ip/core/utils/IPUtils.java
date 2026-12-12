@@ -8,18 +8,21 @@ import lombok.extern.slf4j.Slf4j;
 import org.lionsoul.ip2region.xdb.Searcher;
 
 /**
- * IP 工具类
+ * IP 工具类。
  *
  * IP 数据源来自 ip2region.xdb 精简版，基于 <a href="https://gitee.com/zhijiantianya/ip2region"/> 项目
  *
- * @author wanglhup
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @UtilityClass
 public class IPUtils {
 
     /**
-     * IP 查询器，启动加载到内存中
+     * IP 查询器，启动加载到内存中。
+     *
+     * @since 1.0.0
      */
     private static Searcher SEARCHER;
 
@@ -28,7 +31,9 @@ public class IPUtils {
     }
 
     /**
-     * 初始化
+     * 初始化。
+     *
+     * @since 1.0.0
      */
     private static void init() {
         try {
@@ -42,10 +47,11 @@ public class IPUtils {
     }
 
     /**
-     * 查询 IP 对应的地区编号
+     * 查询 IP 对应的地区编号。
      *
      * @param ip IP 地址，格式为 127.0.0.1
      * @return 地区id
+     * @since 1.0.0
      */
     @SneakyThrows
     public static Integer getAreaId(String ip) {
@@ -53,10 +59,11 @@ public class IPUtils {
     }
 
     /**
-     * 查询 IP 对应的地区编号
+     * 查询 IP 对应的地区编号。
      *
      * @param ip IP 地址的时间戳，格式参考{@link Searcher#checkIP(String)} 的返回
      * @return 地区编号
+     * @since 1.0.0
      */
     @SneakyThrows
     public static Integer getAreaId(long ip) {
@@ -64,20 +71,22 @@ public class IPUtils {
     }
 
     /**
-     * 查询 IP 对应的地区
+     * 查询 IP 对应的地区。
      *
      * @param ip IP 地址，格式为 127.0.0.1
      * @return 地区
+     * @since 1.0.0
      */
     public static Area getArea(String ip) {
         return AreaUtils.getArea(getAreaId(ip));
     }
 
     /**
-     * 查询 IP 对应的地区
+     * 查询 IP 对应的地区。
      *
      * @param ip IP 地址的时间戳，格式参考{@link Searcher#checkIP(String)} 的返回
      * @return 地区
+     * @since 1.0.0
      */
     public static Area getArea(long ip) {
         return AreaUtils.getArea(getAreaId(ip));

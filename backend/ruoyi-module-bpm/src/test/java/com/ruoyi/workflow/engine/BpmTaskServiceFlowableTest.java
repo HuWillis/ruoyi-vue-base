@@ -85,42 +85,110 @@ import static org.mockito.Mockito.*;
 /**
  * {@link BpmTaskQueryServiceImpl}、{@link BpmTaskUpdateServiceImpl}、{@link BpmProcessInstanceQueryServiceImpl}、{@link BpmProcessInstanceUpdateServiceImpl} 的 Flowable 集成测试
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 @RecordApplicationEvents
 public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
+    /**
+     * 管理流程模型、流程定义与部署记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RepositoryService repositoryService;
+    /**
+     * 查询和操作运行中的流程实例。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RuntimeService runtimeService;
+    /**
+     * 查询历史流程实例和任务记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private HistoryService historyService;
+    /**
+     * 操作 Flowable 运行时任务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TaskService flowableTaskService;
+    /**
+     * 访问流程引擎的管理与作业接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ManagementService managementService;
+    /**
+     * 流程引擎配置。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ProcessEngineConfiguration processEngineConfiguration;
 
+    /**
+     * 任务查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskQueryServiceImpl taskQueryService;
+    /**
+     * 任务更新服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskUpdateServiceImpl taskUpdateService;
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryServiceImpl processInstanceQueryService;
+    /**
+     * 流程实例更新服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceUpdateServiceImpl processInstanceUpdateService;
 
+    /**
+     * 测试期间发布的应用事件。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ApplicationEvents applicationEvents;
 
+    /**
+     * 部署。
+     *
+     * @since 1.0.0
+     */
     private Deployment deployment;
     /**
-     * 单个测试额外部署的流程，在 {@link #tearDown()} 中先于 {@link #deployment} 删除
+     * 单个测试额外部署的流程，在 {@link #tearDown()} 中先于 {@link #deployment} 删除。
+     *
+     * @since 1.0.0
      */
     private final List<String> extraDeploymentIds = new ArrayList<>();
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         // 部署两级审批流程：task1 -> task2，task2 驳回时退回到 task1；审批人统一由测试上下文计算为用户 1
@@ -132,6 +200,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         mockFlowableBackedServices(repositoryService);
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         // 清理测试数据：加签子任务没有 execution，需要先删除，否则 Flowable 级联删除流程实例时会空指针
@@ -142,6 +215,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         repositoryService.deleteDeployment(deployment.getId(), true);
     }
 
+    /**
+     * 验证 triggerTask 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTriggerTask_success() {
         // 准备参数：流程停留在 receiveTask 等待节点
@@ -150,16 +228,19 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertNotNull(runtimeService.createExecutionQuery().processInstanceId(processInstanceId)
                 .activityId("wait").singleResult());
 
-        // 调用
         taskUpdateService.triggerTask(processInstanceId, "wait");
         // 断言：触发等待节点后，流程结束
         assertNull(processInstanceQueryService.getProcessInstance(processInstanceId));
         assertNotNull(processInstanceQueryService.getHistoricProcessInstance(processInstanceId).getEndTime());
     }
 
+    /**
+     * 核对 triggerTask 在 executionNotExists 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTriggerTask_executionNotExists() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
 
         // 调用：触发不存在的等待节点
@@ -168,9 +249,13 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("task1", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
+    /**
+     * 验证 approveTask 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testApproveTask_success() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         assertEquals("1", task1.getAssignee());
@@ -193,6 +278,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals(List.of("task1", "task2"), tasks.stream().map(HistoricTaskInstance::getTaskDefinitionKey).toList());
     }
 
+    /**
+     * 核对 approveTask 在 withSignAndAttachment 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testApproveTask_withSignAndAttachment() {
         // 准备参数：task1 开启签名
@@ -204,7 +294,6 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用
         taskUpdateService.approveTask(1L, new BpmTaskApproveReqVO().setId(task1.getId()).setReason("同意")
                 .setSignPicUrl("https://www.iocoder.cn/sign.png")
                 .setAttachments(List.of("https://www.iocoder.cn/files/a.pdf"))
@@ -224,20 +313,27 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("task2", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
+    /**
+     * 验证 approveTask 在 assigneeNotSelf 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testApproveTask_assigneeNotSelf() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用，并断言异常
         assertServiceException(() -> taskUpdateService.approveTask(2L,
                 new BpmTaskApproveReqVO().setId(task1.getId()).setReason("同意")), TASK_OPERATE_FAIL_ASSIGN_NOT_SELF);
     }
 
+    /**
+     * 验证 rejectTask 在 finishProcessInstance 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRejectTask_finishProcessInstance() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
@@ -257,6 +353,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_REASON));
     }
 
+    /**
+     * 验证 rejectTask 在 returnUserTask 场景下的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRejectTask_returnUserTask() {
         // 准备参数：task1 审批通过后，流转到 task2
@@ -283,6 +384,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("task2", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
+    /**
+     * 验证 rejectTask 在 signChildTask 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRejectTask_signChildTask() {
         // 准备参数：task1 向前加签给用户 2
@@ -305,51 +411,62 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS));
     }
 
+    /**
+     * 验证 getUserTaskListByReturn 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetUserTaskListByReturn_success() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         assertTrue(taskQueryService.getUserTaskListByReturn(getRunningTask(processInstanceId).getId()).isEmpty());
         approveRunningTask(processInstanceId);
         Task task2 = getRunningTask(processInstanceId);
 
-        // 调用
         List<UserTask> userTasks = taskQueryService.getUserTaskListByReturn(task2.getId());
-        // 断言
         assertEquals(List.of("task1"), userTasks.stream().map(UserTask::getId).toList());
     }
 
+    /**
+     * 验证 returnTask 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testReturnTask_success() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         approveRunningTask(processInstanceId);
         Task task2 = getRunningTask(processInstanceId);
 
-        // 调用
         taskUpdateService.returnTask(1L, new BpmTaskReturnReqVO().setId(task2.getId())
                 .setTargetTaskDefinitionKey("task1").setReason("退回"));
-        // 断言
         assertTaskStatus(task2.getId(), BpmTaskStatusEnum.RETURN.getStatus(), "退回");
         verify(commentService).createComment(eq(task2.getId()), eq(processInstanceId),
                 eq(BpmCommentTypeEnum.RETURN), eq("退回"));
         assertEquals("task1", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
+    /**
+     * 验证 returnTask 在 targetNotExists 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testReturnTask_targetNotExists() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用，并断言异常
         assertServiceException(() -> taskUpdateService.returnTask(1L, new BpmTaskReturnReqVO().setId(task1.getId())
                 .setTargetTaskDefinitionKey("notExists").setReason("退回")), TASK_TARGET_NODE_NOT_EXISTS);
     }
 
+    /**
+     * 验证 returnTask 在 sourceTargetError 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testReturnTask_sourceTargetError() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
@@ -360,6 +477,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 退回修改相关（退回后【从当前节点审批】，见 revision-approve.bpmn20.xml） ==========
 
+    /**
+     * 验证 returnTask 在 resumeSource_resubmitByStartUser 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testReturnTask_resumeSource_resubmitByStartUser() {
         // 准备参数：task2 待用户 3 审批
@@ -439,6 +561,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertNull(processInstanceQueryService.getProcessInstance(processInstanceId));
     }
 
+    /**
+     * 核对 resubmitTask 在 fieldNotWritable 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testResubmitTask_fieldNotWritable() {
         // 准备参数：用户 3 将 task2 退回到发起人节点
@@ -485,13 +612,17 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         List<String> tags = Arrays.asList("a", null, "x");
         taskUpdateService.resubmitTask(1L, new BpmTaskResubmitReqVO().setTaskId(taskId).setRevisionId(getRevisionId(taskId))
                 .setVariables(Map.of("amount", 200, "items", items, "tags", tags)));
-        // 断言
         assertEquals(200, runtimeService.getVariable(processInstanceId, "amount"));
         assertEquals(items, runtimeService.getVariable(processInstanceId, "items"));
         assertEquals(tags, runtimeService.getVariable(processInstanceId, "tags"));
         assertEquals(BpmTaskStatusEnum.RUNNING.getStatus(), getTaskStatus(taskId));
     }
 
+    /**
+     * 验证 rejectTask 在 resumeSource_resubmitByApprovedAssignee 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRejectTask_resumeSource_resubmitByApprovedAssignee() {
         // 准备参数：task1 或签，用户 2 审批通过、用户 4 的任务被取消；task2 待用户 3 审批
@@ -533,6 +664,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertNull(processInstanceQueryService.getProcessInstance(processInstanceId));
     }
 
+    /**
+     * 核对 rejectTask 在 resumeSource_customFormFallback 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRejectTask_resumeSource_customFormFallback() {
         // 准备参数：业务表单，修改人无法在流程详情中修改表单
@@ -548,6 +684,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals(List.of(), getRevisionTaskIds(2L));
     }
 
+    /**
+     * 验证 returnTask 在 resumeSource_delegatedTask 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testReturnTask_resumeSource_delegatedTask() {
         // 准备参数：用户 3 将 task2 委派给用户 5
@@ -584,6 +725,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertNull(processInstanceQueryService.getProcessInstance(processInstanceId));
     }
 
+    /**
+     * 验证 processTaskTimeout 在 waitRevision 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskTimeout_waitRevision() {
         // 准备参数：用户 3 将 task2 退回到发起人节点
@@ -610,6 +756,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 TASK_RESUBMIT_NOT_ALLOWED);
     }
 
+    /**
+     * 验证 processTaskTimeout 在 waitRevisionReject 场景下的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskTimeout_waitRevisionReject() {
         // 准备参数：用户 3 将 task2 退回到发起人节点
@@ -630,6 +781,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals(List.of(), getRevisionTaskIds(2L));
     }
 
+    /**
+     * 验证 getTodoTask 在 expiredRevision 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testResubmitAndApprove_expiredRevision() {
         // 准备参数：从未退回修改的任务，没有批次
@@ -676,6 +832,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals(300, getHistoricProcessVariable(processInstanceId, "amount"));
     }
 
+    /**
+     * 核对 rejectTask 在 resumeSource_multiInstanceFallback 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRejectTask_resumeSource_multiInstanceFallback() {
         // 准备参数：task2 会签，用户 3 已经审批通过，用户 5 待审批
@@ -696,6 +857,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals(List.of(), getRevisionTaskIds(2L));
     }
 
+    /**
+     * 验证 returnTask 在 resumeSource_targetWithoutAssigneeFallback 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testReturnTask_resumeSource_targetWithoutAssigneeFallback() {
         // 准备参数：task1 配置为【自动通过】，没有处理人
@@ -718,6 +884,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 .containsKey(BpmnVariableConstants.TASK_VARIABLE_REVISION_ASSIGNEE));
     }
 
+    /**
+     * 验证 getApprovalDetail 在 revisionWithoutTaskIdAndExpiredLink 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetApprovalDetail_revisionWithoutTaskIdAndExpiredLink() {
         // 准备参数：用户 3 驳回到 task1，由用户 2 修改
@@ -748,16 +919,19 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId)).getFormFieldsPermission());
     }
 
+    /**
+     * 核对 delegateTask 在 thenApprove 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDelegateTask_thenApprove() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
         // 调用：委派给用户 2
         taskUpdateService.delegateTask(1L, new BpmTaskDelegateReqVO().setId(task1.getId())
                 .setDelegateUserId(2L).setReason("请帮忙审批"));
-        // 断言
         Task delegatedTask = taskQueryService.getTask(task1.getId());
         assertEquals("1", delegatedTask.getOwner());
         assertEquals("2", delegatedTask.getAssignee());
@@ -775,6 +949,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 resolvedTask.getTaskLocalVariables().get(BpmnVariableConstants.TASK_VARIABLE_STATUS));
     }
 
+    /**
+     * 验证 delegateTask 在 redelegate 场景下的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDelegateTask_redelegate() {
         // 准备参数：用户 1 委派给用户 2
@@ -815,10 +994,14 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
         // 调用：用户 1 审批，节点完成
         taskUpdateService.approveTask(1L, new BpmTaskApproveReqVO().setId(task1.getId()).setReason("同意"));
-        // 断言
         assertEquals("task2", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
+    /**
+     * 核对 delegateTask 在 legacyWithoutReturnUsers 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDelegateTask_legacyWithoutReturnUsers() {
         // 准备参数：历史数据，委派时没有记录归还顺序
@@ -834,6 +1017,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals(DelegationState.RESOLVED, resolvedTask.getDelegationState());
     }
 
+    /**
+     * 核对 delegateTask 在 afterTransfer 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDelegateTask_afterTransfer() {
         // 准备参数：用户 1 转办给用户 2，用户 2 再委派给用户 3
@@ -851,27 +1039,32 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals(DelegationState.RESOLVED, resolvedTask.getDelegationState());
     }
 
+    /**
+     * 验证 delegateTask 在 userRepeat 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDelegateTask_userRepeat() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用，并断言异常
         assertServiceException(() -> taskUpdateService.delegateTask(1L, new BpmTaskDelegateReqVO().setId(task1.getId())
                 .setDelegateUserId(1L).setReason("委派")), TASK_DELEGATE_FAIL_USER_REPEAT);
     }
 
+    /**
+     * 验证 transferTask 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTransferTask_success() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用
         taskUpdateService.transferTask(1L, new BpmTaskTransferReqVO().setId(task1.getId())
                 .setAssigneeUserId(2L).setReason("转办"));
-        // 断言
         Task transferredTask = taskQueryService.getTask(task1.getId());
         assertEquals("1", transferredTask.getOwner());
         assertEquals("2", transferredTask.getAssignee());
@@ -880,6 +1073,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 eq(BpmCommentTypeEnum.TRANSFER), eq("用户1"), eq("用户2"), eq("转办"));
     }
 
+    /**
+     * 验证 transferTask 在 emptyAssignee 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTransferTask_emptyAssignee() {
         // 准备参数：task1 计算不到审批人，且未配置自动处理
@@ -901,9 +1099,13 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("task2", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
+    /**
+     * 验证 createSignTask 在 before_thenApproveChild 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateSignTask_before_thenApproveChild() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
@@ -934,9 +1136,13 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertTrue(taskQueryService.getTaskListByParentTaskId(task1.getId()).isEmpty());
     }
 
+    /**
+     * 验证 createSignTask 在 after_thenApprove 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateSignTask_after_thenApprove() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
@@ -963,23 +1169,30 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("task2", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
+    /**
+     * 验证 createSignTask 在 typeError 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateSignTask_typeError() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
                 .setType(BpmTaskSignTypeEnum.AFTER.getType()).setUserIds(Set.of(2L)).setReason("加签"));
 
-        // 调用，并断言异常
         assertServiceException(() -> taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
                         .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Set.of(3L)).setReason("加签")),
                 TASK_SIGN_CREATE_TYPE_ERROR, "向后加签", "向前加签");
     }
 
+    /**
+     * 验证 createSignTask 在 userRepeat 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateSignTask_userRepeat() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
@@ -989,16 +1202,19 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 TASK_SIGN_CREATE_USER_REPEAT, "用户1");
     }
 
+    /**
+     * 验证 deleteSignTask 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteSignTask_success() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
                 .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Set.of(2L)).setReason("加签"));
         Task childTask = taskQueryService.getTaskListByParentTaskId(task1.getId()).get(0);
 
-        // 调用
         taskUpdateService.deleteSignTask(1L, new BpmTaskSignDeleteReqVO().setId(childTask.getId()).setReason("减签"));
         // 断言：子任务被取消删除，父任务恢复给用户 1 审批
         assertNull(taskQueryService.getTask(childTask.getId()));
@@ -1010,6 +1226,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 eq(BpmCommentTypeEnum.SUB_SIGN), eq("用户1"), eq("用户2"));
     }
 
+    /**
+     * 验证 deleteSignTask 在 partial 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteSignTask_partial() {
         // 准备参数：task1 向前加签给用户 2、用户 3
@@ -1036,6 +1257,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("1", taskQueryService.getTask(task1.getId()).getAssignee());
     }
 
+    /**
+     * 验证 deleteSignTask 在 afterSignNotApproved 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteSignTask_afterSignNotApproved() {
         // 准备参数：task1 向后加签给用户 2，但 task1 尚未审批
@@ -1045,7 +1271,6 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 .setType(BpmTaskSignTypeEnum.AFTER.getType()).setUserIds(Set.of(2L)).setReason("加签"));
         Task childTask = taskQueryService.getTaskListByParentTaskId(task1.getId()).get(0);
 
-        // 调用
         taskUpdateService.deleteSignTask(1L, new BpmTaskSignDeleteReqVO().setId(childTask.getId()).setReason("减签"));
         // 断言：父任务不会因为加签任务被减签而自动完成，仍由用户 1 审批
         Task parentTask = getRunningTask(processInstanceId);
@@ -1055,26 +1280,32 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals(BpmTaskStatusEnum.RUNNING.getStatus(), getTaskStatus(task1.getId()));
     }
 
+    /**
+     * 验证 deleteSignTask 在 noParent 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteSignTask_noParent() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用，并断言异常
         assertServiceException(() -> taskUpdateService.deleteSignTask(1L,
                 new BpmTaskSignDeleteReqVO().setId(task1.getId()).setReason("减签")), TASK_SIGN_DELETE_NO_PARENT);
     }
 
+    /**
+     * 验证 withdrawTask 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testWithdrawTask_success() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         approveRunningTask(processInstanceId);
         Task task2 = getRunningTask(processInstanceId);
 
-        // 调用
         taskUpdateService.withdrawTask(1L, task1.getId());
         // 断言：task2 被取消，流程回到 task1
         assertTaskStatus(task2.getId(), BpmTaskStatusEnum.CANCEL.getStatus(), "前一任务撤回，系统自动取消");
@@ -1083,16 +1314,25 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("task1", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
+    /**
+     * 验证 withdrawTask 在 taskNotExists 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testWithdrawTask_taskNotExists() {
         // 准备参数：task1 尚未审批
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用，并断言异常
         assertServiceException(() -> taskUpdateService.withdrawTask(1L, task1.getId()), TASK_WITHDRAW_FAIL_TASK_NOT_EXISTS);
     }
 
+    /**
+     * 验证 withdrawTask 在 nextTaskApproved 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testWithdrawTask_nextTaskApproved() {
         // 准备参数：task1、task2 均已审批，流程已经结束
@@ -1101,24 +1341,31 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         approveRunningTask(processInstanceId);
         approveRunningTask(processInstanceId);
 
-        // 调用，并断言异常
         assertServiceException(() -> taskUpdateService.withdrawTask(1L, task1.getId()),
                 TASK_WITHDRAW_FAIL_PROCESS_NOT_RUNNING);
     }
 
+    /**
+     * 验证 withdrawTask 在 notAllow 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testWithdrawTask_notAllow() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         approveRunningTask(processInstanceId);
         when(processDefinitionService.getProcessDefinitionInfo(anyString()))
                 .thenReturn(new BpmProcessDefinitionInfoDO().setAllowWithdrawTask(false));
 
-        // 调用，并断言异常
         assertServiceException(() -> taskUpdateService.withdrawTask(1L, task1.getId()), TASK_WITHDRAW_FAIL_NOT_ALLOW);
     }
 
+    /**
+     * 核对 withdrawTask 在 nextTaskApprovedInSameMillisecond 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testWithdrawTask_nextTaskApprovedInSameMillisecond() {
         // 准备参数：固定 Flowable 时钟，使 task1 的结束时间、task2 的创建时间相同
@@ -1145,19 +1392,27 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         }
     }
 
+    /**
+     * 验证 moveTaskToEnd 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testMoveTaskToEnd_success() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用
         taskUpdateService.moveTaskToEnd(processInstanceId, "结束流程");
         // 断言：运行中的任务被取消，流程实例结束
         assertTaskStatus(task1.getId(), BpmTaskStatusEnum.CANCEL.getStatus(), "系统自动取消");
         assertNull(processInstanceQueryService.getProcessInstance(processInstanceId));
     }
 
+    /**
+     * 验证 moveTaskToEnd 在 withSignTask 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testMoveTaskToEnd_withSignTask() {
         // 准备参数：task1 向前加签给用户 2，子任务未审批
@@ -1167,7 +1422,6 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Set.of(2L)).setReason("加签"));
         Task childTask = taskQueryService.getTaskListByParentTaskId(task1.getId()).get(0);
 
-        // 调用
         taskUpdateService.moveTaskToEnd(processInstanceId, "结束流程");
         // 断言：父任务、子任务都被取消，流程实例结束
         assertTaskStatus(task1.getId(), BpmTaskStatusEnum.CANCEL.getStatus(), "系统自动取消");
@@ -1176,20 +1430,28 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertNull(taskQueryService.getTask(childTask.getId()));
     }
 
+    /**
+     * 核对 processTaskTimeout 在 approve 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskTimeout_approve() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
         // 调用：task1 超时自动通过
         taskUpdateService.processTaskTimeout(processInstanceId, "task1",
                 BpmUserTaskTimeoutHandlerTypeEnum.APPROVE.getType());
-        // 断言
         assertTaskStatus(task1.getId(), BpmTaskStatusEnum.APPROVE.getStatus(), BpmReasonEnum.TIMEOUT_APPROVE.getReason());
         assertEquals("task2", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
+    /**
+     * 核对 processTaskTimeout 在 approveWithBeforeSignTask 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskTimeout_approveWithBeforeSignTask() {
         // 准备参数：task1 向前加签给用户 2，父任务等待中（没有审批人）
@@ -1211,9 +1473,13 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 parentTask.getTaskLocalVariables().get(BpmnVariableConstants.TASK_VARIABLE_STATUS));
     }
 
+    /**
+     * 验证 processTaskTimeout 在 reject 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskTimeout_reject() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
@@ -1229,6 +1495,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 流程实例相关 ==========
 
+    /**
+     * 核对 createProcessInstance 在 withTitle 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateProcessInstance_withTitle() {
         // 准备参数：开启标题设置
@@ -1245,7 +1516,6 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String processInstanceId = FlowableUtils.executeAuthenticatedUserId(1L,
                 () -> processInstanceUpdateService.createProcessInstance(1L, new BpmProcessInstanceCreateReqVO()
                         .setProcessDefinitionId(processDefinitionId).setVariables(new HashMap<>(Map.of("day", 3)))));
-        // 断言
         ProcessInstance processInstance = processInstanceQueryService.getProcessInstance(processInstanceId);
         assertEquals("用户1的两级审批，请假3天", processInstance.getName());
         assertEquals(3, runtimeService.getVariable(processInstanceId, "day"));
@@ -1256,13 +1526,16 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("task1", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
+    /**
+     * 验证 cancelProcessInstanceByStartUser 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCancelProcessInstanceByStartUser_success() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用
         processInstanceUpdateService.cancelProcessInstanceByStartUser(1L, new BpmProcessInstanceCancelReqVO()
                 .setId(processInstanceId).setReason("不想请了"));
         // 断言：流程实例取消并结束，运行中的任务被取消
@@ -1274,28 +1547,34 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertTaskStatus(task1.getId(), BpmTaskStatusEnum.CANCEL.getStatus(), BpmReasonEnum.CANCEL_BY_SYSTEM.getReason());
     }
 
+    /**
+     * 验证 cancelProcessInstanceByStartUser 在 notSelf 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCancelProcessInstanceByStartUser_notSelf() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
 
-        // 调用，并断言异常
         assertServiceException(() -> processInstanceUpdateService.cancelProcessInstanceByStartUser(2L,
                 new BpmProcessInstanceCancelReqVO().setId(processInstanceId).setReason("取消")),
                 PROCESS_INSTANCE_CANCEL_FAIL_NOT_SELF);
         assertNotNull(processInstanceQueryService.getProcessInstance(processInstanceId));
     }
 
+    /**
+     * 验证 cancelProcessInstanceByAdmin 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCancelProcessInstanceByAdmin_success() {
         // 准备参数：task1 已审批，流程处于 task2
         String processInstanceId = startProcessInstance();
         approveRunningTask(processInstanceId);
 
-        // 调用
         processInstanceUpdateService.cancelProcessInstanceByAdmin(100L, new BpmProcessInstanceCancelReqVO()
                 .setId(processInstanceId).setReason("流程配置错误"));
-        // 断言
         assertNull(processInstanceQueryService.getProcessInstance(processInstanceId));
         assertEquals(BpmProcessInstanceStatusEnum.CANCEL.getStatus(), getHistoricProcessVariable(processInstanceId,
                 BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS));
@@ -1303,9 +1582,13 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 getHistoricProcessVariable(processInstanceId, BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_REASON));
     }
 
+    /**
+     * 验证 updateProcessInstanceVariables 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateAndRemoveProcessInstanceVariables_success() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
 
         // 调用 + 断言：更新变量
@@ -1316,15 +1599,18 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertFalse(runtimeService.hasVariable(processInstanceId, "day"));
     }
 
+    /**
+     * 验证 getTodoTask 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetTodoTask_success() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
         // 调用：不传 taskId 时，按流程实例查询首个待办
         BpmTaskRespVO todoTask = taskQueryService.getTodoTask(1L, null, processInstanceId);
-        // 断言
         assertEquals(task1.getId(), todoTask.getId());
         assertEquals("一级审批", todoTask.getName());
         assertFalse(todoTask.getSignEnable());
@@ -1333,9 +1619,13 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertNull(taskQueryService.getTodoTask(2L, task1.getId(), processInstanceId));
     }
 
+    /**
+     * 验证 getTaskTodoPage 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetTaskTodoPageAndDonePage_success() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         approveRunningTask(processInstanceId);
         BpmTaskPageReqVO pageReqVO = new BpmTaskPageReqVO();
@@ -1355,6 +1645,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 状态回调相关（依赖 BpmTaskEventListener、BpmProcessInstanceEventListener） ==========
 
+    /**
+     * 核对 processCallback 在 approve 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessCallback_approve() {
         // 调用：发起流程
@@ -1381,13 +1676,16 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("business-1", event.getBusinessKey());
     }
 
+    /**
+     * 核对 rejectTask 在 reject 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessCallback_reject() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用
         taskUpdateService.rejectTask(1L, new BpmTaskRejectReqVO().setId(task1.getId()).setReason("不同意"));
         // 断言：流程完成回调发送不通过消息、状态事件，且不会误发通过消息
         verify(messageService).sendMessageWhenProcessInstanceReject(argThat(reqDTO ->
@@ -1398,12 +1696,15 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("审批不通过任务，原因：不同意", event.getReason());
     }
 
+    /**
+     * 核对 cancelProcessInstanceByStartUser 在 cancel 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessCallback_cancel() {
-        // 准备参数
         String processInstanceId = startProcessInstance();
 
-        // 调用
         processInstanceUpdateService.cancelProcessInstanceByStartUser(1L, new BpmProcessInstanceCancelReqVO()
                 .setId(processInstanceId).setReason("不想请了"));
         // 断言：取消时只发送状态事件，不发送通过、不通过消息
@@ -1414,13 +1715,17 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         verify(messageService, never()).sendMessageWhenProcessInstanceReject(any());
     }
 
+    /**
+     * 验证 cancelProcessInstanceByStartUser 在 cancelTriggerTask 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessCallback_cancelTriggerTask() {
         // 准备参数：流程停留在 receiveTask 等待节点，没有运行中的任务
         deploy("bpmn/trigger-task.bpmn20.xml");
         String processInstanceId = startProcessInstance("triggerTask");
 
-        // 调用
         processInstanceUpdateService.cancelProcessInstanceByStartUser(1L, new BpmProcessInstanceCancelReqVO()
                 .setId(processInstanceId).setReason("不想请了"));
         // 断言：流程实例结束，并发送取消的状态事件
@@ -1433,13 +1738,17 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals(BpmReasonEnum.CANCEL_PROCESS_INSTANCE_BY_START_USER.format("不想请了"), event.getReason());
     }
 
+    /**
+     * 验证 cancelProcessInstanceByAdmin 在 cancelDelayTimer 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessCallback_cancelDelayTimer() {
         // 准备参数：流程停留在延迟器，没有运行中的任务
         deploy("bpmn/delay-timer.bpmn20.xml");
         String processInstanceId = startProcessInstance("delayTimer");
 
-        // 调用
         processInstanceUpdateService.cancelProcessInstanceByAdmin(100L, new BpmProcessInstanceCancelReqVO()
                 .setId(processInstanceId).setReason("流程配置错误"));
         // 断言：流程实例结束，延迟器的定时任务一并删除，不会再推进流程
@@ -1452,6 +1761,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 自动审批相关（依赖 getSelf() 获取 Spring 代理） ==========
 
+    /**
+     * 核对 processTaskCreated 在 autoApprove 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskCreated_autoApprove() {
         // 准备参数：task1 配置为【自动通过】
@@ -1459,7 +1773,6 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 BpmUserTaskApproveTypeEnum.AUTO_APPROVE.getType());
         mockTaskWithoutCandidate("task1");
 
-        // 调用
         String processInstanceId = startProcessInstance();
         // 断言：task1 在事务结束后自动通过，流程流转到 task2
         HistoricTaskInstance task1 = getHistoricTask(processInstanceId, "task1");
@@ -1468,6 +1781,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("task2", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
+    /**
+     * 验证 getProcessInstance 在 autoReject 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskCreated_autoReject() {
         // 准备参数：task1 配置为【自动拒绝】
@@ -1475,7 +1793,6 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 BpmUserTaskApproveTypeEnum.AUTO_REJECT.getType());
         mockTaskWithoutCandidate("task1");
 
-        // 调用
         String processInstanceId = startProcessInstance();
         // 断言：task1 自动拒绝，流程实例不通过并结束
         HistoricTaskInstance task1 = getHistoricTask(processInstanceId, "task1");
@@ -1486,6 +1803,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS));
     }
 
+    /**
+     * 验证 getProcessInstance 在 autoApproveAll 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskAssigned_autoApproveAll() {
         // 准备参数：流程配置【仅审批一次，后续重复的审批节点均自动通过】
@@ -1502,6 +1824,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS));
     }
 
+    /**
+     * 验证 getProcessInstance 在 autoApproveSequent 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testProcessTaskAssigned_autoApproveSequent() {
         // 准备参数：流程配置【仅针对连续审批的节点自动通过】
@@ -1519,9 +1846,13 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 定时器超时相关（依赖 BpmTaskEventListener#timerFired） ==========
 
+    /**
+     * 验证 getProcessInstance 在 userTaskTimeoutApprove 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimerFired_userTaskTimeoutApprove() {
-        // 准备参数
         deploy("bpmn/timeout-approve.bpmn20.xml");
         String processInstanceId = startProcessInstance("timeoutApprove");
         Task task1 = getRunningTask(processInstanceId);
@@ -1535,6 +1866,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS));
     }
 
+    /**
+     * 核对 timerFired 在 userTaskTimeoutReminder 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimerFired_userTaskTimeoutReminder() {
         // 准备参数：超时处理方式改为【自动提醒】
@@ -1543,7 +1879,6 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String processInstanceId = startProcessInstance("timeoutApprove");
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用
         executeTimerJob(processInstanceId);
         // 断言：发送超时提醒，任务保持审批中
         verify(messageService).sendMessageWhenTaskTimeout(argThat(reqDTO ->
@@ -1553,6 +1888,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals(BpmTaskStatusEnum.RUNNING.getStatus(), getTaskStatus(task1.getId()));
     }
 
+    /**
+     * 验证 getProcessInstance 在 userTaskTimeoutReject 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimerFired_userTaskTimeoutReject() {
         // 准备参数：超时处理方式改为【自动拒绝】
@@ -1561,7 +1901,6 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String processInstanceId = startProcessInstance("timeoutApprove");
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用
         executeTimerJob(processInstanceId);
         // 断言：task1 超时自动拒绝，流程实例不通过并结束
         assertTaskStatus(task1.getId(), BpmTaskStatusEnum.REJECT.getStatus(), BpmReasonEnum.REJECT_TASK.getReason());
@@ -1570,6 +1909,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS));
     }
 
+    /**
+     * 核对 timerFired 在 userTaskTimeoutAutoJumpNotSimple 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimerFired_userTaskTimeoutAutoJumpNotSimple() {
         // 准备参数：BPMN 设计器的流程，超时处理方式改为【自动跳转】，没有经过 SIMPLE 模型保存的校验
@@ -1578,16 +1922,19 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String processInstanceId = startProcessInstance("timeoutApprove");
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用
         executeTimerJob(processInstanceId);
         // 断言：自动跳转仅支持 SIMPLE 设计器，不进行跳转，任务保持审批中
         assertEquals(task1.getId(), getRunningTask(processInstanceId).getId());
         assertEquals(BpmTaskStatusEnum.RUNNING.getStatus(), getTaskStatus(task1.getId()));
     }
 
+    /**
+     * 验证 createExecutionQuery 在 delayTimer 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimerFired_delayTimer() {
-        // 准备参数
         deploy("bpmn/delay-timer.bpmn20.xml");
         String processInstanceId = startProcessInstance("delayTimer");
         assertNotNull(runtimeService.createExecutionQuery().processInstanceId(processInstanceId)
@@ -1603,6 +1950,11 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 子流程相关 ==========
 
+    /**
+     * 验证 getProcessInstance 在 childProcessTimeout 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimerFired_childProcessTimeout() {
         // 准备参数：主流程发起 twoStepApprove 子流程
@@ -1621,9 +1973,13 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS));
     }
 
+    /**
+     * 验证 rejectTask 在 childProcessRejectParent 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRejectTask_childProcessRejectParent() {
-        // 准备参数
         deploy("bpmn/call-activity.bpmn20.xml");
         String parentId = startProcessInstance("callActivityParent");
         ProcessInstance child = getChildProcessInstance(parentId);
@@ -1641,9 +1997,13 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals(BpmProcessInstanceStatusEnum.REJECT.getStatus(), getProcessInstanceStatusEvent(parentId).getStatus());
     }
 
+    /**
+     * 验证 cancelProcessInstanceByStartUser 在 cancelChildProcess 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCancelProcessInstanceByStartUser_cancelChildProcess() {
-        // 准备参数
         deploy("bpmn/call-activity.bpmn20.xml");
         String parentId = startProcessInstance("callActivityParent");
         ProcessInstance child = getChildProcessInstance(parentId);
@@ -1664,9 +2024,13 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertTaskStatus(childTask.getId(), BpmTaskStatusEnum.CANCEL.getStatus(), BpmReasonEnum.CANCEL_BY_SYSTEM.getReason());
     }
 
+    /**
+     * 验证 cancelProcessInstanceByStartUser 在 childNotAllow 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCancelProcessInstanceByStartUser_childNotAllow() {
-        // 准备参数
         deploy("bpmn/call-activity.bpmn20.xml");
         String parentId = startProcessInstance("callActivityParent");
         ProcessInstance child = getChildProcessInstance(parentId);
@@ -1679,21 +2043,40 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 私有方法 ==========
 
+    /**
+     * 启动流程实例。
+     *
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private String startProcessInstance() {
         return startProcessInstance("twoStepApprove");
     }
 
+    /**
+     * 启动流程实例。
+     *
+     * @param processDefinitionKey 流程定义标识
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private String startProcessInstance(String processDefinitionKey) {
         return processInstanceUpdateService.createProcessInstance(1L, new BpmProcessInstanceCreateReqDTO()
                 .setProcessDefinitionKey(processDefinitionKey).setBusinessKey("business-1"));
     }
 
+    /**
+     * 部署流程定义。
+     *
+     * @param resource 资源
+     * @since 1.0.0
+     */
     private void deploy(String resource) {
         extraDeploymentIds.add(repositoryService.createDeployment().addClasspathResource(resource).deploy().getId());
     }
 
     /**
-     * 发起 revision-approve.bpmn20.xml 流程，并由用户 2 审批通过 task1，流转到 task2
+     * 发起 revision-approve.bpmn20.xml 流程，并由用户 2 审批通过 task1，流转到 task2。
      *
      * <p>审批人：发起人节点为用户 1，task1 或签为用户 2、用户 4，task2 为用户 3。
      * 表单：金额 amount、备注 remark、子表单 items（名称 name、价格 price）、配置 props.field 的子表单 tags（默认值 x），
@@ -1701,18 +2084,20 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
      *
      * @param formType 表单类型
      * @return 流程实例编号
+     * @since 1.0.0
      */
     private String startRevisionProcessInstance(BpmModelFormTypeEnum formType) {
         return startRevisionProcessInstance(formType, new LinkedHashSet<>(List.of(2L, 4L)), Set.of(3L));
     }
 
     /**
-     * 发起 revision-approve.bpmn20.xml 流程，见 {@link #startRevisionProcessInstance(BpmModelFormTypeEnum)}
+     * 发起 revision-approve.bpmn20.xml 流程，见 {@link #startRevisionProcessInstance(BpmModelFormTypeEnum)}。
      *
-     * @param formType     表单类型
+     * @param formType 表单类型
      * @param task1UserIds task1 的审批人。包含用户 2 时，由用户 2 审批通过 task1
      * @param task2UserIds task2 的审批人
      * @return 流程实例编号
+     * @since 1.0.0
      */
     private String startRevisionProcessInstance(BpmModelFormTypeEnum formType, Set<Long> task1UserIds, Set<Long> task2UserIds) {
         deploy("bpmn/revision-approve.bpmn20.xml");
@@ -1752,37 +2137,75 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         return processInstanceId;
     }
 
+    /**
+     * 获取修订涉及的任务编号。
+     *
+     * @param userId 用户编号
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     private List<String> getRevisionTaskIds(Long userId) {
         return taskQueryService.getRevisionTaskPage(userId, new BpmTaskPageReqVO()).getList().stream()
                 .map(Task::getId).toList();
     }
 
     /**
-     * 获得任务当前的退回修改批次，即审批详情、待办任务返回给前端的 revisionId
+     * 获取任务当前的退回修改批次，即审批详情、待办任务返回给前端的 revisionId。
+     *
+     * @param taskId 任务编号
+     * @return 任务当前的退回修改批次，即审批详情、待办任务返回给前端的 revisionId
+     * @since 1.0.0
      */
     private String getRevisionId(String taskId) {
         return (String) flowableTaskService.getVariableLocal(taskId, BpmnVariableConstants.TASK_VARIABLE_REVISION_ID);
     }
 
+    /**
+     * 验证重新提交时目标字段不可写。
+     *
+     * @param taskId 任务编号
+     * @param field 字段
+     * @param value 值
+     * @param errorField 错误字段
+     * @since 1.0.0
+     */
     private void assertResubmitFieldNotWritable(String taskId, String field, Object value, String errorField) {
         assertServiceException(() -> taskUpdateService.resubmitTask(1L, new BpmTaskResubmitReqVO().setTaskId(taskId)
                 .setRevisionId(getRevisionId(taskId)).setVariables(Collections.singletonMap(field, value))), // 允许 value 为 null
                 TASK_RESUBMIT_FIELD_NOT_WRITABLE, errorField);
     }
 
+    /**
+     * 获取子级流程实例。
+     *
+     * @param parentId 上级编号
+     * @return 子级流程实例
+     * @since 1.0.0
+     */
     private ProcessInstance getChildProcessInstance(String parentId) {
         ProcessInstance child = runtimeService.createProcessInstanceQuery().superProcessInstanceId(parentId).singleResult();
         assertNotNull(child);
         return child;
     }
 
+    /**
+     * 查询已记录的历史任务。
+     *
+     * @param processInstanceId 流程实例编号
+     * @param taskDefinitionKey 任务节点标识
+     * @return 已记录的历史任务
+     * @since 1.0.0
+     */
     private HistoricTaskInstance getHistoricTask(String processInstanceId, String taskDefinitionKey) {
         return historyService.createHistoricTaskInstanceQuery().processInstanceId(processInstanceId)
                 .taskDefinitionKey(taskDefinitionKey).singleResult();
     }
 
     /**
-     * 将流程实例上唯一的定时器转为可执行任务并立即执行，模拟定时器到期
+     * 将流程实例上唯一的定时器转为可执行任务并立即执行，模拟定时器到期。
+     *
+     * @param processInstanceId 流程实例编号
+     * @since 1.0.0
      */
     private void executeTimerJob(String processInstanceId) {
         Job timerJob = managementService.createTimerJobQuery().processInstanceId(processInstanceId).singleResult();
@@ -1791,6 +2214,13 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         managementService.executeJob(job.getId());
     }
 
+    /**
+     * 获取流程实例状态事件。
+     *
+     * @param processInstanceId 流程实例编号
+     * @return 流程实例状态事件
+     * @since 1.0.0
+     */
     private BpmProcessInstanceStatusEvent getProcessInstanceStatusEvent(String processInstanceId) {
         List<BpmProcessInstanceStatusEvent> events = applicationEvents.stream(BpmProcessInstanceStatusEvent.class)
                 .filter(event -> processInstanceId.equals(event.getId())).toList();
@@ -1798,6 +2228,14 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         return events.get(0);
     }
 
+    /**
+     * 模拟用户任务扩展元素。
+     *
+     * @param taskDefinitionKey 任务节点标识
+     * @param name 名称
+     * @param value 值
+     * @since 1.0.0
+     */
     private void mockUserTaskExtensionElement(String taskDefinitionKey, String name, Object value) {
         doAnswer(invocation -> {
             BpmnModel bpmnModel = repositoryService.getBpmnModel(invocation.getArgument(0));
@@ -1809,6 +2247,13 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         }).when(modelService).getBpmnModelByDefinitionId(anyString());
     }
 
+    /**
+     * 模拟边界事件的超时处理方式。
+     *
+     * @param boundaryEventId 边界事件编号
+     * @param handlerType 用户任务超时处理类型枚举
+     * @since 1.0.0
+     */
     private void mockBoundaryEventTimeoutHandlerType(String boundaryEventId, BpmUserTaskTimeoutHandlerTypeEnum handlerType) {
         doAnswer(invocation -> {
             BpmnModel bpmnModel = repositoryService.getBpmnModel(invocation.getArgument(0));
@@ -1822,7 +2267,10 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
     }
 
     /**
-     * 与 {@link com.ruoyi.workflow.engine.candidate.BpmTaskCandidateInvoker#calculateUsersByTask} 一致：非人工审核（自动通过、不通过）的节点不计算审批人
+     * 与 {@link com.ruoyi.workflow.engine.candidate.BpmTaskCandidateInvoker#calculateUsersByTask} 一致：非人工审核（自动通过、不通过）的节点不计算审批人。
+     *
+     * @param taskDefinitionKey 任务节点标识
+     * @since 1.0.0
      */
     private void mockTaskWithoutCandidate(String taskDefinitionKey) {
         when(taskCandidateInvoker.calculateUsersByTask(any())).thenAnswer(invocation ->
@@ -1830,34 +2278,76 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                         ? Set.of() : Set.of(1L));
     }
 
+    /**
+     * 模拟自动审批类型。
+     *
+     * @param autoApproveType BPM 自动去重的类型的枚举
+     * @since 1.0.0
+     */
     private void mockAutoApprovalType(BpmAutoApproveTypeEnum autoApproveType) {
         doAnswer(invocation -> new BpmProcessDefinitionInfoDO().setProcessDefinitionId(invocation.getArgument(0))
                 .setModelType(BpmModelTypeEnum.BPMN.getType()).setAutoApprovalType(autoApproveType.getType()))
                 .when(processDefinitionService).getProcessDefinitionInfo(anyString());
     }
 
+    /**
+     * 查询流程实例中正在执行的任务。
+     *
+     * @param processInstanceId 流程实例编号
+     * @return 流程实例中正在执行的任务
+     * @since 1.0.0
+     */
     private Task getRunningTask(String processInstanceId) {
         List<Task> tasks = taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, null);
         assertEquals(1, tasks.size());
         return tasks.get(0);
     }
 
+    /**
+     * 审批当前正在执行的任务。
+     *
+     * @param processInstanceId 流程实例编号
+     * @since 1.0.0
+     */
     private void approveRunningTask(String processInstanceId) {
         Task task = getRunningTask(processInstanceId);
         taskUpdateService.approveTask(1L, new BpmTaskApproveReqVO().setId(task.getId()).setReason("同意"));
     }
 
+    /**
+     * 读取任务状态。
+     *
+     * @param taskId 任务编号
+     * @return 任务状态
+     * @since 1.0.0
+     */
     private Integer getTaskStatus(String taskId) {
         return (Integer) taskQueryService.getHistoricTask(taskId).getTaskLocalVariables()
                 .get(BpmnVariableConstants.TASK_VARIABLE_STATUS);
     }
 
+    /**
+     * 核对任务实际状态与预期状态。
+     *
+     * @param taskId 任务编号
+     * @param status 状态
+     * @param reason 原因
+     * @since 1.0.0
+     */
     private void assertTaskStatus(String taskId, Integer status, String reason) {
         HistoricTaskInstance task = taskQueryService.getHistoricTask(taskId);
         assertEquals(status, task.getTaskLocalVariables().get(BpmnVariableConstants.TASK_VARIABLE_STATUS));
         assertEquals(reason, task.getTaskLocalVariables().get(BpmnVariableConstants.TASK_VARIABLE_REASON));
     }
 
+    /**
+     * 获取历史流程变量。
+     *
+     * @param processInstanceId 流程实例编号
+     * @param name 名称
+     * @return 历史流程变量
+     * @since 1.0.0
+     */
     private Object getHistoricProcessVariable(String processInstanceId, String name) {
         return processInstanceQueryService.getHistoricProcessInstance(processInstanceId).getProcessVariables().get(name);
     }

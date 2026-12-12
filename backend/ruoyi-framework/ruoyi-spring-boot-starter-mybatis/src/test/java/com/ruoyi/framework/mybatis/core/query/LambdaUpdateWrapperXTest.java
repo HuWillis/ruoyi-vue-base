@@ -18,22 +18,32 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link LambdaUpdateWrapperX} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class LambdaUpdateWrapperXTest {
 
+    /**
+     * 初始化表格信息。
+     *
+     * @since 1.0.0
+     */
     @BeforeAll
     public static void initTableInfo() {
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), TestDO.class);
     }
 
+    /**
+     * 验证 setNullIfAbsent 在 value 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSetNullIfAbsent_value() {
         // 调用：字段值为 null 时，追加空值更新
         LambdaUpdateWrapperX<TestDO> query = new LambdaUpdateWrapperX<TestDO>()
                 .setNullIfAbsent(TestDO::getName, null);
 
-        // 断言
         assertTrue(query.getSqlSet().startsWith("name="));
         assertEquals(1, query.getParamNameValuePairs().size());
         assertTrue(query.getParamNameValuePairs().containsValue(null));
@@ -46,14 +56,17 @@ public class LambdaUpdateWrapperXTest {
         }
     }
 
+    /**
+     * 验证 setNullIfAbsent 在 entity 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSetNullIfAbsent_entity() {
-        // 准备参数
         TestDO entity = new TestDO();
         entity.setId(7L);
         entity.setName("保留原值");
 
-        // 调用
         LambdaUpdateWrapperX<TestDO> query = new LambdaUpdateWrapperX<TestDO>()
                 .eq(TestDO::getId, entity.getId())
                 .setNullIfAbsent(entity, TestDO::getName, TestDO::getDescription);
@@ -69,12 +82,33 @@ public class LambdaUpdateWrapperXTest {
         assertTrue(query.getParamNameValuePairs().containsValue(null));
     }
 
+    /**
+     * 供 LambdaUpdateWrapperXTest 验证数据对象行为的测试类型，映射表 {@code test_update_data}。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Data
     @TableName("test_update_data")
     private static class TestDO {
 
+        /**
+         * 编号。
+         *
+         * @since 1.0.0
+         */
         private Long id;
+        /**
+         * 名称。
+         *
+         * @since 1.0.0
+         */
         private String name;
+        /**
+         * 说明。
+         *
+         * @since 1.0.0
+         */
         private String description;
     }
 

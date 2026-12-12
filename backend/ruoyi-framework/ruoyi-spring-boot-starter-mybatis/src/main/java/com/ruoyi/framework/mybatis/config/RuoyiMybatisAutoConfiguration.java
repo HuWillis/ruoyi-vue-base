@@ -35,9 +35,10 @@ import java.util.ArrayList;
 import java.util.concurrent.TimeUnit;
 
 /**
- * MyBaits 配置类
+ * MyBaits 配置类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AutoConfiguration(before = MybatisPlusAutoConfiguration.class) // 目的：先于 MyBatis Plus 自动配置，避免 @MapperScan 可能扫描不到 Mapper 打印 warn 日志
 @MapperScan(value = "${ruoyi.info.base-package}", annotationClass = Mapper.class,
@@ -54,6 +55,12 @@ public class RuoyiMybatisAutoConfiguration {
         JacksonTypeHandler.setObjectMapper(JsonUtils.getObjectMapper());
     }
 
+    /**
+     * 装配MyBatis-Plus查询和更新拦截器链。
+     *
+     * @return 交由 Spring 管理的 MybatisPlusInterceptor 实例
+     * @since 1.0.0
+     */
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor mybatisPlusInterceptor = new MybatisPlusInterceptor();
@@ -63,21 +70,38 @@ public class RuoyiMybatisAutoConfiguration {
         // 锁定读插件：需要位于末尾，在租户、数据权限、分页等插件改写 SQL 之后，改写 SQL Server 的行锁
         mybatisPlusInterceptor.addInnerInterceptor(new ForUpdateInnerInterceptor());
         // ↓↓↓ 按需开启，可能会影响到 updateBatch 的地方：例如说文件配置管理 ↓↓↓
-        // mybatisPlusInterceptor.addInnerInterceptor(new BlockAttackInnerInterceptor()); // 拦截没有指定条件的 update 和 delete 语句
         return mybatisPlusInterceptor;
     }
 
+    /**
+     * 在写入记录时填充创建与更新审计字段。
+     *
+     * @return 交由 Spring 管理的 MetaObjectHandler 实例
+     * @since 1.0.0
+     */
     @Bean
     public MetaObjectHandler defaultMetaObjectHandler() {
         return new DefaultDBFieldHandler(); // 自动填充参数类
     }
 
+    /**
+     * 向Mapper注入工程扩展的SQL方法。
+     *
+     * @return 交由 Spring 管理的 ISqlInjector 实例
+     * @since 1.0.0
+     */
     @Bean
     @Primary // 特殊：使用 @Primary 的原因，避免 MyBatis Plus Join 再创建 MPJSqlInjector 包装它
     public ISqlInjector ruoyiSqlInjector() {
         return new RuoyiSqlInjector(); // selectMaps 的结果行，使用 CaseInsensitiveResultMap
     }
 
+    /**
+     * 配置结果映射的列名大小写兼容处理。
+     *
+     * @return 交由 Spring 管理的 ConfigurationCustomizer 实例
+     * @since 1.0.0
+     */
     @Bean
     public ConfigurationCustomizer caseInsensitiveResultMapConfigurationCustomizer() {
         // 注册 CaseInsensitiveResultMap 的 resultMap，用于注解 SQL 的 @ResultMap
@@ -85,10 +109,17 @@ public class RuoyiMybatisAutoConfiguration {
                 CaseInsensitiveResultMap.RESULT_MAP_ID, CaseInsensitiveResultMap.class, new ArrayList<>()).build());
     }
 
-    // TODO @AI：我们能不能不解决这个问题，先留个 TODO 在哪里记录下，等神通的驱动解决 ；（毕竟它是少数者）
+    // 我们能不能不解决这个问题，先留个 TODO 在哪里记录下，等神通的驱动解决 ；（毕竟它是少数者）
     // TODO 神通：等待神通 7.0.14 / oscarJDBC8-4.1.152（元数据 7.20）后续驱动修复 typed LocalDateTime 毫秒误读、跨时区写入偏移及 DST gap 读取；
     //  项目先沿用 MyBatis 默认的 LocalDateTimeTypeHandler，升级驱动后需用真实访谈入口与小数秒、跨时区读写验证，不承诺升级已修复
 
+    /**
+     * 根据数据库类型选择主键生成器。
+     *
+     * @param environment Spring运行环境
+     * @return 交由 Spring 管理的 IKeyGenerator 实例
+     * @since 1.0.0
+     */
     @Bean
     @ConditionalOnProperty(prefix = "mybatis-plus.global-config.db-config", name = "id-type", havingValue = "INPUT")
     public IKeyGenerator keyGenerator(ConfigurableEnvironment environment) {
@@ -113,6 +144,13 @@ public class RuoyiMybatisAutoConfiguration {
         throw new IllegalArgumentException(StrUtil.format("DbType{} 找不到合适的 IKeyGenerator 实现类", dbType));
     }
 
+    /**
+     * 为JSON字段类型处理器配置Jackson映射器。
+     *
+     * @param objectMappers JSON映射器集合
+     * @return 交由 Spring 管理的 SmartInitializingSingleton 实例
+     * @since 1.0.0
+     */
     @Bean
     public SmartInitializingSingleton jacksonTypeHandlerInitializer(ObjectProvider<ObjectMapper> objectMappers) {
         // 特殊：所有单例初始化后，设置 JacksonTypeHandler 的 ObjectMapper，优先唯一或 @Primary 的 ObjectMapper，否则使用 JsonUtils 的

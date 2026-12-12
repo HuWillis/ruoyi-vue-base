@@ -22,87 +22,120 @@ import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.PROCESS_LIS
 /**
  * {@link BpmProcessListenerServiceImpl} 的单元测试类
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Import(BpmProcessListenerServiceImpl.class)
 public class BpmProcessListenerServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 流程监听器服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessListenerServiceImpl processListenerService;
+    /**
+     * BPM 流程监听器数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessListenerMapper processListenerMapper;
 
+    /**
+     * 逐项核对 createProcessListener 在 class_success 场景下处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateProcessListener_class_success() {
-        // 准备参数
         BpmProcessListenerSaveReqVO reqVO = randomRequest()
                 .setType(BpmProcessListenerTypeEnum.EXECUTION.getType())
                 .setValueType(BpmProcessListenerValueTypeEnum.CLASS.getType())
                 .setValue("com.ruoyi.workflow.engine.listener.demo.exection.DemoDelegateClassExecutionListener");
 
-        // 调用
         Long listenerId = processListenerService.createProcessListener(reqVO);
-        // 断言
         Assertions.assertNotNull(listenerId);
         AssertUtils.assertPojoEquals(reqVO, processListenerMapper.selectById(listenerId));
     }
 
+    /**
+     * 验证 createProcessListener 在 expression_success 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateProcessListener_expression_success() {
-        // 准备参数
         BpmProcessListenerSaveReqVO reqVO = randomRequest()
                 .setValueType(BpmProcessListenerValueTypeEnum.EXPRESSION.getType()).setValue("${listener.handle}");
 
-        // 调用
         Long listenerId = processListenerService.createProcessListener(reqVO);
-        // 断言
         Assertions.assertNotNull(listenerId);
     }
 
+    /**
+     * 验证 createProcessListener 在 classNotFound 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateProcessListener_classNotFound() {
-        // 准备参数
         BpmProcessListenerSaveReqVO reqVO = randomRequest().setValueType(BpmProcessListenerValueTypeEnum.CLASS.getType())
                 .setValue("com.ruoyi.workflow.NotExistsListener");
 
-        // 调用，并断言异常
         AssertUtils.assertServiceException(() -> processListenerService.createProcessListener(reqVO),
                 PROCESS_LISTENER_CLASS_NOT_FOUND, reqVO.getValue());
     }
 
+    /**
+     * 验证 createProcessListener 在 classNotImplements 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateProcessListener_classNotImplements() {
-        // 准备参数
         BpmProcessListenerSaveReqVO reqVO = randomRequest().setValueType(BpmProcessListenerValueTypeEnum.CLASS.getType())
                 .setValue(String.class.getName());
 
-        // 调用，并断言异常
         AssertUtils.assertServiceException(() -> processListenerService.createProcessListener(reqVO),
                 PROCESS_LISTENER_CLASS_IMPLEMENTS_ERROR, reqVO.getValue(),
                 org.flowable.engine.delegate.TaskListener.class.getName());
     }
 
+    /**
+     * 验证 createProcessListener 在 expressionInvalid 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateProcessListener_expressionInvalid() {
-        // 准备参数
         BpmProcessListenerSaveReqVO reqVO = randomRequest().setValueType(BpmProcessListenerValueTypeEnum.EXPRESSION.getType())
                 .setValue("listener.handle");
 
-        // 调用，并断言异常
         AssertUtils.assertServiceException(() -> processListenerService.createProcessListener(reqVO),
                 PROCESS_LISTENER_EXPRESSION_INVALID, reqVO.getValue());
     }
 
+    /**
+     * 验证 deleteProcessListener 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteProcessListener_notExists() {
-        // 准备参数
         Long id = RandomUtils.randomLongId();
 
-        // 调用，并断言异常
         AssertUtils.assertServiceException(() -> processListenerService.deleteProcessListener(id),
                 PROCESS_LISTENER_NOT_EXISTS);
     }
 
+    /**
+     * 为测试构造请求对象。
+     *
+     * @return 管理端BPM 流程监听器新增/修改
+     * @since 1.0.0
+     */
     private static BpmProcessListenerSaveReqVO randomRequest() {
         return RandomUtils.randomPojo(BpmProcessListenerSaveReqVO.class, o -> {
             o.setStatus(CommonStatusEnum.ENABLE.getStatus());

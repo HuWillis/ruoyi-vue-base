@@ -73,7 +73,17 @@ defineOptions({
   name: 'RouterNodeConfig'
 })
 const message = useMessage() // 消息弹窗
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
     required: true
@@ -87,13 +97,44 @@ const currentNode = useWatchNode(props)
 // 节点名称
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.ROUTER_BRANCH_NODE)
 const routerGroups = ref<RouterSetting[]>([])
-const nodeOptions = ref<Array<{ label: string; value: string }>>([])
+const nodeOptions = ref<
+  Array<{
+    /**
+     * 界面显示的标签。
+     *
+     * @since 1.0.0
+     */
+    label: string
+    /**
+     * 当前取值。
+     *
+     * @since 1.0.0
+     */
+    value: string
+  }>
+>([])
+/**
+ * 条件引用。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type ConditionRef = ComponentPublicInstance & {
+  /**
+   * 校验。
+   *
+   * @since 1.0.0
+   */
   validate?: () => Promise<boolean>
 }
 const conditionRef = ref<Array<ConditionRef | Element | null>>([])
 
-/** 保存配置 */
+/**
+ * 保存配置。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const saveConfig = async () => {
   // 校验表单
   let valid = true
@@ -111,7 +152,12 @@ const saveConfig = async () => {
   settingVisible.value = false
   return true
 }
-// 显示路由分支节点配置， 由父组件传过来
+/**
+ * 显示路由分支节点配置， 由父组件传过来。
+ *
+ * @param node - 当前节点
+ * @since 1.0.0
+ */
 const showRouteNodeConfig = (node: SimpleFlowNode) => {
   getRouterNode(processNodeTree?.value)
   routerGroups.value = []
@@ -121,6 +167,12 @@ const showRouteNodeConfig = (node: SimpleFlowNode) => {
   }
 }
 
+/**
+ * 生成当前选项的显示文本。
+ *
+ * @returns 生成当前选项的显示文本
+ * @since 1.0.0
+ */
 const getShowText = () => {
   if (!routerGroups.value || !Array.isArray(routerGroups.value) || routerGroups.value.length <= 0) {
     message.warning('请配置路由！')
@@ -149,6 +201,11 @@ const getShowText = () => {
   return `${routerGroups.value.length}条路由分支`
 }
 
+/**
+ * 添加路由分组。
+ *
+ * @since 1.0.0
+ */
 const addRouterGroup = () => {
   routerGroups.value.push({
     nodeId: '',
@@ -172,11 +229,22 @@ const addRouterGroup = () => {
   })
 }
 
+/**
+ * 删除路由分组。
+ *
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const deleteRouterGroup = (index: number) => {
   routerGroups.value.splice(index, 1)
 }
 
-// 递归获取所有节点
+/**
+ * 递归获取所有节点。
+ *
+ * @param node - 当前节点
+ * @since 1.0.0
+ */
 const getRouterNode = (node?: SimpleFlowNode) => {
   // TODO 最好还需要满足以下要求
   // 并行分支、包容分支内部节点不能跳转到外部节点

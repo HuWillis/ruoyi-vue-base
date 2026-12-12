@@ -182,23 +182,88 @@ import PrintDialog from './PrintDialog.vue'
 
 defineOptions({ name: 'BpmProcessInstanceDetail' })
 useFormCreate() // 按需安装 form-create，需在渲染表单之前
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps<{
-  id: string // 流程实例的编号
-  taskId?: string // 任务编号
-  activityId?: string //流程活动编号，用于抄送查看
+  /**
+   * 流程实例的编号。
+   *
+   * @since 1.0.0
+   */
+  id: string
+  /**
+   * 任务编号。
+   *
+   * @since 1.0.0
+   */
+  taskId?: string
+  /**
+   * 流程活动编号，用于抄送查看。
+   *
+   * @since 1.0.0
+   */
+  activityId?: string
 }>()
 const message = useMessage() // 消息弹窗
 const { push, currentRoute } = useRouter() // 路由
 const { delView } = useTagsViewStore() // 视图操作
-const revisionTaskId = ref<string>() // 退回修改中的任务编号：当前用户是修改人时，由后端返回
-const revisionId = ref<string>() // 退回修改的批次编号：重新提交时传递，避免过期的页面提交
-const resubmitLoading = ref(false) // 重新提交的加载中
-const processInstanceLoading = ref(false) // 流程实例的加载中
-const processInstance = ref<any>({}) // 流程实例
-const processDefinition = ref<any>({}) // 流程定义
-const processModelView = ref<any>({}) // 流程模型视图
-const operationButtonRef = ref() // 操作按钮组件 ref
-const commentListRef = ref() // 评论列表组件 ref
+/**
+ * 退回修改中的任务编号：当前用户是修改人时，由后端返回。
+ *
+ * @since 1.0.0
+ */
+const revisionTaskId = ref<string>()
+/**
+ * 退回修改的批次编号：重新提交时传递，避免过期的页面提交。
+ *
+ * @since 1.0.0
+ */
+const revisionId = ref<string>()
+/**
+ * 重新提交的加载中。
+ *
+ * @since 1.0.0
+ */
+const resubmitLoading = ref(false)
+/**
+ * 流程实例的加载中。
+ *
+ * @since 1.0.0
+ */
+const processInstanceLoading = ref(false)
+/**
+ * 流程实例。
+ *
+ * @since 1.0.0
+ */
+const processInstance = ref<any>({})
+/**
+ * 流程定义。
+ *
+ * @since 1.0.0
+ */
+const processDefinition = ref<any>({})
+/**
+ * 流程模型视图。
+ *
+ * @since 1.0.0
+ */
+const processModelView = ref<any>({})
+/**
+ * 操作按钮组件 ref。
+ *
+ * @since 1.0.0
+ */
+const operationButtonRef = ref()
+/**
+ * 评论列表组件 ref。
+ *
+ * @since 1.0.0
+ */
+const commentListRef = ref()
 const auditIconsMap = {
   [TaskStatusEnum.RUNNING]: runningSvg,
   [TaskStatusEnum.APPROVE]: approveSvg,
@@ -206,18 +271,36 @@ const auditIconsMap = {
   [TaskStatusEnum.CANCEL]: cancelSvg
 }
 
-// ========== 申请信息 ==========
+/**
+ * ========== 申请信息 ==========。
+ *
+ * @since 1.0.0
+ */
 const fApi = ref<FormCreateApi>() //
+/**
+ * 流程实例的表单详情。
+ *
+ * @since 1.0.0
+ */
 const detailForm = ref({
   rule: [],
   option: {},
   value: {}
-}) // 流程实例的表单详情
+})
 
 const writableFields: Array<string> = [] // 表单可以编辑的字段
-const fieldsPermission = ref<Record<string, string>>() // 表单字段权限，打印时沿用
+/**
+ * 表单字段权限，打印时沿用。
+ *
+ * @since 1.0.0
+ */
+const fieldsPermission = ref<Record<string, string>>()
 
-/** 获得详情 */
+/**
+ * 获得详情。
+ *
+ * @since 1.0.0
+ */
 const getDetail = () => {
   // 获得审批详情
   getApprovalDetail()
@@ -225,10 +308,23 @@ const getDetail = () => {
   getProcessModelView()
 }
 
-/** 加载流程实例 */
+/**
+ * 加载流程实例。
+ *
+ * @since 1.0.0
+ */
 const BusinessFormComponent = ref<any>(null) // 异步组件
-/** 获取审批详情 */
+/**
+ * 获取审批详情。
+ *
+ * @since 1.0.0
+ */
 const activityNodes = ref<ProcessInstanceApi.ApprovalNodeInfo[]>([]) // 审批节点信息
+/**
+ * 获取审批详情。
+ *
+ * @since 1.0.0
+ */
 const getApprovalDetail = async () => {
   processInstanceLoading.value = true
   try {
@@ -299,7 +395,11 @@ const getApprovalDetail = async () => {
   }
 }
 
-/** 获取流程模型视图*/
+/**
+ * 获取流程模型视图。
+ *
+ * @since 1.0.0
+ */
 const getProcessModelView = async () => {
   if (BpmModelType.BPMN === processDefinition.value?.modelType) {
     // 重置，解决 BPMN 流程图刷新不会重新渲染问题
@@ -313,7 +413,13 @@ const getProcessModelView = async () => {
   }
 }
 
-/** 设置表单权限 */
+/**
+ * 设置表单权限。
+ *
+ * @param field - 绑定的数据字段
+ * @param permission - 待校验的权限标识
+ * @since 1.0.0
+ */
 const setFieldPermission = (field: string, permission: string) => {
   if (permission === FieldPermissionType.READ) {
     fApi.value?.disabled(true, field)
@@ -330,7 +436,11 @@ const setFieldPermission = (field: string, permission: string) => {
   }
 }
 
-/** 操作成功后刷新 */
+/**
+ * 重新加载当前数据。
+ *
+ * @since 1.0.0
+ */
 const refresh = () => {
   // 重新获取详情
   getDetail()
@@ -338,7 +448,11 @@ const refresh = () => {
   commentListRef.value?.getList()
 }
 
-/** 退回修改后，重新提交 */
+/**
+ * 退回修改后，重新提交。
+ *
+ * @since 1.0.0
+ */
 const handleResubmit = async () => {
   if (!revisionTaskId.value) {
     return
@@ -376,16 +490,33 @@ const handleResubmit = async () => {
   }
 }
 
-/** 处理打印 */
+/**
+ * 处理打印。
+ *
+ * @since 1.0.0
+ */
 const printRef = ref()
+/**
+ * 处理打印。
+ *
+ * @since 1.0.0
+ */
 const handlePrint = async () => {
   printRef.value.open(props.id, fieldsPermission.value)
 }
 
-/** 当前的 Tab */
+/**
+ * 当前的 Tab。
+ *
+ * @since 1.0.0
+ */
 const activeTab = ref('form')
 
-/** 初始化 */
+/**
+ * 初始化。
+ *
+ * @since 1.0.0
+ */
 const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
 onMounted(async () => {
   getDetail()

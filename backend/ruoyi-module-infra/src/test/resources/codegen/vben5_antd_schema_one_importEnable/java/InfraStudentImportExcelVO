@@ -9,7 +9,10 @@ import com.ruoyi.framework.excel.core.annotations.DictFormat;
 import com.ruoyi.framework.excel.core.convert.DictConvert;
 
 /**
- * 学生 Excel 导入 VO
+ * 学生导入表格的行数据
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Data
 @Builder
@@ -17,29 +20,69 @@ import com.ruoyi.framework.excel.core.convert.DictConvert;
 @NoArgsConstructor
 public class InfraStudentImportExcelVO {
 
+    /**
+     * 名字。
+     *
+     * @since 1.0.0
+     */
     @ExcelProperty("名字")
     private String name;
 
+    /**
+     * 简介。
+     *
+     * @since 1.0.0
+     */
     @ExcelProperty("简介")
     private String description;
 
+    /**
+     * 出生日期。
+     *
+     * @since 1.0.0
+     */
     @ExcelProperty("出生日期")
     private LocalDateTime birthday;
 
+    /**
+     * 性别。
+     *
+     * @since 1.0.0
+     */
     @ExcelProperty(value = "性别", converter = DictConvert.class)
-    @DictFormat("system_user_sex") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat("system_user_sex")
     private Integer sex;
 
+    /**
+     * 是否有效。
+     *
+     * @since 1.0.0
+     */
     @ExcelProperty(value = "是否有效", converter = DictConvert.class)
-    @DictFormat("infra_boolean_string") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat("infra_boolean_string")
     private Boolean enabled;
 
+    /**
+     * 头像。
+     *
+     * @since 1.0.0
+     */
     @ExcelProperty("头像")
     private String avatar;
 
+    /**
+     * 附件。
+     *
+     * @since 1.0.0
+     */
     @ExcelProperty("附件")
     private String video;
 
+    /**
+     * 备注。
+     *
+     * @since 1.0.0
+     */
     @ExcelProperty("备注")
     private String memo;
 

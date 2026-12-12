@@ -22,22 +22,40 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 自定义的【单个】流程任务的 assignee 负责人的分配
+ * 自定义的【单个】流程任务的 assignee 负责人的分配。
+ *
  * 第一步，基于分配规则，计算出分配任务的【单个】候选人。如果找不到，则直接报业务异常，不继续执行后续的流程；
  * 第二步，随机选择一个候选人，则选择作为 assignee 负责人。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class BpmUserTaskActivityBehavior extends UserTaskActivityBehavior {
 
+    /**
+     * 根据节点配置选择候选人计算策略。
+     *
+     * @since 1.0.0
+     */
     @Setter
     private BpmTaskCandidateInvoker taskCandidateInvoker;
 
+    /**
+     * 创建 BpmUserTaskActivityBehavior 实例并初始化用户任务。
+     *
+     * @param userTask BPMN UserTask 用户任务
+     * @since 1.0.0
+     */
     public BpmUserTaskActivityBehavior(UserTask userTask) {
         super(userTask);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     protected void handleAssignments(TaskService taskService, String assignee, String owner,
@@ -51,6 +69,13 @@ public class BpmUserTaskActivityBehavior extends UserTaskActivityBehavior {
         }
     }
 
+    /**
+     * 计算任务候选人用户。
+     *
+     * @param execution 流程执行上下文
+     * @return 当前节点的候选用户编号集合，无结果时为 null
+     * @since 1.0.0
+     */
     private Long calculateTaskCandidateUsers(DelegateExecution execution) {
         // 情况一，如果是多实例的任务，例如说会签、或签等情况，则从 Variable 中获取。
         // 顺序审批可见 BpmSequentialMultiInstanceBehavior，并发审批可见 BpmSequentialMultiInstanceBehavior
@@ -72,6 +97,11 @@ public class BpmUserTaskActivityBehavior extends UserTaskActivityBehavior {
         return CollUtil.get(candidateUserIds, index);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void handleCategory(CreateUserTaskBeforeContext beforeContext, ExpressionManager expressionManager,
                                   TaskEntity task, DelegateExecution execution) {

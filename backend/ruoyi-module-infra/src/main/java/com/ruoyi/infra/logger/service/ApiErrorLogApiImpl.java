@@ -9,17 +9,28 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Resource;
 
 /**
- * API 访问日志的 API 接口
+ * API 访问日志的跨模块接口。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class ApiErrorLogApiImpl implements ApiErrorLogCommonApi {
 
+    /**
+     * API 错误日志服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ApiErrorLogService apiErrorLogService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void createApiErrorLog(ApiErrorLogCreateReqDTO createDTO) {
         apiErrorLogService.createApiErrorLog(createDTO);

@@ -1,7 +1,9 @@
 /**
- * 基于 mzt-log 框架
+ * 基于 mzt-log 框架。
+ *
  * 实现操作日志功能
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 package com.ruoyi.framework.operatelog;

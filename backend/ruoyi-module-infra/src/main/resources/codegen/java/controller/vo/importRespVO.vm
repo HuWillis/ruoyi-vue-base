@@ -6,17 +6,38 @@ import lombok.Data;
 
 import java.util.Map;
 
+/**
+ * ${sceneEnum.name} - ${table.classComment}导入响应数据。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Schema(description = "${sceneEnum.name} - ${table.classComment}导入 Response VO")
 @Data
 @Builder
 public class ${sceneEnum.prefixClass}${table.className}ImportRespVO {
 
+    /**
+     * 创建成功的数量。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "创建成功的数量", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     private Integer successCount;
 
+    /**
+     * 导入失败的数量。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "导入失败的数量", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Integer failureCount;
 
+    /**
+     * 导入失败的数据集合，按行号记录失败原因。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "导入失败的数据集合，key 为行号，value 为失败原因", requiredMode = Schema.RequiredMode.REQUIRED)
     private Map<Integer, String> failureRows;
 

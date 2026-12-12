@@ -28,14 +28,15 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import static com.ruoyi.common.model.CommonResult.success;
 
 /**
- * SSE 连接的 Controller
+ * SSE 连接的 Controller。
  *
  * 1. 路径与 WebSocket 的 /infra/ws 一样不带 /admin-api、/app-api 前缀，管理端和用户端共用；需要登录，由 TokenAuthenticationFilter 认证，
  *    token 优先从 Authorization 请求头读取，兼容 ?token= 参数（原生 EventSource 无法设置请求头）
  * 2. userType、tenantId 只取自 LoginUser，忽略请求参数和 tenant-id 请求头，防止跨租户订阅
  * 3. 只在 ruoyi.sse.enable=true 时注册
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @RestController
 @RequestMapping("${ruoyi.sse.path:/infra/sse}")
@@ -43,21 +44,41 @@ import static com.ruoyi.common.model.CommonResult.success;
 @Slf4j
 public class SseController {
 
+    /**
+     * 请求头最后一个事件编号。
+     *
+     * @since 1.0.0
+     */
     private static final String HEADER_LAST_EVENT_ID = "Last-Event-ID";
     /**
-     * 客户端编号的格式：1-64 位字母、数字、下划线、中划线
+     * 客户端编号的格式：1-64 位字母、数字、下划线、中划线。
+     *
+     * @since 1.0.0
      */
     private static final String CLIENT_ID_REGEX = "^[A-Za-z0-9_-]{1,64}$";
 
+    /**
+     * 维护已建立的会话及其用户关联。
+     *
+     * @since 1.0.0
+     */
     private final SseEmitterSessionManager sessionManager;
 
+    /**
+     * SSE 配置项。
+     *
+     * @since 1.0.0
+     */
     private final SseProperties sseProperties;
 
     /**
-     * 建立 SSE 连接
+     * 建立 SSE 连接。
      *
      * @param clientId 客户端编号，由前端为每个标签页生成；同一客户端重连时替换旧连接
      * @param lastEventId 浏览器重连时携带的最后事件编号，v1 只记录日志，不补发
+     * @param request 当前 HTTP 请求
+     * @return 已建立的连接
+     * @since 1.0.0
      */
     @GetMapping("/connect")
     public ResponseEntity<SseEmitter> connect(@RequestParam(value = "clientId", required = false) String clientId,
@@ -115,11 +136,13 @@ public class SseController {
     }
 
     /**
-     * 主动关闭 SSE 连接
+     * 主动关闭 SSE 连接。
      *
      * 只能关闭当前登录用户自己的连接。集群部署时，请求可能落到其它节点，此时返回 false，前端仍需在本地中止连接
      *
      * @param connectionId 连接编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
      */
     @PostMapping("/close")
     public CommonResult<Boolean> close(@RequestParam("connectionId") String connectionId) {
@@ -148,10 +171,11 @@ public class SseController {
     }
 
     /**
-     * 脱敏请求地址中的 token 参数，避免令牌进入日志
+     * 脱敏请求地址中的 token 参数，避免令牌进入日志。
      *
      * @param request 请求
      * @return 脱敏后的请求地址
+     * @since 1.0.0
      */
     static String maskToken(HttpServletRequest request) {
         String query = request.getQueryString();
@@ -161,6 +185,13 @@ public class SseController {
         return request.getRequestURI() + "?" + maskTokenQuery(query);
     }
 
+    /**
+     * 隐藏查询参数中的令牌值。
+     *
+     * @param query 查询条件
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     static String maskTokenQuery(String query) {
         return query.replaceAll("(?i)(^|&)(token|access_token)=[^&]*", "$1$2=***");
     }

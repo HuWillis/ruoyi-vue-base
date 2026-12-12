@@ -12,20 +12,36 @@ import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getL
 import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.skipPermissionCheck;
 
 /**
- * 默认的 {@link SecurityFrameworkService} 实现类
+ * 默认的 {@link SecurityFrameworkService} 实现类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AllArgsConstructor
 public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
 
+    /**
+     * 权限跨模块接口。
+     *
+     * @since 1.0.0
+     */
     private final PermissionCommonApi permissionApi;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean hasPermission(String permission) {
         return hasAnyPermissions(permission);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean hasAnyPermissions(String... permissions) {
         // 特殊：跨租户访问
@@ -41,11 +57,21 @@ public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
         return permissionApi.hasAnyPermissions(userId, permissions);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean hasRole(String role) {
         return hasAnyRoles(role);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean hasAnyRoles(String... roles) {
         // 特殊：跨租户访问
@@ -61,11 +87,21 @@ public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
         return permissionApi.hasAnyRoles(userId, roles);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean hasScope(String scope) {
         return hasAnyScopes(scope);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean hasAnyScopes(String... scope) {
         // 特殊：跨租户访问

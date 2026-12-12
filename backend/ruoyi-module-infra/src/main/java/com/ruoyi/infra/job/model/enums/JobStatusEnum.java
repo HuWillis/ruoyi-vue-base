@@ -9,33 +9,44 @@ import java.util.Collections;
 import java.util.Set;
 
 /**
- * 任务状态的枚举
+ * 任务状态的枚举。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Getter
 @AllArgsConstructor
 public enum JobStatusEnum {
 
     /**
-     * 初始化中
+     * 初始化中。
+     *
+     * @since 1.0.0
      */
     INIT(0, Collections.emptySet()),
     /**
-     * 开启
+     * 开启。
+     *
+     * @since 1.0.0
      */
     NORMAL(1, Sets.newHashSet(Constants.STATE_WAITING, Constants.STATE_ACQUIRED, Constants.STATE_BLOCKED)),
     /**
-     * 暂停
+     * 暂停。
+     *
+     * @since 1.0.0
      */
     STOP(2, Sets.newHashSet(Constants.STATE_PAUSED, Constants.STATE_PAUSED_BLOCKED));
 
     /**
-     * 状态
+     * 状态。
+     *
+     * @since 1.0.0
      */
     private final Integer status;
     /**
-     * 对应的 Quartz 触发器的状态集合
+     * 对应的 Quartz 触发器的状态集合。
+     *
+     * @since 1.0.0
      */
     private final Set<String> quartzStates;
 

@@ -12,113 +12,159 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 针对 MyBatis Plus 的 {@link DbType} 增强，补充更多信息
+ * 针对 MyBatis Plus 的 {@link DbType} 增强，补充更多信息。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Getter
 @AllArgsConstructor
 public enum DbTypeEnum {
 
     /**
-     * H2
+     * H2。
+     *
+     * @since 1.0.0
      */
     H2(DbType.H2, "H2", "POSITION(',' || CAST(#{value} AS VARCHAR) || ',' IN ',' || #{column} || ',') > 0"),
 
     /**
-     * MySQL
+     * MySQL。
+     *
+     * @since 1.0.0
      */
     MY_SQL(DbType.MYSQL, "MySQL", "FIND_IN_SET(#{value}, #{column}) <> 0"),
 
     /**
-     * MariaDB
+     * MariaDB。
      *
      * MariaDB Connector/J 3.x（jdbc:mariadb:）使用的 ProductName 为 MariaDB；使用 MySQL 驱动连接时为 MySQL，按 {@link #MY_SQL} 处理
+     *
+     * @since 1.0.0
      */
     MARIA_DB(DbType.MARIADB, "MariaDB", "FIND_IN_SET(#{value}, #{column}) <> 0"),
 
     /**
-     * Oracle
+     * Oracle。
+     *
+     * @since 1.0.0
      */
     ORACLE(DbType.ORACLE, "Oracle", "INSTR(',' || #{column} || ',', ',' || #{value} || ',') > 0"),
 
     /**
-     * PostgreSQL
+     * PostgreSQL。
      *
      * 华为 openGauss（PostgreSQL JDBC 驱动）、MogDB（io.mogdb 的 openGauss JDBC 驱动）使用 ProductName 与 PostgreSQL 相同
+     *
+     * @since 1.0.0
      */
     POSTGRE_SQL(DbType.POSTGRE_SQL, "PostgreSQL", "POSITION(',' || CAST(#{value} AS VARCHAR) || ',' IN ',' || #{column} || ',') > 0"),
 
     /**
-     * SQL Server
+     * SQL Server。
+     *
+     * @since 1.0.0
      */
     SQL_SERVER(DbType.SQL_SERVER, "Microsoft SQL Server", "CHARINDEX(',' + CAST(#{value} AS varchar(255)) + ',', ',' + #{column} + ',') > 0"),
     /**
-     * SQL Server 2005
+     * SQL Server 2005。
+     *
+     * @since 1.0.0
      */
     SQL_SERVER2005(DbType.SQL_SERVER2005, "Microsoft SQL Server 2005", "CHARINDEX(',' + CAST(#{value} AS varchar(255)) + ',', ',' + #{column} + ',') > 0"),
 
     /**
-     * 达梦
+     * 达梦。
+     *
+     * @since 1.0.0
      */
     DM(DbType.DM, "DM DBMS", "FIND_IN_SET(#{value}, #{column}) <> 0"),
 
     /**
-     * 人大金仓
+     * 人大金仓。
+     *
+     * @since 1.0.0
      */
     KINGBASE_ES(DbType.KINGBASE_ES, "KingbaseES", "POSITION(',' || CAST(#{value} AS VARCHAR) || ',' IN ',' || #{column} || ',') > 0"),
 
     /**
-     * OceanBase
+     * OceanBase。
+     *
+     * @since 1.0.0
      */
     OCEAN_BASE(DbType.OCEAN_BASE, "OceanBase", "FIND_IN_SET(#{value}, #{column}) <> 0"),
 
     /**
-     * 华为 GaussDB
+     * 华为 GaussDB。
      *
      * 原生驱动（jdbc:gaussdb:）使用的 ProductName 为 GaussDB，需要使用 PG 兼容模式（DBCOMPATIBILITY = 'PG'）创建的数据库
+     *
+     * @since 1.0.0
      */
     GAUSS_DB(DbType.GAUSS_DB, "GaussDB", "POSITION(',' || CAST(#{value} AS VARCHAR) || ',' IN ',' || #{column} || ',') > 0"),
 
     /**
-     * openGauss
+     * openGauss。
      *
      * org.opengauss 的 openGauss JDBC 驱动（jdbc:opengauss:）使用的 ProductName 为 openGauss，连接 MogDB 时也是如此；
      * 需要使用 PG 兼容模式（DBCOMPATIBILITY = 'PG'）创建的数据库
+     *
+     * @since 1.0.0
      */
     OPENGAUSS(DbType.OPENGAUSS, "openGauss", "POSITION(',' || CAST(#{value} AS VARCHAR) || ',' IN ',' || #{column} || ',') > 0"),
 
     /**
-     * 神通
+     * 神通。
      *
      * 没有 FIND_IN_SET 函数；CAST(... AS VARCHAR) 不指定长度时为 VARCHAR(1)，所以不使用 CAST
+     *
+     * @since 1.0.0
      */
     OSCAR(DbType.OSCAR, "OSCAR", "POSITION(',' || #{value} || ',' IN ',' || #{column} || ',') > 0")
 
     ;
 
+    /**
+     * 按名称建立的索引。
+     *
+     * @since 1.0.0
+     */
     public static final Map<String, DbTypeEnum> MAP_BY_NAME = Arrays.stream(values())
             .collect(Collectors.toMap(DbTypeEnum::getProductName, Function.identity()));
 
+    /**
+     * 按MyBatis-Plus数据库类型建立的索引。
+     *
+     * @since 1.0.0
+     */
     public static final Map<DbType, DbTypeEnum> MAP_BY_MP = Arrays.stream(values())
             .collect(Collectors.toMap(DbTypeEnum::getMpDbType, Function.identity()));
 
     /**
-     * MyBatis Plus 类型
+     * MyBatis Plus 类型。
+     *
+     * @since 1.0.0
      */
     private final DbType mpDbType;
     /**
-     * 数据库产品名
+     * 数据库产品名。
+     *
+     * @since 1.0.0
      */
     private final String productName;
     /**
-     * SQL FIND_IN_SET 模板
+     * SQL FIND_IN_SET 模板。
+     *
+     * @since 1.0.0
      */
     private final String findInSetTemplate;
 
     /**
-     * 根据数据库产品名获得 MyBatis Plus 类型
+     * 根据数据库产品名获取 MyBatis Plus 类型。
      *
      * @param databaseProductName 数据库产品名
      * @return MyBatis Plus 类型；产品名为空或未登记时返回 null
+     * @since 1.0.0
      */
     public static DbType find(String databaseProductName) {
         if (StrUtil.isBlank(databaseProductName)) {
@@ -129,6 +175,13 @@ public enum DbTypeEnum {
                 .orElse(null);
     }
 
+    /**
+     * 获取当前数据库对应的集合检索表达式模板。
+     *
+     * @param dbType 数据库类型
+     * @return 当前数据库对应的集合检索表达式模板
+     * @since 1.0.0
+     */
     public static String getFindInSetTemplate(DbType dbType) {
         return Optional.ofNullable(MAP_BY_MP.get(dbType))
                 .map(DbTypeEnum::getFindInSetTemplate)

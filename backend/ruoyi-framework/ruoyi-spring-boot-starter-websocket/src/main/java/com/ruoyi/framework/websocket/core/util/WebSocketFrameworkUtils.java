@@ -6,43 +6,61 @@ import org.springframework.web.socket.WebSocketSession;
 import java.util.Map;
 
 /**
- * 专属于 web 包的工具类
+ * 专属于 web 包的工具类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class WebSocketFrameworkUtils {
 
+    /**
+     * 存储登录用户的会话属性名。
+     *
+     * @since 1.0.0
+     */
     public static final String ATTRIBUTE_LOGIN_USER = "LOGIN_USER";
+    /**
+     * 存储客户端编号的会话属性名。
+     *
+     * @since 1.0.0
+     */
     public static final String ATTRIBUTE_CLIENT_ID = "CLIENT_ID";
 
     /**
-     * 客户端编号的请求参数
+     * 客户端编号的请求参数。
+     *
+     * @since 1.0.0
      */
     public static final String PARAMETER_CLIENT_ID = "clientId";
 
     /**
-     * 设置当前用户
+     * 设置当前用户。
      *
      * @param loginUser 登录用户
-     * @param attributes Session
+     * @param attributes 按键组织的映射数据
+     * @since 1.0.0
      */
     public static void setLoginUser(LoginUser loginUser, Map<String, Object> attributes) {
         attributes.put(ATTRIBUTE_LOGIN_USER, loginUser);
     }
 
     /**
-     * 获取当前用户
+     * 获取当前用户。
      *
+     * @param session 会话
      * @return 当前用户
+     * @since 1.0.0
      */
     public static LoginUser getLoginUser(WebSocketSession session) {
         return (LoginUser) session.getAttributes().get(ATTRIBUTE_LOGIN_USER);
     }
 
     /**
-     * 获得当前用户的编号
+     * 获取当前用户的编号。
      *
+     * @param session 会话
      * @return 用户编号
+     * @since 1.0.0
      */
     public static Long getLoginUserId(WebSocketSession session) {
         LoginUser loginUser = getLoginUser(session);
@@ -50,9 +68,11 @@ public class WebSocketFrameworkUtils {
     }
 
     /**
-     * 获得当前用户的类型
+     * 获取当前用户的类型。
      *
+     * @param session 会话
      * @return 用户编号
+     * @since 1.0.0
      */
     public static Integer getLoginUserType(WebSocketSession session) {
         LoginUser loginUser = getLoginUser(session);
@@ -60,10 +80,11 @@ public class WebSocketFrameworkUtils {
     }
 
     /**
-     * 获得当前用户的租户编号
+     * 获取当前用户的租户编号。
      *
-     * @param session Session
+     * @param session 会话
      * @return 租户编号
+     * @since 1.0.0
      */
     public static Long getTenantId(WebSocketSession session) {
         LoginUser loginUser = getLoginUser(session);
@@ -71,10 +92,11 @@ public class WebSocketFrameworkUtils {
     }
 
     /**
-     * 设置客户端编号
+     * 设置客户端编号。
      *
      * @param clientId 客户端编号
-     * @param attributes Session
+     * @param attributes 按键组织的映射数据
+     * @since 1.0.0
      */
     public static void setClientId(String clientId, Map<String, Object> attributes) {
         if (clientId != null) {
@@ -83,20 +105,22 @@ public class WebSocketFrameworkUtils {
     }
 
     /**
-     * 获得客户端编号
+     * 获取客户端编号。
      *
-     * @param session Session
+     * @param session 会话
      * @return 客户端编号
+     * @since 1.0.0
      */
     public static String getClientId(WebSocketSession session) {
         return (String) session.getAttributes().get(ATTRIBUTE_CLIENT_ID);
     }
 
     /**
-     * 判断客户端编号是否合法：1-64 位字母、数字、下划线、中划线
+     * 判断客户端编号是否合法：1-64 位字母、数字、下划线、中划线。
      *
      * @param clientId 客户端编号
      * @return 是否合法
+     * @since 1.0.0
      */
     public static boolean isValidClientId(String clientId) {
         return clientId != null && clientId.matches("^[A-Za-z0-9_-]{1,64}$");

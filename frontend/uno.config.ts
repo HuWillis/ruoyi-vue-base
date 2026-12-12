@@ -1,8 +1,13 @@
+/**
+ * 维护原子样式规则与快捷类，供组件模板和布局共用。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 import { defineConfig, toEscapedSelector as e, presetUno } from 'unocss'
 import transformerVariantGroup from '@unocss/transformer-variant-group'
 
 export default defineConfig({
-  // ...UnoCSS options
   rules: [
     // 顶栏操作项悬停区域。
     // 过渡时长用 --transition-time-02（系统“减少动态效果”时为 0s），不加 pt-1px（本地已修正 1px 偏移）

@@ -16,61 +16,68 @@
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
+        <!-- 复用通用返回值、分页参数、异常和工具类。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-common</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- 装配 Spring MVC 和嵌入式 Servlet 容器。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
-        <!-- spring boot 配置所需依赖 -->
+        <!-- 编译时生成配置属性元数据供 IDE 提示。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 提供切面编织和 JoinPoint 连接点类型。设置为 provided，由应用提供 SpringExpressionUtils 需要的 JoinPoint 类型。 @since 1.0.0 -->
         <dependency>
             <groupId>org.aspectj</groupId>
             <artifactId>aspectjweaver</artifactId>
-            <scope>provided</scope> <!-- 解决工具类 SpringExpressionUtils 加载的时候访问不到 org.aspectj.lang.JoinPoint 问题 -->
+            <scope>provided</scope>
         </dependency>
 
+        <!-- 提供基于 OpenAPI 3 的接口调试页面。 @since 1.0.0 -->
         <dependency>
             <groupId>com.github.xiaoymin</groupId>
             <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
         </dependency>
+        <!-- 使用 OpenAPI 注解描述接口和请求模型。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         </dependency>
 
+        <!-- 提供认证上下文和授权异常类型。设置为 provided，主要是 GlobalExceptionHandler 使用。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-core</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，主要是 GlobalExceptionHandler 使用 -->
+            <scope>provided</scope>
         </dependency>
 
-        <!-- 工具类相关 -->
+        <!-- Guava 为集合转换和本地缓存工具提供支持。设置为 provided，只有工具类需要使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+            <scope>provided</scope>
         </dependency>
 
+        <!-- 解析 HTML 并过滤不允许的标签和属性。 @since 1.0.0 -->
         <dependency>
             <groupId>org.jsoup</groupId>
             <artifactId>jsoup</artifactId>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- 提供 Spring 测试上下文、JUnit 与断言支持。仅在测试时使用。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 支持测试中模拟静态方法与 final 类型。仅在测试时使用。 @since 1.0.0 -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-inline</artifactId>

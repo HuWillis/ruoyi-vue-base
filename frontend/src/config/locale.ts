@@ -19,13 +19,25 @@ export const localeRegistry = {
   }
 } as const
 
+/**
+ * 界面语言标识。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export type LocaleCode = keyof typeof localeRegistry
 
 // 默认语言，也是 i18n 缺失文案时的回退语言
 export const DEFAULT_LOCALE: LocaleCode = 'zh-CN'
 
 // 只认注册表自身登记的语言：`in` 会沿原型链把 'toString'、'constructor' 等判为合法；
-// 非字符串（null、数字、对象等）与原型链上的键一律返回 false
+/**
+ * 非字符串（null、数字、对象等）与原型链上的键一律返回 false。
+ *
+ * @param value - 当前取值
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 export const isLocale = (value: unknown): value is LocaleCode =>
   typeof value === 'string' && Object.prototype.hasOwnProperty.call(localeRegistry, value)
 

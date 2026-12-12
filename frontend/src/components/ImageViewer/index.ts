@@ -4,9 +4,11 @@ import { createVNode, render } from 'vue'
 import type { ImageViewerProps } from './src/types'
 
 /**
- * 程序式打开图片预览：每次调用各自管理容器与 VNode，关闭时卸载并移除容器，多个实例互不影响
+ * 程序式打开图片预览：每次调用各自管理容器与 VNode，关闭时卸载并移除容器，多个实例互不影响。
  *
+ * @param options - 可选项列表
  * @returns 手动清理函数（幂等，可忽略）；SSR 环境返回 undefined
+ * @since 1.0.0
  */
 export function createImageViewer(options: ImageViewerProps): (() => void) | undefined {
   if (!isClient) return

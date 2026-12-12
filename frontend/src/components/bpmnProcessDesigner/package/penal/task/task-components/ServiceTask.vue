@@ -104,8 +104,23 @@ import { updateElementExtensions } from '@/components/bpmnProcessDesigner/packag
 import HttpHeaderEditor from './HttpHeaderEditor.vue'
 
 defineOptions({ name: 'ServiceTask' })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String
 })
 
@@ -157,15 +172,33 @@ const bpmnElement = ref()
 const httpInitializing = ref(false)
 const showHeaderEditor = ref(false)
 
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
-// 判断字符串是否包含表达式
+/**
+ * 判断字符串是否包含表达式。
+ *
+ * @param value - 当前取值
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isExpression = (value: string): boolean => {
   if (!value) return false
   // 检测 ${...} 或 #{...} 格式的表达式
   return /\${[^}]+}/.test(value) || /#{[^}]+}/.test(value)
 }
 
+/**
+ * 读取HTTP节点的扩展参数。
+ *
+ * @returns 读取HTTP节点的扩展参数的结果
+ * @since 1.0.0
+ */
 const collectHttpExtensionInfo = () => {
   const businessObject = bpmnElement.value?.businessObject
   const extensionElements = businessObject?.extensionElements
@@ -187,6 +220,11 @@ const collectHttpExtensionInfo = () => {
   return { httpFields, httpFieldTypes, otherExtensions }
 }
 
+/**
+ * 恢复HTTP节点的默认配置。
+ *
+ * @since 1.0.0
+ */
 const resetHttpDefaults = () => {
   httpInitializing.value = true
   httpTaskForm.value = { ...DEFAULT_HTTP_FORM }
@@ -195,6 +233,11 @@ const resetHttpDefaults = () => {
   })
 }
 
+/**
+ * 重置HTTP表单。
+ *
+ * @since 1.0.0
+ */
 const resetHttpForm = () => {
   httpInitializing.value = true
   const { httpFields } = collectHttpExtensionInfo()
@@ -214,6 +257,11 @@ const resetHttpForm = () => {
   })
 }
 
+/**
+ * 重置服务任务表单。
+ *
+ * @since 1.0.0
+ */
 const resetServiceTaskForm = () => {
   const businessObject = bpmnElement.value?.businessObject
   const nextForm = { ...DEFAULT_TASK_FORM }
@@ -251,6 +299,14 @@ const resetServiceTaskForm = () => {
   }
 }
 
+/**
+ * 判断字段是否需要写入流程定义。
+ *
+ * @param name - 名称
+ * @param value - 当前取值
+ * @returns 条件满足时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const shouldPersistField = (name: string, value: any) => {
   if (HTTP_BOOLEAN_FIELDS.has(name)) return true
   if (name === 'requestMethod') return true
@@ -258,6 +314,12 @@ const shouldPersistField = (name: string, value: any) => {
   return value !== undefined && value !== ''
 }
 
+/**
+ * 保存HTTP节点的扩展属性。
+ *
+ * @param force - 是否强制执行
+ * @since 1.0.0
+ */
 const updateHttpExtensions = (force = false) => {
   if (!bpmnElement.value) return
   if (!force && (httpInitializing.value || serviceTaskForm.value.executeType !== 'http')) {
@@ -316,6 +378,11 @@ const updateHttpExtensions = (force = false) => {
   updateElementExtensions(bpmnElement.value, [...otherExtensions, ...httpFieldElements])
 }
 
+/**
+ * 移除HTTP节点的扩展属性。
+ *
+ * @since 1.0.0
+ */
 const removeHttpExtensions = () => {
   if (!bpmnElement.value) return
   const { httpFields, otherExtensions } = collectHttpExtensionInfo()
@@ -333,6 +400,11 @@ const removeHttpExtensions = () => {
   updateElementExtensions(bpmnElement.value, otherExtensions)
 }
 
+/**
+ * 更新元素任务。
+ *
+ * @since 1.0.0
+ */
 const updateElementTask = () => {
   if (!bpmnElement.value) return
 
@@ -359,6 +431,12 @@ const updateElementTask = () => {
   }
 }
 
+/**
+ * 处理 ExecuteTypeChange 事件。
+ *
+ * @param value - 当前取值
+ * @since 1.0.0
+ */
 const handleExecuteTypeChange = (value: string) => {
   serviceTaskForm.value.executeType = value
   if (value === 'http') {
@@ -367,6 +445,12 @@ const handleExecuteTypeChange = (value: string) => {
   updateElementTask()
 }
 
+/**
+ * 处理请求头保存。
+ *
+ * @param headersStr - 请求头字符串
+ * @since 1.0.0
+ */
 const handleHeadersSave = (headersStr: string) => {
   httpTaskForm.value.requestHeaders = headersStr
 }

@@ -62,10 +62,26 @@ defineOptions({ name: 'BpmTaskEvidenceCell' })
 
 withDefaults(
   defineProps<{
+    /**
+     * 附件。
+     *
+     * @since 1.0.0
+     */
     attachments?: string[]
+    /**
+     * 签名图片地址。
+     *
+     * @since 1.0.0
+     */
     signPicUrl?: string
   }>(),
   {
+    /**
+     * 读取任务附件。
+     *
+     * @returns 按输入顺序生成的结果列表
+     * @since 1.0.0
+     */
     attachments: () => []
   }
 )

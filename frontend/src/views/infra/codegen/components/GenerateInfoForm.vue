@@ -302,18 +302,55 @@ import { PropType } from 'vue'
 
 defineOptions({ name: 'InfraCodegenGenerateInfoForm' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 表信息。
+   *
+   * @since 1.0.0
+   */
   table: {
     type: Object as PropType<Nullable<CodegenApi.CodegenTableSaveReqVO>>,
+    /**
+     * 为 table 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 table 时使用的值
+     * @since 1.0.0
+     */
     default: () => null
   },
+  /**
+   * 表格列配置。
+   *
+   * @since 1.0.0
+   */
   columns: {
     type: Array as unknown as PropType<CodegenApi.CodegenColumnVO[]>,
+    /**
+     * 为 columns 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 columns 时使用的值
+     * @since 1.0.0
+     */
     default: () => null
   }
 })
 
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref()
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData = ref<CodegenApi.CodegenTableSaveReqVO>(
   CodegenApi.createEmptyCodegenTableSaveReqVO()
 )
@@ -334,7 +371,12 @@ const rules = reactive({
   treeNameColumnId: [required]
 })
 
-const tables = ref<CodegenApi.CodegenTableVO[]>([]) // 表定义列表
+/**
+ * 表定义列表。
+ *
+ * @since 1.0.0
+ */
+const tables = ref<CodegenApi.CodegenTableVO[]>([])
 const menus = ref<any[]>([])
 const menuTreeProps = {
   label: 'name'
@@ -365,6 +407,12 @@ onMounted(async () => {
 })
 
 defineExpose({
+  /**
+   * 根据当前规则校验输入。
+   *
+   * @returns 异步操作完成后的结果
+   * @since 1.0.0
+   */
   validate: async () => unref(formRef)?.validate()
 })
 </script>

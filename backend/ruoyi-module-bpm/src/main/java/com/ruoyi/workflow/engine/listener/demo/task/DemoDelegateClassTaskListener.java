@@ -5,13 +5,19 @@ import org.flowable.engine.delegate.TaskListener;
 import org.flowable.task.service.delegate.DelegateTask;
 
 /**
- * 类型为 class 的 TaskListener 监听器示例
+ * 类型为 class 的 TaskListener 监听器示例。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class DemoDelegateClassTaskListener implements TaskListener {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void notify(DelegateTask delegateTask) {
         log.info("[execute][task({}) 被调用]", delegateTask.getId());

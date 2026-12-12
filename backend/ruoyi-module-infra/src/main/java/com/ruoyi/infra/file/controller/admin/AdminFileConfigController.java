@@ -21,15 +21,33 @@ import java.util.List;
 
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端文件配置接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 文件配置")
 @RestController("fileConfigController")
 @RequestMapping("/infra/file-config")
 @Validated
 public class AdminFileConfigController {
 
+    /**
+     * 文件配置服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private FileConfigService fileConfigService;
 
+    /**
+     * 创建文件配置。
+     *
+     * @param createReqVO 管理端文件配置创建/修改
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建文件配置")
     @PreAuthorize("@ss.hasPermission('infra:file-config:create')")
@@ -37,6 +55,13 @@ public class AdminFileConfigController {
         return success(fileConfigService.createFileConfig(createReqVO));
     }
 
+    /**
+     * 更新文件配置。
+     *
+     * @param updateReqVO 管理端文件配置创建/修改
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "更新文件配置")
     @PreAuthorize("@ss.hasPermission('infra:file-config:update')")
@@ -45,6 +70,13 @@ public class AdminFileConfigController {
         return success(true);
     }
 
+    /**
+     * 更新文件配置为 Master。
+     *
+     * @param id 文件配置编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update-master")
     @Operation(summary = "更新文件配置为 Master")
     @PreAuthorize("@ss.hasPermission('infra:file-config:update')")
@@ -53,6 +85,13 @@ public class AdminFileConfigController {
         return success(true);
     }
 
+    /**
+     * 删除文件配置。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除文件配置")
     @Parameter(name = "id", description = "编号", required = true)
@@ -62,6 +101,13 @@ public class AdminFileConfigController {
         return success(true);
     }
 
+    /**
+     * 批量删除文件配置。
+     *
+     * @param ids 编号列表
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除文件配置")
     @Parameter(name = "ids", description = "编号列表", required = true)
@@ -71,6 +117,13 @@ public class AdminFileConfigController {
         return success(true);
     }
 
+    /**
+     * 获取文件配置。
+     *
+     * @param id 编号
+     * @return 文件配置
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得文件配置")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -80,6 +133,13 @@ public class AdminFileConfigController {
         return success(BeanUtils.toBean(config, FileConfigRespVO.class));
     }
 
+    /**
+     * 获取文件配置分页。
+     *
+     * @param pageVO 管理端文件配置分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得文件配置分页")
     @PreAuthorize("@ss.hasPermission('infra:file-config:query')")
@@ -88,6 +148,14 @@ public class AdminFileConfigController {
         return success(BeanUtils.toBean(pageResult, FileConfigRespVO.class));
     }
 
+    /**
+     * 测试文件配置是否正确。
+     *
+     * @param id 文件配置编号
+     * @return 封装处理结果的统一响应
+     * @throws Exception 底层调用失败时向调用方传递异常
+     * @since 1.0.0
+     */
     @GetMapping("/test")
     @Operation(summary = "测试文件配置是否正确")
     @PreAuthorize("@ss.hasPermission('infra:file-config:query')")

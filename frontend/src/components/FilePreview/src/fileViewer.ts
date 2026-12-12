@@ -27,75 +27,285 @@ const DEFAULT_ENTRY_INTEGRITY =
 /** 入口脚本加载超时时间（毫秒），入口约 2.29MB（gzip 约 683KB） */
 const ENGINE_LOAD_TIMEOUT = 60_000
 
-/** viewer 内置操作，对应 FileViewerOperationType */
+/**
+ * viewer 内置操作，对应 FileViewerOperationType。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export type FileViewerOperationType =
   'download' | 'print' | 'export-html' | 'zoom-in' | 'zoom-out' | 'zoom-reset'
 
-/** 操作前置钩子的上下文，对应 FileViewerOperationContext 中用到的字段 */
+/**
+ * 操作前置钩子的上下文，对应 FileViewerOperationContext 中用到的字段。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface FileViewerOperationContext {
+  /**
+   * 操作。
+   *
+   * @since 1.0.0
+   */
   operation: FileViewerOperationType
+  /**
+   * 文件名。
+   *
+   * @since 1.0.0
+   */
   filename: string
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: string
 }
 
-/** 操作前置钩子，返回 false 时取消操作 */
+/**
+ * 操作前置钩子，返回 false 时取消操作。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export type FileViewerBeforeOperation = (
   context: FileViewerOperationContext
 ) => boolean | void | Promise<boolean | void>
 
-/** 工具栏配置，对应 FileViewerToolbarOptions 中用到的字段 */
+/**
+ * 工具栏配置，对应 FileViewerToolbarOptions 中用到的字段。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface FileViewerToolbarOptions {
+  /**
+   * 下载。
+   *
+   * @since 1.0.0
+   */
   download?: boolean
+  /**
+   * 打印。
+   *
+   * @since 1.0.0
+   */
   print?: boolean
+  /**
+   * 导出页面的HTML内容。
+   *
+   * @since 1.0.0
+   */
   exportHtml?: boolean
+  /**
+   * 是否启用 zoom。
+   *
+   * @since 1.0.0
+   */
   zoom?: boolean
+  /**
+   * 查询条件。
+   *
+   * @since 1.0.0
+   */
   search?: boolean
+  /**
+   * 主题。
+   *
+   * @since 1.0.0
+   */
   theme?: boolean
-  /** 硬性开关：false 时同时拦截内置工具栏与 controller API 调用 */
+  /**
+   * 硬性开关：false 时同时拦截内置工具栏与 controller API 调用。
+   *
+   * @since 1.0.0
+   */
   permissions?: Partial<Record<FileViewerOperationType, boolean>>
 }
 
-/** viewer 配置，对应 FileViewerOptions 中用到的字段 */
+/**
+ * viewer 配置，对应 FileViewerOptions 中用到的字段。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface FileViewerOptions {
+  /**
+   * 主题。
+   *
+   * @since 1.0.0
+   */
   theme?: 'light' | 'dark' | 'system'
+  /**
+   * 当前语言标识。
+   *
+   * @since 1.0.0
+   */
   locale?: string
+  /**
+   * 工具栏。
+   *
+   * @since 1.0.0
+   */
   toolbar?: boolean | FileViewerToolbarOptions
-  /** 压缩包内条目预览时的下载按钮 */
-  archive?: { entryActions?: { download?: boolean } }
-  /** CAD 渲染器自带的 PNG/JPEG 导出按钮 */
-  cad?: { showImageExport?: boolean }
-  /** 全局操作前置钩子；viewer 会依次执行顶层与 toolbar 上的钩子，只在一处注册避免重复执行 */
+  /**
+   * 压缩包内条目预览时的下载按钮。
+   *
+   * @since 1.0.0
+   */
+  archive?: {
+    /**
+     * 是否启用 entryActions。
+     *
+     * @since 1.0.0
+     */
+    entryActions?: {
+      /**
+       * 下载。
+       *
+       * @since 1.0.0
+       */
+      download?: boolean
+    }
+  }
+  /**
+   * CAD 渲染器自带的 PNG/JPEG 导出按钮。
+   *
+   * @since 1.0.0
+   */
+  cad?: {
+    /**
+     * 是否启用 showImageExport。
+     *
+     * @since 1.0.0
+     */
+    showImageExport?: boolean
+  }
+  /**
+   * 全局操作前置钩子；viewer 会依次执行顶层与 toolbar 上的钩子，只在一处注册避免重复执行。
+   *
+   * @since 1.0.0
+   */
   beforeOperation?: FileViewerBeforeOperation
 }
 
-/** 挂载/加载参数，对应 ViewerMountOptions 中用到的字段；type 为扩展名而非 MIME */
+/**
+ * 挂载/加载参数，对应 ViewerMountOptions 中用到的字段；type 为扩展名而非 MIME。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface FileViewerMountOptions {
+  /**
+   * 访问地址。
+   *
+   * @since 1.0.0
+   */
   url?: string
+  /**
+   * 文件名。
+   *
+   * @since 1.0.0
+   */
   filename?: string
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type?: string
+  /**
+   * 可选项列表。
+   *
+   * @since 1.0.0
+   */
   options?: FileViewerOptions
 }
 
-/** viewer 控制器，对应 ViewerController 中用到的方法 */
+/**
+ * viewer 控制器，对应 ViewerController 中用到的方法。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface FileViewerController {
+  /**
+   * 加载当前视图需要的数据。
+   *
+   * @param options - 可选项列表
+   * @since 1.0.0
+   */
   load(options: FileViewerMountOptions): Promise<void>
+  /**
+   * 更新指定记录。
+   *
+   * @param options - 可选项列表
+   * @since 1.0.0
+   */
   update(options?: FileViewerMountOptions): Promise<void>
-  /** 取消进行中的请求，卸载当前文档并释放 renderer 的 worker 等资源 */
+  /**
+   * 取消进行中的请求，卸载当前文档并释放 renderer 的 worker 等资源。
+   *
+   * @since 1.0.0
+   */
   destroy(): void
 }
 
-/** 完整版 IIFE 暴露在 window.FlyfishFileViewerWebFull 上的成员 */
+/**
+ * 完整版 IIFE 暴露在 window.FlyfishFileViewerWebFull 上的成员。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface FileViewerEngine {
+  /**
+   * 挂载图片预览组件。
+   *
+   * @param container - 容器
+   * @param initialOptions - 初始化选项
+   * @returns 类型为 `FileViewerController` 的结果
+   * @since 1.0.0
+   */
   mountViewer(container: HTMLElement, initialOptions?: FileViewerMountOptions): FileViewerController
+  /**
+   * 更新 DefaultFullAssetBaseUrl 配置。
+   *
+   * @param assetBaseUrl - 静态资源的基础地址
+   * @since 1.0.0
+   */
   setDefaultFullAssetBaseUrl(assetBaseUrl?: string | null): void
 }
 
-/** 入口脚本加载失败的原因：超时、网络/SRI 校验失败、资源配置无效或脚本未暴露预期 API */
+/**
+ * 入口脚本加载失败的原因：超时、网络/SRI 校验失败、资源配置无效或脚本未暴露预期 API。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export type FileViewerLoadErrorReason = 'timeout' | 'network' | 'invalid'
 
+/**
+ * FileViewerLoadError 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export class FileViewerLoadError extends Error {
+  /**
+   * 原因。
+   *
+   * @since 1.0.0
+   */
   readonly reason: FileViewerLoadErrorReason
 
+  /**
+   * 初始化实例并保存调用方传入的配置。
+   *
+   * @param reason - 原因
+   * @param message - 提示内容
+   * @since 1.0.0
+   */
   constructor(reason: FileViewerLoadErrorReason, message: string) {
     super(message)
     this.name = 'FileViewerLoadError'
@@ -106,8 +316,26 @@ export class FileViewerLoadError extends Error {
 /** 正在加载或已加载完成的引擎，失败时清空以便重试 */
 let enginePromise: Promise<FileViewerEngine> | null = null
 
-/** 解析资源目录：未配置时使用固定版本 CDN；配置相对路径时按当前页面地址解析 */
-const resolveAssetSource = (): { baseUrl: string; integrity?: string } => {
+/**
+ * 解析资源目录：未配置时使用固定版本 CDN；配置相对路径时按当前页面地址解析。
+ *
+ * @returns 组装后的配置对象
+ * @since 1.0.0
+ */
+const resolveAssetSource = (): {
+  /**
+   * 基础地址。
+   *
+   * @since 1.0.0
+   */
+  baseUrl: string
+  /**
+   * 用于校验外部资源完整性的摘要。
+   *
+   * @since 1.0.0
+   */
+  integrity?: string
+} => {
   const customBaseUrl = import.meta.env.VITE_FILE_VIEWER_ASSET_BASE_URL?.trim()
   if (!customBaseUrl) {
     return { baseUrl: DEFAULT_ASSET_BASE_URL, integrity: DEFAULT_ENTRY_INTEGRITY }
@@ -120,10 +348,23 @@ const resolveAssetSource = (): { baseUrl: string; integrity?: string } => {
   }
 }
 
-/** 读取已执行的入口脚本暴露的全局对象 */
+/**
+ * 读取已执行的入口脚本暴露的全局对象。
+ *
+ * @returns 类型为 `FileViewerEngine | undefined` 的结果
+ * @since 1.0.0
+ */
 const readEngine = (): FileViewerEngine | undefined => {
-  const engine = (window as Window & { FlyfishFileViewerWebFull?: Partial<FileViewerEngine> })
-    .FlyfishFileViewerWebFull
+  const engine = (
+    window as Window & {
+      /**
+       * 浏览器加载的文件预览组件。
+       *
+       * @since 1.0.0
+       */
+      FlyfishFileViewerWebFull?: Partial<FileViewerEngine>
+    }
+  ).FlyfishFileViewerWebFull
   if (
     typeof engine?.mountViewer !== 'function' ||
     typeof engine.setDefaultFullAssetBaseUrl !== 'function'
@@ -133,7 +374,14 @@ const readEngine = (): FileViewerEngine | undefined => {
   return engine as FileViewerEngine
 }
 
-/** 注入入口脚本；失败或超时时移除 script，不切换到其他来源 */
+/**
+ * 注入入口脚本；失败或超时时移除 script，不切换到其他来源。
+ *
+ * @param baseUrl - 基础地址
+ * @param integrity - 用于校验外部资源完整性的摘要
+ * @returns 注入入口脚本；失败或超时时移除 script，不切换到其他来源的结果
+ * @since 1.0.0
+ */
 const injectEntryScript = (baseUrl: string, integrity?: string) =>
   new Promise<FileViewerEngine>((resolve, reject) => {
     const script = document.createElement('script')
@@ -173,7 +421,12 @@ const injectEntryScript = (baseUrl: string, integrity?: string) =>
     document.head.appendChild(script)
   })
 
-/** 获取引擎并显式指定 renderer、worker、wasm 的资源目录，不依赖 document.currentScript 推断 */
+/**
+ * 获取引擎并显式指定 renderer、worker、wasm 的资源目录，不依赖 document.currentScript 推断。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const initEngine = async () => {
   const { baseUrl, integrity } = resolveAssetSource()
   // 超时后被移除的脚本仍可能稍后执行完成，重试时直接复用，避免重复注入
@@ -187,10 +440,12 @@ const initEngine = async () => {
 }
 
 /**
- * 加载 File Viewer 引擎
- *
+ * 加载 File Viewer 引擎。
  * 并发调用共享同一个 Promise；加载成功后再次打开直接复用；失败或超时后清空缓存，由调用方显式重试。
  * 所有失败都以 rejected Promise 返回，不会同步抛出。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
  */
 export const loadFileViewerEngine = (): Promise<FileViewerEngine> => {
   if (!enginePromise) {

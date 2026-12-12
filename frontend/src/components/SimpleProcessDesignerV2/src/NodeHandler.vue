@@ -98,11 +98,26 @@ defineOptions({
 })
 
 const popoverShow = ref(false)
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 子级节点。
+   *
+   * @since 1.0.0
+   */
   childNode: {
     type: Object as () => SimpleFlowNode,
     default: null
   },
+  /**
+   * 当前节点。
+   *
+   * @since 1.0.0
+   */
   currentNode: {
     type: Object as () => SimpleFlowNode,
     required: true
@@ -112,6 +127,12 @@ const emits = defineEmits(['update:childNode'])
 
 const readonly = inject<Boolean>('readonly') // 是否只读
 
+/**
+ * 添加当前节点。
+ *
+ * @param type - 类型标识
+ * @since 1.0.0
+ */
 const addNode = (type: number) => {
   popoverShow.value = false
   if (type === NodeType.USER_TASK_NODE || type === NodeType.TRANSACTOR_NODE) {

@@ -228,7 +228,17 @@ import { defaultProps } from '@/utils/tree'
 defineOptions({
   name: 'CopyTaskNodeConfig'
 })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
     required: true
@@ -249,7 +259,11 @@ const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 const currentNode = useWatchNode(props)
 // 节点名称
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.COPY_TASK_NODE)
-// 激活的 Tab 标签页
+/**
+ * 激活的 Tab 标签页。
+ *
+ * @since 1.0.0
+ */
 const activeTabName = ref('user')
 // 表单字段权限配置
 const {
@@ -259,17 +273,33 @@ const {
   getNodeConfigFormFields,
   getFieldsPermission
 } = useFormFieldsPermission(FieldPermissionType.READ)
-// 表单内用户字段选项, 必须是必填和用户选择器
+/**
+ * 表单内用户字段选项, 必须是必填和用户选择器。
+ *
+ * @since 1.0.0
+ */
 const userFieldOnFormOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'UserSelect')
 })
-// 表单内部门字段选项, 必须是必填和部门选择器
+/**
+ * 表单内部门字段选项, 必须是必填和部门选择器。
+ *
+ * @since 1.0.0
+ */
 const deptFieldOnFormOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'DeptSelect')
 })
-// 抄送人表单配置
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref() // 表单 Ref
-// 表单校验规则
+/**
+ * 按字段配置的表单校验规则。
+ *
+ * @since 1.0.0
+ */
 const formRules = reactive({
   candidateStrategy: [{ required: true, message: '抄送人设置不能为空', trigger: 'change' }],
   userIds: [{ required: true, message: '用户不能为空', trigger: 'change' }],
@@ -294,11 +324,19 @@ const {
   parseCandidateParam
 } = useNodeForm(NodeType.COPY_TASK_NODE)
 const configForm = tempConfigForm as Ref<CopyTaskFormType>
-// 抄送人策略， 去掉发起人自选 和 发起人自己
+/**
+ * 抄送人策略， 去掉发起人自选 和 发起人自己。
+ *
+ * @since 1.0.0
+ */
 const copyUserStrategies = computed(() => {
   return CANDIDATE_STRATEGY.filter((item) => item.value !== CandidateStrategy.START_USER)
 })
-// 改变抄送人设置策略
+/**
+ * 改变抄送人设置策略。
+ *
+ * @since 1.0.0
+ */
 const changeCandidateStrategy = () => {
   configForm.value.userIds = []
   configForm.value.deptIds = []
@@ -308,7 +346,12 @@ const changeCandidateStrategy = () => {
   configForm.value.deptLevel = 1
   configForm.value.formUser = ''
 }
-// 保存配置
+/**
+ * 保存配置。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const saveConfig = async () => {
   activeTabName.value = 'user'
   if (!formRef) return false
@@ -324,7 +367,12 @@ const saveConfig = async () => {
   settingVisible.value = false
   return true
 }
-// 显示抄送节点配置， 由父组件传过来
+/**
+ * 显示抄送节点配置， 由父组件传过来。
+ *
+ * @param node - 当前节点
+ * @since 1.0.0
+ */
 const showCopyTaskNodeConfig = (node: SimpleFlowNode) => {
   nodeName.value = node.name
   // 抄送人设置

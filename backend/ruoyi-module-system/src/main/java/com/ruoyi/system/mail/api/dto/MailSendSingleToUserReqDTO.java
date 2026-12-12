@@ -9,46 +9,61 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 邮件发送 Request DTO
+ * 邮件发送 Request DTO。
  *
- * @author wangjingqi
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Data
 public class MailSendSingleToUserReqDTO {
 
     /**
-     * 用户编号
+     * 用户编号。
      *
      * 如果非空，则加载对应用户的邮箱，添加到 {@link #toMails} 中
+     *
+     * @since 1.0.0
      */
     private Long userId;
 
     /**
-     * 收件邮箱
+     * 收件邮箱。
+     *
+     * @since 1.0.0
      */
     private List<@Email String> toMails;
     /**
-     * 抄送邮箱
+     * 抄送邮箱。
+     *
+     * @since 1.0.0
      */
     private List<@Email String> ccMails;
     /**
-     * 密送邮箱
+     * 密送邮箱。
+     *
+     * @since 1.0.0
      */
     private List<@Email String> bccMails;
 
 
     /**
-     * 邮件模板编号
+     * 邮件模板编号。
+     *
+     * @since 1.0.0
      */
     @NotNull(message = "邮件模板编号不能为空")
     private String templateCode;
     /**
-     * 邮件模板参数
+     * 邮件模板参数。
+     *
+     * @since 1.0.0
      */
     private Map<String, Object> templateParams;
 
     /**
-     * 附件
+     * 附件。
+     *
+     * @since 1.0.0
      */
     private File[] attachments;
 

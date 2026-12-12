@@ -61,24 +61,68 @@ import { cloneDeep } from 'lodash-es'
 // 拖拽组件封装
 defineOptions({ name: 'Draggable' })
 
-// 定义属性
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
-  // 绑定值
+  /**
+   * 绑定值。
+   *
+   * @since 1.0.0
+   */
   modelValue: { type: Array as PropType<any[]>, required: true },
-  // 空的元素：点击添加按钮时，创建元素并添加到列表；默认为空对象
-  emptyItem: { type: null, default: () => ({}) },
-  // 数量限制：默认为0，表示不限制
+  /**
+   * 空的元素：点击添加按钮时，创建元素并添加到列表；默认为空对象。
+   *
+   * @since 1.0.0
+   */
+  emptyItem: {
+    type: null,
+    /**
+     * 为 emptyItem 提供未传入属性时的默认值。
+     *
+     * @returns 独立的空对象
+     * @since 1.0.0
+     */
+    default: () => ({})
+  },
+  /**
+   * 数量限制：默认为0，表示不限制。
+   *
+   * @since 1.0.0
+   */
   limit: { type: Number, default: 0 },
-  // 最小数量：默认为1
+  /**
+   * 最小数量：默认为1。
+   *
+   * @since 1.0.0
+   */
   min: { type: Number, default: 1 }
 })
-// 定义事件
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:modelValue'])
 const formData = useVModel(props, 'modelValue', emit)
 
-// 处理添加
+/**
+ * 处理添加。
+ *
+ * @returns 处理添加的结果
+ * @since 1.0.0
+ */
 const handleAdd = () => formData.value.push(cloneDeep(props.emptyItem || {}))
-// 处理删除
+/**
+ * 确认后删除选中的记录。
+ *
+ * @param index - 当前位置索引
+ * @returns 确认后删除选中的记录的结果
+ * @since 1.0.0
+ */
 const handleDelete = (index: number) => formData.value.splice(index, 1)
 </script>
 

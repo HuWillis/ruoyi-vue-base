@@ -30,11 +30,21 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 
 defineOptions({ name: 'UserSocial' })
 defineProps<{
+  /**
+   * 活跃名称。
+   *
+   * @since 1.0.0
+   */
   activeName: string
 }>()
 const message = useMessage()
 const socialUsers = ref<any[]>([])
 
+/**
+ * 初始化社交。
+ *
+ * @since 1.0.0
+ */
 const initSocial = async () => {
   socialUsers.value = [] // 重置避免无限增长
   // 获取已绑定的社交用户列表
@@ -56,9 +66,19 @@ const initSocial = async () => {
 const route = useRoute()
 const { options, replace, resolve } = useRouter()
 const tagsViewStore = useTagsViewStore()
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
   (e: 'update:activeName', v: string): void
 }>()
+/**
+ * 绑定社交。
+ *
+ * @since 1.0.0
+ */
 const bindSocial = async () => {
   // 社交绑定
   const type = getUrlValue('type')
@@ -81,12 +101,24 @@ const bindSocial = async () => {
   })
 }
 
-// 双层 encode 需要在回调后进行 decode
+/**
+ * 双层 encode 需要在回调后进行 decode。
+ *
+ * @param key - 唯一键
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 function getUrlValue(key: string): string {
   const url = new URL(decodeURIComponent(location.href))
   return url.searchParams.get(key) ?? ''
 }
 
+/**
+ * 绑定事件监听器。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const bind = (row) => {
   // 双层 encode 解决钉钉回调 type 参数丢失的问题
   const redirectUri = buildSocialRedirectUri(resolve('/user/profile').href, { type: row.type })
@@ -95,6 +127,12 @@ const bind = (row) => {
     window.location.href = res
   })
 }
+/**
+ * 移除已绑定的事件监听器。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const unbind = async (row) => {
   const res = await socialUnbind(row.type, row.openid)
   if (res) {

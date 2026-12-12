@@ -20,23 +20,44 @@ import java.util.List;
 import static com.ruoyi.workflow.engine.util.BpmnModelUtils.parseListenerConfig;
 
 /**
- * BPM 用户任务通用监听器
+ * BPM 用户任务通用监听器。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 @Slf4j
 @Scope("prototype")
 public class BpmUserTaskListener implements TaskListener {
 
+    /**
+     * 委派表达式。
+     *
+     * @since 1.0.0
+     */
     public static final String DELEGATE_EXPRESSION = "${bpmUserTaskListener}";
 
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryService processInstanceQueryService;
 
+    /**
+     * 监听器配置。
+     *
+     * @since 1.0.0
+     */
     @Setter
     private Expression listenerConfig;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void notify(DelegateTask delegateTask) {
         // 1. 获取所需基础信息
@@ -44,7 +65,6 @@ public class BpmUserTaskListener implements TaskListener {
         BpmSimpleModelNodeVO.ListenerHandler listenerHandler = parseListenerConfig(listenerConfig);
 
         // 2. 发起请求
-        // TODO @芋艿：哪些默认参数，后续再调研下；感觉可以搞个 task 字段，把整个 delegateTask 放进去；
         List<BpmSimpleModelNodeVO.HttpRequestParam> body = listenerHandler.getBody() == null
                 ? new ArrayList<>() : new ArrayList<>(listenerHandler.getBody());
         body.add(new BpmSimpleModelNodeVO.HttpRequestParam().setKey("processInstanceId")

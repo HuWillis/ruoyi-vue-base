@@ -30,22 +30,62 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * MyBatis 工具类
+ * MyBatis 工具类。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class MyBatisUtils {
 
+    /**
+     * MySQL模式匹配使用的转义字符。
+     *
+     * @since 1.0.0
+     */
     private static final String MYSQL_ESCAPE_CHARACTER = "`";
 
+    /**
+     * 用于限制动态列名字符范围的正则表达式。
+     *
+     * @since 1.0.0
+     */
     private static final Pattern SAFE_COLUMN_NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]++(?:\\.[a-zA-Z0-9_]++)*+$");
 
+    /**
+     * 集合查找表达式的目标值占位符。
+     *
+     * @since 1.0.0
+     */
     private static final String FIND_IN_SET_VALUE_PLACEHOLDER = "#{value}";
 
+    /**
+     * 集合查找表达式的列名占位符。
+     *
+     * @since 1.0.0
+     */
     private static final String FIND_IN_SET_COLUMN_PLACEHOLDER = "#{column}";
 
+    /**
+     * 根据分页参数构建数据库查询分页对象。
+     *
+     * @param <T> 数据类型
+     * @param pageParam 分页参数
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     public static <T> Page<T> buildPage(PageParam pageParam) {
         return buildPage(pageParam, null);
     }
 
+    /**
+     * 根据分页参数构建数据库查询分页对象。
+     *
+     * @param <T> 数据类型
+     * @param pageParam 分页参数
+     * @param sortingFields 参与处理的元素集合
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     public static <T> Page<T> buildPage(PageParam pageParam, Collection<SortingField> sortingFields) {
         // 页码 + 数量
         Page<T> page = new Page<>(pageParam.getPageNo(), pageParam.getPageSize());
@@ -64,17 +104,23 @@ public class MyBatisUtils {
     }
 
     /**
-     * 构建指定偏移量的分页对象
+     * 构建指定偏移量的分页对象。
      *
+     * @param <T> 记录类型
      * @param offset 偏移量，负数按 0 处理，不要求是每页条数的整数倍
      * @param size 每页条数
      * @param searchCount 是否查询总数
-     * @param <T> 记录类型
      * @return 分页对象
+     * @since 1.0.0
      */
     public static <T> Page<T> buildPage(long offset, long size, boolean searchCount) {
         return new Page<T>(1, size, searchCount) {
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public long offset() {
                 return Math.max(offset, 0);
@@ -83,6 +129,14 @@ public class MyBatisUtils {
         };
     }
 
+    /**
+     * 向查询中添加排序条件。
+     *
+     * @param <T> 数据类型
+     * @param wrapper 查询条件
+     * @param sortingFields 参与处理的元素集合
+     * @since 1.0.0
+     */
     @SuppressWarnings("PatternVariableCanBeUsed")
     public static <T> void addOrder(Wrapper<T> wrapper, Collection<SortingField> sortingFields) {
         if (CollUtil.isEmpty(sortingFields)) {
@@ -121,19 +175,50 @@ public class MyBatisUtils {
 
     }
 
+    /**
+     * 向查询中添加排序条件。
+     *
+     * @param <T> 数据类型
+     * @param <S> 源对象类型
+     * @param wrapper 查询条件
+     * @param column 列名
+     * @param sortingField 排序字段 DTO
+     * @since 1.0.0
+     */
     public static <T, S> void addOrder(MPJLambdaWrapperX<T> wrapper, SFunction<S, ?> column,
                                        SortingField sortingField) {
         wrapper.orderBy(true, isAscOrder(sortingField.getOrder()), column);
     }
 
+    /**
+     * 判断排序方向是否为升序。
+     *
+     * @param order 顺序
+     * @return 排序方向为升序时为 true，否则为 false
+     * @since 1.0.0
+     */
     public static boolean isAscOrder(String order) {
         return SortingField.ORDER_ASC.equals(order);
     }
 
+    /**
+     * 读取排序方向。
+     *
+     * @param order 顺序
+     * @return 排序方向
+     * @since 1.0.0
+     */
     public static String getOrderDirection(String order) {
         return isAscOrder(order) ? "ASC" : "DESC";
     }
 
+    /**
+     * 构建通过校验的排序列名。
+     *
+     * @param field 字段
+     * @return 通过校验的排序列名，未匹配时为 null
+     * @since 1.0.0
+     */
     private static String buildSafeOrderColumn(String field) {
         String columnName = StrUtil.toUnderlineCase(field);
         if (StrUtil.isEmpty(columnName) || !SAFE_COLUMN_NAME_PATTERN.matcher(columnName).matches()) {
@@ -143,12 +228,14 @@ public class MyBatisUtils {
     }
 
     /**
-     * 将拦截器添加到链中
+     * 将拦截器添加到链中。
+     *
      * 由于 MybatisPlusInterceptor 不支持添加拦截器，所以只能全量设置
      *
      * @param interceptor 链
-     * @param inner       拦截器
-     * @param index       位置
+     * @param inner 拦截器
+     * @param index 位置
+     * @since 1.0.0
      */
     public static void addInterceptor(MybatisPlusInterceptor interceptor, InnerInterceptor inner, int index) {
         List<InnerInterceptor> inners = new ArrayList<>(interceptor.getInterceptors());
@@ -157,12 +244,14 @@ public class MyBatisUtils {
     }
 
     /**
-     * 获得 Table 对应的表名
+     * 获取 Table 对应的表名。
+     *
      * <p>
      * 兼容 MySQL 转义表名 `t_xxx`
      *
      * @param table 表
      * @return 去除转移字符后的表名
+     * @since 1.0.0
      */
     public static String getTableName(Table table) {
         String tableName = table.getName();
@@ -173,12 +262,13 @@ public class MyBatisUtils {
     }
 
     /**
-     * 构建 Column 对象
+     * 构建 Column 对象。
      *
-     * @param tableName  表名
+     * @param tableName 表名
      * @param tableAlias 别名
-     * @param column     字段名
+     * @param column 字段名
      * @return Column 对象
+     * @since 1.0.0
      */
     public static Column buildColumn(String tableName, Alias tableAlias, String column) {
         if (tableAlias != null) {
@@ -188,39 +278,51 @@ public class MyBatisUtils {
     }
 
     /**
-     * 跨数据库的 find_in_set 实现
+     * 跨数据库的 find_in_set 实现。
      *
      * @param columnName 字段名称
      * @return sql
+     * @since 1.0.0
      */
     public static String findInSet(String columnName) {
         return findInSet(columnName, 0);
     }
 
     /**
-     * 跨数据库的 find_in_set 实现，适用于同一个 apply 语句中有多个参数的场景
+     * 跨数据库的 find_in_set 实现，适用于同一个 apply 语句中有多个参数的场景。
      *
      * @param columnName 字段名称
      * @param paramIndex apply 参数序号
      * @return sql
+     * @since 1.0.0
      */
     public static String findInSetWithParamIndex(String columnName, int paramIndex) {
         return findInSet(columnName, paramIndex);
     }
 
     /**
-     * 跨数据库的 find_in_set 实现，适用于同一字段匹配多个参数的场景
+     * 跨数据库的 find_in_set 实现，适用于同一字段匹配多个参数的场景。
      *
      * 每个参数生成一个 find_in_set 条件，并使用 OR 连接。
      *
      * @param columnName 字段名称
      * @param values 参数集合
      * @return sql
+     * @since 1.0.0
      */
     public static String findInSet(String columnName, Collection<?> values) {
         return findInSet(JdbcUtils.getDbType(), columnName, values);
     }
 
+    /**
+     * 构造判断列值包含指定元素的查询条件。
+     *
+     * @param dbType 数据库类型
+     * @param columnName 列名
+     * @param values 值集合
+     * @return 判断集合包含关系的SQL表达式
+     * @since 1.0.0
+     */
     static String findInSet(DbType dbType, String columnName, Collection<?> values) {
         if (CollUtil.isEmpty(values)) {
             throw new IllegalArgumentException("Values cannot be empty");
@@ -230,11 +332,28 @@ public class MyBatisUtils {
                 .collect(Collectors.joining(" OR "));
     }
 
+    /**
+     * 构造判断列值包含指定元素的查询条件。
+     *
+     * @param columnName 列名
+     * @param paramIndex 参数索引
+     * @return 判断集合包含关系的SQL表达式
+     * @since 1.0.0
+     */
     private static String findInSet(String columnName, int paramIndex) {
         DbType dbType = JdbcUtils.getDbType();
         return findInSet(dbType, columnName, paramIndex);
     }
 
+    /**
+     * 构造判断列值包含指定元素的查询条件。
+     *
+     * @param dbType 数据库类型
+     * @param columnName 列名
+     * @param paramIndex 参数索引
+     * @return 判断集合包含关系的SQL表达式
+     * @since 1.0.0
+     */
     static String findInSet(DbType dbType, String columnName, int paramIndex) {
         if (!isSafeColumnName(columnName)) {
             throw new IllegalArgumentException("Invalid column name: " + columnName);
@@ -248,23 +367,26 @@ public class MyBatisUtils {
     }
 
     /**
-     * 判断表名或列名是否只包含字母、数字、下划线及层级分隔点
+     * 判断表名或列名是否只包含字母、数字、下划线及层级分隔点。
      *
      * @param columnName 表名或列名，可带表别名前缀
      * @return 是否满足安全标识符格式
+     * @since 1.0.0
      */
     static boolean isSafeColumnName(String columnName) {
         return StrUtil.isNotEmpty(columnName) && SAFE_COLUMN_NAME_PATTERN.matcher(columnName).matches();
     }
 
     /**
-     * 将驼峰命名转换为下划线命名
+     * 将驼峰命名转换为下划线命名。
      *
      * 使用场景：
      * 1. <a href="https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1357/files">fix:修复"商品统计聚合函数的别名与排序字段不符"导致的 SQL 异常</a>
      *
+     * @param <T> 数据类型
      * @param func 字段名函数(驼峰命名)
      * @return 字段名(下划线命名)
+     * @since 1.0.0
      */
     public static <T> String toUnderlineCase(Func1<T, ?> func) {
         String fieldName = LambdaUtil.getFieldName(func);

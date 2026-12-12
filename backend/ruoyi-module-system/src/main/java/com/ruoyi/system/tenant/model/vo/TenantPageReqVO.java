@@ -11,24 +11,55 @@ import java.time.LocalDateTime;
 
 import static com.ruoyi.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
+/**
+ * 管理端租户分页。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Schema(description = "管理后台 - 租户分页 Request VO")
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class TenantPageReqVO extends PageParam {
 
+    /**
+     * 租户名。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "租户名", example = "芋道")
     private String name;
 
+    /**
+     * 联系人。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "联系人", example = "芋艿")
     private String contactName;
 
+    /**
+     * 联系手机。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "联系手机", example = "15601691300")
     private String contactMobile;
 
+    /**
+     * 租户状态（0正常 1停用）
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "租户状态（0正常 1停用）", example = "1")
     private Integer status;
 
+    /**
+     * 创建时间。
+     *
+     * @since 1.0.0
+     */
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     @Schema(description = "创建时间")
     private LocalDateTime[] createTime;

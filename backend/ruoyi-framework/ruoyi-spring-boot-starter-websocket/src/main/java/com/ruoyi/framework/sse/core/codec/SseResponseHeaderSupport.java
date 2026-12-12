@@ -8,26 +8,38 @@ import org.springframework.http.MediaType;
 import java.nio.charset.StandardCharsets;
 
 /**
- * SSE 响应头，避免代理（例如说 Nginx）缓冲或压缩事件流
+ * SSE 响应头，避免代理（例如 Nginx）缓冲或压缩事件流。
  *
  * 1. Content-Type: text/event-stream;charset=UTF-8
  * 2. Cache-Control: no-cache, no-transform
  * 3. X-Accel-Buffering: no
  * 4. Connection: keep-alive，仅 HTTP/1.x 设置，HTTP/2 禁止设置
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class SseResponseHeaderSupport {
 
+    /**
+     * 文本事件流UTF8。
+     *
+     * @since 1.0.0
+     */
     public static final MediaType TEXT_EVENT_STREAM_UTF8 = new MediaType(MediaType.TEXT_EVENT_STREAM, StandardCharsets.UTF_8);
 
+    /**
+     * 控制反向代理响应缓冲的请求头名称。
+     *
+     * @since 1.0.0
+     */
     private static final String HEADER_X_ACCEL_BUFFERING = "X-Accel-Buffering";
 
     /**
-     * 构建 SSE 响应头
+     * 构建 SSE 响应头。
      *
      * @param request 请求
      * @return 响应头
+     * @since 1.0.0
      */
     public static HttpHeaders buildHeaders(HttpServletRequest request) {
         HttpHeaders headers = new HttpHeaders();

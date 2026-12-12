@@ -27,6 +27,13 @@ export default defineComponent({
       default: '5px'
     }
   },
+  /**
+   * 初始化组件的响应式状态与事件处理器。
+   *
+   * @param props - 组件接收的属性
+   * @returns 组件渲染函数或公开给模板的状态
+   * @since 1.0.0
+   */
   setup(props) {
     const valueArr: any = computed(() => {
       // 1. 是 Number 类型和 Boolean 类型的情况

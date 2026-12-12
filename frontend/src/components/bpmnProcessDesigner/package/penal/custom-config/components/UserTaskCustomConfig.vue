@@ -170,45 +170,129 @@ import { useFormFieldsPermission } from '@/components/SimpleProcessDesignerV2/sr
 import FieldsPermissionSetting from '@/components/SimpleProcessDesignerV2/src/nodes-config/components/FieldsPermissionSetting.vue'
 import { BpmModelFormType } from '@/utils/constants'
 
+/**
+ * BPMN元素。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type BpmnElement = {
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: string
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: string
+  /**
+   * 流程元素对应的业务对象。
+   *
+   * @since 1.0.0
+   */
   businessObject: Record<string, any>
+  /**
+   * 来源对象。
+   *
+   * @since 1.0.0
+   */
   source?: BpmnElement
+  /**
+   * 目标对象。
+   *
+   * @since 1.0.0
+   */
   target?: BpmnElement
 }
+/**
+ * 退回任务。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type ReturnTask = Record<string, any> & {
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: string
+  /**
+   * 名称。
+   *
+   * @since 1.0.0
+   */
   name?: string
 }
 
 defineOptions({ name: 'ElementCustomConfig4UserTask' })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String
 })
 const prefix = inject<string>('prefix')
 
-// 审批人与提交人为同一人时
+/**
+ * 审批人与提交人为同一人时。
+ *
+ * @since 1.0.0
+ */
 const assignStartUserHandlerTypeEl = ref()
 const assignStartUserHandlerType = ref()
 
-// 审批人拒绝时
+/**
+ * 审批人拒绝时。
+ *
+ * @since 1.0.0
+ */
 const rejectHandlerTypeEl = ref()
 const rejectHandlerType = ref()
 const returnNodeIdEl = ref()
 const returnNodeId = ref()
 const returnTaskList = ref<ReturnTask[]>([])
 
-// 审批人为空时
+/**
+ * 审批人为空时。
+ *
+ * @since 1.0.0
+ */
 const assignEmptyHandlerTypeEl = ref()
 const assignEmptyHandlerType = ref()
 const assignEmptyUserIdsEl = ref()
 const assignEmptyUserIds = ref<Array<string | number>>([])
 
-// 操作按钮
+/**
+ * 操作按钮。
+ *
+ * @since 1.0.0
+ */
 const buttonsSettingEl = ref<any[]>([])
 const { btnDisplayNameEdit, changeBtnDisplayName } = useButtonsSetting()
+/**
+ * 在输入框失焦时保存按钮显示名称。
+ *
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const btnDisplayNameBlurEvent = (index: number) => {
   btnDisplayNameEdit.value[index] = false
   const buttonItem = buttonsSettingEl.value[index]
@@ -216,25 +300,52 @@ const btnDisplayNameBlurEvent = (index: number) => {
   updateElementExtensions()
 }
 
-// 字段权限
+/**
+ * 字段权限。
+ *
+ * @since 1.0.0
+ */
 const fieldsPermissionEl = ref<any[]>([])
 const { formType, fieldsPermissionConfig, getNodeConfigFormFields, getFieldsPermission } =
   useFormFieldsPermission(FieldPermissionType.READ)
 
-// 审批类型
+/**
+ * 审批类型。
+ *
+ * @since 1.0.0
+ */
 const approveType = ref({ value: ApproveType.USER })
 
-// 是否需要签名
+/**
+ * 是否需要签名。
+ *
+ * @since 1.0.0
+ */
 const signEnable = ref({ value: false })
 
-// 审批意见
+/**
+ * 审批意见。
+ *
+ * @since 1.0.0
+ */
 const reasonRequire = ref({ value: false })
 
 const elExtensionElements = ref()
 const otherExtensions = ref()
 const bpmnElement = ref()
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
+/**
+ * 重置自定义配置列表。
+ *
+ * @since 1.0.0
+ */
 const resetCustomConfigList = () => {
   bpmnElement.value = bpmnInstances().bpmnElement
 
@@ -343,12 +454,22 @@ const resetCustomConfigList = () => {
   updateElementExtensions()
 }
 
+/**
+ * 更新分配发起人处理器类型。
+ *
+ * @since 1.0.0
+ */
 const updateAssignStartUserHandlerType = () => {
   assignStartUserHandlerTypeEl.value.value = assignStartUserHandlerType.value
 
   updateElementExtensions()
 }
 
+/**
+ * 更新驳回处理器类型。
+ *
+ * @since 1.0.0
+ */
 const updateRejectHandlerType = () => {
   rejectHandlerTypeEl.value.value = rejectHandlerType.value
 
@@ -358,36 +479,65 @@ const updateRejectHandlerType = () => {
   updateElementExtensions()
 }
 
+/**
+ * 更新退回节点编号。
+ *
+ * @since 1.0.0
+ */
 const updateReturnNodeId = () => {
   returnNodeIdEl.value.value = returnNodeId.value
 
   updateElementExtensions()
 }
 
+/**
+ * 更新候选人为空处理器类型。
+ *
+ * @since 1.0.0
+ */
 const updateAssignEmptyHandlerType = () => {
   assignEmptyHandlerTypeEl.value.value = assignEmptyHandlerType.value
 
   updateElementExtensions()
 }
 
+/**
+ * 更新候选人为空用户编号集合。
+ *
+ * @since 1.0.0
+ */
 const updateAssignEmptyUserIds = () => {
   assignEmptyUserIdsEl.value.value = assignEmptyUserIds.value.toString()
 
   updateElementExtensions()
 }
 
-// 字段权限：子表单的子字段，仅保存单独设置的权限
+/**
+ * 字段权限：子表单的子字段，仅保存单独设置的权限。
+ *
+ * @since 1.0.0
+ */
 const setFieldsPermissionEl = () => {
   fieldsPermissionEl.value = getFieldsPermission().map((item) =>
     bpmnInstances().moddle.create(`${prefix}:FieldsPermission`, item)
   )
 }
 
+/**
+ * 更新字段权限。
+ *
+ * @since 1.0.0
+ */
 const updateFieldsPermission = () => {
   setFieldsPermissionEl()
   updateElementExtensions()
 }
 
+/**
+ * 将扩展属性写回当前流程元素。
+ *
+ * @since 1.0.0
+ */
 const updateElementExtensions = () => {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
@@ -421,6 +571,14 @@ watch(
   { immediate: true }
 )
 
+/**
+ * 查找除起点以外的所有前置节点。
+ *
+ * @param elementId - 元素编号
+ * @param modeler - 流程建模器实例
+ * @returns 查找除起点以外的所有前置节点的结果
+ * @since 1.0.0
+ */
 function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
   const elementRegistry = modeler.get('elementRegistry')
   const allConnections = elementRegistry.filter(
@@ -429,11 +587,23 @@ function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
   const predecessors = new Set<Record<string, any>>() // 使用 Set 来避免重复节点
   const visited = new Set<BpmnElement>() // 用于记录已访问的节点
 
-  // 检查是否是开始事件节点
+  /**
+   * 检查是否是开始事件节点。
+   *
+   * @param element - 目标元素
+   * @returns 满足条件时返回 true，否则返回 false
+   * @since 1.0.0
+   */
   function isStartEvent(element: BpmnElement) {
     return element.type === 'bpmn:StartEvent'
   }
 
+  /**
+   * 递归收集当前节点的前置节点。
+   *
+   * @param element - 目标元素
+   * @since 1.0.0
+   */
   function findPredecessorsRecursively(element: BpmnElement) {
     // 如果该节点已经访问过，直接返回，避免循环
     if (visited.has(element)) {
@@ -471,6 +641,12 @@ function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
   return Array.from(predecessors) as ReturnTask[] // 返回前置节点数组
 }
 
+/**
+ * 提供 ButtonsSetting 的状态与操作。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 function useButtonsSetting() {
   const buttonsSetting = ref<ButtonSetting[]>()
   // 操作按钮显示名称可编辑
@@ -487,7 +663,12 @@ function useButtonsSetting() {
 
 // DONE @lesan：这个页面，有一些 idea 红色报错，咱要不要 fix 下！
 
-const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
+/**
+ * 用户列表。
+ *
+ * @since 1.0.0
+ */
+const userOptions = ref<UserApi.UserVO[]>([])
 onMounted(async () => {
   // 获得用户列表
   userOptions.value = await UserApi.getSimpleUserList()

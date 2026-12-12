@@ -2,50 +2,145 @@ import { computed, ref, toRaw, type Ref } from 'vue'
 
 /**
  * 可选的无 UI 表单状态 hook（名称与导出对齐上游 packages/hooks/src/useForm.ts，来源 c7f8db52d、14d2bec7b）
- *
  * - 不依赖任何表单组件实例，不是旧的 schema Form 注册 hook；业务表单直接使用 el-form
  * - values / dirty / reset 只处理顶层字段（浅复制、Object.is 比较），不做嵌套深比较
  * - 0、false 是合法的非空值；本文件的 required 只把 null / undefined / 空白字符串 / 空数组视为空
  * - 本地保留的修复：reset 代次隔离旧校验与提交、校验序号单调递增、dirty 两侧取原始对象比较
  * - 不加入自动导入；el-form 规则中自动导入的 required 仍来自 @/utils/formRules
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 export type FormModel = object
+/**
+ * 表单字段。
+ *
+ * @author HuWillis
+ * @typeParam Model - 调用方指定的泛型类型
+ * @since 1.0.0
+ */
 export type FormField<Model extends FormModel> = Extract<keyof Model, string>
+/**
+ * 表单校验器结果。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export type FormValidatorResult = string | string[] | null | undefined
 
+/**
+ * 表单校验器。
+ *
+ * @author HuWillis
+ * @typeParam Value - 调用方指定的泛型类型
+ * @typeParam Model - 调用方指定的泛型类型
+ * @since 1.0.0
+ */
 export type FormValidator<Value = unknown, Model extends FormModel = FormModel> = (
   value: Value,
   values: Readonly<Model>
 ) => FormValidatorResult | Promise<FormValidatorResult>
 
+/**
+ * 表单规则。
+ *
+ * @author HuWillis
+ * @typeParam Model - 调用方指定的泛型类型
+ * @since 1.0.0
+ */
 export type FormRules<Model extends FormModel> = Partial<{
   [Field in FormField<Model>]:
     FormValidator<Model[Field], Model> | FormValidator<Model[Field], Model>[]
 }>
 
+/**
+ * FormErrors 的数据结构。
+ *
+ * @author HuWillis
+ * @typeParam Model - 调用方指定的泛型类型
+ * @since 1.0.0
+ */
 export type FormErrors<Model extends FormModel> = Partial<Record<FormField<Model>, string[]>>
 
+/**
+ * 表单错误输入。
+ *
+ * @author HuWillis
+ * @typeParam Model - 调用方指定的泛型类型
+ * @since 1.0.0
+ */
 export type FormErrorInput<Model extends FormModel> = Partial<
   Record<FormField<Model>, string | string[] | null | undefined>
 >
 
+/**
+ * 表单组合函数使用的参数。
+ *
+ * @author HuWillis
+ * @typeParam Model - 调用方指定的泛型类型
+ * @since 1.0.0
+ */
 export interface UseFormOptions<Model extends FormModel> {
+  /**
+   * 表单初始化使用的字段值。
+   *
+   * @since 1.0.0
+   */
   initialValues: Model
+  /**
+   * 校验规则。
+   *
+   * @since 1.0.0
+   */
   rules?: FormRules<Model>
 }
 
+/**
+ * 字段输入。
+ *
+ * @author HuWillis
+ * @typeParam Model - 调用方指定的泛型类型
+ * @since 1.0.0
+ */
 type FieldInput<Model extends FormModel> = FormField<Model> | readonly FormField<Model>[]
 
+/**
+ * 将集合内容转换为数组。
+ *
+ * @typeParam Value - 调用方指定的泛型类型
+ * @param value - 当前取值
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 const toArray = <Value>(value: Value | readonly Value[]) =>
   (Array.isArray(value) ? value : [value]) as readonly Value[]
 
+/**
+ * 复制输入对象以隔离后续修改。
+ *
+ * @typeParam Model - 调用方指定的泛型类型
+ * @param values - 值集合
+ * @returns 与原始对象分离的副本
+ * @since 1.0.0
+ */
 const clone = <Model extends FormModel>(values: Model) => ({ ...values }) as Model
 
+/**
+ * 生成当前操作对应的提示内容。
+ *
+ * @param value - 当前取值
+ * @returns 生成当前操作对应的提示内容的结果
+ * @since 1.0.0
+ */
 const message = (value: string | (() => string)) => (typeof value === 'function' ? value() : value)
 
 /**
- * 本 hook 的必填校验函数（与上游同名），需从 @/hooks/web/useForm 显式导入；
+ * 本 hook 的必填校验函数（与上游同名），需从 @/hooks/web/useForm 显式导入；。
  * 与自动导入的 @/utils/formRules required（Element Plus FormItemRule 对象）不是同一个
+ *
+ * @param errorMessage - 错误消息
+ * @returns 类型为 `FormValidator` 的结果
+ * @since 1.0.0
  */
 export const required = (
   errorMessage: string | (() => string) = 'This field is required'
@@ -59,6 +154,14 @@ export const required = (
   }
 }
 
+/**
+ * 提供表单信息。
+ *
+ * @typeParam Model - 调用方指定的泛型类型
+ * @param options - 可选项列表
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useForm = <Model extends FormModel>(options: UseFormOptions<Model>) => {
   let initialValues = clone(options.initialValues)
   const values = ref(clone(initialValues)) as Ref<Model>

@@ -28,20 +28,48 @@ import static cn.hutool.crypto.digest.DigestUtil.sha256Hex;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 华为短信客户端的实现类
+ * 华为短信客户端的实现类。
  *
- * @author scholar
- * @since 2024/6/02 11:55
+ * 上游版本记录为 2024/6/02 11:55。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class HuaweiSmsClient extends AbstractSmsClient {
 
-    private static final String URL = "https://smsapi.cn-north-4.myhuaweicloud.com:443/sms/batchSendSms/v1";//APP接入地址+接口访问URI
+    /**
+     * APP接入地址+接口访问URI。
+     *
+     * @since 1.0.0
+     */
+    private static final String URL = "https://smsapi.cn-north-4.myhuaweicloud.com:443/sms/batchSendSms/v1";
+    /**
+     * 集成测试连接的服务主机。
+     *
+     * @since 1.0.0
+     */
     private static final String HOST = "smsapi.cn-north-4.myhuaweicloud.com:443";
+    /**
+     * 参与签名计算的请求头名称。
+     *
+     * @since 1.0.0
+     */
     private static final String SIGNEDHEADERS = "content-type;host;x-sdk-date";
 
+    /**
+     * 响应编码成功。
+     *
+     * @since 1.0.0
+     */
     private static final String RESPONSE_CODE_SUCCESS = "000000";
 
+    /**
+     * 创建 HuaweiSmsClient 实例并初始化配置属性。
+     *
+     * @param properties 短信渠道配置类
+     * @since 1.0.0
+     */
     public HuaweiSmsClient(SmsChannelProperties properties) {
         super(properties);
         Assert.notEmpty(properties.getApiKey(), "apiKey 不能为空");
@@ -50,13 +78,14 @@ public class HuaweiSmsClient extends AbstractSmsClient {
     }
 
     /**
-     * 参数校验华为云的 sender 通道号
+     * 参数校验华为云的 sender 通道号。
      *
      * 原因是：验华为云发放短信的时候，需要额外的参数 sender
      *
      * 解决方案：考虑到不破坏原有的 apiKey + apiSecret 的结构，所以将 secretId 拼接到 apiKey 字段中，格式为 "secretId sdkAppId"。
      *
      * @param properties 配置
+     * @since 1.0.0
      */
     private static void validateSender(SmsChannelProperties properties) {
         String combineKey = properties.getApiKey();
@@ -65,14 +94,31 @@ public class HuaweiSmsClient extends AbstractSmsClient {
         Assert.isTrue(keys.length == 2, "华为云短信 apiKey 配置格式错误，请配置 为[accessKeyId sender]");
     }
 
+    /**
+     * 获取访问键。
+     *
+     * @return 访问键
+     * @since 1.0.0
+     */
     private String getAccessKey() {
         return StrUtil.subBefore(properties.getApiKey(), " ", true);
     }
 
+    /**
+     * 获取消息发送方。
+     *
+     * @return 消息发送方
+     * @since 1.0.0
+     */
     private String getSender() {
         return StrUtil.subAfter(properties.getApiKey(), " ", true);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SmsSendRespDTO sendSms(Long sendLogId, String mobile, String apiTemplateId,
                                   List<KeyValue<String, Object>> templateParams) throws Throwable {
@@ -98,13 +144,14 @@ public class HuaweiSmsClient extends AbstractSmsClient {
     }
 
     /**
-     * 请求华为云短信
+     * 请求华为云短信。
      *
-     * @see <a href="认证鉴权">https://support.huaweicloud.com/api-msgsms/sms_05_0046.html</a>
      * @param uri 请求 URI
      * @param method 请求 Method
      * @param requestBody 请求 Body
      * @return 请求结果
+     * @see <a href="认证鉴权">https://support.huaweicloud.com/api-msgsms/sms_05_0046.html</a>
+     * @since 1.0.0
      */
     private JSONObject request(String uri, String method, String requestBody) {
         // 1.1 请求 Header
@@ -130,6 +177,11 @@ public class HuaweiSmsClient extends AbstractSmsClient {
         return JSONUtil.parseObj(responseBody);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<SmsReceiveRespDTO> parseSmsReceiveStatus(String requestBody) {
         Map<String, String> params = HttpUtil.decodeParamMap(requestBody, StandardCharsets.UTF_8);
@@ -144,6 +196,11 @@ public class HuaweiSmsClient extends AbstractSmsClient {
                 .setLogId(Long.valueOf(params.get("extend")))); // 用户序列号
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SmsTemplateRespDTO getSmsTemplate(String apiTemplateId) throws Throwable {
         // 华为短信模板查询和发送短信，是不同的两套 key 和 secret，与阿里、腾讯的区别较大，这里模板查询校验暂不实现
@@ -153,6 +210,14 @@ public class HuaweiSmsClient extends AbstractSmsClient {
                 .setAuditStatus(SmsTemplateAuditStatusEnum.SUCCESS.getStatus()).setAuditReason(null);
     }
 
+    /**
+     * 将参数追加到请求正文。
+     *
+     * @param body 请求体
+     * @param key 键
+     * @param value 值
+     * @since 1.0.0
+     */
     private static void appendToBody(StringBuilder body, String key, String value) {
         if (StrUtil.isNotEmpty(value)) {
             body.append(key).append(HttpUtils.encodeUtf8(value));

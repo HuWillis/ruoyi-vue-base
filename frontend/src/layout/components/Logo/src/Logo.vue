@@ -8,7 +8,11 @@ defineOptions({ name: 'Logo' })
 
 const props = withDefaults(
   defineProps<{
-    // 紧凑模式：只显示图片、隐藏标题；默认 false，标题按布局与折叠规则显示
+    /**
+     * 紧凑模式：只显示图片、隐藏标题；默认 false，标题按布局与折叠规则显示。
+     *
+     * @since 1.0.0
+     */
     compact?: boolean
   }>(),
   { compact: false }
@@ -28,7 +32,11 @@ const layout = computed(() => appStore.getLayout)
 const collapse = computed(() => appStore.getCollapse)
 
 // 标题显隐只由当前布局与折叠状态决定：顶部 Logo（非 classic）始终显示，
-// 侧栏 Logo（classic）随折叠隐藏；不依赖挂载时机与切换历史；compact 时始终隐藏
+/**
+ * 侧栏 Logo（classic）随折叠隐藏；不依赖挂载时机与切换历史；compact 时始终隐藏。
+ *
+ * @since 1.0.0
+ */
 const show = computed(
   () => !props.compact && (getLayoutRenderMode(unref(layout)) !== 'classic' || !unref(collapse))
 )

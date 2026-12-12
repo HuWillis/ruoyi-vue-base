@@ -5,33 +5,71 @@ import { ElOverlay } from 'element-plus'
 import { ref, nextTick } from 'vue'
 import { Icon } from '@/components/Icon'
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 是否显示。
+   *
+   * @since 1.0.0
+   */
   show: {
     type: Boolean,
     default: false
   },
+  /**
+   * 访问地址。
+   *
+   * @since 1.0.0
+   */
   url: {
     type: String,
     required: true
   },
+  /**
+   * 视频封面地址。
+   *
+   * @since 1.0.0
+   */
   poster: {
     type: String,
     default: ''
   },
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: {
     type: String,
     default: ''
   }
 })
 
-// 关闭后通知创建方卸载组件并移除容器，自身不直接操作 DOM
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
+  /**
+   * 请求关闭组件的事件。
+   *
+   * @since 1.0.0
+   */
   close: []
 }>()
 
 const visible = ref(props.show)
 
-// 幂等：背景、内层容器、关闭按钮可能先后触发，只处理第一次
+/**
+ * 幂等：背景、内层容器、关闭按钮可能先后触发，只处理第一次。
+ *
+ * @since 1.0.0
+ */
 const close = async () => {
   if (!visible.value) return
   visible.value = false

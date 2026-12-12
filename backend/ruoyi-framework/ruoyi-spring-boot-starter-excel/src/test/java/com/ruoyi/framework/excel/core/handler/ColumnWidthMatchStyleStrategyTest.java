@@ -16,13 +16,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link ColumnWidthMatchStyleStrategy} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class ColumnWidthMatchStyleStrategyTest {
 
+    /**
+     * 验证 write 在 emptyChineseHeader 场景下的成立条件。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWrite_emptyChineseHeader() throws Exception {
-        // 调用
         try (XSSFWorkbook workbook = write(Collections.emptyList())) {
             // 断言：空列表导出的中文短表头也保留足够宽度
             assertEquals("标题", workbook.getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
@@ -30,13 +36,17 @@ public class ColumnWidthMatchStyleStrategyTest {
         }
     }
 
+    /**
+     * 验证 write 在 longestValue 场景下的成立条件。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWrite_longestValue() throws Exception {
-        // mock 数据
         TestRow row = new TestRow();
         row.setName("自动化测试工作项标题");
 
-        // 调用
         try (XSSFWorkbook workbook = write(Collections.singletonList(row))) {
             // 断言：数据内容比表头长时继续扩展列宽
             assertTrue(workbook.getSheetAt(0).getColumnWidth(0) > 8 * 256);
@@ -44,19 +54,31 @@ public class ColumnWidthMatchStyleStrategyTest {
         }
     }
 
+    /**
+     * 核对 write 在 maxColumnWidth 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWrite_maxColumnWidth() throws Exception {
-        // mock 数据
         TestRow row = new TestRow();
         row.setName("测试".repeat(100));
 
-        // 调用
         try (XSSFWorkbook workbook = write(Collections.singletonList(row))) {
             // 断言：留白后仍不超过 Excel 的列宽上限
             assertEquals(255 * 256, workbook.getSheetAt(0).getColumnWidth(0));
         }
     }
 
+    /**
+     * 将测试数据写入目标输出流。
+     *
+     * @param rows 行
+     * @return 可供检查列宽与单元格内容的工作簿
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     private XSSFWorkbook write(List<TestRow> rows) throws Exception {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         FesodSheet.write(outputStream, TestRow.class)
@@ -64,15 +86,38 @@ public class ColumnWidthMatchStyleStrategyTest {
         return new XSSFWorkbook(new ByteArrayInputStream(outputStream.toByteArray()));
     }
 
+    /**
+     * 供 ColumnWidthMatchStyleStrategyTest 验证行行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     public static class TestRow {
 
+        /**
+         * 名称。
+         *
+         * @since 1.0.0
+         */
         @ExcelProperty("标题")
         private String name;
 
+        /**
+         * 读取当前对象的名称。
+         *
+         * @return 当前对象的名称
+         * @since 1.0.0
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置对象名称。
+         *
+         * @param name 名称
+         * @since 1.0.0
+         */
         public void setName(String name) {
             this.name = name;
         }

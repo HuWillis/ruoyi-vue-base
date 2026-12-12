@@ -25,42 +25,66 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.*;
 
 /**
- * BPM 流程分类 Service 实现类
+ * BPM 流程分类服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class BpmCategoryServiceImpl implements BpmCategoryService {
 
+    /**
+     * BPM 流程分类数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmCategoryMapper bpmCategoryMapper;
 
+    /**
+     * 流程模型接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmModelService modelService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createCategory(BpmCategorySaveReqVO createReqVO) {
         // 校验唯一
         validateCategoryNameUnique(createReqVO);
         validateCategoryCodeUnique(createReqVO);
-        // 插入
         BpmCategoryDO category = BeanUtils.toBean(createReqVO, BpmCategoryDO.class);
         bpmCategoryMapper.insert(category);
         return category.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateCategory(BpmCategorySaveReqVO updateReqVO) {
-        // 校验存在
         validateCategoryExists(updateReqVO.getId());
         validateCategoryNameUnique(updateReqVO);
         validateCategoryCodeUnique(updateReqVO);
-        // 更新
         BpmCategoryDO updateObj = BeanUtils.toBean(updateReqVO, BpmCategoryDO.class);
         bpmCategoryMapper.updateById(updateObj);
     }
 
+    /**
+     * 校验分类名称是否唯一。
+     *
+     * @param updateReqVO 管理端BPM 流程分类新增/修改
+     * @since 1.0.0
+     */
     private void validateCategoryNameUnique(BpmCategorySaveReqVO updateReqVO) {
         BpmCategoryDO category = bpmCategoryMapper.selectByName(updateReqVO.getName());
         if (category == null
@@ -70,6 +94,12 @@ public class BpmCategoryServiceImpl implements BpmCategoryService {
         throw exception(CATEGORY_NAME_DUPLICATE, updateReqVO.getName());
     }
 
+    /**
+     * 校验分类编码是否唯一。
+     *
+     * @param updateReqVO 管理端BPM 流程分类新增/修改
+     * @since 1.0.0
+     */
     private void validateCategoryCodeUnique(BpmCategorySaveReqVO updateReqVO) {
         BpmCategoryDO category = bpmCategoryMapper.selectByCode(updateReqVO.getCode());
         if (category == null
@@ -79,19 +109,29 @@ public class BpmCategoryServiceImpl implements BpmCategoryService {
         throw exception(CATEGORY_CODE_DUPLICATE, updateReqVO.getCode());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteCategory(Long id) {
-        // 校验存在
         BpmCategoryDO category = validateCategoryExists(id);
         // 校验是否被流程模型使用
         Long count = modelService.getModelCountByCategory(category.getCode());
         if (count > 0) {
             throw exception(CATEGORY_DELETE_FAIL_MODEL_USED, category.getName());
         }
-        // 删除
         bpmCategoryMapper.deleteById(id);
     }
 
+    /**
+     * 校验分类是否存在。
+     *
+     * @param id 编号
+     * @return BPM 流程分类持久化对象
+     * @since 1.0.0
+     */
     private BpmCategoryDO validateCategoryExists(Long id) {
         BpmCategoryDO category = bpmCategoryMapper.selectById(id);
         if (category == null) {
@@ -100,16 +140,31 @@ public class BpmCategoryServiceImpl implements BpmCategoryService {
         return category;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmCategoryDO getCategory(Long id) {
         return bpmCategoryMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<BpmCategoryDO> getCategoryPage(BpmCategoryPageReqVO pageReqVO) {
         return bpmCategoryMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<BpmCategoryDO> getCategoryListByCode(Collection<String> codes) {
         if (CollUtil.isEmpty(codes)) {
@@ -118,11 +173,21 @@ public class BpmCategoryServiceImpl implements BpmCategoryService {
         return bpmCategoryMapper.selectListByCode(codes);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<BpmCategoryDO> getCategoryListByStatus(Integer status) {
         return bpmCategoryMapper.selectListByStatus(status);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateCategorySortBatch(List<Long> ids) {

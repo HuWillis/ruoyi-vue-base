@@ -4,7 +4,18 @@
 
 // 扩展 Window 接口以包含百度地图 GL API
 declare global {
+  /**
+   * 浏览器全局对象的扩展属性。
+   *
+   * @author HuWillis
+   * @since 1.0.0
+   */
   interface Window {
+    /**
+     * 百度地图WebGL接口。
+     *
+     * @since 1.0.0
+     */
     BMapGL: any
   }
 }
@@ -16,9 +27,10 @@ const CALLBACK_NAME = '__BAIDU_MAP_LOAD_CALLBACK__'
 let loadPromise: Promise<void> | null = null
 
 /**
- * 加载百度地图 GL SDK
- * @param timeout 超时时间（毫秒），默认 10000
- * @returns Promise<void>
+ * 加载百度地图 GL SDK。
+ *
+ * @param timeout - 超时时间（毫秒），默认 10000
+ * @since 1.0.0
  */
 export const loadBaiduMapSdk = (timeout = 10000): Promise<void> => {
   // 已加载完成
@@ -73,14 +85,15 @@ export const loadBaiduMapSdk = (timeout = 10000): Promise<void> => {
 export const BAIDU_MAP_PREVIEW_ERROR = 'baidu-map-preview-error'
 
 /**
- * 生成单点地图只读预览页面，作为 iframe 的 srcdoc 使用
- *
+ * 生成单点地图只读预览页面，作为 iframe 的 srcdoc 使用。
  * 页面独立加载 SDK 且从不调用 destroy；iframe 移除或重新导航时，由浏览器回收其中的脚本、定时器、Worker 与 WebGL 上下文
- * @param longitude BD09 经度
- * @param latitude BD09 纬度
- * @param zoom 缩放级别
- * @param timeout SDK 加载超时时间（毫秒），默认 10000
+ *
+ * @param longitude - BD09 经度
+ * @param latitude - BD09 纬度
+ * @param zoom - 缩放级别
+ * @param timeout - SDK 加载超时时间（毫秒），默认 10000
  * @returns 页面 HTML；Key 未配置或参数无效时返回空字符串
+ * @since 1.0.0
  */
 export const buildBaiduMapPreviewHtml = (
   longitude: number,
@@ -119,10 +132,11 @@ export const buildBaiduMapPreviewHtml = (
 export const BAIDU_MAP_FRAME_READY = 'baidu-map-frame-ready'
 
 /**
- * 生成只加载 SDK 的地图页面，作为 iframe 的 srcdoc 使用
- *
+ * 生成只加载 SDK 的地图页面，作为 iframe 的 srcdoc 使用。
  * 父页面通过 iframe.contentWindow.BMapGL 在页面内的 #map 容器创建地图；SDK 实例、定时器与 Worker 都属于 iframe，移除 iframe 时由浏览器回收
+ *
  * @returns 页面 HTML；Key 未配置时返回空字符串
+ * @since 1.0.0
  */
 export const buildBaiduMapFrameHtml = (): string => {
   const key = import.meta.env.VITE_BAIDU_MAP_KEY

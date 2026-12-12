@@ -1,54 +1,157 @@
 import request from '@/config/axios'
 
+/**
+ * 部门数据。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface DeptVO {
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: number
+  /**
+   * 名称。
+   *
+   * @since 1.0.0
+   */
   name: string
+  /**
+   * 上级节点编号。
+   *
+   * @since 1.0.0
+   */
   parentId: number
+  /**
+   * 当前状态。
+   *
+   * @since 1.0.0
+   */
   status: number
+  /**
+   * 排序值。
+   *
+   * @since 1.0.0
+   */
   sort: number
+  /**
+   * 负责人用户编号。
+   *
+   * @since 1.0.0
+   */
   leaderUserId: number
+  /**
+   * 联系电话。
+   *
+   * @since 1.0.0
+   */
   phone: string
+  /**
+   * 电子邮箱。
+   *
+   * @since 1.0.0
+   */
   email: string
+  /**
+   * 创建时间。
+   *
+   * @since 1.0.0
+   */
   createTime: Date
+  /**
+   * 下级节点列表。
+   *
+   * @since 1.0.0
+   */
   children?: DeptVO[]
 }
 
-// 查询部门（精简)列表
+/**
+ * 查询部门（精简)列表。
+ *
+ * @returns 请求成功后返回符合条件的记录列表
+ * @since 1.0.0
+ */
 export const getSimpleDeptList = (): Promise<DeptVO[]> => {
   return request.get({ url: '/system/dept/simple-list' })
 }
 
-// 查询部门列表
+/**
+ * 查询部门列表。
+ *
+ * @param params - 接口查询参数
+ * @returns 请求成功后返回符合条件的记录列表
+ * @since 1.0.0
+ */
 export const getDeptList = (params: any) => {
   return request.get({ url: '/system/dept/list', params })
 }
 
-// 查询部门分页
+/**
+ * 查询部门分页。
+ *
+ * @param params - 查询条件和分页参数
+ * @returns 请求成功后返回当前页的记录和总数
+ * @since 1.0.0
+ */
 export const getDeptPage = async (params: PageParam) => {
   return await request.get({ url: '/system/dept/list', params })
 }
 
-// 查询部门详情
+/**
+ * 查询部门详情。
+ *
+ * @param id - 目标记录编号
+ * @returns 请求成功后返回部门详情
+ * @since 1.0.0
+ */
 export const getDept = (id: number) => {
   return request.get({ url: '/system/dept/get?id=' + id })
 }
 
-// 新增部门
+/**
+ * 新增部门。
+ *
+ * @param data - 提交给接口的数据
+ * @returns 请求成功后返回接口响应数据
+ * @since 1.0.0
+ */
 export const createDept = (data: DeptVO) => {
   return request.post({ url: '/system/dept/create', data })
 }
 
-// 修改部门
+/**
+ * 修改部门。
+ *
+ * @param data - 提交给接口的数据
+ * @returns 请求成功后返回操作结果
+ * @since 1.0.0
+ */
 export const updateDept = (data: DeptVO) => {
   return request.put({ url: '/system/dept/update', data })
 }
 
-// 删除部门
+/**
+ * 删除部门。
+ *
+ * @param id - 目标记录编号
+ * @returns 请求成功后返回操作结果
+ * @since 1.0.0
+ */
 export const deleteDept = async (id: number) => {
   return await request.delete({ url: '/system/dept/delete?id=' + id })
 }
 
-// 批量删除部门
+/**
+ * 批量删除部门。
+ *
+ * @param ids - 编号集合
+ * @returns 请求成功后返回符合条件的记录列表
+ * @since 1.0.0
+ */
 export const deleteDeptList = async (ids: number[]) => {
   return await request.delete({ url: '/system/dept/delete-list', params: { ids: ids.join(',') } })
 }

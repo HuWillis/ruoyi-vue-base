@@ -50,17 +50,41 @@ defineOptions({ name: 'ExcelImportForm' })
 
 const props = withDefaults(
   defineProps<{
-    /** 导入接口前缀，例如 /erp/product/product */
+    /**
+     * 导入接口前缀，例如 /erp/product/product。
+     *
+     * @since 1.0.0
+     */
     action: string
-    /** 弹窗标题 */
+    /**
+     * 弹窗标题。
+     *
+     * @since 1.0.0
+     */
     title?: string
-    /** 业务名称，用于提示文案 */
+    /**
+     * 业务名称，用于提示文案。
+     *
+     * @since 1.0.0
+     */
     businessName?: string
-    /** 模板下载文件名 */
+    /**
+     * 模板下载文件名。
+     *
+     * @since 1.0.0
+     */
     templateFileName?: string
-    /** 是否展示「更新已存在数据」勾选框 */
+    /**
+     * 是否展示「更新已存在数据」勾选框。
+     *
+     * @since 1.0.0
+     */
     showUpdateSupport?: boolean
-    /** names：基础资料；rows：单据明细解析回填 */
+    /**
+     * names：基础资料；rows：单据明细解析回填。
+     *
+     * @since 1.0.0
+     */
     mode?: 'names' | 'rows'
   }>(),
   {
@@ -75,17 +99,46 @@ const emits = defineEmits(['success'])
 
 const message = useMessage() // 消息弹窗
 
-const dialogVisible = ref(false) // 弹窗是否展示
-const formLoading = ref(false) // 表单加载中
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 加载或提交表单时阻止重复操作。
+ *
+ * @since 1.0.0
+ */
+const formLoading = ref(false)
 const uploadRef = ref()
-const uploadHeaders = ref<any>() // 上传 Header
-const fileList = ref<any[]>([]) // 文件列表
-const updateSupport = ref(0) // 是否更新已存在的数据
+/**
+ * 上传 Header。
+ *
+ * @since 1.0.0
+ */
+const uploadHeaders = ref<any>()
+/**
+ * 文件列表。
+ *
+ * @since 1.0.0
+ */
+const fileList = ref<any[]>([])
+/**
+ * 是否更新已存在的数据。
+ *
+ * @since 1.0.0
+ */
+const updateSupport = ref(0)
 const uploadAction = computed(
   () => import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + props.action + '/import'
 )
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @since 1.0.0
+ */
 const open = () => {
   dialogVisible.value = true
   updateSupport.value = 0
@@ -94,7 +147,11 @@ const open = () => {
 }
 defineExpose({ open })
 
-/** 提交表单 */
+/**
+ * 校验并提交表单。
+ *
+ * @since 1.0.0
+ */
 const submitForm = async () => {
   if (fileList.value.length === 0) {
     message.error('请上传文件')
@@ -108,7 +165,13 @@ const submitForm = async () => {
   uploadRef.value!.submit()
 }
 
-/** 拼接失败原因，最多展示 10 条，避免弹窗过大 */
+/**
+ * 拼接失败原因，最多展示 10 条，避免弹窗过大。
+ *
+ * @param failureNames - 失败名称列表
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 const buildFailureText = (failureNames: Record<string, string>): string => {
   const keys = Object.keys(failureNames || {})
   if (keys.length === 0) {
@@ -118,7 +181,12 @@ const buildFailureText = (failureNames: Record<string, string>): string => {
   return keys.length > 10 ? items.join('') + ' ...' : items.join('')
 }
 
-/** 文件上传成功 */
+/**
+ * 文件上传成功。
+ *
+ * @param response - 响应对象
+ * @since 1.0.0
+ */
 const submitFormSuccess = (response: any) => {
   if (response.code !== 0) {
     message.error(response.msg)
@@ -157,25 +225,41 @@ const submitFormSuccess = (response: any) => {
   emits('success', data)
 }
 
-/** 上传错误提示 */
+/**
+ * 上传错误提示。
+ *
+ * @since 1.0.0
+ */
 const submitFormError = (): void => {
   message.error('上传失败，请您重新上传！')
   formLoading.value = false
 }
 
-/** 重置表单 */
+/**
+ * 恢复表单初始值并清除校验提示。
+ *
+ * @since 1.0.0
+ */
 const resetForm = async (): Promise<void> => {
   formLoading.value = false
   await nextTick()
   uploadRef.value?.clearFiles()
 }
 
-/** 文件数超出提示 */
+/**
+ * 文件数超出提示。
+ *
+ * @since 1.0.0
+ */
 const handleExceed = (): void => {
   message.error('最多只能上传一个文件！')
 }
 
-/** 下载模板 */
+/**
+ * 下载模板。
+ *
+ * @since 1.0.0
+ */
 const importTemplate = async () => {
   const res = await request.download({ url: props.action + '/get-import-template' })
   download.excel(res, props.templateFileName)

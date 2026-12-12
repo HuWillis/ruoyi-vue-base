@@ -19,61 +19,97 @@ import static com.ruoyi.infra.common.constants.ErrorCodeConstants.DATA_SOURCE_CO
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.DATA_SOURCE_CONFIG_NOT_OK;
 
 /**
- * 数据源配置 Service 实现类
+ * 数据源配置服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class DataSourceConfigServiceImpl implements DataSourceConfigService {
 
+    /**
+     * 数据源配置数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DataSourceConfigMapper dataSourceConfigMapper;
 
+    /**
+     * 动态数据源配置。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DynamicDataSourceProperties dynamicDataSourceProperties;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createDataSourceConfig(DataSourceConfigSaveReqVO createReqVO) {
         DataSourceConfigDO config = BeanUtils.toBean(createReqVO, DataSourceConfigDO.class);
         validateConnectionOK(config);
 
-        // 插入
         dataSourceConfigMapper.insert(config);
-        // 返回
         return config.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateDataSourceConfig(DataSourceConfigSaveReqVO updateReqVO) {
-        // 校验存在
         validateDataSourceConfigExists(updateReqVO.getId());
         DataSourceConfigDO updateObj = BeanUtils.toBean(updateReqVO, DataSourceConfigDO.class);
         validateConnectionOK(updateObj);
 
-        // 更新
         dataSourceConfigMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteDataSourceConfig(Long id) {
-        // 校验存在
         validateDataSourceConfigExists(id);
-        // 删除
         dataSourceConfigMapper.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteDataSourceConfigList(List<Long> ids) {
         dataSourceConfigMapper.deleteByIds(ids);
     }
 
+    /**
+     * 校验数据源配置是否存在。
+     *
+     * @param id 编号
+     * @since 1.0.0
+     */
     private void validateDataSourceConfigExists(Long id) {
         if (dataSourceConfigMapper.selectById(id) == null) {
             throw exception(DATA_SOURCE_CONFIG_NOT_EXISTS);
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public DataSourceConfigDO getDataSourceConfig(Long id) {
         // 如果 id 为 0，默认为 master 的数据源
@@ -84,6 +120,11 @@ public class DataSourceConfigServiceImpl implements DataSourceConfigService {
         return dataSourceConfigMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<DataSourceConfigDO> getDataSourceConfigList() {
         List<DataSourceConfigDO> result = dataSourceConfigMapper.selectList();
@@ -92,6 +133,12 @@ public class DataSourceConfigServiceImpl implements DataSourceConfigService {
         return result;
     }
 
+    /**
+     * 验证数据源能够建立连接。
+     *
+     * @param config 数据源配置
+     * @since 1.0.0
+     */
     private void validateConnectionOK(DataSourceConfigDO config) {
         boolean success = JdbcUtils.isConnectionOK(config.getUrl(), config.getUsername(), config.getPassword());
         if (!success) {
@@ -99,6 +146,12 @@ public class DataSourceConfigServiceImpl implements DataSourceConfigService {
         }
     }
 
+    /**
+     * 构建主表数据源配置。
+     *
+     * @return 主表数据源配置
+     * @since 1.0.0
+     */
     private DataSourceConfigDO buildMasterDataSourceConfig() {
         String primary = dynamicDataSourceProperties.getPrimary();
         DataSourceProperty dataSourceProperty = dynamicDataSourceProperties.getDatasource().get(primary);

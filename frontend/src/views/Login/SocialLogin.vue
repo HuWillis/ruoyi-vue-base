@@ -194,7 +194,12 @@ const { getLoginState } = useLoginState()
 const { push } = useRouter()
 const loginLoading = ref(false)
 const verify = ref()
-const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码
+/**
+ * blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码。
+ *
+ * @since 1.0.0
+ */
+const captchaType = ref('blockPuzzle')
 
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.LOGIN)
 
@@ -219,7 +224,11 @@ const loginData = reactive({
 // 登录进行中的同步锁：Enter 与点击、验证码 success 重复回调只触发一次登录；
 // 不复用 loginLoading，避免其它流程未复位 loginLoading 时阻塞账号登录
 let loginPending = false
-// 获取验证码
+/**
+ * 获取验证码。
+ *
+ * @since 1.0.0
+ */
 const getCode = async () => {
   if (loginPending) {
     return
@@ -233,14 +242,22 @@ const getCode = async () => {
     verify.value.show()
   }
 }
-//获取租户ID
+/**
+ * 读取当前租户编号。
+ *
+ * @since 1.0.0
+ */
 const getTenantId = async () => {
   if (loginData.tenantEnable) {
     const res = await LoginApi.getTenantIdByName(loginData.loginForm.tenantName)
     authUtil.setTenantId(res)
   }
 }
-// 记住我
+/**
+ * 记住我。
+ *
+ * @since 1.0.0
+ */
 const getCookie = () => {
   const loginForm = authUtil.getLoginForm()
   if (loginForm) {
@@ -261,9 +278,20 @@ watch(
     }
   }
 )
-const loading = ref() // ElLoading.service 返回的实例
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref()
 
-// tricky: 配合LoginForm.vue中redirectUri需要对参数进行encode，需要在回调后进行decode
+/**
+ * tricky: 配合LoginForm.vue中redirectUri需要对参数进行encode，需要在回调后进行decode。
+ *
+ * @param key - 唯一键
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 function getUrlValue(key: string): string {
   const url = new URL(decodeURIComponent(location.href))
   return url.searchParams.get(key) ?? ''
@@ -275,7 +303,11 @@ const socialRedirect = getUrlValue('redirect')
 const { code: socialCode, state: socialState } = getSocialCallback()
 clearSocialCallback(router.options.history)
 
-// 尝试登录: 当账号已经绑定，socialLogin会直接获得token
+/**
+ * 尝试登录: 当账号已经绑定，socialLogin会直接获得token。
+ *
+ * @since 1.0.0
+ */
 const tryLogin = async () => {
   try {
     const res = await LoginApi.socialLogin(socialType, socialCode, socialState)
@@ -286,7 +318,12 @@ const tryLogin = async () => {
   } catch (err) {}
 }
 
-// 登录
+/**
+ * 登录。
+ *
+ * @param params - 请求参数
+ * @since 1.0.0
+ */
 const handleLogin = async (params) => {
   if (loginPending) {
     return

@@ -44,13 +44,18 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link SimpleModelUtils} 的单元测试
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
 
+    /**
+     * 验证 buildBpmnModel 在 startUserApproveEnd 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildBpmnModel_startUserApproveEnd() {
-        // 准备参数
         BpmSimpleModelNodeVO approveNode = node("approve", BpmSimpleModelNodeTypeEnum.APPROVE_NODE)
                 .setName("审批").setApproveType(BpmUserTaskApproveTypeEnum.USER.getType())
                 .setApproveMethod(BpmUserTaskApproveMethodEnum.RANDOM.getMethod())
@@ -59,10 +64,8 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
                 .setName("发起人").setChildNode(approveNode);
         approveNode.setChildNode(node("end", BpmSimpleModelNodeTypeEnum.END_NODE).setName("结束"));
 
-        // 调用
         BpmnModel bpmnModel = SimpleModelUtils.buildBpmnModel("process", "测试流程", startUserNode);
         Process process = bpmnModel.getMainProcess();
-        // 断言
         assertEquals("process", process.getId());
         assertEquals("测试流程", process.getName());
         assertNotNull(process.getFlowElement(START_EVENT_NODE_ID));
@@ -76,9 +79,13 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
                 && "end".equals(((SequenceFlow) item).getTargetRef())));
     }
 
+    /**
+     * 核对 parseCandidateStrategy 在 approveConfig 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildBpmnModel_approveConfig() {
-        // 准备参数
         BpmSimpleModelNodeVO approveNode = node("approve", BpmSimpleModelNodeTypeEnum.APPROVE_NODE)
                 .setApproveType(BpmUserTaskApproveTypeEnum.USER.getType())
                 .setApproveMethod(BpmUserTaskApproveMethodEnum.RATIO.getMethod()).setApproveRatio(60)
@@ -87,9 +94,7 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
                         .setEnable(true).setType(BpmUserTaskTimeoutHandlerTypeEnum.REMINDER.getType())
                         .setTimeDuration("PT1H").setMaxRemindCount(3));
 
-        // 调用
         List<FlowElement> flowElements = new ApproveNodeFlowBuilder().convert(approveNode);
-        // 断言
         UserTask userTask = (UserTask) flowElements.get(0);
         assertEquals("${ nrOfCompletedInstances/nrOfInstances >= 0.60}",
                 userTask.getLoopCharacteristics().getCompletionCondition());
@@ -100,6 +105,11 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         assertEquals("R3/PT1H", timer.getTimeCycle());
     }
 
+    /**
+     * 验证 buildBpmnModel 在 timeoutJump 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildBpmnModel_timeoutJump() {
         // 准备参数：审批超时 1 小时，自动跳转到 target 节点
@@ -116,7 +126,6 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
                 .setCandidateStrategy(BpmTaskCandidateStrategyEnum.USER.getStrategy()).setCandidateParam("1")
                 .setChildNode(node("end", BpmSimpleModelNodeTypeEnum.END_NODE)));
 
-        // 调用
         BpmnModel bpmnModel = SimpleModelUtils.buildBpmnModel("process", "测试流程", approveNode);
         // 断言：超时边界事件记录执行动作、目标节点，只触发一次（提醒次数只对自动提醒生效）
         BoundaryEvent boundaryEvent = bpmnModel.getMainProcess().getFlowElements().stream()
@@ -136,6 +145,11 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         assertNull(BpmnModelUtils.parseTimeoutJumpNodeId(parsedModel.getFlowElement("target")));
     }
 
+    /**
+     * 验证 isValidTimeoutJump 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsValidTimeoutJump() {
         // 准备参数：发起人 -> A -> 条件分支（B1 -> B2；默认 C1）-> 并行分支（P1；P2 -> 嵌套条件分支 N1）-> 包容分支（I1）
@@ -199,6 +213,11 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         assertEquals("b1", SimpleModelUtils.findInvalidTimeoutJumpNode(root).getId());
     }
 
+    /**
+     * 核对 simulateProcessAfterNodes 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSimulateProcessAfterNodes() {
         // 准备参数：发起人 -> A -> 条件分支（金额大于 100：B1 -> B2；默认：C1）-> 并行分支（P1；P2）-> D -> 结束
@@ -234,6 +253,11 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
                 getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, List.of("not-exists"), variables)));
     }
 
+    /**
+     * 核对 simulateProcessAfterNodes 在 parallelBranchOrder 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSimulateProcessAfterNodes_parallelBranchOrder() {
         // 准备参数：发起人 -> 并行分支（P1a -> P1b；P2a -> P2b）-> D -> 结束
@@ -255,9 +279,13 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
                 getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, List.of("p1b", "p2a"), variables)));
     }
 
+    /**
+     * 验证 delayTimerNodeConvert 在 durationAndDate 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDelayTimerNodeConvert_durationAndDate() {
-        // 准备参数
         BpmSimpleModelNodeVO durationNode = node("delay-duration", BpmSimpleModelNodeTypeEnum.DELAY_TIMER_NODE)
                 .setDelaySetting(new BpmSimpleModelNodeVO.DelaySetting()
                         .setDelayType(BpmDelayTimerTypeEnum.FIXED_TIME_DURATION.getType()).setDelayTime("PT2H"));
@@ -266,12 +294,10 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
                         .setDelayType(BpmDelayTimerTypeEnum.FIXED_DATE_TIME.getType())
                         .setDelayTime("2026-10-06T12:00:00"));
 
-        // 调用
         BoundaryEvent durationEvent = (BoundaryEvent) new SimpleModelUtils.DelayTimerNodeConvert()
                 .convertList(durationNode).get(1);
         BoundaryEvent dateEvent = (BoundaryEvent) new SimpleModelUtils.DelayTimerNodeConvert()
                 .convertList(dateNode).get(1);
-        // 断言
         TimerEventDefinition durationTimer = (TimerEventDefinition) durationEvent.getEventDefinitions().get(0);
         assertEquals("PT2H", durationTimer.getTimeDuration());
         assertNull(durationTimer.getTimeDate());
@@ -280,9 +306,13 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         assertNull(dateTimer.getTimeDuration());
     }
 
+    /**
+     * 验证 buildBpmnModel 在 childProcessTimeout 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildBpmnModel_childProcessTimeout() {
-        // 准备参数
         BpmSimpleModelNodeVO.ChildProcessSetting setting = new BpmSimpleModelNodeVO.ChildProcessSetting()
                 .setCalledProcessDefinitionKey("child-process").setCalledProcessDefinitionName("子流程")
                 .setAsync(false).setSkipStartUserNode(true)
@@ -295,10 +325,8 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         BpmSimpleModelNodeVO childNode = node("child", BpmSimpleModelNodeTypeEnum.CHILD_PROCESS)
                 .setChildProcessSetting(setting).setChildNode(node("end", BpmSimpleModelNodeTypeEnum.END_NODE));
 
-        // 调用
         BpmnModel bpmnModel = SimpleModelUtils.buildBpmnModel("process", "测试流程", childNode);
         Process process = bpmnModel.getMainProcess();
-        // 断言
         assertInstanceOf(CallActivity.class, process.getFlowElement("child"));
         BoundaryEvent boundaryEvent = process.getFlowElements().stream().filter(item -> item instanceof BoundaryEvent)
                 .map(item -> (BoundaryEvent) item).findFirst().orElseThrow();
@@ -309,9 +337,13 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
                 BpmnModelUtils.parseBoundaryEventExtensionElement(boundaryEvent, BOUNDARY_EVENT_TYPE));
     }
 
+    /**
+     * 验证 buildBpmnModel 在 childProcessTimeoutDuration 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildBpmnModel_childProcessTimeoutDuration() {
-        // 准备参数
         BpmSimpleModelNodeVO.ChildProcessSetting setting = new BpmSimpleModelNodeVO.ChildProcessSetting()
                 .setCalledProcessDefinitionKey("child-process").setCalledProcessDefinitionName("子流程")
                 .setAsync(false).setSkipStartUserNode(true)
@@ -324,7 +356,6 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         BpmSimpleModelNodeVO childNode = node("child", BpmSimpleModelNodeTypeEnum.CHILD_PROCESS)
                 .setChildProcessSetting(setting).setChildNode(node("end", BpmSimpleModelNodeTypeEnum.END_NODE));
 
-        // 调用
         BpmnModel bpmnModel = SimpleModelUtils.buildBpmnModel("process", "测试流程", childNode);
         Process process = bpmnModel.getMainProcess();
         // 断言：固定时长使用 timeDuration，且不会误设置 timeDate、timeCycle
@@ -341,9 +372,13 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
                 BpmnModelUtils.parseBoundaryEventExtensionElement(boundaryEvent, BOUNDARY_EVENT_TYPE));
     }
 
+    /**
+     * 核对 buildBpmnModel 在 conditionBranch 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildBpmnModel_conditionBranch() {
-        // 准备参数
         BpmSimpleModelNodeVO branch = node("branch", BpmSimpleModelNodeTypeEnum.CONDITION_BRANCH_NODE);
         BpmSimpleModelNodeVO condition = node("condition", BpmSimpleModelNodeTypeEnum.CONDITION_NODE)
                 .setName("金额大于 10").setConditionSetting(new BpmSimpleModelNodeVO.ConditionSetting()
@@ -360,9 +395,7 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         branch.setConditionNodes(Arrays.asList(condition, defaultCondition))
                 .setChildNode(node("end", BpmSimpleModelNodeTypeEnum.END_NODE));
 
-        // 调用
         Process process = SimpleModelUtils.buildBpmnModel("process", "测试流程", branch).getMainProcess();
-        // 断言
         ExclusiveGateway gateway = (ExclusiveGateway) process.getFlowElement("branch");
         assertEquals("default-condition", gateway.getDefaultFlow());
         SequenceFlow conditionFlow = (SequenceFlow) process.getFlowElement("condition");
@@ -370,9 +403,13 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         assertEquals("approve", conditionFlow.getTargetRef());
     }
 
+    /**
+     * 核对 triggerNodeConvert 在 httpCallback 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTriggerNodeConvert_httpCallback() {
-        // 准备参数
         BpmSimpleModelNodeVO.TriggerSetting.HttpRequestTriggerSetting httpSetting =
                 new BpmSimpleModelNodeVO.TriggerSetting.HttpRequestTriggerSetting().setUrl("https://example.com/callback");
         BpmSimpleModelNodeVO node = node("trigger", BpmSimpleModelNodeTypeEnum.TRIGGER_NODE)
@@ -380,9 +417,7 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
                         .setType(BpmTriggerTypeEnum.HTTP_CALLBACK.getType())
                         .setHttpRequestSetting(httpSetting));
 
-        // 调用
         List<? extends FlowElement> flowElements = new SimpleModelUtils.TriggerNodeConvert().convertList(node);
-        // 断言
         assertEquals(2, flowElements.size());
         assertInstanceOf(ReceiveTask.class, flowElements.get(0));
         assertInstanceOf(ServiceTask.class, flowElements.get(1));
@@ -390,9 +425,13 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         assertEquals(httpSetting.getCallbackTaskDefineKey(), flowElements.get(0).getId());
     }
 
+    /**
+     * 核对 buildConditionExpression 在 rule 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildConditionExpression_rule() {
-        // 准备参数
         BpmSimpleModelNodeVO.ConditionRule numberRule = new BpmSimpleModelNodeVO.ConditionRule()
                 .setOpCode(BpmConditionOpCodeEnum.GT.getCode()).setLeftSide("amount").setRightSide("10");
         BpmSimpleModelNodeVO.ConditionRule stringRule = new BpmSimpleModelNodeVO.ConditionRule()
@@ -404,16 +443,18 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         BpmSimpleModelNodeVO.ConditionSetting setting = new BpmSimpleModelNodeVO.ConditionSetting()
                 .setConditionType(BpmSimpleModeConditionTypeEnum.RULE.getType()).setConditionGroups(groups);
 
-        // 调用
         String expression = SimpleModelUtils.buildConditionExpression(setting);
-        // 断言
         assertEquals("${( var:getOrDefault(amount, null) > 10  &&  var:getOrDefault(status, null) == \"PASS\" )}",
                 expression);
     }
 
+    /**
+     * 验证 buildConditionExpression 在 expressionAndEmptyRule 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildConditionExpression_expressionAndEmptyRule() {
-        // 准备参数
         BpmSimpleModelNodeVO.ConditionSetting expressionSetting = new BpmSimpleModelNodeVO.ConditionSetting()
                 .setConditionType(BpmSimpleModeConditionTypeEnum.EXPRESSION.getType())
                 .setConditionExpression("${amount > 1}");
@@ -422,14 +463,17 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
                 .setConditionGroups(new BpmSimpleModelNodeVO.ConditionGroups().setAnd(true)
                         .setConditions(Collections.emptyList()));
 
-        // 调用，并断言
         assertEquals("${amount > 1}", SimpleModelUtils.buildConditionExpression(expressionSetting));
         assertNull(SimpleModelUtils.buildConditionExpression(emptyRuleSetting));
     }
 
+    /**
+     * 核对 simulateProcess 在 conditionBranches 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSimulateProcess_conditionBranches() {
-        // 准备参数
         BpmSimpleModelNodeVO branch = node("branch", BpmSimpleModelNodeTypeEnum.CONDITION_BRANCH_NODE);
         BpmSimpleModelNodeVO matched = node("matched", BpmSimpleModelNodeTypeEnum.APPROVE_NODE)
                 .setApproveType(BpmUserTaskApproveTypeEnum.AUTO_APPROVE.getType())
@@ -449,17 +493,19 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
                 node("condition-2", BpmSimpleModelNodeTypeEnum.CONDITION_NODE).setConditionSetting(defaultNode.getConditionSetting())
                         .setChildNode(defaultNode)));
 
-        // 调用
         List<BpmSimpleModelNodeVO> result = SimpleModelUtils.simulateProcess(branch,
                 Collections.singletonMap("amount", 20));
-        // 断言
         assertEquals(Arrays.asList("matched", "matched-end"), result.stream()
                 .map(BpmSimpleModelNodeVO::getId).toList());
     }
 
+    /**
+     * 核对 simulateProcess 在 inclusiveAndParallelBranches 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSimulateProcess_inclusiveAndParallelBranches() {
-        // 准备参数
         BpmSimpleModelNodeVO inclusive = node("inclusive", BpmSimpleModelNodeTypeEnum.INCLUSIVE_BRANCH_NODE);
         BpmSimpleModelNodeVO first = node("first", BpmSimpleModelNodeTypeEnum.APPROVE_NODE)
                 .setApproveType(BpmUserTaskApproveTypeEnum.AUTO_APPROVE.getType());
@@ -479,22 +525,23 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         variables.put("left", true);
         variables.put("right", true);
 
-        // 调用
         List<BpmSimpleModelNodeVO> result = SimpleModelUtils.simulateProcess(inclusive, variables);
-        // 断言
         assertEquals(Arrays.asList("first", "first-end", "second", "second-end"), result.stream()
                 .map(BpmSimpleModelNodeVO::getId).toList());
     }
 
+    /**
+     * 验证 isValidNode 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testNodeHelpers() {
-        // 准备参数
         BpmSimpleModelNodeVO sequential = node("approve", BpmSimpleModelNodeTypeEnum.APPROVE_NODE)
                 .setApproveMethod(BpmUserTaskApproveMethodEnum.SEQUENTIAL.getMethod());
         BpmSimpleModelNodeVO skipNode = node("skip", BpmSimpleModelNodeTypeEnum.APPROVE_NODE)
                 .setSkipExpression("${skip}");
 
-        // 调用，并断言
         assertTrue(SimpleModelUtils.isValidNode(sequential));
         assertFalse(SimpleModelUtils.isValidNode(new BpmSimpleModelNodeVO()));
         assertTrue(SimpleModelUtils.isSequentialApproveNode(sequential));
@@ -505,29 +552,75 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
                 Collections.emptyMap()));
     }
 
+    /**
+     * 构造测试节点。
+     *
+     * @param id 编号
+     * @param type 类型
+     * @return 管理端仿钉钉流程设计模型节点
+     * @since 1.0.0
+     */
     private static BpmSimpleModelNodeVO node(String id, BpmSimpleModelNodeTypeEnum type) {
         return new BpmSimpleModelNodeVO().setId(id).setType(type.getType());
     }
 
+    /**
+     * 构造由指定用户审批的节点。
+     *
+     * @param id 编号
+     * @return 管理端仿钉钉流程设计模型节点
+     * @since 1.0.0
+     */
     private static BpmSimpleModelNodeVO userApproveNode(String id) {
         return node(id, BpmSimpleModelNodeTypeEnum.APPROVE_NODE).setName(id)
                 .setApproveType(BpmUserTaskApproveTypeEnum.USER.getType());
     }
 
+    /**
+     * 构造条件分支节点。
+     *
+     * @param id 编号
+     * @param childNode 管理端仿钉钉流程设计模型节点
+     * @return 管理端仿钉钉流程设计模型节点
+     * @since 1.0.0
+     */
     private static BpmSimpleModelNodeVO conditionNode(String id, BpmSimpleModelNodeVO childNode) {
         return node(id, BpmSimpleModelNodeTypeEnum.CONDITION_NODE).setChildNode(childNode);
     }
 
+    /**
+     * 构造由表达式控制的条件节点。
+     *
+     * @param id 编号
+     * @param expression 表达式
+     * @param childNode 管理端仿钉钉流程设计模型节点
+     * @return 管理端仿钉钉流程设计模型节点
+     * @since 1.0.0
+     */
     private static BpmSimpleModelNodeVO expressionConditionNode(String id, String expression, BpmSimpleModelNodeVO childNode) {
         return conditionNode(id, childNode).setConditionSetting(new BpmSimpleModelNodeVO.ConditionSetting()
                 .setConditionType(BpmSimpleModeConditionTypeEnum.EXPRESSION.getType())
                 .setConditionExpression(expression).setDefaultFlow(expression == null));
     }
 
+    /**
+     * 获取节点编号集合。
+     *
+     * @param nodes 节点列表
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     private static List<String> getNodeIds(List<BpmSimpleModelNodeVO> nodes) {
         return nodes.stream().map(BpmSimpleModelNodeVO::getId).toList();
     }
 
+    /**
+     * 构造任务超时后的跳转处理器。
+     *
+     * @param jumpNodeId 目标跳转节点编号
+     * @return 管理端仿钉钉流程设计模型节点
+     * @since 1.0.0
+     */
     private static BpmSimpleModelNodeVO.TimeoutHandler timeoutJumpHandler(String jumpNodeId) {
         return new BpmSimpleModelNodeVO.TimeoutHandler().setEnable(true)
                 .setType(BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP.getType()).setTimeDuration("PT1H")
@@ -535,7 +628,12 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
     }
 
     /**
-     * 查找节点，包括分支内的节点
+     * 查找节点，包括分支内的节点。
+     *
+     * @param node 管理端仿钉钉流程设计模型节点
+     * @param id 编号
+     * @return 节点，包括分支内的节点，未匹配时为 null
+     * @since 1.0.0
      */
     private static BpmSimpleModelNodeVO findNode(BpmSimpleModelNodeVO node, String id) {
         if (node == null) {
@@ -557,8 +655,18 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
 
     /**
      * 通过受保护转换器验证审批节点配置，不暴露生产实现细节。
+     *
+     * @author HuWillis
+     * @since 1.0.0
      */
     private static class ApproveNodeFlowBuilder {
+        /**
+         * 转换源对象并映射目标字段。
+         *
+         * @param node 管理端仿钉钉流程设计模型节点
+         * @return 匹配记录列表
+         * @since 1.0.0
+         */
         List<FlowElement> convert(BpmSimpleModelNodeVO node) {
             BpmnModel model = SimpleModelUtils.buildBpmnModel("test", "test",
                     node.setChildNode(node("end", BpmSimpleModelNodeTypeEnum.END_NODE)));

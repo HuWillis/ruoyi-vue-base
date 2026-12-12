@@ -35,16 +35,32 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 /**
- * Redis、RocketMQ、Kafka、RabbitMQ 的 {@link SseMessageSender} 单元测试
+ * Redis、RocketMQ、Kafka、RabbitMQ 的 {@link SseMessageSender} 单元测试。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @SuppressWarnings("unchecked")
 public class MQSseMessageSenderTest {
 
+    /**
+     * 维护已建立的会话及其用户关联。
+     *
+     * @since 1.0.0
+     */
     private SseEmitterSessionManager sessionManager;
+    /**
+     * 连接实例。
+     *
+     * @since 1.0.0
+     */
     private SseConnection connection;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         sessionManager = new SseEmitterSessionManager(50L);
@@ -53,21 +69,29 @@ public class MQSseMessageSenderTest {
         TenantContextHolder.setTenantId(1L);
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         TenantContextHolder.clear();
     }
 
+    /**
+     * 核对 sendAndConsume 在 redis 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSendAndConsume_redis() {
-        // 准备参数
         RedisMQTemplate template = mock(RedisMQTemplate.class);
         RedisSseMessageSender sender = new RedisSseMessageSender(sessionManager, 50L, 2, template);
         RedisSseMessageConsumer consumer = new RedisSseMessageConsumer(sender);
 
         // 调用：发送只广播，不直接投递
         String eventId = sender.send(null, 2, 100L, "t", "c");
-        // 断言
         ArgumentCaptor<RedisSseMessage> captor = ArgumentCaptor.forClass(RedisSseMessage.class);
         verify(template).send(captor.capture());
         SseMessage message = captor.getValue().getMessage();
@@ -80,64 +104,72 @@ public class MQSseMessageSenderTest {
 
         // 调用：消费后投递到本节点
         consumer.onMessage(captor.getValue());
-        // 断言
         assertEquals(1, frameCount());
     }
 
+    /**
+     * 验证 getChannel 在 redis 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetChannel_redis() {
         // 调用，并断言：SSE 与 WebSocket 使用不同的 Redis Channel
         assertNotEquals(new RedisWebSocketMessage().getChannel(), new RedisSseMessage().getChannel());
     }
 
+    /**
+     * 核对 sendAndConsume 在 rocketMQ 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSendAndConsume_rocketMQ() {
-        // 准备参数
         RocketMQTemplate template = mock(RocketMQTemplate.class);
         RocketMQSseMessageSender sender = new RocketMQSseMessageSender(sessionManager, 50L, 2, template, "topic");
         RocketMQSseMessageConsumer consumer = new RocketMQSseMessageConsumer(sender);
 
-        // 调用
         String eventId = sender.send(null, 2, 100L, "t", "c");
-        // 断言
         ArgumentCaptor<SseMessage> captor = ArgumentCaptor.forClass(SseMessage.class);
         verify(template).syncSend(eq("topic"), captor.capture());
         assertEquals(eventId, captor.getValue().getEventId());
         assertEquals(1L, captor.getValue().getTenantId());
         assertEquals(0, frameCount());
 
-        // 调用
         consumer.onMessage(captor.getValue());
-        // 断言
         assertEquals(1, frameCount());
     }
 
+    /**
+     * 核对 sendAndConsume 在 kafka 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSendAndConsume_kafka() {
-        // 准备参数
         KafkaTemplate<Object, Object> template = mock(KafkaTemplate.class);
         when(template.send(eq("topic"), any())).thenReturn(CompletableFuture.completedFuture(null));
         KafkaSseMessageSender sender = new KafkaSseMessageSender(sessionManager, 50L, 2, template, "topic");
         KafkaSseMessageConsumer consumer = new KafkaSseMessageConsumer(sender);
 
-        // 调用
         String eventId = sender.send(null, 2, 100L, "t", "c");
-        // 断言
         ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
         verify(template).send(eq("topic"), captor.capture());
         SseMessage message = (SseMessage) captor.getValue();
         assertEquals(eventId, message.getEventId());
         assertEquals(1L, message.getTenantId());
 
-        // 调用
         consumer.onMessage(message);
-        // 断言
         assertEquals(1, frameCount());
     }
 
+    /**
+     * 验证 send 在 kafkaFailed 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSend_kafkaFailed() {
-        // 准备参数
         KafkaTemplate<Object, Object> template = mock(KafkaTemplate.class);
         when(template.send(eq("topic"), any())).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("down")));
         KafkaSseMessageSender sender = new KafkaSseMessageSender(sessionManager, 50L, 2, template, "topic");
@@ -146,28 +178,34 @@ public class MQSseMessageSenderTest {
         assertDoesNotThrow(() -> sender.send(2, 100L, "t", "c"));
     }
 
+    /**
+     * 核对 sendAndConsume 在 rabbitMQ 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSendAndConsume_rabbitMQ() {
-        // 准备参数
         RabbitTemplate template = mock(RabbitTemplate.class);
         RabbitMQSseMessageSender sender = new RabbitMQSseMessageSender(sessionManager, 50L, 2, template,
                 new TopicExchange("exchange"));
         RabbitMQSseMessageConsumer consumer = new RabbitMQSseMessageConsumer(sender);
 
-        // 调用
         sender.send(connection.getConnectionId(), "t", "c");
-        // 断言
         ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
         verify(template).convertAndSend(eq("exchange"), (String) isNull(), captor.capture());
         SseMessage message = (SseMessage) captor.getValue();
         assertEquals(connection.getConnectionId(), message.getConnectionId());
 
-        // 调用
         consumer.onMessage(message);
-        // 断言
         assertEquals(1, frameCount());
     }
 
+    /**
+     * 统计已接收的消息帧数。
+     *
+     * @return 已收集的消息帧数
+     * @since 1.0.0
+     */
     private int frameCount() {
         return ((RecordingSseEmitter) connection.getEmitter()).frames.size();
     }

@@ -16,44 +16,50 @@
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
+        <!-- 复用通用返回值、分页参数、异常和工具类。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-common</artifactId>
         </dependency>
 
-        <!-- DB 相关 -->
+        <!-- 复用 Mapper 扩展、分页和审计字段填充。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-mybatis</artifactId>
         </dependency>
 
+        <!-- 装配 Redis 序列化和缓存访问支持。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-redis</artifactId>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- 支持测试中模拟静态方法与 final 类型。 @since 1.0.0 -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-inline</artifactId>
         </dependency>
+        <!-- 提供 Spring 测试上下文、JUnit 与断言支持。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
         </dependency>
 
+        <!-- 使用内存数据库验证数据访问逻辑。 @since 1.0.0 -->
         <dependency>
-            <groupId>com.h2database</groupId> <!-- 单元测试，我们采用 H2 作为数据库 -->
+            <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
         </dependency>
 
+        <!-- 为 Redis 测试提供内存服务。 @since 1.0.0 -->
         <dependency>
-            <groupId>com.github.fppt</groupId> <!-- 单元测试，我们采用内嵌的 Redis 数据库 -->
+            <groupId>com.github.fppt</groupId>
             <artifactId>jedis-mock</artifactId>
         </dependency>
 
+        <!-- 为测试构造对象及其字段数据。 @since 1.0.0 -->
         <dependency>
-            <groupId>uk.co.jemos.podam</groupId> <!-- 单元测试，随机生成 POJO 类 -->
+            <groupId>uk.co.jemos.podam</groupId>
             <artifactId>podam</artifactId>
         </dependency>
     </dependencies>

@@ -36,24 +36,37 @@ import static com.ruoyi.infra.common.constants.ErrorCodeConstants.FILE_CONFIG_DE
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.FILE_CONFIG_NOT_EXISTS;
 
 /**
- * 文件配置 Service 实现类
+ * 文件配置服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class FileConfigServiceImpl implements FileConfigService {
 
+    /**
+     * 缓存主表编号。
+     *
+     * @since 1.0.0
+     */
     private static final Long CACHE_MASTER_ID = 0L;
 
     /**
      * {@link FileClient} 缓存，通过它异步刷新 fileClientFactory
+     *
+     * @since 1.0.0
      */
     @Getter
     private final LoadingCache<Long, FileClient> clientCache = buildAsyncReloadingCache(Duration.ofSeconds(10L),
             new CacheLoader<Long, FileClient>() {
 
+                /**
+                 * {@inheritDoc}
+                 *
+                 * @since 1.0.0
+                 */
                 @Override
                 public FileClient load(Long id) {
                     FileConfigDO config = Objects.equals(CACHE_MASTER_ID, id) ?
@@ -66,15 +79,35 @@ public class FileConfigServiceImpl implements FileConfigService {
 
             });
 
+    /**
+     * 文件客户端工厂。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private FileClientFactory fileClientFactory;
 
+    /**
+     * 文件配置数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private FileConfigMapper fileConfigMapper;
 
+    /**
+     * 校验器。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private Validator validator;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createFileConfig(FileConfigSaveReqVO createReqVO) {
         FileConfigDO fileConfig = FileConfigConvert.INSTANCE.convert(createReqVO)
@@ -84,11 +117,14 @@ public class FileConfigServiceImpl implements FileConfigService {
         return fileConfig.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateFileConfig(FileConfigSaveReqVO updateReqVO) {
-        // 校验存在
         FileConfigDO config = validateFileConfigExists(updateReqVO.getId());
-        // 更新
         FileConfigDO updateObj = FileConfigConvert.INSTANCE.convert(updateReqVO)
                 .setConfig(parseClientConfig(config.getStorage(), updateReqVO.getConfig()));
         fileConfigMapper.updateById(updateObj);
@@ -97,45 +133,63 @@ public class FileConfigServiceImpl implements FileConfigService {
         clearCache(config.getId(), config.getMaster());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateFileConfigMaster(Long id) {
-        // 校验存在
         validateFileConfigExists(id);
         // 更新其它为非 master
         fileConfigMapper.updateBatch(new FileConfigDO().setMaster(false));
-        // 更新
         fileConfigMapper.updateById(new FileConfigDO().setId(id).setMaster(true));
 
         // 清空缓存
         clearCache(null, true);
     }
 
+    /**
+     * 解析客户端配置。
+     *
+     * @param storage 存储器
+     * @param config 配置项
+     * @return 客户端配置
+     * @since 1.0.0
+     */
     private FileClientConfig parseClientConfig(Integer storage, Map<String, Object> config) {
         // 获取配置类
         Class<? extends FileClientConfig> configClass = FileStorageEnum.getByStorage(storage)
                 .getConfigClass();
         FileClientConfig clientConfig = JsonUtils.parseObject2(JsonUtils.toJsonString(config), configClass);
-        // 参数校验
         ValidationUtils.validate(validator, clientConfig);
         // 设置参数
         return clientConfig;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteFileConfig(Long id) {
-        // 校验存在
         FileConfigDO config = validateFileConfigExists(id);
         if (Boolean.TRUE.equals(config.getMaster())) {
             throw exception(FILE_CONFIG_DELETE_FAIL_MASTER);
         }
-        // 删除
         fileConfigMapper.deleteById(id);
 
         // 清空缓存
         clearCache(id, config.getMaster());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteFileConfigList(List<Long> ids) {
         // 校验是否有主配置
@@ -154,10 +208,11 @@ public class FileConfigServiceImpl implements FileConfigService {
     }
 
     /**
-     * 清空指定文件配置
+     * 清空指定文件配置。
      *
-     * @param id     配置编号
+     * @param id 配置编号
      * @param master 是否主配置
+     * @since 1.0.0
      */
     private void clearCache(Long id, Boolean master) {
         if (id != null) {
@@ -168,6 +223,13 @@ public class FileConfigServiceImpl implements FileConfigService {
         }
     }
 
+    /**
+     * 校验文件配置是否存在。
+     *
+     * @param id 编号
+     * @return 文件配置表
+     * @since 1.0.0
+     */
     private FileConfigDO validateFileConfigExists(Long id) {
         FileConfigDO config = fileConfigMapper.selectById(id);
         if (config == null) {
@@ -176,30 +238,54 @@ public class FileConfigServiceImpl implements FileConfigService {
         return config;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public FileConfigDO getFileConfig(Long id) {
         return fileConfigMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<FileConfigDO> getFileConfigPage(FileConfigPageReqVO pageReqVO) {
         return fileConfigMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String testFileConfig(Long id) throws Exception {
-        // 校验存在
         validateFileConfigExists(id);
         // 上传文件
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
         return getFileClient(id).upload(content, "public" + StrUtil.SLASH + IdUtil.fastSimpleUUID() + ".jpg", "image/jpeg");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public FileClient getFileClient(Long id) {
         return clientCache.getUnchecked(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public FileClient getMasterFileClient() {
         return clientCache.getUnchecked(CACHE_MASTER_ID);

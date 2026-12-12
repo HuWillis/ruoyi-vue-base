@@ -16,16 +16,42 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception0;
 
+/**
+ * 租户访问上下文拦截器。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @RequiredArgsConstructor
 @Slf4j
 public class TenantVisitContextInterceptor implements HandlerInterceptor {
 
+    /**
+     * 权限。
+     *
+     * @since 1.0.0
+     */
     private static final String PERMISSION = "system:tenant:visit";
 
+    /**
+     * 租户隔离和忽略路径配置。
+     *
+     * @since 1.0.0
+     */
     private final TenantProperties tenantProperties;
 
+    /**
+     * 安全框架服务。
+     *
+     * @since 1.0.0
+     */
     private final SecurityFrameworkService securityFrameworkService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         // 如果和当前租户编号一致，则直接跳过
@@ -53,6 +79,11 @@ public class TenantVisitContextInterceptor implements HandlerInterceptor {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
         // 【重点】清理切换，换回原租户编号

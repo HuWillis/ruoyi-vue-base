@@ -91,15 +91,33 @@ import type { Rule } from '@form-create/element-ui'
 useFormCreate() // 按需安装 form-create，需在渲染表单之前
 
 defineProps<{
+  /**
+   * 表单列表。
+   *
+   * @since 1.0.0
+   */
   formList: FormApi.FormVO[]
 }>()
 
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref()
 
-// 创建本地数据副本
+/**
+ * 创建本地数据副本。
+ *
+ * @since 1.0.0
+ */
 const modelData = defineModel<any>()
 
-// 表单预览数据
+/**
+ * 表单预览数据。
+ *
+ * @since 1.0.0
+ */
 const formPreview = ref({
   formData: {},
   rule: [] as Rule[],
@@ -135,7 +153,11 @@ const rules = {
   formCustomViewPath: [{ required: true, message: '表单查看地址不能为空', trigger: 'blur' }]
 }
 
-/** 表单校验 */
+/**
+ * 根据当前规则校验输入。
+ *
+ * @since 1.0.0
+ */
 const validate = async () => {
   await formRef.value?.validate()
 }

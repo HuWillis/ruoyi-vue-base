@@ -47,7 +47,11 @@ useFcDesigner() // 按需安装表单设计器，需在渲染设计器之前
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息
 
-// 表单设计器配置
+/**
+ * 表单设计器配置。
+ *
+ * @since 1.0.0
+ */
 const designerConfig = ref({
   switchType: [], // 是否可以切换组件类型,或者可以相互切换的字段
   autoActive: true, // 是否自动选中拖入的组件
@@ -76,40 +80,88 @@ const designerConfig = ref({
   showDevice: true, // 是否显示多端适配选项
   appendConfigData: [] // 定义渲染规则所需的formData
 })
-const designer = ref() // 表单设计器
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formType = ref(-1) // 表单的类型：0 - 生成 JSON；1 - 生成 Options；2 - 生成组件
-const formData = ref('') // 表单数据
+/**
+ * 表单设计器。
+ *
+ * @since 1.0.0
+ */
+const designer = ref()
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 对话框标题。
+ *
+ * @since 1.0.0
+ */
+const dialogTitle = ref('')
+/**
+ * 当前表单的操作类型。
+ *
+ * @since 1.0.0
+ */
+const formType = ref(-1)
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
+const formData = ref('')
 useFormCreateDesigner(designer) // 表单设计器增强
 
-/** 打开弹窗 */
+/**
+ * 打开弹窗。
+ *
+ * @param title - 显示标题
+ * @since 1.0.0
+ */
 const openModel = (title: string) => {
   dialogVisible.value = true
   dialogTitle.value = title
 }
 
-/** 生成 JSON */
+/**
+ * 生成 JSON。
+ *
+ * @since 1.0.0
+ */
 const showJson = () => {
   openModel('生成 JSON')
   formType.value = 0
   formData.value = designer.value.getRule()
 }
 
-/** 生成 Options */
+/**
+ * 生成 Options。
+ *
+ * @since 1.0.0
+ */
 const showOption = () => {
   openModel('生成 Options')
   formType.value = 1
   formData.value = designer.value.getOption()
 }
 
-/** 生成组件 */
+/**
+ * 生成组件。
+ *
+ * @since 1.0.0
+ */
 const showTemplate = () => {
   openModel('生成组件')
   formType.value = 2
   formData.value = makeTemplate()
 }
 
+/**
+ * 根据字段设置构建模板。
+ *
+ * @returns 创建的字段设置构建模板
+ * @since 1.0.0
+ */
 const makeTemplate = () => {
   const rule = designer.value.getRule()
   const opt = designer.value.getOption()
@@ -136,7 +188,12 @@ const makeTemplate = () => {
   <\/script>`
 }
 
-/** 复制 **/
+/**
+ * 复制 *。
+ *
+ * @param text - 显示文本
+ * @since 1.0.0
+ */
 const copy = async (text: string) => {
   const textToCopy = JSON.stringify(text, null, 2)
   const { copy, copied, isSupported } = useClipboard({ legacy: true, source: textToCopy })
@@ -151,7 +208,11 @@ const copy = async (text: string) => {
 }
 
 /**
- * 代码高亮
+ * 代码高亮。
+ *
+ * @param code - 编码
+ * @returns 代码高亮的结果
+ * @since 1.0.0
  */
 const highlightedCode = (code: string) => {
   // 处理语言和代码

@@ -25,29 +25,55 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 流程抄送 Service 实现类
+ * 流程抄送服务实现。
  *
- * @author kyle
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class BpmProcessInstanceCopyServiceImpl implements BpmProcessInstanceCopyService {
 
+    /**
+     * 流程实例抄送数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceCopyMapper processInstanceCopyMapper;
 
+    /**
+     * 流程任务实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 延迟加载，避免循环依赖
     private BpmTaskQueryService taskQueryService;
 
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 延迟加载，避免循环依赖
     private BpmProcessInstanceQueryService processInstanceQueryService;
+    /**
+     * 流程定义接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 延迟加载，避免循环依赖
     private BpmProcessDefinitionService processDefinitionService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void createProcessInstanceCopy(Collection<Long> userIds, String reason, String taskId) {
         Task task = taskQueryService.getTask(taskId);
@@ -59,6 +85,11 @@ public class BpmProcessInstanceCopyServiceImpl implements BpmProcessInstanceCopy
                 task.getProcessInstanceId(), task.getTaskDefinitionKey(), task.getName(), task.getId());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void createProcessInstanceCopy(Collection<Long> userIds, String reason, String processInstanceId,
                                           String activityId, String activityName, String taskId) {
@@ -84,12 +115,22 @@ public class BpmProcessInstanceCopyServiceImpl implements BpmProcessInstanceCopy
         processInstanceCopyMapper.insertBatch(copyList);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<BpmProcessInstanceCopyDO> getProcessInstanceCopyPage(Long userId,
                                                                            BpmProcessInstanceCopyPageReqVO pageReqVO) {
         return processInstanceCopyMapper.selectPage(userId, pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteProcessInstanceCopy(String processInstanceId) {
         processInstanceCopyMapper.deleteByProcessInstanceId(processInstanceId);

@@ -19,16 +19,29 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 
 /**
- * 参数配置 Service 实现类
+ * 参数配置服务实现。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Slf4j
 @Validated
 public class ConfigServiceImpl implements ConfigService {
 
+    /**
+     * 配置数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ConfigMapper configMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createConfig(ConfigSaveReqVO createReqVO) {
         // 校验参数配置 key 的唯一性
@@ -41,6 +54,11 @@ public class ConfigServiceImpl implements ConfigService {
         return config.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateConfig(ConfigSaveReqVO updateReqVO) {
         // 校验自己存在
@@ -53,6 +71,11 @@ public class ConfigServiceImpl implements ConfigService {
         configMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteConfig(Long id) {
         // 校验配置存在
@@ -61,10 +84,14 @@ public class ConfigServiceImpl implements ConfigService {
         if (ConfigTypeEnum.SYSTEM.getType().equals(config.getType())) {
             throw exception(CONFIG_CAN_NOT_DELETE_SYSTEM_TYPE);
         }
-        // 删除
         configMapper.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteConfigList(List<Long> ids) {
         // 校验是否有内置配置
@@ -79,21 +106,43 @@ public class ConfigServiceImpl implements ConfigService {
         configMapper.deleteByIds(ids);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public ConfigDO getConfig(Long id) {
         return configMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public ConfigDO getConfigByKey(String key) {
         return configMapper.selectByKey(key);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<ConfigDO> getConfigPage(ConfigPageReqVO pageReqVO) {
         return configMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * 校验配置是否存在。
+     *
+     * @param id 编号
+     * @return 参数配置表，无结果时为 null
+     * @since 1.0.0
+     */
     @VisibleForTesting
     public ConfigDO validateConfigExists(Long id) {
         if (id == null) {
@@ -106,6 +155,13 @@ public class ConfigServiceImpl implements ConfigService {
         return config;
     }
 
+    /**
+     * 校验配置键是否唯一。
+     *
+     * @param id 编号
+     * @param key 键
+     * @since 1.0.0
+     */
     @VisibleForTesting
     public void validateConfigKeyUnique(Long id, String key) {
         ConfigDO config = configMapper.selectByKey(key);

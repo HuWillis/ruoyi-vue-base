@@ -589,13 +589,28 @@ import { ProcessExpressionVO } from '@/api/bpm/processExpression'
 defineOptions({
   name: 'UserTaskNodeConfig'
 })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
     required: true
   }
 })
 const emits = defineEmits<{
+  /**
+   * 查找父节点时使用的条件。
+   *
+   * @since 1.0.0
+   */
   'find:returnTaskNodes': [nodeList: SimpleFlowNode[]]
 }>()
 const deptLevelLabel = computed(() => {
@@ -617,7 +632,11 @@ const processNodeTree = inject<Ref<SimpleFlowNode | undefined>>('processNodeTree
 const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 // 节点名称配置
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.USER_TASK_NODE)
-// 激活的 Tab 标签页
+/**
+ * 激活的 Tab 标签页。
+ *
+ * @since 1.0.0
+ */
 const activeTabName = ref('user')
 // 表单字段权限设置
 const {
@@ -627,7 +646,11 @@ const {
   getNodeConfigFormFields,
   getFieldsPermission
 } = useFormFieldsPermission(FieldPermissionType.READ)
-// 表单内用户字段选项, 必须是必填和用户选择器
+/**
+ * 表单内用户字段选项, 必须是必填和用户选择器。
+ *
+ * @since 1.0.0
+ */
 const userFieldOnFormOptions = computed(() => {
   // 固定添加发起人 ID 字段
   formFieldOptions.unshift({
@@ -638,7 +661,11 @@ const userFieldOnFormOptions = computed(() => {
   })
   return formFieldOptions.filter((item) => item.type === 'UserSelect')
 })
-// 表单内部门字段选项, 必须是必填和部门选择器
+/**
+ * 表单内部门字段选项, 必须是必填和部门选择器。
+ *
+ * @since 1.0.0
+ */
 const deptFieldOnFormOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'DeptSelect')
 })
@@ -646,9 +673,17 @@ const deptFieldOnFormOptions = computed(() => {
 const { buttonsSetting, btnDisplayNameEdit, changeBtnDisplayName, btnDisplayNameBlurEvent } =
   useButtonsSetting()
 const approveType = ref(ApproveType.USER)
-// 审批人表单设置
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref() // 表单 Ref
-// 表单校验规则
+/**
+ * 按字段配置的表单校验规则。
+ *
+ * @since 1.0.0
+ */
 const formRules = reactive({
   candidateStrategy: [{ required: true, message: '审批人设置不能为空', trigger: 'change' }],
   userIds: [{ required: true, message: '用户不能为空', trigger: 'change' }],
@@ -667,6 +702,12 @@ const formRules = reactive({
   timeoutJumpNodeId: [
     { required: true, message: '跳转节点不能为空', trigger: 'change' },
     {
+      /**
+       * 校验输入并反馈不满足约束的原因。
+       *
+       * @returns 输入是否满足校验规则
+       * @since 1.0.0
+       */
       validator: () => {
         if (
           configForm.value.timeoutHandlerType === TimeoutHandlerType.AUTO_JUMP &&
@@ -699,7 +740,11 @@ const {
 } = useNodeForm(currentNode.value.type)
 const configForm = tempConfigForm as Ref<UserTaskFormType>
 
-// 改变审批人设置策略
+/**
+ * 改变审批人设置策略。
+ *
+ * @since 1.0.0
+ */
 const changeCandidateStrategy = () => {
   configForm.value.userIds = []
   configForm.value.deptIds = []
@@ -712,7 +757,11 @@ const changeCandidateStrategy = () => {
   configForm.value.approveMethod = ApproveMethodType.SEQUENTIAL_APPROVE
 }
 
-// 审批方式改变
+/**
+ * 审批方式改变。
+ *
+ * @since 1.0.0
+ */
 const approveMethodChanged = () => {
   configForm.value.rejectHandlerType = RejectHandlerType.FINISH_PROCESS
   if (configForm.value.approveMethod === ApproveMethodType.APPROVE_BY_RATIO) {
@@ -720,7 +769,11 @@ const approveMethodChanged = () => {
   }
   formRef.value.clearValidate('approveRatio')
 }
-// 审批拒绝 可退回的节点
+/**
+ * 审批拒绝 可退回的节点。
+ *
+ * @since 1.0.0
+ */
 const returnTaskList = ref<SimpleFlowNode[]>([])
 // 审批人超时未处理设置
 const {
@@ -740,18 +793,37 @@ const {
 
 const userTaskListenerRef = ref()
 
-/** 选择已保存的流程表达式 */
+/**
+ * 选择已保存的流程表达式。
+ *
+ * @since 1.0.0
+ */
 const processExpressionDialogRef = ref()
+/**
+ * 将选择的流程表达式写入节点配置。
+ *
+ * @param expression - 表达式
+ * @since 1.0.0
+ */
 const selectProcessExpression = (expression: ProcessExpressionVO) => {
   configForm.value.expression = expression.expression
 }
 
-/** 节点类型名称 */
+/**
+ * 节点类型名称。
+ *
+ * @since 1.0.0
+ */
 const nodeTypeName = computed(() => {
   return currentNode.value.type === NodeType.TRANSACTOR_NODE ? '办理' : '审批'
 })
 
-/** 保存配置 */
+/**
+ * 保存配置。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const saveConfig = async () => {
   // activeTabName.value = 'user'
   // 设置审批节点名称
@@ -846,7 +918,12 @@ const saveConfig = async () => {
   return true
 }
 
-/** 显示审批节点配置， 由父组件传过来 */
+/**
+ * 显示审批节点配置， 由父组件传过来。
+ *
+ * @param node - 当前节点
+ * @since 1.0.0
+ */
 const showUserTaskNodeConfig = (node: SimpleFlowNode) => {
   nodeName.value = node.name
   // 1 审批类型
@@ -930,7 +1007,12 @@ const showUserTaskNodeConfig = (node: SimpleFlowNode) => {
 
 defineExpose({ openDrawer, showUserTaskNodeConfig }) // 暴露方法给父组件
 
-/** 操作按钮设置 */
+/**
+ * 操作按钮设置。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 function useButtonsSetting() {
   const buttonsSetting = ref<ButtonSetting[]>()
   // 操作按钮显示名称可编辑
@@ -951,7 +1033,12 @@ function useButtonsSetting() {
   }
 }
 
-/** 审批人超时未处理配置 */
+/**
+ * 审批人超时未处理配置。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 function useTimeoutHandler() {
   // 时间单位
   const timeUnit = ref(TimeUnitType.HOUR)
@@ -1087,7 +1174,14 @@ function useTimeoutHandler() {
   }
 }
 
-/** 遍历节点，并标记节点是否位于并行分支、包容分支内 */
+/**
+ * 遍历节点，并标记节点是否位于并行分支、包容分支内。
+ *
+ * @param node - 当前节点
+ * @param concurrent - 并发数量
+ * @param callback - 操作完成后的回调
+ * @since 1.0.0
+ */
 function traverseNodeWithConcurrent(
   node: SimpleFlowNode | undefined,
   concurrent: boolean,

@@ -15,17 +15,27 @@ import java.lang.reflect.Method;
 
 /**
  * 忽略多租户的 Aspect，基于 {@link TenantIgnore} 注解实现，用于一些全局的逻辑。
- * 例如说，一个定时任务，读取所有数据，进行处理。
- * 又例如说，读取所有数据，进行缓存。
+ *
+ * 例如，一个定时任务，读取所有数据，进行处理。
+ * 又例如，读取所有数据，进行缓存。
  *
  * 整体逻辑的实现，和 {@link TenantUtils#executeIgnore(Runnable)} 需要保持一致
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Aspect
 @Slf4j
 public class TenantIgnoreAspect {
 
+    /**
+     * 在目标方法执行前后应用切面逻辑。
+     *
+     * @param joinPoint 切面连接点
+     * @return 目标方法的返回值
+     * @throws Throwable 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @Around("@within(com.ruoyi.framework.tenant.core.aop.TenantIgnore)"
             + " || @annotation(com.ruoyi.framework.tenant.core.aop.TenantIgnore)")
     public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
@@ -46,7 +56,11 @@ public class TenantIgnoreAspect {
     }
 
     /**
-     * 获得忽略租户注解，方法级配置优先于类级配置
+     * 获取忽略租户注解，方法级配置优先于类级配置。
+     *
+     * @param joinPoint 切面连接点
+     * @return 忽略租户注解，方法级配置优先于类级配置
+     * @since 1.0.0
      */
     static TenantIgnore getTenantIgnoreAnnotation(ProceedingJoinPoint joinPoint) {
         Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();

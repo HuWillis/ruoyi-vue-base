@@ -8,20 +8,38 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Xss 请求 Wrapper
+ * Xss 请求 Wrapper。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class XssRequestWrapper extends HttpServletRequestWrapper {
 
+    /**
+     * 过滤不安全HTML内容的清理器。
+     *
+     * @since 1.0.0
+     */
     private final XssCleaner xssCleaner;
 
+    /**
+     * 创建 XssRequestWrapper 实例并初始化请求对象、xssCleaner。
+     *
+     * @param request 当前 HTTP 请求
+     * @param xssCleaner 对 html 文本中的有 Xss 风险的数据进行清理
+     * @since 1.0.0
+     */
     public XssRequestWrapper(HttpServletRequest request, XssCleaner xssCleaner) {
         super(request);
         this.xssCleaner = xssCleaner;
     }
 
     // ============================ parameter ============================
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Map<String, String[]> getParameterMap() {
         Map<String, String[]> map = new LinkedHashMap<>();
@@ -36,6 +54,11 @@ public class XssRequestWrapper extends HttpServletRequestWrapper {
         return map;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String[] getParameterValues(String name) {
         String[] values = super.getParameterValues(name);
@@ -50,6 +73,11 @@ public class XssRequestWrapper extends HttpServletRequestWrapper {
         return encodedValues;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String getParameter(String name) {
         String value = super.getParameter(name);
@@ -60,6 +88,11 @@ public class XssRequestWrapper extends HttpServletRequestWrapper {
     }
 
     // ============================ attribute ============================
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Object getAttribute(String name) {
         Object value = super.getAttribute(name);
@@ -70,6 +103,11 @@ public class XssRequestWrapper extends HttpServletRequestWrapper {
     }
 
     // ============================ header ============================
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String getHeader(String name) {
         String value = super.getHeader(name);
@@ -80,6 +118,11 @@ public class XssRequestWrapper extends HttpServletRequestWrapper {
     }
 
     // ============================ queryString ============================
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String getQueryString() {
         String value = super.getQueryString();

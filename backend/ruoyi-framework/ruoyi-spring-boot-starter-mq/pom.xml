@@ -16,35 +16,38 @@
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
-        <!-- DB 相关 -->
+        <!-- 装配 Redis 序列化和缓存访问支持。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-redis</artifactId>
         </dependency>
 
-        <!-- 消息队列相关 -->
+        <!-- 发送和监听 Kafka 消息。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.kafka</groupId>
             <artifactId>spring-kafka</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 发送和监听 RabbitMQ 消息。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.amqp</groupId>
             <artifactId>spring-rabbit</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 装配 RocketMQ 消息生产者和消费者。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>org.apache.rocketmq</groupId>
             <artifactId>rocketmq-spring-boot-starter</artifactId>
             <optional>true</optional>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- 支持测试中模拟静态方法与 final 类型。仅在测试时使用。 @since 1.0.0 -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-inline</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 提供 Spring 测试上下文、JUnit 与断言支持。仅在测试时使用。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

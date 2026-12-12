@@ -14,10 +14,12 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
- * BPM 工作流的表单定义
+ * BPM 工作流的表单定义，映射表 {@code bpm_form}。
+ *
  * 用于工作流的申请表单，需要动态配置的场景
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName(value = "bpm_form", autoResultMap = true)
 @KeySequence("bpm_form_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -28,32 +30,44 @@ import java.util.List;
 public class BpmFormDO extends BaseDO {
 
     /**
-     * 编号
+     * 编号。
+     *
+     * @since 1.0.0
      */
     @TableId
     private Long id;
     /**
-     * 表单名
+     * 表单名。
+     *
+     * @since 1.0.0
      */
     private String name;
     /**
-     * 状态
+     * 状态。
+     *
+     * @since 1.0.0
      */
     private Integer status;
     /**
-     * 表单的配置
+     * 表单的配置。
+     *
+     * @since 1.0.0
      */
     private String conf;
     /**
-     * 表单项的数组
+     * 表单项的数组。
      *
      * 目前直接将 https://github.com/JakHuang/form-generator 生成的 JSON 串，直接保存
      * 定义：https://github.com/JakHuang/form-generator/issues/46
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private List<String> fields;
     /**
-     * 备注
+     * 备注。
+     *
+     * @since 1.0.0
      */
     private String remark;
 

@@ -137,8 +137,21 @@ const iconCircleCheck = useIcon({ icon: 'ep:circle-check' })
 const { validForm } = useFormValid(formSmsResetPassword)
 const { handleBackLogin, getLoginState, setLoginState } = useLoginState()
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.RESET_PASSWORD)
-const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码
+/**
+ * blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码。
+ *
+ * @since 1.0.0
+ */
+const captchaType = ref('blockPuzzle')
 
+/**
+ * 校验两次输入的密码是否一致。
+ *
+ * @param _rule - 规则
+ * @param value - 当前取值
+ * @returns 两次输入是否一致
+ * @since 1.0.0
+ */
 const validatePass2 = (_rule, value) => {
   if (value === '') {
     return Promise.reject(new Error('请再次输入密码'))
@@ -185,7 +198,11 @@ const smsVO = reactive({
 const mobileCodeTimer = ref(0)
 const redirect = ref<string>('')
 
-// 获取验证码
+/**
+ * 获取验证码。
+ *
+ * @since 1.0.0
+ */
 const getCode = async () => {
   // 情况一，未开启：则直接发送验证码
   if (resetPasswordData.captchaEnable === 'false') {
@@ -197,6 +214,12 @@ const getCode = async () => {
   }
 }
 
+/**
+ * 请求发送短信验证码。
+ *
+ * @param params - 请求参数
+ * @since 1.0.0
+ */
 const getSmsCode = async (params) => {
   if (resetPasswordData.tenantEnable === 'true') {
     await getTenantId()
@@ -225,6 +248,11 @@ watch(
   }
 )
 
+/**
+ * 读取当前租户编号。
+ *
+ * @since 1.0.0
+ */
 const getTenantId = async () => {
   if (resetPasswordData.tenantEnable === 'true') {
     const res = await LoginApi.getTenantIdByName(resetPasswordData.tenantName)
@@ -236,7 +264,11 @@ const getTenantId = async () => {
   }
 }
 
-// 重置密码
+/**
+ * 重置密码。
+ *
+ * @since 1.0.0
+ */
 const resetPassword = async () => {
   const data = await validForm()
   if (!data) return

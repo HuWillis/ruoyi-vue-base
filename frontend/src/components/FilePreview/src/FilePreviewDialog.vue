@@ -24,8 +24,18 @@ defineOptions({ name: 'FilePreviewDialog' })
 
 const localeStore = useLocaleStore()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const previewOptions = ref<FilePreviewOptions>() // 当前预览的文件
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 当前预览的文件。
+ *
+ * @since 1.0.0
+ */
+const previewOptions = ref<FilePreviewOptions>()
 
 const title = computed(
   () =>
@@ -33,7 +43,12 @@ const title = computed(
     getFilePreviewMessages(localeStore.getCurrentLocale.lang).dialogTitle
 )
 
-/** 打开文件预览；弹窗已打开时切换为新文件 */
+/**
+ * 打开文件预览；弹窗已打开时切换为新文件。
+ *
+ * @param options - 可选项列表
+ * @since 1.0.0
+ */
 const open = (options: FilePreviewOptions) => {
   previewOptions.value = { ...options }
   dialogVisible.value = true

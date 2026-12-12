@@ -9,12 +9,27 @@ const { getPrefixCls } = useDesign()
 
 const prefixCls = getPrefixCls('screenfull')
 
-withDefaults(defineProps<{ color?: string }>(), { color: '' })
+withDefaults(
+  defineProps<{
+    /**
+     * 显示颜色。
+     *
+     * @since 1.0.0
+     */
+    color?: string
+  }>(),
+  { color: '' }
+)
 
 const { t } = useI18n()
 
 const { toggle, isFullscreen } = useFullscreen()
 
+/**
+ * 切换浏览器全屏模式。
+ *
+ * @since 1.0.0
+ */
 const toggleFullscreen = () => {
   toggle()
 }

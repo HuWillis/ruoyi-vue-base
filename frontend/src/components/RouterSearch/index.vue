@@ -55,29 +55,79 @@ import { getRouteTitle } from '@/utils/routeTitle'
 import { createRouteLocation, resolveDynamicPath } from '@/utils/routeParams'
 import { isUrl } from '@/utils/is'
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 是否启用 Modal 状态。
+   *
+   * @since 1.0.0
+   */
   isModal: {
     type: Boolean,
     default: true
   },
+  /**
+   * 显示颜色。
+   *
+   * @since 1.0.0
+   */
   color: { type: String, default: '' }
 })
 
 const { t } = useI18n()
 const router = useRouter() // 路由对象
-const showSearch = ref(false) // 是否显示弹框
-const showTopSearch = ref(false) // 是否显示顶部搜索框
-const topSelectRef = ref() // 顶部搜索框
-const keyword = ref('') // 用户输入的值
+/**
+ * 是否显示弹框。
+ *
+ * @since 1.0.0
+ */
+const showSearch = ref(false)
+/**
+ * 是否显示顶部搜索框。
+ *
+ * @since 1.0.0
+ */
+const showTopSearch = ref(false)
+/**
+ * 顶部搜索框。
+ *
+ * @since 1.0.0
+ */
+const topSelectRef = ref()
+/**
+ * 用户输入的值。
+ *
+ * @since 1.0.0
+ */
+const keyword = ref('')
 // 路由表快照：router.getRoutes() 不是响应式，动态路由在本组件创建后注册，登出、重新登录时也会撤销、重新注册；
-// 每次打开搜索和每次输入回调时重新读取，相同关键词也能拿到最新路由
+/**
+ * 每次打开搜索和每次输入回调时重新读取，相同关键词也能拿到最新路由。
+ *
+ * @since 1.0.0
+ */
 const routes = shallowRef<RouteRecordNormalized[]>([])
+/**
+ * 重新加载可访问的路由。
+ *
+ * @since 1.0.0
+ */
 const refreshRoutes = () => {
   routes.value = router.getRoutes()
 }
 
 // 可搜索的路由：有标题；不是只做重定向的目录；动态参数可由菜单参数（meta.params）补齐；
-// 隐藏路由只有 canTo 时可搜索（与菜单一致），登录、错误页等隐藏路由不出现
+/**
+ * 隐藏路由只有 canTo 时可搜索（与菜单一致），登录、错误页等隐藏路由不出现。
+ *
+ * @param route - 路由信息
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isSearchable = (route: RouteRecordNormalized): boolean => {
   const { meta } = route
   if (!meta?.title || route.redirect) return false
@@ -112,12 +162,23 @@ const options = computed(() => {
   })
 })
 
+/**
+ * 根据输入的关键词远程查询候选项。
+ *
+ * @param data - 当前数据项
+ * @since 1.0.0
+ */
 function remoteMethod(data: string) {
   refreshRoutes()
   keyword.value = data
 }
 
-// 与菜单点击一致：外链菜单新窗口打开；站内路由带上菜单配置的 query、hash、params
+/**
+ * 与菜单点击一致：外链菜单新窗口打开；站内路由带上菜单配置的 query、hash、params。
+ *
+ * @param path - 访问路径
+ * @since 1.0.0
+ */
 function handleChange(path: string) {
   hiddenSearch()
   hiddenTopSearch()
@@ -136,15 +197,30 @@ function handleChange(path: string) {
   router.push(createRouteLocation(route.path, route.meta, name))
 }
 
+/**
+ * 收起搜索面板。
+ *
+ * @since 1.0.0
+ */
 function hiddenSearch() {
   showSearch.value = false
 }
 
+/**
+ * 收起顶部搜索框。
+ *
+ * @since 1.0.0
+ */
 function hiddenTopSearch() {
   showTopSearch.value = false
 }
 
-// 顶部搜索框展开时聚焦输入，可直接键入
+/**
+ * 顶部搜索框展开时聚焦输入，可直接键入。
+ *
+ * @param visible - 是否可见
+ * @since 1.0.0
+ */
 function setTopSearch(visible: boolean) {
   showTopSearch.value = visible
   if (visible) {
@@ -157,6 +233,11 @@ watch([showSearch, showTopSearch], ([modalVisible, topVisible]) => {
   if (modalVisible || topVisible) refreshRoutes()
 })
 
+/**
+ * 打开查询条件。
+ *
+ * @since 1.0.0
+ */
 function openSearch() {
   if (props.isModal) {
     showSearch.value = true
@@ -176,7 +257,12 @@ onUnmounted(() => {
 })
 
 // 监听 ctrl + k：只由弹框模式的实例（App.vue 中的全局搜索）响应，切换弹框；
-// 顶栏模式（ToolHeader 中 isModal=false）不响应，避免同一快捷键同时打开两个搜索
+/**
+ * 顶栏模式（ToolHeader 中 isModal=false）不响应，避免同一快捷键同时打开两个搜索。
+ *
+ * @param event - 触发操作的事件
+ * @since 1.0.0
+ */
 function listenKey(event: KeyboardEvent) {
   if (!props.isModal) return
   if ((event.ctrlKey || event.metaKey) && event.key?.toLowerCase() === 'k') {

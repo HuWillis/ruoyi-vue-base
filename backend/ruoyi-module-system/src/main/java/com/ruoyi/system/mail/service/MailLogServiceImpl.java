@@ -18,28 +18,50 @@ import java.util.*;
 import static cn.hutool.core.exceptions.ExceptionUtil.getRootCauseMessage;
 
 /**
- * 邮件日志 Service 实现类
+ * 邮件日志服务实现。
  *
- * @author wangjingyi
- * @since 2022-03-21
+ * 上游版本记录为 2022-03-21。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class MailLogServiceImpl implements MailLogService {
 
+    /**
+     * 邮件日志数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailLogMapper mailLogMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<MailLogDO> getMailLogPage(MailLogPageReqVO pageVO) {
         return mailLogMapper.selectPage(pageVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public MailLogDO getMailLog(Long id) {
         return mailLogMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createMailLog(Long userId, Integer userType,
                               Collection<String> toMails, Collection<String> ccMails, Collection<String> bccMails,
@@ -57,12 +79,16 @@ public class MailLogServiceImpl implements MailLogService {
                 .templateId(template.getId()).templateCode(template.getCode()).templateNickname(template.getNickname())
                 .templateTitle(template.getTitle()).templateContent(templateContent).templateParams(templateParams);
 
-        // 插入数据库
         MailLogDO logDO = logDOBuilder.build();
         mailLogMapper.insert(logDO);
         return logDO.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateMailSendResult(Long logId, String messageId, Exception exception) {
         // 1. 成功

@@ -2,6 +2,12 @@ import type { NProgressOptions } from 'nprogress'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 
+/**
+ * 提供 NProgress 的状态与操作。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useNProgress = () => {
   NProgress.configure({ showSpinner: false } as NProgressOptions)
 

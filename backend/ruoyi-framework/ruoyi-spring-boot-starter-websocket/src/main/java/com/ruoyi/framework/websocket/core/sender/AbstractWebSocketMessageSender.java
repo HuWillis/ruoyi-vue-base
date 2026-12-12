@@ -22,35 +22,56 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * WebSocketMessageSender 实现类
+ * WebSocketMessageSender 实现类。
  *
  * local 直接本节点投递；Redis、RocketMQ、Kafka、RabbitMQ 先广播，各节点消费后调用 {@link #send(WebSocketPushMessage)} 投递
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @RequiredArgsConstructor
 public abstract class AbstractWebSocketMessageSender implements WebSocketMessageSender {
 
+    /**
+     * 维护已建立的会话及其用户关联。
+     *
+     * @since 1.0.0
+     */
     private final WebSocketSessionManager sessionManager;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void send(Integer userType, Long userId, String messageType, String messageContent) {
         send(null, userType, userId, messageType, messageContent);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void send(Integer userType, String messageType, String messageContent) {
         send(null, userType, null, messageType, messageContent);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void send(String sessionId, String messageType, String messageContent) {
         send(sessionId, null, null, messageType, messageContent);
     }
 
     /**
-     * 发送 WebSocket 消息
+     * 发送 WebSocket 消息。
      *
      * @param sessionId Session 编号，可为空
      * @param userType 用户类型
@@ -58,6 +79,7 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
      * @param messageType 消息类型
      * @param messageContent 消息内容，JSON 格式
      * @return 事件编号
+     * @since 1.0.0
      */
     public String send(String sessionId, Integer userType, Long userId,
                        String messageType, String messageContent) {
@@ -68,9 +90,10 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
     }
 
     /**
-     * 发布消息：补全 eventId、租户、时间后，调用 {@link #doPublish(WebSocketPushMessage)}
+     * 发布消息：补全 eventId、租户、时间后，调用 {@link #doPublish(WebSocketPushMessage)}。
      *
      * @param message 消息
+     * @since 1.0.0
      */
     public void publish(WebSocketPushMessage message) {
         if (StrUtil.isEmpty(message.getEventId())) {
@@ -86,20 +109,22 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
     }
 
     /**
-     * 执行发布，默认本节点投递；Redis、RocketMQ、Kafka、RabbitMQ 重写为集群广播
+     * 执行发布，默认本节点投递；Redis、RocketMQ、Kafka、RabbitMQ 重写为集群广播。
      *
      * @param message 消息
+     * @since 1.0.0
      */
     protected void doPublish(WebSocketPushMessage message) {
         send(message);
     }
 
     /**
-     * 发送消息到本节点的连接
+     * 发送消息到本节点的连接。
      *
      * local 直接调用；Redis、RocketMQ、Kafka、RabbitMQ 的 Consumer 消费广播消息后调用
      *
      * @param message 消息
+     * @since 1.0.0
      */
     public void send(WebSocketPushMessage message) {
         // 1. 兼容旧版本消息：未携带 tenantId 时，使用 MQ 租户拦截器恢复的上下文租户；未携带 eventId 时，补本地编号
@@ -113,6 +138,13 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
         doSend(getSessionList(message), message);
     }
 
+    /**
+     * 获取会话列表。
+     *
+     * @param message 消息内容
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     private List<WebSocketSession> getSessionList(WebSocketPushMessage message) {
         Long tenantId = message.getTenantId();
         List<WebSocketSession> sessions = Collections.emptyList();
@@ -138,6 +170,14 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
         return sessions;
     }
 
+    /**
+     * 按当前租户筛选可用连接。
+     *
+     * @param sessions 会话
+     * @param tenantId 租户编号
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     private static List<WebSocketSession> filterByTenant(Collection<WebSocketSession> sessions, Long tenantId) {
         if (CollUtil.isEmpty(sessions)) {
             return Collections.emptyList();
@@ -152,10 +192,11 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
     }
 
     /**
-     * 发送消息的具体实现
+     * 发送消息的具体实现。
      *
      * @param sessions Session 列表
      * @param message 消息
+     * @since 1.0.0
      */
     public void doSend(Collection<WebSocketSession> sessions, WebSocketPushMessage message) {
         JsonWebSocketMessage jsonMessage = new JsonWebSocketMessage().setType(message.getMessageType())

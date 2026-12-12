@@ -23,19 +23,39 @@ import static com.ruoyi.framework.test.core.util.RandomUtils.randomString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
+/**
+ * 验证 BpmTaskCandidateAssignEmptyStrategy 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 public class BpmTaskCandidateAssignEmptyStrategyTest extends BaseMockitoUnitTest {
 
+    /**
+     * 处理策略。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private BpmTaskCandidateAssignEmptyStrategy strategy;
 
+    /**
+     * 模拟流程定义接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessDefinitionService processDefinitionService;
 
+    /**
+     * 核对 calculateUsersByTask 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCalculateUsersByTask() {
         try (MockedStatic<FlowableUtils> flowableUtilMockedStatic = mockStatic(FlowableUtils.class);
              MockedStatic<BpmnModelUtils> bpmnModelUtilsMockedStatic = mockStatic(BpmnModelUtils.class)) {
-            // 准备参数
             DelegateExecution execution = mock(DelegateExecution.class);
             String param = randomString();
             // mock 方法（execution）
@@ -49,18 +69,20 @@ public class BpmTaskCandidateAssignEmptyStrategyTest extends BaseMockitoUnitTest
             bpmnModelUtilsMockedStatic.when(() -> BpmnModelUtils.parseAssignEmptyHandlerUserIds(same(flowElement)))
                     .thenReturn(ListUtil.of(1L, 2L));
 
-            // 调用
             Set<Long> userIds = strategy.calculateUsersByTask(execution, param);
-            // 断言
             assertEquals(SetUtils.asSet(1L, 2L), userIds);
         }
 
     }
 
+    /**
+     * 核对 calculateUsersByActivity 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCalculateUsersByActivity() {
         try (MockedStatic<BpmnModelUtils> bpmnModelUtilsMockedStatic = mockStatic(BpmnModelUtils.class)) {
-            // 准备参数
             String processDefinitionId = randomString();
             String activityId = randomString();
             String param = randomString();
@@ -77,10 +99,8 @@ public class BpmTaskCandidateAssignEmptyStrategyTest extends BaseMockitoUnitTest
                     o -> o.setManagerUserIds(ListUtil.of(1L, 2L)));
             when(processDefinitionService.getProcessDefinitionInfo(eq(processDefinitionId))).thenReturn(processDefinition);
 
-            // 调用
             Set<Long> userIds = strategy.calculateUsersByActivity(bpmnModel, activityId, param,
                     null, processDefinitionId, null);
-            // 断言
             assertEquals(SetUtils.asSet(1L, 2L), userIds);
         }
     }

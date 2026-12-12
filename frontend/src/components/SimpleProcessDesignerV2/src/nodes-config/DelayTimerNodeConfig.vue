@@ -90,7 +90,17 @@ import { convertTimeUnit } from '../utils'
 defineOptions({
   name: 'DelayTimerNodeConfig'
 })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
     required: true
@@ -102,22 +112,39 @@ const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 const currentNode = useWatchNode(props)
 // 节点名称
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.DELAY_TIMER_NODE)
-// 抄送人表单配置
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref() // 表单 Ref
-// 表单校验规则
+/**
+ * 按字段配置的表单校验规则。
+ *
+ * @since 1.0.0
+ */
 const formRules = reactive({
   delayType: [{ required: true, message: '延迟时间不能为空', trigger: 'change' }],
   timeDuration: [{ required: true, message: '延迟时间不能为空', trigger: 'change' }],
   dateTime: [{ required: true, message: '延迟时间不能为空', trigger: 'change' }]
 })
-// 配置表单数据
+/**
+ * 配置表单数据。
+ *
+ * @since 1.0.0
+ */
 const configForm = ref({
   delayType: DelayTypeEnum.FIXED_TIME_DURATION,
   timeDuration: 1,
   timeUnit: TimeUnitType.HOUR,
   dateTime: ''
 })
-// 保存配置
+/**
+ * 保存配置。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const saveConfig = async () => {
   if (!formRef) return false
   const valid = await formRef.value.validate()
@@ -141,6 +168,12 @@ const saveConfig = async () => {
   settingVisible.value = false
   return true
 }
+/**
+ * 生成当前选项的显示文本。
+ *
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 const getShowText = (): string => {
   let showText = ''
   if (configForm.value.delayType === DelayTypeEnum.FIXED_TIME_DURATION) {
@@ -151,6 +184,12 @@ const getShowText = (): string => {
   }
   return showText
 }
+/**
+ * 将时间间隔转换为ISO时长表示。
+ *
+ * @returns 将时间间隔转换为ISO时长表示
+ * @since 1.0.0
+ */
 const getIsoTimeDuration = () => {
   let strTimeDuration = 'P'
   if (configForm.value.timeUnit === TimeUnitType.MINUTE) {
@@ -164,7 +203,12 @@ const getIsoTimeDuration = () => {
   }
   return strTimeDuration
 }
-// 显示延迟器节点配置， 由父组件传过来
+/**
+ * 显示延迟器节点配置， 由父组件传过来。
+ *
+ * @param node - 当前节点
+ * @since 1.0.0
+ */
 const showDelayTimerNodeConfig = (node: SimpleFlowNode) => {
   nodeName.value = node.name
   if (node.delaySetting) {

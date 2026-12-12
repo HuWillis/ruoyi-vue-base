@@ -77,10 +77,24 @@ defineOptions({ name: 'InfraDataSourceConfig' })
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
-const loading = ref(true) // 列表的加载中
-const list = ref([]) // 列表的数据
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref([])
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -90,13 +104,29 @@ const getList = async () => {
   }
 }
 
-/** 添加/修改操作 */
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref()
+/**
+ * 根据操作类型打开新增或编辑表单。
+ *
+ * @param type - 类型标识
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
 }
 
-/** 删除按钮操作 */
+/**
+ * 确认后删除选中的记录。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const handleDelete = async (id: number) => {
   try {
     // 删除的二次确认
@@ -104,18 +134,32 @@ const handleDelete = async (id: number) => {
     // 发起删除
     await DataSourceConfigApi.deleteDataSourceConfig(id)
     message.success(t('common.delSuccess'))
-    // 刷新列表
     await getList()
   } catch {}
 }
 
-/** 批量删除按钮操作 */
+/**
+ * 批量删除选中的记录。
+ *
+ * @since 1.0.0
+ */
 const checkedIds = ref<number[]>([])
+/**
+ * 根据表格勾选结果更新待操作的记录。
+ *
+ * @param rows - 选中的数据行
+ * @since 1.0.0
+ */
 const handleRowCheckboxChange = (rows: DataSourceConfigApi.DataSourceConfigVO[]) => {
   // 过滤掉id为 0 的主数据源
   checkedIds.value = rows.map((row) => row.id!).filter((id) => id !== 0 && Boolean(id))
 }
 
+/**
+ * 批量删除当前勾选的记录。
+ *
+ * @since 1.0.0
+ */
 const handleDeleteBatch = async () => {
   try {
     // 删除的二次确认
@@ -124,7 +168,6 @@ const handleDeleteBatch = async () => {
     await DataSourceConfigApi.deleteDataSourceConfigList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
-    // 刷新列表
     await getList()
   } catch {}
 }

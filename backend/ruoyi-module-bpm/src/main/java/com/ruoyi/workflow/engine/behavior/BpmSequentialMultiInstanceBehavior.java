@@ -20,17 +20,30 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 自定义的【串行】的【多个】流程任务的 assignee 负责人的分配
+ * 自定义的【串行】的【多个】流程任务的 assignee 负责人的分配。
  *
  * 本质上，实现和 {@link BpmParallelMultiInstanceBehavior} 一样，只是继承的类不一样
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Setter
 public class BpmSequentialMultiInstanceBehavior extends SequentialMultiInstanceBehavior {
 
+    /**
+     * 根据节点配置选择候选人计算策略。
+     *
+     * @since 1.0.0
+     */
     private BpmTaskCandidateInvoker taskCandidateInvoker;
 
+    /**
+     * 创建 BpmSequentialMultiInstanceBehavior 实例并初始化活动、被包装的节点行为。
+     *
+     * @param activity 活动
+     * @param innerActivityBehavior 被包装的节点行为
+     * @since 1.0.0
+     */
     public BpmSequentialMultiInstanceBehavior(Activity activity, AbstractBpmnActivityBehavior innerActivityBehavior) {
         super(activity, innerActivityBehavior);
         // 关联 Pull Request：https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1483
@@ -46,9 +59,13 @@ public class BpmSequentialMultiInstanceBehavior extends SequentialMultiInstanceB
     }
 
     /**
-     * 逻辑和 {@link BpmParallelMultiInstanceBehavior#resolveNrOfInstances(DelegateExecution)} 类似
+     * 逻辑和 {@link BpmParallelMultiInstanceBehavior#resolveNrOfInstances(DelegateExecution)} 类似。
      *
      * 差异的点：是在【第二步】的时候，需要返回 LinkedHashSet 集合！因为它需要有序！
+     *
+     * @param execution 流程执行上下文
+     * @return 需要创建的流程实例数量
+     * @since 1.0.0
      */
     @Override
     protected int resolveNrOfInstances(DelegateExecution execution) {
@@ -86,6 +103,11 @@ public class BpmSequentialMultiInstanceBehavior extends SequentialMultiInstanceB
         return super.resolveNrOfInstances(execution);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void executeOriginalBehavior(DelegateExecution execution, ExecutionEntity multiInstanceRootExecution, int loopCounter) {
         // 参见 https://t.zsxq.com/53Meo 情况
@@ -99,6 +121,11 @@ public class BpmSequentialMultiInstanceBehavior extends SequentialMultiInstanceB
 
     // ========== 屏蔽解析器覆写 ==========
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void setCollectionExpression(Expression collectionExpression) {
         // UserTask 保持自定义变量名，忽略解析器写入的 collection 表达式
@@ -108,6 +135,11 @@ public class BpmSequentialMultiInstanceBehavior extends SequentialMultiInstanceB
         super.setCollectionExpression(collectionExpression);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void setCollectionVariable(String collectionVariable) {
         // UserTask 保持自定义变量名，忽略解析器写入的 collection 变量名
@@ -117,6 +149,11 @@ public class BpmSequentialMultiInstanceBehavior extends SequentialMultiInstanceB
         super.setCollectionVariable(collectionVariable);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void setCollectionElementVariable(String collectionElementVariable) {
         // UserTask 保持自定义变量名，忽略解析器写入的单元素变量名

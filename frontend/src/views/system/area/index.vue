@@ -53,10 +53,24 @@ const columns: Column[] = [
     width: 200
   }
 ]
-const loading = ref(true) // 列表的加载中
-const list = ref([]) // 表格的数据
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref([])
 
-/** 获得数据列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -66,8 +80,17 @@ const getList = async () => {
   }
 }
 
-/** 添加/修改操作 */
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref()
+/**
+ * 根据操作类型打开新增或编辑表单。
+ *
+ * @since 1.0.0
+ */
 const openForm = () => {
   formRef.value.open()
 }

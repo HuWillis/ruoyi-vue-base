@@ -41,26 +41,62 @@ import static org.mockito.Mockito.*;
 /**
  * {@link BpmTaskCandidateInvoker} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmTaskCandidateInvokerTest extends BaseMockitoUnitTest {
 
+    /**
+     * 根据节点配置选择候选人计算策略。
+     *
+     * @since 1.0.0
+     */
     private BpmTaskCandidateInvoker taskCandidateInvoker;
 
+    /**
+     * 模拟后台用户跨模块接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private AdminUserApi adminUserApi;
+    /**
+     * 模拟流程实例查询服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessInstanceQueryService processInstanceQueryService;
 
+    /**
+     * 用户策略。
+     *
+     * @since 1.0.0
+     */
     @Spy
     private BpmTaskCandidateStrategy userStrategy;
 
+    /**
+     * 空值策略。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmTaskCandidateAssignEmptyStrategy emptyStrategy;
 
+    /**
+     * 策略列表。
+     *
+     * @since 1.0.0
+     */
     @Spy
     private List<BpmTaskCandidateStrategy> strategyList;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         userStrategy = new BpmTaskCandidateUserStrategy(); // 创建 strategy 实例
@@ -70,12 +106,13 @@ public class BpmTaskCandidateInvokerTest extends BaseMockitoUnitTest {
     }
 
     /**
-     * 场景：成功计算到候选人，但是移除了发起人的用户
+     * 场景：成功计算到候选人，但是移除了发起人的用户。
+     *
+     * @since 1.0.0
      */
     @Test
     public void testCalculateUsersByTask_some() {
         try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
-            // 准备参数
             String param = "1,2";
             DelegateExecution execution = mock(DelegateExecution.class);
             // mock 方法（DelegateExecution）
@@ -104,20 +141,19 @@ public class BpmTaskCandidateInvokerTest extends BaseMockitoUnitTest {
             mockFlowElementExtensionElement(userTask, BpmnModelConstants.USER_TASK_ASSIGN_START_USER_HANDLER_TYPE,
                     String.valueOf(BpmUserTaskAssignStartUserHandlerTypeEnum.SKIP.getType()));
 
-            // 调用
             Set<Long> results = taskCandidateInvoker.calculateUsersByTask(execution);
-            // 断言
             assertEquals(asSet(2L), results);
         }
     }
 
     /**
-     * 场景：没有计算到候选人，但是被禁用移除，最终通过 empty 进行分配
+     * 场景：没有计算到候选人，但是被禁用移除，最终通过 empty 进行分配。
+     *
+     * @since 1.0.0
      */
     @Test
     public void testCalculateUsersByTask_none() {
         try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
-            // 准备参数
             String param = "1,2";
             DelegateExecution execution = mock(DelegateExecution.class);
             // mock 方法（DelegateExecution）
@@ -147,20 +183,19 @@ public class BpmTaskCandidateInvokerTest extends BaseMockitoUnitTest {
             when(processInstanceQueryService.getProcessInstance(eq(processInstanceId))).thenReturn(processInstance);
             when(processInstance.getStartUserId()).thenReturn("1");
 
-            // 调用
             Set<Long> results = taskCandidateInvoker.calculateUsersByTask(execution);
-            // 断言
             assertEquals(asSet(2L), results);
         }
     }
 
     /**
-     * 场景：没有计算到候选人，但是被禁用移除，最终通过 empty 进行分配
+     * 场景：没有计算到候选人，但是被禁用移除，最终通过 empty 进行分配。
+     *
+     * @since 1.0.0
      */
     @Test
     public void testCalculateUsersByActivity_some() {
         try (MockedStatic<BpmnModelUtils> bpmnModelUtilsMockedStatic = mockStatic(BpmnModelUtils.class)) {
-            // 准备参数
             String param = "1,2";
             BpmnModel bpmnModel = mock(BpmnModel.class);
             String activityId = randomString();
@@ -186,21 +221,20 @@ public class BpmTaskCandidateInvokerTest extends BaseMockitoUnitTest {
             bpmnModelUtilsMockedStatic.when(() -> BpmnModelUtils.parseAssignStartUserHandlerType(same(userTask)))
                     .thenReturn(BpmUserTaskAssignStartUserHandlerTypeEnum.SKIP.getType());
 
-            // 调用
             Set<Long> results = taskCandidateInvoker.calculateUsersByActivity(bpmnModel, activityId,
                     startUserId, processDefinitionId, processVariables);
-            // 断言
             assertEquals(asSet(2L), results);
         }
     }
 
     /**
-     * 场景：成功计算到候选人，但是移除了发起人的用户
+     * 场景：成功计算到候选人，但是移除了发起人的用户。
+     *
+     * @since 1.0.0
      */
     @Test
     public void testCalculateUsersByActivity_none() {
         try (MockedStatic<BpmnModelUtils> bpmnModelUtilsMockedStatic = mockStatic(BpmnModelUtils.class)) {
-            // 准备参数
             String param = "1,2";
             BpmnModel bpmnModel = mock(BpmnModel.class);
             String activityId = randomString();
@@ -227,14 +261,20 @@ public class BpmTaskCandidateInvokerTest extends BaseMockitoUnitTest {
                             eq(param), same(startUserId), same(processDefinitionId), same(processVariables)))
                     .thenReturn(Sets.newSet(2L));
 
-            // 调用
             Set<Long> results = taskCandidateInvoker.calculateUsersByActivity(bpmnModel, activityId,
                     startUserId, processDefinitionId, processVariables);
-            // 断言
             assertEquals(asSet(2L), results);
         }
     }
 
+    /**
+     * 模拟连线元素扩展元素。
+     *
+     * @param element 当前元素
+     * @param name 名称
+     * @param value 值
+     * @since 1.0.0
+     */
     private static void mockFlowElementExtensionElement(FlowElement element, String name, String value) {
         if (value == null) {
             return;
@@ -253,11 +293,15 @@ public class BpmTaskCandidateInvokerTest extends BaseMockitoUnitTest {
         when(element.getExtensionElements()).thenReturn(extensionElements);
     }
 
+    /**
+     * 核对 removeDisableUsers 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRemoveDisableUsers() {
         // 准备参数. 1L 可以找到；2L 是禁用的；3L 找不到
         Set<Long> assigneeUserIds = asSet(1L, 2L, 3L);
-        // mock 方法
         AdminUserRespDTO user1 = randomPojo(AdminUserRespDTO.class, o -> o.setId(1L)
                 .setStatus(CommonStatusEnum.ENABLE.getStatus()));
         AdminUserRespDTO user2 = randomPojo(AdminUserRespDTO.class, o -> o.setId(2L)
@@ -266,9 +310,7 @@ public class BpmTaskCandidateInvokerTest extends BaseMockitoUnitTest {
                 .put(user2.getId(), user2).build();
         when(adminUserApi.getUserMap(eq(assigneeUserIds))).thenReturn(userMap);
 
-        // 调用
         taskCandidateInvoker.removeDisableUsers(assigneeUserIds);
-        // 断言
         assertEquals(asSet(1L), assigneeUserIds);
     }
 

@@ -10,9 +10,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 /**
- * 数据库配置类
+ * 数据库配置类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AutoConfiguration
 @EnableTransactionManagement(proxyTargetClass = true) // 启动事务管理
@@ -20,7 +21,11 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 public class RuoyiDataSourceAutoConfiguration {
 
     /**
-     * 创建 DruidAdRemoveFilter 过滤器，过滤 common.js 的广告
+     * 创建 DruidAdRemoveFilter 过滤器，过滤 common.js 的广告。
+     *
+     * @param properties 配置属性
+     * @return 交由 Spring 管理的 FilterRegistrationBean 实例
+     * @since 1.0.0
      */
     @Bean
     @ConditionalOnProperty(name = "spring.datasource.druid.stat-view-servlet.enabled", havingValue = "true")

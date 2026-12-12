@@ -52,28 +52,74 @@ import static org.mockito.Mockito.when;
  *
  * <p>流程实例、任务的状态由真实的 Flowable 事件监听器维护，覆盖审批详情、流程图进度、分页、下一节点预测等基于历史数据的查询。</p>
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
 
+    /**
+     * 管理流程模型、流程定义与部署记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RepositoryService repositoryService;
+    /**
+     * 查询和操作运行中的流程实例。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RuntimeService runtimeService;
+    /**
+     * 查询历史流程实例和任务记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private HistoryService historyService;
+    /**
+     * 操作 Flowable 运行时任务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TaskService flowableTaskService;
 
+    /**
+     * 任务更新服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskUpdateServiceImpl taskUpdateService;
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryServiceImpl processInstanceQueryService;
+    /**
+     * 流程实例更新服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceUpdateServiceImpl processInstanceUpdateService;
 
+    /**
+     * 部署编号集合。
+     *
+     * @since 1.0.0
+     */
     private final List<String> deploymentIds = new ArrayList<>();
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         // 两级审批流程：task1 -> task2；审批人均为用户 1，候选人预测同样为用户 1
@@ -83,6 +129,11 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
                 .thenReturn(new LinkedHashSet<>(List.of(1L)));
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         deploymentIds.forEach(id -> repositoryService.deleteDeployment(id, true));
@@ -90,6 +141,11 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
 
     // ========== getApprovalDetail ==========
 
+    /**
+     * 核对 getApprovalDetail 在 running 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetApprovalDetail_running() {
         // 准备参数：task1 已审批，task2 待审批
@@ -97,7 +153,6 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         approveRunningTask(processInstanceId);
         Task task2 = getRunningTask(processInstanceId);
 
-        // 调用
         BpmApprovalDetailRespVO respVO = processInstanceQueryService.getApprovalDetail(1L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId));
         // 断言：已结束（发起人、task1） + 进行中（task2） + 预测（结束节点）
@@ -118,6 +173,11 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         assertEquals("用户1", respVO.getProcessInstance().getStartUser().getNickname());
     }
 
+    /**
+     * 验证 getApprovalDetail 在 approved 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetApprovalDetail_approved() {
         // 准备参数：task1、task2 均审批通过
@@ -125,7 +185,6 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         approveRunningTask(processInstanceId);
         approveRunningTask(processInstanceId);
 
-        // 调用
         BpmApprovalDetailRespVO respVO = processInstanceQueryService.getApprovalDetail(1L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId));
         // 断言：流程已结束，不再预测；最后为审批通过的结束节点
@@ -140,6 +199,11 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         assertNull(respVO.getTodoTask());
     }
 
+    /**
+     * 验证 getApprovalDetail 在 rejected 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetApprovalDetail_rejected() {
         // 准备参数：task1 审批不通过
@@ -147,7 +211,6 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         Task task1 = getRunningTask(processInstanceId);
         taskUpdateService.rejectTask(1L, new BpmTaskRejectReqVO().setId(task1.getId()).setReason("不同意"));
 
-        // 调用
         BpmApprovalDetailRespVO respVO = processInstanceQueryService.getApprovalDetail(1L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId));
         // 断言：不通过时不展示结束节点
@@ -159,6 +222,11 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         assertNull(respVO.getTodoTask());
     }
 
+    /**
+     * 验证 getApprovalDetail 在 runningCallActivity 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetApprovalDetail_runningCallActivity() {
         // 准备参数：主流程停留在子流程节点
@@ -169,7 +237,6 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         ProcessInstance child = runtimeService.createProcessInstanceQuery()
                 .superProcessInstanceId(processInstanceId).singleResult();
 
-        // 调用
         BpmApprovalDetailRespVO respVO = processInstanceQueryService.getApprovalDetail(1L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId));
         // 断言：进行中的子流程节点关联子流程实例（CallActivity 没有自身的任务）
@@ -185,6 +252,11 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         assertNull(respVO.getTodoTask());
     }
 
+    /**
+     * 核对 getApprovalDetail 在 returnTwiceThenPreviousBranch 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetApprovalDetail_returnTwiceThenPreviousBranch() {
         // 准备参数：A -> 排他网关 -> 金额大于 100：B -> B2；否则：C；最后汇聚到 D
@@ -201,7 +273,6 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         // 第三次：金额 200，A 审批通过后，B 进行中。此时，退回记录的预测节点只有 D、C，不包括 B2
         approveRunningTask(processInstanceId, "A", Map.of("amount", 200));
 
-        // 调用
         BpmApprovalDetailRespVO respVO = processInstanceQueryService.getApprovalDetail(1L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId));
         // 断言：B 进行中；B 之后的 B2、D、结束节点都需要预测，即使 B2 在第一次执行过
@@ -212,6 +283,11 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
                 node -> BpmTaskStatusEnum.NOT_START.getStatus().equals(node.getStatus())), ActivityNode::getId));
     }
 
+    /**
+     * 核对 getApprovalDetail 在 returnThenVariableChangedAfterGateway 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetApprovalDetail_returnThenVariableChangedAfterGateway() {
         // 准备参数：金额 200，经过 A、B、B2 到达 D，D 退回到 A；A 再次审批通过后，B 进行中
@@ -224,7 +300,6 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         // 准备参数：通过网关后，金额修改为 50（例如说，修改表单）。从头预测会走 C 分支
         runtimeService.setVariable(processInstanceId, "amount", 50);
 
-        // 调用
         BpmApprovalDetailRespVO respVO = processInstanceQueryService.getApprovalDetail(1L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId));
         // 断言：从进行中的 B 开始预测：B2、D、结束节点，不展示没有走的 C 分支
@@ -235,13 +310,22 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
                 node -> BpmTaskStatusEnum.NOT_START.getStatus().equals(node.getStatus())), ActivityNode::getId));
     }
 
+    /**
+     * 验证 getApprovalDetail 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetApprovalDetail_notExists() {
-        // 调用，并断言异常
         assertServiceException(() -> processInstanceQueryService.getApprovalDetail(1L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId("not-exists")), PROCESS_INSTANCE_NOT_EXISTS);
     }
 
+    /**
+     * 验证 getApprovalDetail 在 definitionNotExists 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetApprovalDetail_definitionNotExists() {
         // 调用，并断言异常：发起前预览审批详情时，流程定义已被删除
@@ -251,33 +335,44 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
 
     // ========== getApprovalDetail 表单字段权限 ==========
 
+    /**
+     * 验证 getApprovalDetail 在 formFieldsPermission_startUserWithoutTodo 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test // 发起人从“我的流程”进入，待办属于其他审批人：使用发起人节点的权限，可编辑降级为只读
     public void testGetApprovalDetail_formFieldsPermission_startUserWithoutTodo() {
         // 准备参数：发起人 1，task1 待用户 2 审批
         String processInstanceId = startFormPermissionProcessInstance();
 
-        // 调用
         BpmApprovalDetailRespVO respVO = processInstanceQueryService.getApprovalDetail(1L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId));
-        // 断言
         assertNull(respVO.getTodoTask());
         assertEquals(Map.of("a", "1", "b", "3", "c", "1"), respVO.getFormFieldsPermission());
     }
 
+    /**
+     * 核对 getApprovalDetail 在 formFieldsPermission_todoTask 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test // 审批人有本流程的待办：使用待办所在节点的权限，保留可编辑
     public void testGetApprovalDetail_formFieldsPermission_todoTask() {
         // 准备参数：task1 待用户 2 审批
         String processInstanceId = startFormPermissionProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用
         BpmApprovalDetailRespVO respVO = processInstanceQueryService.getApprovalDetail(2L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId));
-        // 断言
         assertEquals(task1.getId(), respVO.getTodoTask().getId());
         assertEquals(Map.of("a", "1", "b", "2", "c", "3"), respVO.getFormFieldsPermission());
     }
 
+    /**
+     * 核对 getApprovalDetail 在 formFieldsPermission_todoTaskOfOtherProcessInstance 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test // 传递其它流程实例的待办 taskId：忽略该任务，使用本流程实例的待办
     public void testGetApprovalDetail_formFieldsPermission_todoTaskOfOtherProcessInstance() {
         // 准备参数：两个流程实例，task1 均待用户 2 审批
@@ -285,29 +380,35 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         Task task1 = getRunningTask(processInstanceId);
         Task otherTask1 = getRunningTask(startFormPermissionProcessInstance());
 
-        // 调用
         BpmApprovalDetailRespVO respVO = processInstanceQueryService.getApprovalDetail(2L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId).setTaskId(otherTask1.getId()));
-        // 断言
         assertEquals(task1.getId(), respVO.getTodoTask().getId());
         assertEquals(processInstanceId, respVO.getTodoTask().getProcessInstanceId());
         assertEquals(Map.of("a", "1", "b", "2", "c", "3"), respVO.getFormFieldsPermission());
     }
 
+    /**
+     * 验证 getApprovalDetail 在 formFieldsPermission_taskIdOfOtherUser 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test // 发起人传递其他审批人的 taskId：忽略该任务，回落发起人节点的权限
     public void testGetApprovalDetail_formFieldsPermission_taskIdOfOtherUser() {
         // 准备参数：task1 待用户 2 审批
         String processInstanceId = startFormPermissionProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
 
-        // 调用
         BpmApprovalDetailRespVO respVO = processInstanceQueryService.getApprovalDetail(1L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId).setTaskId(task1.getId()));
-        // 断言
         assertNull(respVO.getTodoTask());
         assertEquals(Map.of("a", "1", "b", "3", "c", "1"), respVO.getFormFieldsPermission());
     }
 
+    /**
+     * 验证 getApprovalDetail 在 formFieldsPermission_processEnd 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test // 流程已结束：已办使用办理节点的权限，发起人使用发起人节点的权限，参与者使用自己审批通过的节点的权限，均降级为只读；其他人不返回权限
     public void testGetApprovalDetail_formFieldsPermission_processEnd() {
         // 准备参数：用户 2 审批通过 task1，流程结束
@@ -334,6 +435,11 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId)).getFormFieldsPermission());
     }
 
+    /**
+     * 验证 getApprovalDetail 在 formFieldsPermission_doneTaskOfOtherProcessInstance 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test // 传递其它流程实例的已办 taskId：忽略该任务
     public void testGetApprovalDetail_formFieldsPermission_doneTaskOfOtherProcessInstance() {
         // 准备参数：两个流程实例，task1 均由用户 2 审批通过
@@ -344,37 +450,41 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         Task otherTask1 = getRunningTask(otherProcessInstanceId);
         taskUpdateService.approveTask(2L, new BpmTaskApproveReqVO().setId(otherTask1.getId()).setReason("同意"));
 
-        // 调用
         BpmApprovalDetailRespVO respVO = processInstanceQueryService.getApprovalDetail(2L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId).setTaskId(otherTask1.getId()));
-        // 断言
         assertNull(respVO.getFormFieldsPermission());
     }
 
+    /**
+     * 验证 getApprovalDetail 在 formFieldsPermission_notStart 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test // 流程未发起：使用传递的发起人节点的权限，保留可编辑
     public void testGetApprovalDetail_formFieldsPermission_notStart() {
-        // 准备参数
         deploy("bpmn/form-permission.bpmn20.xml");
         String processDefinitionId = repositoryService.createProcessDefinitionQuery()
                 .processDefinitionKey("formPermission").latestVersion().singleResult().getId();
 
-        // 调用
         BpmApprovalDetailRespVO respVO = processInstanceQueryService.getApprovalDetail(1L, new BpmApprovalDetailReqVO()
                 .setProcessDefinitionId(processDefinitionId).setActivityId(START_USER_NODE_ID));
-        // 断言
         assertNull(respVO.getTodoTask());
         assertEquals(Map.of("a", "2", "b", "3", "c", "1"), respVO.getFormFieldsPermission());
     }
 
     // ========== getProcessInstanceBpmnModelView ==========
 
+    /**
+     * 验证 getProcessInstanceBpmnModelView 在 running 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetProcessInstanceBpmnModelView_running() {
         // 准备参数：task1 已审批，task2 待审批
         String processInstanceId = startProcessInstance(1L, null);
         approveRunningTask(processInstanceId);
 
-        // 调用
         BpmProcessInstanceBpmnModelViewRespVO respVO = processInstanceQueryService.getProcessInstanceBpmnModelView(processInstanceId);
         // 断言：进度信息
         assertEquals(Set.of("task2"), respVO.getUnfinishedTaskActivityIds());
@@ -391,6 +501,11 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         assertNull(respVO.getSimpleModel());
     }
 
+    /**
+     * 核对 getProcessInstanceBpmnModelView 在 rejected 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetProcessInstanceBpmnModelView_rejected() {
         // 准备参数：task1 已审批，task2 审批不通过（驳回到 task1），task1 再次审批不通过
@@ -402,7 +517,6 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         assertEquals("task1", task.getTaskDefinitionKey());
         taskUpdateService.rejectTask(1L, new BpmTaskRejectReqVO().setId(task.getId()).setReason("不同意"));
 
-        // 调用
         BpmProcessInstanceBpmnModelViewRespVO respVO = processInstanceQueryService.getProcessInstanceBpmnModelView(processInstanceId);
         // 断言：只取最后一个不通过的节点
         assertEquals(BpmProcessInstanceStatusEnum.REJECT.getStatus(), respVO.getProcessInstance().getStatus());
@@ -411,6 +525,11 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         assertTrue(respVO.getUnfinishedTaskActivityIds().isEmpty());
     }
 
+    /**
+     * 验证 getProcessInstanceBpmnModelView 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetProcessInstanceBpmnModelView_notExists() {
         assertNull(processInstanceQueryService.getProcessInstanceBpmnModelView("not-exists"));
@@ -418,6 +537,11 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
 
     // ========== getProcessInstancePage ==========
 
+    /**
+     * 验证 getProcessInstancePage 的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetProcessInstancePage() {
         // 准备参数：用户 1 发起并审批通过；用户 2 发起且审批中，表单 day = 3
@@ -456,6 +580,11 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         assertTrue(pageResult.getList().isEmpty());
     }
 
+    /**
+     * 验证 createHistoricVariableInstanceQuery 在异常分支抛出 ServiceException。
+     *
+     * @since 1.0.0
+     */
     @Test // 表单字段：数字范围、日期区间、模糊查询，以及原有的全等匹配。表单变量通过 JSON 反序列化，与前端发起流程时一致
     public void testGetProcessInstancePage_formFieldsParams() {
         // 准备参数：amount 混合 integer、long、double 类型；applyDate 混合 date、datetime（含毫秒）格式；day 为其它数字字段
@@ -510,9 +639,13 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
 
     // ========== getNextApprovalNodes ==========
 
+    /**
+     * 验证 getNextApprovalNodes 的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetNextApprovalNodes() {
-        // 准备参数
         String processInstanceId = startProcessInstance(1L, null);
         Task task1 = getRunningTask(processInstanceId);
 
@@ -535,18 +668,35 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 私有方法 ==========
 
+    /**
+     * 部署流程定义。
+     *
+     * @param resource 资源
+     * @since 1.0.0
+     */
     private void deploy(String resource) {
         Deployment deployment = repositoryService.createDeployment().addClasspathResource(resource).deploy();
         deploymentIds.add(deployment.getId());
     }
 
+    /**
+     * 启动流程实例。
+     *
+     * @param userId 用户编号
+     * @param variables 流程变量
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private String startProcessInstance(Long userId, Map<String, Object> variables) {
         return processInstanceUpdateService.createProcessInstance(userId, new BpmProcessInstanceCreateReqDTO()
                 .setProcessDefinitionKey("twoStepApprove").setVariables(variables));
     }
 
     /**
-     * 发起表单字段权限流程：发起人 1 的发起人节点自动通过，task1 待用户 2 审批
+     * 发起表单字段权限流程：发起人 1 的发起人节点自动通过，task1 待用户 2 审批。
+     *
+     * @return 处理后的字符串
+     * @since 1.0.0
      */
     private String startFormPermissionProcessInstance() {
         if (repositoryService.createProcessDefinitionQuery().processDefinitionKey("formPermission").count() == 0) {
@@ -560,19 +710,35 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
                 .setProcessDefinitionKey("formPermission"));
     }
 
+    /**
+     * 查询流程实例中正在执行的任务。
+     *
+     * @param processInstanceId 流程实例编号
+     * @return 流程实例中正在执行的任务
+     * @since 1.0.0
+     */
     private Task getRunningTask(String processInstanceId) {
         List<Task> tasks = flowableTaskService.createTaskQuery().processInstanceId(processInstanceId).list();
         assertEquals(1, tasks.size());
         return tasks.get(0);
     }
 
+    /**
+     * 审批当前正在执行的任务。
+     *
+     * @param processInstanceId 流程实例编号
+     * @since 1.0.0
+     */
     private void approveRunningTask(String processInstanceId) {
         Task task = getRunningTask(processInstanceId);
         taskUpdateService.approveTask(1L, new BpmTaskApproveReqVO().setId(task.getId()).setReason("同意"));
     }
 
     /**
-     * 发起退回分支流程：A -> 排他网关 -> 金额大于 100：B -> B2；否则：C；最后汇聚到 D。发起时金额为 200
+     * 发起退回分支流程：A -> 排他网关 -> 金额大于 100：B -> B2；否则：C；最后汇聚到 D。发起时金额为 200。
+     *
+     * @return 处理后的字符串
+     * @since 1.0.0
      */
     private String startReturnBranchProcessInstance() {
         String bpmnXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
@@ -599,12 +765,28 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
                 .setProcessDefinitionKey("returnBranch").setVariables(new HashMap<>(Map.of("amount", 200))));
     }
 
+    /**
+     * 审批当前正在执行的任务。
+     *
+     * @param processInstanceId 流程实例编号
+     * @param taskDefinitionKey 任务节点标识
+     * @param variables 流程变量
+     * @since 1.0.0
+     */
     private void approveRunningTask(String processInstanceId, String taskDefinitionKey, Map<String, Object> variables) {
         Task task = getRunningTask(processInstanceId);
         assertEquals(taskDefinitionKey, task.getTaskDefinitionKey());
         taskUpdateService.approveTask(1L, new BpmTaskApproveReqVO().setId(task.getId()).setReason("同意").setVariables(variables));
     }
 
+    /**
+     * 将当前运行的任务退回指定节点。
+     *
+     * @param processInstanceId 流程实例编号
+     * @param taskDefinitionKey 任务节点标识
+     * @param targetTaskDefinitionKey 目标任务定义键
+     * @since 1.0.0
+     */
     private void returnRunningTask(String processInstanceId, String taskDefinitionKey, String targetTaskDefinitionKey) {
         Task task = getRunningTask(processInstanceId);
         assertEquals(taskDefinitionKey, task.getTaskDefinitionKey());
@@ -612,16 +794,39 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
                 .setTargetTaskDefinitionKey(targetTaskDefinitionKey).setReason("退回"));
     }
 
+    /**
+     * 构建用户任务XML。
+     *
+     * @param id 编号
+     * @return 用户任务XML
+     * @since 1.0.0
+     */
     private static String buildUserTaskXml(String id) {
         return "<userTask id=\"" + id + "\" name=\"审批 " + id + "\"><extensionElements>"
                 + "<flowable:candidateStrategy>30</flowable:candidateStrategy></extensionElements></userTask>";
     }
 
+    /**
+     * 解析流程变量。
+     *
+     * @param json JSON文本
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
+     */
     @SuppressWarnings("unchecked")
     private static Map<String, Object> parseVariables(String json) {
         return JsonUtils.parseObject(json, Map.class);
     }
 
+    /**
+     * 获取分页信息。
+     *
+     * @param formFieldsParams 表单字段参数
+     * @param pageNo 页码，从第1页开始
+     * @param pageSize 每页条数，单位为条
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     private PageResult<HistoricProcessInstance> getPage(String formFieldsParams, int pageNo, int pageSize) {
         BpmProcessInstancePageReqVO reqVO = new BpmProcessInstancePageReqVO();
         reqVO.setProcessDefinitionKey("twoStepApprove").setFormFieldsParams(formFieldsParams);
@@ -631,7 +836,11 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
     }
 
     /**
-     * 查询第一页的流程实例编号，并断言总数与列表一致
+     * 查询第一页的流程实例编号，并断言总数与列表一致。
+     *
+     * @param formFieldsParams 表单字段参数
+     * @return 匹配记录集合
+     * @since 1.0.0
      */
     private Set<String> getPageIds(String formFieldsParams) {
         PageResult<HistoricProcessInstance> pageResult = getPage(formFieldsParams, 1, 10);
@@ -639,6 +848,13 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         return new HashSet<>(convertList(pageResult.getList(), HistoricProcessInstance::getId));
     }
 
+    /**
+     * 核对分页编号集合。
+     *
+     * @param expected 预期结果
+     * @param pageResult 分页查询结果
+     * @since 1.0.0
+     */
     private static void assertPageIds(List<String> expected, PageResult<HistoricProcessInstance> pageResult) {
         assertEquals(expected.size(), pageResult.getTotal());
         assertEquals(expected, convertList(pageResult.getList(), HistoricProcessInstance::getId));

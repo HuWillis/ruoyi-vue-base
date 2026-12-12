@@ -29,13 +29,28 @@ const ignoreMsgs = [
 // 是否显示重新登录
 export const isRelogin = { show: false }
 /**
- * 请求选项 silent 为 true 时，业务错误、500、网络与 HTTP 错误不弹出提示，改以要提示的文字拒绝（SilentRequestError），由调用方自行提示；
+ * 请求选项 silent 为 true 时，业务错误、500、网络与 HTTP 错误不弹出提示，改以要提示的文字拒绝（SilentRequestError），由调用方自行提示；。
  * 默认 false。401 刷新令牌与登出、忽略的提示、901、空响应与解密失败、请求取消的处理不变（仍由这里提示或原样拒绝）
+ *
+ * @param config - 配置选项
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
  */
 const isSilent = (config?: object) => (config as Recordable | undefined)?.silent === true
 
-/** 请求选项 silent 为 true 时、交给调用方提示的错误；message 为本应提示的文字 */
+/**
+ * 请求选项 silent 为 true 时、交给调用方提示的错误；message 为本应提示的文字。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export class SilentRequestError extends Error {
+  /**
+   * 初始化实例并保存调用方传入的配置。
+   *
+   * @param message - 提示内容
+   * @since 1.0.0
+   */
   constructor(message: string) {
     super(message)
     this.name = 'SilentRequestError'
@@ -54,7 +69,13 @@ const service: AxiosInstance = axios.create({
   baseURL: base_url, // api 的 base_url
   timeout: request_timeout, // 请求超时时间
   withCredentials: false, // 禁用 Cookie 等信息
-  // 自定义参数序列化函数
+  /**
+   * 自定义参数序列化函数。
+   *
+   * @param params - 请求参数
+   * @returns 自定义参数序列化函数的结果
+   * @since 1.0.0
+   */
   paramsSerializer: (params) => {
     return qs.stringify(params, { allowDots: true })
   }
@@ -300,6 +321,12 @@ service.interceptors.response.use(
   }
 )
 
+/**
+ * 使用刷新令牌申请新的访问令牌。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const refreshToken = async () => {
   // tenant-id 只随本次刷新请求发送，不写入 axios.defaults：避免遗留到之后的裸 axios 请求和新建的 axios 实例
   // （如 createRequest 创建的通用实例会按 Axios 标准继承全局 defaults）
@@ -312,6 +339,12 @@ const refreshToken = async () => {
 // 登录类页面（账号登录、第三方登录回调）：未认证时不弹出重新登录提示
 const loginPagePaths = ['/login', '/social-login']
 
+/**
+ * 处理 Authorized 事件。
+ *
+ * @returns 处理 Authorized 事件的结果
+ * @since 1.0.0
+ */
 const handleAuthorized = () => {
   const { t } = useI18n()
   // 按当前路由判断是否在登录页，不按地址包含 login 判断，避免 /system/login-log 等业务页被误判而不提示

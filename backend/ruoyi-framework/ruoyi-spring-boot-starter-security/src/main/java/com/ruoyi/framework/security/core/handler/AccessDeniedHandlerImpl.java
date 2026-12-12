@@ -22,12 +22,18 @@ import static com.ruoyi.common.exception.enums.GlobalErrorCodeConstants.FORBIDDE
  *
  * 补充：Spring Security 通过 {@link ExceptionTranslationFilter#handleAccessDeniedException(HttpServletRequest, HttpServletResponse, FilterChain, AccessDeniedException)} 方法，调用当前类
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @SuppressWarnings("JavadocReference")
 public class AccessDeniedHandlerImpl implements AccessDeniedHandler {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException e)
             throws IOException, ServletException {

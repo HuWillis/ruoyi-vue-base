@@ -8,22 +8,38 @@ import org.apache.fesod.sheet.metadata.data.WriteCellData;
 import org.apache.fesod.sheet.metadata.property.ExcelContentProperty;
 
 /**
- * Excel Json 转换器
+ * Excel Json 转换器。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class JsonConvert implements Converter<Object> {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Class<?> supportJavaTypeKey() {
         throw new UnsupportedOperationException("暂不支持，也不需要");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public CellDataTypeEnum supportExcelTypeKey() {
         throw new UnsupportedOperationException("暂不支持，也不需要");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public WriteCellData<String> convertToExcelData(Object value, ExcelContentProperty contentProperty,
                                                     GlobalConfiguration globalConfiguration) {

@@ -6,32 +6,36 @@ import com.ruoyi.system.auth.model.vo.AuthQrcodePollReqVO;
 import com.ruoyi.system.auth.model.enums.AuthQrcodeStatusEnum;
 
 /**
- * 管理后台扫码登录二维码 Service
+ * 管理后台扫码登录二维码服务接口。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public interface AdminAuthQrcodeService {
 
     /**
-     * 生成登录二维码及仅供电脑领取的凭证
+     * 生成登录二维码及仅供电脑领取的凭证。
      *
      * @return 二维码信息
+     * @since 1.0.0
      */
     AuthQrcodeCreateRespVO createAuthQrcode();
 
     /**
-     * 手机确认登录二维码
+     * 手机确认登录二维码。
      *
      * @param qrcodeId 二维码编号
      * @param userId 当前登录的用户编号
+     * @since 1.0.0
      */
     void confirmAuthQrcode(String qrcodeId, Long userId);
 
     /**
-     * 轮询并一次性领取登录二维码对应的用户
+     * 轮询并一次性领取登录二维码对应的用户。
      *
      * @param reqVO 二维码编号及领取凭证
      * @return 二维码状态及确认的用户编号，等待确认时用户编号为空
+     * @since 1.0.0
      */
     Pair<AuthQrcodeStatusEnum, Long> pollAuthQrcode(AuthQrcodePollReqVO reqVO);
 

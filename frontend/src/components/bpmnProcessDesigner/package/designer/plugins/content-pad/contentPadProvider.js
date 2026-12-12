@@ -11,7 +11,21 @@ import { getChildLanes } from 'bpmn-js/lib/features/modeling/util/LaneUtil'
 import { hasPrimaryModifier } from 'diagram-js/lib/util/Mouse'
 
 /**
- * A provider for BPMN 2.0 elements context pad
+ * 注册节点上下文操作面板。
+ *
+ * @param config - 配置选项
+ * @param injector - 建模器的依赖注入容器
+ * @param eventBus - 事件总线
+ * @param contextPad - 上下文Pad
+ * @param modeling - 流程元素编辑服务
+ * @param elementFactory - 元素工厂
+ * @param connect - 节点连线工具
+ * @param create - 创建
+ * @param popupMenu - 画布上下文菜单
+ * @param canvas - 当前画布
+ * @param rules - 校验规则
+ * @param translate - 文本翻译函数
+ * @since 1.0.0
  */
 export default function ContextPadProvider(
   config,
@@ -99,14 +113,33 @@ ContextPadProvider.prototype.getContextPadEntries = function (element) {
 
   const businessObject = element.businessObject
 
+  /**
+   * 从选中节点开始绘制连线。
+   *
+   * @param event - 触发操作的事件
+   * @param element - 目标元素
+   * @since 1.0.0
+   */
   function startConnect(event, element) {
     connect.start(event, element)
   }
 
+  /**
+   * 移除目标元素。
+   *
+   * @since 1.0.0
+   */
   function removeElement() {
     modeling.removeElements([element])
   }
 
+  /**
+   * 读取 ReplaceMenuPosition 信息。
+   *
+   * @param element - 目标元素
+   * @returns  ReplaceMenuPosition 信息
+   * @since 1.0.0
+   */
   function getReplaceMenuPosition(element) {
     const Y_OFFSET = 5
 
@@ -128,14 +161,14 @@ ContextPadProvider.prototype.getContextPadEntries = function (element) {
   }
 
   /**
-   * Create an append action
+   * 追加操作标识。
    *
-   * @param {string} type
-   * @param {string} className
-   * @param {string} [title]
-   * @param {Object} [options]
-   *
-   * @return {Object} descriptor
+   * @param type - 类型标识
+   * @param className - 类名
+   * @param title - 显示标题
+   * @param options - 可选项列表
+   * @returns {Object} descriptor
+   * @since 1.0.0
    */
   function appendAction(type, className, title, options) {
     if (typeof title !== 'string') {
@@ -143,6 +176,13 @@ ContextPadProvider.prototype.getContextPadEntries = function (element) {
       title = translate('Append {type}', { type: type.replace(/^bpmn:/, '') })
     }
 
+    /**
+     * 追加起始位置。
+     *
+     * @param event - 触发操作的事件
+     * @param element - 目标元素
+     * @since 1.0.0
+     */
     function appendStart(event, element) {
       const shape = elementFactory.createShape(assign({ type: type }, options))
       create.start(event, shape, {
@@ -169,6 +209,13 @@ ContextPadProvider.prototype.getContextPadEntries = function (element) {
     }
   }
 
+  /**
+   * 拆分当前泳道。
+   *
+   * @param count - 数量
+   * @returns 拆分当前泳道的结果
+   * @since 1.0.0
+   */
   function splitLaneHandler(count) {
     return function (event, element) {
       // actual split
@@ -189,6 +236,13 @@ ContextPadProvider.prototype.getContextPadEntries = function (element) {
         className: 'bpmn-icon-lane-insert-above',
         title: translate('Add Lane above'),
         action: {
+          /**
+           * 处理点击事件。
+           *
+           * @param event - 触发操作的事件
+           * @param element - 目标元素
+           * @since 1.0.0
+           */
           click: function (event, element) {
             modeling.addLane(element, 'top')
           }
@@ -230,6 +284,13 @@ ContextPadProvider.prototype.getContextPadEntries = function (element) {
         className: 'bpmn-icon-lane-insert-below',
         title: translate('Add Lane below'),
         action: {
+          /**
+           * 处理点击事件。
+           *
+           * @param event - 触发操作的事件
+           * @param element - 目标元素
+           * @since 1.0.0
+           */
           click: function (event, element) {
             modeling.addLane(element, 'bottom')
           }
@@ -323,6 +384,13 @@ ContextPadProvider.prototype.getContextPadEntries = function (element) {
         className: 'bpmn-icon-screw-wrench',
         title: '修改类型',
         action: {
+          /**
+           * 处理点击事件。
+           *
+           * @param event - 触发操作的事件
+           * @param element - 目标元素
+           * @since 1.0.0
+           */
           click: function (event, element) {
             const position = assign(getReplaceMenuPosition(element), {
               cursor: { x: event.x, y: event.y }
@@ -408,6 +476,15 @@ ContextPadProvider.prototype.getContextPadEntries = function (element) {
 
 // helpers /////////
 
+/**
+ * 判断是否为事件类型。
+ *
+ * @param eventBo - 事件Bo
+ * @param type - 类型标识
+ * @param definition - 定义
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 function isEventType(eventBo, type, definition) {
   const isType = eventBo.$instanceOf(type)
   let isDefinition = false

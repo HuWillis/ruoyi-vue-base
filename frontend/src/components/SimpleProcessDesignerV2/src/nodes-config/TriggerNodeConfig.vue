@@ -268,7 +268,17 @@ const { proxy } = getCurrentInstance() as any
 defineOptions({
   name: 'TriggerNodeConfig'
 })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
     required: true
@@ -281,14 +291,26 @@ const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 const currentNode = useWatchNode(props)
 // 节点名称
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.TRIGGER_NODE)
-// 触发器表单配置
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref() // 表单 Ref
-// 表单校验规则
+/**
+ * 按字段配置的表单校验规则。
+ *
+ * @since 1.0.0
+ */
 const formRules = reactive({
   type: [{ required: true, message: '触发器类型不能为空', trigger: 'change' }],
   'httpRequestSetting.url': [{ required: true, message: '请求地址不能为空', trigger: 'blur' }]
 })
-// 触发器配置表单数据
+/**
+ * 触发器配置表单数据。
+ *
+ * @since 1.0.0
+ */
 const configForm = ref<TriggerSetting>({
   type: TriggerTypeEnum.HTTP_REQUEST,
   httpRequestSetting: {
@@ -307,8 +329,18 @@ const configForm = ref<TriggerSetting>({
 })
 
 const formType = inject<Ref<number>>('formType') // 表单类型
-const isCustomForm = computed(() => formType?.value === BpmModelFormType.CUSTOM) // 是否业务表单
+/**
+ * 是否业务表单。
+ *
+ * @since 1.0.0
+ */
+const isCustomForm = computed(() => formType?.value === BpmModelFormType.CUSTOM)
 
+/**
+ * 业务表单不支持修改、删除流程表单数据。
+ *
+ * @since 1.0.0
+ */
 const triggerTypeOptions = computed(() => {
   if (isCustomForm.value) {
     return TRIGGER_TYPES.filter(
@@ -316,12 +348,16 @@ const triggerTypeOptions = computed(() => {
     )
   }
   return TRIGGER_TYPES
-}) // 业务表单不支持修改、删除流程表单数据
+})
 
 const formFields = useFormFields() // 可修改、删除的流程表单字段
 const includeStartUserFormFields = useFormFieldsAndStartUser() // 包含发起人的条件字段
 
-// 可选的修改的表单字段
+/**
+ * 可选的修改的表单字段。
+ *
+ * @since 1.0.0
+ */
 const optionalUpdateFormFields = computed(() => {
   return formFields.map((field) => ({
     title: field.title,
@@ -332,7 +368,11 @@ const optionalUpdateFormFields = computed(() => {
 
 let originalSetting: TriggerSetting | undefined
 
-/** 触发器类型改变了 */
+/**
+ * 触发器类型改变了。
+ *
+ * @since 1.0.0
+ */
 const changeTriggerType = () => {
   if (configForm.value.type === TriggerTypeEnum.HTTP_REQUEST) {
     configForm.value.httpRequestSetting =
@@ -393,7 +433,11 @@ const changeTriggerType = () => {
   }
 }
 
-/** 添加新的修改表单设置 */
+/**
+ * 添加新的修改表单设置。
+ *
+ * @since 1.0.0
+ */
 const addFormSetting = () => {
   configForm.value.formSettings!.push({
     conditionGroups: cloneDeep(DEFAULT_CONDITION_GROUP_VALUE),
@@ -402,32 +446,66 @@ const addFormSetting = () => {
   })
 }
 
-/** 删除修改表单设置 */
+/**
+ * 删除修改表单设置。
+ *
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const deleteFormSetting = (index: number) => {
   configForm.value.formSettings!.splice(index, 1)
 }
 
-/** 添加条件配置 */
+/**
+ * 添加条件配置。
+ *
+ * @param index - 当前位置索引
+ * @param formSetting - 表单设置
+ * @since 1.0.0
+ */
 const addFormSettingCondition = (index: number, formSetting: FormTriggerSetting) => {
   const conditionDialog = proxy.$refs[`condition-${index}`][0]
   conditionDialog.open(formSetting)
 }
-/** 删除条件配置 */
+/**
+ * 删除条件配置。
+ *
+ * @param formSetting - 表单设置
+ * @since 1.0.0
+ */
 const deleteFormSettingCondition = (formSetting: FormTriggerSetting) => {
   formSetting.conditionType = undefined
 }
-/** 打开条件配置弹窗 */
+/**
+ * 打开条件配置弹窗。
+ *
+ * @param index - 当前位置索引
+ * @param formSetting - 表单设置
+ * @since 1.0.0
+ */
 const openFormSettingCondition = (index: number, formSetting: FormTriggerSetting) => {
   const conditionDialog = proxy.$refs[`condition-${index}`][0]
   conditionDialog.open(formSetting)
 }
-/** 处理条件配置保存 */
+/**
+ * 处理条件配置保存。
+ *
+ * @param index - 当前位置索引
+ * @param condition - 生效条件
+ * @since 1.0.0
+ */
 const handleConditionUpdate = (index: number, condition: any) => {
   configForm.value.formSettings![index].conditionType = condition.conditionType
   configForm.value.formSettings![index].conditionExpression = condition.conditionExpression
   configForm.value.formSettings![index].conditionGroups = condition.conditionGroups
 }
-/** 条件配置展示 */
+/**
+ * 条件配置展示。
+ *
+ * @param formSetting - 表单设置
+ * @returns 条件配置展示的结果
+ * @since 1.0.0
+ */
 const showConditionText = (formSetting: FormTriggerSetting) => {
   return getConditionShowText(
     formSetting.conditionType,
@@ -437,7 +515,12 @@ const showConditionText = (formSetting: FormTriggerSetting) => {
   )
 }
 
-/** 添加修改字段设置项 */
+/**
+ * 添加修改字段设置项。
+ *
+ * @param formSetting - 表单设置
+ * @since 1.0.0
+ */
 const addFormFieldSetting = (formSetting: FormTriggerSetting) => {
   if (!formSetting) return
   if (!formSetting.updateFormFields) {
@@ -445,7 +528,14 @@ const addFormFieldSetting = (formSetting: FormTriggerSetting) => {
   }
   formSetting.updateFormFields[''] = undefined
 }
-/** 更新字段 KEY */
+/**
+ * 更新字段 KEY。
+ *
+ * @param formSetting - 表单设置
+ * @param oldKey - 原始键
+ * @param newKey - 新键
+ * @since 1.0.0
+ */
 const updateFormFieldKey = (formSetting: FormTriggerSetting, oldKey: string, newKey: string) => {
   if (!formSetting?.updateFormFields) return
   const value = formSetting.updateFormFields[oldKey]
@@ -453,13 +543,24 @@ const updateFormFieldKey = (formSetting: FormTriggerSetting, oldKey: string, new
   formSetting.updateFormFields[newKey] = value
 }
 
-/** 删除修改字段设置项 */
+/**
+ * 删除修改字段设置项。
+ *
+ * @param formSetting - 表单设置
+ * @param key - 唯一键
+ * @since 1.0.0
+ */
 const deleteFormFieldSetting = (formSetting: FormTriggerSetting, key: string) => {
   if (!formSetting?.updateFormFields) return
   delete formSetting.updateFormFields[key]
 }
 
-/** 保存配置 */
+/**
+ * 保存配置。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const saveConfig = async () => {
   if (!formRef) return false
   const valid = await formRef.value.validate()
@@ -488,14 +589,23 @@ const saveConfig = async () => {
   return true
 }
 
-/** 取消配置 */
+/**
+ * 取消配置。
+ *
+ * @since 1.0.0
+ */
 const cancelConfig = () => {
   // 恢复原来的配置
   currentNode.value.triggerSetting = originalSetting
   closeDrawer()
 }
 
-/** 获取节点展示内容 */
+/**
+ * 生成当前选项的显示文本。
+ *
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 const getShowText = (): string => {
   let showText = ''
   if (
@@ -523,7 +633,12 @@ const getShowText = (): string => {
   return showText
 }
 
-/** 显示触发器节点配置， 由父组件传过来 */
+/**
+ * 显示触发器节点配置， 由父组件传过来。
+ *
+ * @param node - 当前节点
+ * @since 1.0.0
+ */
 const showTriggerNodeConfig = (node: SimpleFlowNode) => {
   nodeName.value = node.name
   originalSetting = cloneDeep(node.triggerSetting)

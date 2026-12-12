@@ -36,16 +36,35 @@ const { push, currentRoute } = useRouter() // 路由
 const { query } = useRoute() // 查询参数
 const { delView } = useTagsViewStore() // 视图操作
 
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const activeName = ref('colum') // Tag 激活的窗口
+/**
+ * 加载或提交表单时阻止重复操作。
+ *
+ * @since 1.0.0
+ */
+const formLoading = ref(false)
+/**
+ * Tag 激活的窗口。
+ *
+ * @since 1.0.0
+ */
+const activeName = ref('colum')
 const basicInfoRef = ref<ComponentRef<typeof BasicInfoForm>>()
 const generateInfoRef = ref<ComponentRef<typeof GenerateInfoForm>>()
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData = ref<CodegenApi.CodegenUpdateReqVO>({
   table: CodegenApi.createEmptyCodegenTableSaveReqVO(),
   columns: []
 })
 
-/** 获得详情 */
+/**
+ * 获得详情。
+ *
+ * @since 1.0.0
+ */
 const getDetail = async () => {
   const id = query.id as unknown as number
   if (!id) {
@@ -59,7 +78,11 @@ const getDetail = async () => {
   }
 }
 
-/** 提交按钮 */
+/**
+ * 校验并提交表单。
+ *
+ * @since 1.0.0
+ */
 const submitForm = async () => {
   // 参数校验
   if (!unref(formData)) return
@@ -73,7 +96,11 @@ const submitForm = async () => {
   } catch {}
 }
 
-/** 关闭按钮 */
+/**
+ * 关闭当前面板。
+ *
+ * @since 1.0.0
+ */
 const close = () => {
   delView(unref(currentRoute))
   push('/infra/codegen')

@@ -51,19 +51,37 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * 重点验证：SSE 接口（Accept 为 text/event-stream）发生异常时，仍由 {@link GlobalExceptionHandler} 返回 JSON 格式的 CommonResult；
  * 而正常 JSON 请求（含 application/*+json 等 Jackson 支持的类型）、其它格式的 Accept、成功的 SSE 推送、已提交的响应，保持原有的内容协商
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class GlobalExceptionContentTypeResolverTest {
 
     /**
-     * Jackson 支持的 application/*+json 类型
+     * Jackson 支持的 application/*+json 类型。
+     *
+     * @since 1.0.0
      */
     private static final MediaType VENDOR_JSON = MediaType.parseMediaType("application/vnd.example+json");
 
+    /**
+     * 调用上下文。
+     *
+     * @since 1.0.0
+     */
     private AnnotationConfigWebApplicationContext context;
 
+    /**
+     * 用于模拟请求的MVC测试客户端。
+     *
+     * @since 1.0.0
+     */
     private MockMvc mockMvc;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         // 初始化 Spring MVC 上下文：注册 GlobalExceptionContentTypeResolver、GlobalExceptionHandler、测试 Controller
@@ -75,6 +93,11 @@ public class GlobalExceptionContentTypeResolverTest {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         context.close();
@@ -82,6 +105,12 @@ public class GlobalExceptionContentTypeResolverTest {
 
     // ========== 接入 Spring MVC ==========
 
+    /**
+     * 验证 sse 在 serviceException 场景下的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSse_serviceException() throws Exception {
         // 调用：SSE 接口同步抛出 ServiceException
@@ -93,6 +122,12 @@ public class GlobalExceptionContentTypeResolverTest {
                 .andExpect(jsonPath("$.msg").value("业务异常"));
     }
 
+    /**
+     * 验证 sse 在 missingParameter 场景下的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSse_missingParameter() throws Exception {
         // 调用：SSE 接口缺少请求参数
@@ -104,6 +139,12 @@ public class GlobalExceptionContentTypeResolverTest {
                 .andExpect(jsonPath("$.msg").value("请求参数缺失:id"));
     }
 
+    /**
+     * 验证 sse 在 asyncServiceException 场景下的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSse_asyncServiceException() throws Exception {
         // 准备参数：SSE 接口返回的 emitter，在推送数据前以 ServiceException 结束
@@ -120,6 +161,12 @@ public class GlobalExceptionContentTypeResolverTest {
                 .andExpect(jsonPath("$.msg").value("异步业务异常"));
     }
 
+    /**
+     * 验证 sse 正常输入时的处理结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSse_success() throws Exception {
         // 准备参数：SSE 接口正常推送一条数据
@@ -135,6 +182,12 @@ public class GlobalExceptionContentTypeResolverTest {
                 .andExpect(content().string(containsString("data:{\"code\":0")));
     }
 
+    /**
+     * 验证 json 在 serviceException 场景下的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testJson_serviceException() throws Exception {
         // 调用：普通 JSON 接口抛出 ServiceException，Accept 为 application/json
@@ -151,6 +204,12 @@ public class GlobalExceptionContentTypeResolverTest {
                 .andExpect(jsonPath("$.code").value(1001003));
     }
 
+    /**
+     * 验证 json 在 serviceException_vendorJson 场景下的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testJson_serviceException_vendorJson() throws Exception {
         // 调用：普通 JSON 接口抛出 ServiceException，Accept 为 Jackson 支持的 application/*+json 类型
@@ -161,6 +220,12 @@ public class GlobalExceptionContentTypeResolverTest {
                 .andExpect(jsonPath("$.code").value(1001003));
     }
 
+    /**
+     * 验证 sse 在 serviceException_vendorJson 场景下的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSse_serviceException_vendorJson() throws Exception {
         // 调用：SSE 接口同步抛出 ServiceException，Accept 同时包含 text/event-stream 和 application/vnd.example+json
@@ -171,6 +236,11 @@ public class GlobalExceptionContentTypeResolverTest {
                 .andExpect(jsonPath("$.code").value(1001001));
     }
 
+    /**
+     * 验证 json 在异常分支抛出 ServletException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testJson_serviceException_notAcceptJsonOrSse() {
         // 调用：普通 JSON 接口抛出 ServiceException，Accept 为 text/html，既不是 JSON 也不是 SSE
@@ -182,6 +252,11 @@ public class GlobalExceptionContentTypeResolverTest {
 
     // ========== 直接调用 ==========
 
+    /**
+     * 核对 resolveException 在 acceptSseOnly 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testResolveException_acceptSseOnly() {
         // 调用：Accept 只接受 text/event-stream
@@ -190,6 +265,11 @@ public class GlobalExceptionContentTypeResolverTest {
         assertEquals(MediaType.APPLICATION_JSON_VALUE, response.getContentType());
     }
 
+    /**
+     * 验证 resolveException 在 invalidAccept 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testResolveException_invalidAccept() {
         // 调用：Accept 格式不正确
@@ -198,6 +278,11 @@ public class GlobalExceptionContentTypeResolverTest {
         assertNull(response.getContentType());
     }
 
+    /**
+     * 验证 resolveException 在 acceptJson 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testResolveException_acceptJson() {
         // 调用，并断言：Accept 为空、通配、包含 application/json 或 application/*+json 时，不预设 Content-Type，由内容协商决定
@@ -208,6 +293,11 @@ public class GlobalExceptionContentTypeResolverTest {
         assertNull(resolveException("text/event-stream, application/*+json", new MockHttpServletResponse()).getContentType());
     }
 
+    /**
+     * 验证 resolveException 在 notAcceptSse 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testResolveException_notAcceptSse() {
         // 调用，并断言：Accept 不包含 text/event-stream 时，不预设 Content-Type，保持原有的内容协商
@@ -215,25 +305,33 @@ public class GlobalExceptionContentTypeResolverTest {
         assertNull(resolveException("application/xml", new MockHttpServletResponse()).getContentType());
     }
 
+    /**
+     * 验证 resolveException 在 committed 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testResolveException_committed() {
         // 准备参数：响应已提交，例如说 SSE 已推送部分数据
         MockHttpServletResponse response = new MockHttpServletResponse();
         response.setCommitted(true);
 
-        // 调用
         resolveException("text/event-stream", response);
         // 断言：不预设 Content-Type
         assertNull(response.getContentType());
     }
 
+    /**
+     * 核对 resolveException 在 contentTypePresent 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testResolveException_contentTypePresent() {
         // 准备参数：响应已设置 Content-Type
         MockHttpServletResponse response = new MockHttpServletResponse();
         response.setContentType(MediaType.TEXT_EVENT_STREAM_VALUE);
 
-        // 调用
         resolveException("text/event-stream", response);
         // 断言：保持原有的 Content-Type
         assertEquals(MediaType.TEXT_EVENT_STREAM_VALUE, response.getContentType());
@@ -241,9 +339,13 @@ public class GlobalExceptionContentTypeResolverTest {
 
     /**
      * 调用 {@link GlobalExceptionContentTypeResolver#resolveException}，并断言它不处理异常（返回 null）
+     *
+     * @param accept 接收条件
+     * @param response 用于写入响应头和响应内容的 HTTP 响应
+     * @return 用于断言状态码和响应内容的模拟响应
+     * @since 1.0.0
      */
     private static MockHttpServletResponse resolveException(String accept, MockHttpServletResponse response) {
-        // 准备参数
         MockHttpServletRequest request = new MockHttpServletRequest();
         if (accept != null) {
             request.addHeader(HttpHeaders.ACCEPT, accept);
@@ -254,20 +356,44 @@ public class GlobalExceptionContentTypeResolverTest {
         return response;
     }
 
+    /**
+     * 供 GlobalExceptionContentTypeResolverTest 验证配置行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Configuration
     @EnableWebMvc
     public static class TestConfiguration {
 
+        /**
+         * 将全局异常处理器接入MVC异常处理链。
+         *
+         * @return 交由 Spring 管理的 WebMvcConfigurer 实例
+         * @since 1.0.0
+         */
         @Bean
         public WebMvcConfigurer globalExceptionWebMvcConfigurer() {
             return new RuoyiWebAutoConfiguration().globalExceptionWebMvcConfigurer();
         }
 
+        /**
+         * 统一将请求处理异常转换为接口错误响应。
+         *
+         * @return 交由 Spring 管理的 GlobalExceptionHandler 实例
+         * @since 1.0.0
+         */
         @Bean
         public GlobalExceptionHandler globalExceptionHandler() {
             return new GlobalExceptionHandler("test", mock(ApiErrorLogCommonApi.class));
         }
 
+        /**
+         * 验证 controller 的处理行为。
+         *
+         * @return 交由 Spring 管理的 TestController 实例
+         * @since 1.0.0
+         */
         @Bean
         public TestController testController() {
             return new TestController();
@@ -275,20 +401,45 @@ public class GlobalExceptionContentTypeResolverTest {
 
     }
 
+    /**
+     * 供 GlobalExceptionContentTypeResolverTest 验证控制器行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @RestController
     @RequestMapping("/test")
     public static class TestController {
 
+        /**
+         * 构造业务异常以验证响应映射。
+         *
+         * @return 接收服务端推送事件的连接
+         * @since 1.0.0
+         */
         @PostMapping(value = "/service-exception", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
         public SseEmitter serviceException() {
             throw new ServiceException(1001001, "业务异常");
         }
 
+        /**
+         * 触发缺少必填参数的异常分支。
+         *
+         * @param id 测试编号
+         * @return 接收服务端推送事件的连接
+         * @since 1.0.0
+         */
         @PostMapping(value = "/missing-parameter", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
         public SseEmitter missingParameter(@RequestParam("id") Long id) {
             return new SseEmitter();
         }
 
+        /**
+         * 触发异步异常处理分支。
+         *
+         * @return 接收服务端推送事件的连接
+         * @since 1.0.0
+         */
         @PostMapping(value = "/async-exception", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
         public SseEmitter asyncException() {
             SseEmitter emitter = new SseEmitter();
@@ -296,6 +447,13 @@ public class GlobalExceptionContentTypeResolverTest {
             return emitter;
         }
 
+        /**
+         * 封装成功响应。
+         *
+         * @return 接收服务端推送事件的连接
+         * @throws IOException 读写数据失败时抛出
+         * @since 1.0.0
+         */
         @PostMapping(value = "/success", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
         public SseEmitter success() throws IOException {
             SseEmitter emitter = new SseEmitter();
@@ -304,6 +462,12 @@ public class GlobalExceptionContentTypeResolverTest {
             return emitter;
         }
 
+        /**
+         * 构造测试输入的JSON文本。
+         *
+         * @return 封装处理结果的统一响应
+         * @since 1.0.0
+         */
         @GetMapping("/json")
         public CommonResult<String> json() {
             throw new ServiceException(1001003, "JSON 业务异常");

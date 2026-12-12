@@ -9,14 +9,34 @@ const prefixCls = getPrefixCls('content-wrap')
 
 withDefaults(
   defineProps<{
+    /**
+     * 显示标题。
+     *
+     * @since 1.0.0
+     */
     title?: string
+    /**
+     * 提示内容。
+     *
+     * @since 1.0.0
+     */
     message?: string
+    /**
+     * 正文样式。
+     *
+     * @since 1.0.0
+     */
     bodyStyle?: Record<string, any>
   }>(),
   {
     title: '',
     message: '',
-    // 每个实例返回新的默认对象（与原 propTypes.object.def 的拷贝工厂一致）；默认内边距保持 10px
+    /**
+     * 每个实例返回新的默认对象（与原 propTypes.object.def 的拷贝工厂一致）；默认内边距保持 10px。
+     *
+     * @returns 组装后的配置对象
+     * @since 1.0.0
+     */
     bodyStyle: () => ({ padding: '10px', overflow: 'hidden' })
   }
 )

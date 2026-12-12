@@ -1,31 +1,40 @@
-# RuoYi Vue Base；敏感值从环境变量读取。
+# 应用公共配置。环境专用配置和部署参数可覆盖这里的默认值。
+# @since 1.0.0
 ---
 spring:
   autoconfigure:
+    # 排除由本工程独立配置的自动装配项，避免重复创建组件。
     exclude:
     - com.binarywang.spring.starter.wxjava.mp.config.WxMpAutoConfiguration
     - com.binarywang.spring.starter.wxjava.miniapp.config.WxMaAutoConfiguration
   application:
+    # 应用标识供日志、监控和消息分组引用。
     name: ruoyi-server
   profiles:
+    # SPRING_PROFILES_ACTIVE 未指定时加载 local，部署环境应显式选择对应配置。
     active: "${SPRING_PROFILES_ACTIVE:local}"
   main:
+    # 兼容已有组件之间的循环引用，关闭前需先解除相互依赖。
     allow-circular-references: true
   servlet:
+    # 分别限制单文件大小和整次上传请求的总大小。
     multipart:
       max-file-size: 16MB
       max-request-size: 32MB
   jackson:
+    # 统一接口的时间序列化精度和空对象处理方式。
     serialization:
       write-dates-as-timestamps: true
       write-date-timestamps-as-nanoseconds: false
       write-durations-as-timestamps: true
       fail-on-empty-beans: false
+  # 使用 Redis 存储 Spring 缓存，未单独配置的条目默认保留 1 小时。
   cache:
     type: REDIS
     redis:
       time-to-live: 1h
   data:
+    # 连接参数由部署环境提供。关闭仓库扫描不影响 RedisTemplate 的使用。
     redis:
       repositories:
         enabled: false
@@ -34,18 +43,22 @@ spring:
       database: "${REDIS_DATABASE:0}"
       password: "${REDIS_PASSWORD}"
   datasource:
+    # 按数据源名称路由。严格模式下未知名称会报错，避免写入默认库。
     dynamic:
       primary: master
       strict: true
       datasource:
+        # 主库同时供业务表、流程引擎和调度器使用。连接凭据从环境读取。
         master:
           name: "${DB_NAME:ruoyi_base}"
           url: "${DB_URL:jdbc:mysql://127.0.0.1:13326/ruoyi_base?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}"
           username: "${DB_USERNAME:ruoyi}"
           password: "${DB_PASSWORD}"
+    # 控制是否开放连接池统计页面。
     druid:
       stat-view-servlet:
         enabled: false
+  # 将调度状态写入数据库，停机时等待运行中的任务结束。
   quartz:
     auto-startup: true
     scheduler-name: ruoyiScheduler
@@ -54,28 +67,36 @@ spring:
     properties:
       org:
         quartz:
+          # 同一集群使用相同的调度器名称，每个实例独立分配标识。
           scheduler:
             instanceName: ruoyiScheduler
             instanceId: AUTO
+          # 集群签到间隔和任务错过触发时间的判定阈值均以毫秒计。
           jobStore:
             class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
             isClustered: true
             clusterCheckinInterval: 15000
             misfireThreshold: 60000
+          # 线程数限制同一实例并发执行的调度任务数。
           threadPool:
             threadCount: 25
             threadPriority: 5
             class: org.quartz.simpl.SimpleThreadPool
     jdbc:
+      # 启动时不重建 Quartz 表，首次部署需提前初始化表结构。
       initialize-schema: NEVER
 server:
   servlet:
+    # 统一请求和响应的字符编码。
     encoding:
       enabled: true
       charset: UTF-8
       force: true
+  # 应用监听端口，修改时同步前端开发代理的目标地址。
   port: "${SERVER_PORT:48080}"
+  # 默认只监听回环地址，容器或远程访问时通过 SERVER_ADDRESS 指定绑定地址。
   address: "${SERVER_ADDRESS:127.0.0.1}"
+# 分别控制 OpenAPI 描述文件和 Swagger UI 的访问入口。
 springdoc:
   api-docs:
     enabled: true
@@ -84,34 +105,43 @@ springdoc:
     enabled: true
     path: "/swagger-ui"
   default-flat-param-object: true
+# 接口调试界面的启用开关和显示语言。
 knife4j:
   enable: true
   setting:
     language: zh_cn
+# 流程表结构更新策略由运行环境覆盖，历史级别控制可追溯的审批信息。
 flowable:
   database-schema-update: "${FLOWABLE_SCHEMA_UPDATE:false}"
   db-history-used: true
+  # 控制启动时是否检查类路径中的流程定义资源。
   check-process-definitions: false
   history-level: audit
 mybatis-plus:
+  # 将数据库下划线列名映射到 Java 驼峰属性。
   configuration:
     map-underscore-to-camel-case: true
   global-config:
+    # 指定主键生成方式及逻辑删除标记，需与建表脚本保持一致。
     db-config:
       id-type: NONE
       logic-delete-value: 1
       logic-not-delete-value: 0
     banner: false
+  # 扫描实体类型，供 MyBatis 映射使用短名称。
   type-aliases-package: "${ruoyi.info.base-package}.**.model.entity"
+# 关联查询的表别名和子表逻辑删除条件由此配置。
 mybatis-plus-join:
   banner: false
   sub-table-logic: true
   ms-cache: true
   table-alias: t
   logic-del-type: true
+# 控制是否全局执行字段翻译。
 easy-trans:
   is-enable-global: false
 aj:
+  # 验证码组件的资源、缓存和频率限制，登录是否校验由 ruoyi.captcha.enable 决定。
   captcha:
     jigsaw: classpath:images/jigsaw
     pic-click: classpath:images/pic-click
@@ -121,8 +151,10 @@ aj:
     type: blockPuzzle
     water-mark: 芋道源码
     interference-options: 0
+    # 启用后才应用下方的获取、检查和二次校验频率限制。
     req-frequency-limit-enable: false
     req-get-lock-limit: 5
+    # 超过获取次数限制后的锁定时长，单位为秒。
     req-get-lock-seconds: 10
     req-get-minute-limit: 30
     req-check-minute-limit: 60
@@ -131,49 +163,63 @@ ruoyi:
   info:
     version: 1.0.0
     base-package: com.ruoyi
-    # 新增独立业务模块时，在此列表追加其 Java 根包；framework 通过自动配置加载。
+    # 启动类按这里列出的根包扫描业务组件。框架 Starter 通过自动配置加载。
     component-scan-packages: "${ruoyi.info.base-package}.server,${ruoyi.info.base-package}.system,${ruoyi.info.base-package}.infra,${ruoyi.info.base-package}.workflow"
   web:
+    # 管理端页面的访问地址，供后端生成跳转链接。
     admin-ui:
       url: "${ADMIN_UI_URL:http://localhost:15173}"
+  # 请求内容过滤开关和排除路径，修改排除范围时需核对实际接口。
   xss:
     enable: false
     exclude-urls:
     - "${spring.boot.admin.context-path}/**"
     - "${management.endpoints.web.base-path}/**"
   security:
+    # 模拟登录仅供隔离的开发环境使用。
     mock-enable: false
+  # 配置双向连接端点。local 只向当前进程维护的连接发送消息。
   websocket:
     enable: true
     path: "/infra/ws"
     sender-type: local
+    # 仅在 sender-type 选择对应中间件时使用下方的 RocketMQ 主题与消费组。
     sender-rocketmq:
       topic: "${spring.application.name}-websocket"
       consumer-group: "${spring.application.name}-websocket-consumer"
+    # 仅在 sender-type 选择对应中间件时使用下方的 RabbitMQ 交换机与队列。
     sender-rabbitmq:
       exchange: "${spring.application.name}-websocket-exchange"
       queue: "${spring.application.name}-websocket-queue"
+    # 仅在 sender-type 选择对应中间件时使用下方的 Kafka 主题与消费组。
     sender-kafka:
       topic: "${spring.application.name}-websocket"
       consumer-group: "${spring.application.name}-websocket-consumer"
+  # 配置服务端事件推送。跨实例分发时需选用已接入的消息中间件。
   sse:
     enable: false
     path: "/infra/sse"
     sender-type: local
+    # 心跳间隔、连接有效期、重连等待和单次发送超时均使用带单位的时长。
     heartbeat-interval: 25s
     emitter-timeout: 30m
     retry-interval: 5s
     send-timeout: 3s
+    # 连续发送失败达到此次数后清理连接。
     max-send-failures: 3
+    # 仅在 sender-type 选择对应中间件时使用下方的 RocketMQ 主题与消费组。
     sender-rocketmq:
       topic: "${spring.application.name}-sse"
       consumer-group: "${spring.application.name}-sse-consumer"
+    # 仅在 sender-type 选择对应中间件时使用下方的 RabbitMQ 交换机与队列。
     sender-rabbitmq:
       exchange: "${spring.application.name}-sse-exchange"
       queue: "${spring.application.name}-sse-queue"
+    # 仅在 sender-type 选择对应中间件时使用下方的 Kafka 主题与消费组。
     sender-kafka:
       topic: "${spring.application.name}-sse"
       consumer-group: "${spring.application.name}-sse-consumer"
+  # 接口文档展示的项目版本、仓库链接和维护者。
   swagger:
     title: RuoYi Vue Base
     description: 系统管理、基础设施与工作流
@@ -182,21 +228,28 @@ ruoyi:
     license: MIT
     license-url: https://gitee.com/zhijiantianya/ruoyi-vue-pro/blob/master/LICENSE
     author: HuWillis
+  # 生成代码的默认根包、数据库范围和前后端模板选项。
   codegen:
     base-package: "${ruoyi.info.base-package}"
+    # 默认从主数据源对应的数据库读取表结构。
     db-schemas: "${spring.datasource.dynamic.datasource.master.name}"
     front-type: 20
     vo-type: 10
     delete-batch-enable: true
     unit-test-enable: false
     import-enable: false
+  # 多租户开关与隔离例外。接口、数据表和缓存分别配置。
   tenant:
     enable: true
+    # 这些请求跳过租户检查，新增路径时需确认其数据访问范围。
     ignore-urls: []
+    # 这些地址不切换到被访问租户，保留当前登录租户上下文。
     ignore-visit-urls:
     - "/admin-api/system/user/profile/**"
     - "/admin-api/system/auth/**"
+    # 共享表不追加租户条件，仅用于跨租户共用的数据。
     ignore-tables: 
+    # 共享缓存不附加租户前缀，不能存放租户私有数据。
     ignore-caches:
     - user_role_ids
     - permission_menu_ids
@@ -205,15 +258,19 @@ ruoyi:
     - mail_account
     - mail_template
     - sms_template
+  # 验证码有效期和最小重发间隔使用带单位的时长，每日发送上限按次数计。
   sms-code:
     expire-times: 10m
     send-frequency: 1m
     send-maximum-quantity-per-day: 10
     begin-code: 100000
     end-code: 999999
+  # 控制认证流程是否校验图形验证码，需与前端登录设置一致。
   captcha:
     enable: "${CAPTCHA_ENABLE:true}"
+  # 控制演示环境对写操作的限制。
   demo: false
+# 只开放健康检查端点，不向请求方返回内部依赖详情。
 management:
   endpoints:
     web:
@@ -224,7 +281,9 @@ management:
       show-details: never
 logging:
   file:
+    # 文件日志的写入位置，滚动和保留策略见 logback-spring.xml。
     name: "${LOG_FILE:./logs/ruoyi-server.log}"
+# 第三方登录使用 Redis 缓存授权状态，按前缀区分缓存并设置过期时间。
 justauth:
   enabled: true
   cache:

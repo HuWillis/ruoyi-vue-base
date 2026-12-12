@@ -1,6 +1,14 @@
 import { pathResolve } from '@/utils/routerHelper'
 import type { RouteMeta } from 'vue-router'
 
+/**
+ * 筛选参与面包屑导航的路由。
+ *
+ * @param routes - 路由配置列表
+ * @param parentPath - 父级路径
+ * @returns 类型为 `AppRouteRecordRaw[]` 的结果
+ * @since 1.0.0
+ */
 export const filterBreadcrumb = (
   routes: AppRouteRecordRaw[],
   parentPath = ''

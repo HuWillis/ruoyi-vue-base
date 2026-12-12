@@ -2,18 +2,21 @@ import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import { hasPermission } from '@/directives/permission/hasPermi'
 
 /**
- * 字符权限校验
- * @param {Array} value 校验值
+ * 字符权限校验。
+ *
+ * @param permission - 待校验的权限标识
  * @returns {Boolean}
+ * @since 1.0.0
  */
 export function checkPermi(permission: string[]) {
   return hasPermission(permission)
 }
 
 /**
- * 角色权限校验
- * @param {string[]} value 校验值
- * @returns {Boolean}
+ * 角色权限校验。
+ *
+ * @param value - 当前取值
+ * @since 1.0.0
  */
 export function checkRole(value: string[]) {
   if (value && value instanceof Array && value.length > 0) {

@@ -204,11 +204,31 @@ const { query } = useRoute()
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref([])
 const formFields = ref()
 const processDefinitionId = query.processDefinitionId as string
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -220,11 +240,25 @@ const queryParams = reactive({
   endTime: [],
   formFieldsParams: {} as Record<string, any> // 表单字段的查询条件，见 initFormFieldsParams 方法
 })
-const queryFormRef = ref() // 搜索的表单
-const userList = ref<any[]>([]) // 用户列表
+/**
+ * 查询表单实例，用于重置筛选条件。
+ *
+ * @since 1.0.0
+ */
+const queryFormRef = ref()
+/**
+ * 用户列表。
+ *
+ * @since 1.0.0
+ */
+const userList = ref<any[]>([])
 let listRequestId = 0 // 列表请求的序号，避免较早的请求较晚返回时，覆盖较新的结果
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   const requestId = ++listRequestId
   loading.value = true
@@ -245,14 +279,24 @@ const getList = async () => {
   }
 }
 
-/** 获取流程定义 */
+/**
+ * 获取流程定义。
+ *
+ * @since 1.0.0
+ */
 const getProcessDefinition = async () => {
   const processDefinition = await DefinitionApi.getProcessDefinition(processDefinitionId)
   formFields.value = parseFormCreateFields(processDefinition.formFields)
   initFormFieldsParams()
 }
 
-/** 解析表单字段，并设置每个字段的查询方式（queryOp） */
+/**
+ * 解析表单字段，并设置每个字段的查询方式（queryOp）
+ *
+ * @param formFields - 表单项的数组
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 const parseFormCreateFields = (formFields?: string[]) => {
   const result: Array<Record<string, any>> = []
   if (formFields) {
@@ -270,11 +314,14 @@ const parseFormCreateFields = (formFields?: string[]) => {
 }
 
 /**
- * 获得表单字段的查询方式，与后端 formFieldsParams 的 op 一致；返回 undefined 时，表示暂不支持
- *
+ * 获得表单字段的查询方式，与后端 formFieldsParams 的 op 一致；返回 undefined 时，表示暂不支持。
  * 1. 输入框（多行输入框的 type 也是 input）：模糊匹配
  * 2. 计数器：数字范围
  * 3. 日期（date、datetime 类型），并且是默认的值格式：日期区间。值按 YYYY-MM-DD、YYYY-MM-DD HH:mm:ss 字符串比较
+ *
+ * @param rule - 校验规则
+ * @returns 表单字段的查询方式，与后端 formFieldsParams 的 op 一致；返回 undefined 时，表示暂不支持
+ * @since 1.0.0
  */
 const getFormFieldQueryOp = (rule: Record<string, any>) => {
   if (rule.type === 'input') {
@@ -294,7 +341,11 @@ const getFormFieldQueryOp = (rule: Record<string, any>) => {
   return undefined
 }
 
-/** 初始化表单字段的查询条件：{ op, value }，其中范围的 value 为 [开始, 结束]，为空时不筛选 */
+/**
+ * 初始化表单字段的查询条件：{ op, value }，其中范围的 value 为 [开始, 结束]，为空时不筛选。
+ *
+ * @since 1.0.0
+ */
 const initFormFieldsParams = () => {
   const params: Record<string, any> = {}
   formFields.value?.forEach((item: Record<string, any>) => {
@@ -308,20 +359,33 @@ const initFormFieldsParams = () => {
   queryParams.formFieldsParams = params
 }
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   initFormFieldsParams()
   handleQuery()
 }
 
-/** 查看详情 */
+/**
+ * 查看详情。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleDetail = (row) => {
   router.push({
     name: 'BpmProcessInstanceDetail',
@@ -331,7 +395,12 @@ const handleDetail = (row) => {
   })
 }
 
-/** 取消按钮操作 */
+/**
+ * 取消按钮操作。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleCancel = async (row) => {
   // 二次确认
   const { value } = await ElMessageBox.prompt('请输入取消原因', '取消流程', {
@@ -343,7 +412,6 @@ const handleCancel = async (row) => {
   // 发起取消
   await ProcessInstanceApi.cancelProcessInstanceByAdmin(row.id, value)
   message.success('取消成功')
-  // 刷新列表
   await getList()
 }
 

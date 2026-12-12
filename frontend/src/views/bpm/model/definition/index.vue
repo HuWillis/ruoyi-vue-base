@@ -109,16 +109,40 @@ useFormCreate() // 按需安装 form-create，需在渲染表单之前
 const { push } = useRouter() // 路由
 const { query } = useRoute() // 查询参数
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref([])
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   key: query.key
 })
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -130,12 +154,22 @@ const getList = async () => {
   }
 }
 
-/** 流程表单的详情按钮操作 */
+/**
+ * 流程表单的详情按钮操作。
+ *
+ * @since 1.0.0
+ */
 const formDetailVisible = ref(false)
 const formDetailPreview = ref({
   rule: [],
   option: {}
 })
+/**
+ * 展示所选记录的表单详情。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleFormDetail = async (row: any) => {
   if (row.formType == BpmModelFormType.NORMAL) {
     // 设置表单
@@ -149,7 +183,12 @@ const handleFormDetail = async (row: any) => {
   }
 }
 
-/** 恢复流程模型弹窗 */
+/**
+ * 恢复流程模型弹窗。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const openModelForm = async (id?: number) => {
   await push({
     name: 'BpmModelUpdate',

@@ -8,10 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link QueryWrapperX} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class QueryWrapperXTest {
 
+    /**
+     * 验证 betweenIfPresent 在 array 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBetweenIfPresent_array() {
         // 调用，并断言：空范围不追加条件

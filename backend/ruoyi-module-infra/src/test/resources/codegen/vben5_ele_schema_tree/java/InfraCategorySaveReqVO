@@ -5,17 +5,38 @@ import lombok.*;
 import java.util.*;
 import jakarta.validation.constraints.*;
 
+/**
+ * 管理后台 - 分类新增/修改请求参数。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Schema(description = "管理后台 - 分类新增/修改 Request VO")
 @Data
 public class InfraCategorySaveReqVO {
 
+    /**
+     * 编号。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long id;
 
+    /**
+     * 名字。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋头")
     @NotEmpty(message = "名字不能为空")
     private String name;
 
+    /**
+     * 父编号。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "父编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "2048")
     @NotNull(message = "父编号不能为空")
     private Long parentId;

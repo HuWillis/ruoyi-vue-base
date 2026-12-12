@@ -110,16 +110,41 @@ import { DICT_TYPE } from '@/utils/dict'
 defineOptions({
   name: 'StartEventNode'
 })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
+    /**
+     * 为 flowNode 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 flowNode 时使用的值
+     * @since 1.0.0
+     */
     default: () => null
   }
 })
 const readonly = inject<Boolean>('readonly') // 是否只读
 const tasks = inject<Ref<any[]>>('tasks', ref([]))
-// 定义事件，更新父组件。
+/**
+ * 定义事件，更新父组件。
+ *
+ * @since 1.0.0
+ */
 const emits = defineEmits<{
+  /**
+   * 更新 modelValue 绑定值时传递的新值。
+   *
+   * @since 1.0.0
+   */
   'update:modelValue': [node: SimpleFlowNode | undefined]
 }>()
 // 监控节点变化
@@ -128,7 +153,11 @@ const currentNode = useWatchNode(props)
 const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, NodeType.START_USER_NODE)
 
 const nodeSetting = ref()
-//
+/**
+ * 处理树节点的选中操作。
+ *
+ * @since 1.0.0
+ */
 const nodeClick = () => {
   if (readonly) {
     // 只读模式，弹窗显示任务信息
@@ -146,9 +175,23 @@ const nodeClick = () => {
   }
 }
 
-// 任务的弹窗显示，用于只读模式
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
 const dialogVisible = ref(false) // 弹窗可见性
-const dialogTitle = ref<string | undefined>(undefined) // 弹窗标题
-const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
+/**
+ * 对话框标题。
+ *
+ * @since 1.0.0
+ */
+const dialogTitle = ref<string | undefined>(undefined)
+/**
+ * 选中的任务数组。
+ *
+ * @since 1.0.0
+ */
+const selectTasks = ref<any[] | undefined>([])
 </script>
 <style lang="scss" scoped></style>

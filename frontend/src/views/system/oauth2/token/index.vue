@@ -108,9 +108,29 @@ defineOptions({ name: 'SystemTokenClient' })
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref([])
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -118,9 +138,18 @@ const queryParams = reactive({
   userType: undefined,
   clientId: null
 })
-const queryFormRef = ref() // 搜索的表单
+/**
+ * 查询表单实例，用于重置筛选条件。
+ *
+ * @since 1.0.0
+ */
+const queryFormRef = ref()
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -132,19 +161,32 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
 }
 
-/** 强制退出操作 */
+/**
+ * 强制退出操作。
+ *
+ * @param accessToken - 访问令牌
+ * @since 1.0.0
+ */
 const handleForceLogout = async (accessToken: string) => {
   try {
     // 删除的二次确认
@@ -152,7 +194,6 @@ const handleForceLogout = async (accessToken: string) => {
     // 发起删除
     await OAuth2AccessTokenApi.deleteAccessToken(accessToken)
     message.success(t('common.success'))
-    // 刷新列表
     await getList()
   } catch {}
 }

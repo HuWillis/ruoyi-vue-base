@@ -54,37 +54,85 @@ import static com.ruoyi.framework.web.core.util.ServletUtils.getClientIP;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
- * Auth Service 实现类
+ * 认证服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 public class AdminAuthServiceImpl implements AdminAuthService {
 
+    /**
+     * 后台用户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserService userService;
+    /**
+     * 管理后台扫码登录二维码服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminAuthQrcodeService authQrcodeService;
+    /**
+     * 登录日志服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private LoginLogService loginLogService;
+    /**
+     * OAuth2 令牌服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2TokenService oauth2TokenService;
+    /**
+     * 第三方用户服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SocialUserService socialUserService;
+    /**
+     * 校验器。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private Validator validator;
+    /**
+     * 验证码服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private CaptchaService captchaService;
+    /**
+     * 短信验证码跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsCodeApi smsCodeApi;
 
     /**
-     * 验证码的开关，默认为 true
+     * 验证码的开关，默认为 true。
+     *
+     * @since 1.0.0
      */
     @Value("${ruoyi.captcha.enable:true}")
     @Setter // 为了单测：开启或者关闭验证码
     private Boolean captchaEnable;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public AdminUserDO authenticate(String username, String password) {
         final LoginLogTypeEnum logTypeEnum = LoginLogTypeEnum.LOGIN_USERNAME;
@@ -103,6 +151,11 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         return user;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @DataPermission(enable = false)
     public AuthLoginRespVO login(AuthLoginReqVO reqVO) {
@@ -121,6 +174,11 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         return createTokenAfterLoginSuccess(user, reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @DataPermission(enable = false)
     public AuthQrcodePollRespVO qrcodeLogin(AuthQrcodePollReqVO reqVO) {
@@ -138,6 +196,11 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         return respVO.setLogin(createTokenAfterLoginSuccess(user, user.getUsername(), LoginLogTypeEnum.LOGIN_QRCODE));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void sendSmsCode(AuthSmsSendReqVO reqVO) {
         // 如果是重置密码场景，需要校验图形验证码是否正确
@@ -156,6 +219,11 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         smsCodeApi.sendSmsCode(AuthConvert.INSTANCE.convert(reqVO).setCreateIp(getClientIP()));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public AuthLoginRespVO smsLogin(AuthSmsLoginReqVO reqVO) {
         // 校验验证码
@@ -171,6 +239,15 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         return createTokenAfterLoginSuccess(user, reqVO.getMobile(), LoginLogTypeEnum.LOGIN_MOBILE);
     }
 
+    /**
+     * 创建登录日志。
+     *
+     * @param userId 用户编号
+     * @param username 用户账号
+     * @param logTypeEnum 登录日志的类型枚举
+     * @param loginResult 登录结果的枚举类
+     * @since 1.0.0
+     */
     private void createLoginLog(Long userId, String username,
                                 LoginLogTypeEnum logTypeEnum, LoginResultEnum loginResult) {
         // 插入登录日志
@@ -190,6 +267,11 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public AuthLoginRespVO socialLogin(AuthSocialLoginReqVO reqVO) {
         // 使用 code 授权码，进行登录。然后，获得到绑定的用户编号
@@ -209,6 +291,12 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         return createTokenAfterLoginSuccess(user, user.getUsername(), LoginLogTypeEnum.LOGIN_SOCIAL);
     }
 
+    /**
+     * 校验请求携带的验证码。
+     *
+     * @param reqVO 请求参数
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateCaptcha(AuthLoginReqVO reqVO) {
         ResponseModel response = doValidateCaptcha(reqVO);
@@ -220,6 +308,13 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         }
     }
 
+    /**
+     * 执行校验验证码。
+     *
+     * @param reqVO 管理端验证码
+     * @return 验证码服务返回的校验结果
+     * @since 1.0.0
+     */
     private ResponseModel doValidateCaptcha(CaptchaVerificationReqVO reqVO) {
         // 如果验证码关闭，则不进行校验
         if (!captchaEnable) {
@@ -231,6 +326,15 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         return captchaService.verification(captchaVO);
     }
 
+    /**
+     * 创建令牌后置登录成功。
+     *
+     * @param user 管理后台的用户持久化对象
+     * @param username 用户账号
+     * @param logType 日志类型
+     * @return 管理端登录
+     * @since 1.0.0
+     */
     private AuthLoginRespVO createTokenAfterLoginSuccess(AdminUserDO user, String username, LoginLogTypeEnum logType) {
         // 统一校验用户状态，避免短信、社交等登录方式遗漏
         validateUserStatus(user, username, logType);
@@ -244,6 +348,14 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         return BeanUtils.toBean(accessTokenDO, AuthLoginRespVO.class);
     }
 
+    /**
+     * 校验用户状态。
+     *
+     * @param user 管理后台的用户持久化对象
+     * @param username 用户账号
+     * @param logType 日志类型
+     * @since 1.0.0
+     */
     private void validateUserStatus(AdminUserDO user, String username, LoginLogTypeEnum logType) {
         if (CommonStatusEnum.isDisable(user.getStatus())) {
             createLoginLog(user.getId(), username, logType, LoginResultEnum.USER_DISABLED);
@@ -251,12 +363,22 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public AuthLoginRespVO refreshToken(String refreshToken) {
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.refreshAccessToken(refreshToken, OAuth2ClientConstants.CLIENT_ID_DEFAULT);
         return BeanUtils.toBean(accessTokenDO, AuthLoginRespVO.class);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void logout(String token, Integer logType) {
         // 删除访问令牌
@@ -268,6 +390,14 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         createLogoutLog(accessTokenDO.getUserId(), accessTokenDO.getUserType(), logType);
     }
 
+    /**
+     * 创建退出登录日志。
+     *
+     * @param userId 用户编号
+     * @param userType 用户类型
+     * @param logType 日志类型
+     * @since 1.0.0
+     */
     private void createLogoutLog(Long userId, Integer userType, Integer logType) {
         LoginLogCreateReqDTO reqDTO = new LoginLogCreateReqDTO();
         reqDTO.setLogType(logType);
@@ -285,6 +415,13 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         loginLogService.createLoginLog(reqDTO);
     }
 
+    /**
+     * 获取用户账号。
+     *
+     * @param userId 用户编号
+     * @return 用户账号，未匹配时为 null
+     * @since 1.0.0
+     */
     private String getUsername(Long userId) {
         if (userId == null) {
             return null;
@@ -293,10 +430,21 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         return user != null ? user.getUsername() : null;
     }
 
+    /**
+     * 获取用户类型。
+     *
+     * @return 用户类型
+     * @since 1.0.0
+     */
     private UserTypeEnum getUserType() {
         return UserTypeEnum.ADMIN;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public AuthLoginRespVO register(AuthRegisterReqVO registerReqVO) {
         // 1. 校验验证码
@@ -309,6 +457,12 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         return createTokenAfterLoginSuccess(user, registerReqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME);
     }
 
+    /**
+     * 校验请求携带的验证码。
+     *
+     * @param reqVO 管理端账号注册参数
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateCaptcha(AuthRegisterReqVO reqVO) {
         ResponseModel response = doValidateCaptcha(reqVO);
@@ -318,6 +472,11 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void resetPassword(AuthResetPasswordReqVO reqVO) {

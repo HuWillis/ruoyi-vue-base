@@ -43,14 +43,45 @@ import * as SseApi from '@/api/infra/sse'
 
 defineOptions({ name: 'SystemNoticePushForm' })
 
+/**
+ * 消息推送模式。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type PushMode = 'WEBSOCKET' | 'SSE'
 
 /** 推送方式：每种协议各自的使用文档 */
 const PUSH_MODES: {
+  /**
+   * 当前取值。
+   *
+   * @since 1.0.0
+   */
   value: PushMode
+  /**
+   * 界面显示的标签。
+   *
+   * @since 1.0.0
+   */
   label: string
+  /**
+   * 说明文字。
+   *
+   * @since 1.0.0
+   */
   description: string
+  /**
+   * 文档链接的显示文本。
+   *
+   * @since 1.0.0
+   */
   docText: string
+  /**
+   * 文档访问地址。
+   *
+   * @since 1.0.0
+   */
   docUrl: string
 }[] = [
   {
@@ -72,12 +103,37 @@ const PUSH_MODE_KEY = 'yudao.push.mode' // 上次选择的推送方式
 
 const message = useMessage() // 消息弹窗
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 推送中
-const noticeId = ref<number>() // 待推送的公告编号
-const pushMode = ref<PushMode>('WEBSOCKET') // 推送方式
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 加载或提交表单时阻止重复操作。
+ *
+ * @since 1.0.0
+ */
+const formLoading = ref(false)
+/**
+ * 待推送的公告编号。
+ *
+ * @since 1.0.0
+ */
+const noticeId = ref<number>()
+/**
+ * 推送方式。
+ *
+ * @since 1.0.0
+ */
+const pushMode = ref<PushMode>('WEBSOCKET')
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const open = async (id: number) => {
   noticeId.value = id
   // 默认选中上次的推送方式；该方式未开启、另一种已开启时，改为选中另一种
@@ -90,7 +146,11 @@ const open = async (id: number) => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-/** 确认推送 */
+/**
+ * 校验并提交表单。
+ *
+ * @since 1.0.0
+ */
 const submitForm = async () => {
   formLoading.value = true
   try {

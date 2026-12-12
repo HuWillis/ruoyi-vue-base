@@ -13,30 +13,50 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
- * Xss 过滤器
+ * Xss 过滤器。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AllArgsConstructor
 public class XssFilter extends OncePerRequestFilter {
 
     /**
-     * 属性
+     * 属性。
+     *
+     * @since 1.0.0
      */
     private final XssProperties properties;
     /**
-     * 路径匹配器
+     * 路径匹配器。
+     *
+     * @since 1.0.0
      */
     private final PathMatcher pathMatcher;
 
+    /**
+     * 过滤不安全HTML内容的清理器。
+     *
+     * @since 1.0.0
+     */
     private final XssCleaner xssCleaner;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws IOException, ServletException {
         filterChain.doFilter(new XssRequestWrapper(request, xssCleaner), response);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         // 如果关闭，则不过滤

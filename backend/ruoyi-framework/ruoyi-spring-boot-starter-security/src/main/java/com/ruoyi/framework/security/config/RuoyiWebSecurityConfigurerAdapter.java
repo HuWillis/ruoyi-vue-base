@@ -39,50 +39,79 @@ import java.util.Set;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 自定义的 Spring Security 配置适配器实现
+ * 自定义的 Spring Security 配置适配器实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AutoConfiguration
 @AutoConfigureOrder(-1) // 目的：先于 Spring Security 自动配置，避免一键改包后，org.* 基础包无法生效
 @EnableMethodSecurity(securedEnabled = true)
 public class RuoyiWebSecurityConfigurerAdapter {
 
+    /**
+     * 接口路径前缀和控制器匹配规则。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private WebProperties webProperties;
+    /**
+     * 认证令牌读取位置及匿名访问规则。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SecurityProperties securityProperties;
 
     /**
-     * 认证失败处理类 Bean
+     * 认证失败处理类 Bean。
+     *
+     * @since 1.0.0
      */
     @Resource
     private AuthenticationEntryPoint authenticationEntryPoint;
     /**
-     * 权限不够处理器 Bean
+     * 权限不够处理器 Bean。
+     *
+     * @since 1.0.0
      */
     @Resource
     private AccessDeniedHandler accessDeniedHandler;
     /**
-     * Token 认证过滤器 Bean
+     * Token 认证过滤器 Bean。
+     *
+     * @since 1.0.0
      */
     @Resource
     private TokenAuthenticationFilter authenticationTokenFilter;
 
     /**
-     * 自定义的权限映射 Bean 们
+     * 自定义的权限映射 Bean 们。
      *
      * @see #filterChain(HttpSecurity)
+     * @since 1.0.0
      */
     @Resource
     private List<AuthorizeRequestsCustomizer> authorizeRequestsCustomizers;
 
+    /**
+     * Spring应用上下文。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ApplicationContext applicationContext;
 
     /**
-     * 由于 Spring Security 创建 AuthenticationManager 对象时，没声明 @Bean 注解，导致无法被注入
+     * 由于 Spring Security 创建 AuthenticationManager 对象时，没声明 @Bean 注解，导致无法被注入。
+     *
      * 通过覆写父类的该方法，添加 @Bean 注解，解决该问题
+     *
+     * @param authenticationConfiguration 认证配置
+     * @return 交由 Spring 管理的 AuthenticationManager 实例
+     * @throws Exception 底层调用失败时向调用方传递异常
+     * @since 1.0.0
      */
     @Bean
     public AuthenticationManager authenticationManagerBean(AuthenticationConfiguration authenticationConfiguration) throws Exception {
@@ -90,7 +119,7 @@ public class RuoyiWebSecurityConfigurerAdapter {
     }
 
     /**
-     * 配置 URL 的安全配置
+     * 配置 URL 的安全配置。
      *
      * anyRequest          |   匹配所有请求路径
      * access              |   SpringEl表达式结果为true时可以访问
@@ -105,6 +134,11 @@ public class RuoyiWebSecurityConfigurerAdapter {
      * permitAll           |   用户可以任意访问
      * rememberMe          |   允许通过remember-me登录的用户访问
      * authenticated       |   用户登录后可访问
+     *
+     * @param httpSecurity HTTP安全
+     * @return 交由 Spring 管理的 SecurityFilterChain 实例
+     * @throws Exception 底层调用失败时向调用方传递异常
+     * @since 1.0.0
      */
     @Bean
     protected SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
@@ -152,10 +186,23 @@ public class RuoyiWebSecurityConfigurerAdapter {
         return httpSecurity.build();
     }
 
+    /**
+     * 构建应用接口。
+     *
+     * @param url 访问地址
+     * @return 应用接口
+     * @since 1.0.0
+     */
     private String buildAppApi(String url) {
         return webProperties.getAppApi().getPrefix() + url;
     }
 
+    /**
+     * 收集声明允许匿名访问的接口路径。
+     *
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
+     */
     private Multimap<HttpMethod, String> getPermitAllUrlsFromAnnotations() {
         Multimap<HttpMethod, String> result = HashMultimap.create();
         // 获得接口对应的 HandlerMethod 集合

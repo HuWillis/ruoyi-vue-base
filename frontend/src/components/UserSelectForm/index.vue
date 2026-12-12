@@ -44,21 +44,70 @@ import * as DeptApi from '@/api/system/dept'
 import * as UserApi from '@/api/system/user'
 
 defineOptions({ name: 'UserSelectForm' })
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
+  /**
+   * 确认操作事件。
+   *
+   * @since 1.0.0
+   */
   confirm: [id: any, userList: any[]]
 }>()
 const { t } = useI18n() // 国际
 const message = useMessage() // 消息弹窗
-const deptTree = ref<Tree[]>([]) // 部门树形结构化
-const deptList = ref<any[]>([]) // 保存扁平化的部门列表数据
-const userList = ref<UserApi.UserVO[]>([]) // 所有用户列表
-const filteredUserList = ref<UserApi.UserVO[]>([]) // 当前部门过滤后的用户列表
-const selectedUserIdList: any = ref([]) // 选中的用户列表
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
+/**
+ * 部门树形结构化。
+ *
+ * @since 1.0.0
+ */
+const deptTree = ref<Tree[]>([])
+/**
+ * 可选部门列表。
+ *
+ * @since 1.0.0
+ */
+const deptList = ref<any[]>([])
+/**
+ * 所有用户列表。
+ *
+ * @since 1.0.0
+ */
+const userList = ref<UserApi.UserVO[]>([])
+/**
+ * 当前部门过滤后的用户列表。
+ *
+ * @since 1.0.0
+ */
+const filteredUserList = ref<UserApi.UserVO[]>([])
+/**
+ * 选中的用户列表。
+ *
+ * @since 1.0.0
+ */
+const selectedUserIdList: any = ref([])
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 加载或提交表单时阻止重复操作。
+ *
+ * @since 1.0.0
+ */
+const formLoading = ref(false)
 const activityId = ref()
 
-/** 计算属性：合并已选择的用户和当前部门过滤后的用户 */
+/**
+ * 计算属性：合并已选择的用户和当前部门过滤后的用户。
+ *
+ * @since 1.0.0
+ */
 const transferUserList = computed(() => {
   // 1.1 获取所有已选择的用户
   const selectedUsers = userList.value.filter((user: any) =>
@@ -74,7 +123,13 @@ const transferUserList = computed(() => {
   return [...selectedUsers, ...filteredUnselectedUsers]
 })
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param id - 记录编号
+ * @param selectedList - 已选项列表
+ * @since 1.0.0
+ */
 const open = async (id: number, selectedList?: any[]) => {
   activityId.value = id
   resetForm()
@@ -91,7 +146,14 @@ const open = async (id: number, selectedList?: any[]) => {
   dialogVisible.value = true
 }
 
-/** 获取指定部门及其所有子部门的ID列表 */
+/**
+ * 获取指定部门及其所有子部门的ID列表。
+ *
+ * @param deptId - 所属部门编号
+ * @param deptList - 部门列表
+ * @returns 指定部门及其所有子部门的ID列表
+ * @since 1.0.0
+ */
 const getChildDeptIds = (deptId: number, deptList: any[]): number[] => {
   const ids = [deptId]
   const children = deptList.filter((dept) => dept.parentId === deptId)
@@ -101,7 +163,12 @@ const getChildDeptIds = (deptId: number, deptList: any[]): number[] => {
   return ids
 }
 
-/** 获取部门过滤后的用户列表 */
+/**
+ * 获取部门过滤后的用户列表。
+ *
+ * @param deptId - 所属部门编号
+ * @since 1.0.0
+ */
 const filterUserList = async (deptId?: number) => {
   formLoading.value = true
   try {
@@ -121,7 +188,11 @@ const filterUserList = async (deptId?: number) => {
   }
 }
 
-/** 提交选择 */
+/**
+ * 校验并提交表单。
+ *
+ * @since 1.0.0
+ */
 const submitForm = async () => {
   try {
     message.success(t('common.updateSuccess'))
@@ -136,7 +207,11 @@ const submitForm = async () => {
   }
 }
 
-/** 重置表单 */
+/**
+ * 恢复表单初始值并清除校验提示。
+ *
+ * @since 1.0.0
+ */
 const resetForm = () => {
   deptTree.value = []
   deptList.value = []
@@ -145,7 +220,12 @@ const resetForm = () => {
   selectedUserIdList.value = []
 }
 
-/** 处理部门被点击 */
+/**
+ * 处理部门被点击。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleNodeClick = (row: { [key: string]: any }) => {
   filterUserList(row.id)
 }

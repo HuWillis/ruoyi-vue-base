@@ -8,9 +8,10 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Xss 配置属性
+ * Xss 配置属性，绑定配置前缀 {@code ruoyi.xss}。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @ConfigurationProperties(prefix = "ruoyi.xss")
 @Validated
@@ -18,11 +19,15 @@ import java.util.List;
 public class XssProperties {
 
     /**
-     * 是否开启，默认为 true
+     * 是否开启，默认为 true。
+     *
+     * @since 1.0.0
      */
     private boolean enable = true;
     /**
-     * 需要排除的 URL，默认为空
+     * 需要排除的 URL，默认为空。
+     *
+     * @since 1.0.0
      */
     private List<String> excludeUrls = Collections.emptyList();
 

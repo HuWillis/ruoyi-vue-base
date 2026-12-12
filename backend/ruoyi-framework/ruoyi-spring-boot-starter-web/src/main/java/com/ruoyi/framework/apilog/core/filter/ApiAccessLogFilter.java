@@ -41,17 +41,20 @@ import static com.ruoyi.framework.apilog.core.interceptor.ApiAccessLogIntercepto
 import static com.ruoyi.common.util.json.JsonUtils.toJsonString;
 
 /**
- * API 访问日志 Filter
+ * API 访问日志 Filter。
  *
  * 目的：记录 API 访问日志到数据库中
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class ApiAccessLogFilter extends ApiRequestFilter {
 
     /**
-     * 默认敏感字段：访问日志入库、非 prod 控制台打印、异常日志入库三个出口共用
+     * 默认敏感字段：访问日志入库、非 prod 控制台打印、异常日志入库三个出口共用。
+     *
+     * @since 1.0.0
      */
     private static final String[] SANITIZE_KEYS = new String[]{"password", "token", "accessToken", "refreshToken",
             "refresh_token", // OAuth2 开放接口的刷新令牌表单参数
@@ -60,16 +63,39 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
             "apiKey", "apiSecret", // 短信渠道
             "accessKey", "accessSecret", "privateKey", "privateKeyPassphrase"}; // 文件存储
 
+    /**
+     * 应用名。
+     *
+     * @since 1.0.0
+     */
     private final String applicationName;
 
+    /**
+     * API 访问日志的跨模块接口。
+     *
+     * @since 1.0.0
+     */
     private final ApiAccessLogCommonApi apiAccessLogApi;
 
+    /**
+     * 创建 ApiAccessLogFilter 实例并初始化Web配置属性、application名称。
+     *
+     * @param webProperties Web配置属性
+     * @param applicationName 应用名
+     * @param apiAccessLogApi API 访问日志的跨模块接口
+     * @since 1.0.0
+     */
     public ApiAccessLogFilter(WebProperties webProperties, String applicationName, ApiAccessLogCommonApi apiAccessLogApi) {
         super(webProperties);
         this.applicationName = applicationName;
         this.apiAccessLogApi = apiAccessLogApi;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("NullableProblems")
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -92,6 +118,16 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         }
     }
 
+    /**
+     * 创建接口访问日志。
+     *
+     * @param request 当前 HTTP 请求
+     * @param beginTime 起始时间
+     * @param queryString 查询字符串
+     * @param requestBody 请求正文
+     * @param ex 异常信息
+     * @since 1.0.0
+     */
     private void createApiAccessLog(HttpServletRequest request, LocalDateTime beginTime,
                                     Map<String, String> queryString, String requestBody, Exception ex) {
         ApiAccessLogCreateReqDTO accessLog = new ApiAccessLogCreateReqDTO();
@@ -106,6 +142,18 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         }
     }
 
+    /**
+     * 构建接口访问日志。
+     *
+     * @param accessLog API 访问日志
+     * @param request 当前 HTTP 请求
+     * @param beginTime 起始时间
+     * @param queryString 查询字符串
+     * @param requestBody 请求正文
+     * @param ex 异常信息
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     private boolean buildApiAccessLog(ApiAccessLogCreateReqDTO accessLog, HttpServletRequest request, LocalDateTime beginTime,
                                       Map<String, String> queryString, String requestBody, Exception ex) {
         // 判断：是否要记录操作日志
@@ -166,10 +214,11 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
     }
 
     /**
-     * 获得 API 访问日志注解，方法级配置优先于类级配置
+     * 获取 API 访问日志注解，方法级配置优先于类级配置。
      *
      * @param handlerMethod 处理方法，可为空
      * @return API 访问日志注解；未配置时返回 null
+     * @since 1.0.0
      */
     public static ApiAccessLog getApiAccessLogAnnotation(HandlerMethod handlerMethod) {
         if (handlerMethod == null) {
@@ -183,6 +232,13 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
 
     // ========== 解析 @ApiAccessLog、@Swagger 注解  ==========
 
+    /**
+     * 解析操作日志类型。
+     *
+     * @param request 当前 HTTP 请求
+     * @return 操作日志类型
+     * @since 1.0.0
+     */
     private static OperateTypeEnum parseOperateLogType(HttpServletRequest request) {
         RequestMethod requestMethod = RequestMethod.resolve(request.getMethod());
         if (requestMethod == null) {
@@ -205,11 +261,12 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
     // ========== 请求和响应的脱敏逻辑，移除类似 password、token 等敏感字段 ==========
 
     /**
-     * 脱敏查询参数，移除默认敏感字段和注解配置的敏感字段
+     * 脱敏查询参数，移除默认敏感字段和注解配置的敏感字段。
      *
      * @param map 查询参数，会被直接修改
      * @param sanitizeKeys 注解配置的敏感字段，可为空
      * @return 脱敏后的 JSON 字符串；参数为空时返回 null
+     * @since 1.0.0
      */
     public static String sanitizeMap(Map<String, ?> map, String[] sanitizeKeys) {
         if (CollUtil.isEmpty(map)) {
@@ -219,11 +276,12 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
     }
 
     /**
-     * 脱敏查询参数，移除默认敏感字段和注解配置的敏感字段，保留 Map 结构
+     * 脱敏查询参数，移除默认敏感字段和注解配置的敏感字段，保留 Map 结构。
      *
      * @param map 查询参数，会被直接修改
      * @param sanitizeKeys 注解配置的敏感字段，可为空
      * @return 脱敏后的查询参数，即传入的 map
+     * @since 1.0.0
      */
     public static Map<String, ?> sanitizeParamMap(Map<String, ?> map, String[] sanitizeKeys) {
         if (CollUtil.isEmpty(map)) {
@@ -237,11 +295,12 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
     }
 
     /**
-     * 脱敏 JSON 字符串，递归移除默认敏感字段和注解配置的敏感字段
+     * 脱敏 JSON 字符串，递归移除默认敏感字段和注解配置的敏感字段。
      *
      * @param jsonString JSON 字符串
      * @param sanitizeKeys 注解配置的敏感字段，可为空
      * @return 脱敏后的 JSON 字符串；为空或无法解析时返回 null，不回退原文
+     * @since 1.0.0
      */
     public static String sanitizeJson(String jsonString, String[] sanitizeKeys) {
         if (StrUtil.isEmpty(jsonString)) {
@@ -262,6 +321,14 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         }
     }
 
+    /**
+     * 过滤 JSON 中需要隐藏的内容。
+     *
+     * @param commonResult 通用返回
+     * @param sanitizeKeys 输入元素数组
+     * @return 处理后的字符串，无结果时为 null
+     * @since 1.0.0
+     */
     private static String sanitizeJson(CommonResult<?> commonResult, String[] sanitizeKeys) {
         if (commonResult == null) {
             return null;
@@ -277,6 +344,13 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         }
     }
 
+    /**
+     * 过滤 JSON 中需要隐藏的内容。
+     *
+     * @param node 流程节点
+     * @param sanitizeKeys 输入元素数组
+     * @since 1.0.0
+     */
     private static void sanitizeJson(JsonNode node, String[] sanitizeKeys) {
         // 情况零：空节点，例如响应没有 data 字段
         if (node == null) {

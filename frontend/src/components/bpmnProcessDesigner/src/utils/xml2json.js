@@ -1,3 +1,10 @@
+/**
+ * 将XML文本解析为文档对象。
+ *
+ * @param xmlStr - XML字符串
+ * @returns 解析后的XML文档
+ * @since 1.0.0
+ */
 function xmlStr2XmlObj(xmlStr) {
   let xmlObj = {}
   if (document.all) {
@@ -10,6 +17,12 @@ function xmlStr2XmlObj(xmlStr) {
   return xmlObj
 }
 
+/**
+ * 将XML文档转换为JSON数据。
+ *
+ * @param xml - 流程定义的XML文本
+ * @since 1.0.0
+ */
 function xml2json(xml) {
   try {
     let obj = {}
@@ -37,6 +50,13 @@ function xml2json(xml) {
   }
 }
 
+/**
+ * 递归转换XML节点及属性。
+ *
+ * @param xml - 流程定义的XML文本
+ * @returns 递归转换XML节点及属性的结果
+ * @since 1.0.0
+ */
 function xmlObj2json(xml) {
   const xmlObj = xmlStr2XmlObj(xml)
   console.log(xmlObj)

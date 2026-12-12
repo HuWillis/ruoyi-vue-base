@@ -1,6 +1,15 @@
 import { h, VNode } from 'snabbdom'
 import { DomEditor, IDomEditor, SlateElement } from '@wangeditor-next/editor'
 
+/**
+ * 渲染流程记录。
+ *
+ * @param elem - 目标元素
+ * @param _children - 子节点
+ * @param editor - 编辑器实例
+ * @returns 供后续渲染使用的内容
+ * @since 1.0.0
+ */
 function renderProcessRecord(
   elem: SlateElement,
   _children: VNode[] | null,

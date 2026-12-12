@@ -31,15 +31,33 @@ import java.util.List;
 import static com.ruoyi.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端岗位接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 岗位")
 @RestController("postController")
 @RequestMapping("/system/post")
 @Validated
 public class AdminPostController {
 
+    /**
+     * 岗位服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PostService postService;
 
+    /**
+     * 创建岗位。
+     *
+     * @param createReqVO 管理端岗位创建/修改
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建岗位")
     @PreAuthorize("@ss.hasPermission('system:post:create')")
@@ -48,6 +66,13 @@ public class AdminPostController {
         return success(postId);
     }
 
+    /**
+     * 修改岗位。
+     *
+     * @param updateReqVO 管理端岗位创建/修改
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "修改岗位")
     @PreAuthorize("@ss.hasPermission('system:post:update')")
@@ -56,6 +81,13 @@ public class AdminPostController {
         return success(true);
     }
 
+    /**
+     * 删除岗位。
+     *
+     * @param id 岗位编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除岗位")
     @PreAuthorize("@ss.hasPermission('system:post:delete')")
@@ -64,6 +96,13 @@ public class AdminPostController {
         return success(true);
     }
 
+    /**
+     * 批量删除岗位。
+     *
+     * @param ids 编号集合
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("delete-list")
     @Operation(summary = "批量删除岗位")
     @PreAuthorize("@ss.hasPermission('system:post:delete')")
@@ -72,6 +111,13 @@ public class AdminPostController {
         return success(true);
     }
 
+    /**
+     * 获取岗位信息。
+     *
+     * @param id 岗位编号
+     * @return 岗位信息
+     * @since 1.0.0
+     */
     @GetMapping(value = "/get")
     @Operation(summary = "获得岗位信息")
     @Parameter(name = "id", description = "岗位编号", required = true, example = "1024")
@@ -81,6 +127,12 @@ public class AdminPostController {
         return success(BeanUtils.toBean(post, PostRespVO.class));
     }
 
+    /**
+     * 获取岗位全列表。
+     *
+     * @return 管理端岗位信息的精简列表
+     * @since 1.0.0
+     */
     @GetMapping(value = {"/list-all-simple", "simple-list"})
     @Operation(summary = "获取岗位全列表", description = "只包含被开启的岗位，主要用于前端的下拉选项")
     public CommonResult<List<PostSimpleRespVO>> getSimplePostList() {
@@ -91,6 +143,13 @@ public class AdminPostController {
         return success(BeanUtils.toBean(list, PostSimpleRespVO.class));
     }
 
+    /**
+     * 获取岗位分页列表。
+     *
+     * @param pageReqVO 管理端岗位分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得岗位分页列表")
     @PreAuthorize("@ss.hasPermission('system:post:query')")
@@ -99,6 +158,14 @@ public class AdminPostController {
         return success(BeanUtils.toBean(pageResult, PostRespVO.class));
     }
 
+    /**
+     * 岗位管理。
+     *
+     * @param response 用于写入响应头和响应内容的 HTTP 响应
+     * @param reqVO 管理端岗位分页
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/export-excel")
     @Operation(summary = "岗位管理")
     @PreAuthorize("@ss.hasPermission('system:post:export')")

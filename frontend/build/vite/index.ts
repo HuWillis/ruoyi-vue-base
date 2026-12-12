@@ -16,6 +16,14 @@ import { createOfflineIconsPlugin } from './offlineIcons'
 import { createElementPlusStylePlugin, isAllElementPlusStyle } from './elementPlusStyle'
 import { createUrlCopyPlugin } from './urlCopy'
 
+/**
+ * 根据构建环境组装Vite插件。
+ *
+ * @param isBuild - 是否为生产构建
+ * @param env - 构建环境参数
+ * @returns 当前构建启用的插件列表
+ * @since 1.0.0
+ */
 export function createVitePlugins(isBuild = false, env: Record<string, string> = {}) {
   const root = process.cwd()
   // Element Plus 全量样式模式（VITE_USE_ALL_ELEMENT_PLUS_STYLE=true）：样式由 virtual:element-plus-style 统一提供，
@@ -28,7 +36,13 @@ export function createVitePlugins(isBuild = false, env: Record<string, string> =
     .map((item) => item.trim())
     .filter((item) => item === 'gzip' || item === 'brotli')
 
-  // 路径查找
+  /**
+   * 拼接父级路径和当前路由路径。
+   *
+   * @param dir - 相对项目根目录的路径
+   * @returns 拼接父级路径和当前路由路径的结果
+   * @since 1.0.0
+   */
   function pathResolve(dir: string) {
     return resolve(root, '.', dir)
   }

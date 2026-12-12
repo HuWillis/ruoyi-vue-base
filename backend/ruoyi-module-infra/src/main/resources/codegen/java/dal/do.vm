@@ -32,9 +32,10 @@ import ${converterClassName};
 #end
 
 /**
- * ${table.classComment} DO
+ * ${table.classComment}持久化对象
  *
- * @author ${table.author}
+ * @author HuWillis
+ * @since 1.0.0
  */
 #if ($codegenHelper.hasCollection($columns))## 集合字段：开启 autoResultMap，查询结果才会使用 typeHandler
 @TableName(value = "${table.tableName.toLowerCase()}", autoResultMap = true)
@@ -57,6 +58,11 @@ public class ${table.className}DO extends BaseDO {
 
 ## 特殊：树表专属逻辑
 #if ( $table.templateType == 2 )
+    /**
+     * 根节点使用的父级编号，首层记录以此值标识。
+     *
+     * @since 1.0.0
+     */
     public static final Long ${treeParentColumn_javaField_underlineCase.toUpperCase()}_ROOT = 0L;
 
 #end
@@ -66,8 +72,10 @@ public class ${table.className}DO extends BaseDO {
      * ${column.columnComment}
     #if ("$!column.dictType" != "")##处理枚举值
      *
-     * 枚举 {@link TODO ${column.dictType} 对应的类}
+     * 字典类型为 {@code ${column.dictType}}。
     #end
+     *
+     * @since 1.0.0
      */
     #if (${column.primaryKey})##处理主键
     @TableId#if (${column.javaType} == 'String')(type = IdType.INPUT)#end
@@ -79,11 +87,11 @@ public class ${table.className}DO extends BaseDO {
 #if ($codegenHelper.isCollection($column))## 集合字段
     @ExcelProperty(value = "${column.columnComment}", converter = ${codegenHelper.getExcelConverter($column)}.class)
 #if ("$!column.dictType" != "")
-    @DictFormat("${column.dictType}") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat("${column.dictType}")
 #end
 #elseif ("$!column.dictType" != "")##处理枚举值
     @ExcelProperty(value = "${column.columnComment}", converter = DictConvert.class)
-    @DictFormat("${column.dictType}") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat("${column.dictType}")
 #else
     @ExcelProperty("${column.columnComment}")
 #end
@@ -103,14 +111,18 @@ public class ${table.className}DO extends BaseDO {
         #if ( $subTable.subJoinMany)
     /**
     * ${subTable.classComment}列表
-    */
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "${subTable.classComment}列表")
     @TableField(exist = false)
     private List<${subTable.className}DO> ${subClassNameVars.get($index)}s;
         #else
     /**
     * ${subTable.classComment}
-    */
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "${subTable.classComment}")
 	@TableField(exist = false)
     private ${subTable.className}DO ${subClassNameVars.get($index)};

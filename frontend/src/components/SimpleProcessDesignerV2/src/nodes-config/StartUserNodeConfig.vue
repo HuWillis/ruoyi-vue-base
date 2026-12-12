@@ -88,7 +88,17 @@ import * as DeptApi from '@/api/system/dept'
 defineOptions({
   name: 'StartUserNodeConfig'
 })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
     required: true
@@ -108,11 +118,22 @@ const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 const currentNode = useWatchNode(props)
 // 节点名称
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.COPY_TASK_NODE)
-// 激活的 Tab 标签页
+/**
+ * 激活的 Tab 标签页。
+ *
+ * @since 1.0.0
+ */
 const activeTabName = ref('user')
 // 表单字段权限配置
 const { formType, fieldsPermissionConfig, getNodeConfigFormFields, getFieldsPermission } =
   useFormFieldsPermission(FieldPermissionType.WRITE)
+/**
+ * 读取 UserNicknames 信息。
+ *
+ * @param userIds - 用户编号集合
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 const getUserNicknames = (userIds: number[]): string => {
   if (!userIds || userIds.length === 0) {
     return ''
@@ -126,6 +147,13 @@ const getUserNicknames = (userIds: number[]): string => {
   })
   return nicknames.join(',')
 }
+/**
+ * 获取部门名称列表。
+ *
+ * @param deptIds - 部门编号集合
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 const getDeptNames = (deptIds: number[]): string => {
   if (!deptIds || deptIds.length === 0) {
     return ''
@@ -139,7 +167,12 @@ const getDeptNames = (deptIds: number[]): string => {
   })
   return deptNames.join(',')
 }
-// 保存配置
+/**
+ * 保存配置。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const saveConfig = async () => {
   activeTabName.value = 'user'
   currentNode.value.name = nodeName.value!
@@ -151,7 +184,12 @@ const saveConfig = async () => {
   settingVisible.value = false
   return true
 }
-// 显示发起人节点配置， 由父组件传过来
+/**
+ * 显示发起人节点配置， 由父组件传过来。
+ *
+ * @param node - 当前节点
+ * @since 1.0.0
+ */
 const showStartUserNodeConfig = (node: SimpleFlowNode) => {
   nodeName.value = node.name
   // 表单字段权限

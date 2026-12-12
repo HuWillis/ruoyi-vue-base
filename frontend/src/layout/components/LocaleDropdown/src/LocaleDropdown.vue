@@ -12,7 +12,17 @@ const { getPrefixCls } = useDesign()
 
 const prefixCls = getPrefixCls('locale-dropdown')
 
-withDefaults(defineProps<{ color?: string }>(), { color: '' })
+withDefaults(
+  defineProps<{
+    /**
+     * 显示颜色。
+     *
+     * @since 1.0.0
+     */
+    color?: string
+  }>(),
+  { color: '' }
+)
 
 const { t } = useI18n()
 
@@ -20,13 +30,22 @@ const localeStore = useLocaleStore()
 
 const langMap = computed(() => localeStore.getLocaleMap)
 
-// 当前语言，对应菜单项禁用
+/**
+ * 当前语言，对应菜单项禁用。
+ *
+ * @since 1.0.0
+ */
 const currentLang = computed(() => localeStore.getCurrentLocale.lang)
 
 const { changeLocale } = useLocale()
 
 // 不刷新页面切换语言，保留当前路由、标签页缓存与未保存的输入；
-// changeLocale 同步切换 vue-i18n、Element Plus 语言、html lang 并持久化，是否已是当前语言由其判断
+/**
+ * changeLocale 同步切换 vue-i18n、Element Plus 语言、html lang 并持久化，是否已是当前语言由其判断。
+ *
+ * @param lang - 语言标识
+ * @since 1.0.0
+ */
 const setLang = (lang: LocaleType) => {
   changeLocale(lang)
 }
@@ -36,7 +55,11 @@ const setLang = (lang: LocaleType) => {
 // - ElDropdown 自身的 props（trigger、placement、disabled、id、tabindex 等，id / tabindex 由 ElDropdown 设到触发按钮上）
 //   及其 visible-change、command 事件仍交给 ElDropdown；
 // - 其余属性（title、aria-*、data-*、style、focus / keydown 等原生事件）落到触发按钮上；
-// - click 声明为组件事件，不进入 attrs，由组件统一 emit，父级 @click.once 由 Vue 按组件实例只触发一次
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['click'])
 const attrs = useAttrs()
 const dropdownAttrKeys = new Set([
@@ -46,23 +69,71 @@ const dropdownAttrKeys = new Set([
   'onCommand',
   'onCommandOnce'
 ])
+/**
+ * 判断是否符合 DropdownAttr 条件。
+ *
+ * @param key - 唯一键
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isDropdownAttr = (key: string) => key === 'class' || dropdownAttrKeys.has(camelize(key))
-// 每次渲染时按当前 attrs 计算（attrs 非响应式，不用 computed）
+/**
+ * 每次渲染时按当前 attrs 计算（attrs 非响应式，不用 computed）
+ *
+ * @param toDropdown - 是否显示在下拉菜单中
+ * @returns 每次渲染时按当前 attrs 计算（attrs 非响应式，不用 computed）的结果
+ * @since 1.0.0
+ */
 const pickAttrs = (toDropdown: boolean) =>
   Object.fromEntries(Object.entries(attrs).filter(([key]) => isDropdownAttr(key) === toDropdown))
+/**
+ * 读取 DropdownAttrs 信息。
+ *
+ * @returns  DropdownAttrs 信息
+ * @since 1.0.0
+ */
 const getDropdownAttrs = () => pickAttrs(true)
+/**
+ * 读取 TriggerAttrs 信息。
+ *
+ * @returns  TriggerAttrs 信息
+ * @since 1.0.0
+ */
 const getTriggerAttrs = () => pickAttrs(false)
-// 与 ElDropdown 的布尔 prop 判定一致：驼峰或短横线写法，空串（仅写属性名）或真值即为 true
+/**
+ * 与 ElDropdown 的布尔 prop 判定一致：驼峰或短横线写法，空串（仅写属性名）或真值即为 true。
+ *
+ * @param name - 名称
+ * @returns 与 ElDropdown 的布尔 prop 判定一致：驼峰或短横线写法，空串（仅写属性名）或真值即为 true
+ * @since 1.0.0
+ */
 const getBooleanAttr = (name: string) => {
   // vue 未导出 hyphenate，按其同样规则本地转换：splitButton -> split-button
   const value = attrs[name] ?? attrs[name.replace(/\B([A-Z])/g, '-$1').toLowerCase()]
   return value === '' || !!value
 }
-// disabled 交给 ElDropdown 只禁用弹层；同时设到原生触发按钮上，按钮不可聚焦，鼠标、键盘都不再触发原生 click。
+/**
+ * disabled 交给 ElDropdown 只禁用弹层；同时设到原生触发按钮上，按钮不可聚焦，鼠标、键盘都不再触发原生 click。
+ *
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isDisabled = () => getBooleanAttr('disabled')
 // split-button 模式下触发按钮位于 ElDropdown 主按钮内，主按钮留白点击、键盘 Enter 及内层点击冒泡都经 ElDropdown 的 click 通知；
-// 内层按钮不再重复 emit。普通模式没有主按钮，由内层原生点击通知
+/**
+ * 内层按钮不再重复 emit。普通模式没有主按钮，由内层原生点击通知。
+ *
+ * @param event - 触发操作的事件
+ * @returns 内层按钮不再重复 emit。普通模式没有主按钮，由内层原生点击通知的结果
+ * @since 1.0.0
+ */
 const onDropdownClick = (event: MouseEvent) => emit('click', event)
+/**
+ * 响应触发器点击。
+ *
+ * @param event - 触发操作的事件
+ * @since 1.0.0
+ */
 const onTriggerClick = (event: MouseEvent) => {
   if (!getBooleanAttr('splitButton')) emit('click', event)
 }

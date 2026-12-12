@@ -36,28 +36,64 @@ import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 import static com.ruoyi.common.util.json.JsonUtils.toJsonString;
 
 /**
- * 权限 Service 实现类
+ * 权限服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Slf4j
 public class PermissionServiceImpl implements PermissionService {
 
+    /**
+     * 角色菜单数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RoleMenuMapper roleMenuMapper;
+    /**
+     * 用户角色数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private UserRoleMapper userRoleMapper;
 
+    /**
+     * 角色服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RoleService roleService;
+    /**
+     * 菜单服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MenuService menuService;
+    /**
+     * 部门服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DeptService deptService;
+    /**
+     * 后台用户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserService userService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean hasAnyPermissions(Long userId, String... permissions) {
         // 如果为空，说明已经有权限
@@ -83,11 +119,12 @@ public class PermissionServiceImpl implements PermissionService {
     }
 
     /**
-     * 判断指定角色，是否拥有该 permission 权限
+     * 判断指定角色，是否拥有该 permission 权限。
      *
      * @param roles 指定角色数组
      * @param permission 权限标识
      * @return 是否拥有
+     * @since 1.0.0
      */
     private boolean hasAnyPermission(List<RoleDO> roles, String permission) {
         List<Long> menuIds = menuService.getMenuIdListByPermissionFromCache(permission);
@@ -109,6 +146,11 @@ public class PermissionServiceImpl implements PermissionService {
         return false;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean hasAnyRoles(Long userId, String... roles) {
         // 如果为空，说明已经有权限
@@ -129,6 +171,11 @@ public class PermissionServiceImpl implements PermissionService {
 
     // ========== 角色-菜单的相关方法  ==========
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
     @Caching(evict = {
@@ -158,6 +205,11 @@ public class PermissionServiceImpl implements PermissionService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     @Caching(evict = {
@@ -173,12 +225,22 @@ public class PermissionServiceImpl implements PermissionService {
         roleMenuMapper.deleteListByRoleId(roleId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(value = RedisKeyConstants.MENU_ROLE_ID_LIST, key = "#menuId")
     public void processMenuDeleted(Long menuId) {
         roleMenuMapper.deleteListByMenuId(menuId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<Long> getRoleMenuListByRoleId(Collection<Long> roleIds) {
         if (CollUtil.isEmpty(roleIds)) {
@@ -193,6 +255,11 @@ public class PermissionServiceImpl implements PermissionService {
         return convertSet(roleMenuMapper.selectListByRoleId(roleIds), RoleMenuDO::getMenuId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Cacheable(value = RedisKeyConstants.MENU_ROLE_ID_LIST, key = "#menuId")
     public Set<Long> getMenuRoleIdListByMenuIdFromCache(Long menuId) {
@@ -201,6 +268,11 @@ public class PermissionServiceImpl implements PermissionService {
 
     // ========== 用户-角色的相关方法  ==========
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
     @CacheEvict(value = RedisKeyConstants.USER_ROLE_ID_LIST, key = "#userId")
@@ -226,33 +298,54 @@ public class PermissionServiceImpl implements PermissionService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(value = RedisKeyConstants.USER_ROLE_ID_LIST, key = "#userId")
     public void processUserDeleted(Long userId) {
         userRoleMapper.deleteListByUserId(userId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<Long> getUserRoleIdListByUserId(Long userId) {
         return convertSet(userRoleMapper.selectListByUserId(userId), UserRoleDO::getRoleId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Cacheable(value = RedisKeyConstants.USER_ROLE_ID_LIST, key = "#userId")
     public Set<Long> getUserRoleIdListByUserIdFromCache(Long userId) {
         return getUserRoleIdListByUserId(userId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<Long> getUserRoleIdListByRoleId(Collection<Long> roleIds) {
         return convertSet(userRoleMapper.selectListByRoleIds(roleIds), UserRoleDO::getUserId);
     }
 
     /**
-     * 获得用户拥有的角色，并且这些角色是开启状态的
+     * 获取用户拥有的角色，并且这些角色是开启状态的。
      *
      * @param userId 用户编号
      * @return 用户拥有的角色
+     * @since 1.0.0
      */
     @Override
     public List<RoleDO> getEnableUserRoleListByUserIdFromCache(Long userId) {
@@ -266,13 +359,25 @@ public class PermissionServiceImpl implements PermissionService {
 
     // ========== 用户-部门的相关方法  ==========
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void assignRoleDataScope(Long roleId, Integer dataScope, Set<Long> dataScopeDeptIds) {
         roleService.updateRoleDataScope(roleId, dataScope, dataScopeDeptIds);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，不然就会出现递归获取数据权限的问题。
+     *
+     * @since 1.0.0
+     */
     @Override
-    @DataPermission(enable = false) // 关闭数据权限，不然就会出现递归获取数据权限的问题
+    @DataPermission(enable = false)
     public DeptDataPermissionRespDTO getDeptDataPermission(Long userId) {
         // 获得用户的角色
         List<RoleDO> roles = getEnableUserRoleListByUserIdFromCache(userId);
@@ -334,9 +439,10 @@ public class PermissionServiceImpl implements PermissionService {
     }
 
     /**
-     * 获得自身的代理对象，解决 AOP 生效问题
+     * 获取自身的代理对象，解决 AOP 生效问题。
      *
      * @return 自己
+     * @since 1.0.0
      */
     private PermissionServiceImpl getSelf() {
         return SpringUtil.getBean(getClass());

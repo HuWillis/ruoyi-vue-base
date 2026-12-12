@@ -21,61 +21,97 @@ import java.util.*;
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 
 /**
- * 动态表单 Service 实现类
+ * 动态表单服务实现。
  *
- * @author 风里雾里
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class BpmFormServiceImpl implements BpmFormService {
 
+    /**
+     * 动态表单数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmFormMapper formMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createForm(BpmFormSaveReqVO createReqVO) {
         this.validateFields(createReqVO.getFields());
-        // 插入
         BpmFormDO form = BeanUtils.toBean(createReqVO, BpmFormDO.class);
         formMapper.insert(form);
-        // 返回
         return form.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateForm(BpmFormSaveReqVO updateReqVO) {
         validateFields(updateReqVO.getFields());
-        // 校验存在
         validateFormExists(updateReqVO.getId());
-        // 更新
         BpmFormDO updateObj = BeanUtils.toBean(updateReqVO, BpmFormDO.class);
         formMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteForm(Long id) {
-        // 校验存在
         this.validateFormExists(id);
-        // 删除
         formMapper.deleteById(id);
     }
 
+    /**
+     * 校验表单是否存在。
+     *
+     * @param id 编号
+     * @since 1.0.0
+     */
     private void validateFormExists(Long id) {
         if (formMapper.selectById(id) == null) {
             throw exception(ErrorCodeConstants.FORM_NOT_EXISTS);
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmFormDO getForm(Long id) {
         return formMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<BpmFormDO> getFormList() {
         return formMapper.selectList();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<BpmFormDO> getFormList(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
@@ -84,13 +120,19 @@ public class BpmFormServiceImpl implements BpmFormService {
         return formMapper.selectByIds(ids);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<BpmFormDO> getFormPage(BpmFormPageReqVO pageReqVO) {
         return formMapper.selectPage(pageReqVO);
     }
 
     /**
-     * 校验 Field，避免 field 重复
+     * 校验 Field，避免 field 重复。
+     *
      * <p>
      * 表单项是 form-create 的组件规则（JSON）：字段名为 field，标题为 title，布局组件的字段在 children 中，
      * 解析方式与审批时一致，见 {@link FlowableUtils#parseFormFieldRules(JsonNode, java.util.function.BiConsumer)}；
@@ -98,6 +140,7 @@ public class BpmFormServiceImpl implements BpmFormService {
      * 子表单（表格表单、子表单）的子字段属于子表单的值，与顶层字段的作用域不同，所以不参与校验
      *
      * @param fields field 数组
+     * @since 1.0.0
      */
     private void validateFields(List<String> fields) {
         if (CollUtil.isEmpty(fields)) {
@@ -113,13 +156,15 @@ public class BpmFormServiceImpl implements BpmFormService {
     }
 
     /**
-     * 校验组件规则中的字段，与已有的字段不重复
+     * 校验组件规则中的字段，与已有的字段不重复。
+     *
      * <p>
      * 联动规则 control[].rule 中的组件，由 form-create 插入到当前组件之后（默认）、指定组件的前后（prepend、append）或 children 中（child），
      * 按与当前组件属于同一个作用域校验；第一个元素为字符串时，整组为已有组件的引用（只控制显示、禁用等），不需要校验
      *
-     * @param rule       组件规则
+     * @param rule 组件规则
      * @param fieldRules 已有的字段规则，key 是 field
+     * @since 1.0.0
      */
     private static void validateFieldRules(JsonNode rule, Map<String, JsonNode> fieldRules) {
         FlowableUtils.parseFormFieldRules(rule, (fieldName, fieldRule) -> {

@@ -13,11 +13,27 @@ const { variables } = useDesign()
 
 const appStore = useAppStore()
 
-// 原生运行时 props 声明，保留尺寸取值的运行时校验与默认 default；props 仍 provide 给 configGlobal 使用方
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 尺寸。
+   *
+   * @since 1.0.0
+   */
   size: {
     type: String as PropType<ComponentSize>,
     default: 'default',
+    /**
+     * 校验输入并反馈不满足约束的原因。
+     *
+     * @param v - 输入值
+     * @returns 输入是否满足校验规则
+     * @since 1.0.0
+     */
     validator: (v: string) => ['default', 'small', 'large'].includes(v)
   }
 })

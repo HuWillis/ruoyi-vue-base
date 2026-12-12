@@ -1,6 +1,27 @@
+/**
+ * 树形数据的编号、父级和子节点字段映射。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface TreeHelperConfig {
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: string
+  /**
+   * 下级节点列表。
+   *
+   * @since 1.0.0
+   */
   children: string
+  /**
+   * 父节点编号。
+   *
+   * @since 1.0.0
+   */
   pid: string
 }
 
@@ -17,9 +38,24 @@ export const defaultProps = {
   emitPath: false // 用于 cascader 组件：在选中节点改变时，是否返回由该节点所在的各级菜单的值所组成的数组，若设置 false，则只返回该节点的值
 }
 
+/**
+ * 获取配置选项。
+ *
+ * @param config - 配置选项
+ * @returns 配置选项
+ * @since 1.0.0
+ */
 const getConfig = (config: Partial<TreeHelperConfig>) => Object.assign({}, DEFAULT_CONFIG, config)
 
-// tree from list
+/**
+ * 按父子关系将列表转换为树形结构。
+ *
+ * @typeParam T - 输入数据的类型
+ * @param list - 记录列表
+ * @param config - 配置选项
+ * @returns 类型为 `T[]` 的结果
+ * @since 1.0.0
+ */
 export const listToTree = <T = any>(list: any[], config: Partial<TreeHelperConfig> = {}): T[] => {
   const conf = getConfig(config) as TreeHelperConfig
   const nodeMap = new Map()
@@ -37,6 +73,15 @@ export const listToTree = <T = any>(list: any[], config: Partial<TreeHelperConfi
   return result
 }
 
+/**
+ * 展开树形数据并保留节点顺序。
+ *
+ * @typeParam T - 输入数据的类型
+ * @param tree - 树形数据
+ * @param config - 配置选项
+ * @returns 按遍历顺序排列的扁平节点列表
+ * @since 1.0.0
+ */
 export const treeToList = <T = any>(tree: any, config: Partial<TreeHelperConfig> = {}): T => {
   config = getConfig(config)
   const { children } = config
@@ -48,6 +93,16 @@ export const treeToList = <T = any>(tree: any, config: Partial<TreeHelperConfig>
   return result
 }
 
+/**
+ * 查找当前节点。
+ *
+ * @typeParam T - 输入数据的类型
+ * @param tree - 树形数据
+ * @param func - 处理函数
+ * @param config - 配置选项
+ * @returns 空值
+ * @since 1.0.0
+ */
 export const findNode = <T = any>(
   tree: any,
   func: Fn,
@@ -63,6 +118,16 @@ export const findNode = <T = any>(
   return null
 }
 
+/**
+ * 查找全部符合条件的树节点。
+ *
+ * @typeParam T - 输入数据的类型
+ * @param tree - 树形数据
+ * @param func - 处理函数
+ * @param config - 配置选项
+ * @returns 处理结果
+ * @since 1.0.0
+ */
 export const findNodeAll = <T = any>(
   tree: any,
   func: Fn,
@@ -79,6 +144,16 @@ export const findNodeAll = <T = any>(
   return result
 }
 
+/**
+ * 查找访问路径。
+ *
+ * @typeParam T - 输入数据的类型
+ * @param tree - 树形数据
+ * @param func - 处理函数
+ * @param config - 配置选项
+ * @returns 类型为 `T | T[] | null` 的结果
+ * @since 1.0.0
+ */
 export const findPath = <T = any>(
   tree: any,
   func: Fn,
@@ -106,6 +181,15 @@ export const findPath = <T = any>(
   return null
 }
 
+/**
+ * 收集全部匹配节点的路径。
+ *
+ * @param tree - 树形数据
+ * @param func - 处理函数
+ * @param config - 配置选项
+ * @returns 收集全部匹配节点的路径的结果
+ * @since 1.0.0
+ */
 export const findPathAll = (tree: any, func: Fn, config: Partial<TreeHelperConfig> = {}) => {
   config = getConfig(config)
   const path: any[] = []
@@ -128,6 +212,16 @@ export const findPathAll = (tree: any, func: Fn, config: Partial<TreeHelperConfi
   return result
 }
 
+/**
+ * 筛选匹配的节点。
+ *
+ * @typeParam T - 输入数据的类型
+ * @param tree - 树形数据
+ * @param func - 处理函数
+ * @param config - 配置选项
+ * @returns 记录列表
+ * @since 1.0.0
+ */
 export const filter = <T = any>(
   tree: T[],
   func: (n: T) => boolean,
@@ -136,6 +230,13 @@ export const filter = <T = any>(
   config = getConfig(config)
   const children = config.children as string
 
+  /**
+   * 列出过滤条件。
+   *
+   * @param list - 记录列表
+   * @returns 记录列表
+   * @since 1.0.0
+   */
   function listFilter(list: T[]) {
     return list
       .map((node: any) => ({ ...node }))
@@ -148,6 +249,15 @@ export const filter = <T = any>(
   return listFilter(tree)
 }
 
+/**
+ * 逐个遍历节点并调用回调。
+ *
+ * @typeParam T - 输入数据的类型
+ * @param tree - 树形数据
+ * @param func - 处理函数
+ * @param config - 配置选项
+ * @since 1.0.0
+ */
 export const forEach = <T = any>(
   tree: T[],
   func: (n: T) => any,
@@ -166,21 +276,59 @@ export const forEach = <T = any>(
 }
 
 /**
- * @description: Extract tree specified structure
+ * 逐层转换树节点并保留层级关系。
+ *
+ * @typeParam T - 输入数据的类型
+ * @param treeData - 树数据
+ * @param opt - 可选配置
+ * @returns 保留原层级的转换结果
+ * @since 1.0.0
  */
 export const treeMap = <T = any>(
   treeData: T[],
-  opt: { children?: string; conversion: Fn }
+  opt: {
+    /**
+     * 下级节点列表。
+     *
+     * @since 1.0.0
+     */
+    children?: string
+    /**
+     * 转换。
+     *
+     * @since 1.0.0
+     */
+    conversion: Fn
+  }
 ): T[] => {
   return treeData.map((item) => treeMapEach(item, opt))
 }
 
 /**
- * @description: Extract tree specified structure
+ * 转换当前节点及其下级数据。
+ *
+ * @param data - 当前数据项
+ * @since 1.0.0
  */
 export const treeMapEach = (
   data: any,
-  { children = 'children', conversion }: { children?: string; conversion: Fn }
+  {
+    children = 'children',
+    conversion
+  }: {
+    /**
+     * 下级节点列表。
+     *
+     * @since 1.0.0
+     */
+    children?: string
+    /**
+     * 转换。
+     *
+     * @since 1.0.0
+     */
+    conversion: Fn
+  }
 ) => {
   const haveChildren = Array.isArray(data[children]) && data[children].length > 0
   const conversionData = conversion(data) || {}
@@ -202,10 +350,12 @@ export const treeMapEach = (
 }
 
 /**
- * 递归遍历树结构
- * @param treeDatas 树
- * @param callBack 回调
- * @param parentNode 父节点
+ * 递归遍历树结构。
+ *
+ * @param treeDatas - 树
+ * @param callBack - 回调
+ * @param parentNode - 父节点
+ * @since 1.0.0
  */
 export const eachTree = (treeDatas: any[], callBack: Fn, parentNode = {}) => {
   treeDatas.forEach((element) => {
@@ -217,11 +367,14 @@ export const eachTree = (treeDatas: any[], callBack: Fn, parentNode = {}) => {
 }
 
 /**
- * 构造树型结构数据
- * @param {*} data 数据源
- * @param {*} id id字段 默认 'id'
- * @param {*} parentId 父节点字段 默认 'parentId'
- * @param {*} children 孩子节点字段 默认 'children'
+ * 构造树型结构数据。
+ *
+ * @param data - 当前数据项
+ * @param id - 记录编号
+ * @param parentId - 上级节点编号
+ * @param children - 下级节点列表
+ * @returns 按输入顺序生成的结果列表
+ * @since 1.0.0
  */
 export const handleTree = (data: any[], id?: string, parentId?: string, children?: string) => {
   if (!Array.isArray(data)) {
@@ -258,6 +411,12 @@ export const handleTree = (data: any[], id?: string, parentId?: string, children
     adaptToChildrenList(t)
   }
 
+  /**
+   * 整理节点的子级列表。
+   *
+   * @param o - 待处理对象
+   * @since 1.0.0
+   */
   function adaptToChildrenList(o) {
     if (childrenListMap[o[config.id]] !== null) {
       o[config.childrenList] = childrenListMap[o[config.id]]
@@ -273,18 +432,20 @@ export const handleTree = (data: any[], id?: string, parentId?: string, children
 }
 
 /**
- * 构造树型结构数据
- * @param {*} data 数据源
- * @param {*} id id字段 默认 'id'
- * @param {*} parentId 父节点字段 默认 'parentId'
- * @param {*} children 孩子节点字段 默认 'children'
- * @param {*} rootId 根Id 默认 0
+ * 复制扁平记录后按父级编号组装树，子节点固定写入 children。
+ *
+ * @param data - 包含节点和父级编号的记录列表
+ * @param id - 节点编号字段，默认使用 id
+ * @param parentId - 父级编号字段，默认使用 parentId
+ * @param children - 保留的兼容参数，当前实现不使用该值
+ * @param rootId - 根级父编号，未指定时使用最小父编号或 0
+ * @returns 由根级记录组成的树形列表
+ * @since 1.0.0
  */
 // @ts-ignore
 export const handleTree2 = (data, id, parentId, children, rootId) => {
   id = id || 'id'
   parentId = parentId || 'parentId'
-  // children = children || 'children'
   rootId =
     rootId ||
     Math.min(
@@ -309,12 +470,13 @@ export const handleTree2 = (data, id, parentId, children, rootId) => {
 }
 
 /**
- * 校验选中的节点，是否为指定 level
+ * 校验选中的节点，是否为指定 level。
  *
- * @param tree 要操作的树结构数据
- * @param nodeId 需要判断在什么层级的数据
- * @param level 检查的级别, 默认检查到二级
- * @return true 是；false 否
+ * @param tree - 要操作的树结构数据
+ * @param nodeId - 需要判断在什么层级的数据
+ * @param level - 检查的级别, 默认检查到二级
+ * @returns true 是；false 否
+ * @since 1.0.0
  */
 export const checkSelectedNode = (tree: any[], nodeId: any, level = 2): boolean => {
   if (typeof tree === 'undefined' || !Array.isArray(tree) || tree.length === 0) {
@@ -330,7 +492,13 @@ export const checkSelectedNode = (tree: any[], nodeId: any, level = 2): boolean 
   // 递归计数
   let count = 1
 
-  // 深层次校验
+  /**
+   * 检查树形结构中各层节点的约束。
+   *
+   * @param arr - 待处理的数组
+   * @returns 满足条件时返回 true，否则返回 false
+   * @since 1.0.0
+   */
   function performAThoroughValidation(arr: any[]): boolean {
     count += 1
     for (const item of arr) {
@@ -359,9 +527,12 @@ export const checkSelectedNode = (tree: any[], nodeId: any, level = 2): boolean 
 }
 
 /**
- * 获取节点的完整结构
- * @param tree 树数据
- * @param nodeId 节点 id
+ * 获取节点的完整结构。
+ *
+ * @param tree - 树数据
+ * @param nodeId - 节点 id
+ * @returns 获取节点的完整结构的结果
+ * @since 1.0.0
  */
 export const treeToString = (tree: any[], nodeId) => {
   if (typeof tree === 'undefined' || !Array.isArray(tree) || tree.length === 0) {
@@ -375,6 +546,13 @@ export const treeToString = (tree: any[], nodeId) => {
   }
   let str = ''
 
+  /**
+   * 检查树形结构中各层节点的约束。
+   *
+   * @param arr - 待处理的数组
+   * @returns 条件满足时返回 true，否则返回 false
+   * @since 1.0.0
+   */
   function performAThoroughValidation(arr) {
     if (typeof arr === 'undefined' || !Array.isArray(arr) || arr.length === 0) {
       return false

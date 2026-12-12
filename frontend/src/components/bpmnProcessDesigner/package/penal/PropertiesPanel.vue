@@ -96,7 +96,6 @@ import SignalAndMassage from './signal-message/SignalAndMessage.vue'
 import EventDefinitionRef from './signal-message/EventDefinitionRef.vue'
 import ElementListeners from './listeners/ElementListeners.vue'
 import ElementProperties from './properties/ElementProperties.vue'
-// import ElementForm from './form/ElementForm.vue'
 import UserTaskListeners from './listeners/UserTaskListeners.vue'
 import { getTaskCollapseItemName, isTaskCollapseItemShow } from './task/data'
 import TimeEventConfig from './time-event-config/TimeEventConfig.vue'
@@ -105,46 +104,107 @@ import { ref, watch } from 'vue'
 defineOptions({ name: 'MyPropertiesPanel' })
 
 /**
- * 侧边栏
+ * 父组件传入的属性。
+ *
  * @Author MiyueFE
  * @Home https://github.com/miyuesc
  * @Date 2021年3月31日18:57:51
+ * @since 1.0.0
  */
 const props = defineProps({
+  /**
+   * BPMN流程建模器实例。
+   *
+   * @since 1.0.0
+   */
   bpmnModeler: {
     type: Object,
+    /**
+     * 为 bpmnModeler 提供未传入属性时的默认值。
+     *
+     * @since 1.0.0
+     */
     default: () => {}
   },
+  /**
+   * 前缀。
+   *
+   * @since 1.0.0
+   */
   prefix: {
     type: String,
     default: 'camunda'
   },
+  /**
+   * 显示宽度。
+   *
+   * @since 1.0.0
+   */
   width: {
     type: Number,
     default: 480
   },
+  /**
+   * 编号编辑停用。
+   *
+   * @since 1.0.0
+   */
   idEditDisabled: {
     type: Boolean,
     default: false
   },
-  model: Object // 流程模型的数据
+  /**
+   * 流程模型的数据。
+   *
+   * @since 1.0.0
+   */
+  model: Object
 })
 
 const activeTab = ref('base')
 const elementId = ref('')
 const elementType = ref('')
-const elementBusinessObject = ref<any>({}) // 元素 businessObject 镜像，提供给需要做判断的组件使用
-const conditionFormVisible = ref(false) // 流转条件设置
-const formVisible = ref(false) // 表单配置
-const eventRefVisible = ref(false) // 消息、信号事件的引用配置
-const timeEventVisible = ref(false) // 时间事件配置
+/**
+ * 元素 businessObject 镜像，提供给需要做判断的组件使用。
+ *
+ * @since 1.0.0
+ */
+const elementBusinessObject = ref<any>({})
+/**
+ * 流转条件设置。
+ *
+ * @since 1.0.0
+ */
+const conditionFormVisible = ref(false)
+/**
+ * 表单配置。
+ *
+ * @since 1.0.0
+ */
+const formVisible = ref(false)
+/**
+ * 消息、信号事件的引用配置。
+ *
+ * @since 1.0.0
+ */
+const eventRefVisible = ref(false)
+/**
+ * 时间事件配置。
+ *
+ * @since 1.0.0
+ */
+const timeEventVisible = ref(false)
 const bpmnElement = ref()
 const isReady = ref(false)
 
 provide('prefix', props.prefix)
 provide('width', props.width)
 
-// 初始化 bpmnInstances
+/**
+ * 初始化 bpmnInstances。
+ *
+ * @since 1.0.0
+ */
 const initBpmnInstances = () => {
   if (!props.bpmnModeler) return false
   try {
@@ -174,6 +234,12 @@ const initBpmnInstances = () => {
   }
 }
 
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
 // 监听 props.bpmnModeler 然后 initModels
@@ -205,6 +271,11 @@ watch(
   }
 )
 
+/**
+ * 获取活跃元素。
+ *
+ * @since 1.0.0
+ */
 const getActiveElement = () => {
   if (!isReady.value || !props.bpmnModeler) return
 
@@ -226,7 +297,12 @@ const getActiveElement = () => {
   })
 }
 
-// 初始化数据
+/**
+ * 初始化数据。
+ *
+ * @param element - 目标元素
+ * @since 1.0.0
+ */
 const initFormOnChanged = (element) => {
   if (!isReady.value || !bpmnInstances()) return
 

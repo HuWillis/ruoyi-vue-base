@@ -11,17 +11,36 @@ import org.springframework.kafka.core.KafkaTemplate;
 import java.util.concurrent.ExecutionException;
 
 /**
- * 基于 Kafka 的 {@link WebSocketMessageSender} 实现类
+ * 基于 Kafka 的 {@link WebSocketMessageSender} 实现类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class KafkaWebSocketMessageSender extends AbstractWebSocketMessageSender {
 
+    /**
+     * Kafka消息发送模板。
+     *
+     * @since 1.0.0
+     */
     private final KafkaTemplate<Object, Object> kafkaTemplate;
 
+    /**
+     * 消息主题。
+     *
+     * @since 1.0.0
+     */
     private final String topic;
 
+    /**
+     * 创建 KafkaWebSocketMessageSender 实例并初始化会话管理器、Kafka消息发送模板。
+     *
+     * @param sessionManager 会话管理器
+     * @param kafkaTemplate Kafka消息发送模板
+     * @param topic 消息主题
+     * @since 1.0.0
+     */
     public KafkaWebSocketMessageSender(WebSocketSessionManager sessionManager,
                                        KafkaTemplate<Object, Object> kafkaTemplate,
                                        String topic) {
@@ -31,9 +50,10 @@ public class KafkaWebSocketMessageSender extends AbstractWebSocketMessageSender 
     }
 
     /**
-     * 通过 Kafka 广播消息
+     * 通过 Kafka 广播消息。
      *
      * @param message 消息
+     * @since 1.0.0
      */
     @Override
     protected void doPublish(WebSocketPushMessage message) {

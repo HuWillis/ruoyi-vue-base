@@ -1,3 +1,5 @@
+# 持续集成分别验证后端模块边界、单元测试和前端构建质量。
+# @since 1.0.0
 name: CI
 on:
   push:
@@ -6,6 +8,7 @@ on:
 permissions:
   contents: read
 jobs:
+  # 使用矩阵中的 JDK 版本分别执行架构检查和 Maven 验证。
   backend:
     runs-on: ubuntu-latest
     strategy:
@@ -20,6 +23,7 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
       - run: mvn -B -ntp -f backend/pom.xml verify
+  # 使用锁文件安装依赖，再检查生产构建、类型和代码风格。
   frontend:
     runs-on: ubuntu-latest
     defaults:

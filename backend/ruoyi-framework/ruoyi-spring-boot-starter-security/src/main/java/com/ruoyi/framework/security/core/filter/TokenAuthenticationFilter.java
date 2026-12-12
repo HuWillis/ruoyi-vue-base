@@ -23,20 +23,42 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * Token 过滤器，验证 token 的有效性
+ * Token 过滤器，验证 token 的有效性。
+ *
  * 验证通过后，获得 {@link LoginUser} 信息，并加入到 Spring Security 上下文
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @RequiredArgsConstructor
 public class TokenAuthenticationFilter extends OncePerRequestFilter {
 
+    /**
+     * 认证令牌读取位置及匿名访问规则。
+     *
+     * @since 1.0.0
+     */
     private final SecurityProperties securityProperties;
 
+    /**
+     * 全局异常处理器。
+     *
+     * @since 1.0.0
+     */
     private final GlobalExceptionHandler globalExceptionHandler;
 
+    /**
+     * OAuth2.0 Token跨模块接口。
+     *
+     * @since 1.0.0
+     */
     private final OAuth2TokenCommonApi oauth2TokenApi;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("NullableProblems")
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -68,6 +90,14 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
+    /**
+     * 根据访问令牌构造登录用户。
+     *
+     * @param token 令牌
+     * @param userType 用户类型
+     * @return 登录用户By令牌，未匹配时为 null
+     * @since 1.0.0
+     */
     private LoginUser buildLoginUserByToken(String token, Integer userType) {
         try {
             OAuth2AccessTokenCheckRespDTO accessToken = oauth2TokenApi.checkAccessToken(token);
@@ -93,7 +123,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
     }
 
     /**
-     * 模拟登录用户，方便日常开发调试
+     * 模拟登录用户，方便日常开发调试。
      *
      * 注意，在线上环境下，一定要关闭该功能！！！
      *
@@ -101,6 +131,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
      * @param token 模拟的 token，格式为 {@link SecurityProperties#getMockSecret()} + 用户编号
      * @param userType 用户类型
      * @return 模拟的 LoginUser
+     * @since 1.0.0
      */
     private LoginUser mockLoginUser(HttpServletRequest request, String token, Integer userType) {
         if (!securityProperties.getMockEnable()) {

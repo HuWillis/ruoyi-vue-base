@@ -7,20 +7,35 @@ import {
 import axios, { AxiosProgressEvent } from 'axios'
 
 /**
- * 获得上传 URL
+ * 获得上传 URL。
+ *
+ * @returns 处理后的文本
+ * @since 1.0.0
  */
 export const getUploadUrl = (): string => {
   return import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + '/infra/file/upload'
 }
 
 /**
- * @param directory 上传目录
- * @param waitForFileRecord 前端直连上传时，等文件信息登记到后端（/infra/file/create）成功后才返回，登记失败按上传失败处理；
+ * 提供文件上传设置。
  *                          上传后马上查文件列表的调用方需要开启。默认不等待，后端上传模式不受影响
+ *
+ * @param directory - 目录
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
  */
 export const useUpload = (
   directory?: string,
-  { waitForFileRecord = false }: { waitForFileRecord?: boolean } = {}
+  {
+    waitForFileRecord = false
+  }: {
+    /**
+     * 是否启用 waitForFileRecord。
+     *
+     * @since 1.0.0
+     */
+    waitForFileRecord?: boolean
+  } = {}
 ) => {
   // 后端上传地址
   const uploadUrl = getUploadUrl()
@@ -84,10 +99,13 @@ export const useUpload = (
 }
 
 /**
- * 创建文件信息
- * @param vo 文件预签名信息
- * @param file 文件
- * @param fileName
+ * 创建文件信息。
+ *
+ * @param vo - 文件预签名信息
+ * @param file - 文件
+ * @param fileName - 文件名
+ * @returns 创建的文件信息
+ * @since 1.0.0
  */
 function createFile(vo: FileApi.FilePresignedUrlRespVO, file: UploadRawFile, fileName: string) {
   const fileVo = {
@@ -102,11 +120,22 @@ function createFile(vo: FileApi.FilePresignedUrlRespVO, file: UploadRawFile, fil
 }
 
 /**
- * 上传类型
+ * 上传类型。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 enum UPLOAD_TYPE {
-  // 客户端直接上传（只支持S3服务）
+  /**
+   * 客户端直接上传（只支持S3服务）
+   *
+   * @since 1.0.0
+   */
   CLIENT = 'client',
-  // 客户端发送到后端上传
+  /**
+   * 客户端发送到后端上传。
+   *
+   * @since 1.0.0
+   */
   SERVER = 'server'
 }

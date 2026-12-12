@@ -55,13 +55,49 @@ const client = ref({
   name: '',
   logo: ''
 })
+/**
+ * 查询类型。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface queryType {
+  /**
+   * 响应类型。
+   *
+   * @since 1.0.0
+   */
   responseType: string
+  /**
+   * 客户端标识。
+   *
+   * @since 1.0.0
+   */
   clientId: string
+  /**
+   * 授权后跳转地址。
+   *
+   * @since 1.0.0
+   */
   redirectUri: string
+  /**
+   * 当前状态。
+   *
+   * @since 1.0.0
+   */
   state: string
+  /**
+   * 授权范围列表。
+   *
+   * @since 1.0.0
+   */
   scopes: string[]
 }
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive<queryType>({
   // URL 上的 client_id、scope 等参数
   responseType: '',
@@ -70,16 +106,46 @@ const queryParams = reactive<queryType>({
   state: '',
   scopes: [] // 优先从 query 参数获取；如果未传递，从后端获取
 })
-const ssoVisible = computed(() => unref(getLoginState) === LoginStateEnum.SSO) // 是否展示 SSO 登录的表单
+/**
+ * 是否展示 SSO 登录的表单。
+ *
+ * @since 1.0.0
+ */
+const ssoVisible = computed(() => unref(getLoginState) === LoginStateEnum.SSO)
+/**
+ * 表单类型。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface formType {
+  /**
+   * 授权范围列表。
+   *
+   * @since 1.0.0
+   */
   scopes: string[]
 }
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData = reactive<formType>({
   scopes: [] // 已选中的 scope 数组
 })
-const formLoading = ref(false) // 表单是否提交中
+/**
+ * 加载或提交表单时阻止重复操作。
+ *
+ * @since 1.0.0
+ */
+const formLoading = ref(false)
 
-/** 初始化授权信息 */
+/**
+ * 初始化当前组件所需的数据。
+ *
+ * @since 1.0.0
+ */
 const init = async () => {
   // 防止在没有登录的情况下循环弹窗
   if (typeof route.query.client_id === 'undefined') return
@@ -131,7 +197,12 @@ const init = async () => {
   }
 }
 
-/** 处理授权的提交 */
+/**
+ * 处理授权的提交。
+ *
+ * @param approved - 是否已通过审批
+ * @since 1.0.0
+ */
 const handleAuthorize = async (approved) => {
   // 计算 checkedScopes + uncheckedScopes
   let checkedScopes
@@ -158,7 +229,15 @@ const handleAuthorize = async (approved) => {
   }
 }
 
-/** 调用授权 API 接口 */
+/**
+ * 调用授权 API 接口。
+ *
+ * @param autoApprove - 自动审批
+ * @param checkedScopes - 已选的授权范围
+ * @param uncheckedScopes - 未勾选的授权范围
+ * @returns 调用授权 API 接口的结果
+ * @since 1.0.0
+ */
 const doAuthorize = (autoApprove, checkedScopes, uncheckedScopes) => {
   return OAuth2Api.authorize(
     queryParams.responseType,
@@ -171,7 +250,12 @@ const doAuthorize = (autoApprove, checkedScopes, uncheckedScopes) => {
   )
 }
 
-/** 格式化 scope 文本 */
+/**
+ * 格式化 scope 文本。
+ *
+ * @param scope - 范围
+ * @since 1.0.0
+ */
 const formatScope = (scope) => {
   // 格式化 scope 授权范围，方便用户理解。
   // 这里仅仅是一个 demo，可以考虑录入到字典数据中，例如说字典类型 "system_oauth2_scope"，它的每个 scope 都是一条字典数据。

@@ -28,21 +28,43 @@ import static org.mockito.Mockito.when;
 
 /**
  * {@link DataPermissionRuleHandler} 的单元测试
+ *
  * 主要复用了 MyBatis Plus 的 TenantLineInnerInterceptorTest 的单元测试
  * 不过它的单元测试不是很规范，考虑到是复用的，所以暂时不进行修改~
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
 
+    /**
+     * 处理器。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private DataPermissionRuleHandler handler;
 
+    /**
+     * 模拟数据权限规则工厂的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private DataPermissionRuleFactory ruleFactory;
 
+    /**
+     * 拦截器。
+     *
+     * @since 1.0.0
+     */
     private DataPermissionInterceptor interceptor;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         interceptor = new DataPermissionInterceptor(handler);
@@ -50,14 +72,29 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
         // 租户的数据权限规则
         DataPermissionRule tenantRule = new DataPermissionRule() {
 
+            /**
+             * 列。
+             *
+             * @since 1.0.0
+             */
             private static final String COLUMN = "tenant_id";
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public Set<String> getTableNames() {
                 return asSet("entity", "entity1", "entity2", "entity3", "t1", "t2", "sys_dict_item", // 支持 MyBatis Plus 的单元测试
                         "t_user", "t_role"); // 满足自己的单元测试
             }
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public Expression getExpression(String tableName, Alias tableAlias) {
                 Column column = MyBatisUtils.buildColumn(tableName, tableAlias, COLUMN);
@@ -69,13 +106,28 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
         // 部门的数据权限规则
         DataPermissionRule deptRule = new DataPermissionRule() {
 
+            /**
+             * 列。
+             *
+             * @since 1.0.0
+             */
             private static final String COLUMN = "dept_id";
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public Set<String> getTableNames() {
                 return asSet("t_user");  // 满足自己的单元测试
             }
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public Expression getExpression(String tableName, Alias tableAlias) {
                 Column column = MyBatisUtils.buildColumn(tableName, tableAlias, COLUMN);
@@ -89,18 +141,33 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
         when(ruleFactory.getDataPermissionRule(any())).thenReturn(Arrays.asList(tenantRule, deptRule));
     }
 
+    /**
+     * 验证 delete 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void delete() {
         assertSql("delete from entity where id = ?",
                 "DELETE FROM entity WHERE id = ? AND entity.tenant_id = 1");
     }
 
+    /**
+     * 验证 update 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void update() {
         assertSql("update entity set name = ? where id = ?",
                 "UPDATE entity SET name = ? WHERE id = ? AND entity.tenant_id = 1");
     }
 
+    /**
+     * 验证 selectSingle 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectSingle() {
         // 单表
@@ -118,6 +185,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                 "SELECT * FROM entity WHERE NOT (id = ? OR name = ?) AND entity.tenant_id = 1");
     }
 
+    /**
+     * 验证 selectSubSelectIn 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectSubSelectIn() {
         /* in */
@@ -140,6 +212,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                         "(SELECT e1.id FROM entity1 e1 WHERE e1.id = ? AND e1.tenant_id = 1) AND e.id = ? AND e.tenant_id = 1");
     }
 
+    /**
+     * 验证 selectSubSelectEq 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectSubSelectEq() {
         /* = */
@@ -147,6 +224,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                 "SELECT * FROM entity e WHERE e.id = (SELECT e1.id FROM entity1 e1 WHERE e1.id = ? AND e1.tenant_id = 1) AND e.tenant_id = 1");
     }
 
+    /**
+     * 验证 selectSubSelectInnerNotEq 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectSubSelectInnerNotEq() {
         /* inner not = */
@@ -157,6 +239,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                 "SELECT * FROM entity e WHERE NOT (e.id = (SELECT e1.id FROM entity1 e1 WHERE e1.id = ? AND e1.tenant_id = 1) AND e.id = ?) AND e.tenant_id = 1");
     }
 
+    /**
+     * 验证 selectSubSelectExists 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectSubSelectExists() {
         /* EXISTS */
@@ -169,6 +256,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                 "SELECT * FROM entity e WHERE NOT EXISTS (SELECT e1.id FROM entity1 e1 WHERE e1.id = ? AND e1.tenant_id = 1) AND e.tenant_id = 1");
     }
 
+    /**
+     * 验证 selectSubSelect 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectSubSelect() {
         /* >= */
@@ -186,18 +278,33 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                 "SELECT * FROM entity e WHERE e.id <> (SELECT e1.id FROM entity1 e1 WHERE e1.id = ? AND e1.tenant_id = 1) AND e.tenant_id = 1");
     }
 
+    /**
+     * 验证 selectFromSelect 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectFromSelect() {
         assertSql("SELECT * FROM (select e.id from entity e WHERE e.id = (select e1.id from entity1 e1 where e1.id = ?))",
                 "SELECT * FROM (SELECT e.id FROM entity e WHERE e.id = (SELECT e1.id FROM entity1 e1 WHERE e1.id = ? AND e1.tenant_id = 1) AND e.tenant_id = 1)");
     }
 
+    /**
+     * 验证 selectBodySubSelect 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectBodySubSelect() {
         assertSql("select t1.col1,(select t2.col2 from t2 t2 where t1.col1=t2.col1) from t1 t1",
                 "SELECT t1.col1, (SELECT t2.col2 FROM t2 t2 WHERE t1.col1 = t2.col1 AND t2.tenant_id = 1) FROM t1 t1 WHERE t1.tenant_id = 1");
     }
 
+    /**
+     * 验证 selectLeftJoin 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectLeftJoin() {
         // left join
@@ -224,6 +331,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                         "WHERE e.tenant_id = 1");
     }
 
+    /**
+     * 验证 selectRightJoin 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectRightJoin() {
         // right join
@@ -255,6 +367,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                         "WHERE e2.tenant_id = 1");
     }
 
+    /**
+     * 验证 selectMixJoin 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectMixJoin() {
         assertSql("SELECT * FROM entity e " +
@@ -282,6 +399,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
     }
 
 
+    /**
+     * 验证 selectJoinSubSelect 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectJoinSubSelect() {
         assertSql("select * from (select * from entity) e1 " +
@@ -298,6 +420,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                         "WHERE e1.tenant_id = 1");
     }
 
+    /**
+     * 验证 selectSubJoin 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectSubJoin() {
 
@@ -349,6 +476,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
     }
 
 
+    /**
+     * 验证 selectLeftJoinMultipleTrailingOn 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectLeftJoinMultipleTrailingOn() {
         // 多个 on 尾缀的
@@ -375,6 +507,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                         "WHERE (e.id = ? OR e.NAME = ?) AND e.tenant_id = 1");
     }
 
+    /**
+     * 验证 selectInnerJoin 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectInnerJoin() {
         // inner join
@@ -438,6 +575,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
     }
 
 
+    /**
+     * 验证 selectWithAs 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectWithAs() {
         assertSql("with with_as_A as (select * from entity) select * from with_as_A",
@@ -445,18 +587,35 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
     }
 
 
+    /**
+     * 验证 selectIgnoreTable 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void selectIgnoreTable() {
         assertSql(" SELECT dict.dict_code, item.item_text AS \"text\", item.item_value AS \"value\" FROM sys_dict_item item INNER JOIN sys_dict dict ON dict.id = item.dict_id WHERE dict.dict_code IN (1, 2, 3) AND item.item_value IN (1, 2, 3)",
                 "SELECT dict.dict_code, item.item_text AS \"text\", item.item_value AS \"value\" FROM sys_dict_item item INNER JOIN sys_dict dict ON dict.id = item.dict_id AND item.tenant_id = 1 WHERE dict.dict_code IN (1, 2, 3) AND item.item_value IN (1, 2, 3)");
     }
 
+    /**
+     * 核对SQL语句。
+     *
+     * @param sql SQL语句
+     * @param targetSql 目标SQL
+     * @since 1.0.0
+     */
     private void assertSql(String sql, String targetSql) {
         assertEquals(targetSql, interceptor.parserSingle(sql, null));
     }
 
     // ========== 额外的测试 ==========
 
+    /**
+     * 验证 selectSingle 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSelectSingle() {
         // 单表
@@ -474,6 +633,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                 "SELECT * FROM t_user WHERE NOT (id = ? OR name = ?) AND t_user.tenant_id = 1 AND t_user.dept_id IN (10, 20)");
     }
 
+    /**
+     * 验证 selectLeftJoin 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSelectLeftJoin() {
         // left join
@@ -493,6 +657,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                         "WHERE (e.id = ? OR e.name = ?) AND e.tenant_id = 1 AND e.dept_id IN (10, 20)");
     }
 
+    /**
+     * 验证 selectRightJoin 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSelectRightJoin() {
         // right join
@@ -512,6 +681,11 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                         "WHERE (e.id = ? OR e.name = ?) AND e1.tenant_id = 1");
     }
 
+    /**
+     * 验证 selectInnerJoin 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSelectInnerJoin() {
         // inner join

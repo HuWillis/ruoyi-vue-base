@@ -47,8 +47,23 @@
 
 <script lang="ts" setup>
 defineOptions({ name: 'ReceiveTask' })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String
 })
 
@@ -62,15 +77,36 @@ const bpmnElement = ref<any>()
 const bpmnMessageRefsMap = ref<any>()
 const bpmnRootElements = ref<any>()
 
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any).bpmnInstances
+/**
+ * 获取绑定消息。
+ *
+ * @since 1.0.0
+ */
 const getBindMessage = () => {
   bpmnElement.value = bpmnInstances().bpmnElement
   bindMessageId.value = bpmnElement.value.businessObject?.messageRef?.id || '-1'
 }
+/**
+ * 打开消息模型。
+ *
+ * @since 1.0.0
+ */
 const openMessageModel = () => {
   messageModelVisible.value = true
   newMessageForm.value = {}
 }
+/**
+ * 创建新消息。
+ *
+ * @since 1.0.0
+ */
 const createNewMessage = () => {
   if (messageMap.value[newMessageForm.value.id]) {
     message.error('该消息已存在，请修改id后重新保存')
@@ -82,6 +118,12 @@ const createNewMessage = () => {
   bpmnMessageRefsMap.value[newMessageForm.value.id] = newMessage
   messageModelVisible.value = false
 }
+/**
+ * 更新任务消息。
+ *
+ * @param messageId - 消息编号
+ * @since 1.0.0
+ */
 const updateTaskMessage = (messageId) => {
   if (messageId === '-1') {
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
@@ -112,7 +154,6 @@ onBeforeUnmount(() => {
 watch(
   () => props.id,
   () => {
-    // bpmnElement.value = bpmnInstances().bpmnElement
     nextTick(() => {
       getBindMessage()
     })

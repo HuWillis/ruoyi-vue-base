@@ -1,12 +1,39 @@
 import { useI18n } from '@/hooks/web/useI18n'
 import { FormItemRule } from 'element-plus'
 
+/**
+ * LengthRange 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface LengthRange {
+  /**
+   * 允许的最小值。
+   *
+   * @since 1.0.0
+   */
   min: number
+  /**
+   * 允许的最大值。
+   *
+   * @since 1.0.0
+   */
   max: number
+  /**
+   * 提示内容。
+   *
+   * @since 1.0.0
+   */
   message?: string
 }
 
+/**
+ * 提供校验器。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useValidator = () => {
   // 在调用时获取 t：模块顶层获取会早于 setupI18n，导致只能返回原始 key
   const { t } = useI18n()

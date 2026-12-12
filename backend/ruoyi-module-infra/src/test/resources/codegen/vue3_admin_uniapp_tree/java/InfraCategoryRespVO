@@ -5,19 +5,40 @@ import lombok.*;
 import java.util.*;
 import org.apache.fesod.sheet.annotation.*;
 
+/**
+ * 管理后台 - 分类响应数据。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Schema(description = "管理后台 - 分类 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class InfraCategoryRespVO {
 
+    /**
+     * 编号。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     @ExcelProperty("编号")
     private Long id;
 
+    /**
+     * 名字。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋头")
     @ExcelProperty("名字")
     private String name;
 
+    /**
+     * 父编号。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "父编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "2048")
     @ExcelProperty("父编号")
     private Long parentId;

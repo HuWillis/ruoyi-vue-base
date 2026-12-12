@@ -6,23 +6,28 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * JSON 格式的 WebSocket 消息帧
+ * JSON 格式的 WebSocket 消息帧。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Data
 public class JsonWebSocketMessage implements Serializable {
 
     /**
-     * 消息类型
+     * 消息类型。
      *
      * 目的：用于分发到对应的 {@link WebSocketMessageListener} 实现类
+     *
+     * @since 1.0.0
      */
     private String type;
     /**
-     * 消息内容
+     * 消息内容。
      *
      * 要求 JSON 对象
+     *
+     * @since 1.0.0
      */
     private String content;
 

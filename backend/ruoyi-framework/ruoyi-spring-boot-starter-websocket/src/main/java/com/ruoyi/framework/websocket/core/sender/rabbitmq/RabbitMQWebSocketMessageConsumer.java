@@ -9,7 +9,8 @@ import org.springframework.amqp.rabbit.annotation.*;
 /**
  * {@link RabbitMQWebSocketMessage} 广播消息的消费者，真正把消息发送出去
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @RabbitListener(
         bindings = @QueueBinding(
@@ -29,8 +30,19 @@ import org.springframework.amqp.rabbit.annotation.*;
 @RequiredArgsConstructor
 public class RabbitMQWebSocketMessageConsumer {
 
+    /**
+     * 基于RabbitMQ的WebSocket发送器。
+     *
+     * @since 1.0.0
+     */
     private final RabbitMQWebSocketMessageSender rabbitMQWebSocketMessageSender;
 
+    /**
+     * 接收并处理推送的消息。
+     *
+     * @param message 消息内容
+     * @since 1.0.0
+     */
     @RabbitHandler
     public void onMessage(RabbitMQWebSocketMessage message) {
         rabbitMQWebSocketMessageSender.send(BeanUtils.toBean(message, WebSocketPushMessage.class));

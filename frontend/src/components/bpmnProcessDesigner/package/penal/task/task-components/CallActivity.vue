@@ -157,13 +157,33 @@
 import * as DefinitionApi from '@/api/bpm/definition'
 
 defineOptions({ name: 'CallActivity' })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String
 })
 const prefix = inject('prefix')
 const message = useMessage()
 
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData = ref({
   processInstanceName: '',
   calledElement: '',
@@ -174,18 +194,39 @@ const formData = ref({
 })
 const inVariableList = ref()
 const outVariableList = ref()
-const variableType = ref() // 参数类型
-const editingVariableIndex = ref(-1) // 编辑参数下标
+/**
+ * 参数类型。
+ *
+ * @since 1.0.0
+ */
+const variableType = ref()
+/**
+ * 编辑参数下标。
+ *
+ * @since 1.0.0
+ */
+const editingVariableIndex = ref(-1)
 const variableDialogVisible = ref(false)
 const varialbeFormData = ref({
   source: '',
   target: ''
 })
 
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
 const bpmnElement = ref()
 const otherExtensionList = ref()
 
+/**
+ * 初始化子流程调用配置。
+ *
+ * @since 1.0.0
+ */
 const initCallActivity = () => {
   bpmnElement.value = bpmnInstances().bpmnElement
   console.log(bpmnElement.value.businessObject, 'callActivity')
@@ -215,12 +256,26 @@ const initCallActivity = () => {
   // })
 }
 
+/**
+ * 保存被调用流程的属性。
+ *
+ * @param attr - 属性配置
+ * @since 1.0.0
+ */
 const updateCallActivityAttr = (attr) => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     [attr]: formData.value[attr]
   })
 }
 
+/**
+ * 打开变量表单。
+ *
+ * @param type - 类型标识
+ * @param data - 当前数据项
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const openVariableForm = (type, data, index) => {
   editingVariableIndex.value = index
   variableType.value = type
@@ -228,6 +283,13 @@ const openVariableForm = (type, data, index) => {
   variableDialogVisible.value = true
 }
 
+/**
+ * 移除变量。
+ *
+ * @param type - 类型标识
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const removeVariable = async (type, index) => {
   try {
     await message.delConfirm()
@@ -241,6 +303,11 @@ const removeVariable = async (type, index) => {
   } catch {}
 }
 
+/**
+ * 保存变量。
+ *
+ * @since 1.0.0
+ */
 const saveVariable = () => {
   if (editingVariableIndex.value === -1) {
     if (variableType.value === 'in') {
@@ -267,6 +334,11 @@ const saveVariable = () => {
   variableDialogVisible.value = false
 }
 
+/**
+ * 将扩展属性写回当前流程元素。
+ *
+ * @since 1.0.0
+ */
 const updateElementExtensions = () => {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [...inVariableList.value, ...outVariableList.value, ...otherExtensionList.value]
@@ -289,11 +361,32 @@ watch(
 )
 
 /**
- * 加载已部署的流程，按流程标识去重
- *
+ * 加载已部署的流程，按流程标识去重。
  * 原因：simple-list 返回所有激活的流程定义，同一流程标识会有多个部署版本；而调用活动按流程标识调用，选项的 key、value 都是流程标识
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
-type ProcessDefinitionOption = { id: string; key: string; name: string }
+type ProcessDefinitionOption = {
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
+  id: string
+  /**
+   * 唯一键。
+   *
+   * @since 1.0.0
+   */
+  key: string
+  /**
+   * 名称。
+   *
+   * @since 1.0.0
+   */
+  name: string
+}
 const processDefinitionOptions = ref<ProcessDefinitionOption[]>([])
 onMounted(async () => {
   const list: ProcessDefinitionOption[] = await DefinitionApi.getSimpleProcessDefinitionList()

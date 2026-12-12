@@ -14,15 +14,57 @@ import { SimpleFlowNode, NodeType } from '@/components/SimpleProcessDesignerV2/s
 import { SimpleProcessViewer } from '@/components/SimpleProcessDesignerV2/src/'
 defineOptions({ name: 'BpmProcessInstanceSimpleViewer' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
-  loading: propTypes.bool.def(false), // 是否加载中
+  /**
+   * 是否加载中。
+   *
+   * @since 1.0.0
+   */
+  loading: propTypes.bool.def(false),
+  /**
+   * 模型视图。
+   *
+   * @since 1.0.0
+   */
   modelView: propTypes.object,
-  simpleJson: propTypes.string // Simple 模型结构数据 (json 格式)
+  /**
+   * Simple 模型结构数据 (json 格式)
+   *
+   * @since 1.0.0
+   */
+  simpleJson: propTypes.string
 })
 const simpleModel = ref<any>({})
-const tasks = ref([]) // 用户任务
-const processInstance = ref() // 流程实例
+/**
+ * 用户任务。
+ *
+ * @since 1.0.0
+ */
+const tasks = ref([])
+/**
+ * 流程实例。
+ *
+ * @since 1.0.0
+ */
+const processInstance = ref()
 
+/**
+ * 设置精简模型节点任务状态。
+ *
+ * @param simpleModel - 精简模型
+ * @param processStatus - 处理状态
+ * @param rejectedTaskActivityIds - 被拒绝的任务节点编号
+ * @param unfinishedTaskActivityIds - 未完成的任务节点编号
+ * @param finishedActivityIds - 已结束活动编号集合
+ * @param finishedSequenceFlowActivityIds - 已结束顺序连线活动编号集合
+ * @param cancelledTaskActivityIds - 已取消任务对应的节点编号
+ * @since 1.0.0
+ */
 function setSimpleModelNodeTaskStatus(
   simpleModel: SimpleFlowNode | undefined,
   processStatus: number,
@@ -137,12 +179,16 @@ function setSimpleModelNodeTaskStatus(
 }
 
 /**
- * 获得已取消的活动节点编号集合，只包括 UserTask
- *
+ * 获得已取消的活动节点编号集合，只包括 UserTask。
  * 判断规则：节点最近一次创建任务之后，没有任务被处理（即没有取消之外的结束状态）。
  * 例如说：流程被取消、审批不通过时，其它进行中的节点
  * 补充说明：1）或签等情况，一人通过、其它人被取消，通过的时间不早于任务的创建时间，所以仍为通过；
  *         2）被撤回、退回后又重新执行的节点，以最近一次创建的任务为准
+ *
+ * @param tasks - 任务
+ * @param finishedActivityIds - 已结束活动编号集合
+ * @returns 已取消的活动节点编号集合，只包括 UserTask
+ * @since 1.0.0
  */
 function getCancelledTaskActivityIds(tasks: any[], finishedActivityIds: string[]): string[] {
   const getTime = (time: any) => new Date(time).getTime()

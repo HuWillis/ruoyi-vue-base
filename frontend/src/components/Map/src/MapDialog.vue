@@ -63,8 +63,18 @@ import { BAIDU_MAP_FRAME_READY, buildBaiduMapFrameHtml } from './utils'
 
 const emits = defineEmits(['confirm'])
 
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
 const dialogVisible = ref(false)
-const mapFrameRef = ref<HTMLIFrameElement>() // 地图 iframe
+/**
+ * 地图 iframe。
+ *
+ * @since 1.0.0
+ */
+const mapFrameRef = ref<HTMLIFrameElement>()
 const mapFrameHtml = buildBaiduMapFrameHtml() // 地图 iframe 页面
 let mapApi: any = null // 当前地图 iframe 中的百度地图 GL 命名空间，所有 SDK 对象都由它创建
 const state = reactive({
@@ -80,11 +90,21 @@ const state = reactive({
   mapContainerReady: false // 地图容器是否准备好
 })
 
-// 初始经纬度（打开弹窗时传入）
+/**
+ * 初始经纬度（打开弹窗时传入）
+ *
+ * @since 1.0.0
+ */
 const initLongitude = ref<number | undefined>()
 const initLatitude = ref<number | undefined>()
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param longitude - 经度
+ * @param latitude - 纬度
+ * @since 1.0.0
+ */
 const open = (longitude?: number, latitude?: number) => {
   initLongitude.value = longitude
   initLatitude.value = latitude
@@ -98,16 +118,21 @@ const open = (longitude?: number, latitude?: number) => {
 defineExpose({ open })
 
 /**
- * 弹窗打开后显示地图 iframe，iframe 中的 SDK 加载完成后由 handleFrameMessage 初始化地图
- *
+ * 弹窗打开后显示地图 iframe，iframe 中的 SDK 加载完成后由 handleFrameMessage 初始化地图。
  * 百度 GL SDK 的 destroy 会延迟清空实例并清理页面级共享样式，仍在排队的回调随后读取已清空的数据而抛错，公开 API 没有可等待的完成时机；
  * 因此地图与 SDK 运行在独立 iframe 中，关闭弹窗时移除 iframe，由浏览器回收其中的实例、定时器与 Worker，不调用 destroy
+ *
+ * @since 1.0.0
  */
 const handleDialogOpened = () => {
   state.mapContainerReady = true
 }
 
-/** 弹窗关闭后移除地图 iframe */
+/**
+ * 弹窗关闭后移除地图 iframe。
+ *
+ * @since 1.0.0
+ */
 const handleDialogClosed = () => {
   state.map = null
   state.mapMarker = null
@@ -117,7 +142,12 @@ const handleDialogClosed = () => {
   mapApi = null
 }
 
-/** 地图 iframe 的 SDK 加载完成后初始化地图，只处理当前 iframe 发出的消息 */
+/**
+ * 地图 iframe 的 SDK 加载完成后初始化地图，只处理当前 iframe 发出的消息。
+ *
+ * @param event - 触发操作的事件
+ * @since 1.0.0
+ */
 const handleFrameMessage = (event: MessageEvent) => {
   const frameWindow = mapFrameRef.value?.contentWindow as any
   if (
@@ -144,7 +174,12 @@ onBeforeUnmount(() => {
   window.removeEventListener('message', handleFrameMessage)
 })
 
-/** 初始化地图实例 */
+/**
+ * 初始化地图实例。
+ *
+ * @param container - 容器
+ * @since 1.0.0
+ */
 const initMapInstance = (container: HTMLElement) => {
   // 初始化地图和地理编码器
   initMap(container)
@@ -164,7 +199,12 @@ const initMapInstance = (container: HTMLElement) => {
   }
 }
 
-/** 初始化地图 */
+/**
+ * 初始化地图。
+ *
+ * @param container - 容器
+ * @since 1.0.0
+ */
 const initMap = (container: HTMLElement) => {
   state.map = new mapApi.Map(container)
   state.map.centerAndZoom(new mapApi.Point(116.404, 39.915), 11)
@@ -176,12 +216,21 @@ const initMap = (container: HTMLElement) => {
   state.map.addControl(new mapApi.ZoomControl())
 }
 
-/** 初始化地理编码器 */
+/**
+ * 初始化地理编码器。
+ *
+ * @since 1.0.0
+ */
 const initGeocoder = () => {
   state.geocoder = new mapApi.Geocoder()
 }
 
-/** 搜索地址 */
+/**
+ * 搜索地址。
+ *
+ * @param queryValue - 查询值
+ * @since 1.0.0
+ */
 const autoSearch = (queryValue: string) => {
   if (!queryValue || !mapApi) {
     state.mapAddressOptions = []
@@ -192,6 +241,12 @@ const autoSearch = (queryValue: string) => {
 
   // noinspection JSUnusedGlobalSymbols
   const localSearch = new mapApi.LocalSearch(state.map, {
+    /**
+     * 响应搜索完成。
+     *
+     * @param results - 处理结果列表
+     * @since 1.0.0
+     */
     onSearchComplete: (results: any) => {
       state.loading = false
       const temp: any[] = []
@@ -215,14 +270,24 @@ const autoSearch = (queryValue: string) => {
   localSearch.search(queryValue)
 }
 
-/** 处理地址选择 */
+/**
+ * 处理地址选择。
+ *
+ * @param value - 当前取值
+ * @since 1.0.0
+ */
 const handleAddressSelect = (value: string) => {
   if (value) {
     regeoCode(value)
   }
 }
 
-/** 添加标记点 */
+/**
+ * 添加标记点。
+ *
+ * @param lnglat - 经纬度坐标
+ * @since 1.0.0
+ */
 const setMarker = (lnglat: string[]) => {
   if (!lnglat) {
     return
@@ -239,7 +304,12 @@ const setMarker = (lnglat: string[]) => {
   state.map.centerAndZoom(point, 16)
 }
 
-/** 经纬度转地址、添加标记点 */
+/**
+ * 经纬度转地址、添加标记点。
+ *
+ * @param lonLat - 经纬度坐标
+ * @since 1.0.0
+ */
 const regeoCode = (lonLat: string) => {
   if (!lonLat) {
     return
@@ -258,7 +328,12 @@ const regeoCode = (lonLat: string) => {
   getAddress(lnglat)
 }
 
-/** 根据经纬度获取地址信息 */
+/**
+ * 根据经纬度获取地址信息。
+ *
+ * @param lnglat - 经纬度坐标
+ * @since 1.0.0
+ */
 const getAddress = (lnglat: string[]) => {
   const point = new mapApi.Point(lnglat[0], lnglat[1])
   state.geocoder.getLocation(point, (result: any) => {
@@ -268,7 +343,11 @@ const getAddress = (lnglat: string[]) => {
   })
 }
 
-/** 确认选择 */
+/**
+ * 确认选择。
+ *
+ * @since 1.0.0
+ */
 const handleConfirm = () => {
   if (state.longitude && state.latitude) {
     emits('confirm', {

@@ -115,10 +115,23 @@ const { currentRoute, push } = useRouter()
 const redirect = ref<string>('')
 const loginLoading = ref(false)
 const verify = ref()
-const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码
+/**
+ * blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码。
+ *
+ * @since 1.0.0
+ */
+const captchaType = ref('blockPuzzle')
 
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.REGISTER)
 
+/**
+ * 判断两次输入的密码是否匹配。
+ *
+ * @param _rule - 规则
+ * @param value - 当前取值
+ * @returns 确认密码是否匹配
+ * @since 1.0.0
+ */
 const equalToPassword = (_rule, value) => {
   if (registerData.registerForm.password !== value) {
     return Promise.reject(new Error('两次输入的密码不一致'))
@@ -165,10 +178,20 @@ const registerData = reactive({
   }
 })
 
-const loading = ref() // ElLoading.service 返回的实例
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref()
 // 注册进行中的同步锁：点击与验证码 success 重复回调只触发一次注册（与 LoginForm 一致）
 let registerPending = false
-// 提交注册
+/**
+ * 提交注册。
+ *
+ * @param params - 请求参数
+ * @since 1.0.0
+ */
 const handleRegister = async (params: any) => {
   if (registerPending) {
     return
@@ -222,7 +245,11 @@ const handleRegister = async (params: any) => {
   }
 }
 
-// 获取验证码
+/**
+ * 获取验证码。
+ *
+ * @since 1.0.0
+ */
 const getCode = async () => {
   if (registerPending) {
     return
@@ -237,7 +264,11 @@ const getCode = async () => {
   }
 }
 
-// 获取租户 ID
+/**
+ * 读取当前租户编号。
+ *
+ * @since 1.0.0
+ */
 const getTenantId = async () => {
   if (registerData.tenantEnable === 'true') {
     const res = await LoginApi.getTenantIdByName(registerData.registerForm.tenantName)
@@ -245,7 +276,11 @@ const getTenantId = async () => {
   }
 }
 
-// 根据域名，获得租户信息
+/**
+ * 根据域名，获得租户信息。
+ *
+ * @since 1.0.0
+ */
 const getTenantByWebsite = async () => {
   if (registerData.tenantEnable === 'true') {
     const website = location.host

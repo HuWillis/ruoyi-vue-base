@@ -13,29 +13,49 @@ import org.springframework.validation.annotation.Validated;
 import java.util.Map;
 
 /**
- * Flowable 流程实例 Api 实现类
+ * Flowable 流程实例 接口实现。
  *
- * @author 芋道源码
- * @author jason
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class BpmProcessInstanceApiImpl implements BpmProcessInstanceApi {
 
+    /**
+     * 流程实例变更服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceUpdateService processInstanceUpdateService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String createProcessInstance(Long userId, @Valid BpmProcessInstanceCreateReqDTO reqDTO) {
         return processInstanceUpdateService.createProcessInstance(userId, reqDTO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void cancelProcessInstanceByStartUser(Long userId, String processInstanceId, String reason) {
         processInstanceUpdateService.cancelProcessInstanceByStartUser(userId,
                 new BpmProcessInstanceCancelReqVO().setId(processInstanceId).setReason(reason));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateProcessInstanceVariables(String processInstanceId, Map<String, Object> variables) {
         processInstanceUpdateService.updateProcessInstanceVariables(processInstanceId, variables);

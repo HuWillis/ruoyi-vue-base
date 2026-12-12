@@ -27,18 +27,39 @@ import static org.mockito.Mockito.*;
 /**
  * {@link BpmUserTaskListener} 的单元测试
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmUserTaskListenerTest extends BaseMockitoUnitTest {
 
+    /**
+     * 用户任务监听器。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private BpmUserTaskListener userTaskListener;
 
+    /**
+     * 模拟流程实例查询服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessInstanceQueryService processInstanceQueryService;
+    /**
+     * 监听器配置。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private Expression listenerConfig;
 
+    /**
+     * 核对 notify 在 bodyNull 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     @SuppressWarnings("unchecked")
     public void testNotify_bodyNull() {
@@ -47,7 +68,6 @@ public class BpmUserTaskListenerTest extends BaseMockitoUnitTest {
         when(processInstanceQueryService.getProcessInstance("process-instance-1")).thenReturn(processInstance);
         BpmSimpleModelNodeVO.ListenerHandler listenerHandler = new BpmSimpleModelNodeVO.ListenerHandler()
                 .setPath("http://127.0.0.1/listener");
-        // 准备参数
         DelegateTask delegateTask = mock(DelegateTask.class);
         when(delegateTask.getProcessInstanceId()).thenReturn("process-instance-1");
         when(delegateTask.getAssignee()).thenReturn("1");
@@ -59,7 +79,6 @@ public class BpmUserTaskListenerTest extends BaseMockitoUnitTest {
             bpmnModelUtilsMockedStatic.when(() -> BpmnModelUtils.parseListenerConfig(listenerConfig))
                     .thenReturn(listenerHandler);
 
-            // 调用
             userTaskListener.notify(delegateTask);
 
             // 断言：body 为空时不会空指针，并追加任务相关的固定参数
@@ -74,6 +93,11 @@ public class BpmUserTaskListenerTest extends BaseMockitoUnitTest {
         }
     }
 
+    /**
+     * 核对 delegateExpression 在 beanName 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDelegateExpression_beanName() {
         // 断言：BPMN 中的 DELEGATE_EXPRESSION，与组件扫描的默认 Bean 名称一致，不受包路径影响

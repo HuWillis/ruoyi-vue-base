@@ -13,7 +13,7 @@ import org.apache.ibatis.mapping.SqlSource;
 import org.apache.ibatis.mapping.StatementType;
 
 /**
- * 锁定读使用的内置查询，见 BaseMapperX 的 selectOneForUpdate、selectListForUpdate、selectFirstOneForUpdate 方法
+ * 锁定读使用的内置查询，见 BaseMapperX 的 selectOneForUpdate、selectListForUpdate、selectFirstOneForUpdate 方法。
  *
  * 按 {@link Kind} 分为三类，均不在 Mapper 接口上声明，由 BaseMapperX 通过 SqlSession 调用：
  * 1. {@link Kind#LOCK}：按原条件（可选再加主键）加锁查询，末尾为 FOR UPDATE
@@ -29,22 +29,41 @@ import org.apache.ibatis.mapping.StatementType;
  * 2. 列与结果：加锁查询沿用 selectList 的查询列（含 Wrapper 的 select）、resultMap；主键查询的结果为主键类型
  * 3. 缓存：每次执行前清空一级缓存、且不使用二级缓存，避免锁定前后读到缓存的结果
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class SelectForUpdateMethod extends AbstractMethod {
 
     /**
-     * 加锁查询的主键参数名
+     * 加锁查询的主键参数名。
+     *
+     * @since 1.0.0
      */
     public static final String PARAM_ID = "id";
 
+    /**
+     * 分类标识。
+     *
+     * @since 1.0.0
+     */
     private final Kind kind;
 
+    /**
+     * 创建 SelectForUpdateMethod 实例并初始化分类标识。
+     *
+     * @param kind 分类标识
+     * @since 1.0.0
+     */
     public SelectForUpdateMethod(Kind kind) {
         super(kind.getMethod());
         this.kind = kind;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public MappedStatement injectMappedStatement(Class<?> mapperClass, Class<?> modelClass, TableInfo tableInfo) {
         // 1. 没有主键的表，无法查询首行主键
@@ -65,10 +84,11 @@ public class SelectForUpdateMethod extends AbstractMethod {
     }
 
     /**
-     * 条件：实体条件 + 普通条件（加括号） + [主键] + 逻辑删除
+     * 条件：实体条件 + 普通条件（加括号） + [主键] + 逻辑删除。
      *
      * @param tableInfo 表信息
      * @return WHERE 脚本
+     * @since 1.0.0
      */
     private String sqlWhere(TableInfo tableInfo) {
         // 实体条件：Wrapper 设置了 entity 时生效
@@ -88,11 +108,13 @@ public class SelectForUpdateMethod extends AbstractMethod {
     // DONE @AI：方法内 注释；（处理：已按主键查询、加锁查询两种情况补充注释）
     /**
      * 排序与锁定：
+     *
      * 1. 加锁查询：Wrapper 的排序（未设置时不排序，避免改变数据库的加锁范围） + FOR UPDATE；首行再加 LIMIT 1
      * 2. 主键查询：Wrapper 的排序；未设置时按主键排序，保证锁定前后读取的首行一致
      *
      * @param tableInfo 表信息
      * @return ORDER BY 等脚本
+     * @since 1.0.0
      */
     private String sqlTail(TableInfo tableInfo) {
         String orderBy = " ${" + WRAPPER_DOT + "expression.orderBy.sqlSegment}";
@@ -107,6 +129,11 @@ public class SelectForUpdateMethod extends AbstractMethod {
     }
 
     // DONE @AI：方法内 注释；（处理：已补充同名 MappedStatement 跳过注入的注释，保留 flushCache、useCache 的说明）
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected MappedStatement addMappedStatement(Class<?> mapperClass, String id, SqlSource sqlSource,
                                                  SqlCommandType sqlCommandType, Class<?> parameterType,
@@ -126,36 +153,50 @@ public class SelectForUpdateMethod extends AbstractMethod {
     }
 
     /**
-     * 内置查询的类型
+     * 内置查询的类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
      */
     @Getter
     @AllArgsConstructor
     public enum Kind {
 
         /**
-         * 加锁查询：按原条件、可选的主键加锁，返回实体
+         * 加锁查询：按原条件、可选的主键加锁，返回实体。
+         *
+         * @since 1.0.0
          */
         LOCK("_forUpdateLock"),
         /**
-         * 首行加锁查询：按原条件、原排序加锁第 1 条，返回实体
+         * 首行加锁查询：按原条件、原排序加锁第 1 条，返回实体。
+         *
+         * @since 1.0.0
          */
         LOCK_FIRST("_forUpdateLockFirst"),
         /**
-         * 首行主键查询：按原条件、原排序查询第 1 条的主键，不加锁，返回主键
+         * 首行主键查询：按原条件、原排序查询第 1 条的主键，不加锁，返回主键。
+         *
+         * @since 1.0.0
          */
         FIRST_IDS("_forUpdateFirstIds");
 
         /**
-         * 方法名，即 MappedStatement 编号中 Mapper 之后的部分
+         * 方法名，即 MappedStatement 编号中 Mapper 之后的部分。
+         *
+         * @since 1.0.0
          */
         private final String method;
 
     }
 
     /**
-     * 内置查询的 SqlSource：标记 MappedStatement 为锁定读的内置查询，SQL 由原 SqlSource 生成
+     * 内置查询的 SqlSource：标记 MappedStatement 为锁定读的内置查询，SQL 由原 SqlSource 生成。
      *
      * MyBatis Plus Join 等插件复制 MappedStatement 时保留同一个 SqlSource，标记仍然有效
+     *
+     * @author HuWillis
+     * @since 1.0.0
      */
     @SuppressWarnings("ClassCanBeRecord")
     @Getter
@@ -163,14 +204,23 @@ public class SelectForUpdateMethod extends AbstractMethod {
     public static class LockSqlSource implements SqlSource {
 
         /**
-         * 内置查询的类型
+         * 内置查询的类型。
+         *
+         * @since 1.0.0
          */
         private final Kind kind;
         /**
-         * 原 SqlSource
+         * 原 SqlSource。
+         *
+         * @since 1.0.0
          */
         private final SqlSource delegate;
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public BoundSql getBoundSql(Object parameterObject) {
             return delegate.getBoundSql(parameterObject);

@@ -22,14 +22,32 @@ import java.util.List;
 
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端邮箱账号接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 邮箱账号")
 @RestController("mailAccountController")
 @RequestMapping("/system/mail-account")
 public class AdminMailAccountController {
 
+    /**
+     * 邮箱账号服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailAccountService mailAccountService;
 
+    /**
+     * 创建邮箱账号。
+     *
+     * @param createReqVO 管理端邮箱账号创建/修改
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建邮箱账号")
     @PreAuthorize("@ss.hasPermission('system:mail-account:create')")
@@ -37,6 +55,13 @@ public class AdminMailAccountController {
         return success(mailAccountService.createMailAccount(createReqVO));
     }
 
+    /**
+     * 修改邮箱账号。
+     *
+     * @param updateReqVO 管理端邮箱账号创建/修改
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "修改邮箱账号")
     @PreAuthorize("@ss.hasPermission('system:mail-account:update')")
@@ -45,6 +70,13 @@ public class AdminMailAccountController {
         return success(true);
     }
 
+    /**
+     * 删除邮箱账号。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除邮箱账号")
     @Parameter(name = "id", description = "编号", required = true)
@@ -54,6 +86,13 @@ public class AdminMailAccountController {
         return success(true);
     }
 
+    /**
+     * 批量删除邮箱账号。
+     *
+     * @param ids 编号列表
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除邮箱账号")
     @Parameter(name = "ids", description = "编号列表", required = true)
@@ -63,6 +102,13 @@ public class AdminMailAccountController {
         return success(true);
     }
 
+    /**
+     * 获取邮箱账号。
+     *
+     * @param id 编号
+     * @return 邮箱账号
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得邮箱账号")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -72,6 +118,13 @@ public class AdminMailAccountController {
         return success(BeanUtils.toBean(account, MailAccountRespVO.class));
     }
 
+    /**
+     * 获取邮箱账号分页。
+     *
+     * @param pageReqVO 管理端邮箱账号分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得邮箱账号分页")
     @PreAuthorize("@ss.hasPermission('system:mail-account:query')")
@@ -80,6 +133,12 @@ public class AdminMailAccountController {
         return success(BeanUtils.toBean(pageResult, MailAccountRespVO.class));
     }
 
+    /**
+     * 获取邮箱账号精简列表。
+     *
+     * @return 管理端邮箱账号的精简列表
+     * @since 1.0.0
+     */
     @GetMapping({"/list-all-simple", "simple-list"})
     @Operation(summary = "获得邮箱账号精简列表")
     public CommonResult<List<MailAccountSimpleRespVO>> getSimpleMailAccountList() {

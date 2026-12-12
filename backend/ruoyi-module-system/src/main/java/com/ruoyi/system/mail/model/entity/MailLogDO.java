@@ -17,11 +17,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 邮箱日志 DO
+ * 邮箱日志持久化对象，映射表 {@code system_mail_log}。
+ *
  * 记录每一次邮件的发送
  *
- * @author wangjingyi
- * @since 2022-03-21
+ * 上游版本记录为 2022-03-21。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName(value = "system_mail_log", autoResultMap = true)
 @KeySequence("system_mail_log_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -35,104 +38,140 @@ import java.util.Map;
 public class MailLogDO extends BaseDO implements Serializable {
 
     /**
-     * 日志编号，自增
+     * 日志编号，自增。
+     *
+     * @since 1.0.0
      */
     private Long id;
 
     /**
-     * 用户编码
+     * 用户编码。
+     *
+     * @since 1.0.0
      */
     private Long userId;
     /**
-     * 用户类型
+     * 用户类型。
      *
      * 枚举 {@link UserTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer userType;
 
     /**
-     * 接收邮箱地址
+     * 接收邮箱地址。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = StringListTypeHandler.class)
     private List<String> toMails;
     /**
-     * 接收邮箱地址
+     * 接收邮箱地址。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = StringListTypeHandler.class)
     private List<String> ccMails;
     /**
-     * 密送邮箱地址
+     * 密送邮箱地址。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = StringListTypeHandler.class)
     private List<String> bccMails;
 
     /**
-     * 邮箱账号编号
+     * 邮箱账号编号。
      *
      * 关联 {@link MailAccountDO#getId()}
+     *
+     * @since 1.0.0
      */
     private Long accountId;
     /**
-     * 发送邮箱地址
+     * 发送邮箱地址。
      *
      * 冗余 {@link MailAccountDO#getMail()}
+     *
+     * @since 1.0.0
      */
     private String fromMail;
 
     // ========= 模板相关字段 =========
     /**
-     * 模版编号
+     * 模版编号。
      *
      * 关联 {@link MailTemplateDO#getId()}
+     *
+     * @since 1.0.0
      */
     private Long templateId;
     /**
-     * 模版编码
+     * 模版编码。
      *
      * 冗余 {@link MailTemplateDO#getCode()}
+     *
+     * @since 1.0.0
      */
     private String templateCode;
     /**
-     * 模版发送人名称
+     * 模版发送人名称。
      *
      * 冗余 {@link MailTemplateDO#getNickname()}
+     *
+     * @since 1.0.0
      */
     private String templateNickname;
     /**
-     * 模版标题
+     * 模版标题。
+     *
+     * @since 1.0.0
      */
     private String templateTitle;
     /**
-     * 模版内容
+     * 模版内容。
      *
      * 基于 {@link MailTemplateDO#getContent()} 格式化后的内容
+     *
+     * @since 1.0.0
      */
     private String templateContent;
     /**
-     * 模版参数
+     * 模版参数。
      *
      * 基于 {@link MailTemplateDO#getParams()} 输入后的参数
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private Map<String, Object> templateParams;
 
     // ========= 发送相关字段 =========
     /**
-     * 发送状态
+     * 发送状态。
      *
      * 枚举 {@link MailSendStatusEnum}
+     *
+     * @since 1.0.0
      */
     private Integer sendStatus;
     /**
-     * 发送时间
+     * 发送时间。
+     *
+     * @since 1.0.0
      */
     private LocalDateTime sendTime;
     /**
-     * 发送返回的消息 ID
+     * 发送返回的消息 ID。
+     *
+     * @since 1.0.0
      */
     private String sendMessageId;
     /**
-     * 发送异常
+     * 发送异常。
+     *
+     * @since 1.0.0
      */
     private String sendException;
 

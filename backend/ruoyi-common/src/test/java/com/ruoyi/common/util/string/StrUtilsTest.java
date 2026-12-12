@@ -7,10 +7,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * {@link StrUtils} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class StrUtilsTest {
 
+    /**
+     * 核对 maskName 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testMaskName() {
         // 调用，并断言：保留首字，其余每个字替换为 *，单字姓名为首字加 *

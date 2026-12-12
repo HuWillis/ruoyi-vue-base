@@ -14,7 +14,19 @@ defineOptions({ name: 'Editor' })
 // wangEditor 插件注册：需在创建编辑器之前完成
 setupWangEditorPlugin()
 
+/**
+ * InsertFnType 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type InsertFnType = (url: string, alt: string, href: string) => void
+/**
+ * 视频插入回调：视频地址、封面地址。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type InsertVideoFnType = (src: string, poster: string) => void // 视频插入回调：视频地址、封面地址
 
 const localeStore = useLocaleStore()
@@ -26,27 +38,87 @@ watch(
   { immediate: true }
 )
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 编辑器实例编号。
+   *
+   * @since 1.0.0
+   */
   editorId: { type: String, default: 'wangEditor-1' },
+  /**
+   * 显示高度。
+   *
+   * @since 1.0.0
+   */
   height: { type: [Number, String], default: '500px' },
+  /**
+   * 富文本编辑器配置。
+   *
+   * @since 1.0.0
+   */
   editorConfig: {
     type: Object as PropType<Partial<IEditorConfig>>,
+    /**
+     * 为 editorConfig 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 editorConfig 时使用的值
+     * @since 1.0.0
+     */
     default: () => undefined
   },
+  /**
+   * 是否为只读状态。
+   *
+   * @since 1.0.0
+   */
   readonly: { type: Boolean, default: false },
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: { type: String, default: '' },
+  /**
+   * 目录。
+   *
+   * @since 1.0.0
+   */
   directory: { type: String, default: 'editor-default' },
+  /**
+   * 上传图片。
+   *
+   * @since 1.0.0
+   */
   uploadImage: Function as PropType<(file: File) => Promise<string>>,
+  /**
+   * 上传视频时使用的配置。
+   *
+   * @since 1.0.0
+   */
   uploadVideo: Function as PropType<(file: File) => Promise<string>>
 })
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['change', 'update:modelValue'])
 
 // 使用项目的上传方法，实现逐个文件上传
 const { httpRequest: imageHttpRequest } = useUpload(`${props.directory}-image`)
 const { httpRequest: videoHttpRequest } = useUpload(`${props.directory}-video`)
 
-// 编辑器实例，必须用 shallowRef
+/**
+ * 编辑器实例，必须用 shallowRef。
+ *
+ * @since 1.0.0
+ */
 const editorRef = shallowRef<IDomEditor>()
 
 const valueHtml = ref('')
@@ -107,6 +179,12 @@ onMounted(() => {
   createdHtml = valueHtml.value
 })
 
+/**
+ * 处理 Created 事件。
+ *
+ * @param editor - 编辑器实例
+ * @since 1.0.0
+ */
 const handleCreated = (editor: IDomEditor) => {
   editorRef.value = editor
   // onCreated 为异步触发：期间 modelValue 若已变化，内层 watch 因实例未就绪丢弃了 setHtml，这里补同步一次；
@@ -116,12 +194,23 @@ const handleCreated = (editor: IDomEditor) => {
   }
 }
 
-// 编辑器配置
+/**
+ * 编辑器配置。
+ *
+ * @since 1.0.0
+ */
 const editorConfig = computed((): IEditorConfig => {
   return merge(
     {
       placeholder: '请输入内容...',
       readOnly: props.readonly,
+      /**
+       * 使用自定义样式展示提示信息。
+       *
+       * @param s - 输入文本
+       * @param t - 国际化翻译函数
+       * @since 1.0.0
+       */
       customAlert: (s: string, t: string) => {
         switch (t) {
           case 'success':
@@ -145,7 +234,17 @@ const editorConfig = computed((): IEditorConfig => {
       scroll: true,
       EXTEND_CONF: {
         mentionConfig: {
+          /**
+           * 显示对话框。
+           *
+           * @since 1.0.0
+           */
           showModal: () => {},
+          /**
+           * 隐藏对话框。
+           *
+           * @since 1.0.0
+           */
           hideModal: () => {}
         }
       },
@@ -158,15 +257,36 @@ const editorConfig = computed((): IEditorConfig => {
           // 选择文件时的类型限制，默认为 ['image/*'] 。如不想限制，则设置为 []
           allowedFileTypes: ['image/*'],
 
-          // 使用 customUpload 实现逐个文件上传，复用项目的 httpRequest
+          /**
+           * 使用 customUpload 实现逐个文件上传，复用项目的 httpRequest。
+           *
+           * @param file - 文件对象
+           * @param insertFn - 插入内容的回调
+           * @since 1.0.0
+           */
           async customUpload(file: File, insertFn: InsertFnType) {
             try {
               const url = props.uploadImage
                 ? await props.uploadImage(file)
                 : await imageHttpRequest({
                     file: file as any,
+                    /**
+                     * 更新文件上传进度。
+                     *
+                     * @since 1.0.0
+                     */
                     onProgress: () => {},
+                    /**
+                     * 处理上传成功后返回的文件信息。
+                     *
+                     * @since 1.0.0
+                     */
                     onSuccess: () => {},
+                    /**
+                     * 处理上传失败并恢复交互状态。
+                     *
+                     * @since 1.0.0
+                     */
                     onError: () => {}
                   } as any).then((res: any) => res.data?.data || res.data)
               // 兼容前端直连上传和后端上传两种模式的返回格式（res.data?.data || res.data）
@@ -185,15 +305,36 @@ const editorConfig = computed((): IEditorConfig => {
           // 选择文件时的类型限制，默认为 ['video/*'] 。如不想限制，则设置为 []
           allowedFileTypes: ['video/*'],
 
-          // 使用 customUpload 实现逐个文件上传，复用项目的 httpRequest
+          /**
+           * 使用 customUpload 实现逐个文件上传，复用项目的 httpRequest。
+           *
+           * @param file - 文件对象
+           * @param insertFn - 插入内容的回调
+           * @since 1.0.0
+           */
           async customUpload(file: File, insertFn: InsertVideoFnType) {
             try {
               const url = props.uploadVideo
                 ? await props.uploadVideo(file)
                 : await videoHttpRequest({
                     file: file as any,
+                    /**
+                     * 更新文件上传进度。
+                     *
+                     * @since 1.0.0
+                     */
                     onProgress: () => {},
+                    /**
+                     * 处理上传成功后返回的文件信息。
+                     *
+                     * @since 1.0.0
+                     */
                     onSuccess: () => {},
+                    /**
+                     * 处理上传失败并恢复交互状态。
+                     *
+                     * @since 1.0.0
+                     */
                     onError: () => {}
                   } as any).then((res: any) => res.data?.data || res.data)
               // 兼容前端直连上传和后端上传两种模式的返回格式（res.data?.data || res.data）
@@ -219,7 +360,12 @@ const editorStyle = computed(() => {
   }
 })
 
-// 回调函数
+/**
+ * 同步用户修改后的值。
+ *
+ * @param editor - 编辑器实例
+ * @since 1.0.0
+ */
 const handleChange = (editor: IDomEditor) => {
   emit('change', editor)
 }
@@ -232,6 +378,12 @@ onBeforeUnmount(() => {
   editor?.destroy()
 })
 
+/**
+ * 读取 EditorRef 信息。
+ *
+ * @returns  EditorRef 信息
+ * @since 1.0.0
+ */
 const getEditorRef = async (): Promise<IDomEditor> => {
   await nextTick()
   return unref(editorRef.value) as IDomEditor

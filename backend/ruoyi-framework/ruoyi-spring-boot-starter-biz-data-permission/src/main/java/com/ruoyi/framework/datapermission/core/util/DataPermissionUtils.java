@@ -7,14 +7,26 @@ import lombok.SneakyThrows;
 import java.util.concurrent.Callable;
 
 /**
- * 数据权限 Util
+ * 数据权限 Util。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class DataPermissionUtils {
 
+    /**
+     * 数据权限停用。
+     *
+     * @since 1.0.0
+     */
     private static DataPermission DATA_PERMISSION_DISABLE;
 
+    /**
+     * 获取停用数据权限停用。
+     *
+     * @return 停用数据权限停用
+     * @since 1.0.0
+     */
     @DataPermission(enable = false)
     @SneakyThrows
     private static DataPermission getDisableDataPermissionDisable() {
@@ -27,9 +39,10 @@ public class DataPermissionUtils {
     }
 
     /**
-     * 忽略数据权限，执行对应的逻辑
+     * 忽略数据权限，执行对应的逻辑。
      *
      * @param runnable 逻辑
+     * @since 1.0.0
      */
     public static void executeIgnore(Runnable runnable) {
         addDisableDataPermission();
@@ -42,10 +55,12 @@ public class DataPermissionUtils {
     }
 
     /**
-     * 忽略数据权限，执行对应的逻辑
+     * 忽略数据权限，执行对应的逻辑。
      *
+     * @param <T> 数据类型
      * @param callable 逻辑
      * @return 执行结果
+     * @since 1.0.0
      */
     @SneakyThrows
     public static <T> T executeIgnore(Callable<T> callable) {
@@ -59,13 +74,20 @@ public class DataPermissionUtils {
     }
 
     /**
-     * 添加忽略数据权限
+     * 添加忽略数据权限。
+     *
+     * @since 1.0.0
      */
     public static void addDisableDataPermission(){
         DataPermission dataPermission = getDisableDataPermissionDisable();
         DataPermissionContextHolder.add(dataPermission);
     }
 
+    /**
+     * 移除数据权限。
+     *
+     * @since 1.0.0
+     */
     public static void removeDataPermission(){
         DataPermissionContextHolder.remove();
     }

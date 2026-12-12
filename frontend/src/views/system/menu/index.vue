@@ -117,6 +117,12 @@ const columns: Column<MenuVO[keyof MenuVO]>[] = [
     dataKey: 'icon',
     width: 100,
     align: 'center',
+    /**
+     * 根据单元格内容渲染表格列。
+     *
+     * @returns 当前单元格的渲染内容
+     * @since 1.0.0
+     */
     cellRenderer: ({ cellData: icon }) => (
       <Icon icon={typeof icon === 'string' ? icon : undefined} />
     )
@@ -151,6 +157,12 @@ const columns: Column<MenuVO[keyof MenuVO]>[] = [
     dataKey: 'status',
     width: 60,
     fixed: TableV2FixedDir.RIGHT,
+    /**
+     * 根据单元格内容渲染表格列。
+     *
+     * @returns 当前单元格的渲染内容
+     * @since 1.0.0
+     */
     cellRenderer: ({ rowData }) => {
       // 检查权限
       if (!checkPermi(['system:menu:update'])) {
@@ -179,6 +191,12 @@ const columns: Column<MenuVO[keyof MenuVO]>[] = [
     align: 'center',
     width: 160,
     fixed: TableV2FixedDir.RIGHT,
+    /**
+     * 根据单元格内容渲染表格列。
+     *
+     * @returns 当前单元格的渲染内容
+     * @since 1.0.0
+     */
     cellRenderer: ({ rowData }) => {
       // 定义按钮列表
       const buttons: VNode[] = []
@@ -224,19 +242,52 @@ const { wsCache } = useCache()
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
-const loading = ref(true) // 列表的加载中
-const list = ref<any[]>([]) // 列表的数据
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref<any[]>([])
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   name: undefined,
   status: undefined
 })
-const queryFormRef = ref() // 搜索的表单
-const isExpandAll = ref(false) // 是否展开，默认全部折叠
+/**
+ * 查询表单实例，用于重置筛选条件。
+ *
+ * @since 1.0.0
+ */
+const queryFormRef = ref()
+/**
+ * 是否展开，默认全部折叠。
+ *
+ * @since 1.0.0
+ */
+const isExpandAll = ref(false)
 
-// 添加展开行控制
+/**
+ * 添加展开行控制。
+ *
+ * @since 1.0.0
+ */
 const expandedRowKeys = ref<number[]>([])
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -247,24 +298,48 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   getList()
 }
 
-/** 重置按钮操作 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
 }
 
-/** 添加/修改操作 */
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref()
+/**
+ * 根据操作类型打开新增或编辑表单。
+ *
+ * @param type - 类型标识
+ * @param id - 记录编号
+ * @param parentId - 上级节点编号
+ * @since 1.0.0
+ */
 const openForm = (type: string, id?: number, parentId?: number) => {
   formRef.value.open(type, id, parentId)
 }
 
-/** 展开/折叠操作 */
+/**
+ * 展开/折叠操作。
+ *
+ * @since 1.0.0
+ */
 const toggleExpandAll = () => {
   if (!isExpandAll.value) {
     // 展开所有
@@ -276,7 +351,11 @@ const toggleExpandAll = () => {
   isExpandAll.value = !isExpandAll.value
 }
 
-/** 刷新菜单缓存按钮操作 */
+/**
+ * 刷新菜单缓存按钮操作。
+ *
+ * @since 1.0.0
+ */
 const refreshMenu = async () => {
   try {
     await message.confirm('即将更新缓存刷新浏览器！', '刷新菜单缓存')
@@ -288,7 +367,12 @@ const refreshMenu = async () => {
   } catch {}
 }
 
-/** 删除按钮操作 */
+/**
+ * 确认后删除选中的记录。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const handleDelete = async (id: number) => {
   try {
     // 删除的二次确认
@@ -296,13 +380,23 @@ const handleDelete = async (id: number) => {
     // 发起删除
     await MenuApi.deleteMenu(id)
     message.success(t('common.delSuccess'))
-    // 刷新列表
     await getList()
   } catch {}
 }
 
-/** 开启/关闭菜单的状态 */
+/**
+ * 开启/关闭菜单的状态。
+ *
+ * @since 1.0.0
+ */
 const menuStatusUpdating = ref({}) // 菜单状态更新中的 menu 映射。key：菜单编号，value：是否更新中
+/**
+ * 处理状态已变更。
+ *
+ * @param menu - 菜单
+ * @param val - 输入值
+ * @since 1.0.0
+ */
 const handleStatusChanged = async (menu: MenuVO, val: number) => {
   // 1. 标记 menu.id 更新中
   menuStatusUpdating.value[menu.id] = true

@@ -2,6 +2,12 @@ import type { RouteMeta } from 'vue-router'
 import { Icon } from '@/components/Icon'
 import { getRouteTitle } from '@/utils/routeTitle'
 
+/**
+ * 提供渲染菜单标题。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useRenderMenuTitle = () => {
   const renderMenuTitle = (meta: RouteMeta) => {
     const { icon } = meta

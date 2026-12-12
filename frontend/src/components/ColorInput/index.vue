@@ -12,14 +12,41 @@ import { PREDEFINE_COLORS } from '@/utils/color'
 // 颜色输入框
 defineOptions({ name: 'ColorInput' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: { type: String, default: '' }
 })
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:modelValue'])
 const color = computed({
+  /**
+   * 读取当前值。
+   *
+   * @returns 当前值
+   * @since 1.0.0
+   */
   get: () => {
     return props.modelValue
   },
+  /**
+   * 写入新的绑定值。
+   *
+   * @param val - 输入值
+   * @since 1.0.0
+   */
   set: (val: string) => {
     emit('update:modelValue', val)
   }

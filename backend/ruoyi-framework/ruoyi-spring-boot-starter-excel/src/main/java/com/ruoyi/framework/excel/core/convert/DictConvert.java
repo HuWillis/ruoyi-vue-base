@@ -12,23 +12,39 @@ import org.apache.fesod.sheet.metadata.data.WriteCellData;
 import org.apache.fesod.sheet.metadata.property.ExcelContentProperty;
 
 /**
- * Excel 数据字典转换器
+ * Excel 数据字典转换器。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class DictConvert implements Converter<Object> {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Class<?> supportJavaTypeKey() {
         throw new UnsupportedOperationException("暂不支持，也不需要");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public CellDataTypeEnum supportExcelTypeKey() {
         throw new UnsupportedOperationException("暂不支持，也不需要");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Object convertToJavaData(ReadCellData readCellData, ExcelContentProperty contentProperty,
                                     GlobalConfiguration globalConfiguration) {
@@ -45,6 +61,11 @@ public class DictConvert implements Converter<Object> {
         return Convert.convert(fieldClazz, value);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public WriteCellData<String> convertToExcelData(Object object, ExcelContentProperty contentProperty,
                                                     GlobalConfiguration globalConfiguration) {
@@ -65,6 +86,13 @@ public class DictConvert implements Converter<Object> {
         return new WriteCellData<>(label);
     }
 
+    /**
+     * 读取当前对象的类型标识。
+     *
+     * @param contentProperty 内容属性
+     * @return 当前对象的类型标识
+     * @since 1.0.0
+     */
     private static String getType(ExcelContentProperty contentProperty) {
         return contentProperty.getField().getAnnotation(DictFormat.class).value();
     }

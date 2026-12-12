@@ -20,18 +20,29 @@ import static com.ruoyi.infra.logger.model.entity.ApiAccessLogDO.REQUEST_PARAMS_
 import static com.ruoyi.infra.logger.model.entity.ApiAccessLogDO.RESULT_MSG_MAX_LENGTH;
 
 /**
- * API 访问日志 Service 实现类
+ * API 访问日志服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @Service
 @Validated
 public class ApiAccessLogServiceImpl implements ApiAccessLogService {
 
+    /**
+     * API 访问日志数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ApiAccessLogMapper apiAccessLogMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void createApiAccessLog(ApiAccessLogCreateReqDTO createDTO) {
         ApiAccessLogDO apiAccessLog = BeanUtils.toBean(createDTO, ApiAccessLogDO.class);
@@ -45,16 +56,31 @@ public class ApiAccessLogServiceImpl implements ApiAccessLogService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public ApiAccessLogDO getApiAccessLog(Long id) {
         return apiAccessLogMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<ApiAccessLogDO> getApiAccessLogPage(ApiAccessLogPageReqVO pageReqVO) {
         return apiAccessLogMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("DuplicatedCode")
     public Integer cleanAccessLog(Integer exceedDay, Integer deleteLimit) {

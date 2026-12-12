@@ -18,10 +18,16 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * 不输出任何密钥、密文；如需生成密钥，可参考 {@link #testGenerateAsymmetric()} 的生成方式自行获取。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class ApiEncryptTest {
 
+    /**
+     * 正文。
+     *
+     * @since 1.0.0
+     */
     private static final String BODY = "{\n" +
             "  \"username\": \"admin\",\n" +
             "  \"password\": \"admin123\",\n" +
@@ -29,6 +35,11 @@ public class ApiEncryptTest {
             "  \"code\": \"1024\"\n" +
             "}";
 
+    /**
+     * 核对 generateAsymmetric 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateAsymmetric() {
         // 请求的密钥：前端用公钥加密，后端（requestKey）用私钥解密
@@ -51,6 +62,11 @@ public class ApiEncryptTest {
         assertNotEquals(requestServerKey, responseClientKey);
     }
 
+    /**
+     * 核对 generateSymmetric 在 aes 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateSymmetric_aes() {
         // AES 密钥可选 32、24、16 位，前后端密钥一致
@@ -62,6 +78,11 @@ public class ApiEncryptTest {
         assertEquals(BODY, SecureUtil.aes(StrUtil.utf8Bytes(key)).decryptStr(encrypt));
     }
 
+    /**
+     * 核对 encrypt 在 aes 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testEncrypt_aes() {
         String key = "52549111389893486934626385991395";
@@ -78,6 +99,11 @@ public class ApiEncryptTest {
         assertEquals(BODY, SecureUtil.aes(StrUtil.utf8Bytes(key)).decryptStr(encrypt));
     }
 
+    /**
+     * 核对 encrypt 在 rsa 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testEncrypt_rsa() {
         String key = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCls2rIpnGdYnLFgz1XU13GbNQ5DloyPpvW00FPGjqn5Z6JpK+kDtVlnkhwR87iRrE5Vf2WNqRX6vzbLSgveIQY8e8oqGCb829myjf1MuI+ZzN4ghf/7tEYhZJGPI9AbfxFqBUzm+kR3/HByAI22GLT96WM26QiMK8n3tIP/yiLswIDAQAB";

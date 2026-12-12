@@ -21,26 +21,40 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * JSON 格式 {@link WebSocketHandler} 实现类
+ * JSON 格式 {@link WebSocketHandler} 实现类。
  *
  * 基于 {@link JsonWebSocketMessage#getType()} 消息类型，调度到对应的 {@link WebSocketMessageListener} 监听器。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class JsonWebSocketMessageHandler extends TextWebSocketHandler {
 
     /**
-     * type 与 WebSocketMessageListener 的映射
+     * type 与 WebSocketMessageListener 的映射。
+     *
+     * @since 1.0.0
      */
     private final Map<String, WebSocketMessageListener<Object>> listeners = new HashMap<>();
 
+    /**
+     * 创建 JsonWebSocketMessageHandler 实例并初始化listeners列表。
+     *
+     * @param listenersList 参与处理的元素集合
+     * @since 1.0.0
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public JsonWebSocketMessageHandler(List<? extends WebSocketMessageListener> listenersList) {
         listenersList.forEach((Consumer<WebSocketMessageListener>)
                 listener -> listeners.put(listener.getType(), listener));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
         // 1.1 空消息，跳过

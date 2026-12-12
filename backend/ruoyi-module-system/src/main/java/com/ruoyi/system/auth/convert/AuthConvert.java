@@ -24,11 +24,31 @@ import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 import static com.ruoyi.common.util.collection.CollectionUtils.filterList;
 import static com.ruoyi.system.permission.model.entity.MenuDO.ID_ROOT;
 
+/**
+ * 转换认证相关的数据对象。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Mapper
 public interface AuthConvert {
 
+    /**
+     * 由 MapStruct 创建的共享转换器。
+     *
+     * @since 1.0.0
+     */
     AuthConvert INSTANCE = Mappers.getMapper(AuthConvert.class);
 
+    /**
+     * 转换源对象并映射目标字段。
+     *
+     * @param user 管理后台的用户持久化对象
+     * @param roleList 角色列表
+     * @param menuList 菜单列表
+     * @return 转换后的目标对象
+     * @since 1.0.0
+     */
     default AuthPermissionInfoRespVO convert(AdminUserDO user, List<RoleDO> roleList, List<MenuDO> menuList) {
         return AuthPermissionInfoRespVO.builder()
                 .user(BeanUtils.toBean(user, AuthPermissionInfoRespVO.UserVO.class))
@@ -41,10 +61,11 @@ public interface AuthConvert {
     }
 
     /**
-     * 将菜单列表，构建成菜单树
+     * 将菜单列表，构建成菜单树。
      *
      * @param menuList 菜单列表
      * @return 菜单树
+     * @since 1.0.0
      */
     default List<AuthPermissionInfoRespVO.MenuVO> buildMenuTree(List<MenuDO> menuList) {
         if (CollUtil.isEmpty(menuList)) {
@@ -79,10 +100,35 @@ public interface AuthConvert {
         return filterList(treeNodeMap.values(), node -> ID_ROOT.equals(node.getParentId()));
     }
 
+    /**
+     * 转换源对象并映射目标字段。
+     *
+     * @param userId 用户编号
+     * @param userType 用户类型
+     * @param reqVO 请求参数
+     * @return 取消绑定社交用户 Request DTO
+     * @since 1.0.0
+     */
     SocialUserBindReqDTO convert(Long userId, Integer userType, AuthSocialLoginReqVO reqVO);
 
+    /**
+     * 转换源对象并映射目标字段。
+     *
+     * @param reqVO 管理端发送手机验证码
+     * @return 短信验证码的发送 Request DTO
+     * @since 1.0.0
+     */
     SmsCodeSendReqDTO convert(AuthSmsSendReqVO reqVO);
 
+    /**
+     * 转换源对象并映射目标字段。
+     *
+     * @param reqVO 管理端短信验证码的登录
+     * @param scene 发送场景
+     * @param usedIp 使用 IP
+     * @return 短信验证码的使用 Request DTO
+     * @since 1.0.0
+     */
     SmsCodeUseReqDTO convert(AuthSmsLoginReqVO reqVO, Integer scene, String usedIp);
 
 }

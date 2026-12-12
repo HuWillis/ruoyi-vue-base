@@ -12,9 +12,10 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * API 访问日志
+ * API 访问日志，映射表 {@code infra_api_access_log}。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName("infra_api_access_log")
 @KeySequence(value = "infra_api_access_log_seq")
@@ -28,112 +29,154 @@ public class ApiAccessLogDO extends BaseDO {
 
     /**
      * {@link #requestParams} 的最大长度
+     *
+     * @since 1.0.0
      */
     public static final Integer REQUEST_PARAMS_MAX_LENGTH = 8000;
 
     /**
      * {@link #resultMsg} 的最大长度
+     *
+     * @since 1.0.0
      */
     public static final Integer RESULT_MSG_MAX_LENGTH = 512;
 
     /**
-     * 编号
+     * 编号。
+     *
+     * @since 1.0.0
      */
     @TableId
     private Long id;
     /**
-     * 链路追踪编号
+     * 链路追踪编号。
      *
      * 一般来说，通过链路追踪编号，可以将访问日志，错误日志，链路追踪日志，logger 打印日志等，结合在一起，从而进行排错。
+     *
+     * @since 1.0.0
      */
     private String traceId;
     /**
-     * 用户编号
+     * 用户编号。
+     *
+     * @since 1.0.0
      */
     private Long userId;
     /**
-     * 用户类型
+     * 用户类型。
      *
      * 枚举 {@link UserTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer userType;
     /**
-     * 应用名
+     * 应用名。
      *
      * 目前读取 `spring.application.name` 配置项
+     *
+     * @since 1.0.0
      */
     private String applicationName;
 
     // ========== 请求相关字段 ==========
 
     /**
-     * 请求方法名
+     * 请求方法名。
+     *
+     * @since 1.0.0
      */
     private String requestMethod;
     /**
-     * 访问地址
+     * 访问地址。
+     *
+     * @since 1.0.0
      */
     private String requestUrl;
     /**
-     * 请求参数
+     * 请求参数。
      *
      * query: Query String
      * body: Quest Body
+     *
+     * @since 1.0.0
      */
     private String requestParams;
     /**
-     * 响应结果
+     * 响应结果。
+     *
+     * @since 1.0.0
      */
     private String responseBody;
     /**
-     * 用户 IP
+     * 用户 IP。
+     *
+     * @since 1.0.0
      */
     private String userIp;
     /**
-     * 浏览器 UA
+     * 浏览器 UA。
+     *
+     * @since 1.0.0
      */
     private String userAgent;
 
     // ========== 执行相关字段 ==========
 
     /**
-     * 操作模块
+     * 操作模块。
+     *
+     * @since 1.0.0
      */
     private String operateModule;
     /**
-     * 操作名
+     * 操作名。
+     *
+     * @since 1.0.0
      */
     private String operateName;
     /**
-     * 操作分类
+     * 操作分类。
      *
      * 枚举 {@link OperateTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer operateType;
 
     /**
-     * 开始请求时间
+     * 开始请求时间。
+     *
+     * @since 1.0.0
      */
     private LocalDateTime beginTime;
     /**
-     * 结束请求时间
+     * 结束请求时间。
+     *
+     * @since 1.0.0
      */
     private LocalDateTime endTime;
     /**
-     * 执行时长，单位：毫秒
+     * 执行时长，单位：毫秒。
+     *
+     * @since 1.0.0
      */
     private Integer duration;
 
     /**
-     * 结果码
+     * 结果码。
      *
      * 目前使用的 {@link CommonResult#getCode()} 属性
+     *
+     * @since 1.0.0
      */
     private Integer resultCode;
     /**
-     * 结果提示
+     * 结果提示。
      *
      * 目前使用的 {@link CommonResult#getMsg()} 属性
+     *
+     * @since 1.0.0
      */
     private String resultMsg;
 

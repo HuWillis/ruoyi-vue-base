@@ -31,31 +31,49 @@ import java.util.Map;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 基于固定 sheet 实现下拉框
+ * 基于固定 sheet 实现下拉框。
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class SelectSheetWriteHandler implements SheetWriteHandler {
 
     /**
-     * 数据起始行从 0 开始
+     * 数据起始行从 0 开始。
      *
      * 约定：本项目第一行有标题所以从 1 开始如果您的 Excel 有多行标题请自行更改
+     *
+     * @since 1.0.0
      */
     public static final int FIRST_ROW = 1;
     /**
-     * 下拉列需要创建下拉框的行数，默认两千行如需更多请自行调整
+     * 下拉列需要创建下拉框的行数，默认两千行如需更多请自行调整。
+     *
+     * @since 1.0.0
      */
     public static final int LAST_ROW = 2000;
 
+    /**
+     * 字典工作表名称。
+     *
+     * @since 1.0.0
+     */
     private static final String DICT_SHEET_NAME = "字典sheet";
 
     /**
-     * key: 列 value: 下拉数据源
+     * key: 列 value: 下拉数据源。
+     *
+     * @since 1.0.0
      */
     private final Map<Integer, List<String>> selectMap = new HashMap<>();
 
+    /**
+     * 创建 SelectSheetWriteHandler 实例并初始化表头信息。
+     *
+     * @param head 表头信息
+     * @since 1.0.0
+     */
     public SelectSheetWriteHandler(Class<?> head) {
         // 解析下拉数据
         int colIndex = 0;
@@ -85,11 +103,13 @@ public class SelectSheetWriteHandler implements SheetWriteHandler {
     }
 
     /**
-     * 判断字段是否是静态的、最终的、 transient 的
+     * 判断字段是否是静态的、最终的、 transient 的。
+     *
      * 原因：Fesod 默认是忽略 static final 或 transient 的字段，所以需要判断
      *
      * @param field 字段
      * @return 是否是静态的、最终的、transient 的
+     * @since 1.0.0
      */
     private boolean isStaticFinalOrTransient(Field field) {
         return (Modifier.isStatic(field.getModifiers()) && Modifier.isFinal(field.getModifiers()))
@@ -98,10 +118,11 @@ public class SelectSheetWriteHandler implements SheetWriteHandler {
 
 
     /**
-     * 获得下拉数据，并添加到 {@link #selectMap} 中
+     * 获取下拉数据，并添加到 {@link #selectMap} 中。
      *
      * @param colIndex 列索引
-     * @param field    字段
+     * @param field 字段
+     * @since 1.0.0
      */
     private void getSelectDataList(int colIndex, Field field) {
         ExcelColumnSelect columnSelect = field.getAnnotation(ExcelColumnSelect.class);
@@ -123,6 +144,11 @@ public class SelectSheetWriteHandler implements SheetWriteHandler {
         selectMap.put(colIndex, function.getOptions());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void afterSheetCreate(WriteWorkbookHolder writeWorkbookHolder, WriteSheetHolder writeSheetHolder) {
         if (CollUtil.isEmpty(selectMap)) {
@@ -159,7 +185,13 @@ public class SelectSheetWriteHandler implements SheetWriteHandler {
     }
 
     /**
-     * 设置单元格下拉选择
+     * 设置单元格下拉选择。
+     *
+     * @param writeSheetHolder 保存当前工作表及写入上下文的对象
+     * @param workbook 工作簿
+     * @param helper 辅助类
+     * @param keyValue Key Value 的键值对
+     * @since 1.0.0
      */
     private static void setColumnSelect(WriteSheetHolder writeSheetHolder, Workbook workbook, DataValidationHelper helper,
                                         KeyValue<Integer, List<String>> keyValue) {

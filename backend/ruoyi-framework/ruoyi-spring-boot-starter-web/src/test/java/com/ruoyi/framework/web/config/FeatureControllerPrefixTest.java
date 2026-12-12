@@ -10,8 +10,19 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * 验证 FeatureControllerPrefix 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 class FeatureControllerPrefixTest {
 
+    /**
+     * 核对 featureFirstControllersKeepDistinctChannelPrefixes 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void featureFirstControllersKeepDistinctChannelPrefixes() {
         try (AnnotationConfigWebApplicationContext context = new AnnotationConfigWebApplicationContext()) {

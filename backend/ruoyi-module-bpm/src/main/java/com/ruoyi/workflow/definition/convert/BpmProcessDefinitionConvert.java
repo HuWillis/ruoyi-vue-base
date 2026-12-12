@@ -24,15 +24,32 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Bpm 流程定义的 Convert
+ * Bpm 流程定义的对象转换器。
  *
- * @author yunlong.li
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Mapper
 public interface BpmProcessDefinitionConvert {
 
+    /**
+     * 由 MapStruct 创建的共享转换器。
+     *
+     * @since 1.0.0
+     */
     BpmProcessDefinitionConvert INSTANCE = Mappers.getMapper(BpmProcessDefinitionConvert.class);
 
+    /**
+     * 构建流程定义分页。
+     *
+     * @param page 分页信息
+     * @param deploymentMap 部署映射表
+     * @param processDefinitionInfoMap 流程定义信息映射表
+     * @param formMap 表单映射表
+     * @param categoryMap 分类映射表
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     default PageResult<BpmProcessDefinitionRespVO> buildProcessDefinitionPage(PageResult<ProcessDefinition> page,
                                                                               Map<String, Deployment> deploymentMap,
                                                                               Map<String, BpmProcessDefinitionInfoDO> processDefinitionInfoMap,
@@ -42,6 +59,17 @@ public interface BpmProcessDefinitionConvert {
         return new PageResult<>(list, page.getTotal());
     }
 
+    /**
+     * 构建流程定义列表。
+     *
+     * @param list 数据列表
+     * @param deploymentMap 部署映射表
+     * @param processDefinitionInfoMap 流程定义信息映射表
+     * @param formMap 表单映射表
+     * @param categoryMap 分类映射表
+     * @return 管理端流程定义列表
+     * @since 1.0.0
+     */
     default List<BpmProcessDefinitionRespVO> buildProcessDefinitionList(List<ProcessDefinition> list,
                                                                         Map<String, Deployment> deploymentMap,
                                                                         Map<String, BpmProcessDefinitionInfoDO> processDefinitionInfoMap,
@@ -62,6 +90,18 @@ public interface BpmProcessDefinitionConvert {
         return result;
     }
 
+    /**
+     * 构建流程定义。
+     *
+     * @param definition 定义
+     * @param deployment 部署
+     * @param processDefinitionInfo BPM 流程定义的扩展信息
+     * @param form BPM 工作流的表单定义
+     * @param category BPM 流程分类持久化对象
+     * @param bpmnModel BPMN模型
+     * @return 流程定义
+     * @since 1.0.0
+     */
     default BpmProcessDefinitionRespVO buildProcessDefinition(ProcessDefinition definition,
                                                               Deployment deployment,
                                                               BpmProcessDefinitionInfoDO processDefinitionInfo,
@@ -93,6 +133,13 @@ public interface BpmProcessDefinitionConvert {
         return respVO;
     }
 
+    /**
+     * 将源对象的属性写入目标对象。
+     *
+     * @param from BPM 流程定义的扩展信息
+     * @param to 管理端流程定义
+     * @since 1.0.0
+     */
     @Mapping(source = "from.id", target = "to.id", ignore = true)
     void copyTo(BpmProcessDefinitionInfoDO from, @MappingTarget BpmProcessDefinitionRespVO to);
 

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Launch the packaged backend with ignored local environment settings."""
+"""读取本地环境参数，使用已有的后端 JAR 启动应用，外部环境变量优先。
+
+@author HuWillis
+@since 1.0.0
+"""
 from pathlib import Path
 import os
 import subprocess

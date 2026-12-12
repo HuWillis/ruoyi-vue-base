@@ -20,21 +20,53 @@ import org.mapstruct.factory.Mappers;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 转换代码生成相关的数据对象。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Mapper
 public interface CodegenConvert {
 
+    /**
+     * 由 MapStruct 创建的共享转换器。
+     *
+     * @since 1.0.0
+     */
     CodegenConvert INSTANCE = Mappers.getMapper(CodegenConvert.class);
 
     // ========== TableInfo 相关 ==========
 
+    /**
+     * 转换源对象并映射目标字段。
+     *
+     * @param bean 目标实例
+     * @return 代码生成 table 表定义
+     * @since 1.0.0
+     */
     @Mappings({
             @Mapping(source = "name", target = "tableName"),
             @Mapping(source = "comment", target = "tableComment"),
     })
     CodegenTableDO convert(TableInfo bean);
 
+    /**
+     * 将源数据逐项转换为列表。
+     *
+     * @param list 数据列表
+     * @return 代码生成 column 字段定义列表
+     * @since 1.0.0
+     */
     List<CodegenColumnDO> convertList(List<TableField> list);
 
+    /**
+     * 转换源对象并映射目标字段。
+     *
+     * @param bean 目标实例
+     * @return 代码生成 column 字段定义
+     * @since 1.0.0
+     */
     @Mappings({
             @Mapping(source = "name", target = "columnName"),
             @Mapping(source = "metaInfo.jdbcType", target = "dataType", qualifiedByName = "getDataType"),
@@ -46,6 +78,13 @@ public interface CodegenConvert {
     })
     CodegenColumnDO convert(TableField bean);
 
+    /**
+     * 获取数据类型。
+     *
+     * @param jdbcType 数据库字段类型
+     * @return 数据类型
+     * @since 1.0.0
+     */
     @Named("getDataType")
     default String getDataType(JdbcType jdbcType) {
         return jdbcType.name();
@@ -53,6 +92,14 @@ public interface CodegenConvert {
 
     // ========== 其它 ==========
 
+    /**
+     * 转换源对象并映射目标字段。
+     *
+     * @param table 代码生成 table 表定义
+     * @param columns 列
+     * @return 管理端代码生成表和字段的明细
+     * @since 1.0.0
+     */
     default CodegenDetailRespVO convert(CodegenTableDO table, List<CodegenColumnDO> columns) {
         CodegenDetailRespVO respVO = new CodegenDetailRespVO();
         respVO.setTable(BeanUtils.toBean(table, CodegenTableRespVO.class));
@@ -60,6 +107,13 @@ public interface CodegenConvert {
         return respVO;
     }
 
+    /**
+     * 转换源对象并映射目标字段。
+     *
+     * @param codes 编码
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     default List<CodegenPreviewRespVO> convert(Map<String, String> codes) {
         return CollectionUtils.convertList(codes.entrySet(),
                 entry -> new CodegenPreviewRespVO().setFilePath(entry.getKey()).setCode(entry.getValue()));

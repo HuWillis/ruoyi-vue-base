@@ -11,17 +11,28 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.socket.WebSocketSession;
 
 /**
- * WebSocket 示例：单发消息
+ * WebSocket 示例：单发消息。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 public class DemoWebSocketMessageListener implements WebSocketMessageListener<DemoSendMessage> {
 
+    /**
+     * WebSocket消息发送器。
+     *
+     * @since 1.0.0
+     */
     @SuppressWarnings("SpringJavaAutowiredFieldsWarningInspection")
     @Autowired(required = false) // 由于 ruoyi.websocket.enable 配置项，可以关闭 WebSocket 的功能，所以这里只能不强制注入
     private WebSocketMessageSender webSocketMessageSender;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void onMessage(WebSocketSession session, DemoSendMessage message) {
         Long fromUserId = WebSocketFrameworkUtils.getLoginUserId(session);
@@ -40,6 +51,11 @@ public class DemoWebSocketMessageListener implements WebSocketMessageListener<De
                 "demo-message-receive", toMessage);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String getType() {
         return "demo-message-send";

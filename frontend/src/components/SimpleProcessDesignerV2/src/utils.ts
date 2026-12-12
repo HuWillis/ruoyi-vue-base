@@ -6,7 +6,14 @@ import {
   TABLE_FORM_TYPE
 } from '@/components/FormCreate/src/utils'
 
-// 获取条件节点默认的名称
+/**
+ * 获取条件节点默认的名称。
+ *
+ * @param index - 当前位置索引
+ * @param defaultFlow - 默认连线
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 export const getDefaultConditionNodeName = (
   index: number,
   defaultFlow: boolean | undefined
@@ -17,7 +24,14 @@ export const getDefaultConditionNodeName = (
   return '条件' + (index + 1)
 }
 
-// 获取包容分支条件节点默认的名称
+/**
+ * 获取包容分支条件节点默认的名称。
+ *
+ * @param index - 当前位置索引
+ * @param defaultFlow - 默认连线
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 export const getDefaultInclusiveConditionNodeName = (
   index: number,
   defaultFlow: boolean | undefined
@@ -28,6 +42,13 @@ export const getDefaultInclusiveConditionNodeName = (
   return '包容条件' + (index + 1)
 }
 
+/**
+ * 将时长换算为指定单位。
+ *
+ * @param strTimeUnit - 字符串时间单位
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 export const convertTimeUnit = (strTimeUnit: string) => {
   if (strTimeUnit === 'M') {
     return TimeUnitType.MINUTE
@@ -41,6 +62,13 @@ export const convertTimeUnit = (strTimeUnit: string) => {
   return TimeUnitType.HOUR
 }
 
+/**
+ * 获取审批类型文字。
+ *
+ * @param approveType - 审批类型
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 export const getApproveTypeText = (approveType: ApproveType): string => {
   let approveTypeText = ''
   APPROVE_TYPE.forEach((item) => {
@@ -52,21 +80,36 @@ export const getApproveTypeText = (approveType: ApproveType): string => {
   return approveTypeText
 }
 
-/** 子表单子字段的权限标识：子表单字段.子字段，区分不同子表单中的同名字段 */
+/**
+ * 子表单子字段的权限标识：子表单字段.子字段，区分不同子表单中的同名字段。
+ *
+ * @param subFormField - 子表表单字段
+ * @param field - 绑定的数据字段
+ * @returns 子表单子字段的权限标识：子表单字段.子字段，区分不同子表单中的同名字段
+ * @since 1.0.0
+ */
 export const getSubFieldPermissionField = (subFormField: string, field: string) => {
   return `${subFormField}.${field}`
 }
 
-/** 是否为子表单子字段的权限标识 */
+/**
+ * 是否为子表单子字段的权限标识。
+ *
+ * @param field - 绑定的数据字段
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 export const isSubFieldPermissionField = (field: string) => {
   return field.includes('.')
 }
 
 /**
- * 获得子表单子字段的实际权限：未单独设置时继承子表单，子表单的权限是上限
+ * 获得子表单子字段的实际权限：未单独设置时继承子表单，子表单的权限是上限。
  *
- * @param subFormPermission 子表单的权限
- * @param permission 子字段的权限，未单独设置时为空
+ * @param subFormPermission - 子表单的权限
+ * @param permission - 子字段的权限，未单独设置时为空
+ * @returns 子表单子字段的实际权限：未单独设置时继承子表单，子表单的权限是上限
+ * @since 1.0.0
  */
 export const getSubFieldPermission = (subFormPermission?: string, permission?: string) => {
   if (subFormPermission === FieldPermissionType.NONE) {
@@ -78,7 +121,13 @@ export const getSubFieldPermission = (subFormPermission?: string, permission?: s
   return permission ?? subFormPermission
 }
 
-/** 表单规则中，是否包含子表单 */
+/**
+ * 表单规则中，是否包含子表单。
+ *
+ * @param rules - 校验规则
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 export const hasSubForm = (rules: Array<Record<string, any>>): boolean => {
   return rules.some(
     (rule) => isSubForm(rule) || (Array.isArray(rule?.children) && hasSubForm(rule.children))
@@ -86,14 +135,14 @@ export const hasSubForm = (rules: Array<Record<string, any>>): boolean => {
 }
 
 /**
- * 将子表单的子字段权限写入表单规则。需要在 form-create 渲染前调用，新增的行沿用同一份规则
- *
+ * 将子表单的子字段权限写入表单规则。需要在 form-create 渲染前调用，新增的行沿用同一份规则。
  * 1. 只读：禁用，并去掉校验，避免阻断提交
  * 2. 隐藏：组件隐藏，但仍保留在每一行中，避免提交、删行时丢失或错位已有的值
  * 3. 子字段都隐藏时，隐藏整个子表单
  *
- * @param rules 表单规则
- * @param fieldsPermission 表单字段权限
+ * @param rules - 表单规则
+ * @param fieldsPermission - 表单字段权限
+ * @since 1.0.0
  */
 export const applySubFormsPermission = (
   rules: Array<Record<string, any>>,
@@ -112,6 +161,13 @@ export const applySubFormsPermission = (
   })
 }
 
+/**
+ * 应用子表表单权限。
+ *
+ * @param rule - 校验规则
+ * @param fieldsPermission - 字段权限
+ * @since 1.0.0
+ */
 const applySubFormPermission = (
   rule: Record<string, any>,
   fieldsPermission: Record<string, string>
@@ -149,7 +205,10 @@ const applySubFormPermission = (
 }
 
 /**
- * 表格表单：字段都隐藏的列移出表头，字段放到首列中隐藏保留；字段都不可编辑的列，去掉表头必填标记
+ * 表格表单：字段都隐藏的列移出表头，字段放到首列中隐藏保留；字段都不可编辑的列，去掉表头必填标记。
+ *
+ * @param rule - 校验规则
+ * @since 1.0.0
  */
 const updateTableFormColumns = (rule: Record<string, any>) => {
   const hiddenRules: Array<Record<string, any>> = []

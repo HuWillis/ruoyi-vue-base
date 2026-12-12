@@ -29,12 +29,20 @@ import { BpmModelType } from '@/utils/constants'
 import BpmModelEditor from './editor/index.vue'
 import SimpleModelDesign from '../../simple/SimpleModelDesign.vue'
 
-// 创建本地数据副本
+/**
+ * 创建本地数据副本。
+ *
+ * @since 1.0.0
+ */
 const modelData = defineModel<any>()
 
 const processData = inject('processData') as Ref
 
-/** 表单校验 */
+/**
+ * 根据当前规则校验输入。
+ *
+ * @since 1.0.0
+ */
 const validate = async () => {
   try {
     // 获取最新的流程数据
@@ -46,7 +54,12 @@ const validate = async () => {
     throw error
   }
 }
-/** 处理设计器保存成功 */
+/**
+ * 处理设计器保存成功。
+ *
+ * @param data - 当前数据项
+ * @since 1.0.0
+ */
 const handleDesignSuccess = async (data?: any) => {
   if (data) {
     // 创建新的对象以触发响应式更新
@@ -62,7 +75,11 @@ const handleDesignSuccess = async (data?: any) => {
   }
 }
 
-/** 是否显示设计器 */
+/**
+ * 是否显示设计器。
+ *
+ * @since 1.0.0
+ */
 const showDesigner = computed(() => {
   return Boolean(modelData.value?.key && modelData.value?.name)
 })

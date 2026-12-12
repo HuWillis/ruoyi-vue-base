@@ -86,15 +86,35 @@
 import HttpRequestParamSetting from './HttpRequestParamSetting.vue'
 import { useFormFields } from '../../node'
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前配置项。
+   *
+   * @since 1.0.0
+   */
   setting: {
     type: Object,
     required: true
   },
+  /**
+   * 响应启用。
+   *
+   * @since 1.0.0
+   */
   responseEnable: {
     type: Boolean,
     required: true
   },
+  /**
+   * 表单项前缀。
+   *
+   * @since 1.0.0
+   */
   formItemPrefix: {
     type: String,
     required: true
@@ -112,7 +132,12 @@ watch(
 /** 流程表单字段 */
 const formFields = useFormFields()
 
-/** 添加 HTTP 请求返回值设置项 */
+/**
+ * 添加 HTTP 请求返回值设置项。
+ *
+ * @param responseSetting - 响应处理设置
+ * @since 1.0.0
+ */
 const addHttpResponseSetting = (responseSetting: Record<string, string>[]) => {
   responseSetting.push({
     key: '',
@@ -120,7 +145,13 @@ const addHttpResponseSetting = (responseSetting: Record<string, string>[]) => {
   })
 }
 
-/** 删除 HTTP 请求返回值设置项 */
+/**
+ * 删除 HTTP 请求返回值设置项。
+ *
+ * @param responseSetting - 响应处理设置
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const deleteHttpResponseSetting = (responseSetting: Record<string, string>[], index: number) => {
   responseSetting.splice(index, 1)
 }

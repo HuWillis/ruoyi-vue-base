@@ -18,22 +18,34 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * 验证 CodegenBuilder 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 public class CodegenBuilderTest extends BaseMockitoUnitTest {
 
+    /**
+     * 代码生成构建器。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private CodegenBuilder codegenBuilder;
 
+    /**
+     * 核对 buildTable 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildTable() {
-        // 准备参数
         TableInfo tableInfo = mock(TableInfo.class);
-        // mock 方法
         when(tableInfo.getName()).thenReturn("system_user");
         when(tableInfo.getComment()).thenReturn("用户");
 
-        // 调用
         CodegenTableDO table = codegenBuilder.buildTable(tableInfo);
-        // 断言
         assertEquals("system_user", table.getTableName());
         assertEquals("用户", table.getTableComment());
         assertEquals("system", table.getModuleName());
@@ -42,13 +54,16 @@ public class CodegenBuilderTest extends BaseMockitoUnitTest {
         assertEquals("用户", table.getClassComment());
     }
 
+    /**
+     * 验证 buildColumns 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildColumns() {
-        // 准备参数
         Long tableId = randomLongId();
         TableField tableField = mock(TableField.class);
         List<TableField> tableFields = Collections.singletonList(tableField);
-        // mock 方法
         TableField.MetaInfo metaInfo = mock(TableField.MetaInfo.class);
         when(tableField.getMetaInfo()).thenReturn(metaInfo);
         when(metaInfo.getJdbcType()).thenReturn(JdbcType.BIGINT);
@@ -60,9 +75,7 @@ public class CodegenBuilderTest extends BaseMockitoUnitTest {
         when(tableField.getName()).thenReturn("id2");
         when(tableField.getPropertyName()).thenReturn("id");
 
-        // 调用
         List<CodegenColumnDO> columns = codegenBuilder.buildColumns(tableId, tableFields);
-        // 断言
         assertEquals(1, columns.size());
         CodegenColumnDO column = columns.get(0);
         assertEquals(tableId, column.getTableId());
@@ -84,6 +97,11 @@ public class CodegenBuilderTest extends BaseMockitoUnitTest {
         assertEquals("input", column.getHtmlType());
     }
 
+    /**
+     * 验证 sanitizeComment 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSanitizeComment() {
         // 1. null / 空字符串：原样返回

@@ -29,6 +29,12 @@ import java.util.List;
 import static com.ruoyi.common.model.CommonResult.success;
 import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
+/**
+ * 管理端用户个人中心接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 用户个人中心")
 @RestController("userProfileController")
 @RequestMapping("/system/user/profile")
@@ -36,20 +42,53 @@ import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getL
 @Slf4j
 public class AdminUserProfileController {
 
+    /**
+     * 后台用户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserService userService;
+    /**
+     * 部门服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DeptService deptService;
+    /**
+     * 岗位服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PostService postService;
+    /**
+     * 权限服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PermissionService permissionService;
+    /**
+     * 角色服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RoleService roleService;
 
+    /**
+     * 获取登录用户信息。
+     *
+     * 关闭数据权限，避免只查看自己时，查询不到部门。
+     *
+     * @return 登录用户信息
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得登录用户信息")
-    @DataPermission(enable = false) // 关闭数据权限，避免只查看自己时，查询不到部门。
+    @DataPermission(enable = false)
     public CommonResult<UserProfileRespVO> getUserProfile() {
         // 获得用户基本信息
         AdminUserDO user = userService.getUser(getLoginUserId());
@@ -62,6 +101,13 @@ public class AdminUserProfileController {
         return success(UserConvert.INSTANCE.convert(user, userRoles, dept, posts));
     }
 
+    /**
+     * 修改用户个人信息。
+     *
+     * @param reqVO 管理端用户个人信息更新
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "修改用户个人信息")
     public CommonResult<Boolean> updateUserProfile(@Valid @RequestBody UserProfileUpdateReqVO reqVO) {
@@ -69,6 +115,13 @@ public class AdminUserProfileController {
         return success(true);
     }
 
+    /**
+     * 修改用户个人密码。
+     *
+     * @param reqVO 管理端用户个人中心更新密码
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update-password")
     @Operation(summary = "修改用户个人密码")
     public CommonResult<Boolean> updateUserProfilePassword(@Valid @RequestBody UserProfileUpdatePasswordReqVO reqVO) {

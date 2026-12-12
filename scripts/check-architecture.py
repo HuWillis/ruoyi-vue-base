@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Check the package boundaries approved for this modular monolith; no third-party tools required."""
+"""检查 Java 包路径、模块依赖和控制器命名，仅读取源码。
+
+@author HuWillis
+@since 1.0.0
+"""
 from pathlib import Path
 import re
 import sys
@@ -13,6 +17,10 @@ FEATURE_MODULES = {'system', 'infra', 'workflow'}
 
 
 def check():
+    """汇总源码中违反工程边界的声明。符合规范时返回 0，存在违规时返回 1。
+
+    @since 1.0.0
+    """
     errors = []
     count = 0
     for path in sorted((ROOT / 'backend').rglob('*.java')):
@@ -41,7 +49,7 @@ def check():
             continue
         namespace = 'framework' if relative.parts[1] == 'ruoyi-framework' else MODULES.get(relative.parts[1])
         if package == 'org.springframework.messaging.handler.invocation' and path.name == 'InvocableHandlerMethod.java':
-            # Existing upstream Spring compatibility override must keep its external package.
+            # 兼容上游 Spring 的覆盖类必须保留框架原有包名。
             namespace = None
         if namespace and not (package == f'com.ruoyi.{namespace}' or package.startswith(f'com.ruoyi.{namespace}.')):
             errors.append(f'{relative}: source belongs to the wrong module namespace')

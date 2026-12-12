@@ -28,15 +28,66 @@ import { isUrl } from '@/utils/is'
 
 defineOptions({ name: 'IframeComponent' })
 
+/**
+ * 组件接收的属性。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface Props {
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue?: string
+  /**
+   * 访问地址。
+   *
+   * @since 1.0.0
+   */
   url?: string
+  /**
+   * 显示高度。
+   *
+   * @since 1.0.0
+   */
   height?: string
+  /**
+   * 显示宽度。
+   *
+   * @since 1.0.0
+   */
   width?: string
+  /**
+   * 内嵌页面的边框设置。
+   *
+   * @since 1.0.0
+   */
   frameborder?: string
+  /**
+   * 是否启用 allowfullscreen。
+   *
+   * @since 1.0.0
+   */
   allowfullscreen?: boolean
+  /**
+   * 是否正在加载。
+   *
+   * @since 1.0.0
+   */
   loading?: 'eager' | 'lazy'
+  /**
+   * 内嵌页面的沙箱限制。
+   *
+   * @since 1.0.0
+   */
   sandbox?: string
+  /**
+   * 表单设计器注入的上下文。
+   *
+   * @since 1.0.0
+   */
   formCreateInject?: any
 }
 
@@ -51,10 +102,20 @@ const props = withDefaults(defineProps<Props>(), {
   sandbox: ''
 })
 
-const displayUrl = computed(() => props.url || props.modelValue || '') // 显示的 URL（优先使用 url prop，其次使用 modelValue）
+/**
+ * 显示的 URL（优先使用 url prop，其次使用 modelValue）
+ *
+ * @since 1.0.0
+ */
+const displayUrl = computed(() => props.url || props.modelValue || '')
+/**
+ * 是否显示预览。
+ *
+ * @since 1.0.0
+ */
 const showPreview = computed(() => {
   return displayUrl.value && isUrl(displayUrl.value)
-}) // 是否显示预览
+})
 </script>
 
 <style scoped>

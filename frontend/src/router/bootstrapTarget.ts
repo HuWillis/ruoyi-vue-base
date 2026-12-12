@@ -9,9 +9,30 @@ import type {
 // failed 为 true 表示加载失败、跳转登录页，否则为加载成功后回到原目标
 const bootstrapTargets = new WeakMap<
   RouteLocationNormalized,
-  { location: RouteLocationRaw; failed: boolean }
+  {
+    /**
+     * 页面跳转目标。
+     *
+     * @since 1.0.0
+     */
+    location: RouteLocationRaw
+    /**
+     * 失败的。
+     *
+     * @since 1.0.0
+     */
+    failed: boolean
+  }
 >()
 
+/**
+ * 更新 BootstrapTarget 配置。
+ *
+ * @param to - 目标路由
+ * @param location - 页面跳转目标
+ * @param failed - 失败的
+ * @since 1.0.0
+ */
 export const setBootstrapTarget = (
   to: RouteLocationNormalized,
   location: RouteLocationRaw,
@@ -20,7 +41,14 @@ export const setBootstrapTarget = (
   bootstrapTargets.set(to, { location, failed })
 }
 
-// 取出并移除导航的跳转目标；onlyFailed 时只取加载失败的目标，加载成功的目标留给 beforeResolve
+/**
+ * 取出并移除导航的跳转目标；onlyFailed 时只取加载失败的目标，加载成功的目标留给 beforeResolve。
+ *
+ * @param to - 目标路由
+ * @param onlyFailed - 是否仅处理失败项
+ * @returns 类型为 `RouteLocationRaw | undefined` 的结果
+ * @since 1.0.0
+ */
 export const consumeBootstrapTarget = (
   to: RouteLocationNormalized,
   onlyFailed = false
@@ -33,13 +61,25 @@ export const consumeBootstrapTarget = (
 
 // 加载失败时尽早跳转登录页：路由记录的 beforeEnter 在 Vue Router 对 beforeEach 等守卫的取消检查之后、
 // 加载目标页面组件之前执行，已被新导航取代的旧导航走不到这里；也不会先加载原目标的懒加载页面，
-// 避免该页面加载失败时中断跳转、丢失登录页的 redirect。没有新进入的路由记录时由 beforeResolve 跳转
+/**
+ * 避免该页面加载失败时中断跳转、丢失登录页的 redirect。没有新进入的路由记录时由 beforeResolve 跳转。
+ *
+ * @param to - 目标路由
+ * @returns 避免该页面加载失败时中断跳转、丢失登录页的 redirect。没有新进入的路由记录时由 beforeResolve 跳转的结果
+ * @since 1.0.0
+ */
 const bootstrapFailureGuard: NavigationGuardWithThis<undefined> = (to) => {
   return consumeBootstrapTarget(to, true)
 }
 
 // 为路由及其各级子路由加上 bootstrapFailureGuard，排在原有 beforeEnter 之前，原有守卫保持不变。
-// 返回新的路由对象，不修改传入的路由（静态路由模块还用于生成菜单）
+/**
+ * 返回新的路由对象，不修改传入的路由（静态路由模块还用于生成菜单）
+ *
+ * @param routes - 路由配置列表
+ * @returns 类型为 `RouteRecordRaw[]` 的结果
+ * @since 1.0.0
+ */
 export const withBootstrapFailureGuard = (routes: RouteRecordRaw[]): RouteRecordRaw[] => {
   return routes.map((route) => {
     const { beforeEnter, children } = route

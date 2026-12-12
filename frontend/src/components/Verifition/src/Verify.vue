@@ -69,6 +69,12 @@ export default {
     },
     imgSize: {
       type: Object,
+      /**
+       * 为 imgSize 提供未传入属性时的默认值。
+       *
+       * @returns 未指定 imgSize 时使用的值
+       * @since 1.0.0
+       */
       default() {
         return {
           width: '310px',
@@ -83,6 +89,13 @@ export default {
       type: Object
     }
   },
+  /**
+   * 初始化组件的响应式状态与事件处理器。
+   *
+   * @param props - 组件接收的属性
+   * @returns 组件渲染函数或公开给模板的状态
+   * @since 1.0.0
+   */
   setup(props) {
     const { t } = useI18n()
     const { captchaType, mode } = toRefs(props)

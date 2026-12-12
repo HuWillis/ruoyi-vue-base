@@ -12,21 +12,38 @@ import org.flowable.engine.impl.bpmn.parser.factory.DefaultActivityBehaviorFacto
 
 /**
  * 自定义的 ActivityBehaviorFactory 实现类，目的如下：
+ *
  * 1. 自定义 {@link #createUserTaskActivityBehavior(UserTask)}：实现自定义的流程任务的 assignee 负责人的分配
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Setter
 public class BpmActivityBehaviorFactory extends DefaultActivityBehaviorFactory {
 
+    /**
+     * 根据节点配置选择候选人计算策略。
+     *
+     * @since 1.0.0
+     */
     private BpmTaskCandidateInvoker taskCandidateInvoker;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public UserTaskActivityBehavior createUserTaskActivityBehavior(UserTask userTask) {
         return new BpmUserTaskActivityBehavior(userTask)
                 .setTaskCandidateInvoker(taskCandidateInvoker);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public ParallelMultiInstanceBehavior createParallelMultiInstanceBehavior(Activity activity,
                                                                              AbstractBpmnActivityBehavior behavior) {
@@ -34,6 +51,11 @@ public class BpmActivityBehaviorFactory extends DefaultActivityBehaviorFactory {
                 .setTaskCandidateInvoker(taskCandidateInvoker);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SequentialMultiInstanceBehavior createSequentialMultiInstanceBehavior(Activity activity,
                                                                                  AbstractBpmnActivityBehavior behavior) {

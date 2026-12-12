@@ -10,24 +10,40 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * 金额转换器
+ * 金额转换器。
  *
  * 金额单位：分
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class MoneyConvert implements Converter<Integer> {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Class<?> supportJavaTypeKey() {
         throw new UnsupportedOperationException("暂不支持，也不需要");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public CellDataTypeEnum supportExcelTypeKey() {
         throw new UnsupportedOperationException("暂不支持，也不需要");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public WriteCellData<String> convertToExcelData(Integer value, ExcelContentProperty contentProperty,
                                                     GlobalConfiguration globalConfiguration) {

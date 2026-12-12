@@ -23,25 +23,51 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * BPM 子流程监听器：设置流程的发起人
+ * BPM 子流程监听器：设置流程的发起人。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 @Slf4j
 public class BpmCallActivityListener implements ExecutionListener {
 
+    /**
+     * 委派表达式。
+     *
+     * @since 1.0.0
+     */
     public static final String DELEGATE_EXPRESSION = "${bpmCallActivityListener}";
 
+    /**
+     * 监听器配置。
+     *
+     * @since 1.0.0
+     */
     @Setter
     private Expression listenerConfig;
 
+    /**
+     * 流程定义接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessDefinitionService processDefinitionService;
 
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryService processInstanceQueryService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void notify(DelegateExecution execution) {
         String expressionText = listenerConfig.getExpressionText();

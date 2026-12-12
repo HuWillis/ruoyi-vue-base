@@ -40,15 +40,18 @@ import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 
 /**
- * 文件 Service 实现类
+ * 文件服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 public class FileServiceImpl implements FileService {
 
     /**
-     * 允许上传的文件类型，可按业务需要调整
+     * 允许上传的文件类型，可按业务需要调整。
+     *
+     * @since 1.0.0
      */
     private static final Set<String> ALLOWED_FILE_TYPES = Set.of(
             // 图片
@@ -71,10 +74,12 @@ public class FileServiceImpl implements FileService {
     );
 
     /**
-     * 允许上传的二进制文件后缀，例如说 IoT OTA 固件的 .bin
+     * 允许上传的二进制文件后缀，例如 IoT OTA 固件的 .bin。
      *
      * 为什么不直接放行 application/octet-stream？它也是所有未知后缀、未知内容的识别结果，放行后等于不限制类型。
      * 所以只放行这里的后缀，并且上传内容也必须识别为 application/octet-stream（不能是可执行文件、脚本、HTML 等）
+     *
+     * @since 1.0.0
      */
     private static final Set<String> ALLOWED_BINARY_EXTENSIONS = Set.of("bin");
 
@@ -82,34 +87,60 @@ public class FileServiceImpl implements FileService {
      * 上传文件的前缀，是否包含日期（yyyyMMdd）
      *
      * 目的：按照日期，进行分目录
+     *
+     * @since 1.0.0
      */
     static boolean PATH_PREFIX_DATE_ENABLE = true;
     /**
-     * 上传文件的后缀，是否启用
+     * 上传文件的后缀，是否启用。
      *
      * 算法：当前时间戳（毫秒）+ 5 位随机数；目的是保证文件的唯一性，避免覆盖
      * 定制：可按需调整成 UUID、或者其他方式
+     *
+     * @since 1.0.0
      */
     static boolean PATH_SUFFIX_TIMESTAMP_ENABLE = false;
     /**
-     * 后缀是否作为上级目录
+     * 后缀是否作为上级目录。
      *
      * true：{@code yyyyMMdd/<后缀>/原文件名.ext}；保留原文件名
      * false：{@code yyyyMMdd/原文件名_<后缀>.ext}；后缀拼到文件名
+     *
+     * @since 1.0.0
      */
     static boolean PATH_SUFFIX_AS_DIRECTORY = true;
 
+    /**
+     * 文件配置服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private FileConfigService fileConfigService;
 
+    /**
+     * 文件操作数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private FileMapper fileMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<FileDO> getFilePage(FilePageReqVO pageReqVO) {
         return fileMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SneakyThrows
     public String createFile(byte[] content, String name, String directory, String type) {
@@ -142,6 +173,11 @@ public class FileServiceImpl implements FileService {
         return url;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SneakyThrows
     public String createFile(InputStream content, long size, String name, String directory, String type) {
@@ -169,6 +205,17 @@ public class FileServiceImpl implements FileService {
         }
     }
 
+    /**
+     * 执行创建文件。
+     *
+     * @param content 内容
+     * @param size 大小
+     * @param name 名称
+     * @param directory 目录
+     * @return 处理后的字符串
+     * @throws Exception 底层调用失败时向调用方传递异常
+     * @since 1.0.0
+     */
     private String doCreateFile(InputStream content, long size, String name, String directory) throws Exception {
         // 1.1 校验文件内容非空和实际类型，不信任客户端传入的 type
         content.mark(1);
@@ -196,10 +243,11 @@ public class FileServiceImpl implements FileService {
     }
 
     /**
-     * 校验文件的实际类型：必须在允许上传的类型内，且图片、二进制文件的后缀与实际类型一致
+     * 校验文件的实际类型：必须在允许上传的类型内，且图片、二进制文件的后缀与实际类型一致。
      *
      * @param type 文件内容探测的类型
      * @param name 文件名
+     * @since 1.0.0
      */
     private void validateContentType(String type, String name) {
         String nameType = StrUtil.isNotEmpty(FileUtil.extName(name)) ? validateFileType(name) : null;
@@ -212,11 +260,12 @@ public class FileServiceImpl implements FileService {
     }
 
     /**
-     * 如果 name 没有后缀，则按文件类型补充后缀
+     * 如果 name 没有后缀，则按文件类型补充后缀。
      *
      * @param name 文件名
      * @param type 文件类型
      * @return 文件名
+     * @since 1.0.0
      */
     private static String appendExtension(String name, String type) {
         if (StrUtil.isNotEmpty(FileUtil.extName(name))) {
@@ -226,6 +275,14 @@ public class FileServiceImpl implements FileService {
         return StrUtil.isNotEmpty(extension) ? name + extension : name;
     }
 
+    /**
+     * 生成上传路径。
+     *
+     * @param name 名称
+     * @param directory 目录
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     @VisibleForTesting
     String generateUploadPath(String name, String directory) {
         // 1.1 处理 name 和 directory 的合法性
@@ -267,6 +324,11 @@ public class FileServiceImpl implements FileService {
         return name;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SneakyThrows
     public FilePresignedUrlRespVO presignPutUrl(String name, String directory) {
@@ -283,12 +345,22 @@ public class FileServiceImpl implements FileService {
                 .setPath(path).setUploadUrl(uploadUrl).setUrl(visitUrl);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String presignGetUrl(String url, Integer expirationSeconds) {
         FileClient fileClient = fileConfigService.getMasterFileClient();
         return fileClient.presignGetUrl(url, expirationSeconds);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<String> presignGetUrlList(List<String> urls, Integer expirationSeconds) {
         if (CollUtil.isEmpty(urls)) {
@@ -298,6 +370,11 @@ public class FileServiceImpl implements FileService {
         return convertList(urls, url -> fileClient.presignGetUrl(url, expirationSeconds));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createFile(FileCreateReqVO createReqVO) {
         // 1.1 校验参数的合法性
@@ -318,6 +395,13 @@ public class FileServiceImpl implements FileService {
         return file.getId();
     }
 
+    /**
+     * 校验文件类型。
+     *
+     * @param name 名称
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private String validateFileType(String name) {
         String type = FileTypeUtils.getMineType(name);
         if (!isAllowedFileType(type, name)) {
@@ -326,10 +410,26 @@ public class FileServiceImpl implements FileService {
         return type;
     }
 
+    /**
+     * 检查文件类型是否在允许范围内。
+     *
+     * @param type 类型
+     * @param name 名称
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     private static boolean isAllowedFileType(String type, String name) {
         return ALLOWED_FILE_TYPES.contains(type) || isAllowedBinaryFile(type, name);
     }
 
+    /**
+     * 检查二进制内容是否符合文件限制。
+     *
+     * @param type 类型
+     * @param name 名称
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     private static boolean isAllowedBinaryFile(String type, String name) {
         if (ObjectUtil.notEqual(type, MimeTypes.OCTET_STREAM)) {
             return false;
@@ -338,14 +438,23 @@ public class FileServiceImpl implements FileService {
         return StrUtil.isNotEmpty(extension) && ALLOWED_BINARY_EXTENSIONS.contains(extension.toLowerCase(Locale.ROOT));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public FileDO getFile(Long id) {
         return validateFileExists(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteFile(Long id) throws Exception {
-        // 1.1 校验存在
         FileDO file = validateFileExists(id);
         // 1.2 校验路径合法性，避免误删文件存储器中的其他文件
         FilePathUtils.validatePath(file.getPath());
@@ -359,6 +468,11 @@ public class FileServiceImpl implements FileService {
         fileMapper.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SneakyThrows
     public void deleteFileList(List<Long> ids) {
@@ -377,6 +491,13 @@ public class FileServiceImpl implements FileService {
         fileMapper.deleteByIds(ids);
     }
 
+    /**
+     * 校验文件是否存在。
+     *
+     * @param id 编号
+     * @return 文件表
+     * @since 1.0.0
+     */
     private FileDO validateFileExists(Long id) {
         FileDO fileDO = fileMapper.selectById(id);
         if (fileDO == null) {
@@ -385,6 +506,11 @@ public class FileServiceImpl implements FileService {
         return fileDO;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public byte[] getFileContent(Long configId, String path) throws Exception {
         // 1. 校验路径合法性
@@ -397,6 +523,11 @@ public class FileServiceImpl implements FileService {
         return client.getContent(path);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public InputStream getFileStream(Long configId, String path) throws Exception {
         // 1. 校验路径合法性
@@ -409,6 +540,11 @@ public class FileServiceImpl implements FileService {
         return client.getStream(path);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public FileDO getFileByConfigIdAndPath(Long configId, String path) {
         return fileMapper.selectLatestByConfigIdAndPath(configId, path);

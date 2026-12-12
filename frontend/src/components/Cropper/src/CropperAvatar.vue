@@ -21,13 +21,43 @@ import avatar from '@/assets/imgs/avatar.gif'
 
 defineOptions({ name: 'CropperAvatar' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 显示宽度。
+   *
+   * @since 1.0.0
+   */
   width: { type: String, default: '200px' },
+  /**
+   * 当前取值。
+   *
+   * @since 1.0.0
+   */
   value: { type: String, default: '' },
+  /**
+   * 是否显示操作按钮。
+   *
+   * @since 1.0.0
+   */
   showBtn: { type: Boolean, default: true },
+  /**
+   * 按钮文字。
+   *
+   * @since 1.0.0
+   */
   btnText: { type: String, default: '' }
 })
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:value', 'change'])
 const sourceValue = ref(props.value)
 const { getPrefixCls } = useDesign()
@@ -48,16 +78,31 @@ watch(
   }
 )
 
+/**
+ * 处理上传成功。
+ *
+ * @since 1.0.0
+ */
 function handleUploadSuccess({ source, data, filename }) {
   sourceValue.value = source
   emit('change', { source, data, filename })
   message.success(t('cropper.uploadSuccess'))
 }
 
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @since 1.0.0
+ */
 function open() {
   cropperModelRef.value.openModal()
 }
 
+/**
+ * 关闭当前面板。
+ *
+ * @since 1.0.0
+ */
 function close() {
   cropperModelRef.value.closeModal()
 }

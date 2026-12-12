@@ -37,20 +37,43 @@ import * as DeptApi from '@/api/system/dept'
 
 defineOptions({ name: 'DeptSelectForm' })
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
+  /**
+   * 确认操作事件。
+   *
+   * @since 1.0.0
+   */
   confirm: [deptList: any[]]
 }>()
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
-  // 是否严格的遵循父子不互相关联
+  /**
+   * 是否严格的遵循父子不互相关联。
+   *
+   * @since 1.0.0
+   */
   checkStrictly: {
     type: Boolean,
     default: false
   },
-  // 是否支持多选
+  /**
+   * 是否支持多选。
+   *
+   * @since 1.0.0
+   */
   multiple: {
     type: Boolean,
     default: true
@@ -58,12 +81,37 @@ const props = defineProps({
 })
 
 const treeRef = ref()
-const deptTree = ref<Tree[]>([]) // 部门树形结构
-const selectedDeptIds = ref<number[]>([]) // 选中的部门 ID 列表
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中
+/**
+ * 部门树形结构。
+ *
+ * @since 1.0.0
+ */
+const deptTree = ref<Tree[]>([])
+/**
+ * 选中的部门 ID 列表。
+ *
+ * @since 1.0.0
+ */
+const selectedDeptIds = ref<number[]>([])
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 加载或提交表单时阻止重复操作。
+ *
+ * @since 1.0.0
+ */
+const formLoading = ref(false)
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param selectedList - 已选项列表
+ * @since 1.0.0
+ */
 const open = async (selectedList?: DeptApi.DeptVO[]) => {
   resetForm()
   formLoading.value = true
@@ -86,7 +134,13 @@ const open = async (selectedList?: DeptApi.DeptVO[]) => {
   }
 }
 
-/** 处理选中状态变化 */
+/**
+ * 处理选中状态变化。
+ *
+ * @param _data - 数据
+ * @param _checked - 选中项
+ * @since 1.0.0
+ */
 const handleCheck = (_data: any, _checked: any) => {
   selectedDeptIds.value = treeRef.value.getCheckedKeys()
   if (!props.multiple && selectedDeptIds.value.length > 1) {
@@ -97,7 +151,11 @@ const handleCheck = (_data: any, _checked: any) => {
   }
 }
 
-/** 提交选择 */
+/**
+ * 校验并提交表单。
+ *
+ * @since 1.0.0
+ */
 const submitForm = async () => {
   try {
     // 获取选中的完整部门数据
@@ -109,7 +167,11 @@ const submitForm = async () => {
   }
 }
 
-/** 重置表单 */
+/**
+ * 恢复表单初始值并清除校验提示。
+ *
+ * @since 1.0.0
+ */
 const resetForm = () => {
   deptTree.value = []
   selectedDeptIds.value = []

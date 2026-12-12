@@ -5,6 +5,12 @@ import { useRenderMenuTitle } from './useRenderMenuTitle'
 import { pathResolve } from '@/utils/routerHelper'
 import { resolveDynamicPath } from '@/utils/routeParams'
 
+/**
+ * 提供渲染菜单项。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useRenderMenuItem = () => {
   const { renderMenuTitle } = useRenderMenuTitle()
 
@@ -53,6 +59,12 @@ export const useRenderMenuItem = () => {
           return (
             <ElMenuItem index={resolvedOnlyOneChildPath}>
               {{
+                /**
+                 * 为 renderMenuItem 提供未传入属性时的默认值。
+                 *
+                 * @returns 未指定 renderMenuItem 时使用的值
+                 * @since 1.0.0
+                 */
                 default: () => renderMenuTitle(onlyOneChildMeta)
               }}
             </ElMenuItem>
@@ -62,7 +74,19 @@ export const useRenderMenuItem = () => {
           return (
             <ElSubMenu index={resolvedFullPath} teleported>
               {{
+                /**
+                 * 生成当前视图标题。
+                 *
+                 * @returns 生成当前视图标题的结果
+                 * @since 1.0.0
+                 */
                 title: () => renderMenuTitle(meta),
+                /**
+                 * 为 renderMenuItem 提供未传入属性时的默认值。
+                 *
+                 * @returns 未指定 renderMenuItem 时使用的值
+                 * @since 1.0.0
+                 */
                 default: () => renderMenuItem(children, resolvedFullPath)
               }}
             </ElSubMenu>

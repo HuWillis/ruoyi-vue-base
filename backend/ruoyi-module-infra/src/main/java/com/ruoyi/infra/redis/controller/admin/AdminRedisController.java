@@ -18,14 +18,31 @@ import java.util.Properties;
 
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端Redis 监控接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - Redis 监控")
 @RestController("redisController")
 @RequestMapping("/infra/redis")
 public class AdminRedisController {
 
+    /**
+     * 字符串缓存操作模板。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
+    /**
+     * 获取 Redis 监控信息。
+     *
+     * @return Redis 监控信息
+     * @since 1.0.0
+     */
     @GetMapping("/get-monitor-info")
     @Operation(summary = "获得 Redis 监控信息")
     @PreAuthorize("@ss.hasPermission('infra:redis:get-monitor-info')")

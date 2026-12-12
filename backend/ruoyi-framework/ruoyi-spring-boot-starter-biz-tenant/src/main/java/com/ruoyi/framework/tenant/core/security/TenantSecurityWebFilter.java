@@ -24,30 +24,64 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 多租户 Security Web 过滤器
+ * 多租户 Security Web 过滤器。
+ *
  * 1. 如果是登陆的用户，校验是否有权限访问该租户，避免越权问题。
  * 2. 如果请求未带租户的编号，检查是否是忽略的 URL，否则也不允许访问。
  * 3. 校验租户是合法，例如说被禁用、到期
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class TenantSecurityWebFilter extends ApiRequestFilter {
 
+    /**
+     * 租户隔离和忽略路径配置。
+     *
+     * @since 1.0.0
+     */
     private final TenantProperties tenantProperties;
 
     /**
-     * 允许忽略租户的 URL 列表
+     * 允许忽略租户的 URL 列表。
      *
      * 目的：解决 <a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ICUQL9">修改配置会导致 @TenantIgnore Controller 接口过滤失效</>
+     *
+     * @since 1.0.0
      */
     private final Set<String> ignoreUrls;
 
+    /**
+     * 路径匹配器。
+     *
+     * @since 1.0.0
+     */
     private final AntPathMatcher pathMatcher;
 
+    /**
+     * 全局异常处理器。
+     *
+     * @since 1.0.0
+     */
     private final GlobalExceptionHandler globalExceptionHandler;
+    /**
+     * 租户框架服务。
+     *
+     * @since 1.0.0
+     */
     private final TenantFrameworkService tenantFrameworkService;
 
+    /**
+     * 创建 TenantSecurityWebFilter 实例并初始化Web配置属性、租户配置属性。
+     *
+     * @param webProperties Web配置属性
+     * @param tenantProperties 多租户配置
+     * @param ignoreUrls 参与处理的元素集合
+     * @param globalExceptionHandler 全局异常处理器
+     * @param tenantFrameworkService 租户框架服务
+     * @since 1.0.0
+     */
     public TenantSecurityWebFilter(WebProperties webProperties,
                                    TenantProperties tenantProperties,
                                    Set<String> ignoreUrls,
@@ -61,6 +95,11 @@ public class TenantSecurityWebFilter extends ApiRequestFilter {
         this.tenantFrameworkService = tenantFrameworkService;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
@@ -110,6 +149,13 @@ public class TenantSecurityWebFilter extends ApiRequestFilter {
         chain.doFilter(request, response);
     }
 
+    /**
+     * 判断当前地址是否免于租户检查。
+     *
+     * @param request 当前 HTTP 请求
+     * @return 当前地址免于租户检查时为 true，否则为 false
+     * @since 1.0.0
+     */
     private boolean isIgnoreUrl(HttpServletRequest request) {
         String apiUri = request.getRequestURI().substring(request.getContextPath().length());
         // 快速匹配，保证性能

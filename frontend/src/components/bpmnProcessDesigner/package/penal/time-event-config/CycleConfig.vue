@@ -170,7 +170,24 @@
 </template>
 <script setup>
 import { ref, watch, computed } from 'vue'
-const props = defineProps({ value: String })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
+const props = defineProps({
+  /**
+   * 当前取值。
+   *
+   * @since 1.0.0
+   */
+  value: String
+})
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['change'])
 
 const tab = ref('cron')
@@ -231,6 +248,13 @@ const cronStep = ref({
   year: [1970, 1]
 })
 
+/**
+ * 将一位数的时间分量补齐为两位。
+ *
+ * @param n - 待格式化的数值
+ * @returns 补齐前导零的时间文本
+ * @since 1.0.0
+ */
 function pad(n) {
   return n < 10 ? '0' + n : '' + n
 }
@@ -256,11 +280,22 @@ watch(
   { deep: true }
 )
 
-// 标准格式
+/**
+ * 标准格式。
+ *
+ * @since 1.0.0
+ */
 const isoStr = ref('')
 const repeat = ref(1)
 const isoDate = ref('')
 const isoDuration = ref('')
+/**
+ * 设置时长。
+ *
+ * @param type - 类型标识
+ * @param val - 输入值
+ * @since 1.0.0
+ */
 function setDuration(type, val) {
   // 组装ISO 8601字符串
   let d = isoDuration.value
@@ -269,6 +304,11 @@ function setDuration(type, val) {
   isoDuration.value = d
   updateIsoStr()
 }
+/**
+ * 向父组件发送 change 事件。
+ *
+ * @since 1.0.0
+ */
 function updateIsoStr() {
   let str = `R${repeat.value}`
   if (isoDate.value)

@@ -23,15 +23,33 @@ import java.util.List;
 
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端菜单接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 菜单")
 @RestController("menuController")
 @RequestMapping("/system/menu")
 @Validated
 public class AdminMenuController {
 
+    /**
+     * 菜单服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MenuService menuService;
 
+    /**
+     * 创建菜单。
+     *
+     * @param createReqVO 管理端菜单创建/修改
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建菜单")
     @PreAuthorize("@ss.hasPermission('system:menu:create')")
@@ -40,6 +58,13 @@ public class AdminMenuController {
         return success(menuId);
     }
 
+    /**
+     * 修改菜单。
+     *
+     * @param updateReqVO 管理端菜单创建/修改
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "修改菜单")
     @PreAuthorize("@ss.hasPermission('system:menu:update')")
@@ -48,6 +73,13 @@ public class AdminMenuController {
         return success(true);
     }
 
+    /**
+     * 删除菜单。
+     *
+     * @param id 菜单编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除菜单")
     @Parameter(name = "id", description = "菜单编号", required= true, example = "1024")
@@ -57,6 +89,13 @@ public class AdminMenuController {
         return success(true);
     }
 
+    /**
+     * 批量删除菜单。
+     *
+     * @param ids 编号列表
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除菜单")
     @Parameter(name = "ids", description = "编号列表", required = true)
@@ -66,6 +105,13 @@ public class AdminMenuController {
         return success(true);
     }
 
+    /**
+     * 获取菜单列表。
+     *
+     * @param reqVO 管理端菜单列表
+     * @return 管理端菜单信息列表
+     * @since 1.0.0
+     */
     @GetMapping("/list")
     @Operation(summary = "获取菜单列表", description = "用于【菜单管理】界面。超级管理员的查询范围不受租户套餐限制")
     @PreAuthorize("@ss.hasPermission('system:menu:query')")
@@ -75,6 +121,12 @@ public class AdminMenuController {
         return success(BeanUtils.toBean(list, MenuRespVO.class));
     }
 
+    /**
+     * 获取菜单精简信息列表。
+     *
+     * @return 管理端菜单精简信息列表
+     * @since 1.0.0
+     */
     @GetMapping({"/list-all-simple", "simple-list"})
     @Operation(summary = "获取菜单精简信息列表",
             description = "只包含被开启的菜单，用于【角色分配菜单】等功能的选项。超级管理员的查询范围不受租户套餐限制")
@@ -86,6 +138,13 @@ public class AdminMenuController {
         return success(BeanUtils.toBean(list, MenuSimpleRespVO.class));
     }
 
+    /**
+     * 获取菜单信息。
+     *
+     * @param id 菜单编号
+     * @return 菜单信息
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获取菜单信息")
     @PreAuthorize("@ss.hasPermission('system:menu:query')")

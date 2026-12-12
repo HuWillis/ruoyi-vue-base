@@ -165,17 +165,44 @@ import { BpmModelFormType } from '@/utils/constants'
 import { useFormFieldsAndStartUser } from '../../node'
 import { cloneDeep } from 'lodash-es'
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: {
     type: Object,
     required: true
   }
 })
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:modelValue'])
 const condition = computed({
+  /**
+   * 读取当前值。
+   *
+   * @returns 当前值
+   * @since 1.0.0
+   */
   get() {
     return props.modelValue
   },
+  /**
+   * 写入新的绑定值。
+   *
+   * @param newValue - 新值
+   * @since 1.0.0
+   */
   set(newValue) {
     emit('update:modelValue', newValue)
   }
@@ -183,25 +210,48 @@ const condition = computed({
 
 const formType = inject<Ref<number>>('formType') // 表单类型
 
-const isCustomForm = computed(() => formType?.value === BpmModelFormType.CUSTOM) // 是否业务表单
+/**
+ * 是否业务表单。
+ *
+ * @since 1.0.0
+ */
+const isCustomForm = computed(() => formType?.value === BpmModelFormType.CUSTOM)
 
 const fieldOptions = useFormFieldsAndStartUser() // 条件规则可选字段
 
+/**
+ * 业务表单仅提供发起人选项，其它字段可手工输入。
+ *
+ * @since 1.0.0
+ */
 const conditionFieldOptions = computed(() => {
   if (isCustomForm.value) {
     return fieldOptions.filter((field) => field.field === ProcessVariableEnum.START_USER_ID)
   }
   return fieldOptions
-}) // 业务表单仅提供发起人选项，其它字段可手工输入
+})
 
-// 表单校验规则
+/**
+ * 按字段配置的表单校验规则。
+ *
+ * @since 1.0.0
+ */
 const formRules = reactive({
   conditionType: [{ required: true, message: '配置方式不能为空', trigger: 'blur' }],
   conditionExpression: [{ required: true, message: '条件表达式不能为空', trigger: 'blur' }]
 })
-const formRef = ref() // 表单 Ref
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
+const formRef = ref()
 
-/** 切换条件配置方式 */
+/**
+ * 切换条件配置方式。
+ *
+ * @since 1.0.0
+ */
 const changeConditionType = () => {
   if (condition.value.conditionType === ConditionType.RULE) {
     if (!condition.value.conditionGroups) {
@@ -209,14 +259,35 @@ const changeConditionType = () => {
     }
   }
 }
+/**
+ * 删除条件分组。
+ *
+ * @param conditions - 分支匹配条件
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const deleteConditionGroup = (conditions, index) => {
   conditions.splice(index, 1)
 }
 
+/**
+ * 删除条件规则。
+ *
+ * @param condition - 生效条件
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const deleteConditionRule = (condition, index) => {
   condition.rules.splice(index, 1)
 }
 
+/**
+ * 添加条件规则。
+ *
+ * @param condition - 生效条件
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const addConditionRule = (condition, index) => {
   const rule = {
     opCode: '==',
@@ -226,6 +297,12 @@ const addConditionRule = (condition, index) => {
   condition.rules.splice(index + 1, 0, rule)
 }
 
+/**
+ * 添加条件分组。
+ *
+ * @param conditions - 分支匹配条件
+ * @since 1.0.0
+ */
 const addConditionGroup = (conditions) => {
   const condition = {
     and: true,
@@ -240,6 +317,12 @@ const addConditionGroup = (conditions) => {
   conditions.push(condition)
 }
 
+/**
+ * 根据当前规则校验输入。
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const validate = async () => {
   if (!formRef.value) return false
   return await formRef.value.validate()

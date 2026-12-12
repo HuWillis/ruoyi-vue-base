@@ -51,23 +51,83 @@ import MarkdownView from '@/components/MarkdownView/index.vue'
 /** Markdown 编辑器：工具栏快捷语法插入 + 编辑/预览切换 */
 defineOptions({ name: 'MarkdownEditor' })
 
+/**
+ * 工具栏操作。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface ToolbarAction {
+  /**
+   * 名称。
+   *
+   * @since 1.0.0
+   */
   name: string
+  /**
+   * 图标标识。
+   *
+   * @since 1.0.0
+   */
   icon: string
+  /**
+   * 前缀。
+   *
+   * @since 1.0.0
+   */
   prefix: string
+  /**
+   * 后缀。
+   *
+   * @since 1.0.0
+   */
   suffix: string
+  /**
+   * 未填写时的输入提示。
+   *
+   * @since 1.0.0
+   */
   placeholder: string
 }
 
 const props = withDefaults(
   defineProps<{
+    /**
+     * 双向绑定的当前值。
+     *
+     * @since 1.0.0
+     */
     modelValue?: string
+    /**
+     * 未填写时的输入提示。
+     *
+     * @since 1.0.0
+     */
     placeholder?: string
+    /**
+     * 显示高度。
+     *
+     * @since 1.0.0
+     */
     height?: string
-    // 以下预览渲染选项同 markdown-it，默认关闭；调用方按保存时的渲染选项开启，使预览与保存结果一致
+    /**
+     * 以下预览渲染选项同 markdown-it，默认关闭；调用方按保存时的渲染选项开启，使预览与保存结果一致。
+     *
+     * @since 1.0.0
+     */
     html?: boolean // 是否渲染内嵌 HTML（预览经 DOMPurify 净化）
-    linkify?: boolean // 是否自动识别链接
-    breaks?: boolean // 是否将单个换行渲染为 <br>
+    /**
+     * 是否自动识别链接。
+     *
+     * @since 1.0.0
+     */
+    linkify?: boolean
+    /**
+     * 是否将单个换行渲染为 <br>
+     *
+     * @since 1.0.0
+     */
+    breaks?: boolean
   }>(),
   {
     placeholder: '请输入 Markdown 内容',
@@ -75,7 +135,17 @@ const props = withDefaults(
   }
 )
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
+  /**
+   * 更新 modelValue 绑定值时传递的新值。
+   *
+   * @since 1.0.0
+   */
   'update:modelValue': [value: string]
 }>()
 
@@ -107,7 +177,12 @@ const toolbarActions: ToolbarAction[] = [
   { name: '无序列表', icon: 'lucide:list', prefix: '- ', suffix: '', placeholder: '列表项' }
 ]
 
-// 在光标处插入快捷语法，有选中文本时包裹选中内容，否则填入占位文字
+/**
+ * 在光标处插入快捷语法，有选中文本时包裹选中内容，否则填入占位文字。
+ *
+ * @param action - 操作标识
+ * @since 1.0.0
+ */
 const insertSyntax = async (action: ToolbarAction) => {
   const textarea = inputRef.value?.textarea
   if (!textarea) return

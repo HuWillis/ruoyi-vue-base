@@ -7,23 +7,54 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * BPM 模型的表单类型的枚举
+ * BPM 模型的表单类型的枚举。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Getter
 @AllArgsConstructor
 public enum BpmModelFormTypeEnum implements ArrayValuable<Integer> {
 
-    NORMAL(10, "流程表单"), // 对应 BpmFormDO
-    CUSTOM(20, "业务表单") // 业务自己定义的表单，自己进行数据的存储
+    /**
+     * 对应 BpmFormDO。
+     *
+     * @since 1.0.0
+     */
+    NORMAL(10, "流程表单"),
+    /**
+     * 业务自己定义的表单，自己进行数据的存储。
+     *
+     * @since 1.0.0
+     */
+    CUSTOM(20, "业务表单")
     ;
 
+    /**
+     * 供枚举校验器使用的可选值数组。
+     *
+     * @since 1.0.0
+     */
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(BpmModelFormTypeEnum::getType).toArray(Integer[]::new);
 
+    /**
+     * 类型。
+     *
+     * @since 1.0.0
+     */
     private final Integer type;
+    /**
+     * 名称。
+     *
+     * @since 1.0.0
+     */
     private final String name;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Integer[] array() {
         return ARRAYS;

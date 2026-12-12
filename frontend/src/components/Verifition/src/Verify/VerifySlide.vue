@@ -80,29 +80,69 @@ import { aesEncrypt } from './../utils/ase'
 import { resetSize } from './../utils/util'
 import { getCode, reqCheck } from '@/api/login'
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 验证码类型。
+   *
+   * @since 1.0.0
+   */
   captchaType: {
     type: String
   },
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: {
     type: String,
     default: '1'
   },
-  //弹出式pop，固定fixed
+  /**
+   * 弹出式pop，固定fixed。
+   *
+   * @since 1.0.0
+   */
   mode: {
     type: String,
     default: 'fixed'
   },
+  /**
+   * 垂直间距。
+   *
+   * @since 1.0.0
+   */
   vSpace: {
     type: Number,
     default: 5
   },
+  /**
+   * 补充说明。
+   *
+   * @since 1.0.0
+   */
   explain: {
     type: String,
     default: ''
   },
+  /**
+   * 图片尺寸。
+   *
+   * @since 1.0.0
+   */
   imgSize: {
     type: Object,
+    /**
+     * 为 imgSize 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 imgSize 时使用的值
+     * @since 1.0.0
+     */
     default() {
       return {
         width: '310px',
@@ -110,8 +150,19 @@ const props = defineProps({
       }
     }
   },
+  /**
+   * 滑块尺寸。
+   *
+   * @since 1.0.0
+   */
   blockSize: {
     type: Object,
+    /**
+     * 为 blockSize 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 blockSize 时使用的值
+     * @since 1.0.0
+     */
     default() {
       return {
         width: '50px',
@@ -119,8 +170,19 @@ const props = defineProps({
       }
     }
   },
+  /**
+   * 滑动条尺寸。
+   *
+   * @since 1.0.0
+   */
   barSize: {
     type: Object,
+    /**
+     * 为 barSize 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 barSize 时使用的值
+     * @since 1.0.0
+     */
     default() {
       return {
         width: '310px',
@@ -166,18 +228,39 @@ let secretKey = ref(''), //后端返回的ase加密秘钥
 const barArea = computed(() => {
   return proxy.$el.querySelector('.verify-bar-area')
 })
+/**
+ * 处理 Move 事件。
+ *
+ * @param e - 触发操作的事件
+ * @since 1.0.0
+ */
 const handleMove = (e) => {
   move(e)
 }
+/**
+ * 处理结束位置。
+ *
+ * @since 1.0.0
+ */
 const handleEnd = () => {
   end()
 }
+/**
+ * 移除拖动事件监听器。
+ *
+ * @since 1.0.0
+ */
 const removeDragListeners = () => {
   window.removeEventListener('touchmove', handleMove)
   window.removeEventListener('mousemove', handleMove)
   window.removeEventListener('touchend', handleEnd)
   window.removeEventListener('mouseup', handleEnd)
 }
+/**
+ * 绑定拖动事件监听器。
+ *
+ * @since 1.0.0
+ */
 const addDragListeners = () => {
   removeDragListeners()
   window.addEventListener('touchmove', handleMove)
@@ -185,6 +268,11 @@ const addDragListeners = () => {
   window.addEventListener('touchend', handleEnd)
   window.addEventListener('mouseup', handleEnd)
 }
+/**
+ * 初始化当前组件所需的数据。
+ *
+ * @since 1.0.0
+ */
 const init = () => {
   if (explain.value === '') {
     text.value = t('captcha.slide')
@@ -216,7 +304,12 @@ onMounted(() => {
 onBeforeUnmount(() => {
   removeDragListeners()
 })
-//鼠标按下
+/**
+ * 启动当前任务。
+ *
+ * @param e - 触发操作的事件
+ * @since 1.0.0
+ */
 const start = (e) => {
   e = e || window.event
   if (!e.touches) {
@@ -237,7 +330,12 @@ const start = (e) => {
     status.value = true
   }
 }
-//鼠标移动
+/**
+ * 更新目标的移动位置。
+ *
+ * @param e - 触发操作的事件
+ * @since 1.0.0
+ */
 const move = (e) => {
   e = e || window.event
   if (status.value && isEnd.value == false) {
@@ -266,7 +364,11 @@ const move = (e) => {
   }
 }
 
-//鼠标松开
+/**
+ * 鼠标松开。
+ *
+ * @since 1.0.0
+ */
 const end = () => {
   endMovetime.value = +new Date()
   //判断是否重合
@@ -328,6 +430,11 @@ const end = () => {
   }
 }
 
+/**
+ * 重新加载当前数据。
+ *
+ * @since 1.0.0
+ */
 const refresh = async () => {
   showRefresh.value = true
   finishText.value = ''
@@ -352,7 +459,11 @@ const refresh = async () => {
   }, 300)
 }
 
-// 请求背景图片和验证图片
+/**
+ * 请求背景图片和验证图片。
+ *
+ * @since 1.0.0
+ */
 const getPictrue = async () => {
   let data = {
     captchaType: captchaType.value

@@ -15,7 +15,13 @@ const pendingRequests = new Map<string, Set<AbortController>>()
 // 本能力创建的 signal，用于识别"被本能力主动取消"的错误
 const managedSignals = new WeakSet<AbortSignal>()
 
-/** 调用方是否自行管理取消（传入了 signal 或 cancelToken） */
+/**
+ * 调用方是否自行管理取消（传入了 signal 或 cancelToken）
+ *
+ * @param option - 当前选项
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 export const hasCallerCancellation = (option: Recordable): boolean => {
   return option?.signal != null || option?.cancelToken != null
 }
@@ -25,6 +31,12 @@ export const hasCallerCancellation = (option: Recordable): boolean => {
  * 取消时立即以 axios CanceledError 拒绝（axios.isCancel 判定为 true），不等待 401 刷新令牌、队列回放结束；
  * signal 已中止，之后的刷新回放在 axios 发送前即被拒绝，不会再发出原请求。
  * 无论成功、失败或取消，结束后都会注销登记并移除监听。
+ *
+ * @typeParam T - 输入数据的类型
+ * @param cancelKey - 取消键
+ * @param send - 发送
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
  */
 export const runCancellableRequest = <T>(
   cancelKey: unknown,
@@ -65,7 +77,12 @@ export const runCancellableRequest = <T>(
   })
 }
 
-/** 中止指定取消键（requestKey，未传时为 url）下所有进行中的登记请求；空键忽略，已结束的请求不再登记，重复取消无副作用 */
+/**
+ * 中止指定取消键（requestKey，未传时为 url）下所有进行中的登记请求；空键忽略，已结束的请求不再登记，重复取消无副作用。
+ *
+ * @param cancelKey - 取消键
+ * @since 1.0.0
+ */
 export const cancelRequest = (cancelKey: string | string[]) => {
   const keys = Array.isArray(cancelKey) ? cancelKey : [cancelKey]
   for (const key of keys) {
@@ -76,14 +93,23 @@ export const cancelRequest = (cancelKey: string | string[]) => {
   }
 }
 
-/** 中止全部进行中的登记请求（含取消键为空的请求） */
+/**
+ * 中止全部进行中的登记请求（含取消键为空的请求）
+ *
+ * @since 1.0.0
+ */
 export const cancelAllRequest = () => {
   for (const controllers of [...pendingRequests.values()]) {
     for (const controller of [...controllers]) controller.abort()
   }
 }
 
-/** 在异步响应处理继续后复核自己的取消状态，避免已取消的请求继续弹出业务错误提示 */
+/**
+ * 在异步响应处理继续后复核自己的取消状态，避免已取消的请求继续弹出业务错误提示。
+ *
+ * @param config - 配置选项
+ * @since 1.0.0
+ */
 export const throwIfRequestCanceled = (config: InternalAxiosRequestConfig) => {
   const signal = config.signal as AbortSignal | undefined
   if (signal?.aborted && managedSignals.has(signal)) {
@@ -93,7 +119,13 @@ export const throwIfRequestCanceled = (config: InternalAxiosRequestConfig) => {
   }
 }
 
-/** 是否为本能力创建、且已被 cancelRequest / cancelAllRequest 中止的请求错误；调用方自管 signal 的取消不在此列 */
+/**
+ * 是否为本能力创建、且已被 cancelRequest / cancelAllRequest 中止的请求错误；调用方自管 signal 的取消不在此列。
+ *
+ * @param error - 错误信息
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 export const isCanceledByRequestCancellation = (error: unknown): boolean => {
   if (!axios.isCancel(error)) return false
   const signal = (error as CanceledError<unknown>).config?.signal

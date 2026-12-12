@@ -11,40 +11,47 @@ import java.util.function.Supplier;
 import static com.ruoyi.framework.web.core.util.WebFrameworkUtils.HEADER_TENANT_ID;
 
 /**
- * 多租户 Util
+ * 多租户 Util。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class TenantUtils {
 
     /**
-     * 平台共享数据的租户编号；不是未设置租户上下文时的 null
+     * 平台共享数据的租户编号；不是未设置租户上下文时的 null。
+     *
+     * @since 1.0.0
      */
     public static final Long GLOBAL_TENANT_ID = 0L;
 
     /**
-     * 多租户开关，首次使用时读取并缓存
+     * 多租户开关，首次使用时读取并缓存。
+     *
+     * @since 1.0.0
      */
     private static final Supplier<Boolean> TENANT_ENABLE = Suppliers.memoize(
             () -> !Boolean.FALSE.equals(SpringUtil.getProperty("ruoyi.tenant.enable", Boolean.class, true)));
 
     /**
-     * 判断是否开启多租户
+     * 判断是否开启多租户。
      *
      * @return 是否开启多租户
+     * @since 1.0.0
      */
     public static boolean isTenantEnable() {
         return TENANT_ENABLE.get();
     }
 
     /**
-     * 使用指定租户，执行对应的逻辑
+     * 使用指定租户，执行对应的逻辑。
      *
      * 注意，如果当前是忽略租户的情况下，会被强制设置成不忽略租户
      * 当然，执行完成后，还是会恢复回去
      *
      * @param tenantId 租户编号
      * @param runnable 逻辑
+     * @since 1.0.0
      */
     public static void execute(Long tenantId, Runnable runnable) {
         Long oldTenantId = TenantContextHolder.getTenantId();
@@ -61,14 +68,16 @@ public class TenantUtils {
     }
 
     /**
-     * 使用指定租户，执行对应的逻辑
+     * 使用指定租户，执行对应的逻辑。
      *
      * 注意，如果当前是忽略租户的情况下，会被强制设置成不忽略租户
      * 当然，执行完成后，还是会恢复回去
      *
+     * @param <V> 值的类型
      * @param tenantId 租户编号
      * @param callable 逻辑
-     * @return 结果
+     * @return 回调的返回值
+     * @since 1.0.0
      */
     public static <V> V execute(Long tenantId, Callable<V> callable) {
         Long oldTenantId = TenantContextHolder.getTenantId();
@@ -89,9 +98,10 @@ public class TenantUtils {
     }
 
     /**
-     * 忽略租户，执行对应的逻辑
+     * 忽略租户，执行对应的逻辑。
      *
      * @param runnable 逻辑
+     * @since 1.0.0
      */
     public static void executeIgnore(Runnable runnable) {
         Boolean oldIgnore = TenantContextHolder.isIgnore();
@@ -105,10 +115,12 @@ public class TenantUtils {
     }
 
     /**
-     * 忽略租户，执行对应的逻辑
+     * 忽略租户，执行对应的逻辑。
      *
+     * @param <V> 值的类型
      * @param callable 逻辑
-     * @return 结果
+     * @return 忽略当前限制时的回调结果
+     * @since 1.0.0
      */
     public static <V> V executeIgnore(Callable<V> callable) {
         Boolean oldIgnore = TenantContextHolder.isIgnore();
@@ -124,10 +136,11 @@ public class TenantUtils {
     }
 
     /**
-     * 将多租户编号，添加到 header 中
+     * 将多租户编号，添加到 header 中。
      *
      * @param headers HTTP 请求 headers
      * @param tenantId 租户编号
+     * @since 1.0.0
      */
     public static void addTenantHeader(Map<String, String> headers, Long tenantId) {
         if (tenantId != null) {

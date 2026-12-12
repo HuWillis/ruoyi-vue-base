@@ -3,11 +3,26 @@ import Player from 'xgplayer'
 import { ref, unref, onMounted, watch, onBeforeUnmount } from 'vue'
 import 'xgplayer/dist/index.min.css'
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 访问地址。
+   *
+   * @since 1.0.0
+   */
   url: {
     type: String,
     required: true
   },
+  /**
+   * 视频封面地址。
+   *
+   * @since 1.0.0
+   */
   poster: {
     type: String,
     default: ''
@@ -18,6 +33,11 @@ const playerRef = ref<Player>()
 
 const videoEl = ref<HTMLDivElement>()
 
+/**
+ * 初始化媒体播放器。
+ *
+ * @since 1.0.0
+ */
 const intiPlayer = () => {
   if (!unref(videoEl)) return
   playerRef.value = new Player({
@@ -59,6 +79,12 @@ onBeforeUnmount(() => {
 })
 
 defineExpose({
+  /**
+   * 向父组件公开播放器控制方法。
+   *
+   * @returns 向父组件公开播放器控制方法的结果
+   * @since 1.0.0
+   */
   playerExpose: () => unref(playerRef)
 })
 </script>

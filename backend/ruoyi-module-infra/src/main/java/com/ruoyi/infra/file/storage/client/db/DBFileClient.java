@@ -13,23 +13,46 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * 基于 DB 存储的文件客户端的配置类
+ * 基于 DB 存储的文件客户端的配置类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
 
+    /**
+     * 文件内容数据访问接口。
+     *
+     * @since 1.0.0
+     */
     private FileContentMapper fileContentMapper;
 
+    /**
+     * 创建 DBFileClient 实例并初始化编号、配置项。
+     *
+     * @param id 编号
+     * @param config 配置项
+     * @since 1.0.0
+     */
     public DBFileClient(Long id, DBFileClientConfig config) {
         super(id, config);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void doInit() {
         fileContentMapper = SpringUtil.getBean(FileContentMapper.class);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String upload(byte[] content, String path, String type) {
         FileContentDO contentDO = new FileContentDO().setConfigId(getId())
@@ -39,17 +62,32 @@ public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
         return super.formatFileUrl(config.getDomain(), path);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String upload(InputStream content, long size, String path, String type) {
         // 数据库按字节数组保存文件内容，需要整体读入内存，不具备流式大文件优势
         return upload(IoUtil.readBytes(content, false), path, type);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void delete(String path) {
         fileContentMapper.deleteByConfigIdAndPath(getId(), path);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public byte[] getContent(String path) {
         List<FileContentDO> list = fileContentMapper.selectListByConfigIdAndPath(getId(), path);
@@ -61,6 +99,11 @@ public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
         return CollUtil.getLast(list).getContent();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public InputStream getStream(String path) {
         // 数据库存储没有真实文件流，读取字节数组后适配为文件流

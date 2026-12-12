@@ -13,22 +13,36 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * {@link DataPermission} 注解的拦截器
+ *
  * 1. 在执行方法前，将 @DataPermission 注解入栈
  * 2. 在执行方法后，将 @DataPermission 注解出栈
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @DataPermission // 该注解，用于 {@link DATA_PERMISSION_NULL} 的空对象
 public class DataPermissionAnnotationInterceptor implements MethodInterceptor {
 
     /**
-     * DataPermission 空对象，用于方法无 {@link DataPermission} 注解时，使用 DATA_PERMISSION_NULL 进行占位
+     * DataPermission 空对象，用于方法无 {@link DataPermission} 注解时，使用 DATA_PERMISSION_NULL 进行占位。
+     *
+     * @since 1.0.0
      */
     static final DataPermission DATA_PERMISSION_NULL = DataPermissionAnnotationInterceptor.class.getAnnotation(DataPermission.class);
 
+    /**
+     * 数据权限缓存。
+     *
+     * @since 1.0.0
+     */
     @Getter
     private final Map<MethodClassKey, DataPermission> dataPermissionCache = new ConcurrentHashMap<>();
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Object invoke(MethodInvocation methodInvocation) throws Throwable {
         // 入栈
@@ -47,6 +61,13 @@ public class DataPermissionAnnotationInterceptor implements MethodInterceptor {
         }
     }
 
+    /**
+     * 查找约束注解。
+     *
+     * @param methodInvocation 被拦截的方法调用
+     * @return 约束注解
+     * @since 1.0.0
+     */
     private DataPermission findAnnotation(MethodInvocation methodInvocation) {
         // 1. 从缓存中获取
         Method method = methodInvocation.getMethod();

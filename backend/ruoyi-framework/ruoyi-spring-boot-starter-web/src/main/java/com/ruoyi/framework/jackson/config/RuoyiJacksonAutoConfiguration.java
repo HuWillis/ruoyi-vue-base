@@ -21,12 +21,21 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
+/**
+ * 向 Jackson 注册应用共用的 JSON 序列化规则。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @AutoConfiguration(after = JacksonAutoConfiguration.class)
 @Slf4j
 public class RuoyiJacksonAutoConfiguration {
 
     /**
      * 从 Builder 源头定制（关键：使用 *ByType，避免 handledType 要求）
+     *
+     * @return 交由 Spring 管理的 Jackson2ObjectMapperBuilderCustomizer 实例
+     * @since 1.0.0
      */
     @Bean
     public Jackson2ObjectMapperBuilderCustomizer ldtEpochMillisCustomizer() {
@@ -46,6 +55,9 @@ public class RuoyiJacksonAutoConfiguration {
 
     /**
      * 以 Bean 形式暴露 Module（Boot 会自动注册到所有 ObjectMapper）
+     *
+     * @return 交由 Spring 管理的 Module 实例
+     * @since 1.0.0
      */
     @Bean
     public Module timestampSupportModuleBean() {
@@ -65,7 +77,11 @@ public class RuoyiJacksonAutoConfiguration {
     }
 
     /**
-     * 初始化全局 JsonUtils，直接使用主 ObjectMapper
+     * 初始化全局 JsonUtils，直接使用主 ObjectMapper。
+     *
+     * @param objectMapper 对象数据访问接口
+     * @return 交由 Spring 管理的 JsonUtils 实例
+     * @since 1.0.0
      */
     @Bean
     @SuppressWarnings("InstantiationOfUtilityClass")

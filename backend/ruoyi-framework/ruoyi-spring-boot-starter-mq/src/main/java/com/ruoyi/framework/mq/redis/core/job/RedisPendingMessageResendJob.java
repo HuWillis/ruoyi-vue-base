@@ -17,38 +17,77 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 这个任务用于处理，crash 之后的消费者未消费完的消息
+ * 这个任务用于处理，crash 之后的消费者未消费完的消息。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @AllArgsConstructor
 public class RedisPendingMessageResendJob {
 
+    /**
+     * 默认消息重发任务的分布式锁键。
+     *
+     * @since 1.0.0
+     */
     public static final String DEFAULT_RESEND_LOCK_KEY = "redis:stream:pending-message-resend:lock";
 
+    /**
+     * IOTRESEND锁对应的键名。
+     *
+     * @since 1.0.0
+     */
     public static final String IOT_RESEND_LOCK_KEY = "redis:stream:pending-message-resend:lock:iot";
 
     /**
-     * 消息超时时间，默认 5 分钟
+     * 消息超时时间，默认 5 分钟。
      *
      * 1. 超时的消息才会被重新投递
      * 2. 由于定时任务 1 分钟一次，消息超时后不会被立即重投，极端情况下消息 5 分钟过期后，再等 1 分钟才会被扫瞄到
+     *
+     * @since 1.0.0
      */
     private static final int EXPIRE_TIME = 5 * 60;
 
     /**
-     * 每个消费者每轮最多扫描的 pending 消息数量
+     * 每个消费者每轮最多扫描的 pending 消息数量。
      *
      * 避免 pending 堆积时，单次 XPENDING 返回过多数据而长时间占用 Redis；未扫描到的消息，由后续轮次继续处理
+     *
+     * @since 1.0.0
      */
     private static final int PENDING_BATCH_SIZE = 1000;
 
+    /**
+     * 事件监听器列表。
+     *
+     * @since 1.0.0
+     */
     private final List<AbstractRedisStreamMessageListener<?>> listeners;
+    /**
+     * Redis操作模板。
+     *
+     * @since 1.0.0
+     */
     private final RedisMQTemplate redisTemplate;
+    /**
+     * Redisson客户端。
+     *
+     * @since 1.0.0
+     */
     private final RedissonClient redissonClient;
+    /**
+     * 重发任务使用的分布式锁键。
+     *
+     * @since 1.0.0
+     */
     private final String resendLockKey;
 
     /**
-     * 一分钟执行一次,这里选择每分钟的 35 秒执行，是为了避免整点任务过多的问题
+     * 一分钟执行一次,这里选择每分钟的 35 秒执行，是为了避免整点任务过多的问题。
+     *
+     * @since 1.0.0
      */
     @Scheduled(cron = "35 * * * * ?")
     public void messageResend() {
@@ -69,9 +108,10 @@ public class RedisPendingMessageResendJob {
     }
 
     /**
-     * 执行清理逻辑
+     * 执行清理逻辑。
      *
      * @see <a href="https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/480/files">讨论</a>
+     * @since 1.0.0
      */
     private void execute() {
         StreamOperations<String, Object, Object> ops = redisTemplate.getRedisTemplate().opsForStream();

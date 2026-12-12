@@ -3,24 +3,94 @@
  * 提供 CRON 表达式的解析、格式化、验证等功能
  */
 
-/** CRON 字段类型枚举 */
+/**
+ * CRON 字段类型枚举。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export enum CronFieldType {
+  /**
+   * 秒。
+   *
+   * @since 1.0.0
+   */
   SECOND = 'second',
+  /**
+   * 分钟。
+   *
+   * @since 1.0.0
+   */
   MINUTE = 'minute',
+  /**
+   * 小时。
+   *
+   * @since 1.0.0
+   */
   HOUR = 'hour',
+  /**
+   * 天。
+   *
+   * @since 1.0.0
+   */
   DAY = 'day',
+  /**
+   * 按月统计。
+   *
+   * @since 1.0.0
+   */
   MONTH = 'month',
+  /**
+   * 按周统计。
+   *
+   * @since 1.0.0
+   */
   WEEK = 'week',
+  /**
+   * 按年统计。
+   *
+   * @since 1.0.0
+   */
   YEAR = 'year'
 }
 
-/** CRON 字段配置 */
+/**
+ * CRON 字段配置。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface CronFieldConfig {
+  /**
+   * 唯一键。
+   *
+   * @since 1.0.0
+   */
   key: CronFieldType
+  /**
+   * 界面显示的标签。
+   *
+   * @since 1.0.0
+   */
   label: string
+  /**
+   * 允许的最小值。
+   *
+   * @since 1.0.0
+   */
   min: number
+  /**
+   * 允许的最大值。
+   *
+   * @since 1.0.0
+   */
   max: number
-  names?: Record<string, number> // 名称映射，如月份名称
+  /**
+   * 名称映射，如月份名称。
+   *
+   * @since 1.0.0
+   */
+  names?: Record<string, number>
 }
 
 /** CRON 字段配置常量 */
@@ -67,25 +137,105 @@ export const CRON_FIELD_CONFIGS: Record<CronFieldType, CronFieldConfig> = {
   [CronFieldType.YEAR]: { key: CronFieldType.YEAR, label: '年', min: 1970, max: 2099 }
 }
 
-/** 解析后的 CRON 字段 */
+/**
+ * 解析后的 CRON 字段。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface ParsedCronField {
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: 'any' | 'specific' | 'range' | 'step' | 'list' | 'last' | 'weekday' | 'nth'
+  /**
+   * 值集合。
+   *
+   * @since 1.0.0
+   */
   values: number[]
+  /**
+   * 原始。
+   *
+   * @since 1.0.0
+   */
   original: string
+  /**
+   * 说明文字。
+   *
+   * @since 1.0.0
+   */
   description: string
 }
 
-/** 解析后的 CRON 表达式 */
+/**
+ * 解析后的 CRON 表达式。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface ParsedCronExpression {
+  /**
+   * 秒。
+   *
+   * @since 1.0.0
+   */
   second: ParsedCronField
+  /**
+   * 分钟。
+   *
+   * @since 1.0.0
+   */
   minute: ParsedCronField
+  /**
+   * 小时。
+   *
+   * @since 1.0.0
+   */
   hour: ParsedCronField
+  /**
+   * 天。
+   *
+   * @since 1.0.0
+   */
   day: ParsedCronField
+  /**
+   * 月份。
+   *
+   * @since 1.0.0
+   */
   month: ParsedCronField
+  /**
+   * 周次。
+   *
+   * @since 1.0.0
+   */
   week: ParsedCronField
+  /**
+   * 年份。
+   *
+   * @since 1.0.0
+   */
   year?: ParsedCronField
+  /**
+   * 检查输入是否有效。
+   *
+   * @since 1.0.0
+   */
   isValid: boolean
+  /**
+   * 说明文字。
+   *
+   * @since 1.0.0
+   */
   description: string
+  /**
+   * 下一个执行上下文时间。
+   *
+   * @since 1.0.0
+   */
   nextExecutionTime?: Date
 }
 
@@ -103,9 +253,20 @@ export const CRON_PRESETS = {
   WEEKEND_10AM: '0 0 10 ? * 1,7' // 周末上午10点
 } as const
 
-/** CRON 表达式工具类 */
+/**
+ * CRON 表达式工具类。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export class CronUtils {
-  /** 验证 CRON 表达式格式 */
+  /**
+   * 验证 CRON 表达式格式。
+   *
+   * @param cronExpression - Cron表达式
+   * @returns 满足条件时返回 true，否则返回 false
+   * @since 1.0.0
+   */
   static validate(cronExpression: string): boolean {
     if (!cronExpression || typeof cronExpression !== 'string') {
       return false
@@ -123,7 +284,15 @@ export class CronUtils {
     return parts.every((part) => cronRegex.test(part))
   }
 
-  /** 解析单个 CRON 字段 */
+  /**
+   * 解析单个 CRON 字段。
+   *
+   * @param fieldValue - 字段值
+   * @param fieldType - 字段类型
+   * @param config - 配置选项
+   * @returns 转换后的值
+   * @since 1.0.0
+   */
   static parseField(
     fieldValue: string,
     fieldType: CronFieldType,
@@ -202,7 +371,13 @@ export class CronUtils {
     return field
   }
 
-  /** 解析完整的 CRON 表达式 */
+  /**
+   * 解析完整的 CRON 表达式。
+   *
+   * @param cronExpression - Cron表达式
+   * @returns 转换后的值
+   * @since 1.0.0
+   */
   static parse(cronExpression: string): ParsedCronExpression {
     const result: ParsedCronExpression = {
       second: { type: 'any', values: [], original: '*', description: '每秒' },
@@ -253,7 +428,13 @@ export class CronUtils {
     return result
   }
 
-  /** 生成 CRON 表达式的可读描述 */
+  /**
+   * 生成 CRON 表达式的可读描述。
+   *
+   * @param parsed - 解析后的结果
+   * @returns 处理后的文本
+   * @since 1.0.0
+   */
   static generateDescription(parsed: ParsedCronExpression): string {
     const parts: string[] = []
 
@@ -297,7 +478,13 @@ export class CronUtils {
     return parts.length > 0 ? parts.join(' ') : '自定义时间规则'
   }
 
-  /** 格式化 CRON 表达式为可读文本 */
+  /**
+   * 格式化 CRON 表达式为可读文本。
+   *
+   * @param cronExpression - Cron表达式
+   * @returns 处理后的文本
+   * @since 1.0.0
+   */
   static format(cronExpression: string): string {
     if (!cronExpression) return ''
 
@@ -305,7 +492,12 @@ export class CronUtils {
     return parsed.isValid ? parsed.description : cronExpression
   }
 
-  /** 获取预设的 CRON 表达式列表 */
+  /**
+   * 获取预设的 CRON 表达式列表。
+   *
+   * @returns 预设的 CRON 表达式列表
+   * @since 1.0.0
+   */
   static getPresets() {
     return Object.entries(CRON_PRESETS).map(([key, value]) => ({
       label: this.format(value),
@@ -314,7 +506,14 @@ export class CronUtils {
     }))
   }
 
-  /** 计算 CRON 表达式的下次执行时间 */
+  /**
+   * 计算 CRON 表达式的下次执行时间。
+   *
+   * @param cronExpression - Cron表达式
+   * @param fromDate - 起始日期
+   * @returns 计算 CRON 表达式的下次执行时间
+   * @since 1.0.0
+   */
   static getNextExecutionTime(cronExpression: string, fromDate?: Date): Date | null {
     const parsed = this.parse(cronExpression)
     if (!parsed.isValid) {
@@ -388,7 +587,13 @@ export class CronUtils {
     return new Date(now.getTime() + 60000) // 1分钟后
   }
 
-  /** 获取 CRON 表达式的执行频率描述 */
+  /**
+   * 获取 CRON 表达式的执行频率描述。
+   *
+   * @param cronExpression - Cron表达式
+   * @returns 处理后的文本
+   * @since 1.0.0
+   */
   static getFrequencyDescription(cronExpression: string): string {
     const parsed = this.parse(cronExpression)
     if (!parsed.isValid) {
@@ -419,7 +624,14 @@ export class CronUtils {
     return '按计划执行'
   }
 
-  /** 检查 CRON 表达式是否会在指定时间执行 */
+  /**
+   * 检查 CRON 表达式是否会在指定时间执行。
+   *
+   * @param cronExpression - Cron表达式
+   * @param targetDate - 目标日期
+   * @returns 满足条件时返回 true，否则返回 false
+   * @since 1.0.0
+   */
   static willExecuteAt(cronExpression: string, targetDate: Date): boolean {
     const parsed = this.parse(cronExpression)
     if (!parsed.isValid) {
@@ -444,7 +656,14 @@ export class CronUtils {
     )
   }
 
-  /** 检查字段值是否匹配 */
+  /**
+   * 检查字段值是否匹配。
+   *
+   * @param field - 绑定的数据字段
+   * @param value - 当前取值
+   * @returns 满足条件时返回 true，否则返回 false
+   * @since 1.0.0
+   */
   private static fieldMatches(field: ParsedCronField, value: number): boolean {
     if (field.type === 'any') {
       return true

@@ -5,19 +5,21 @@ import com.ruoyi.system.mail.api.dto.MailSendSingleToUserReqDTO;
 import jakarta.validation.Valid;
 
 /**
- * 邮箱发送 API 接口
+ * 邮箱发送跨模块接口。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public interface MailSendApi {
 
     /**
-     * 发送单条邮箱给 Admin 用户
+     * 发送单条邮箱给 后台用户。
      *
      * 在 mail 为空时，使用 userId 加载对应 Admin 的邮箱
      *
      * @param reqDTO 发送请求
      * @return 发送日志编号
+     * @since 1.0.0
      */
     Long sendSingleMailToAdmin(@Valid MailSendSingleToUserReqDTO reqDTO);
 

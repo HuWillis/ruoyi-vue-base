@@ -16,27 +16,27 @@
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
-        <!-- Web 相关 -->
+        <!-- 统一处理 HTTP 请求、响应和接口异常。设置为 provided，只有限流、幂等使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-web</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有限流、幂等使用到 -->
+            <scope>provided</scope>
         </dependency>
 
-        <!-- DB 相关 -->
+        <!-- 装配 Redis 序列化和缓存访问支持。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-redis</artifactId>
         </dependency>
 
-        <!-- 服务保障相关 -->
+        <!-- 使用 Redisson 实现方法级分布式锁。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>lock4j-redisson-spring-boot-starter</artifactId>
             <optional>true</optional>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- 复用单元测试基类、数据构造和断言工具。仅在测试时使用。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-test</artifactId>

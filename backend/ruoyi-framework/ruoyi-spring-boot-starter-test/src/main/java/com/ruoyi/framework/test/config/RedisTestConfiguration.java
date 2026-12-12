@@ -10,9 +10,10 @@ import org.springframework.context.annotation.Lazy;
 import java.io.IOException;
 
 /**
- * Redis 测试 Configuration，主要实现内嵌 Redis 的启动
+ * Redis 测试 Configuration，主要实现内嵌 Redis 的启动。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Configuration(proxyBeanMethods = false)
 @Lazy(false) // 禁止延迟加载
@@ -20,7 +21,12 @@ import java.io.IOException;
 public class RedisTestConfiguration {
 
     /**
-     * 创建模拟的 Redis Server 服务器
+     * 创建模拟的 Redis Server 服务器。
+     *
+     * @param properties 配置属性
+     * @return 交由 Spring 管理的 RedisServer 实例
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
      */
     @Bean
     public RedisServer redisServer(RedisProperties properties) throws IOException {

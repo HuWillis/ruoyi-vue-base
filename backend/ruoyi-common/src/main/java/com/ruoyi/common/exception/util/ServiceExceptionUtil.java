@@ -12,25 +12,59 @@ import lombok.extern.slf4j.Slf4j;
  * 目的在于，格式化异常信息提示。
  * 考虑到 String.format 在参数不正确时会报错，因此使用 {} 作为占位符，并使用 {@link #doFormat(int, String, Object...)} 方法来格式化
  *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class ServiceExceptionUtil {
 
     // ========== 和 ServiceException 的集成 ==========
 
+    /**
+     * 根据错误码和提示参数构造业务异常。
+     *
+     * @param errorCode 错误码
+     * @return 业务逻辑异常 Exception
+     * @since 1.0.0
+     */
     public static ServiceException exception(ErrorCode errorCode) {
         return exception0(errorCode.getCode(), errorCode.getMsg());
     }
 
+    /**
+     * 根据错误码和提示参数构造业务异常。
+     *
+     * @param errorCode 错误码
+     * @param params 参数集合
+     * @return 业务逻辑异常 Exception
+     * @since 1.0.0
+     */
     public static ServiceException exception(ErrorCode errorCode, Object... params) {
         return exception0(errorCode.getCode(), errorCode.getMsg(), params);
     }
 
+    /**
+     * 格式化异常消息并创建业务异常。
+     *
+     * @param code 编码
+     * @param messagePattern 消息匹配模式
+     * @param params 参数集合
+     * @return 业务逻辑异常 Exception
+     * @since 1.0.0
+     */
     public static ServiceException exception0(Integer code, String messagePattern, Object... params) {
         String message = doFormat(code, messagePattern, params);
         return new ServiceException(code, message);
     }
 
+    /**
+     * 根据参数校验失败原因创建异常。
+     *
+     * @param messagePattern 消息匹配模式
+     * @param params 参数集合
+     * @return 业务逻辑异常 Exception
+     * @since 1.0.0
+     */
     public static ServiceException invalidParamException(String messagePattern, Object... params) {
         return exception0(GlobalErrorCodeConstants.BAD_REQUEST.getCode(), messagePattern, params);
     }
@@ -40,10 +74,11 @@ public class ServiceExceptionUtil {
     /**
      * 将错误编号对应的消息使用 params 进行格式化。
      *
-     * @param code           错误编号
+     * @param code 错误编号
      * @param messagePattern 消息模版
-     * @param params         参数
+     * @param params 参数
      * @return 格式化后的提示
+     * @since 1.0.0
      */
     @VisibleForTesting
     public static String doFormat(int code, String messagePattern, Object... params) {

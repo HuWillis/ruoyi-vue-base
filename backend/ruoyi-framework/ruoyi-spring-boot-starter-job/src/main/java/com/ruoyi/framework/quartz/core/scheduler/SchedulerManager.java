@@ -16,18 +16,30 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception0;
  *
  * 另外，jobHandlerName 对应到 Spring Bean 的名字，直接调用
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class SchedulerManager {
 
+    /**
+     * 调度器。
+     *
+     * @since 1.0.0
+     */
     private final Scheduler scheduler;
 
+    /**
+     * 创建 SchedulerManager 实例并初始化调度器。
+     *
+     * @param scheduler 调度器
+     * @since 1.0.0
+     */
     public SchedulerManager(Scheduler scheduler) {
         this.scheduler = scheduler;
     }
 
     /**
-     * 添加 Job 到 Quartz 中
+     * 添加 Job 到 Quartz 中。
      *
      * @param jobId 任务编号
      * @param jobHandlerName 任务处理器的名字
@@ -36,6 +48,7 @@ public class SchedulerManager {
      * @param retryCount 重试次数
      * @param retryInterval 重试间隔
      * @throws SchedulerException 添加异常
+     * @since 1.0.0
      */
     public void addJob(Long jobId, String jobHandlerName, String jobHandlerParam, String cronExpression,
                        Integer retryCount, Integer retryInterval)
@@ -53,7 +66,7 @@ public class SchedulerManager {
     }
 
     /**
-     * 更新 Job 到 Quartz
+     * 更新 Job 到 Quartz。
      *
      * @param jobHandlerName 任务处理器的名字
      * @param jobHandlerParam 任务处理器的参数
@@ -61,6 +74,7 @@ public class SchedulerManager {
      * @param retryCount 重试次数
      * @param retryInterval 重试间隔
      * @throws SchedulerException 更新异常
+     * @since 1.0.0
      */
     public void updateJob(String jobHandlerName, String jobHandlerParam, String cronExpression,
                           Integer retryCount, Integer retryInterval)
@@ -73,10 +87,11 @@ public class SchedulerManager {
     }
 
     /**
-     * 删除 Quartz 中的 Job
+     * 删除 Quartz 中的 Job。
      *
      * @param jobHandlerName 任务处理器的名字
      * @throws SchedulerException 删除异常
+     * @since 1.0.0
      */
     public void deleteJob(String jobHandlerName) throws SchedulerException {
         validateScheduler();
@@ -88,10 +103,11 @@ public class SchedulerManager {
     }
 
     /**
-     * 暂停 Quartz 中的 Job
+     * 暂停 Quartz 中的 Job。
      *
      * @param jobHandlerName 任务处理器的名字
      * @throws SchedulerException 暂停异常
+     * @since 1.0.0
      */
     public void pauseJob(String jobHandlerName) throws SchedulerException {
         validateScheduler();
@@ -99,10 +115,11 @@ public class SchedulerManager {
     }
 
     /**
-     * 启动 Quartz 中的 Job
+     * 启动 Quartz 中的 Job。
      *
      * @param jobHandlerName 任务处理器的名字
      * @throws SchedulerException 启动异常
+     * @since 1.0.0
      */
     public void resumeJob(String jobHandlerName) throws SchedulerException {
         validateScheduler();
@@ -111,12 +128,13 @@ public class SchedulerManager {
     }
 
     /**
-     * 立即触发一次 Quartz 中的 Job
+     * 立即触发一次 Quartz 中的 Job。
      *
      * @param jobId 任务编号
      * @param jobHandlerName 任务处理器的名字
      * @param jobHandlerParam 任务处理器的参数
      * @throws SchedulerException 触发异常
+     * @since 1.0.0
      */
     public void triggerJob(Long jobId, String jobHandlerName, String jobHandlerParam)
             throws SchedulerException {
@@ -129,6 +147,17 @@ public class SchedulerManager {
         scheduler.triggerJob(new JobKey(jobHandlerName), data);
     }
 
+    /**
+     * 构建触发器。
+     *
+     * @param jobHandlerName 定时任务处理器名称
+     * @param jobHandlerParam 定时任务处理器参数
+     * @param cronExpression CRON 表达式
+     * @param retryCount 重试次数
+     * @param retryInterval 重试间隔
+     * @return 触发器
+     * @since 1.0.0
+     */
     private Trigger buildTrigger(String jobHandlerName, String jobHandlerParam, String cronExpression,
                                  Integer retryCount, Integer retryInterval) {
         return TriggerBuilder.newTrigger()
@@ -140,6 +169,11 @@ public class SchedulerManager {
                 .build();
     }
 
+    /**
+     * 校验调度器。
+     *
+     * @since 1.0.0
+     */
     private void validateScheduler() {
         if (scheduler == null) {
             throw exception0(NOT_IMPLEMENTED.getCode(),

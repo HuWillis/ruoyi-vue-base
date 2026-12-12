@@ -30,15 +30,38 @@ import { ElTag } from 'element-plus'
 
 defineOptions({ name: 'OperateLogV2' })
 
+/**
+ * 组件接收的属性。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface Props {
-  logList?: OperateLogVO[] // 操作日志列表
+  /**
+   * 操作日志列表。
+   *
+   * @since 1.0.0
+   */
+  logList?: OperateLogVO[]
 }
 
 withDefaults(defineProps<Props>(), {
+  /**
+   * 加载日志记录。
+   *
+   * @returns 按输入顺序生成的结果列表
+   * @since 1.0.0
+   */
   logList: () => []
 })
 
-/** 获得 userType 颜色 */
+/**
+ * 获得 userType 颜色。
+ *
+ * @param type - 类型标识
+ * @returns  userType 颜色
+ * @since 1.0.0
+ */
 const getUserTypeColor = (type: number) => {
   const dict = getDictObj(DICT_TYPE.USER_TYPE, type)
   switch (dict?.colorType) {

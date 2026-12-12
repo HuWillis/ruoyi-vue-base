@@ -65,8 +65,23 @@
 <script lang="ts" setup>
 defineOptions({ name: 'FlowCondition' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 流程元素对应的业务对象。
+   *
+   * @since 1.0.0
+   */
   businessObject: Object,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String
 })
 const flowConditionForm = ref<any>({})
@@ -74,7 +89,18 @@ const bpmnElement = ref()
 const bpmnElementSource = ref()
 const bpmnElementSourceRef = ref()
 const flowConditionRef = ref()
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
+/**
+ * 重置连线条件。
+ *
+ * @since 1.0.0
+ */
 const resetFlowCondition = () => {
   bpmnElement.value = bpmnInstances().bpmnElement
   bpmnElementSource.value = bpmnElement.value.source
@@ -114,6 +140,12 @@ const resetFlowCondition = () => {
     flowConditionForm.value['conditionType'] = 'expression'
   }
 }
+/**
+ * 更新连线类型。
+ *
+ * @param flowType - 连线类型
+ * @since 1.0.0
+ */
 const updateFlowType = (flowType) => {
   // 正常条件类
   if (flowType === 'condition') {
@@ -146,6 +178,11 @@ const updateFlowType = (flowType) => {
     conditionExpression: null
   })
 }
+/**
+ * 更新连线条件。
+ *
+ * @since 1.0.0
+ */
 const updateFlowCondition = () => {
   let { conditionType, scriptType, body, resource, language } = flowConditionForm.value
   let condition

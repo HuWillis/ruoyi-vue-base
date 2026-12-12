@@ -21,15 +21,36 @@ import static com.ruoyi.framework.test.core.util.AssertUtils.assertPojoEquals;
 import static com.ruoyi.framework.test.core.util.RandomUtils.randomPojo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * 验证 ApiAccessLogServiceImpl 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Import(ApiAccessLogServiceImpl.class)
 public class ApiAccessLogServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 接口访问日志服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ApiAccessLogServiceImpl apiAccessLogService;
 
+    /**
+     * API 访问日志数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ApiAccessLogMapper apiAccessLogMapper;
 
+    /**
+     * 逐项核对 getApiAccessLogPage 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetApiAccessLogPage() {
         ApiAccessLogDO apiAccessLogDO = randomPojo(ApiAccessLogDO.class, o -> {
@@ -56,7 +77,6 @@ public class ApiAccessLogServiceImplTest extends BaseDbUnitTest {
         apiAccessLogMapper.insert(cloneIgnoreId(apiAccessLogDO, o -> o.setDuration(100)));
         // 测试 resultCode 不匹配
         apiAccessLogMapper.insert(cloneIgnoreId(apiAccessLogDO, o -> o.setResultCode(2)));
-        // 准备参数
         ApiAccessLogPageReqVO reqVO = new ApiAccessLogPageReqVO();
         reqVO.setUserId(2233L);
         reqVO.setUserType(UserTypeEnum.ADMIN.getValue());
@@ -66,7 +86,6 @@ public class ApiAccessLogServiceImplTest extends BaseDbUnitTest {
         reqVO.setDuration(1000);
         reqVO.setResultCode(GlobalErrorCodeConstants.SUCCESS.getCode());
 
-        // 调用
         PageResult<ApiAccessLogDO> pageResult = apiAccessLogService.getApiAccessLogPage(reqVO);
         // 断言，只查到了一条符合条件的
         assertEquals(1, pageResult.getTotal());
@@ -74,34 +93,37 @@ public class ApiAccessLogServiceImplTest extends BaseDbUnitTest {
         assertPojoEquals(apiAccessLogDO, pageResult.getList().get(0));
     }
 
+    /**
+     * 逐项核对 insert 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCleanJobLog() {
-        // mock 数据
         ApiAccessLogDO log01 = randomPojo(ApiAccessLogDO.class, o -> o.setCreateTime(addTime(Duration.ofDays(-3))));
         apiAccessLogMapper.insert(log01);
         ApiAccessLogDO log02 = randomPojo(ApiAccessLogDO.class, o -> o.setCreateTime(addTime(Duration.ofDays(-1)).withNano(0)));
         apiAccessLogMapper.insert(log02);
-        // 准备参数
         Integer exceedDay = 2;
         Integer deleteLimit = 1;
 
-        // 调用
         Integer count = apiAccessLogService.cleanAccessLog(exceedDay, deleteLimit);
-        // 断言
         assertEquals(1, count);
         List<ApiAccessLogDO> logs = apiAccessLogMapper.selectList();
         assertEquals(1, logs.size());
         assertPojoEquals(log02, logs.get(0));
     }
 
+    /**
+     * 逐项核对 createApiAccessLog 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateApiAccessLog() {
-        // 准备参数
         ApiAccessLogCreateReqDTO createDTO = randomPojo(ApiAccessLogCreateReqDTO.class);
 
-        // 调用
         apiAccessLogService.createApiAccessLog(createDTO);
-        // 断言
         ApiAccessLogDO apiAccessLogDO = apiAccessLogMapper.selectOne(null);
         assertPojoEquals(createDTO, apiAccessLogDO);
     }

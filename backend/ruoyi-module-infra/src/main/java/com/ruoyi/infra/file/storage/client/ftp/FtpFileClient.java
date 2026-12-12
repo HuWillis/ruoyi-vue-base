@@ -19,28 +19,55 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Ftp 文件客户端
+ * Ftp 文件客户端。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
 
     /**
-     * 连接超时时间，单位：毫秒
+     * 连接超时时间，单位：毫秒。
+     *
+     * @since 1.0.0
      */
     private static final Long CONNECTION_TIMEOUT = 3000L;
     /**
-     * 读写超时时间，单位：毫秒
+     * 读写超时时间，单位：毫秒。
+     *
+     * @since 1.0.0
      */
     private static final Long SO_TIMEOUT = 10000L;
 
+    /**
+     * FTP客户端配置。
+     *
+     * @since 1.0.0
+     */
     private FtpConfig ftpConfig;
+    /**
+     * FTP文件传输客户端。
+     *
+     * @since 1.0.0
+     */
     private Ftp ftp;
 
+    /**
+     * 创建 FtpFileClient 实例并初始化编号、配置项。
+     *
+     * @param id 编号
+     * @param config 配置项
+     * @since 1.0.0
+     */
     public FtpFileClient(Long id, FtpFileClientConfig config) {
         super(id, config);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void doInit() {
         // 初始化 Ftp 对象：https://gitee.com/zhijiantianya/yudao-cloud/pulls/207/
@@ -52,14 +79,20 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
     }
 
     /**
-     * 创建 Ftp 连接；文件流读写期间会占用数据连接，使用独立连接，不阻塞共享连接上的其它操作
+     * 创建 Ftp 连接；文件流读写期间会占用数据连接，使用独立连接，不阻塞共享连接上的其它操作。
      *
      * @return Ftp 连接
+     * @since 1.0.0
      */
     Ftp createFtp() {
         return new Ftp(ftpConfig, FtpMode.valueOf(config.getMode()));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String upload(byte[] content, String path, String type) {
         // 执行写入
@@ -75,6 +108,11 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
         return super.formatFileUrl(config.getDomain(), path);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String upload(InputStream content, long size, String path, String type) throws IOException {
         // 执行写入：使用独立连接边读边写，完成后释放连接
@@ -91,6 +129,11 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
         return super.formatFileUrl(config.getDomain(), path);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void delete(String path) {
         String filePath = getFilePath(path);
@@ -98,6 +141,11 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
         ftp.delFile(filePath);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public byte[] getContent(String path) {
         String filePath = getFilePath(path);
@@ -109,6 +157,11 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
         return out.toByteArray();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public InputStream getStream(String path) throws IOException {
         String filePath = getFilePath(path);
@@ -138,6 +191,11 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
             }
             return new FilterInputStream(input) {
 
+                /**
+                 * {@inheritDoc}
+                 *
+                 * @since 1.0.0
+                 */
                 @Override
                 public void close() throws IOException {
                     try {
@@ -155,10 +213,22 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
         }
     }
 
+    /**
+     * 获取文件在存储中的路径。
+     *
+     * @param path 路径
+     * @return 文件在存储中的路径
+     * @since 1.0.0
+     */
     private String getFilePath(String path) {
         return config.getBasePath() + StrUtil.SLASH + path;
     }
 
+    /**
+     * 连接超时后重新建立文件传输连接。
+     *
+     * @since 1.0.0
+     */
     private synchronized void reconnectIfTimeout() {
         ftp.reconnectIfTimeout();
     }

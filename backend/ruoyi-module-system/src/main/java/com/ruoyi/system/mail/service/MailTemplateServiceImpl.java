@@ -32,10 +32,12 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.MAIL_TEMPLATE
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.MAIL_TEMPLATE_NOT_EXISTS;
 
 /**
- * 邮箱模版 Service 实现类
+ * 邮箱模版服务实现。
  *
- * @author wangjingyi
- * @since 2022-03-21
+ * 上游版本记录为 2022-03-21。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
@@ -43,31 +45,49 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.MAIL_TEMPLATE
 public class MailTemplateServiceImpl implements MailTemplateService {
 
     /**
-     * 正则表达式，匹配 {} 中的变量
+     * 正则表达式，匹配 {} 中的变量。
+     *
+     * @since 1.0.0
      */
     private static final Pattern PATTERN_PARAMS = Pattern.compile("\\{(.*?)}");
 
     /**
      * 正则表达式，判断是否为完整的 HTML 文档（包含 doctype、html、head 或 body 标签）
+     *
+     * @since 1.0.0
      */
     private static final Pattern PATTERN_HTML_DOCUMENT = Pattern.compile("<(?:!doctype|html|head|body)[\\s/>]",
             Pattern.CASE_INSENSITIVE);
 
+    /**
+     * 邮件模板数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailTemplateMapper mailTemplateMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createMailTemplate(MailTemplateSaveReqVO createReqVO) {
         // 校验 code 是否唯一
         validateCodeUnique(null, createReqVO.getCode());
 
-        // 插入
         MailTemplateDO template = BeanUtils.toBean(createReqVO, MailTemplateDO.class)
                 .setParams(parseTemplateTitleAndContentParams(createReqVO.getTitle(), createReqVO.getContent()));
         mailTemplateMapper.insert(template);
         return template.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.MAIL_TEMPLATE,
             allEntries = true) // allEntries 清空所有缓存，因为可能修改到 code 字段，不好清理
@@ -77,12 +97,18 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         // 校验 code 是否唯一
         validateCodeUnique(updateReqVO.getId(),updateReqVO.getCode());
 
-        // 更新
         MailTemplateDO updateObj = BeanUtils.toBean(updateReqVO, MailTemplateDO.class)
                 .setParams(parseTemplateTitleAndContentParams(updateReqVO.getTitle(), updateReqVO.getContent()));
         mailTemplateMapper.updateById(updateObj);
     }
 
+    /**
+     * 校验编码是否唯一。
+     *
+     * @param id 编号
+     * @param code 编码
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateCodeUnique(Long id, String code) {
         MailTemplateDO template = mailTemplateMapper.selectByCode(code);
@@ -96,6 +122,11 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.MAIL_TEMPLATE,
             allEntries = true) // allEntries 清空所有缓存，因为 id 不是直接的缓存 code，不好清理
@@ -103,10 +134,14 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         // 校验是否存在
         validateMailTemplateExists(id);
 
-        // 删除
         mailTemplateMapper.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.MAIL_TEMPLATE,
             allEntries = true) // allEntries 清空所有缓存，因为 id 不是直接的缓存 code，不好清理
@@ -114,38 +149,74 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         mailTemplateMapper.deleteByIds(ids);
     }
 
+    /**
+     * 校验邮件模板是否存在。
+     *
+     * @param id 编号
+     * @since 1.0.0
+     */
     private void validateMailTemplateExists(Long id) {
         if (mailTemplateMapper.selectById(id) == null) {
             throw exception(MAIL_TEMPLATE_NOT_EXISTS);
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public MailTemplateDO getMailTemplate(Long id) {
         return mailTemplateMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Cacheable(value = RedisKeyConstants.MAIL_TEMPLATE, key = "#code", unless = "#result == null")
     public MailTemplateDO getMailTemplateByCodeFromCache(String code) {
         return mailTemplateMapper.selectByCode(code);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<MailTemplateDO> getMailTemplatePage(MailTemplatePageReqVO pageReqVO) {
         return mailTemplateMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<MailTemplateDO> getMailTemplateList() {
         return mailTemplateMapper.selectList();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<MailTemplateDO> getMailTemplateListByStatus(Integer status) {
         return mailTemplateMapper.selectListByStatus(status);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String formatMailTemplateContent(String content, Map<String, Object> params) {
         // 1. 先替换模板变量
@@ -170,13 +241,23 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         return fullDocument ? document.outerHtml() : document.body().html();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public long getMailTemplateCountByAccountId(Long accountId) {
         return mailTemplateMapper.selectCountByAccountId(accountId);
     }
 
     /**
-     * 解析标题和内容中的参数
+     * 解析标题和内容中的参数。
+     *
+     * @param title 标题
+     * @param content 内容
+     * @return 匹配记录列表
+     * @since 1.0.0
      */
     @VisibleForTesting
     public List<String> parseTemplateTitleAndContentParams(String title, String content) {
@@ -193,10 +274,11 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     }
 
     /**
-     * 获得邮件模板中的参数，形如 {key}
+     * 获取邮件模板中的参数，形如 {key}。
      *
      * @param content 内容
      * @return 参数列表
+     * @since 1.0.0
      */
     List<String> parseTemplateContentParams(String content) {
         return ReUtil.findAllGroup1(PATTERN_PARAMS, content);

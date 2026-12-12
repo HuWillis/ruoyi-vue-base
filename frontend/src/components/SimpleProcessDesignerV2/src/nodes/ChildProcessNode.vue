@@ -70,14 +70,33 @@ import ChildProcessNodeConfig from '../nodes-config/ChildProcessNodeConfig.vue'
 defineOptions({
   name: 'ChildProcessNode'
 })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
     required: true
   }
 })
-// 定义事件，更新父组件。
+/**
+ * 定义事件，更新父组件。
+ *
+ * @since 1.0.0
+ */
 const emits = defineEmits<{
+  /**
+   * 更新 flowNode 绑定值时传递的新值。
+   *
+   * @since 1.0.0
+   */
   'update:flowNode': [node: SimpleFlowNode | undefined]
 }>()
 // 是否只读
@@ -88,7 +107,11 @@ const currentNode = useWatchNode(props)
 const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, NodeType.CHILD_PROCESS_NODE)
 const nodeSetting = ref()
 
-// 打开节点配置
+/**
+ * 打开节点配置。
+ *
+ * @since 1.0.0
+ */
 const openNodeConfig = () => {
   if (readonly) {
     return
@@ -97,7 +120,11 @@ const openNodeConfig = () => {
   nodeSetting.value.openDrawer()
 }
 
-// 删除节点。更新当前节点为孩子节点
+/**
+ * 删除节点。更新当前节点为孩子节点。
+ *
+ * @since 1.0.0
+ */
 const deleteNode = () => {
   emits('update:flowNode', currentNode.value.childNode)
 }

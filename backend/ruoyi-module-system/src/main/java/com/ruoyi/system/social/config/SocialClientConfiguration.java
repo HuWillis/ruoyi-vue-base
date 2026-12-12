@@ -7,6 +7,9 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * 绑定微信客户端配置，客户端按管理后台配置创建，无凭据时不启动 SDK 客户端。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties({WxMpProperties.class, WxMaProperties.class})

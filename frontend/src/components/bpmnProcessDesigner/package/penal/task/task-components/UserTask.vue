@@ -228,15 +228,57 @@ import { ProcessExpressionVO } from '@/api/bpm/processExpression'
 import { useFormFieldsPermission } from '@/components/SimpleProcessDesignerV2/src/node'
 
 defineOptions({ name: 'UserTask' })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String
 })
 const prefix = inject('prefix')
+/**
+ * 候选人参数。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type CandidateParam = Array<string | number> | string | number
+/**
+ * 用户任务表单。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type UserTaskForm = {
+  /**
+   * 任务候选人计算策略。
+   *
+   * @since 1.0.0
+   */
   candidateStrategy?: CandidateStrategy
+  /**
+   * 候选人参数。
+   *
+   * @since 1.0.0
+   */
   candidateParam: CandidateParam
+  /**
+   * 跳过当前节点的条件表达式。
+   *
+   * @since 1.0.0
+   */
   skipExpression: string
 }
 const userTaskForm = ref<UserTaskForm>({
@@ -245,20 +287,59 @@ const userTaskForm = ref<UserTaskForm>({
   skipExpression: '' // 跳过表达式
 })
 const bpmnElement = ref()
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
-const roleOptions = ref<RoleApi.RoleVO[]>([]) // 角色列表
-const deptTreeOptions = ref() // 部门树
-const postOptions = ref<PostApi.PostVO[]>([]) // 岗位列表
-const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
-const userGroupOptions = ref<UserGroupApi.UserGroupVO[]>([]) // 用户组列表
+/**
+ * 角色列表。
+ *
+ * @since 1.0.0
+ */
+const roleOptions = ref<RoleApi.RoleVO[]>([])
+/**
+ * 部门树。
+ *
+ * @since 1.0.0
+ */
+const deptTreeOptions = ref()
+/**
+ * 岗位列表。
+ *
+ * @since 1.0.0
+ */
+const postOptions = ref<PostApi.PostVO[]>([])
+/**
+ * 用户列表。
+ *
+ * @since 1.0.0
+ */
+const userOptions = ref<UserApi.UserVO[]>([])
+/**
+ * 用户组列表。
+ *
+ * @since 1.0.0
+ */
+const userGroupOptions = ref<UserGroupApi.UserGroupVO[]>([])
 
 const { formFieldOptions } = useFormFieldsPermission(FieldPermissionType.READ)
-// 表单内用户字段选项, 必须是必填和用户选择器
+/**
+ * 表单内用户字段选项, 必须是必填和用户选择器。
+ *
+ * @since 1.0.0
+ */
 const userFieldOnFormOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'UserSelect')
 })
-// 表单内部门字段选项, 必须是必填和部门选择器
+/**
+ * 表单内部门字段选项, 必须是必填和部门选择器。
+ *
+ * @since 1.0.0
+ */
 const deptFieldOnFormOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'DeptSelect')
 })
@@ -278,6 +359,11 @@ const deptLevelLabel = computed(() => {
 
 const otherExtensions = ref()
 
+/**
+ * 重置任务表单。
+ *
+ * @since 1.0.0
+ */
 const resetTaskForm = () => {
   const businessObject = bpmnElement.value.businessObject
   if (!businessObject) {
@@ -361,7 +447,11 @@ const resetTaskForm = () => {
   }
 }
 
-/** 更新 candidateStrategy 字段时，需要清空 candidateParam，并触发 bpmn 图更新 */
+/**
+ * 更新 candidateStrategy 字段时，需要清空 candidateParam，并触发 bpmn 图更新。
+ *
+ * @since 1.0.0
+ */
 const changeCandidateStrategy = () => {
   userTaskForm.value.candidateParam = []
   deptLevel.value = 1
@@ -375,7 +465,11 @@ const changeCandidateStrategy = () => {
   updateElementTask()
 }
 
-/** 选中某个 options 时候，更新 bpmn 图  */
+/**
+ * 选中某个 options 时候，更新 bpmn 图。
+ *
+ * @since 1.0.0
+ */
 const updateElementTask = () => {
   let candidateParam =
     userTaskForm.value.candidateParam instanceof Array
@@ -413,6 +507,11 @@ const updateElementTask = () => {
   })
 }
 
+/**
+ * 更新节点的跳过条件。
+ *
+ * @since 1.0.0
+ */
 const updateSkipExpression = () => {
   if (userTaskForm.value.skipExpression && userTaskForm.value.skipExpression !== '') {
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
@@ -425,16 +524,37 @@ const updateSkipExpression = () => {
   }
 }
 
-// 打开监听器弹窗
+/**
+ * 打开监听器弹窗。
+ *
+ * @since 1.0.0
+ */
 const processExpressionDialogRef = ref()
+/**
+ * 打开流程表达式对话框。
+ *
+ * @since 1.0.0
+ */
 const openProcessExpressionDialog = async () => {
   processExpressionDialogRef.value.open()
 }
+/**
+ * 将选择的流程表达式写入节点配置。
+ *
+ * @param expression - 表达式
+ * @since 1.0.0
+ */
 const selectProcessExpression = (expression: ProcessExpressionVO) => {
   userTaskForm.value.candidateParam = [expression.expression]
   updateElementTask()
 }
 
+/**
+ * 处理表单用户变更。
+ *
+ * @param e - 触发操作的事件
+ * @since 1.0.0
+ */
 const handleFormUserChange = (e) => {
   if (e === 'PROCESS_START_USER_ID') {
     userTaskForm.value.candidateParam = []

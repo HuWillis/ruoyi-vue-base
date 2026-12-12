@@ -51,41 +51,85 @@ import static org.mockito.Mockito.when;
 /**
  * {@link OAuth2TokenServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Import({OAuth2TokenServiceImpl.class, OAuth2AccessTokenRedisDAO.class})
 public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
 
+    /**
+     * OAuth2令牌服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2TokenServiceImpl oauth2TokenService;
 
+    /**
+     * OAuth2访问令牌数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2AccessTokenMapper oauth2AccessTokenMapper;
+    /**
+     * OAuth2刷新令牌数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2RefreshTokenMapper oauth2RefreshTokenMapper;
+    /**
+     * OAuth2编码数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2CodeMapper oauth2CodeMapper;
 
+    /**
+     * OAuth2访问令牌的Redis读写操作。
+     *
+     * @since 1.0.0
+     */
     @MockitoSpyBean
     private OAuth2AccessTokenRedisDAO oauth2AccessTokenRedisDAO;
+    /**
+     * 控制数据库事务的事务管理器。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PlatformTransactionManager transactionManager;
 
+    /**
+     * OAuth2 客户端服务。
+     *
+     * @since 1.0.0
+     */
     @MockitoBean
     private OAuth2ClientService oauth2ClientService;
+    /**
+     * 模拟后台用户服务接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @MockitoBean
     private AdminUserService adminUserService;
 
+    /**
+     * 验证 createAccessToken 的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateAccessToken() {
         TenantContextHolder.setTenantId(0L);
-        // 准备参数
         Long userId = randomLongId();
         Integer userType = UserTypeEnum.ADMIN.getValue();
         String clientId = randomString();
         List<String> scopes = Lists.newArrayList("read", "write");
         LocalDateTime now = LocalDateTime.now().withNano(0);
-        // mock 方法
         OAuth2ClientDO clientDO = randomPojo(OAuth2ClientDO.class).setClientId(clientId)
                 .setAccessTokenValiditySeconds(30).setRefreshTokenValiditySeconds(60);
         when(oauth2ClientService.validOAuthClientFromCache(eq(clientId))).thenReturn(clientDO);
@@ -93,7 +137,6 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         AdminUserDO user = randomPojo(AdminUserDO.class);
         when(adminUserService.getUser(userId)).thenReturn(user);
 
-        // 调用
         OAuth2AccessTokenDO accessTokenDO;
         try (MockedStatic<LocalDateTime> mockedTime = mockStatic(LocalDateTime.class, CALLS_REAL_METHODS)) {
             mockedTime.when(LocalDateTime::now).thenReturn(now);
@@ -121,24 +164,29 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         assertFalse(DateUtils.isExpired(refreshTokenDO.getExpiresTime()));
     }
 
+    /**
+     * 验证 refreshAccessToken 对空值的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRefreshAccessToken_null() {
-        // 准备参数
         String refreshToken = randomString();
         String clientId = randomString();
-        // mock 方法
 
-        // 调用，并断言
         assertServiceException(() -> oauth2TokenService.refreshAccessToken(refreshToken, clientId),
                 new ErrorCode(400, "无效的刷新令牌"));
     }
 
+    /**
+     * 验证 refreshAccessToken 在 clientIdError 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRefreshAccessToken_clientIdError() {
-        // 准备参数
         String refreshToken = randomString();
         String clientId = randomString();
-        // mock 方法
         OAuth2ClientDO clientDO = randomPojo(OAuth2ClientDO.class).setClientId(clientId);
         when(oauth2ClientService.validOAuthClientFromCache(eq(clientId))).thenReturn(clientDO);
         // mock 数据（访问令牌）
@@ -146,17 +194,19 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
                 .setRefreshToken(refreshToken).setClientId("error");
         oauth2RefreshTokenMapper.insert(refreshTokenDO);
 
-        // 调用，并断言
         assertServiceException(() -> oauth2TokenService.refreshAccessToken(refreshToken, clientId),
                 new ErrorCode(400, "刷新令牌的客户端编号不正确"));
     }
 
+    /**
+     * 验证 refreshAccessToken 在 expired 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRefreshAccessToken_expired() {
-        // 准备参数
         String refreshToken = randomString();
         String clientId = randomString();
-        // mock 方法
         OAuth2ClientDO clientDO = randomPojo(OAuth2ClientDO.class).setClientId(clientId);
         when(oauth2ClientService.validOAuthClientFromCache(eq(clientId))).thenReturn(clientDO);
         // mock 数据（访问令牌）
@@ -170,7 +220,6 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         oauth2AccessTokenMapper.insert(accessTokenDO);
         oauth2AccessTokenRedisDAO.set(accessTokenDO);
 
-        // 调用，并断言
         assertServiceException(() -> oauth2TokenService.refreshAccessToken(refreshToken, clientId),
                 new ErrorCode(401, "刷新令牌已过期"));
         // 断言，刷新令牌及其访问令牌被删除
@@ -179,14 +228,17 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         assertNull(oauth2AccessTokenRedisDAO.get(accessTokenDO.getAccessToken()));
     }
 
+    /**
+     * 验证 refreshAccessToken 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRefreshAccessToken_success() {
         TenantContextHolder.setTenantId(0L);
-        // 准备参数
         String refreshToken = randomString();
         String clientId = randomString();
         LocalDateTime now = LocalDateTime.now().withNano(0);
-        // mock 方法
         OAuth2ClientDO clientDO = randomPojo(OAuth2ClientDO.class).setClientId(clientId)
                 .setAccessTokenValiditySeconds(30);
         when(oauth2ClientService.validOAuthClientFromCache(eq(clientId))).thenReturn(clientDO);
@@ -207,7 +259,6 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         AdminUserDO user = randomPojo(AdminUserDO.class);
         when(adminUserService.getUser(refreshTokenDO.getUserId())).thenReturn(user);
 
-        // 调用
         OAuth2AccessTokenDO newAccessTokenDO;
         try (MockedStatic<LocalDateTime> mockedTime = mockStatic(LocalDateTime.class, CALLS_REAL_METHODS)) {
             mockedTime.when(LocalDateTime::now).thenReturn(now);
@@ -228,24 +279,31 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         assertPojoEquals(newAccessTokenDO, redisAccessTokenDO, "createTime", "updateTime", "deleted");
     }
 
+    /**
+     * 逐项核对 getAccessToken 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetAccessToken() {
         // mock 数据（访问令牌）
         OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class)
                 .setExpiresTime(LocalDateTime.now().plusDays(1).withNano(0));
         oauth2AccessTokenMapper.insert(accessTokenDO);
-        // 准备参数
         String accessToken = accessTokenDO.getAccessToken();
 
-        // 调用
         OAuth2AccessTokenDO result = oauth2TokenService.getAccessToken(accessToken);
-        // 断言
         assertPojoEquals(accessTokenDO, result, "createTime", "updateTime", "deleted",
                 "creator", "updater");
         assertPojoEquals(accessTokenDO, oauth2AccessTokenRedisDAO.get(accessToken), "createTime", "updateTime", "deleted",
                 "creator", "updater");
     }
 
+    /**
+     * 验证 checkAccessToken 对空值的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCheckAccessToken_null() {
         // 调研，并断言
@@ -253,13 +311,17 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
                 new ErrorCode(401, "访问令牌不存在"));
     }
 
+    /**
+     * 验证 checkAccessToken 在 expired 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCheckAccessToken_expired() {
         // mock 数据（访问令牌）
         OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class)
                 .setExpiresTime(LocalDateTime.now().minusDays(1));
         oauth2AccessTokenMapper.insert(accessTokenDO);
-        // 准备参数
         String accessToken = accessTokenDO.getAccessToken();
 
         // 调研，并断言
@@ -267,6 +329,11 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
                 new ErrorCode(401, "访问令牌已过期"));
     }
 
+    /**
+     * 逐项核对 insert 在 refreshToken 场景下处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCheckAccessToken_refreshToken() {
         // mock 数据（访问令牌）
@@ -274,38 +341,48 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
                 .setUserId(0L)
                 .setExpiresTime(LocalDateTime.now().plusDays(1));
         oauth2RefreshTokenMapper.insert(refreshTokenDO);
-        // 准备参数
         String accessToken = refreshTokenDO.getRefreshToken();
 
         // 调研，并断言
         OAuth2AccessTokenDO result = oauth2TokenService.getAccessToken(accessToken);
-        // 断言
         assertPojoEquals(refreshTokenDO, result, "expiresTime", "createTime", "updateTime", "deleted",
                 "creator", "updater");
     }
 
+    /**
+     * 验证 insert 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCheckAccessToken_success() {
         // mock 数据（访问令牌）
         OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class)
                 .setExpiresTime(LocalDateTime.now().plusDays(1).withNano(0));
         oauth2AccessTokenMapper.insert(accessTokenDO);
-        // 准备参数
         String accessToken = accessTokenDO.getAccessToken();
 
         // 调研，并断言
         OAuth2AccessTokenDO result = oauth2TokenService.getAccessToken(accessToken);
-        // 断言
         assertPojoEquals(accessTokenDO, result, "createTime", "updateTime", "deleted",
                 "creator", "updater");
     }
 
+    /**
+     * 验证 removeAccessToken 对空值的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRemoveAccessToken_null() {
-        // 调用，并断言
         assertNull(oauth2TokenService.removeAccessToken(randomString()));
     }
 
+    /**
+     * 验证 removeAccessToken 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRemoveAccessToken_success() {
         // mock 数据（访问令牌）
@@ -327,7 +404,6 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         OAuth2RefreshTokenDO refreshTokenDO = randomPojo(OAuth2RefreshTokenDO.class)
                 .setRefreshToken(accessTokenDO.getRefreshToken());
         oauth2RefreshTokenMapper.insert(refreshTokenDO);
-        // 调用
         OAuth2AccessTokenDO result = oauth2TokenService.removeAccessToken(sameRefreshAccessTokenDO.getAccessToken());
         assertPojoEquals(sameRefreshAccessTokenDO, result, "createTime", "updateTime", "deleted",
                 "creator", "updater");
@@ -344,6 +420,11 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
     }
 
 
+    /**
+     * 验证 removeAdminUserTokens 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRemoveAdminUserTokens_success() {
         // mock 数据（后台用户的访问令牌、独立刷新令牌和授权码）
@@ -386,6 +467,11 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         oauth2AccessTokenRedisDAO.delete(memberToken.getAccessToken());
     }
 
+    /**
+     * 验证 removeAdminUserTokens 在 rollback 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRemoveAdminUserTokens_rollback() {
         // mock 数据（没有关联访问令牌的刷新令牌）
@@ -407,6 +493,11 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         oauth2AccessTokenRedisDAO.delete(refreshToken.getRefreshToken());
     }
 
+    /**
+     * 验证 removeAdminUserTokens 在 cacheCleanupFails 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRemoveAdminUserTokens_cacheCleanupFails() {
         // mock 数据（没有关联访问令牌的刷新令牌）
@@ -421,6 +512,11 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
             oauth2TokenService.removeAdminUserTokens(List.of(refreshToken.getUserId()));
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                /**
+                 * {@inheritDoc}
+                 *
+                 * @since 1.0.0
+                 */
                 @Override
                 public void afterCommit() {
                     otherCallbackCalled.set(true);
@@ -432,6 +528,11 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         verify(oauth2AccessTokenRedisDAO, times(2)).deleteList(anyCollection());
     }
 
+    /**
+     * 验证 removeAdminUserTokens 在异常分支抛出 IllegalStateException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRemoveAdminUserTokens_otherCommitCallbackFails() {
         // mock 数据（缓存中的刷新令牌）
@@ -445,6 +546,11 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         assertThrows(IllegalStateException.class, () -> new TransactionTemplate(transactionManager)
                 .executeWithoutResult(status -> {
                     TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                        /**
+                         * {@inheritDoc}
+                         *
+                         * @since 1.0.0
+                         */
                         @Override
                         public void afterCommit() {
                             throw new IllegalStateException();
@@ -456,9 +562,13 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         assertNull(oauth2AccessTokenRedisDAO.get(refreshToken.getRefreshToken()));
     }
 
+    /**
+     * 逐项核对 getAccessTokenPage 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetAccessTokenPage() {
-        // mock 数据
         OAuth2AccessTokenDO dbAccessToken = randomPojo(OAuth2AccessTokenDO.class, o -> { // 等会查询到
             o.setUserId(10L);
             o.setUserType(1);
@@ -474,15 +584,12 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         oauth2AccessTokenMapper.insert(cloneIgnoreId(dbAccessToken, o -> o.setClientId("it_client")));
         // 测试 expireTime 不匹配
         oauth2AccessTokenMapper.insert(cloneIgnoreId(dbAccessToken, o -> o.setExpiresTime(LocalDateTimeUtil.now().minusDays(1))));
-        // 准备参数
         OAuth2AccessTokenPageReqVO reqVO = new OAuth2AccessTokenPageReqVO();
         reqVO.setUserId(10L);
         reqVO.setUserType(1);
         reqVO.setClientId("test");
 
-        // 调用
         PageResult<OAuth2AccessTokenDO> pageResult = oauth2TokenService.getAccessTokenPage(reqVO);
-        // 断言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbAccessToken, pageResult.getList().get(0));

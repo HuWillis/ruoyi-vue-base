@@ -8,14 +8,40 @@ const { getPrefixCls } = useDesign()
 
 const prefixCls = getPrefixCls('color-radio-picker')
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 字段结构配置。
+   *
+   * @since 1.0.0
+   */
   schema: {
     type: Array as PropType<string[]>,
+    /**
+     * 为 schema 提供未传入属性时的默认值。
+     *
+     * @returns 独立的空数组
+     * @since 1.0.0
+     */
     default: () => []
   },
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: { type: String, default: '' }
 })
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:modelValue', 'change'])
 
 const colorVal = ref(props.modelValue)

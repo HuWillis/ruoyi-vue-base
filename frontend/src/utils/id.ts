@@ -1,7 +1,10 @@
 /**
- * 解析数字 ID，超出安全范围时保留字符串
- *
+ * 解析数字 ID，超出安全范围时保留字符串。
  * 返回类型兼容现有 number 声明，大 ID 在运行时仍为 string；无效值返回 undefined
+ *
+ * @param value - 当前取值
+ * @returns 转换后的值
+ * @since 1.0.0
  */
 export function parseId(value: unknown): number | undefined {
   const raw = Array.isArray(value) ? value[0] : value
@@ -14,19 +17,38 @@ export function parseId(value: unknown): number | undefined {
   return (id < Number.MAX_SAFE_INTEGER ? id : raw) as number
 }
 
-/** 判断 ID 的值类型（number 或 string），不代替合法性校验；静态类型同 parseId 按 number 收窄 */
+/**
+ * 判断 ID 的值类型（number 或 string），不代替合法性校验；静态类型同 parseId 按 number 收窄。
+ *
+ * @param value - 当前取值
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 export function isIdType(value: unknown): value is number {
   return typeof value === 'number' || typeof value === 'string'
 }
 
-/** 判断必须大于零的业务 ID */
+/**
+ * 判断必须大于零的业务 ID。
+ *
+ * @param value - 当前取值
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 export function isPositiveId(value: unknown): value is number | string {
   if (!isIdType(value)) return false
   const id = parseId(value)
   return id !== undefined && id !== 0
 }
 
-/** 精确比较数字 ID，空游标按零比较 */
+/**
+ * 精确比较数字 ID，空游标按零比较。
+ *
+ * @param a - 第一个输入值
+ * @param b - 第二个比较值
+ * @returns 类型为 `number` 的结果
+ * @since 1.0.0
+ */
 export function compareId(a?: number | string | null, b?: number | string | null): number {
   const left = a == null ? 0 : parseId(a)
   const right = b == null ? 0 : parseId(b)

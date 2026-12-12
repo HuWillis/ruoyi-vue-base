@@ -603,18 +603,68 @@ const router = useRouter() // 路由
 const message = useMessage() // 消息弹窗
 
 const userId = getCurrentUserId() // 当前登录的编号
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
+const emit = defineEmits(['success'])
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps<{
-  processInstance: any // 流程实例信息
-  processDefinition: any // 流程定义信息
+  /**
+   * 流程实例信息。
+   *
+   * @since 1.0.0
+   */
+  processInstance: any
+  /**
+   * 流程定义信息。
+   *
+   * @since 1.0.0
+   */
+  processDefinition: any
+  /**
+   * 用户选项。
+   *
+   * @since 1.0.0
+   */
   userOptions: UserApi.UserVO[]
-  normalForm: any // 流程表单 formCreate
-  normalFormApi: any // 流程表单 formCreate Api
-  writableFields: string[] // 流程表单可以编辑的字段
+  /**
+   * 流程表单 formCreate。
+   *
+   * @since 1.0.0
+   */
+  normalForm: any
+  /**
+   * 流程表单 formCreate Api。
+   *
+   * @since 1.0.0
+   */
+  normalFormApi: any
+  /**
+   * 流程表单可以编辑的字段。
+   *
+   * @since 1.0.0
+   */
+  writableFields: string[]
 }>()
 
-const formLoading = ref(false) // 表单加载中
+/**
+ * 加载或提交表单时阻止重复操作。
+ *
+ * @since 1.0.0
+ */
+const formLoading = ref(false)
+/**
+ * 气泡卡是否展示。
+ *
+ * @since 1.0.0
+ */
 const popOverVisible = ref({
   approve: false,
   reject: false,
@@ -626,8 +676,13 @@ const popOverVisible = ref({
   comment: false,
   cancel: false,
   deleteSign: false
-}) // 气泡卡是否展示
-const returnList = ref([] as any) // 退回节点
+})
+/**
+ * 退回节点。
+ *
+ * @since 1.0.0
+ */
+const returnList = ref([] as any)
 const APPROVAL_ATTACHMENT_FILE_TYPES = [
   'doc',
   'docx',
@@ -646,19 +701,52 @@ const APPROVAL_ATTACHMENT_FILE_TYPES = [
 ]
 const APPROVAL_ATTACHMENT_FILE_SIZE = 5
 
-// ========== 审批信息 ==========
+/**
+ * ========== 审批信息 ==========。
+ *
+ * @since 1.0.0
+ */
 const runningTask = ref<any>() // 运行中的任务
-const approveForm = ref<any>({}) // 审批通过时，额外的补充信息
-const approveFormFApi = ref<any>({}) // approveForms 的 fAPi
-const nodeTypeName = ref('审批') // 节点类型名称
+/**
+ * 审批通过时，额外的补充信息。
+ *
+ * @since 1.0.0
+ */
+const approveForm = ref<any>({})
+/**
+ * approveForms 的 fAPi。
+ *
+ * @since 1.0.0
+ */
+const approveFormFApi = ref<any>({})
+/**
+ * 节点类型名称。
+ *
+ * @since 1.0.0
+ */
+const nodeTypeName = ref('审批')
 
-// 审批通过意见表单
+/**
+ * 审批通过意见表单。
+ *
+ * @since 1.0.0
+ */
 const reasonRequire = ref()
 const approveFormRef = ref<FormInstance>()
 const signRef = ref()
 const approveSignFormRef = ref()
-const nextAssigneesActivityNode = ref<ProcessInstanceApi.ApprovalNodeInfo[]>([]) // 下一个审批节点信息
-const nextAssigneesTimelineRef = ref() // 下一个节点审批人时间线组件的引用
+/**
+ * 下一个审批节点信息。
+ *
+ * @since 1.0.0
+ */
+const nextAssigneesActivityNode = ref<ProcessInstanceApi.ApprovalNodeInfo[]>([])
+/**
+ * 下一个节点审批人时间线组件的引用。
+ *
+ * @since 1.0.0
+ */
+const nextAssigneesTimelineRef = ref()
 let nextApprovalRequestId = 0 // 请求序号；onChange 高频触发时，丢弃过期请求结果
 let pendingNextNodesTask: Promise<unknown> | null = null // 跟踪 onChange 触发的最新一轮重算，提交前需 await 等其完成
 const approveReasonForm = reactive({
@@ -681,7 +769,11 @@ const approveReasonRule = computed(() => {
   }
 })
 
-// 拒绝表单
+/**
+ * 拒绝表单。
+ *
+ * @since 1.0.0
+ */
 const rejectFormRef = ref<FormInstance>()
 const rejectReasonForm = reactive({
   reason: '',
@@ -693,7 +785,11 @@ const rejectReasonRule = computed(() => {
   }
 })
 
-// 抄送表单
+/**
+ * 抄送表单。
+ *
+ * @since 1.0.0
+ */
 const copyFormRef = ref<FormInstance>()
 const copyForm = reactive({
   copyUserIds: [],
@@ -703,7 +799,11 @@ const copyFormRule = reactive<FormRules<typeof copyForm>>({
   copyUserIds: [{ required: true, message: '抄送人不能为空', trigger: 'change' }]
 })
 
-// 评论表单
+/**
+ * 评论表单。
+ *
+ * @since 1.0.0
+ */
 const commentFormRef = ref<FormInstance>()
 const commentForm = reactive({
   message: ''
@@ -712,7 +812,11 @@ const commentFormRule = reactive<FormRules<typeof commentForm>>({
   message: [{ required: true, message: '评论内容不能为空', trigger: 'blur' }]
 })
 
-// 转办表单
+/**
+ * 转办表单。
+ *
+ * @since 1.0.0
+ */
 const transferFormRef = ref<FormInstance>()
 const transferForm = reactive({
   assigneeUserId: undefined,
@@ -723,7 +827,11 @@ const transferFormRule = reactive<FormRules<typeof transferForm>>({
   reason: [{ required: true, message: '审批意见不能为空', trigger: 'blur' }]
 })
 
-// 委派表单
+/**
+ * 委派表单。
+ *
+ * @since 1.0.0
+ */
 const delegateFormRef = ref<FormInstance>()
 const delegateForm = reactive({
   delegateUserId: undefined,
@@ -734,7 +842,11 @@ const delegateFormRule = reactive<FormRules<typeof delegateForm>>({
   reason: [{ required: true, message: '审批意见不能为空', trigger: 'blur' }]
 })
 
-// 加签表单
+/**
+ * 加签表单。
+ *
+ * @since 1.0.0
+ */
 const addSignFormRef = ref<FormInstance>()
 const addSignForm = reactive({
   addSignUserIds: undefined,
@@ -745,7 +857,11 @@ const addSignFormRule = reactive<FormRules<typeof addSignForm>>({
   reason: [{ required: true, message: '审批意见不能为空', trigger: 'blur' }]
 })
 
-// 减签表单
+/**
+ * 减签表单。
+ *
+ * @since 1.0.0
+ */
 const deleteSignFormRef = ref<FormInstance>()
 const deleteSignForm = reactive({
   deleteSignTaskId: undefined,
@@ -756,7 +872,11 @@ const deleteSignFormRule = reactive<FormRules<typeof deleteSignForm>>({
   reason: [{ required: true, message: '审批意见不能为空', trigger: 'blur' }]
 })
 
-// 退回表单
+/**
+ * 退回表单。
+ *
+ * @since 1.0.0
+ */
 const returnFormRef = ref<FormInstance>()
 const returnForm = reactive({
   targetTaskDefinitionKey: undefined,
@@ -767,7 +887,11 @@ const returnFormRule = reactive<FormRules<typeof returnForm>>({
   returnReason: [{ required: true, message: '退回理由不能为空', trigger: 'blur' }]
 })
 
-// 取消表单
+/**
+ * 取消表单。
+ *
+ * @since 1.0.0
+ */
 const cancelFormRef = ref<FormInstance>()
 const cancelForm = reactive({
   cancelReason: ''
@@ -788,7 +912,12 @@ watch(
   }
 )
 
-/** 弹出气泡卡 */
+/**
+ * 弹出气泡卡。
+ *
+ * @param type - 类型标识
+ * @since 1.0.0
+ */
 const openPopover = async (type: string) => {
   if (popOverVisible.value[type] === true) return
   if (type === 'approve') {
@@ -822,11 +951,15 @@ const openPopover = async (type: string) => {
     // 初始化下一个审批人表单字段
     await initNextAssigneesFormField()
   }
-  // await nextTick()
-  // formRef.value.resetFields()
 }
 
-/** 关闭气泡卡 */
+/**
+ * 关闭气泡卡。
+ *
+ * @param type - 类型标识
+ * @param formRef - 表单引用
+ * @since 1.0.0
+ */
 const closePopover = (type: string, formRef: FormInstance | undefined) => {
   if (formRef) {
     formRef.resetFields()
@@ -841,13 +974,21 @@ const closePopover = (type: string, formRef: FormInstance | undefined) => {
   resetNextAssignees()
 }
 
-/** 重置下一个节点的自选审批人：节点清空后 Timeline 不再渲染，其中已选择的审批人随之清空 */
+/**
+ * 重置下一个节点的自选审批人：节点清空后 Timeline 不再渲染，其中已选择的审批人随之清空。
+ *
+ * @since 1.0.0
+ */
 const resetNextAssignees = () => {
   nextAssigneesActivityNode.value = []
   approveReasonForm.nextAssignees = {}
 }
 
-/** 流程通过时，根据表单变量查询新的流程节点，判断下一个节点类型是否为自选审批人 */
+/**
+ * 流程通过时，根据表单变量查询新的流程节点，判断下一个节点类型是否为自选审批人。
+ *
+ * @since 1.0.0
+ */
 const initNextAssigneesFormField = async () => {
   // 记录当前请求序号；如果在等待响应期间又有新请求发出，本次结果作废
   const requestId = ++nextApprovalRequestId
@@ -903,11 +1044,22 @@ const initNextAssigneesFormField = async () => {
 /** onChange 高频触发时合并 300ms 内的连续按键，减少网关查询请求 */
 const debouncedInitNextAssigneesFormField = useDebounceFn(initNextAssigneesFormField, 300)
 
-/** 选择下一个节点的审批人 */
+/**
+ * 选择下一个节点的审批人。
+ *
+ * @param id - 记录编号
+ * @param userList - 用户列表
+ * @since 1.0.0
+ */
 const selectNextAssigneesConfirm = (id: string, userList: any[]) => {
   approveReasonForm.nextAssignees[id] = userList?.map((item: any) => item.id)
 }
-/** 审批通过时，校验每个自选审批人的节点是否都已配置了审批人 */
+/**
+ * 审批通过时，校验每个自选审批人的节点是否都已配置了审批人。
+ *
+ * @returns 条件满足时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const validateNextAssignees = () => {
   if (Object.keys(nextAssigneesActivityNode.value).length === 0) {
     return true
@@ -922,7 +1074,13 @@ const validateNextAssignees = () => {
   return true
 }
 
-/** 处理审批通过和不通过的操作 */
+/**
+ * 处理审批通过和不通过的操作。
+ *
+ * @param pass - 校验是否通过
+ * @param formRef - 表单引用
+ * @since 1.0.0
+ */
 const handleAudit = async (pass: boolean, formRef: FormInstance | undefined) => {
   formLoading.value = true
   try {
@@ -978,7 +1136,6 @@ const handleAudit = async (pass: boolean, formRef: FormInstance | undefined) => 
       popOverVisible.value.reject = false
       message.success('审批不通过成功')
     }
-    // 重置表单
     formRef.resetFields()
     approveReasonForm.attachments = []
     rejectReasonForm.attachments = []
@@ -989,7 +1146,11 @@ const handleAudit = async (pass: boolean, formRef: FormInstance | undefined) => 
   }
 }
 
-/** 处理抄送 */
+/**
+ * 处理抄送。
+ *
+ * @since 1.0.0
+ */
 const handleCopy = async () => {
   formLoading.value = true
   try {
@@ -1011,7 +1172,11 @@ const handleCopy = async () => {
   }
 }
 
-/** 处理评论 */
+/**
+ * 处理评论。
+ *
+ * @since 1.0.0
+ */
 const handleComment = async () => {
   formLoading.value = true
   try {
@@ -1035,7 +1200,11 @@ const handleComment = async () => {
   }
 }
 
-/** 处理转交 */
+/**
+ * 处理转交。
+ *
+ * @since 1.0.0
+ */
 const handleTransfer = async () => {
   formLoading.value = true
   try {
@@ -1059,7 +1228,11 @@ const handleTransfer = async () => {
   }
 }
 
-/** 处理委派 */
+/**
+ * 处理委派。
+ *
+ * @since 1.0.0
+ */
 const handleDelegate = async () => {
   formLoading.value = true
   try {
@@ -1084,7 +1257,12 @@ const handleDelegate = async () => {
   }
 }
 
-/** 处理加签 */
+/**
+ * 处理加签。
+ *
+ * @param type - 类型标识
+ * @since 1.0.0
+ */
 const handlerAddSign = async (type: string) => {
   formLoading.value = true
   try {
@@ -1109,7 +1287,11 @@ const handlerAddSign = async (type: string) => {
   }
 }
 
-/** 处理退回 */
+/**
+ * 处理退回。
+ *
+ * @since 1.0.0
+ */
 const handleReturn = async () => {
   formLoading.value = true
   try {
@@ -1134,7 +1316,11 @@ const handleReturn = async () => {
   }
 }
 
-/** 处理取消 */
+/**
+ * 处理取消。
+ *
+ * @since 1.0.0
+ */
 const handleCancel = async () => {
   formLoading.value = true
   try {
@@ -1156,7 +1342,11 @@ const handleCancel = async () => {
   }
 }
 
-/** 处理再次提交 */
+/**
+ * 处理再次提交。
+ *
+ * @since 1.0.0
+ */
 const handleReCreate = async () => {
   // 跳转发起流程界面
   await router.push({
@@ -1165,13 +1355,23 @@ const handleReCreate = async () => {
   })
 }
 
-/** 获取减签人员标签 */
+/**
+ * 获取减签人员标签。
+ *
+ * @param task - 任务信息
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 const getDeleteSignUserLabel = (task: any): string => {
   const deptName = task?.assigneeUser?.deptName || task?.ownerUser?.deptName
   const nickname = task?.assigneeUser?.nickname || task?.ownerUser?.nickname
   return `${nickname} ( 所属部门：${deptName} )`
 }
-/** 处理减签 */
+/**
+ * 处理减签。
+ *
+ * @since 1.0.0
+ */
 const handlerDeleteSign = async () => {
   formLoading.value = true
   try {
@@ -1193,12 +1393,21 @@ const handlerDeleteSign = async () => {
     formLoading.value = false
   }
 }
-/** 重新加载数据 */
+/**
+ * 重新加载数据。
+ *
+ * @since 1.0.0
+ */
 const reload = () => {
   emit('success')
 }
 
-/** 任务是否为处理中状态 */
+/**
+ * 任务是否为处理中状态。
+ *
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isHandleTaskStatus = () => {
   let canHandle = false
   if (TaskApi.TaskStatusEnum.RUNNING === runningTask.value?.status) {
@@ -1207,7 +1416,13 @@ const isHandleTaskStatus = () => {
   return canHandle
 }
 
-/** 流程状态是否为结束状态 */
+/**
+ * 流程状态是否为结束状态。
+ *
+ * @param status - 当前状态
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isEndProcessStatus = (status: number) => {
   let isEndStatus = false
   if (
@@ -1220,7 +1435,13 @@ const isEndProcessStatus = (status: number) => {
   return isEndStatus
 }
 
-/** 是否显示按钮 */
+/**
+ * 是否显示按钮。
+ *
+ * @param btnType - btn类型
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isShowButton = (btnType: OperationButtonType): boolean => {
   let isShow = true
   if (runningTask.value?.buttonsSetting && runningTask.value?.buttonsSetting[btnType]) {
@@ -1229,7 +1450,13 @@ const isShowButton = (btnType: OperationButtonType): boolean => {
   return isShow
 }
 
-/** 获取按钮的显示名称 */
+/**
+ * 获取按钮的显示名称。
+ *
+ * @param btnType - btn类型
+ * @returns 按钮的显示名称
+ * @since 1.0.0
+ */
 const getButtonDisplayName = (btnType: OperationButtonType) => {
   let displayName = OPERATION_BUTTON_NAME.get(btnType)
   if (runningTask.value?.buttonsSetting && runningTask.value?.buttonsSetting[btnType]) {
@@ -1238,6 +1465,12 @@ const getButtonDisplayName = (btnType: OperationButtonType) => {
   return displayName
 }
 
+/**
+ * 读取当前待办任务。
+ *
+ * @param task - 任务信息
+ * @since 1.0.0
+ */
 const loadTodoTask = (task: any) => {
   approveForm.value = {}
   runningTask.value = task
@@ -1250,7 +1483,26 @@ const loadTodoTask = (task: any) => {
   nodeTypeName.value = task?.nodeType === NodeType.TRANSACTOR_NODE ? '办理' : '审批'
   // 处理 approve 表单
   if (task && task.formId && task.formConf) {
-    const tempApproveForm: { option?: any; rule?: any; value?: any } = {}
+    const tempApproveForm: {
+      /**
+       * 当前选项。
+       *
+       * @since 1.0.0
+       */
+      option?: any
+      /**
+       * 校验规则。
+       *
+       * @since 1.0.0
+       */
+      rule?: any
+      /**
+       * 当前取值。
+       *
+       * @since 1.0.0
+       */
+      value?: any
+    } = {}
     setConfAndFields2(tempApproveForm, task.formConf, task.formFields, task.formVariables)
     // 为表单添加 onChange 事件，当表单值变化时，重新计算下一个节点的信息；网关分支可能依赖表单字段
     tempApproveForm.option.onChange = () => {
@@ -1267,7 +1519,11 @@ const loadTodoTask = (task: any) => {
   }
 }
 
-/** 校验流程表单 */
+/**
+ * 校验流程表单。
+ *
+ * @since 1.0.0
+ */
 const validateNormalForm = async () => {
   if (props.processDefinition?.formType === BpmModelFormType.NORMAL) {
     let valid = true
@@ -1282,7 +1538,12 @@ const validateNormalForm = async () => {
   }
 }
 
-/** 从可以编辑的流程表单字段，获取需要修改的流程实例的变量 */
+/**
+ * 从可以编辑的流程表单字段，获取需要修改的流程实例的变量。
+ *
+ * @returns 从可以编辑的流程表单字段，获取需要修改的流程实例的变量
+ * @since 1.0.0
+ */
 const getUpdatedProcessInstanceVariables = () => {
   const variables = {}
   // 从流程表单（流程定义级别）中获取变量
@@ -1299,7 +1560,12 @@ const getUpdatedProcessInstanceVariables = () => {
   return variables
 }
 
-/** 处理签名完成 */
+/**
+ * 处理签名完成。
+ *
+ * @param url - 访问地址
+ * @since 1.0.0
+ */
 const handleSignFinish = (url: string) => {
   approveReasonForm.signPicUrl = url
   approveSignFormRef.value.validate('change')

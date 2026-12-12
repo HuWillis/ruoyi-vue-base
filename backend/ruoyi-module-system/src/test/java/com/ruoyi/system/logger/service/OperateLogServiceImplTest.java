@@ -18,26 +18,51 @@ import static com.ruoyi.common.util.object.ObjectUtils.cloneIgnoreId;
 import static com.ruoyi.framework.test.core.util.AssertUtils.assertPojoEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * 验证 OperateLogServiceImpl 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Import({OperateLogServiceImpl.class})
 public class OperateLogServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 操作日志服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OperateLogService operateLogServiceImpl;
 
+    /**
+     * 操作日志数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OperateLogMapper operateLogMapper;
 
+    /**
+     * 逐项核对 createOperateLog 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateOperateLog() {
         OperateLogCreateReqDTO reqVO = RandomUtils.randomPojo(OperateLogCreateReqDTO.class);
 
         // 调研
         operateLogServiceImpl.createOperateLog(reqVO);
-        // 断言
         OperateLogDO operateLogDO = operateLogMapper.selectOne(null);
         assertPojoEquals(reqVO, operateLogDO);
     }
 
+    /**
+     * 逐项核对 getOperateLogPage 在 vo 场景下处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetOperateLogPage_vo() {
         // 构造操作日志
@@ -72,7 +97,6 @@ public class OperateLogServiceImplTest extends BaseDbUnitTest {
         reqVO.setAction("用户信息");
         reqVO.setCreateTime(buildBetweenTime(2021, 3, 5, 2021, 3, 7));
 
-        // 调用
         PageResult<OperateLogDO> pageResult = operateLogServiceImpl.getOperateLogPage(reqVO);
         // 断言，只查到了一条符合条件的
         assertEquals(1, pageResult.getTotal());
@@ -80,6 +104,11 @@ public class OperateLogServiceImplTest extends BaseDbUnitTest {
         assertPojoEquals(operateLogDO, pageResult.getList().get(0));
     }
 
+    /**
+     * 逐项核对 getOperateLogPage 在 dto 场景下处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetOperateLogPage_dto() {
         // 构造操作日志
@@ -102,7 +131,6 @@ public class OperateLogServiceImplTest extends BaseDbUnitTest {
         reqDTO.setBizId(999L);
         reqDTO.setType("订单");
 
-        // 调用
         PageResult<OperateLogDO> pageResult = operateLogServiceImpl.getOperateLogPage(reqDTO);
         // 断言，只查到了一条符合条件的
         assertEquals(1, pageResult.getTotal());

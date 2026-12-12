@@ -34,13 +34,38 @@
 <script lang="ts" setup>
 defineOptions({ name: 'ElementBaseInfo' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 流程元素对应的业务对象。
+   *
+   * @since 1.0.0
+   */
   businessObject: {
     type: Object,
+    /**
+     * 为 businessObject 提供未传入属性时的默认值。
+     *
+     * @since 1.0.0
+     */
     default: () => {}
   },
+  /**
+   * 绑定的表单数据。
+   *
+   * @since 1.0.0
+   */
   model: {
     type: Object,
+    /**
+     * 为 model 提供未传入属性时的默认值。
+     *
+     * @since 1.0.0
+     */
     default: () => {}
   }
 })
@@ -49,26 +74,43 @@ const bpmnElement = ref()
 const elementBaseInfo = ref<any>({})
 // 流程表单的下拉框的数据
 // const forms = ref([])
-// 流程模型的校验
+/**
+ * 流程模型的校验。
+ *
+ * @since 1.0.0
+ */
 const rules = reactive({
   id: [{ required: true, message: '流程标识不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }]
 })
 
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
+/**
+ * 重置基础信息。
+ *
+ * @since 1.0.0
+ */
 const resetBaseInfo = () => {
   console.log(window, 'window')
   console.log(bpmnElement.value, 'bpmnElement')
 
   bpmnElement.value = bpmnInstances()?.bpmnElement
-  // console.log(bpmnElement.value, 'resetBaseInfo11111111111')
   elementBaseInfo.value = bpmnElement.value.businessObject
   needProps.value['type'] = bpmnElement.value.businessObject.$type
   // elementBaseInfo.value['typess'] = bpmnElement.value.businessObject.$type
-
-  // elementBaseInfo.value = JSON.parse(JSON.stringify(bpmnElement.value.businessObject))
-  // console.log(elementBaseInfo.value, 'elementBaseInfo22222222222')
 }
+/**
+ * 处理键更新。
+ *
+ * @param value - 当前取值
+ * @since 1.0.0
+ */
 const handleKeyUpdate = (value) => {
   // 校验 value 的值，只有 XML NCName 通过的情况下，才进行赋值。否则，会导致流程图报错，无法绘制的问题
   if (!value) {
@@ -87,6 +129,12 @@ const handleKeyUpdate = (value) => {
     updateBaseInfo('id')
   }, 100)
 }
+/**
+ * 处理名称更新。
+ *
+ * @param value - 当前取值
+ * @since 1.0.0
+ */
 const handleNameUpdate = (value) => {
   console.log(elementBaseInfo, 'elementBaseInfo')
   if (!value) {
@@ -98,11 +146,16 @@ const handleNameUpdate = (value) => {
     updateBaseInfo('name')
   }, 100)
 }
+/**
+ * 更新基础信息。
+ *
+ * @param key - 唯一键
+ * @since 1.0.0
+ */
 const updateBaseInfo = (key) => {
   console.log(key, 'key')
   // 触发 elementBaseInfo 对应的字段
   const attrObj = Object.create(null)
-  // console.log(attrObj, 'attrObj')
   attrObj[key] = elementBaseInfo.value[key]
   // console.log(attrObj, 'attrObj111')
   // const attrObj = {
@@ -113,7 +166,6 @@ const updateBaseInfo = (key) => {
   needProps.value = { ...elementBaseInfo.value, ...needProps.value }
 
   if (key === 'id') {
-    // console.log('jinru')
     console.log(window, 'window')
     console.log(bpmnElement.value, 'bpmnElement')
     console.log(toRaw(bpmnElement.value), 'bpmnElement')
@@ -130,7 +182,6 @@ const updateBaseInfo = (key) => {
 watch(
   () => props.businessObject,
   (val) => {
-    // console.log(val, 'val11111111111111111111')
     if (val) {
       // nextTick(() => {
       resetBaseInfo()

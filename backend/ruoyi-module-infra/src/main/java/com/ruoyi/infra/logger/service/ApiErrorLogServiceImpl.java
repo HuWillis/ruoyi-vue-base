@@ -23,18 +23,29 @@ import static com.ruoyi.infra.common.constants.ErrorCodeConstants.API_ERROR_LOG_
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.API_ERROR_LOG_PROCESSED;
 
 /**
- * API 错误日志 Service 实现类
+ * API 错误日志服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class ApiErrorLogServiceImpl implements ApiErrorLogService {
 
+    /**
+     * API 错误日志数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ApiErrorLogMapper apiErrorLogMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void createApiErrorLog(ApiErrorLogCreateReqDTO createDTO) {
         ApiErrorLogDO apiErrorLog = BeanUtils.toBean(createDTO, ApiErrorLogDO.class)
@@ -53,16 +64,31 @@ public class ApiErrorLogServiceImpl implements ApiErrorLogService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<ApiErrorLogDO> getApiErrorLogPage(ApiErrorLogPageReqVO pageReqVO) {
         return apiErrorLogMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public ApiErrorLogDO getApiErrorLog(Long id) {
         return apiErrorLogMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateApiErrorLogProcess(Long id, Integer processStatus, Long processUserId) {
         ApiErrorLogDO errorLog = apiErrorLogMapper.selectById(id);
@@ -77,6 +103,11 @@ public class ApiErrorLogServiceImpl implements ApiErrorLogService {
                 .processUserId(processUserId).processTime(LocalDateTime.now()).build());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("DuplicatedCode")
     public Integer cleanErrorLog(Integer exceedDay, Integer deleteLimit) {

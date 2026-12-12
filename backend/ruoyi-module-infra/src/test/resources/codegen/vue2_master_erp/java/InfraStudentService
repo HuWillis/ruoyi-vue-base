@@ -10,9 +10,10 @@ import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.model.PageParam;
 
 /**
- * 学生 Service 接口
+ * 学生服务接口
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public interface InfraStudentService {
 
@@ -21,6 +22,8 @@ public interface InfraStudentService {
      *
      * @param createReqVO 创建信息
      * @return 编号
+     *
+     * @since 1.0.0
      */
     Long createStudent(@Valid InfraStudentSaveReqVO createReqVO);
 
@@ -28,6 +31,8 @@ public interface InfraStudentService {
      * 更新学生
      *
      * @param updateReqVO 更新信息
+     *
+     * @since 1.0.0
      */
     void updateStudent(@Valid InfraStudentSaveReqVO updateReqVO);
 
@@ -35,6 +40,8 @@ public interface InfraStudentService {
      * 删除学生
      *
      * @param id 编号
+     *
+     * @since 1.0.0
      */
     void deleteStudent(Long id);
 
@@ -42,33 +49,41 @@ public interface InfraStudentService {
     * 批量删除学生
     *
     * @param ids 编号
-    */
+     *
+     * @since 1.0.0
+     */
     void deleteStudentListByIds(List<Long> ids);
 
     /**
-     * 获得学生
+     * 获取学生
      *
      * @param id 编号
      * @return 学生
+     *
+     * @since 1.0.0
      */
     InfraStudentDO getStudent(Long id);
 
     /**
-     * 获得学生分页
+     * 获取学生分页
      *
      * @param pageReqVO 分页查询
      * @return 学生分页
+     *
+     * @since 1.0.0
      */
     PageResult<InfraStudentDO> getStudentPage(InfraStudentPageReqVO pageReqVO);
 
     // ==================== 子表（学生联系人） ====================
 
     /**
-     * 获得学生联系人分页
+     * 获取学生联系人分页
      *
      * @param pageReqVO 分页查询
      * @param studentId 学生编号
      * @return 学生联系人分页
+     *
+     * @since 1.0.0
      */
     PageResult<InfraStudentContactDO> getStudentContactPage(PageParam pageReqVO, Long studentId);
 
@@ -77,6 +92,8 @@ public interface InfraStudentService {
      *
      * @param studentContact 创建信息
      * @return 编号
+     *
+     * @since 1.0.0
      */
     Long createStudentContact(@Valid InfraStudentContactDO studentContact);
 
@@ -84,6 +101,8 @@ public interface InfraStudentService {
      * 更新学生联系人
      *
      * @param studentContact 更新信息
+     *
+     * @since 1.0.0
      */
     void updateStudentContact(@Valid InfraStudentContactDO studentContact);
 
@@ -91,6 +110,8 @@ public interface InfraStudentService {
      * 删除学生联系人
      *
      * @param id 编号
+     *
+     * @since 1.0.0
      */
     void deleteStudentContact(Long id);
 
@@ -98,25 +119,31 @@ public interface InfraStudentService {
     * 批量删除学生联系人
     *
     * @param ids 编号
-    */
+     *
+     * @since 1.0.0
+     */
     void deleteStudentContactListByIds(List<Long> ids);
 
 	/**
-	 * 获得学生联系人
+	 * 获取学生联系人
 	 *
 	 * @param id 编号
      * @return 学生联系人
+	 *
+	 * @since 1.0.0
 	 */
     InfraStudentContactDO getStudentContact(Long id);
 
     // ==================== 子表（学生班主任） ====================
 
     /**
-     * 获得学生班主任分页
+     * 获取学生班主任分页
      *
      * @param pageReqVO 分页查询
      * @param studentId 学生编号
      * @return 学生班主任分页
+     *
+     * @since 1.0.0
      */
     PageResult<InfraStudentTeacherDO> getStudentTeacherPage(PageParam pageReqVO, Long studentId);
 
@@ -125,6 +152,8 @@ public interface InfraStudentService {
      *
      * @param studentTeacher 创建信息
      * @return 编号
+     *
+     * @since 1.0.0
      */
     Long createStudentTeacher(@Valid InfraStudentTeacherDO studentTeacher);
 
@@ -132,6 +161,8 @@ public interface InfraStudentService {
      * 更新学生班主任
      *
      * @param studentTeacher 更新信息
+     *
+     * @since 1.0.0
      */
     void updateStudentTeacher(@Valid InfraStudentTeacherDO studentTeacher);
 
@@ -139,6 +170,8 @@ public interface InfraStudentService {
      * 删除学生班主任
      *
      * @param id 编号
+     *
+     * @since 1.0.0
      */
     void deleteStudentTeacher(Long id);
 
@@ -146,14 +179,18 @@ public interface InfraStudentService {
     * 批量删除学生班主任
     *
     * @param ids 编号
-    */
+     *
+     * @since 1.0.0
+     */
     void deleteStudentTeacherListByIds(List<Long> ids);
 
 	/**
-	 * 获得学生班主任
+	 * 获取学生班主任
 	 *
 	 * @param id 编号
      * @return 学生班主任
+	 *
+	 * @since 1.0.0
 	 */
     InfraStudentTeacherDO getStudentTeacher(Long id);
 

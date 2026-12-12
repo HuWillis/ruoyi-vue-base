@@ -189,10 +189,35 @@ import MailLogDetail from './MailLogDetail.vue'
 
 defineOptions({ name: 'SystemMailLog' })
 
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<MailLogApi.MailLogVO[]>([]) // 列表的数据
-const queryFormRef = ref() // 搜索的表单
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(false)
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref<MailLogApi.MailLogVO[]>([])
+/**
+ * 查询表单实例，用于重置筛选条件。
+ *
+ * @since 1.0.0
+ */
+const queryFormRef = ref()
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -204,9 +229,18 @@ const queryParams = reactive({
   userType: undefined,
   sendTime: []
 })
-const accountList = ref<MailAccountApi.MailAccountVO[]>([]) // 邮箱账号列表
+/**
+ * 邮箱账号列表。
+ *
+ * @since 1.0.0
+ */
+const accountList = ref<MailAccountApi.MailAccountVO[]>([])
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -218,25 +252,49 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
 }
 
-/** 详情操作 */
+/**
+ * 详情操作。
+ *
+ * @since 1.0.0
+ */
 const detailRef = ref()
+/**
+ * 打开所选记录的详情面板。
+ *
+ * @param data - 当前数据项
+ * @since 1.0.0
+ */
 const openDetail = (data: MailLogApi.MailLogVO) => {
   detailRef.value.open(data.id)
 }
 
-/** 获取邮箱账号名称 */
+/**
+ * 获取邮箱账号名称。
+ *
+ * @param accountId - 账号编号
+ * @returns 邮箱账号名称
+ * @since 1.0.0
+ */
 const getAccountMail = (accountId: number) => {
   const account = accountList.value.find((account) => account.id === accountId)
   return account?.mail || ''

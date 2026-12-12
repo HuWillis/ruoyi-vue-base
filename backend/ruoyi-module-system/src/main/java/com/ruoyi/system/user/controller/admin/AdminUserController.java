@@ -46,17 +46,40 @@ import static com.ruoyi.common.model.CommonResult.success;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 
+/**
+ * 管理端用户接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 用户")
 @RestController("userController")
 @RequestMapping("/system/user")
 @Validated
 public class AdminUserController {
 
+    /**
+     * 后台用户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserService userService;
+    /**
+     * 部门服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DeptService deptService;
 
+    /**
+     * 新增用户。
+     *
+     * @param reqVO 管理端用户创建/修改
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "新增用户")
     @PreAuthorize("@ss.hasPermission('system:user:create')")
@@ -65,6 +88,13 @@ public class AdminUserController {
         return success(id);
     }
 
+    /**
+     * 修改用户。
+     *
+     * @param reqVO 管理端用户创建/修改
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("update")
     @Operation(summary = "修改用户")
     @PreAuthorize("@ss.hasPermission('system:user:update')")
@@ -73,6 +103,13 @@ public class AdminUserController {
         return success(true);
     }
 
+    /**
+     * 删除用户。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除用户")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -82,6 +119,13 @@ public class AdminUserController {
         return success(true);
     }
 
+    /**
+     * 批量删除用户。
+     *
+     * @param ids 编号列表
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete-list")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @Operation(summary = "批量删除用户")
@@ -91,6 +135,13 @@ public class AdminUserController {
         return success(true);
     }
 
+    /**
+     * 重置用户密码。
+     *
+     * @param reqVO 管理端用户更新密码
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update-password")
     @Operation(summary = "重置用户密码")
     @PreAuthorize("@ss.hasPermission('system:user:update-password')")
@@ -99,6 +150,13 @@ public class AdminUserController {
         return success(true);
     }
 
+    /**
+     * 修改用户状态。
+     *
+     * @param reqVO 管理端用户更新状态
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update-status")
     @Operation(summary = "修改用户状态")
     @PreAuthorize("@ss.hasPermission('system:user:update')")
@@ -107,6 +165,13 @@ public class AdminUserController {
         return success(true);
     }
 
+    /**
+     * 获取用户分页列表。
+     *
+     * @param pageReqVO 管理端用户分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得用户分页列表")
     @PreAuthorize("@ss.hasPermission('system:user:query')")
@@ -116,13 +181,19 @@ public class AdminUserController {
         if (CollUtil.isEmpty(pageResult.getList())) {
             return success(new PageResult<>(pageResult.getTotal()));
         }
-        // 拼接数据
         Map<Long, DeptDO> deptMap = deptService.getDeptMap(
                 convertList(pageResult.getList(), AdminUserDO::getDeptId));
         return success(new PageResult<>(UserConvert.INSTANCE.convertList(pageResult.getList(), deptMap),
                 pageResult.getTotal()));
     }
 
+    /**
+     * 获取用户详情列表。
+     *
+     * @param ids 编号列表
+     * @return 管理端用户信息列表
+     * @since 1.0.0
+     */
     @GetMapping("/list")
     @Operation(summary = "获得用户详情列表")
     @Parameter(name = "ids", description = "编号列表", required = true, example = "[1024]")
@@ -132,11 +203,17 @@ public class AdminUserController {
         if (CollUtil.isEmpty(list)) {
             return success(Collections.emptyList());
         }
-        // 拼接数据
         Map<Long, DeptDO> deptMap = deptService.getDeptMap(convertSet(list, AdminUserDO::getDeptId));
         return success(UserConvert.INSTANCE.convertList(list, deptMap));
     }
 
+    /**
+     * 获取用户精简信息列表。
+     *
+     * @param deptId 部门编号
+     * @return 管理端用户精简信息列表
+     * @since 1.0.0
+     */
     @GetMapping({"/list-all-simple", "/simple-list"})
     @Operation(summary = "获取用户精简信息列表", description = "只包含被开启的用户，主要用于前端的下拉选项")
     public CommonResult<List<UserSimpleRespVO>> getSimpleUserList(
@@ -144,12 +221,18 @@ public class AdminUserController {
         List<AdminUserDO> list = userService.getUserListByStatus(
                 CommonStatusEnum.ENABLE.getStatus(), deptId);
 
-        // 拼接数据
         Map<Long, DeptDO> deptMap = deptService.getDeptMap(
                 convertList(list, AdminUserDO::getDeptId));
         return success(UserConvert.INSTANCE.convertSimpleList(list, deptMap));
     }
 
+    /**
+     * 获取用户详情。
+     *
+     * @param id 编号
+     * @return 用户详情
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得用户详情")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -159,11 +242,18 @@ public class AdminUserController {
         if (user == null) {
             return success(null);
         }
-        // 拼接数据
         DeptDO dept = deptService.getDept(user.getDeptId());
         return success(UserConvert.INSTANCE.convert(user, dept));
     }
 
+    /**
+     * 导出用户。
+     *
+     * @param exportReqVO 管理端用户分页
+     * @param response 用于写入响应头和响应内容的 HTTP 响应
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/export-excel")
     @Operation(summary = "导出用户")
     @PreAuthorize("@ss.hasPermission('system:user:export')")
@@ -179,6 +269,13 @@ public class AdminUserController {
                 UserConvert.INSTANCE.convertList(list, deptMap));
     }
 
+    /**
+     * 获取导入用户模板。
+     *
+     * @param response 用于写入响应头和响应内容的 HTTP 响应
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/get-import-template")
     @Operation(summary = "获得导入用户模板")
     public void importTemplate(HttpServletResponse response) throws IOException {
@@ -193,6 +290,15 @@ public class AdminUserController {
         ExcelUtils.write(response, "用户导入模板.xls", "用户列表", UserImportExcelVO.class, list);
     }
 
+    /**
+     * 导入用户。
+     *
+     * @param file Excel 文件
+     * @param updateSupport 是否支持更新，默认为 false
+     * @return 管理端用户导入
+     * @throws Exception 底层调用失败时向调用方传递异常
+     * @since 1.0.0
+     */
     @PostMapping("/import")
     @Operation(summary = "导入用户")
     @Parameters({
@@ -208,6 +314,13 @@ public class AdminUserController {
 
     // ==================== 免鉴权接口（用于 IM 点头像弹名片、加好友搜索等场景） ====================
 
+    /**
+     * 获取用户精简信息。
+     *
+     * @param id 用户编号
+     * @return 用户精简信息
+     * @since 1.0.0
+     */
     @GetMapping("/get-simple")
     @Operation(summary = "获得用户精简信息", description = "用于点头像弹名片等场景；免鉴权")
     @Parameter(name = "id", description = "用户编号", required = true, example = "1024")
@@ -216,13 +329,19 @@ public class AdminUserController {
         if (user == null) {
             return success(null);
         }
-        // 拼接数据
         DeptDO dept = user.getDeptId() != null ? deptService.getDept(user.getDeptId()) : null;
         Map<Long, DeptDO> deptMap = dept != null ? Collections.singletonMap(dept.getId(), dept) : Collections.emptyMap();
         return success(CollUtil.getFirst(UserConvert.INSTANCE.convertSimpleList(
                 Collections.singletonList(user), deptMap)));
     }
 
+    /**
+     * 按昵称模糊搜索用户精简信息。
+     *
+     * @param nickname 昵称关键词
+     * @return 管理端用户精简信息列表
+     * @since 1.0.0
+     */
     @GetMapping("/list-by-nickname")
     @Operation(summary = "按昵称模糊搜索用户精简信息", description = "用于加好友等场景；免鉴权；当前仅按昵称匹配")
     @Parameter(name = "nickname", description = "昵称关键词", required = true, example = "芋道")
@@ -230,7 +349,6 @@ public class AdminUserController {
         if (StrUtil.isBlank(nickname)) {
             return success(Collections.emptyList());
         }
-        // 拼接数据
         List<AdminUserDO> list = userService.getUserListByNickname(nickname.trim());
         Map<Long, DeptDO> deptMap = deptService.getDeptMap(convertList(list, AdminUserDO::getDeptId));
         return success(UserConvert.INSTANCE.convertSimpleList(list, deptMap));

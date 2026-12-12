@@ -26,21 +26,49 @@ import * as DateUtil from '@/utils/formatTime'
 /** 快捷日期范围选择组件 */
 defineOptions({ name: 'ShortcutDateRangePicker' })
 
-const shortcutDays = ref(7) // 日期快捷天数（单选按钮组）, 默认7天
-const times = ref<[string, string]>(['', '']) // 时间范围参数
+/**
+ * 日期快捷天数（单选按钮组）, 默认7天。
+ *
+ * @since 1.0.0
+ */
+const shortcutDays = ref(7)
+/**
+ * 时间范围参数。
+ *
+ * @since 1.0.0
+ */
+const times = ref<[string, string]>(['', ''])
 defineExpose({ times }) // 暴露时间范围参数
 /** 日期快捷选择 */
 const shortcuts = [
   {
     text: '昨天',
+    /**
+     * 指定注解作用的目标值。
+     *
+     * @returns 指定注解作用的目标值的结果
+     * @since 1.0.0
+     */
     value: () => DateUtil.getDayRange(new Date(), -1)
   },
   {
     text: '最近7天',
+    /**
+     * 指定注解作用的目标值。
+     *
+     * @returns 指定注解作用的目标值的结果
+     * @since 1.0.0
+     */
     value: () => DateUtil.getLast7Days()
   },
   {
     text: '本月',
+    /**
+     * 指定注解作用的目标值。
+     *
+     * @returns 指定注解作用的目标值的结果
+     * @since 1.0.0
+     */
     value: () => {
       const date = dayjs()
       // 统计默认截止昨天；每月 1 日兜底为当天，避免逆序范围
@@ -50,22 +78,42 @@ const shortcuts = [
   },
   {
     text: '最近30天',
+    /**
+     * 指定注解作用的目标值。
+     *
+     * @returns 指定注解作用的目标值的结果
+     * @since 1.0.0
+     */
     value: () => DateUtil.getLast30Days()
   },
   {
     text: '最近1年',
+    /**
+     * 指定注解作用的目标值。
+     *
+     * @returns 指定注解作用的目标值的结果
+     * @since 1.0.0
+     */
     value: () => DateUtil.getLast1Year()
   }
 ]
 
-/** 设置时间范围 */
+/**
+ * 设置时间范围。
+ *
+ * @since 1.0.0
+ */
 function setTimes() {
   const beginDate = dayjs().subtract(shortcutDays.value, 'd')
   const yesterday = dayjs().subtract(1, 'd')
   times.value = DateUtil.getDateRange(beginDate, yesterday)
 }
 
-/** 快捷日期单选按钮选中 */
+/**
+ * 快捷日期单选按钮选中。
+ *
+ * @since 1.0.0
+ */
 const handleShortcutDaysChange = async () => {
   // 设置时间范围
   setTimes()
@@ -73,11 +121,19 @@ const handleShortcutDaysChange = async () => {
   await emitDateRangePicker()
 }
 
-/** 触发事件：时间范围选中 */
+/**
+ * 触发事件：时间范围选中。
+ *
+ * @since 1.0.0
+ */
 const emits = defineEmits<{
   (e: 'change', times: [dayjs.ConfigType, dayjs.ConfigType]): void
 }>()
-/** 触发时间范围选中事件 */
+/**
+ * 触发时间范围选中事件。
+ *
+ * @since 1.0.0
+ */
 const emitDateRangePicker = async () => {
   emits('change', times.value)
 }

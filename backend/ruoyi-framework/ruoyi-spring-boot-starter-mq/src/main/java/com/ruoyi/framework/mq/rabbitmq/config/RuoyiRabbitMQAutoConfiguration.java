@@ -8,9 +8,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 
 /**
- * RabbitMQ 消息队列配置类
+ * RabbitMQ 消息队列配置类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AutoConfiguration
 @Slf4j
@@ -18,7 +19,10 @@ import org.springframework.context.annotation.Bean;
 public class RuoyiRabbitMQAutoConfiguration {
 
     /**
-     * Jackson2JsonMessageConverter Bean：使用 jackson 序列化消息
+     * Jackson2JsonMessageConverter Bean：使用 jackson 序列化消息。
+     *
+     * @return 交由 Spring 管理的 MessageConverter 实例
+     * @since 1.0.0
      */
     @Bean
     public MessageConverter createMessageConverter() {

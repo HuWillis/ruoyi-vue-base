@@ -17,19 +17,34 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 /**
  * {@link WebSocketSenderApiImpl} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class WebSocketSenderApiImplTest extends BaseMockitoUnitTest {
 
+    /**
+     * WebSocket发送器接口。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private WebSocketSenderApiImpl webSocketSenderApi;
 
+    /**
+     * WebSocket消息发送器。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private WebSocketMessageSender webSocketMessageSender;
 
+    /**
+     * 验证 send 在 senderAbsent_skipsAllOverloads 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSend_senderAbsent_skipsAllOverloads() {
-        // 准备参数
         Integer userType = 1;
         Long userId = 2L;
         String sessionId = "session";
@@ -47,20 +62,22 @@ public class WebSocketSenderApiImplTest extends BaseMockitoUnitTest {
         verifyNoInteractions(webSocketMessageSender);
     }
 
+    /**
+     * 核对 send 在 senderPresent_delegatesAllOverloads 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSend_senderPresent_delegatesAllOverloads() {
-        // 准备参数
         Integer userType = 1;
         Long userId = 2L;
         String sessionId = "session";
         String messageType = "notice";
         String messageContent = "content";
 
-        // 调用
         webSocketSenderApi.send(userType, userId, messageType, messageContent);
         webSocketSenderApi.send(userType, messageType, messageContent);
         webSocketSenderApi.send(sessionId, messageType, messageContent);
-        // 断言
         verify(webSocketMessageSender).send(userType, userId, messageType, messageContent);
         verify(webSocketMessageSender).send(userType, messageType, messageContent);
         verify(webSocketMessageSender).send(sessionId, messageType, messageContent);

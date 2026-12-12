@@ -9,21 +9,44 @@ import 'highlight.js/styles/vs2015.min.css'
 import hljs from 'highlight.js'
 import { escapeHtml } from '@/utils'
 
-// 定义组件属性
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 内容。
+   *
+   * @since 1.0.0
+   */
   content: {
     type: String,
     required: true
   },
-  // 以下渲染选项同 markdown-it，默认关闭；调用方按保存时的渲染选项开启，使预览与保存结果一致
+  /**
+   * 以下渲染选项同 markdown-it，默认关闭；调用方按保存时的渲染选项开启，使预览与保存结果一致。
+   *
+   * @since 1.0.0
+   */
   html: {
     type: Boolean,
     default: false
   },
+  /**
+   * 是否将文本地址转换为链接。
+   *
+   * @since 1.0.0
+   */
   linkify: {
     type: Boolean,
     default: false
   },
+  /**
+   * 是否将换行符渲染为换行元素。
+   *
+   * @since 1.0.0
+   */
   breaks: {
     type: Boolean,
     default: false
@@ -42,6 +65,14 @@ const md = computed(
       html: props.html,
       linkify: props.linkify,
       breaks: props.breaks,
+      /**
+       * 高亮显示匹配的内容。
+       *
+       * @param str - 待处理的字符串
+       * @param lang - 语言标识
+       * @returns 高亮显示匹配的内容的结果
+       * @since 1.0.0
+       */
       highlight: function (str, lang) {
         // 语言标记、代码正文均来自不可信输入，输出 HTML 前必须转义；复制原文只放序号，不写入属性
         const languageHtml = `<span style="position: absolute; left: 10px; top: 5px; color: #fff;">${escapeHtml(lang || 'text')}</span>`
@@ -57,7 +88,11 @@ const md = computed(
     })
 )
 
-/** 渲染 markdown，经 DOMPurify 净化后输出，开启内嵌 HTML 时不保留脚本、事件和危险协议 */
+/**
+ * 渲染 markdown，经 DOMPurify 净化后输出，开启内嵌 HTML 时不保留脚本、事件和危险协议。
+ *
+ * @since 1.0.0
+ */
 const renderedMarkdown = computed(() => {
   // 每次渲染重新收集复制原文，序号与本次输出的代码块一一对应
   copyTexts = []

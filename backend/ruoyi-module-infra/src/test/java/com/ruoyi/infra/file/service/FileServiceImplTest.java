@@ -43,18 +43,44 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.*;
 
+/**
+ * 验证 FileServiceImpl 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Import({FileServiceImpl.class})
 public class FileServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 文件服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private FileServiceImpl fileService;
 
+    /**
+     * 文件操作数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private FileMapper fileMapper;
 
+    /**
+     * 模拟文件配置服务接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @MockitoBean
     private FileConfigService fileConfigService;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
@@ -62,9 +88,13 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         FileServiceImpl.PATH_SUFFIX_AS_DIRECTORY = true;
     }
 
+    /**
+     * 逐项核对 getFilePage 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetFilePage() {
-        // mock 数据
         FileDO dbFile = randomPojo(FileDO.class, o -> { // 等会查询到
             o.setPath("yunai");
             o.setType("image/jpg");
@@ -81,26 +111,25 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         fileMapper.insert(ObjectUtils.cloneIgnoreId(dbFile, o -> {
             o.setCreateTime(buildTime(2020, 1, 15));
         }));
-        // 准备参数
         FilePageReqVO reqVO = new FilePageReqVO();
         reqVO.setPath("yunai");
         reqVO.setType("jp");
         reqVO.setCreateTime((new LocalDateTime[]{buildTime(2021, 1, 10), buildTime(2021, 1, 20)}));
 
-        // 调用
         PageResult<FileDO> pageResult = fileService.getFilePage(reqVO);
-        // 断言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         AssertUtils.assertPojoEquals(dbFile, pageResult.getList().get(0));
     }
 
     /**
-     * content、name、directory、type 都非空
+     * content、name、directory、type 都非空。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
      */
     @Test
     public void testCreateFile_success_01() throws Exception {
-        // 准备参数
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
         String name = "单测文件名";
         String directory = randomString();
@@ -116,9 +145,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
             return true;
         }), eq(type))).thenReturn(url);
         when(client.getId()).thenReturn(10L);
-        // 调用
         String result = fileService.createFile(content, name, directory, type);
-        // 断言
         assertEquals(result, url);
         // 校验数据
         FileDO file = fileMapper.selectOne(FileDO::getUrl, url);
@@ -130,11 +157,13 @@ public class FileServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
-     * content 非空，其它都空
+     * content 非空，其它都空。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
      */
     @Test
     public void testCreateFile_success_02() throws Exception {
-        // 准备参数
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
         // mock Master 文件客户端
         String type = "image/jpeg";
@@ -148,9 +177,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
             return true;
         }), eq(type))).thenReturn(url);
         when(client.getId()).thenReturn(10L);
-        // 调用
         String result = fileService.createFile(content, null, null, null);
-        // 断言
         assertEquals(result, url);
         // 校验数据
         FileDO file = fileMapper.selectOne(FileDO::getUrl, url);
@@ -161,24 +188,26 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         assertEquals(content.length, file.getSize());
     }
 
+    /**
+     * 验证 createFile 在 success_image 场景下的成立条件。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFile_success_image() throws Exception {
         for (String extension : new String[]{"jpg", "png", "gif", "bmp"}) {
-            // 准备参数
             String type = "jpg".equals(extension) ? "image/jpeg" : "image/" + extension;
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
             assertTrue(ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), extension, outputStream));
             byte[] content = outputStream.toByteArray();
             String name = "头像." + extension.toUpperCase(Locale.ROOT);
-            // mock 方法
             FileClient client = mock(FileClient.class);
             when(fileConfigService.getMasterFileClient()).thenReturn(client);
             String url = randomString();
             when(client.upload(same(content), anyString(), eq(type))).thenReturn(url);
 
-            // 调用
             String result = fileService.createFile(content, name, null, "application/octet-stream");
-            // 断言
             assertEquals(url, result);
             FileDO file = fileMapper.selectOne(FileDO::getUrl, url);
             assertEquals(name, file.getName());
@@ -186,10 +215,15 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         }
     }
 
+    /**
+     * 核对 createFile 在 success_excel 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFile_success_excel() throws Exception {
         for (String extension : new String[]{"xls", "xlsx"}) {
-            // 准备参数
             String type = "xls".equals(extension) ? "application/vnd.ms-excel"
                     : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
             byte[] content;
@@ -199,39 +233,44 @@ public class FileServiceImplTest extends BaseDbUnitTest {
                 workbook.write(outputStream);
                 content = outputStream.toByteArray();
             }
-            // mock 方法
             FileClient client = mock(FileClient.class);
             when(fileConfigService.getMasterFileClient()).thenReturn(client);
             String url = randomString();
             when(client.upload(same(content), anyString(), eq(type))).thenReturn(url);
 
-            // 调用
             String result = fileService.createFile(content, "用户." + extension, null, null);
-            // 断言
             assertEquals(url, result);
             assertEquals(type, fileMapper.selectOne(FileDO::getUrl, url).getType());
         }
     }
 
+    /**
+     * 核对 createFile 在 success_detectType 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFile_success_detectType() throws Exception {
         for (String declaredType : new String[]{null, "", "image/jpg", "text/html", "application/octet-stream"}) {
-            // 准备参数
             byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
-            // mock 方法
             FileClient client = mock(FileClient.class);
             when(fileConfigService.getMasterFileClient()).thenReturn(client);
             String url = randomString();
             when(client.upload(same(content), anyString(), eq("image/jpeg"))).thenReturn(url);
 
-            // 调用
             String result = fileService.createFile(content, "头像.jpg", null, declaredType);
-            // 断言
             assertEquals(url, result);
             assertEquals("image/jpeg", fileMapper.selectOne(FileDO::getUrl, url).getType());
         }
     }
 
+    /**
+     * 核对 createFile 在 success_document 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFile_success_document() throws Exception {
         for (String[] document : new String[][]{
@@ -240,37 +279,37 @@ public class FileServiceImplTest extends BaseDbUnitTest {
                 {"test.xml", "<?xml version=\"1.0\"?><root>test</root>", "application/xml"},
                 {"test.markdown", "# test\n\nhello", "text/markdown"},
                 {"test.eml", "From: a@example.com\r\nTo: b@example.com\r\nSubject: test\r\n\r\nhello", "message/rfc822"}}) {
-            // 准备参数
             String name = document[0];
             byte[] content = document[1].getBytes(StandardCharsets.UTF_8);
             String type = document[2];
-            // mock 方法
             FileClient client = mock(FileClient.class);
             when(fileConfigService.getMasterFileClient()).thenReturn(client);
             String url = randomString();
             when(client.upload(same(content), anyString(), eq(type))).thenReturn(url);
 
-            // 调用
             String result = fileService.createFile(content, name, null, "application/octet-stream");
-            // 断言
             assertEquals(url, result);
             assertEquals(type, fileMapper.selectOne(FileDO::getUrl, url).getType());
         }
     }
 
+    /**
+     * 核对 createFile 在 success_fakeExtensionDetectContent 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFile_success_fakeExtensionDetectContent() throws Exception {
         for (String name : new String[]{"图标.xml", "图标.txt"}) {
             // 准备参数：SVG 内容伪装成其他扩展名
             byte[] content = "<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>"
                     .getBytes(StandardCharsets.UTF_8);
-            // mock 方法
             FileClient client = mock(FileClient.class);
             when(fileConfigService.getMasterFileClient()).thenReturn(client);
             String url = randomString();
             when(client.upload(same(content), anyString(), eq("image/svg+xml"))).thenReturn(url);
 
-            // 调用
             String result = fileService.createFile(content, name, null, "text/plain");
             // 断言：以内容识别的类型上传，文件存储器据此按附件下载
             assertEquals(url, result);
@@ -280,33 +319,38 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         }
     }
 
+    /**
+     * 核对 createFile 在 success_opus 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFile_success_opus() throws Exception {
-        // 准备参数
         byte[] content = new byte[64];
         System.arraycopy("OggS".getBytes(StandardCharsets.US_ASCII), 0, content, 0, 4);
         System.arraycopy("OpusHead".getBytes(StandardCharsets.US_ASCII), 0, content, 28, 8);
-        // mock 方法
         FileClient client = mock(FileClient.class);
         when(fileConfigService.getMasterFileClient()).thenReturn(client);
         String url = randomString();
         when(client.upload(same(content), anyString(), eq("audio/opus"))).thenReturn(url);
 
-        // 调用
         String result = fileService.createFile(content, "voice.ogg", null, "audio/ogg;codecs=opus");
-        // 断言
         assertEquals(url, result);
         assertEquals("audio/opus", fileMapper.selectOne(FileDO::getUrl, url).getType());
     }
 
+    /**
+     * 核对 createFile 在 typeNotAllowed_fakeImage 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFile_typeNotAllowed_fakeImage() {
         for (String text : new String[]{"<html><script>alert(1)</script></html>",
                 "<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>", "普通文本"}) {
-            // 准备参数
             byte[] content = text.getBytes(StandardCharsets.UTF_8);
 
-            // 调用，并断言异常
             assertServiceException(() -> fileService.createFile(content, "头像.jpg", null, "image/jpeg"),
                     FILE_TYPE_NOT_ALLOWED);
             // 断言未上传文件、未保存记录
@@ -315,25 +359,32 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         }
     }
 
+    /**
+     * 验证 createFile 在 typeNotAllowed_extension 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFile_typeNotAllowed_extension() {
         for (String name : new String[]{"头像.svg", "头像.js", "头像.exe", "头像.unknown", "头像.png"}) {
-            // 准备参数
             byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
 
-            // 调用，并断言异常
             assertServiceException(() -> fileService.createFile(content, name, null, "image/jpeg"), FILE_TYPE_NOT_ALLOWED);
-            // 校验调用
             verifyNoInteractions(fileConfigService);
         }
     }
 
+    /**
+     * 核对 createFile 在 success_bin 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFile_success_bin() throws Exception {
         for (String name : new String[]{"固件.bin", "FIRMWARE.BIN", "firmware.Bin"}) {
             // 准备参数：IoT OTA 固件，Tika 无法识别的二进制内容
             byte[] content = buildFirmwareContent();
-            // mock 方法
             FileClient client = mock(FileClient.class);
             when(fileConfigService.getMasterFileClient()).thenReturn(client);
             String url = randomString();
@@ -341,7 +392,6 @@ public class FileServiceImplTest extends BaseDbUnitTest {
 
             // 调用：不信任客户端传入的 type
             String result = fileService.createFile(content, name, "iot/ota", "image/png");
-            // 断言
             assertEquals(url, result);
             FileDO file = fileMapper.selectOne(FileDO::getUrl, url);
             assertEquals(name, file.getName());
@@ -350,6 +400,11 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         }
     }
 
+    /**
+     * 核对 createFile 在 typeNotAllowed_binContent 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFile_typeNotAllowed_binContent() {
         byte[] elf = buildFirmwareContent();
@@ -372,13 +427,17 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         }
     }
 
+    /**
+     * 核对 createFile 在 typeNotAllowed_binaryOtherExtension 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFile_typeNotAllowed_binaryOtherExtension() {
         for (String name : new String[]{"固件.so", "固件.dump", "固件.unknown", "固件"}) {
             // 准备参数：同样识别为 application/octet-stream 的其它后缀，不放行
             byte[] content = buildFirmwareContent();
 
-            // 调用，并断言异常
             assertServiceException(() -> fileService.createFile(content, name, null, "application/octet-stream"),
                     FILE_TYPE_NOT_ALLOWED);
             // 断言未上传文件、未保存记录
@@ -388,7 +447,10 @@ public class FileServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
-     * 构造固件内容：类似 ARM Cortex-M 的向量表开头，包含 0x00 等不可打印字节，Tika 无法识别
+     * 构造固件内容：类似 ARM Cortex-M 的向量表开头，包含 0x00 等不可打印字节，Tika 无法识别。
+     *
+     * @return 用于验证文件读写的原始字节数组
+     * @since 1.0.0
      */
     private static byte[] buildFirmwareContent() {
         byte[] content = new byte[256];
@@ -401,35 +463,38 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         return content;
     }
 
+    /**
+     * 验证 createFile 在 fileIsEmpty 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFile_fileIsEmpty() {
-        // 准备参数
         byte[] content = new byte[0];
 
-        // 调用，并断言异常
         assertServiceException(() -> fileService.createFile(content, "头像.jpg", null, null), FILE_IS_EMPTY);
-        // 校验调用
         verifyNoInteractions(fileConfigService);
     }
 
+    /**
+     * 验证 presignPutUrl 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPresignPutUrl_success() {
         for (String extension : new String[]{"jpg", "JPEG", "jfif", "png", "gif", "webp", "bmp", "ico", "tiff",
                 "avif", "heic", "heif", "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "md",
                 "zip", "rar", "mp3", "mp4", "svg", "html", "htm", "xml", "markdown", "eml", "msg", "epub",
                 "json", "opus", "ogg", "m4a", "webm", "amr", "wma", "wmv", "flv", "mkv", "bin", "BIN"}) {
-            // 准备参数
             String name = "测试文件." + extension;
-            // mock 方法
             FileClient client = mock(FileClient.class);
             when(fileConfigService.getMasterFileClient()).thenReturn(client);
             when(client.getId()).thenReturn(10L);
             when(client.presignPutUrl(anyString())).thenReturn("upload-url");
             when(client.presignGetUrl(anyString(), isNull())).thenReturn("visit-url");
 
-            // 调用
             FilePresignedUrlRespVO result = fileService.presignPutUrl(name, "avatar");
-            // 断言
             assertEquals(10L, result.getConfigId());
             assertTrue(result.getPath().endsWith("/" + name));
             assertEquals("upload-url", result.getUploadUrl());
@@ -437,105 +502,124 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         }
     }
 
+    /**
+     * 验证 presignPutUrl 在 typeNotAllowed 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPresignPutUrl_typeNotAllowed() {
-        // 准备参数
         for (String name : new String[]{"test.php", "test.jsp", "test.js", "test.exe", "test.unknown", "test",
                 "test.so", "test.dump", "test.sh", "test.bin.exe"}) {
-            // 调用，并断言异常
             assertServiceException(() -> fileService.presignPutUrl(name, null), FILE_TYPE_NOT_ALLOWED);
-            // 校验调用
             verifyNoInteractions(fileConfigService);
         }
     }
 
+    /**
+     * 核对 presignGetUrlList 的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPresignGetUrlList() {
-        // 准备参数
         String first = "https://example.com/docs/a,b.jpg";
         String second = "https://example.com/docs/c.png";
         List<String> urls = List.of(first, second, first);
-        // mock 方法
         FileClient client = mock(FileClient.class);
         when(fileConfigService.getMasterFileClient()).thenReturn(client);
         when(client.presignGetUrl(first, 300)).thenReturn("signed-first");
         when(client.presignGetUrl(second, 300)).thenReturn("signed-second");
 
-        // 调用
         List<String> result = fileService.presignGetUrlList(urls, 300);
-        // 断言
         assertEquals(List.of("signed-first", "signed-second", "signed-first"), result);
         verify(fileConfigService).getMasterFileClient();
     }
 
+    /**
+     * 验证 deleteFile 正常输入时的处理结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteFile_success() throws Exception {
-        // mock 数据
         FileDO dbFile = randomPojo(FileDO.class, o -> o.setConfigId(10L).setPath("tudou.jpg"));
         fileMapper.insert(dbFile);// @Sql: 先插入出一条存在的数据
         // mock Master 文件客户端
         FileClient client = mock(FileClient.class);
         when(fileConfigService.getFileClient(eq(10L))).thenReturn(client);
-        // 准备参数
         Long id = dbFile.getId();
 
-        // 调用
         fileService.deleteFile(id);
-        // 校验数据不存在了
         assertNull(fileMapper.selectById(id));
-        // 校验调用
         verify(client).delete(eq("tudou.jpg"));
     }
 
+    /**
+     * 验证 deleteFile 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteFile_notExists() {
-        // 准备参数
         Long id = randomLongId();
 
-        // 调用, 并断言异常
         assertServiceException(() -> fileService.deleteFile(id), FILE_NOT_EXISTS);
     }
 
+    /**
+     * 验证 deleteFile 在 pathInvalid 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteFile_pathInvalid() {
-        // mock 数据
         FileDO dbFile = randomPojo(FileDO.class, o -> o.setConfigId(10L).setPath("../tudou.jpg"));
         fileMapper.insert(dbFile);
 
-        // 调用，并断言异常
         assertServiceException(() -> fileService.deleteFile(dbFile.getId()), FILE_PATH_INVALID);
     }
 
+    /**
+     * 验证 getFileContent 的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetFileContent() throws Exception {
-        // 准备参数
         Long configId = 10L;
         String path = "tudou.jpg";
-        // mock 方法
         FileClient client = mock(FileClient.class);
         when(fileConfigService.getFileClient(eq(10L))).thenReturn(client);
         byte[] content = new byte[]{};
         when(client.getContent(eq("tudou.jpg"))).thenReturn(content);
 
-        // 调用
         byte[] result = fileService.getFileContent(configId, path);
-        // 断言
         assertSame(result, content);
     }
 
+    /**
+     * 验证 getFileContent 在 pathInvalid 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetFileContent_pathInvalid() {
-        // 准备参数
         Long configId = 10L;
         String path = "../tudou.jpg";
 
-        // 调用，并断言异常
         assertServiceException(() -> fileService.getFileContent(configId, path), FILE_PATH_INVALID);
     }
 
+    /**
+     * 逐项核对 getFileByConfigIdAndPath 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetFileByConfigIdAndPath() {
-        // mock 数据
         FileDO dbFile = randomPojo(FileDO.class, o -> o.setConfigId(10L).setPath("avatar/中文 100%+文件.jpg"));
         fileMapper.insert(dbFile);
         FileDO latestFile = ObjectUtils.cloneIgnoreId(dbFile, o -> o.setName("最新文件名.jpg"));
@@ -543,26 +627,26 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         fileMapper.insert(ObjectUtils.cloneIgnoreId(dbFile, o -> o.setPath("avatar/other.jpg")));
         fileMapper.insert(ObjectUtils.cloneIgnoreId(dbFile, o -> o.setConfigId(20L)));
 
-        // 调用
         FileDO result = fileService.getFileByConfigIdAndPath(10L, "avatar/中文 100%+文件.jpg");
 
-        // 断言
         AssertUtils.assertPojoEquals(latestFile, result);
     }
 
+    /**
+     * 验证 createFile 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFileByPresignedPath_success() {
-        // 准备参数
         FileCreateReqVO reqVO = randomPojo(FileCreateReqVO.class, o -> {
             o.setPath("avatar/test.jpg");
             o.setName("test.jpg");
             o.setUrl("https://www.iocoder.cn/test.jpg?token=123");
         });
 
-        // 调用
         Long fileId = fileService.createFile(reqVO);
 
-        // 断言
         FileDO file = fileMapper.selectById(fileId);
         assertEquals("avatar/test.jpg", file.getPath());
         assertEquals("test.jpg", file.getName());
@@ -570,11 +654,15 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         assertEquals("image/jpeg", file.getType());
     }
 
+    /**
+     * 核对 createFile 在 typeNotAllowed 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFileByPresignedPath_typeNotAllowed() {
         for (String[] file : new String[][]{{"test.js", "avatar/test.js"}, {"test.jpg", "avatar/test.html"},
                 {"test.html", "avatar/test.jpg"}, {"test.jpg", "avatar/test.png"}}) {
-            // 准备参数
             String name = file[0];
             String path = file[1];
             FileCreateReqVO reqVO = randomPojo(FileCreateReqVO.class, o -> {
@@ -583,13 +671,17 @@ public class FileServiceImplTest extends BaseDbUnitTest {
                 o.setType("image/jpeg");
             });
 
-            // 调用，并断言异常
             assertServiceException(() -> fileService.createFile(reqVO), FILE_TYPE_NOT_ALLOWED);
             // 断言未保存记录
             assertEquals(0L, fileMapper.selectCount());
         }
     }
 
+    /**
+     * 核对 createFile 在 success_bin 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFileByPresignedPath_success_bin() {
         // 准备参数：IoT OTA 固件，后缀大小写不敏感
@@ -600,22 +692,24 @@ public class FileServiceImplTest extends BaseDbUnitTest {
             o.setType("text/html"); // 不信任客户端传入的 type
         });
 
-        // 调用
         Long fileId = fileService.createFile(reqVO);
 
-        // 断言
         FileDO file = fileMapper.selectById(fileId);
         assertEquals("iot/ota/firmware.bin", file.getPath());
         assertEquals("FIRMWARE.BIN", file.getName());
         assertEquals("application/octet-stream", file.getType());
     }
 
+    /**
+     * 核对 createFile 在 typeNotAllowed_bin 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFileByPresignedPath_typeNotAllowed_bin() {
         for (String[] file : new String[][]{{"firmware.bin", "iot/firmware.exe"}, {"firmware.bin", "iot/firmware.so"},
                 {"firmware.so", "iot/firmware.so"}, {"firmware.exe", "iot/firmware.bin"},
                 {"firmware.bin", "iot/firmware.html"}, {"firmware", "iot/firmware.bin"}}) {
-            // 准备参数
             String name = file[0];
             String path = file[1];
             FileCreateReqVO reqVO = randomPojo(FileCreateReqVO.class, o -> {
@@ -624,228 +718,265 @@ public class FileServiceImplTest extends BaseDbUnitTest {
                 o.setType("application/octet-stream");
             });
 
-            // 调用，并断言异常
             assertServiceException(() -> fileService.createFile(reqVO), FILE_TYPE_NOT_ALLOWED);
             // 断言未保存记录
             assertEquals(0L, fileMapper.selectCount());
         }
     }
 
+    /**
+     * 验证 createFile 在 nameInvalid 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFileByPresignedPath_nameInvalid() {
-        // 准备参数
         FileCreateReqVO reqVO = randomPojo(FileCreateReqVO.class, o -> {
             o.setPath("avatar/test.jpg");
             o.setName("../test.jpg");
         });
 
-        // 调用，并断言异常
         assertServiceException(() -> fileService.createFile(reqVO), FILE_PATH_INVALID);
     }
 
+    /**
+     * 验证 createFile 在 pathInvalid 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFileByPresignedPath_pathInvalid() {
-        // 准备参数
         FileCreateReqVO reqVO = randomPojo(FileCreateReqVO.class, o -> {
             o.setPath("../test.jpg");
             o.setName("test.jpg");
         });
 
-        // 调用，并断言异常
         assertServiceException(() -> fileService.createFile(reqVO), FILE_PATH_INVALID);
     }
 
+    /**
+     * 验证 generateUploadPath 在 AllEnabled 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateUploadPath_AllEnabled() {
-        // 准备参数
         String name = "test.jpg";
         String directory = "avatar";
         FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
         FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
 
-        // 调用
         String path = fileService.generateUploadPath(name, directory);
 
-        // 断言
         // 格式为：avatar/yyyyMMdd/{时间戳+随机数}/test.jpg
         assertTrue(path.startsWith(directory + "/"));
         // 包含日期格式：8 位数字，如 20240517
         assertTrue(path.matches(directory + "/\\d{8}/\\d+/test\\.jpg"));
     }
 
+    /**
+     * 验证 generateUploadPath 在 PrefixEnabled_SuffixDisabled 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateUploadPath_PrefixEnabled_SuffixDisabled() {
-        // 准备参数
         String name = "test.jpg";
         String directory = "avatar";
         FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
         FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = false;
 
-        // 调用
         String path = fileService.generateUploadPath(name, directory);
 
-        // 断言
         // 格式为：avatar/yyyyMMdd/test.jpg
         assertTrue(path.startsWith(directory + "/"));
         // 包含日期格式：8 位数字，如 20240517
         assertTrue(path.matches(directory + "/\\d{8}/test\\.jpg"));
     }
 
+    /**
+     * 验证 generateUploadPath 在 PrefixDisabled_SuffixEnabled 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateUploadPath_PrefixDisabled_SuffixEnabled() {
-        // 准备参数
         String name = "test.jpg";
         String directory = "avatar";
         FileServiceImpl.PATH_PREFIX_DATE_ENABLE = false;
         FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
 
-        // 调用
         String path = fileService.generateUploadPath(name, directory);
 
-        // 断言
         // 格式为：avatar/{时间戳+随机数}/test.jpg
         assertTrue(path.startsWith(directory + "/"));
         assertTrue(path.matches(directory + "/\\d+/test\\.jpg"));
     }
 
+    /**
+     * 核对 generateUploadPath 在 AllDisabled 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateUploadPath_AllDisabled() {
-        // 准备参数
         String name = "test.jpg";
         String directory = "avatar";
         FileServiceImpl.PATH_PREFIX_DATE_ENABLE = false;
         FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = false;
 
-        // 调用
         String path = fileService.generateUploadPath(name, directory);
 
-        // 断言
         // 格式为：avatar/test.jpg
         assertEquals(directory + "/" + name, path);
     }
 
+    /**
+     * 验证 generateUploadPath 在 NoExtension 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateUploadPath_NoExtension() {
-        // 准备参数
         String name = "test";
         String directory = "avatar";
         FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
         FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
 
-        // 调用
         String path = fileService.generateUploadPath(name, directory);
 
-        // 断言
         // 格式为：avatar/yyyyMMdd/{时间戳+随机数}/test
         assertTrue(path.startsWith(directory + "/"));
         assertTrue(path.matches(directory + "/\\d{8}/\\d+/test"));
     }
 
+    /**
+     * 验证 generateUploadPath 在 DirectoryNull 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateUploadPath_DirectoryNull() {
-        // 准备参数
         String name = "test.jpg";
         String directory = null;
         FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
         FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
 
-        // 调用
         String path = fileService.generateUploadPath(name, directory);
 
-        // 断言
         // 格式为：yyyyMMdd/{时间戳+随机数}/test.jpg
         assertTrue(path.matches("\\d{8}/\\d+/test\\.jpg"));
     }
 
+    /**
+     * 验证 generateUploadPath 在 SuffixAsName_AllEnabled 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateUploadPath_SuffixAsName_AllEnabled() {
-        // 准备参数
         String name = "test.jpg";
         String directory = "avatar";
         FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
         FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
         FileServiceImpl.PATH_SUFFIX_AS_DIRECTORY = false;
 
-        // 调用
         String path = fileService.generateUploadPath(name, directory);
 
-        // 断言
         // 格式为：avatar/yyyyMMdd/test_{时间戳+随机数}.jpg
         assertTrue(path.matches(directory + "/\\d{8}/test_\\d+\\.jpg"));
     }
 
+    /**
+     * 验证 generateUploadPath 在 SuffixAsName_PrefixDisabled 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateUploadPath_SuffixAsName_PrefixDisabled() {
-        // 准备参数
         String name = "test.jpg";
         String directory = "avatar";
         FileServiceImpl.PATH_PREFIX_DATE_ENABLE = false;
         FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
         FileServiceImpl.PATH_SUFFIX_AS_DIRECTORY = false;
 
-        // 调用
         String path = fileService.generateUploadPath(name, directory);
 
-        // 断言
         // 格式为：avatar/test_{时间戳+随机数}.jpg
         assertTrue(path.matches(directory + "/test_\\d+\\.jpg"));
     }
 
+    /**
+     * 验证 generateUploadPath 在 SuffixAsName_NoExtension 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateUploadPath_SuffixAsName_NoExtension() {
-        // 准备参数
         String name = "test";
         String directory = "avatar";
         FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
         FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
         FileServiceImpl.PATH_SUFFIX_AS_DIRECTORY = false;
 
-        // 调用
         String path = fileService.generateUploadPath(name, directory);
 
-        // 断言
         // 格式为：avatar/yyyyMMdd/test_{时间戳+随机数}
         assertTrue(path.matches(directory + "/\\d{8}/test_\\d+"));
     }
 
+    /**
+     * 验证 generateUploadPath 在 FileNameInvalid 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateUploadPath_FileNameInvalid() {
-        // 准备参数
         String name = "../test.jpg";
         String directory = "avatar";
         FileServiceImpl.PATH_PREFIX_DATE_ENABLE = false;
         FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = false;
 
-        // 调用，并断言异常
         assertServiceException(() -> fileService.generateUploadPath(name, directory), FILE_PATH_INVALID);
     }
 
+    /**
+     * 验证 generateUploadPath 在 DirectoryInvalid 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateUploadPath_DirectoryInvalid() {
-        // 准备参数
         String name = "test.jpg";
         String directory = "../avatar";
 
-        // 调用，并断言异常
         assertServiceException(() -> fileService.generateUploadPath(name, directory), FILE_PATH_INVALID);
     }
 
+    /**
+     * 验证 generateUploadPath 在 DirectoryEmpty 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGenerateUploadPath_DirectoryEmpty() {
-        // 准备参数
         String name = "test.jpg";
         String directory = "";
         FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
         FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
 
-        // 调用
         String path = fileService.generateUploadPath(name, directory);
 
-        // 断言
         // 格式为：yyyyMMdd/{时间戳+随机数}/test.jpg
         assertTrue(path.matches("\\d{8}/\\d+/test\\.jpg"));
     }
 
+    /**
+     * 验证 getMasterFileClient 正常输入时的处理结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFileStream_success() throws Exception {
         // 准备参数：图片后追加 3MB 内容，模拟大文件；记录源流已被读取的字节数
@@ -854,6 +985,11 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         AtomicLong readCount = new AtomicLong();
         InputStream source = new FilterInputStream(new ByteArrayInputStream(content)) {
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public int read() throws IOException {
                 int b = super.read();
@@ -861,6 +997,11 @@ public class FileServiceImplTest extends BaseDbUnitTest {
                 return b;
             }
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public int read(byte[] b, int off, int len) throws IOException {
                 int n = super.read(b, off, len);
@@ -882,7 +1023,6 @@ public class FileServiceImplTest extends BaseDbUnitTest {
             return "https://www.iocoder.cn/大文件.jpg";
         });
 
-        // 调用
         String url = fileService.createFile(source, content.length, "大文件.jpg", null, "text/plain");
 
         // 断言：上传前只读取了有限的头部，上传内容完整且头部未丢失；不走字节数组上传
@@ -897,9 +1037,14 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         assertEquals(content.length, file.getSize());
     }
 
+    /**
+     * 核对 getMasterFileClient 在 nameEmpty 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFileStream_nameEmpty() throws Exception {
-        // 准备参数
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
         // mock Master 文件客户端
         FileClient client = mock(FileClient.class);
@@ -916,19 +1061,22 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         // 调用：与字节数组入口一致，name 为空时按内容摘要命名
         String url = fileService.createFile(new ByteArrayInputStream(content), content.length, null, null, null);
 
-        // 断言
         assertEquals("https://www.iocoder.cn/sha256.jpg", url);
         assertArrayEquals(content, uploaded.get());
         assertEquals(content.length, fileMapper.selectOne(FileDO::getUrl, url).getSize());
     }
 
+    /**
+     * 核对 createFile 在 typeNotAllowed_fakeImage 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFileStream_typeNotAllowed_fakeImage() {
         for (String text : new String[]{"<html><script>alert(1)</script></html>", "普通文本"}) {
             // 准备参数：后缀和传入类型都是图片，实际内容不是
             byte[] content = text.getBytes(StandardCharsets.UTF_8);
 
-            // 调用，并断言异常
             assertServiceException(() -> fileService.createFile(new ByteArrayInputStream(content), content.length,
                     "头像.jpg", null, "image/jpeg"), FILE_TYPE_NOT_ALLOWED);
             // 断言未上传文件、未保存记录
@@ -937,6 +1085,11 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         }
     }
 
+    /**
+     * 验证 createFile 在 fileIsEmpty 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFileStream_fileIsEmpty() {
         // 调用，并断言异常：声明大小为 0，或声明大小与实际内容不符且内容为空
@@ -944,13 +1097,17 @@ public class FileServiceImplTest extends BaseDbUnitTest {
                 "头像.jpg", null, null), FILE_IS_EMPTY);
         assertServiceException(() -> fileService.createFile(new ByteArrayInputStream(new byte[0]), 10,
                 "头像.jpg", null, null), FILE_IS_EMPTY);
-        // 校验调用
         verifyNoInteractions(fileConfigService);
     }
 
+    /**
+     * 验证 getMasterFileClient 在异常分支抛出 IOException。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testCreateFileStream_uploadFailed() throws Exception {
-        // 准备参数
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
         // mock 上传失败
         FileClient client = mock(FileClient.class);
@@ -958,16 +1115,20 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         when(client.upload(any(InputStream.class), anyLong(), anyString(), anyString()))
                 .thenThrow(new IOException("upload failed"));
 
-        // 调用，并断言异常
         assertThrows(IOException.class, () -> fileService.createFile(new ByteArrayInputStream(content),
                 content.length, "test.jpg", null, null));
         // 断言未保存记录
         assertEquals(0L, fileMapper.selectCount());
     }
 
+    /**
+     * 核对 getFileStream 的调用参数与执行次数。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetFileStream() throws Exception {
-        // mock 方法
         FileClient client = mock(FileClient.class);
         when(fileConfigService.getFileClient(eq(10L))).thenReturn(client);
         InputStream content = new ByteArrayInputStream(new byte[]{1});

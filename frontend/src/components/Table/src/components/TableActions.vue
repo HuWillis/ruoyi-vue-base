@@ -8,7 +8,13 @@ import { useAppStore } from '@/store/modules/app'
 import type { ColumnPreference, TableColumn } from '../types'
 import ColumnSetting from './ColumnSetting.vue'
 
-// 让 div 形式的操作按钮支持键盘 Enter / 空格触发
+/**
+ * 让 div 形式的操作按钮支持键盘 Enter / 空格触发。
+ *
+ * @param handler - 处理器
+ * @returns 让 div 形式的操作按钮支持键盘 Enter / 空格触发的结果
+ * @since 1.0.0
+ */
 const onKeyActivate = (handler: () => void) => (event: KeyboardEvent) => {
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
@@ -25,6 +31,12 @@ export default defineComponent({
     // 当前列（已叠加用户偏好的渲染列）
     columns: {
       type: Array as PropType<TableColumn[]>,
+      /**
+       * 为 columns 提供未传入属性时的默认值。
+       *
+       * @returns 独立的空数组
+       * @since 1.0.0
+       */
       default: () => []
     },
     // 列设置“还原”使用的默认列
@@ -35,6 +47,13 @@ export default defineComponent({
   },
   // confirm 事件参数为 ColumnPreference[]（按草稿顺序，仅 key / hidden / fixed）
   emits: ['refresh', 'changSize', 'confirm'],
+  /**
+   * 初始化组件的响应式状态与事件处理器。
+   *
+   * @param props - 组件接收的属性
+   * @returns 组件渲染函数或公开给模板的状态
+   * @since 1.0.0
+   */
   setup(props, { emit }) {
     const appStore = useAppStore()
     const { t } = useI18n()
@@ -75,6 +94,12 @@ export default defineComponent({
 
           <ElDropdown trigger="click" onCommand={changSize}>
             {{
+              /**
+               * 为 setup 提供未传入属性时的默认值。
+               *
+               * @returns 未指定 setup 时使用的值
+               * @since 1.0.0
+               */
               default: () => {
                 return (
                   <div
@@ -89,10 +114,22 @@ export default defineComponent({
                   </div>
                 )
               },
+              /**
+               * 处理下拉菜单选项。
+               *
+               * @returns 按输入顺序生成的结果列表
+               * @since 1.0.0
+               */
               dropdown: () => {
                 return (
                   <ElDropdownMenu>
                     {{
+                      /**
+                       * 为 dropdown 提供未传入属性时的默认值。
+                       *
+                       * @returns 未指定 dropdown 时使用的值
+                       * @since 1.0.0
+                       */
                       default: () => {
                         return unref(sizeMap).map((v) => {
                           return (

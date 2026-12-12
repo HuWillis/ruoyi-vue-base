@@ -9,11 +9,36 @@ import { CustomConfigMap } from './data'
 
 defineOptions({ name: 'ElementCustomConfig' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String,
+  /**
+   * 流程元素对应的业务对象。
+   *
+   * @since 1.0.0
+   */
   businessObject: {
     type: Object,
+    /**
+     * 为 businessObject 提供未传入属性时的默认值。
+     *
+     * @since 1.0.0
+     */
     default: () => {}
   }
 })

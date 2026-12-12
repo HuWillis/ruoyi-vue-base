@@ -35,13 +35,25 @@ import static com.ruoyi.framework.web.core.util.WebFrameworkUtils.HEADER_TENANT_
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.PROCESS_INSTANCE_HTTP_CALL_ERROR;
 
 /**
- * 工作流发起 HTTP 请求工具类
+ * 工作流发起 HTTP 请求工具类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class BpmHttpRequestUtils {
 
+    /**
+     * 执行流程HTTP请求。
+     *
+     * @param processInstance 流程实例
+     * @param url 访问地址
+     * @param headerParams 请求头参数
+     * @param bodyParams 正文参数
+     * @param handleResponse 响应处理逻辑
+     * @param response 响应对象
+     * @since 1.0.0
+     */
     public static void executeBpmHttpRequest(ProcessInstance processInstance,
                                              String url,
                                              List<BpmSimpleModelNodeVO.HttpRequestParam> headerParams,
@@ -86,6 +98,13 @@ public class BpmHttpRequestUtils {
         }
     }
 
+    /**
+     * 执行流程HTTP请求。
+     *
+     * @param event 事件对象
+     * @param url 访问地址
+     * @since 1.0.0
+     */
     public static void executeBpmHttpRequest(BpmProcessInstanceStatusEvent event,
                                              String url) {
         // 1.1 设置请求头
@@ -101,19 +120,22 @@ public class BpmHttpRequestUtils {
             }
         }
         // 1.2 设置请求体
-//        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-//        body.add("id", event.getId());
-//        body.add("processDefinitionKey", event.getProcessDefinitionKey());
-//        body.add("status", event.getStatus().toString());
-//        if (StrUtil.isNotEmpty(event.getBusinessKey())) {
-//            body.add("businessKey", event.getBusinessKey());
-//        }
 
         // 2. 发起请求
         RestTemplate restTemplate = SpringUtils.getBean(RestTemplate.class);
         sendHttpRequest(url, headers, event, restTemplate);
     }
 
+    /**
+     * 发送HTTP请求。
+     *
+     * @param url 访问地址
+     * @param headers 请求头集合
+     * @param body 请求体
+     * @param restTemplate HTTP客户端
+     * @return 远端服务返回的响应内容
+     * @since 1.0.0
+     */
     public static ResponseEntity<String> sendHttpRequest(String url,
                                                          MultiValueMap<String, String> headers,
                                                          Object body,
@@ -130,6 +152,14 @@ public class BpmHttpRequestUtils {
         return responseEntity;
     }
 
+    /**
+     * 构建HTTP请求头。
+     *
+     * @param processInstance 流程实例
+     * @param headerSettings 参与处理的元素集合
+     * @return HTTP请求头
+     * @since 1.0.0
+     */
     public static MultiValueMap<String, String> buildHttpHeaders(ProcessInstance processInstance,
                                                                  List<BpmSimpleModelNodeVO.HttpRequestParam> headerSettings) {
         MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
@@ -139,6 +169,14 @@ public class BpmHttpRequestUtils {
         return headers;
     }
 
+    /**
+     * 构建HTTP正文。
+     *
+     * @param processInstance 流程实例
+     * @param bodySettings 参与处理的元素集合
+     * @return HTTP正文
+     * @since 1.0.0
+     */
     public static MultiValueMap<String, String> buildHttpBody(ProcessInstance processInstance,
                                                               List<BpmSimpleModelNodeVO.HttpRequestParam> bodySettings) {
         Map<String, Object> processVariables = processInstance.getProcessVariables();
@@ -151,11 +189,12 @@ public class BpmHttpRequestUtils {
     }
 
     /**
-     * 从请求返回值获取需要更新的流程变量
+     * 从请求返回值获取需要更新的流程变量。
      *
-     * @param result           请求返回结果
+     * @param result 请求返回结果
      * @param responseSettings 返回设置
      * @return 需要更新的流程变量
+     * @since 1.0.0
      */
     public static Map<String, Object> getNeedUpdatedVariablesFromResponse(Map<String, Object> result,
                                                                           List<KeyValue<String, String>> responseSettings) {
@@ -172,11 +211,12 @@ public class BpmHttpRequestUtils {
     }
 
     /**
-     * 添加 HTTP 请求参数。请求头或者请求体
+     * 添加 HTTP 请求参数。请求头或者请求体。
      *
-     * @param params           HTTP 请求参数
-     * @param paramSettings    HTTP 请求参数设置
+     * @param params HTTP 请求参数
+     * @param paramSettings HTTP 请求参数设置
      * @param processVariables 流程变量
+     * @since 1.0.0
      */
     public static void addHttpRequestParam(MultiValueMap<String, String> params,
                                            List<BpmSimpleModelNodeVO.HttpRequestParam> paramSettings,
@@ -194,13 +234,14 @@ public class BpmHttpRequestUtils {
     }
 
     /**
-     * 校验流程模型配置的请求地址，是否满足 {@link BpmHttpRequestProperties} 的域名 / IP 黑白名单
+     * 校验流程模型配置的请求地址，是否满足 {@link BpmHttpRequestProperties} 的域名 / IP 黑白名单。
      *
      * 1. 未开启时，不做任何校验
      * 2. 开启时，只允许 http、https；黑名单优先，命中则拒绝；白名单非空时，必须命中
      * 3. 只校验 URL 中填写的域名或 IP（忽略大小写，精确匹配），不解析 DNS，不能防御 DNS 重绑定、代理、重定向等场景
      *
      * @param url 请求地址
+     * @since 1.0.0
      */
     private static void validateHttpRequestUrl(String url) {
         BpmHttpRequestProperties properties = SpringUtils.getBean(BpmHttpRequestProperties.class);
@@ -223,10 +264,11 @@ public class BpmHttpRequestUtils {
     }
 
     /**
-     * 获得请求地址的主机（域名或 IP），使用与 RestTemplate 相同的 URI 解析方式
+     * 获取请求地址的主机（域名或 IP），使用与 RestTemplate 相同的 URI 解析方式。
      *
      * @param url 请求地址
      * @return 规范化后的主机；不是 http、https 的绝对地址时，返回 null
+     * @since 1.0.0
      */
     private static String getHttpRequestHost(String url) {
         if (StrUtil.isBlank(url)) {
@@ -245,12 +287,24 @@ public class BpmHttpRequestUtils {
         return normalizeHost(uriComponents.getHost());
     }
 
+    /**
+     * 判断地址是否包含主机名。
+     *
+     * @param hosts 参与处理的元素集合
+     * @param host SMTP 服务器域名
+     * @return 地址包含主机名时为 true，否则为 false
+     * @since 1.0.0
+     */
     private static boolean containsHost(Set<String> hosts, String host) {
         return CollUtil.isNotEmpty(hosts) && hosts.stream().anyMatch(item -> host.equals(normalizeHost(item)));
     }
 
     /**
-     * 规范化主机：去掉首尾空白、转小写，IPv6 去掉方括号
+     * 规范化主机：去掉首尾空白、转小写，IPv6 去掉方括号。
+     *
+     * @param host SMTP 服务器域名
+     * @return 处理后的字符串
+     * @since 1.0.0
      */
     private static String normalizeHost(String host) {
         String result = StrUtil.nullToEmpty(StrUtil.trim(host)).toLowerCase(Locale.ROOT);

@@ -83,17 +83,46 @@ defineOptions({ name: 'InfraCodegenImportTable' })
 
 const message = useMessage() // 消息弹窗
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dbTableLoading = ref(true) // 数据源的加载中
-const dbTableList = ref<CodegenApi.DatabaseTableVO[]>([]) // 表的列表
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 数据源的加载中。
+ *
+ * @since 1.0.0
+ */
+const dbTableLoading = ref(true)
+/**
+ * 表的列表。
+ *
+ * @since 1.0.0
+ */
+const dbTableList = ref<CodegenApi.DatabaseTableVO[]>([])
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   name: undefined,
   comment: undefined,
   dataSourceConfigId: 0
 })
-const dataSourceConfigList = ref<DataSourceConfigApi.DataSourceConfigVO[]>([]) // 数据源列表
+/**
+ * 数据源列表。
+ *
+ * @since 1.0.0
+ */
+const dataSourceConfigList = ref<DataSourceConfigApi.DataSourceConfigVO[]>([])
 
-/** 查询表数据 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   dbTableLoading.value = true
   try {
@@ -103,7 +132,11 @@ const getList = async () => {
   }
 }
 
-/** 重置操作 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = async () => {
   queryParams.name = undefined
   queryParams.comment = undefined
@@ -111,7 +144,11 @@ const resetQuery = async () => {
   await getList()
 }
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @since 1.0.0
+ */
 const open = async () => {
   // 加载数据源的列表
   dataSourceConfigList.value = await DataSourceConfigApi.getDataSourceConfigList()
@@ -122,26 +159,54 @@ const open = async () => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-/** 关闭弹窗 */
+/**
+ * 关闭当前面板。
+ *
+ * @since 1.0.0
+ */
 const close = () => {
   dialogVisible.value = false
   tableList.value = []
 }
 
-const tableRef = ref<TableInstance>() // 表格的 Ref
-const tableList = ref<string[]>([]) // 选中的表名
+/**
+ * 表格实例，用于读取或更新选中状态。
+ *
+ * @since 1.0.0
+ */
+const tableRef = ref<TableInstance>()
+/**
+ * 选中的表名。
+ *
+ * @since 1.0.0
+ */
+const tableList = ref<string[]>([])
 
-/** 处理某一行的点击 */
+/**
+ * 处理某一行的点击。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleRowClick = (row) => {
   unref(tableRef)?.toggleRowSelection(row)
 }
 
-/** 多选框选中数据 */
+/**
+ * 多选框选中数据。
+ *
+ * @param selection - 选中的内容
+ * @since 1.0.0
+ */
 const handleSelectionChange = (selection) => {
   tableList.value = selection.map((item) => item.name)
 }
 
-/** 导入按钮操作 */
+/**
+ * 导入按钮操作。
+ *
+ * @since 1.0.0
+ */
 const handleImportTable = async () => {
   dbTableLoading.value = true
   try {
@@ -156,5 +221,10 @@ const handleImportTable = async () => {
     dbTableLoading.value = false
   }
 }
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['success'])
 </script>

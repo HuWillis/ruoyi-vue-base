@@ -37,20 +37,36 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static com.ruoyi.system.common.constants.LogRecordConstants.*;
 
 /**
- * 角色 Service 实现类
+ * 角色服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Slf4j
 public class RoleServiceImpl implements RoleService {
 
+    /**
+     * 权限服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PermissionService permissionService;
 
+    /**
+     * 角色数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RoleMapper roleMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     @LogRecord(type = SYSTEM_ROLE_TYPE, subType = SYSTEM_ROLE_CREATE_SUB_TYPE, bizNo = "{{#role.id}}",
@@ -71,6 +87,11 @@ public class RoleServiceImpl implements RoleService {
         return role.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(value = RedisKeyConstants.ROLE, key = "#updateReqVO.id")
     @LogRecord(type = SYSTEM_ROLE_TYPE, subType = SYSTEM_ROLE_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}",
@@ -90,6 +111,11 @@ public class RoleServiceImpl implements RoleService {
         LogRecordContext.putVariable("role", role);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(value = RedisKeyConstants.ROLE, key = "#id")
     public void updateRoleDataScope(Long id, Integer dataScope, Set<Long> dataScopeDeptIds) {
@@ -104,6 +130,11 @@ public class RoleServiceImpl implements RoleService {
         roleMapper.updateById(updateObject);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = RedisKeyConstants.ROLE, key = "#id")
@@ -122,6 +153,11 @@ public class RoleServiceImpl implements RoleService {
         LogRecordContext.putVariable("role", role);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteRoleList(List<Long> ids) {
@@ -135,7 +171,7 @@ public class RoleServiceImpl implements RoleService {
     }
 
     /**
-     * 校验角色的唯一字段是否重复
+     * 校验角色的唯一字段是否重复。
      *
      * 1. 是否存在相同名字的角色
      * 2. 是否存在相同编码的角色
@@ -143,6 +179,7 @@ public class RoleServiceImpl implements RoleService {
      * @param name 角色名字
      * @param code 角色额编码
      * @param id 角色编号
+     * @since 1.0.0
      */
     @VisibleForTesting
     void validateRoleDuplicate(String name, String code, Long id) {
@@ -167,9 +204,11 @@ public class RoleServiceImpl implements RoleService {
     }
 
     /**
-     * 校验角色是否可以被更新
+     * 校验角色是否可以被更新。
      *
      * @param id 角色编号
+     * @return 角色持久化对象
+     * @since 1.0.0
      */
     @VisibleForTesting
     RoleDO validateRoleForUpdate(Long id) {
@@ -184,11 +223,21 @@ public class RoleServiceImpl implements RoleService {
         return role;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public RoleDO getRole(Long id) {
         return roleMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Cacheable(value = RedisKeyConstants.ROLE, key = "#id",
             unless = "#result == null")
@@ -197,16 +246,31 @@ public class RoleServiceImpl implements RoleService {
     }
 
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<RoleDO> getRoleListByStatus(Collection<Integer> statuses) {
         return roleMapper.selectListByStatus(statuses);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<RoleDO> getRoleList() {
         return roleMapper.selectList();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<RoleDO> getRoleList(Collection<Long> ids) {
         if (CollectionUtil.isEmpty(ids)) {
@@ -215,6 +279,11 @@ public class RoleServiceImpl implements RoleService {
         return roleMapper.selectByIds(ids);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<RoleDO> getRoleListFromCache(Collection<Long> ids) {
         if (CollectionUtil.isEmpty(ids)) {
@@ -225,11 +294,21 @@ public class RoleServiceImpl implements RoleService {
         return CollectionUtils.convertList(ids, self::getRoleFromCache);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<RoleDO> getRolePage(RolePageReqVO reqVO) {
         return roleMapper.selectPage(reqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean hasAnySuperAdmin(Collection<Long> ids) {
         if (CollectionUtil.isEmpty(ids)) {
@@ -242,6 +321,11 @@ public class RoleServiceImpl implements RoleService {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validateRoleList(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
@@ -250,7 +334,6 @@ public class RoleServiceImpl implements RoleService {
         // 获得角色信息
         List<RoleDO> roles = roleMapper.selectByIds(ids);
         Map<Long, RoleDO> roleMap = convertMap(roles, RoleDO::getId);
-        // 校验
         ids.forEach(id -> {
             RoleDO role = roleMap.get(id);
             if (role == null) {
@@ -263,9 +346,10 @@ public class RoleServiceImpl implements RoleService {
     }
 
     /**
-     * 获得自身的代理对象，解决 AOP 生效问题
+     * 获取自身的代理对象，解决 AOP 生效问题。
      *
      * @return 自己
+     * @since 1.0.0
      */
     private RoleServiceImpl getSelf() {
         return SpringUtil.getBean(getClass());

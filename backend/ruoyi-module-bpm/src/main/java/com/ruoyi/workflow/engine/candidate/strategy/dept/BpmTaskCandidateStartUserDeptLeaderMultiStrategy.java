@@ -20,28 +20,49 @@ import java.util.Set;
 import static cn.hutool.core.collection.ListUtil.toList;
 
 /**
- * 发起人连续多级部门的负责人 {@link BpmTaskCandidateStrategy} 实现类
+ * 发起人连续多级部门的负责人 {@link BpmTaskCandidateStrategy} 实现类。
  *
- * @author jason
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 public class BpmTaskCandidateStartUserDeptLeaderMultiStrategy extends AbstractBpmTaskCandidateDeptLeaderStrategy {
 
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy
     private BpmProcessInstanceQueryService processInstanceQueryService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmTaskCandidateStrategyEnum getStrategy() {
         return BpmTaskCandidateStrategyEnum.START_USER_DEPT_LEADER_MULTI;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validateParam(String param) {
         int level = Integer.parseInt(param); // 参数是部门的层级
         Assert.isTrue(level > 0, "部门的层级必须大于 0");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<Long> calculateUsersByTask(DelegateExecution execution, String param) {
         int level = Integer.parseInt(param); // 参数是部门的层级
@@ -56,6 +77,11 @@ public class BpmTaskCandidateStartUserDeptLeaderMultiStrategy extends AbstractBp
         return super.getMultiLevelDeptLeaderIds(toList(dept.getId()), level);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<Long> calculateUsersByActivity(BpmnModel bpmnModel, String activityId, String param,
                                               Long startUserId, String processDefinitionId, Map<String, Object> processVariables) {

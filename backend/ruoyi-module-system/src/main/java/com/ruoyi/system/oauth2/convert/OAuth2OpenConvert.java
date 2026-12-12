@@ -20,11 +20,29 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 转换OAuth2打开相关的数据对象。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Mapper
 public interface OAuth2OpenConvert {
 
+    /**
+     * 由 MapStruct 创建的共享转换器。
+     *
+     * @since 1.0.0
+     */
     OAuth2OpenConvert INSTANCE = Mappers.getMapper(OAuth2OpenConvert.class);
 
+    /**
+     * 转换源对象并映射目标字段。
+     *
+     * @param bean OAuth2 访问令牌持久化对象
+     * @return 管理端【开放接口】访问令牌
+     * @since 1.0.0
+     */
     default OAuth2OpenAccessTokenRespVO convert(OAuth2AccessTokenDO bean) {
         OAuth2OpenAccessTokenRespVO respVO = BeanUtils.toBean(bean, OAuth2OpenAccessTokenRespVO.class);
         respVO.setTokenType(SecurityFrameworkUtils.AUTHORIZATION_BEARER.toLowerCase());
@@ -33,6 +51,13 @@ public interface OAuth2OpenConvert {
         return respVO;
     }
 
+    /**
+     * 将输入转换为 OAuth2OpenCheckTokenRespVO。
+     *
+     * @param bean OAuth2 访问令牌持久化对象
+     * @return 管理端【开放接口】校验令牌
+     * @since 1.0.0
+     */
     default OAuth2OpenCheckTokenRespVO convert2(OAuth2AccessTokenDO bean) {
         OAuth2OpenCheckTokenRespVO respVO = BeanUtils.toBean(bean, OAuth2OpenCheckTokenRespVO.class);
         respVO.setExp(LocalDateTimeUtil.toEpochMilli(bean.getExpiresTime()) / 1000L);
@@ -40,6 +65,14 @@ public interface OAuth2OpenConvert {
         return respVO;
     }
 
+    /**
+     * 转换源对象并映射目标字段。
+     *
+     * @param client OAuth2 客户端持久化对象
+     * @param approves 参与处理的元素集合
+     * @return 管理端授权页的信息
+     * @since 1.0.0
+     */
     default OAuth2OpenAuthorizeInfoRespVO convert(OAuth2ClientDO client, List<OAuth2ApproveDO> approves) {
         // 构建 scopes
         List<KeyValue<String, Boolean>> scopes = new ArrayList<>(client.getScopes().size());

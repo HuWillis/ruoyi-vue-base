@@ -7,28 +7,75 @@ import { useAppStoreWithOut } from '@/store/modules/app'
 
 defineOptions({ name: 'IconSelect' })
 
+/**
+ * 参数CSS配置属性。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type ParameterCSSProperties = (item?: string) => CSSProperties | undefined
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: {
     require: false,
     type: String
   },
+  /**
+   * 是否允许清空已选值。
+   *
+   * @since 1.0.0
+   */
   clearable: {
     require: false,
     type: Boolean
   }
 })
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{ (e: 'update:modelValue', v: string) }>()
 
 const visible = ref(false)
-// 输入框手动输入时，通过 emit 同步绑定值（props 只读，不能直接修改）
+/**
+ * 输入框手动输入时，通过 emit 同步绑定值（props 只读，不能直接修改）
+ *
+ * @since 1.0.0
+ */
 const inputValue = computed({
+  /**
+   * 读取当前值。
+   *
+   * @returns 当前值
+   * @since 1.0.0
+   */
   get: () => props.modelValue,
+  /**
+   * 写入新的绑定值。
+   *
+   * @param val - 输入值
+   * @returns 写入新的绑定值的结果
+   * @since 1.0.0
+   */
   set: (val) => emit('update:modelValue', val ?? '')
 })
 const iconList = ref(IconJson)
-// 输入框右侧预览的图标：未选择时展示默认图标
+/**
+ * 输入框右侧预览的图标：未选择时展示默认图标。
+ *
+ * @since 1.0.0
+ */
 const previewIcon = computed(() => props.modelValue || 'ep:add-location')
 const currentActiveType = ref('ep:')
 // 深拷贝图标数据，前端做搜索
@@ -37,7 +84,11 @@ const copyIconList = cloneDeep(iconList.value)
 const pageSize = ref(96)
 const currentPage = ref(1)
 
-// 搜索条件
+/**
+ * 搜索条件。
+ *
+ * @since 1.0.0
+ */
 const filterValue = ref('')
 
 const tabsList = [
@@ -55,7 +106,11 @@ const tabsList = [
   }
 ]
 
-// 当前分类下，按搜索条件过滤后的图标
+/**
+ * 当前分类下，按搜索条件过滤后的图标。
+ *
+ * @since 1.0.0
+ */
 const filterIconList = computed<string[]>(() => {
   const keyword = filterValue.value.trim().toLowerCase()
   return (copyIconList[currentActiveType.value] ?? []).filter((v) => v.includes(keyword))
@@ -64,13 +119,21 @@ const pageList = computed(() => {
   const start = pageSize.value * (currentPage.value - 1)
   return filterIconList.value.slice(start, start + pageSize.value)
 })
-// 分页总数使用过滤后的数量，避免搜索后出现空白页
+/**
+ * 分页总数使用过滤后的数量，避免搜索后出现空白页。
+ *
+ * @since 1.0.0
+ */
 const iconCount = computed(() => filterIconList.value.length)
 
 const { configGlobal } = useConfigGlobal()
 
 // 预览框与图标单元格尺寸跟随全局组件尺寸：
-// 优先 ConfigGlobal 注入的 size，未注入时回退 app store 的 currentSize，均没有时按 default
+/**
+ * 优先 ConfigGlobal 注入的 size，未注入时回退 app store 的 currentSize，均没有时按 default。
+ *
+ * @since 1.0.0
+ */
 const iconSize = computed(() => {
   const size = configGlobal?.size ?? useAppStoreWithOut().getCurrentSize
   return size === 'small'
@@ -87,7 +150,11 @@ const iconWrapStyle = computed((): CSSProperties => {
   }
 })
 
-// border-box：1px 边框计入宽高，small 下单元格不被撑大
+/**
+ * border-box：1px 边框计入宽高，small 下单元格不被撑大。
+ *
+ * @since 1.0.0
+ */
 const iconCellStyle = computed((): CSSProperties => {
   return {
     width: iconSize.value,
@@ -107,12 +174,22 @@ const iconItemStyle = computed((): ParameterCSSProperties => {
   }
 })
 
-// 切换分类只切换展示的图标，不修改绑定值
+/**
+ * 切换分类只切换展示的图标，不修改绑定值。
+ *
+ * @since 1.0.0
+ */
 function handleClick({ props }) {
   currentPage.value = 1
   currentActiveType.value = props.name
 }
 
+/**
+ * 响应变更图标。
+ *
+ * @param item - 当前数据项
+ * @since 1.0.0
+ */
 function onChangeIcon(item) {
   const icon = currentActiveType.value + item
   // 开启 clearable 时，再次点击已选中的图标视为清空
@@ -120,16 +197,32 @@ function onChangeIcon(item) {
   visible.value = false
 }
 
+/**
+ * 响应当前变更。
+ *
+ * @param page - 分页信息
+ * @since 1.0.0
+ */
 function onCurrentChange(page) {
   currentPage.value = page
 }
 
+/**
+ * 清理图标标识。
+ *
+ * @since 1.0.0
+ */
 function clearIcon() {
   emit('update:modelValue', '')
   visible.value = false
 }
 
-// 解析绑定值的分类及图标名，前缀不属于已知分类时返回 undefined
+/**
+ * 解析绑定值的分类及图标名，前缀不属于已知分类时返回 undefined。
+ *
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 function parseModelValue() {
   const index = props.modelValue ? props.modelValue.indexOf(':') : -1
   if (index < 0) {
@@ -142,14 +235,24 @@ function parseModelValue() {
   return { type, name: props.modelValue!.substring(index + 1) }
 }
 
-// 计算图标在当前过滤后列表中的页码，不存在时为第 1 页
+/**
+ * 计算图标在当前过滤后列表中的页码，不存在时为第 1 页。
+ *
+ * @param name - 名称
+ * @returns 计算图标在当前过滤后列表中的页码，不存在时为第 1 页
+ * @since 1.0.0
+ */
 function getIconPage(name: string) {
   const iconIndex = filterIconList.value.indexOf(name)
   return iconIndex >= 0 ? Math.floor(iconIndex / pageSize.value) + 1 : 1
 }
 
 // 定位到绑定图标所属分类及所在页；空值或未知前缀时保持当前浏览位置
-// 页码按当前搜索过滤后的列表计算，选中图标不在过滤结果中时回到第 1 页
+/**
+ * 页码按当前搜索过滤后的列表计算，选中图标不在过滤结果中时回到第 1 页。
+ *
+ * @since 1.0.0
+ */
 function locateSelected() {
   const selected = parseModelValue()
   if (!selected) {

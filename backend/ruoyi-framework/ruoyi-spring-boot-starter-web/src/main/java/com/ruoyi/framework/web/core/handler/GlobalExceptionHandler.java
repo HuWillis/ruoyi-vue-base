@@ -56,9 +56,10 @@ import java.util.Set;
 import static com.ruoyi.common.exception.enums.GlobalErrorCodeConstants.*;
 
 /**
- * 全局异常处理器，将 Exception 翻译成 CommonResult + 对应的异常编号
+ * 全局异常处理器，将 Exception 翻译成 CommonResult + 对应的异常编号。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @RestControllerAdvice
 @Order(0) // 优先于三方库默认的全局异常处理器，例如 JimuReport
@@ -67,22 +68,36 @@ import static com.ruoyi.common.exception.enums.GlobalErrorCodeConstants.*;
 public class GlobalExceptionHandler {
 
     /**
-     * 忽略的 ServiceException 错误提示，避免打印过多 logger
+     * 忽略的 ServiceException 错误提示，避免打印过多 logger。
+     *
+     * @since 1.0.0
      */
     public static final Set<String> IGNORE_ERROR_MESSAGES = SetUtils.asSet("无效的刷新令牌");
 
+    /**
+     * 应用名。
+     *
+     * @since 1.0.0
+     */
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
     private final String applicationName;
 
+    /**
+     * API 错误日志的跨模块接口。
+     *
+     * @since 1.0.0
+     */
     private final ApiErrorLogCommonApi apiErrorLogApi;
 
     /**
-     * 处理所有异常，主要是提供给 Filter 使用
+     * 处理所有异常，主要是提供给 Filter 使用。
+     *
      * 因为 Filter 不走 SpringMVC 的流程，但是我们又需要兜底处理异常，所以这里提供一个全量的异常处理过程，保持逻辑统一。
      *
      * @param request 请求
      * @param ex 异常
      * @return 通用返回
+     * @since 1.0.0
      */
     public CommonResult<?> allExceptionHandler(HttpServletRequest request, Throwable ex) {
         if (ex instanceof MissingServletRequestParameterException) {
@@ -128,9 +143,13 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 SpringMVC 请求参数缺失
+     * 处理 SpringMVC 请求参数缺失。
      *
-     * 例如说，接口上设置了 @RequestParam("xx") 参数，结果并未传递 xx 参数
+     * 例如，接口上设置了 @RequestParam("xx") 参数，结果并未传递 xx 参数
+     *
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(value = MissingServletRequestParameterException.class)
     public CommonResult<?> missingServletRequestParameterExceptionHandler(MissingServletRequestParameterException ex) {
@@ -139,9 +158,13 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 SpringMVC 请求参数类型错误
+     * 处理 SpringMVC 请求参数类型错误。
      *
-     * 例如说，接口上设置了 @RequestParam("xx") 参数为 Integer，结果传递 xx 参数类型为 String
+     * 例如，接口上设置了 @RequestParam("xx") 参数为 Integer，结果传递 xx 参数类型为 String
+     *
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public CommonResult<?> methodArgumentTypeMismatchExceptionHandler(MethodArgumentTypeMismatchException ex) {
@@ -150,7 +173,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 SpringMVC 参数校验不正确
+     * 处理 SpringMVC 参数校验不正确。
+     *
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public CommonResult<?> methodArgumentNotValidExceptionExceptionHandler(MethodArgumentNotValidException ex) {
@@ -175,7 +202,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 SpringMVC 参数绑定不正确，本质上也是通过 Validator 校验
+     * 处理 SpringMVC 参数绑定不正确，本质上也是通过 Validator 校验。
+     *
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(BindException.class)
     public CommonResult<?> bindExceptionHandler(BindException ex) {
@@ -186,9 +217,13 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 SpringMVC 请求参数类型错误
+     * 处理 SpringMVC 请求参数类型错误。
      *
-     * 例如说，接口上设置了 @RequestBody 实体中 xx 属性类型为 Integer，结果传递 xx 参数类型为 String
+     * 例如，接口上设置了 @RequestBody 实体中 xx 属性类型为 Integer，结果传递 xx 参数类型为 String
+     *
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @SuppressWarnings("PatternVariableCanBeUsed")
@@ -211,7 +246,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 获得 JSON 异常的字段路径，例如说 reasoningConfig.levels[0].options
+     * 获取 JSON 异常的字段路径，例如 reasoningConfig.levels[0].options。
+     *
+     * @param ex 异常信息
+     * @return JSON 异常的字段路径，例如 reasoningConfig.levels[0].options
+     * @since 1.0.0
      */
     private static String getJsonPath(JsonMappingException ex) {
         String path = CollUtil.join(ex.getPath(), "", reference -> reference.getFieldName() != null
@@ -221,7 +260,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 Validator 校验不通过产生的异常
+     * 处理 Validator 校验不通过产生的异常。
+     *
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(value = ConstraintViolationException.class)
     public CommonResult<?> constraintViolationExceptionHandler(ConstraintViolationException ex) {
@@ -231,7 +274,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 Dubbo Consumer 本地参数校验时，抛出的 ValidationException 异常
+     * 处理 Dubbo Consumer 本地参数校验时，抛出的 ValidationException 异常。
+     *
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(value = ValidationException.class)
     public CommonResult<?> validationException(ValidationException ex) {
@@ -241,7 +288,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理上传文件过大异常
+     * 处理上传文件过大异常。
+     *
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public CommonResult<?> maxUploadSizeExceededExceptionHandler(MaxUploadSizeExceededException ex) {
@@ -249,11 +300,15 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 SpringMVC 请求地址不存在
+     * 处理 SpringMVC 请求地址不存在。
      *
      * 注意，它需要设置如下两个配置项：
      * 1. spring.mvc.throw-exception-if-no-handler-found 为 true
      * 2. spring.mvc.static-path-pattern 为 /statics/**
+     *
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(NoHandlerFoundException.class)
     public CommonResult<?> noHandlerFoundExceptionHandler(NoHandlerFoundException ex) {
@@ -262,7 +317,12 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 SpringMVC 请求地址不存在
+     * 处理 SpringMVC 请求地址不存在。
+     *
+     * @param req 请求参数
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(NoResourceFoundException.class)
     private CommonResult<?> noResourceFoundExceptionHandler(HttpServletRequest req, NoResourceFoundException ex) {
@@ -271,9 +331,13 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 SpringMVC 请求方法不正确
+     * 处理 SpringMVC 请求方法不正确。
      *
-     * 例如说，A 接口的方法为 GET 方式，结果请求方法为 POST 方式，导致不匹配
+     * 例如，A 接口的方法为 GET 方式，结果请求方法为 POST 方式，导致不匹配
+     *
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public CommonResult<?> httpRequestMethodNotSupportedExceptionHandler(HttpRequestMethodNotSupportedException ex) {
@@ -282,9 +346,13 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 SpringMVC 请求的 Content-Type 不正确
+     * 处理 SpringMVC 请求的 Content-Type 不正确。
      *
-     * 例如说，A 接口的 Content-Type 为 application/json，结果请求的 Content-Type 为 application/octet-stream，导致不匹配
+     * 例如，A 接口的 Content-Type 为 application/json，结果请求的 Content-Type 为 application/octet-stream，导致不匹配
+     *
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public CommonResult<?> httpMediaTypeNotSupportedExceptionHandler(HttpMediaTypeNotSupportedException ex) {
@@ -293,9 +361,14 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 Spring Security 权限不足的异常
+     * 处理 Spring Security 权限不足的异常。
      *
      * 来源是，使用 @PreAuthorize 注解，AOP 进行权限拦截
+     *
+     * @param req 请求参数
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(value = AccessDeniedException.class)
     public CommonResult<?> accessDeniedExceptionHandler(HttpServletRequest req, AccessDeniedException ex) {
@@ -305,9 +378,14 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 Guava UncheckedExecutionException
+     * 处理 Guava UncheckedExecutionException。
      *
-     * 例如说，缓存加载报错，可见 <a href="https://t.zsxq.com/UszdH">https://t.zsxq.com/UszdH</a>
+     * 例如，缓存加载报错，可见 <a href="https://t.zsxq.com/UszdH">https://t.zsxq.com/UszdH</a>
+     *
+     * @param req 请求参数
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(value = UncheckedExecutionException.class)
     public CommonResult<?> uncheckedExecutionExceptionHandler(HttpServletRequest req, UncheckedExecutionException ex) {
@@ -315,9 +393,13 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理业务异常 ServiceException
+     * 处理业务异常 ServiceException。
      *
-     * 例如说，商品库存不足，用户手机号已存在。
+     * 例如，商品库存不足，用户手机号已存在。
+     *
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(value = ServiceException.class)
     public CommonResult<?> serviceExceptionHandler(ServiceException ex) {
@@ -345,7 +427,12 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理系统异常，兜底处理所有的一切
+     * 处理系统异常，兜底处理所有的一切。
+     *
+     * @param req 请求参数
+     * @param ex 异常信息
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
      */
     @ExceptionHandler(value = Exception.class)
     public CommonResult<?> defaultExceptionHandler(HttpServletRequest req, Throwable ex) {
@@ -369,6 +456,13 @@ public class GlobalExceptionHandler {
         return CommonResult.error(INTERNAL_SERVER_ERROR.getCode(), INTERNAL_SERVER_ERROR.getMsg());
     }
 
+    /**
+     * 创建异常日志。
+     *
+     * @param req 请求参数
+     * @param e 捕获的异常
+     * @since 1.0.0
+     */
     private void createExceptionLog(HttpServletRequest req, Throwable e) {
         // 插入错误日志
         ApiErrorLogCreateReqDTO errorLog = new ApiErrorLogCreateReqDTO();
@@ -382,6 +476,14 @@ public class GlobalExceptionHandler {
         }
     }
 
+    /**
+     * 构建异常日志。
+     *
+     * @param errorLog API 错误日志
+     * @param request 当前 HTTP 请求
+     * @param e 捕获的异常
+     * @since 1.0.0
+     */
     private void buildExceptionLog(ApiErrorLogCreateReqDTO errorLog, HttpServletRequest request, Throwable e) {
         // 处理用户信息
         errorLog.setUserId(WebFrameworkUtils.getLoginUserId(request));
@@ -417,10 +519,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理 Table 不存在的异常情况
+     * 处理 Table 不存在的异常情况。
      *
      * @param ex 异常
      * @return 如果是 Table 不存在的异常，则返回对应的 CommonResult
+     * @since 1.0.0
      */
     private CommonResult<?> handleTableNotExists(Throwable ex) {
         if (!JdbcExceptionUtils.isTableNotExists(ex)) {

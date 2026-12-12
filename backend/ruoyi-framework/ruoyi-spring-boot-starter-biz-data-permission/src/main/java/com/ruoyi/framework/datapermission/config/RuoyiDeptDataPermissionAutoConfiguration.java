@@ -12,15 +12,24 @@ import org.springframework.context.annotation.Bean;
 import java.util.List;
 
 /**
- * 基于部门的数据权限 AutoConfiguration
+ * 基于部门的数据权限 AutoConfiguration。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AutoConfiguration
 @ConditionalOnClass(LoginUser.class)
 @ConditionalOnBean(value = {DeptDataPermissionRuleCustomizer.class})
 public class RuoyiDeptDataPermissionAutoConfiguration {
 
+    /**
+     * 按用户的部门授权范围构造数据过滤条件。
+     *
+     * @param permissionApi 权限跨模块接口
+     * @param customizers 参与处理的元素集合
+     * @return 交由 Spring 管理的 DeptDataPermissionRule 实例
+     * @since 1.0.0
+     */
     @Bean
     public DeptDataPermissionRule deptDataPermissionRule(PermissionCommonApi permissionApi,
                                                          List<DeptDataPermissionRuleCustomizer> customizers) {

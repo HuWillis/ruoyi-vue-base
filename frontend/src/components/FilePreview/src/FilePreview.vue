@@ -60,12 +60,41 @@ defineOptions({ name: 'FilePreview' })
 
 const props = withDefaults(
   defineProps<{
+    /**
+     * 访问地址。
+     *
+     * @since 1.0.0
+     */
     url: string
+    /**
+     * 文件名。
+     *
+     * @since 1.0.0
+     */
     fileName?: string
+    /**
+     * 文件类型。
+     *
+     * @since 1.0.0
+     */
     fileType?: string
+    /**
+     * 是否启用 downloadable。
+     *
+     * @since 1.0.0
+     */
     downloadable?: boolean
-    /** 自定义下载：downloadable 为 true 时接管 viewer 的下载按钮，如 OA 下载前重新校验权限 */
+    /**
+     * 自定义下载：downloadable 为 true 时接管 viewer 的下载按钮，如 OA 下载前重新校验权限。
+     *
+     * @since 1.0.0
+     */
     downloadHandler?: FilePreviewDownloadHandler
+    /**
+     * 显示高度。
+     *
+     * @since 1.0.0
+     */
     height?: string
   }>(),
   {
@@ -78,14 +107,22 @@ const props = withDefaults(
 )
 
 /**
- * 预览状态
+ * 预览状态。
  * empty：没有文件地址；engine：加载预览引擎；loading：viewer 加载文档；ready：文档已加载；
  * engine-error：引擎加载或初始化失败；load-error：文件下载或解析失败；unsupported：受限场景下不提供在线预览
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 type PreviewStatus =
   'empty' | 'engine' | 'loading' | 'ready' | 'engine-error' | 'load-error' | 'unsupported'
 
-/** 引擎失败原因：入口脚本加载失败，或 mountViewer 初始化失败 */
+/**
+ * 引擎失败原因：入口脚本加载失败，或 mountViewer 初始化失败。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type EngineErrorReason = FileViewerLoadErrorReason | 'init'
 
 /** 受 downloadable 控制的操作：下载、打印、导出 HTML 都会产生文件副本 */
@@ -101,14 +138,33 @@ const RESTRICTED_UNSUPPORTED_EXTENSIONS = new Set(['eml', 'msg', 'mbox'])
 const appStore = useAppStore()
 const localeStore = useLocaleStore()
 
-const viewerRef = ref<HTMLDivElement>() // viewer 挂载点
-const status = ref<PreviewStatus>(props.url ? 'engine' : 'empty') // 预览状态
-const engineErrorReason = ref<EngineErrorReason>('network') // 引擎失败原因
+/**
+ * viewer 挂载点。
+ *
+ * @since 1.0.0
+ */
+const viewerRef = ref<HTMLDivElement>()
+/**
+ * 预览状态。
+ *
+ * @since 1.0.0
+ */
+const status = ref<PreviewStatus>(props.url ? 'engine' : 'empty')
+/**
+ * 引擎失败原因。
+ *
+ * @since 1.0.0
+ */
+const engineErrorReason = ref<EngineErrorReason>('network')
 
 const messages = computed(() => getFilePreviewMessages(localeStore.getCurrentLocale.lang))
 const extension = computed(() => resolveFileExtension(props.fileName, props.fileType, props.url))
 const fileName = computed(() => resolveFileName(extension.value, props.fileName, props.url))
-/** 当前文件是否因受限预览而不渲染 */
+/**
+ * 当前文件是否因受限预览而不渲染。
+ *
+ * @since 1.0.0
+ */
 const restrictedUnsupported = computed(
   () =>
     RESTRICTED_UNSUPPORTED_EXTENSIONS.has(extension.value) &&
@@ -128,15 +184,23 @@ const errorMessage = computed(() => {
   return messages.value.engineErrorNetwork
 })
 
-/** 失败细节只写入开发控制台，并去掉其中的地址，页面上只展示友好提示 */
+/**
+ * 失败细节只写入开发控制台，并去掉其中的地址，页面上只展示友好提示。
+ *
+ * @param title - 显示标题
+ * @param error - 错误信息
+ * @since 1.0.0
+ */
 const logError = (title: string, error: unknown) => {
   console.error(`[FilePreview] ${title}`, describeErrorSafely(error))
 }
 
 /**
- * 操作前置校验：与 toolbar.permissions 一起兜底，始终读取最新的 downloadable 与 downloadHandler
- *
+ * 操作前置校验：与 toolbar.permissions 一起兜底，始终读取最新的 downloadable 与 downloadHandler。
  * 有 downloadHandler 时由调用方完成下载（如重新查询权限后获取新地址），返回 false 阻止 viewer 下载内存中的副本
+ *
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
  */
 const guardOperation: FileViewerBeforeOperation = async ({ operation }) => {
   if (!RESTRICTED_OPERATIONS.has(operation)) return true
@@ -152,7 +216,11 @@ const guardOperation: FileViewerBeforeOperation = async ({ operation }) => {
   return false
 }
 
-/** viewer 配置：主题、语言跟随项目设置；下载、打印、导出由 downloadable 显式控制 */
+/**
+ * viewer 配置：主题、语言跟随项目设置；下载、打印、导出由 downloadable 显式控制。
+ *
+ * @since 1.0.0
+ */
 const viewerOptions = computed<FileViewerOptions>(() => {
   const allowed = props.downloadable
   return {
@@ -180,7 +248,11 @@ let controller: FileViewerController | null = null // 当前组件独占的 view
 let requestId = 0 // 每次加载递增，用于丢弃过期的异步结果
 let unmounted = false // 组件是否已卸载
 
-/** 销毁 viewer：取消进行中的请求，卸载当前文档并释放 worker */
+/**
+ * 销毁 viewer：取消进行中的请求，卸载当前文档并释放 worker。
+ *
+ * @since 1.0.0
+ */
 const destroyViewer = () => {
   const current = controller
   controller = null
@@ -191,7 +263,11 @@ const destroyViewer = () => {
   }
 }
 
-/** 加载预览：首次调用时注入引擎脚本，之后复用；切换文件或卸载时丢弃旧结果 */
+/**
+ * 加载预览：首次调用时注入引擎脚本，之后复用；切换文件或卸载时丢弃旧结果。
+ *
+ * @since 1.0.0
+ */
 const loadPreview = async () => {
   const currentId = ++requestId
   const isStale = () => unmounted || currentId !== requestId

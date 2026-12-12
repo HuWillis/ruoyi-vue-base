@@ -11,11 +11,12 @@ import lombok.*;
 import me.zhyd.oauth.config.AuthConfig;
 
 /**
- * 社交客户端 DO
+ * 社交客户端持久化对象，映射表 {@code system_social_client}。
  *
  * 对应 {@link AuthConfig} 配置，满足不同租户，有自己的客户端配置，实现社交（三方）登录
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName(value = "system_social_client", autoResultMap = true)
 @KeySequence("system_social_client_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -27,57 +28,75 @@ import me.zhyd.oauth.config.AuthConfig;
 public class SocialClientDO extends TenantBaseDO {
 
     /**
-     * 编号，自增
+     * 编号，自增。
+     *
+     * @since 1.0.0
      */
     @TableId
     private Long id;
     /**
-     * 应用名
+     * 应用名。
+     *
+     * @since 1.0.0
      */
     private String name;
     /**
-     * 社交类型
+     * 社交类型。
      *
      * 枚举 {@link SocialTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer socialType;
     /**
-     * 用户类型
+     * 用户类型。
      *
      * 目的：不同用户类型，对应不同的小程序，需要自己的配置
      *
      * 枚举 {@link UserTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer userType;
     /**
-     * 状态
+     * 状态。
      *
      * 枚举 {@link CommonStatusEnum}
+     *
+     * @since 1.0.0
      */
     private Integer status;
 
     /**
-     * 客户端 id
+     * 客户端 id。
+     *
+     * @since 1.0.0
      */
     private String clientId;
     /**
-     * 客户端 Secret
+     * 客户端 Secret。
+     *
+     * @since 1.0.0
      */
     private String clientSecret;
 
     /**
-     * 代理编号
+     * 代理编号。
      *
      * 目前只有部分“社交类型”在使用：
      * 1. 企业微信：对应授权方的网页应用 ID
+     *
+     * @since 1.0.0
      */
     private String agentId;
 
     /**
-     * publicKey 公钥
+     * publicKey 公钥。
      *
      * 目前只有部分“社交类型”在使用：
      * 1. 支付宝：支付宝公钥
+     *
+     * @since 1.0.0
      */
     private String publicKey;
 

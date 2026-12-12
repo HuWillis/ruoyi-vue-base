@@ -10,15 +10,40 @@ import { MyProcessViewer } from '@/components/bpmnProcessDesigner/package'
 
 defineOptions({ name: 'BpmProcessInstanceBpmnViewer' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
-  loading: propTypes.bool.def(false), // 是否加载中
-  bpmnXml: propTypes.string.def(''), // BPMN XML
+  /**
+   * 是否加载中。
+   *
+   * @since 1.0.0
+   */
+  loading: propTypes.bool.def(false),
+  /**
+   * BPMN流程定义文本。
+   *
+   * @since 1.0.0
+   */
+  bpmnXml: propTypes.string.def(''),
+  /**
+   * 模型视图。
+   *
+   * @since 1.0.0
+   */
   modelView: propTypes.object
 })
 
+/**
+ * BPMN 流程图数据。
+ *
+ * @since 1.0.0
+ */
 const view = ref({
   bpmnXml: ''
-}) // BPMN 流程图数据
+})
 
 /** 只有 loading 完成时，才去加载流程列表 */
 watch(
@@ -43,7 +68,11 @@ watch(
   }
 )
 
-/** 初始同步 props 到 view */
+/**
+ * 初始同步 props 到 view。
+ *
+ * @since 1.0.0
+ */
 const syncView = () => {
   if (props.modelView) {
     //@ts-ignore

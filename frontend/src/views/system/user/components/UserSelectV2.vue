@@ -71,14 +71,54 @@ defineOptions({ name: 'UserSelectV2', inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
-    modelValue?: number | number[] // 绑定的用户 ID
-    defaultCurrentUser?: boolean // 默认选中当前用户
-    multiple?: boolean // 是否多选
-    disabled?: boolean // 是否禁用
-    disabledIds?: number[] // 禁用的用户 ID
-    clearable?: boolean // 是否允许清空
-    placeholder?: string // 占位文字
-    deptId?: number // 部门 ID
+    /**
+     * 绑定的用户 ID。
+     *
+     * @since 1.0.0
+     */
+    modelValue?: number | number[]
+    /**
+     * 默认选中当前用户。
+     *
+     * @since 1.0.0
+     */
+    defaultCurrentUser?: boolean
+    /**
+     * 是否多选。
+     *
+     * @since 1.0.0
+     */
+    multiple?: boolean
+    /**
+     * 是否禁用。
+     *
+     * @since 1.0.0
+     */
+    disabled?: boolean
+    /**
+     * 禁用的用户 ID。
+     *
+     * @since 1.0.0
+     */
+    disabledIds?: number[]
+    /**
+     * 是否允许清空。
+     *
+     * @since 1.0.0
+     */
+    clearable?: boolean
+    /**
+     * 占位文字。
+     *
+     * @since 1.0.0
+     */
+    placeholder?: string
+    /**
+     * 部门 ID。
+     *
+     * @since 1.0.0
+     */
+    deptId?: number
   }>(),
   {
     defaultCurrentUser: false,
@@ -88,33 +128,79 @@ const props = withDefaults(
   }
 )
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
+  /**
+   * 更新 modelValue 绑定值时传递的新值。
+   *
+   * @since 1.0.0
+   */
   'update:modelValue': [value: number | number[] | undefined]
+  /**
+   * 值发生变化时触发的事件。
+   *
+   * @since 1.0.0
+   */
   change: [item: UserApi.UserVO | UserApi.UserVO[] | undefined]
 }>()
 
-const dialogRef = ref() // 弹窗 Ref
-const hovering = ref(false) // 鼠标是否悬停
+/**
+ * 弹窗 Ref。
+ *
+ * @since 1.0.0
+ */
+const dialogRef = ref()
+/**
+ * 鼠标是否悬停。
+ *
+ * @since 1.0.0
+ */
+const hovering = ref(false)
 
-// ==================== 名称回显 ====================
+/**
+ * ==================== 名称回显 ====================。
+ *
+ * @since 1.0.0
+ */
 const selectedItems = ref<UserApi.UserVO[]>([]) // 当前选中的用户
 
-/** 输入框显示文本：展示用户昵称，保持简洁 */
+/**
+ * 输入框显示文本：展示用户昵称，保持简洁。
+ *
+ * @since 1.0.0
+ */
 const displayLabel = computed(() => {
   return selectedItems.value.map((item) => item.nickname || item.username).join('、')
 })
 
-/** 是否显示清除图标 */
+/**
+ * 是否显示清除图标。
+ *
+ * @since 1.0.0
+ */
 const showClear = computed(() => {
   return props.clearable && !props.disabled && hovering.value && props.modelValue != null
 })
 
-/** 后缀图标：悬停且有值时显示清除，否则显示搜索 */
+/**
+ * 后缀图标：悬停且有值时显示清除，否则显示搜索。
+ *
+ * @since 1.0.0
+ */
 const suffixIcon = computed(() => {
   return showClear.value ? CircleClose : Search
 })
 
-/** 根据 ID 查询用户信息（用于编辑回显） */
+/**
+ * 根据 ID 查询用户信息（用于编辑回显）
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const resolveItemById = async (id: number | number[] | undefined) => {
   if (id === null || id === undefined) {
     selectedItems.value = []
@@ -145,7 +231,12 @@ watch(
 
 // ==================== 点击交互 ====================
 
-/** 点击组件：清除或打开弹窗 */
+/**
+ * 点击组件：清除或打开弹窗。
+ *
+ * @param e - 触发操作的事件
+ * @since 1.0.0
+ */
 const handleClick = (e: MouseEvent) => {
   if (props.disabled) {
     return
@@ -173,7 +264,12 @@ const handleClick = (e: MouseEvent) => {
   dialogRef.value.open(selectedIds, props.disabledIds)
 }
 
-/** 弹窗选中回调 */
+/**
+ * 弹窗选中回调。
+ *
+ * @param rows - 选中的数据行
+ * @since 1.0.0
+ */
 const handleSelected = (rows: UserApi.UserVO[]) => {
   if (!rows || rows.length === 0) {
     return
@@ -192,7 +288,12 @@ const handleSelected = (rows: UserApi.UserVO[]) => {
   }
 }
 
-/** 检查是否有有效的预设值 */
+/**
+ * 检查是否有有效的预设值。
+ *
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const hasValidPresetValue = (): boolean => {
   const value = props.modelValue as any
   if (value === undefined || value === null || value === '') {

@@ -31,20 +31,48 @@ import static com.ruoyi.common.model.CommonResult.success;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 
+/**
+ * 管理端流程评论接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 流程评论")
 @RestController("bpmCommentController")
 @RequestMapping("/bpm/comment")
 @Validated
 public class AdminBpmCommentController {
 
+    /**
+     * 流程评论服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmCommentService commentService;
+    /**
+     * 流程任务实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskQueryService taskQueryService;
 
+    /**
+     * 后台用户跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserApi adminUserApi;
 
+    /**
+     * 获取指定流程实例的评论列表。
+     *
+     * @param processInstanceId 流程实例的编号
+     * @return 管理端流程评论列表
+     * @since 1.0.0
+     */
     @GetMapping("/list-by-process-instance-id")
     @Operation(summary = "获得指定流程实例的评论列表")
     @Parameter(name = "processInstanceId", description = "流程实例的编号", required = true)
@@ -70,6 +98,13 @@ public class AdminBpmCommentController {
         })));
     }
 
+    /**
+     * 创建流程评论。
+     *
+     * @param reqVO 管理端流程评论创建
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建流程评论")
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")

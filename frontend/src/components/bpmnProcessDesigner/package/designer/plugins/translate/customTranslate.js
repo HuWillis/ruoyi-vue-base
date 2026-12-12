@@ -21,6 +21,13 @@
 //   });
 // }
 
+/**
+ * 将建模器提示转换为中文。
+ *
+ * @param translations - 界面文案的翻译映射
+ * @returns 将建模器提示转换为中文的结果
+ * @since 1.0.0
+ */
 export default function customTranslate(translations) {
   return function (template, replacements) {
     replacements = replacements || {}

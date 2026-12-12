@@ -26,25 +26,46 @@ import static com.ruoyi.common.util.collection.CollectionUtils.diffList;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 
 /**
- * 学生 Service 实现类
+ * 学生服务实现
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class InfraStudentServiceImpl implements InfraStudentService {
 
+    /**
+     * 学生数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private InfraStudentMapper studentMapper;
+    /**
+     * 学生联系人数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private InfraStudentContactMapper studentContactMapper;
+    /**
+     * 学生班主任数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private InfraStudentTeacherMapper studentTeacherMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createStudent(InfraStudentSaveReqVO createReqVO) {
-        // 插入
+
         InfraStudentDO student = BeanUtils.toBean(createReqVO, InfraStudentDO.class);
         studentMapper.insert(student);
 
@@ -56,12 +77,17 @@ public class InfraStudentServiceImpl implements InfraStudentService {
         return student.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateStudent(InfraStudentSaveReqVO updateReqVO) {
-        // 校验存在
+
         validateStudentExists(updateReqVO.getId());
-        // 更新
+
         InfraStudentDO updateObj = BeanUtils.toBean(updateReqVO, InfraStudentDO.class);
         studentMapper.updateById(updateObj);
 
@@ -70,12 +96,17 @@ public class InfraStudentServiceImpl implements InfraStudentService {
         updateStudentTeacher(updateReqVO.getId(), updateReqVO.getStudentTeacher());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteStudent(Long id) {
-        // 校验存在
+
         validateStudentExists(id);
-        // 删除
+
         studentMapper.deleteById(id);
 
         // 删除子表
@@ -83,10 +114,15 @@ public class InfraStudentServiceImpl implements InfraStudentService {
         deleteStudentTeacherByStudentId(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
         @Transactional(rollbackFor = Exception.class)
     public void deleteStudentListByIds(List<Long> ids) {
-        // 删除
+
         studentMapper.deleteByIds(ids);
     
     // 删除子表
@@ -95,17 +131,33 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     }
 
 
+    /**
+     * 校验目标记录是否存在。
+     *
+     * @param id 当前记录编号
+     * @since 1.0.0
+     */
     private void validateStudentExists(Long id) {
         if (studentMapper.selectById(id) == null) {
             throw exception(STUDENT_NOT_EXISTS);
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public InfraStudentDO getStudent(Long id) {
         return studentMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<InfraStudentDO> getStudentPage(InfraStudentPageReqVO pageReqVO) {
         return studentMapper.selectPage(pageReqVO);
@@ -113,11 +165,23 @@ public class InfraStudentServiceImpl implements InfraStudentService {
 
     // ==================== 子表（学生联系人） ====================
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<InfraStudentContactDO> getStudentContactListByStudentId(Long studentId) {
         return studentContactMapper.selectListByStudentId(studentId);
     }
 
+    /**
+     * 建立主记录与子表数据的关联。
+     *
+     * @param studentId 关联字段值
+     * @param list 待校验或写入的数据
+     * @since 1.0.0
+     */
     private void createStudentContactList(Long studentId, List<InfraStudentContactDO> list) {
         if (CollUtil.isEmpty(list)) {
             return;
@@ -126,6 +190,13 @@ public class InfraStudentServiceImpl implements InfraStudentService {
         studentContactMapper.insertBatch(list);
     }
 
+    /**
+     * 同步主记录关联的子表数据。
+     *
+     * @param studentId 关联字段值
+     * @param list 待校验或写入的数据
+     * @since 1.0.0
+     */
     private void updateStudentContactList(Long studentId, List<InfraStudentContactDO> list) {
 	    list.forEach(o -> o.setStudentId(studentId).clean());
 	    List<InfraStudentContactDO> oldList = studentContactMapper.selectListByStudentId(studentId);
@@ -149,21 +220,45 @@ public class InfraStudentServiceImpl implements InfraStudentService {
 	    }
     }
 
+    /**
+     * 按关联键删除子表记录。
+     *
+     * @param studentId 关联字段值
+     * @since 1.0.0
+     */
     private void deleteStudentContactByStudentId(Long studentId) {
         studentContactMapper.deleteByStudentId(studentId);
     }
 
+	/**
+	 * 按关联键删除子表记录。
+	 *
+	 * @param studentIds 关联字段值
+	 * @since 1.0.0
+	 */
 	private void deleteStudentContactByStudentIds(List<Long> studentIds) {
         studentContactMapper.deleteByStudentIds(studentIds);
 	}
 
     // ==================== 子表（学生班主任） ====================
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public InfraStudentTeacherDO getStudentTeacherByStudentId(Long studentId) {
         return studentTeacherMapper.selectByStudentId(studentId);
     }
 
+    /**
+     * 建立主记录与子表数据的关联。
+     *
+     * @param studentId 关联字段值
+     * @param studentTeacher 待校验或写入的数据
+     * @since 1.0.0
+     */
     private void createStudentTeacher(Long studentId, InfraStudentTeacherDO studentTeacher) {
         if (studentTeacher == null) {
             return;
@@ -172,6 +267,13 @@ public class InfraStudentServiceImpl implements InfraStudentService {
         studentTeacherMapper.insert(studentTeacher);
     }
 
+    /**
+     * 同步主记录关联的子表数据。
+     *
+     * @param studentId 关联字段值
+     * @param studentTeacher 待校验或写入的数据
+     * @since 1.0.0
+     */
     private void updateStudentTeacher(Long studentId, InfraStudentTeacherDO studentTeacher) {
         if (studentTeacher == null) {
 			return;
@@ -180,10 +282,22 @@ public class InfraStudentServiceImpl implements InfraStudentService {
         studentTeacherMapper.insertOrUpdate(studentTeacher);
     }
 
+    /**
+     * 按关联键删除子表记录。
+     *
+     * @param studentId 关联字段值
+     * @since 1.0.0
+     */
     private void deleteStudentTeacherByStudentId(Long studentId) {
         studentTeacherMapper.deleteByStudentId(studentId);
     }
 
+	/**
+	 * 按关联键删除子表记录。
+	 *
+	 * @param studentIds 关联字段值
+	 * @since 1.0.0
+	 */
 	private void deleteStudentTeacherByStudentIds(List<Long> studentIds) {
         studentTeacherMapper.deleteByStudentIds(studentIds);
 	}

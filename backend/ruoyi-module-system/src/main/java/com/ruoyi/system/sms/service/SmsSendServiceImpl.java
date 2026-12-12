@@ -30,28 +30,61 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
- * 短信发送 Service 发送的实现
+ * 短信发送 Service 发送的实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Slf4j
 public class SmsSendServiceImpl implements SmsSendService {
 
+    /**
+     * 后台用户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserService adminUserService;
+    /**
+     * 短信渠道服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsChannelService smsChannelService;
+    /**
+     * 短信模板服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsTemplateService smsTemplateService;
+    /**
+     * 短信日志服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsLogService smsLogService;
 
+    /**
+     * 短信生产者。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsProducer smsProducer;
 
+    /**
+     * {@inheritDoc}
+     *
+     * 发送短信时，无需考虑数据权限。
+     *
+     * @since 1.0.0
+     */
     @Override
-    @DataPermission(enable = false) // 发送短信时，无需考虑数据权限
+    @DataPermission(enable = false)
     public Long sendSingleSmsToAdmin(String mobile, Long userId, String templateCode, Map<String, Object> templateParams) {
         // 如果 mobile 为空，则加载用户编号对应的手机号
         if (StrUtil.isEmpty(mobile)) {
@@ -64,6 +97,11 @@ public class SmsSendServiceImpl implements SmsSendService {
         return sendSingleSms(mobile, userId, UserTypeEnum.ADMIN.getValue(), templateCode, templateParams);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long sendSingleSms(String mobile, Long userId, Integer userType,
                               String templateCode, Map<String, Object> templateParams) {
@@ -91,6 +129,13 @@ public class SmsSendServiceImpl implements SmsSendService {
         return sendLogId;
     }
 
+    /**
+     * 校验短信渠道。
+     *
+     * @param channelId 渠道编号
+     * @return 短信渠道持久化对象
+     * @since 1.0.0
+     */
     @VisibleForTesting
     SmsChannelDO validateSmsChannel(Long channelId) {
         // 获得短信模板。考虑到效率，从缓存中获取
@@ -102,6 +147,13 @@ public class SmsSendServiceImpl implements SmsSendService {
         return channelDO;
     }
 
+    /**
+     * 校验短信模板。
+     *
+     * @param templateCode 模板编码
+     * @return 短信模板持久化对象
+     * @since 1.0.0
+     */
     @VisibleForTesting
     SmsTemplateDO validateSmsTemplate(String templateCode) {
         // 获得短信模板。考虑到效率，从缓存中获取
@@ -114,13 +166,15 @@ public class SmsSendServiceImpl implements SmsSendService {
     }
 
     /**
-     * 将参数模板，处理成有序的 KeyValue 数组
-     * <p>
-     * 原因是，部分短信平台并不是使用 key 作为参数，而是数组下标，例如说 <a href="https://cloud.tencent.com/document/product/382/39023">腾讯云</a>
+     * 将参数模板，处理成有序的 KeyValue 数组。
      *
-     * @param template       短信模板
+     * <p>
+     * 原因是，部分短信平台并不是使用 key 作为参数，而是数组下标，例如 <a href="https://cloud.tencent.com/document/product/382/39023">腾讯云</a>
+     *
+     * @param template 短信模板
      * @param templateParams 原始参数
      * @return 处理后的参数
+     * @since 1.0.0
      */
     @VisibleForTesting
     List<KeyValue<String, Object>> buildTemplateParams(SmsTemplateDO template, Map<String, Object> templateParams) {
@@ -133,6 +187,13 @@ public class SmsSendServiceImpl implements SmsSendService {
         }).collect(Collectors.toList());
     }
 
+    /**
+     * 校验手机号码。
+     *
+     * @param mobile 手机号码
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     @VisibleForTesting
     public String validateMobile(String mobile) {
         if (StrUtil.isEmpty(mobile)) {
@@ -141,6 +202,11 @@ public class SmsSendServiceImpl implements SmsSendService {
         return mobile;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void doSendSms(SmsSendMessage message) {
         // 获得渠道对应的 SmsClient 客户端
@@ -160,6 +226,11 @@ public class SmsSendServiceImpl implements SmsSendService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void receiveSmsStatus(String channelCode, String text) throws Throwable {
         // 获得渠道对应的 SmsClient 客户端

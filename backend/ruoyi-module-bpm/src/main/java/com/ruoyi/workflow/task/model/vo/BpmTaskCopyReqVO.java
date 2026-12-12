@@ -6,18 +6,39 @@ import lombok.Data;
 
 import java.util.Collection;
 
+/**
+ * 管理端抄送流程任务的。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Schema(description = "管理后台 - 抄送流程任务的 Request VO")
 @Data
 public class BpmTaskCopyReqVO {
 
+    /**
+     * 任务编号。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "任务编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     @NotEmpty(message = "任务编号不能为空")
     private String id;
 
+    /**
+     * 抄送的用户编号数组。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "抄送的用户编号数组", requiredMode = Schema.RequiredMode.REQUIRED, example = "[1,2]")
     @NotEmpty(message = "抄送用户不能为空")
     private Collection<Long> copyUserIds;
 
+    /**
+     * 原因。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "抄送意见", example = "帮忙看看！")
     private String reason;
 }

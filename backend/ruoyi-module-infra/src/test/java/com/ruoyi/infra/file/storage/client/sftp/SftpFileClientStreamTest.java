@@ -18,14 +18,35 @@ import static org.mockito.Mockito.*;
 /**
  * {@link SftpFileClient} 文件流读写的单元测试：使用同一会话下的独立通道，关闭时断开
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class SftpFileClientStreamTest {
 
+    /**
+     * 客户端。
+     *
+     * @since 1.0.0
+     */
     private SftpFileClient client;
+    /**
+     * 测试复用的SFTP连接。
+     *
+     * @since 1.0.0
+     */
     private Sftp sharedSftp;
+    /**
+     * 用于流式传输的SFTP连接。
+     *
+     * @since 1.0.0
+     */
     private Sftp streamSftp;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         // 不建立真实连接：跳过构造方法，只注入配置和共享会话
@@ -41,6 +62,12 @@ public class SftpFileClientStreamTest {
         doReturn(streamSftp).when(client).openStreamSftp();
     }
 
+    /**
+     * 核对 getStream 在 dedicatedChannelClosedOnClose 场景下的调用参数与执行次数。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetStream_dedicatedChannelClosedOnClose() throws Exception {
         // 准备参数：独立通道返回文件流
@@ -48,7 +75,6 @@ public class SftpFileClientStreamTest {
         when(streamSftp.getClient()).thenReturn(channel);
         when(channel.get("/upload/docs/a.txt")).thenReturn(new ByteArrayInputStream(new byte[]{1, 2}));
 
-        // 调用
         try (InputStream input = client.getStream("docs/a.txt")) {
             assertArrayEquals(new byte[]{1, 2}, input.readAllBytes());
             verify(streamSftp, never()).close();
@@ -60,6 +86,12 @@ public class SftpFileClientStreamTest {
         verify(client, never()).getContent(anyString());
     }
 
+    /**
+     * 验证 getStream 在异常分支抛出 JschRuntimeException。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetStream_closeChannelWhenFileMissing() throws Exception {
         // 准备参数：文件不存在
@@ -72,13 +104,16 @@ public class SftpFileClientStreamTest {
         verify(streamSftp).close();
     }
 
+    /**
+     * 核对 upload 在 streamOnDedicatedChannel 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpload_streamOnDedicatedChannel() {
-        // 准备参数
         InputStream content = new ByteArrayInputStream(new byte[]{1, 2, 3});
         String dir = "/upload/docs/";
 
-        // 调用
         String url = client.upload(content, 3, "docs/a.txt", "text/plain");
 
         // 断言：创建目录后通过独立通道边读边写，完成后断开，不使用共享通道
@@ -89,6 +124,11 @@ public class SftpFileClientStreamTest {
         verifyNoInteractions(sharedSftp);
     }
 
+    /**
+     * 验证 upload 在异常分支抛出 JschRuntimeException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpload_closeChannelWhenFailed() {
         // 准备参数：上传中断

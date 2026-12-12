@@ -24,7 +24,21 @@ import {
 import { parseFormFields } from '@/components/FormCreate/src/utils'
 import { getSubFieldPermissionField } from './utils'
 
-export function useWatchNode(props: { flowNode: SimpleFlowNode }): Ref<SimpleFlowNode> {
+/**
+ * 提供 WatchNode 的状态与操作。
+ *
+ * @param props - 组件接收的属性
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
+export function useWatchNode(props: {
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
+  flowNode: SimpleFlowNode
+}): Ref<SimpleFlowNode> {
   const node = ref<SimpleFlowNode>(props.flowNode)
   watch(
     () => props.flowNode,
@@ -35,7 +49,13 @@ export function useWatchNode(props: { flowNode: SimpleFlowNode }): Ref<SimpleFlo
   return node
 }
 
-// 解析 formCreate 所有表单字段, 并返回
+/**
+ * 解析 formCreate 所有表单字段, 并返回。
+ *
+ * @param formFields - 表单项的数组
+ * @returns 处理结果
+ * @since 1.0.0
+ */
 const parseFormCreateFields = (formFields?: string[]) => {
   const result: Array<Record<string, any>> = []
   if (formFields) {
@@ -47,7 +67,11 @@ const parseFormCreateFields = (formFields?: string[]) => {
 }
 
 /**
- * @description 表单数据权限配置，用于发起人节点 、审批节点、抄送节点
+ * 提供表单字段权限。
+ *
+ * @param defaultPermission - 默认权限
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
  */
 export function useFormFieldsPermission(defaultPermission: FieldPermissionType) {
   // 字段权限配置. 需要有 field, title,  permissioin 属性；子表单还有 children 子字段权限
@@ -103,7 +127,10 @@ export function useFormFieldsPermission(defaultPermission: FieldPermissionType) 
 }
 
 /**
- * @description 获取流程表单的字段
+ * 提供表单字段。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
  */
 export function useFormFields() {
   const formFields = inject<Ref<string[]>>('formFields', ref([])) // 流程表单字段
@@ -112,7 +139,10 @@ export function useFormFields() {
 
 // DONE @芋艿：后续需要把各种类似 useFormFieldsPermission 的逻辑，抽成一个通用方法。
 /**
- * @description 获取流程表单的字段和发起人字段
+ * 获取表单字段和流程发起人。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
  */
 export function useFormFieldsAndStartUser() {
   const formFields = useFormFields()
@@ -125,69 +155,345 @@ export function useFormFieldsAndStartUser() {
   return formFields
 }
 
+/**
+ * 用户任务表单类型。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export type UserTaskFormType = {
+  /**
+   * 任务候选人计算策略。
+   *
+   * @since 1.0.0
+   */
   candidateStrategy: CandidateStrategy
+  /**
+   * 审批方法。
+   *
+   * @since 1.0.0
+   */
   approveMethod: ApproveMethodType
-  roleIds?: number[] // 角色
-  deptIds?: number[] // 部门
-  deptLevel?: number // 部门层级
-  userIds?: number[] // 用户
-  userGroups?: number[] // 用户组
-  postIds?: number[] // 岗位
-  expression?: string // 流程表达式
-  formUser?: string // 表单内用户字段
-  formDept?: string // 表单内部门字段
+  /**
+   * 角色。
+   *
+   * @since 1.0.0
+   */
+  roleIds?: number[]
+  /**
+   * 部门。
+   *
+   * @since 1.0.0
+   */
+  deptIds?: number[]
+  /**
+   * 部门层级。
+   *
+   * @since 1.0.0
+   */
+  deptLevel?: number
+  /**
+   * 用户。
+   *
+   * @since 1.0.0
+   */
+  userIds?: number[]
+  /**
+   * 用户组。
+   *
+   * @since 1.0.0
+   */
+  userGroups?: number[]
+  /**
+   * 岗位。
+   *
+   * @since 1.0.0
+   */
+  postIds?: number[]
+  /**
+   * 流程表达式。
+   *
+   * @since 1.0.0
+   */
+  expression?: string
+  /**
+   * 表单内用户字段。
+   *
+   * @since 1.0.0
+   */
+  formUser?: string
+  /**
+   * 表单内部门字段。
+   *
+   * @since 1.0.0
+   */
+  formDept?: string
+  /**
+   * 审批通过比例。
+   *
+   * @since 1.0.0
+   */
   approveRatio?: number
+  /**
+   * 驳回处理器类型。
+   *
+   * @since 1.0.0
+   */
   rejectHandlerType?: RejectHandlerType
+  /**
+   * 退回审批模式。
+   *
+   * @since 1.0.0
+   */
   returnApproveMode?: ReturnApproveMode
+  /**
+   * 任务拒绝后驳回的节点 Id。
+   *
+   * @since 1.0.0
+   */
   returnNodeId?: string
+  /**
+   * 超时处理器启用。
+   *
+   * @since 1.0.0
+   */
   timeoutHandlerEnable?: boolean
+  /**
+   * 超时处理器类型。
+   *
+   * @since 1.0.0
+   */
   timeoutHandlerType?: number
+  /**
+   * 超时后跳转的节点编号。
+   *
+   * @since 1.0.0
+   */
   timeoutJumpNodeId?: string
+  /**
+   * 候选人为空处理器类型。
+   *
+   * @since 1.0.0
+   */
   assignEmptyHandlerType?: AssignEmptyHandlerType
+  /**
+   * 候选人为空处理器用户编号集合。
+   *
+   * @since 1.0.0
+   */
   assignEmptyHandlerUserIds?: number[]
+  /**
+   * 分配发起人处理器类型。
+   *
+   * @since 1.0.0
+   */
   assignStartUserHandlerType?: AssignStartUserHandlerType
+  /**
+   * 时间时长。
+   *
+   * @since 1.0.0
+   */
   timeDuration?: number
+  /**
+   * 允许的最大提醒次数。
+   *
+   * @since 1.0.0
+   */
   maxRemindCount?: number
+  /**
+   * 节点操作按钮设置。
+   *
+   * @since 1.0.0
+   */
   buttonsSetting: any[]
+  /**
+   * 任务创建监听器启用。
+   *
+   * @since 1.0.0
+   */
   taskCreateListenerEnable?: boolean
+  /**
+   * 任务创建监听器路径。
+   *
+   * @since 1.0.0
+   */
   taskCreateListenerPath?: string
+  /**
+   * 任务创建监听器。
+   *
+   * @since 1.0.0
+   */
   taskCreateListener?: {
+    /**
+     * 表头内容。
+     *
+     * @since 1.0.0
+     */
     header: HttpRequestParam[]
+    /**
+     * 响应内容。
+     *
+     * @since 1.0.0
+     */
     body: HttpRequestParam[]
   }
+  /**
+   * 任务分配监听器启用。
+   *
+   * @since 1.0.0
+   */
   taskAssignListenerEnable?: boolean
+  /**
+   * 任务分配监听器路径。
+   *
+   * @since 1.0.0
+   */
   taskAssignListenerPath?: string
+  /**
+   * 任务分配监听器。
+   *
+   * @since 1.0.0
+   */
   taskAssignListener?: {
+    /**
+     * 表头内容。
+     *
+     * @since 1.0.0
+     */
     header: HttpRequestParam[]
+    /**
+     * 响应内容。
+     *
+     * @since 1.0.0
+     */
     body: HttpRequestParam[]
   }
+  /**
+   * 任务完成监听器启用。
+   *
+   * @since 1.0.0
+   */
   taskCompleteListenerEnable?: boolean
+  /**
+   * 任务完成监听器路径。
+   *
+   * @since 1.0.0
+   */
   taskCompleteListenerPath?: string
+  /**
+   * 任务完成监听器。
+   *
+   * @since 1.0.0
+   */
   taskCompleteListener?: {
+    /**
+     * 表头内容。
+     *
+     * @since 1.0.0
+     */
     header: HttpRequestParam[]
+    /**
+     * 响应内容。
+     *
+     * @since 1.0.0
+     */
     body: HttpRequestParam[]
   }
+  /**
+   * 是否需要签名。
+   *
+   * @since 1.0.0
+   */
   signEnable: boolean
+  /**
+   * 是否填写审批意见。
+   *
+   * @since 1.0.0
+   */
   reasonRequire: boolean
+  /**
+   * 跳过当前节点的条件表达式。
+   *
+   * @since 1.0.0
+   */
   skipExpression?: string
 }
 
+/**
+ * 抄送任务表单类型。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export type CopyTaskFormType = {
+  /**
+   * 任务候选人计算策略。
+   *
+   * @since 1.0.0
+   */
   candidateStrategy: CandidateStrategy
-  roleIds?: number[] // 角色
-  deptIds?: number[] // 部门
-  deptLevel?: number // 部门层级
-  userIds?: number[] // 用户
-  userGroups?: number[] // 用户组
-  postIds?: number[] // 岗位
-  formUser?: string // 表单内用户字段
-  formDept?: string // 表单内部门字段
-  expression?: string // 流程表达式
+  /**
+   * 角色。
+   *
+   * @since 1.0.0
+   */
+  roleIds?: number[]
+  /**
+   * 部门。
+   *
+   * @since 1.0.0
+   */
+  deptIds?: number[]
+  /**
+   * 部门层级。
+   *
+   * @since 1.0.0
+   */
+  deptLevel?: number
+  /**
+   * 用户。
+   *
+   * @since 1.0.0
+   */
+  userIds?: number[]
+  /**
+   * 用户组。
+   *
+   * @since 1.0.0
+   */
+  userGroups?: number[]
+  /**
+   * 岗位。
+   *
+   * @since 1.0.0
+   */
+  postIds?: number[]
+  /**
+   * 表单内用户字段。
+   *
+   * @since 1.0.0
+   */
+  formUser?: string
+  /**
+   * 表单内部门字段。
+   *
+   * @since 1.0.0
+   */
+  formDept?: string
+  /**
+   * 流程表达式。
+   *
+   * @since 1.0.0
+   */
+  expression?: string
 }
 
 /**
- * @description 节点表单数据。 用于审批节点、抄送节点
+ * 提供节点表单。
+ *
+ * @param nodeType - 流程节点类型
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
  */
 export function useNodeForm(nodeType: NodeType) {
   const roleOptions = inject<Ref<RoleApi.RoleVO[]>>('roleList', ref([])) // 角色列表
@@ -463,7 +769,10 @@ export function useNodeForm(nodeType: NodeType) {
 }
 
 /**
- * @description 抽屉配置
+ * 提供 Drawer 的状态与操作。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
  */
 export function useDrawer() {
   // 抽屉配置是否可见
@@ -484,7 +793,11 @@ export function useDrawer() {
 }
 
 /**
- * @description 节点名称配置
+ * 提供节点名称。
+ *
+ * @param nodeType - 流程节点类型
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
  */
 export function useNodeName(nodeType: NodeType) {
   // 节点名称
@@ -508,6 +821,14 @@ export function useNodeName(nodeType: NodeType) {
   }
 }
 
+/**
+ * 提供节点名称2。
+ *
+ * @param node - 当前节点
+ * @param nodeType - 流程节点类型
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export function useNodeName2(node: Ref<SimpleFlowNode>, nodeType: NodeType) {
   // 显示节点名称输入框
   const showInput = ref(false)
@@ -528,7 +849,11 @@ export function useNodeName2(node: Ref<SimpleFlowNode>, nodeType: NodeType) {
 }
 
 /**
- * @description 根据节点任务状态，获取节点任务状态样式
+ * 提供任务状态类。
+ *
+ * @param taskStatus - 任务状态
+ * @returns 处理后的文本
+ * @since 1.0.0
  */
 export function useTaskStatusClass(taskStatus: TaskStatusEnum | undefined): string {
   if (!taskStatus) {
@@ -549,7 +874,16 @@ export function useTaskStatusClass(taskStatus: TaskStatusEnum | undefined): stri
   return ''
 }
 
-/** 条件组件文字展示 */
+/**
+ * 条件组件文字展示。
+ *
+ * @param conditionType - 条件类型
+ * @param conditionExpression - 条件表达式
+ * @param conditionGroups - 条件组
+ * @param fieldOptions - 字段选项
+ * @returns 条件组件文字展示
+ * @since 1.0.0
+ */
 export function getConditionShowText(
   conditionType: ConditionType | undefined,
   conditionExpression: string | undefined,
@@ -598,13 +932,26 @@ export function getConditionShowText(
   return showText
 }
 
-/** 获取表单字段名称。找不到时（例如业务表单手工输入的字段），直接返回字段标识*/
+/**
+ * 获取表单字段名称。找不到时（例如业务表单手工输入的字段），直接返回字段标识。
+ *
+ * @param fieldOptions - 字段选项
+ * @param field - 绑定的数据字段
+ * @returns 表单字段名称。找不到时（例如业务表单手工输入的字段），直接返回字段标识
+ * @since 1.0.0
+ */
 const getFormFieldTitle = (fieldOptions: Array<Record<string, any>>, field: string) => {
   const item = fieldOptions.find((item) => item.field === field)
   return item?.title ?? field
 }
 
-/** 获取操作符名称 */
+/**
+ * 获取操作符名称。
+ *
+ * @param opCode - 操作类型标识
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 const getOpName = (opCode: string): string => {
   const opName = COMPARISON_OPERATORS.find((item: any) => item.value === opCode)
   return opName?.label

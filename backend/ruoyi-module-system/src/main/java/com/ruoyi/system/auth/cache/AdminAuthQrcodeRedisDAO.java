@@ -20,18 +20,27 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.AUTH_QRCODE_A
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.AUTH_QRCODE_INVALID;
 
 /**
- * 扫码登录 RedisDAO，一个 Hash 保存状态、用户编号和领取凭证摘要
+ * 扫码登录 RedisDAO，一个 Hash 保存状态、用户编号和领取凭证摘要。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Repository
 public class AdminAuthQrcodeRedisDAO {
 
+    /**
+     * 过期时间。
+     *
+     * @since 1.0.0
+     */
     public static final Duration EXPIRE_TIME = Duration.ofSeconds(180);
 
     /**
      * 创建等待确认的二维码，并原子设置过期时间；已有编号不覆盖。
+     *
      * KEYS[1] 为二维码 key；ARGV 依次为等待状态、凭证摘要、有效秒数。
+     *
+     * @since 1.0.0
      */
     private static final DefaultRedisScript<Boolean> CREATE_SCRIPT = new DefaultRedisScript<>("""
             if redis.call('EXISTS', KEYS[1]) == 1 then return 0 end
@@ -42,7 +51,10 @@ public class AdminAuthQrcodeRedisDAO {
 
     /**
      * 等待确认时绑定用户；同一用户重复确认直接返回，其他用户不能覆盖。
+     *
      * KEYS[1] 为二维码 key；ARGV 依次为用户编号、等待状态、确认状态；不刷新 TTL。
+     *
+     * @since 1.0.0
      */
     private static final DefaultRedisScript<String> CONFIRM_SCRIPT = new DefaultRedisScript<>("""
             local status = redis.call('HGET', KEYS[1], 'status')
@@ -55,7 +67,10 @@ public class AdminAuthQrcodeRedisDAO {
 
     /**
      * 校验领取凭证，返回状态和用户；已确认时原子删除，保证只能领取一次。
+     *
      * KEYS[1] 为二维码 key；ARGV 依次为凭证摘要、等待状态、确认状态。
+     *
+     * @since 1.0.0
      */
     @SuppressWarnings("unchecked") // Redis 要求 List.class；Java 无法直接表示 List<?>.class。
     private static final DefaultRedisScript<List<?>> POLL_SCRIPT = new DefaultRedisScript<>("""
@@ -69,9 +84,21 @@ public class AdminAuthQrcodeRedisDAO {
             return {status, userId}
             """, (Class<List<?>>) (Class<?>) List.class);
 
+    /**
+     * 字符串缓存操作模板。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
+    /**
+     * 写入扫码登录凭证并设置有效期。
+     *
+     * @param qrcodeId 二维码编号
+     * @param secretHash 密钥哈希
+     * @since 1.0.0
+     */
     public void create(String qrcodeId, String secretHash) {
         Boolean created = stringRedisTemplate.execute(CREATE_SCRIPT, Collections.singletonList(formatKey(qrcodeId)),
                 String.valueOf(AuthQrcodeStatusEnum.WAITING.getStatus()), secretHash, String.valueOf(EXPIRE_TIME.toSeconds()));
@@ -80,6 +107,13 @@ public class AdminAuthQrcodeRedisDAO {
         }
     }
 
+    /**
+     * 将扫码登录请求标记为已确认。
+     *
+     * @param qrcodeId 二维码编号
+     * @param userId 用户编号
+     * @since 1.0.0
+     */
     public void confirm(String qrcodeId, Long userId) {
         String confirmedUserId = stringRedisTemplate.execute(CONFIRM_SCRIPT, Collections.singletonList(formatKey(qrcodeId)),
                 String.valueOf(userId), String.valueOf(AuthQrcodeStatusEnum.WAITING.getStatus()),
@@ -93,6 +127,14 @@ public class AdminAuthQrcodeRedisDAO {
         }
     }
 
+    /**
+     * 读取扫码登录进度和可领取的登录结果。
+     *
+     * @param qrcodeId 二维码编号
+     * @param secretHash 密钥哈希
+     * @return 扫码登录的当前状态及处理结果
+     * @since 1.0.0
+     */
     public Pair<AuthQrcodeStatusEnum, Long> poll(String qrcodeId, String secretHash) {
         List<?> result = stringRedisTemplate.execute(POLL_SCRIPT, Collections.singletonList(formatKey(qrcodeId)),
                 secretHash, String.valueOf(AuthQrcodeStatusEnum.WAITING.getStatus()),
@@ -107,6 +149,13 @@ public class AdminAuthQrcodeRedisDAO {
         return Pair.of(AuthQrcodeStatusEnum.CONFIRMED, Long.valueOf(String.valueOf(result.get(1))));
     }
 
+    /**
+     * 按约定格式拼接缓存键。
+     *
+     * @param qrcodeId 二维码编号
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String formatKey(String qrcodeId) {
         String key = String.format(AUTH_QRCODE, qrcodeId);
         Long tenantId = TenantContextHolder.getTenantId();

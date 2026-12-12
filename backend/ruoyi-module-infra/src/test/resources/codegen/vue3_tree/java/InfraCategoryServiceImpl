@@ -21,17 +21,28 @@ import static com.ruoyi.common.util.collection.CollectionUtils.diffList;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 
 /**
- * 分类 Service 实现类
+ * 分类服务实现
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class InfraCategoryServiceImpl implements InfraCategoryService {
 
+    /**
+     * 分类数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private InfraCategoryMapper categoryMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createCategory(InfraCategorySaveReqVO createReqVO) {
         // 校验父编号的有效性
@@ -39,7 +50,7 @@ public class InfraCategoryServiceImpl implements InfraCategoryService {
         // 校验名字的唯一性
         validateCategoryNameUnique(null, createReqVO.getParentId(), createReqVO.getName());
 
-        // 插入
+
         InfraCategoryDO category = BeanUtils.toBean(createReqVO, InfraCategoryDO.class);
         categoryMapper.insert(category);
 
@@ -47,39 +58,62 @@ public class InfraCategoryServiceImpl implements InfraCategoryService {
         return category.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateCategory(InfraCategorySaveReqVO updateReqVO) {
-        // 校验存在
+
         validateCategoryExists(updateReqVO.getId());
         // 校验父编号的有效性
         validateParentCategory(updateReqVO.getId(), updateReqVO.getParentId());
         // 校验名字的唯一性
         validateCategoryNameUnique(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getName());
 
-        // 更新
+
         InfraCategoryDO updateObj = BeanUtils.toBean(updateReqVO, InfraCategoryDO.class);
         categoryMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteCategory(Long id) {
-        // 校验存在
+
         validateCategoryExists(id);
         // 校验是否有子分类
         if (categoryMapper.selectCountByParentId(id) > 0) {
             throw exception(CATEGORY_EXITS_CHILDREN);
         }
-        // 删除
+
         categoryMapper.deleteById(id);
     }
 
 
+    /**
+     * 校验目标记录是否存在。
+     *
+     * @param id 当前记录编号
+     * @since 1.0.0
+     */
     private void validateCategoryExists(Long id) {
         if (categoryMapper.selectById(id) == null) {
             throw exception(CATEGORY_NOT_EXISTS);
         }
     }
 
+    /**
+     * 校验父级记录及层级关系。
+     *
+     * @param id 当前记录编号
+     * @param parentId 父记录编号
+     * @since 1.0.0
+     */
     private void validateParentCategory(Long id, Long parentId) {
         if (parentId == null || CategoryDO.PARENT_ID_ROOT.equals(parentId)) {
             return;
@@ -114,6 +148,14 @@ public class InfraCategoryServiceImpl implements InfraCategoryService {
         }
     }
 
+    /**
+     * 校验同级记录名称的唯一性。
+     *
+     * @param id 当前记录编号
+     * @param parentId 父记录编号
+     * @param name 待校验或写入的数据
+     * @since 1.0.0
+     */
     private void validateCategoryNameUnique(Long id, Long parentId, String name) {
         CategoryDO category = categoryMapper.selectByParentIdAndName(parentId, name);
         if (category == null) {
@@ -128,11 +170,21 @@ public class InfraCategoryServiceImpl implements InfraCategoryService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public InfraCategoryDO getCategory(Long id) {
         return categoryMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<InfraCategoryDO> getCategoryList(InfraCategoryListReqVO listReqVO) {
         return categoryMapper.selectList(listReqVO);

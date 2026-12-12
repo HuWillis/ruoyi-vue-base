@@ -22,30 +22,41 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spring EL 表达式的工具类
+ * Spring EL 表达式的工具类。
  *
- * @author mashu
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class SpringExpressionUtils {
 
     /**
-     * Spring EL 表达式解析器
+     * Spring EL 表达式解析器。
+     *
+     * @since 1.0.0
      */
     private static final ExpressionParser EXPRESSION_PARSER = new SpelExpressionParser();
     /**
-     * 参数名发现器
+     * 参数名发现器。
+     *
+     * @since 1.0.0
      */
     private static final ParameterNameDiscoverer PARAMETER_NAME_DISCOVERER = new DefaultParameterNameDiscoverer();
 
+    /**
+     * 创建 SpringExpressionUtils 实例。
+     *
+     * @since 1.0.0
+     */
     private SpringExpressionUtils() {
     }
 
     /**
-     * 从切面中，单个解析 EL 表达式的结果
+     * 从切面中，单个解析 EL 表达式的结果。
      *
-     * @param joinPoint        切面点
+     * @param joinPoint 切面点
      * @param expressionString EL 表达式数组
      * @return 执行界面
+     * @since 1.0.0
      */
     public static Object parseExpression(JoinPoint joinPoint, String expressionString) {
         Map<String, Object> result = parseExpressions(joinPoint, Collections.singletonList(expressionString));
@@ -53,11 +64,12 @@ public class SpringExpressionUtils {
     }
 
     /**
-     * 从切面中，批量解析 EL 表达式的结果
+     * 从切面中，批量解析 EL 表达式的结果。
      *
-     * @param joinPoint         切面点
+     * @param joinPoint 切面点
      * @param expressionStrings EL 表达式数组
      * @return 结果，key 为表达式，value 为对应值
+     * @since 1.0.0
      */
     public static Map<String, Object> parseExpressions(JoinPoint joinPoint, List<String> expressionStrings) {
         // 如果为空，则不进行解析
@@ -91,21 +103,23 @@ public class SpringExpressionUtils {
     }
 
     /**
-     * 从 Bean 工厂，解析 EL 表达式的结果
+     * 从 Bean 工厂，解析 EL 表达式的结果。
      *
      * @param expressionString EL 表达式
      * @return 执行界面
+     * @since 1.0.0
      */
     public static Object parseExpression(String expressionString) {
         return parseExpression(expressionString, null);
     }
 
     /**
-     * 从 Bean 工厂，解析 EL 表达式的结果
+     * 从 Bean 工厂，解析 EL 表达式的结果。
      *
      * @param expressionString EL 表达式
-     * @param variables        变量
+     * @param variables 变量
      * @return 执行界面
+     * @since 1.0.0
      */
     public static Object parseExpression(String expressionString, Map<String, Object> variables) {
         if (StrUtil.isBlank(expressionString)) {

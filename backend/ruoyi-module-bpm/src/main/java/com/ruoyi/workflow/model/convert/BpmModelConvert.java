@@ -31,15 +31,34 @@ import java.util.Map;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 流程模型 Convert
+ * 流程模型对象转换器。
  *
- * @author yunlongn
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Mapper
 public interface BpmModelConvert {
 
+    /**
+     * 由 MapStruct 创建的共享转换器。
+     *
+     * @since 1.0.0
+     */
     BpmModelConvert INSTANCE = Mappers.getMapper(BpmModelConvert.class);
 
+    /**
+     * 构建模型列表。
+     *
+     * @param list 数据列表
+     * @param formMap 表单映射表
+     * @param categoryMap 分类映射表
+     * @param deploymentMap 部署映射表
+     * @param processDefinitionMap 流程定义映射表
+     * @param userMap 用户映射表
+     * @param deptMap 部门映射表
+     * @return 管理端流程模型列表
+     * @since 1.0.0
+     */
     default List<BpmModelRespVO> buildModelList(List<Model> list,
                                                 Map<Long, BpmFormDO> formMap,
                                                 Map<String, BpmCategoryDO> categoryMap,
@@ -63,6 +82,15 @@ public interface BpmModelConvert {
         return result;
     }
 
+    /**
+     * 构建模型信息。
+     *
+     * @param model 模型信息
+     * @param bpmnBytes BPMN字节数组
+     * @param simpleModel 管理端仿钉钉流程设计模型节点
+     * @return 模型信息
+     * @since 1.0.0
+     */
     default BpmModelRespVO buildModel(Model model, byte[] bpmnBytes, BpmSimpleModelNodeVO simpleModel) {
         BpmModelMetaInfoVO metaInfo = parseMetaInfo(model);
         BpmModelRespVO modelVO = buildModel0(model, metaInfo, null, null, null, null, null, null);
@@ -73,6 +101,20 @@ public interface BpmModelConvert {
         return modelVO;
     }
 
+    /**
+     * 构建模型0。
+     *
+     * @param model 模型信息
+     * @param metaInfo BPM 流程 MetaInfo Response DTO
+     * @param form BPM 工作流的表单定义
+     * @param category BPM 流程分类持久化对象
+     * @param deployment 部署
+     * @param processDefinition 流程定义
+     * @param startUsers 开始用户
+     * @param startDepts 开始部门
+     * @return 模型0
+     * @since 1.0.0
+     */
     default BpmModelRespVO buildModel0(Model model,
                                        BpmModelMetaInfoVO metaInfo, BpmFormDO form, BpmCategoryDO category,
                                        Deployment deployment, ProcessDefinition processDefinition,
@@ -104,6 +146,13 @@ public interface BpmModelConvert {
         return modelRespVO;
     }
 
+    /**
+     * 将配置复制到目标模型。
+     *
+     * @param model 模型信息
+     * @param reqVO 管理端流程模型的保存
+     * @since 1.0.0
+     */
     default void copyToModel(Model model, BpmModelSaveReqVO reqVO) {
         model.setName(reqVO.getName());
         model.setKey(reqVO.getKey());
@@ -111,6 +160,13 @@ public interface BpmModelConvert {
         model.setMetaInfo(JsonUtils.toJsonString(BeanUtils.toBean(reqVO, BpmModelMetaInfoVO.class)));
     }
 
+    /**
+     * 将现有数据转换为保存请求。
+     *
+     * @param model 模型信息
+     * @return 管理端流程模型的保存
+     * @since 1.0.0
+     */
     default BpmModelSaveReqVO convertToSaveReqVO(Model model) {
         BpmModelMetaInfoVO metaInfo = parseMetaInfo(model);
         BpmModelSaveReqVO reqVO = new BpmModelSaveReqVO();
@@ -123,6 +179,13 @@ public interface BpmModelConvert {
         return reqVO;
     }
 
+    /**
+     * 解析流程模型的元数据。
+     *
+     * @param model 模型信息
+     * @return 流程模型的元数据，未匹配时为 null
+     * @since 1.0.0
+     */
     default BpmModelMetaInfoVO parseMetaInfo(Model model) {
         BpmModelMetaInfoVO vo = JsonUtils.parseObject(model.getMetaInfo(), BpmModelMetaInfoVO.class);
         if (vo == null) {

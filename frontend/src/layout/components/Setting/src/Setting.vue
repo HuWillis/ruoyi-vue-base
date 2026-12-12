@@ -20,11 +20,20 @@ const appStore = useAppStore()
 const layout = computed(() => appStore.getLayout)
 const { drawerVisible } = useSetting()
 
-// 主题色相关
+/**
+ * 主题色相关。
+ *
+ * @since 1.0.0
+ */
 const systemTheme = ref(appStore.getTheme.elColorPrimary)
 
 // 显式选择主色：主色记为已自定义；已自定义菜单色时按新主色重新推导菜单选中色（原行为），
-// 未自定义菜单色时默认菜单选中色由 var.css 随主色变化，不把菜单记为自定义
+/**
+ * 未自定义菜单色时默认菜单选中色由 var.css 随主色变化，不把菜单记为自定义。
+ *
+ * @param color - 显示颜色
+ * @since 1.0.0
+ */
 const setSystemTheme = (color: string) => {
   setCssVar('--el-color-primary', color)
   appStore.setTheme({ elColorPrimary: color })
@@ -35,21 +44,40 @@ const setSystemTheme = (color: string) => {
 }
 
 // 头部 / 菜单色块只回显用户显式选过的颜色；未自定义时不选中任何色块（默认颜色随明暗变化）
-// 头部主题相关
+/**
+ * 头部主题相关。
+ *
+ * @since 1.0.0
+ */
 const headerTheme = ref(
   appStore.getCustomThemeParts.includes('header') ? appStore.getTheme.topHeaderBgColor || '' : ''
 )
 
-// 头部、菜单主题计算统一由 app store 提供，这里转调，便于其它页面复用
+/**
+ * 头部、菜单主题计算统一由 app store 提供，这里转调，便于其它页面复用。
+ *
+ * @param color - 显示颜色
+ * @since 1.0.0
+ */
 const setHeaderTheme = (color: string) => {
   appStore.setHeaderTheme(color)
 }
 
-// 菜单主题相关
+/**
+ * 菜单主题相关。
+ *
+ * @since 1.0.0
+ */
 const menuTheme = ref(
   appStore.getCustomThemeParts.includes('menu') ? appStore.getTheme.leftMenuBgColor || '' : ''
 )
 
+/**
+ * 设置菜单主题。
+ *
+ * @param color - 显示颜色
+ * @since 1.0.0
+ */
 const setMenuTheme = (color: string) => {
   appStore.setMenuTheme(color)
 }
@@ -57,7 +85,11 @@ const setMenuTheme = (color: string) => {
 // 挂载、切换布局不再自动写入头部 / 菜单颜色（只有显式选色才改主题），
 // 顶部导航布局下菜单跟随头部色由 app store 的 setLayout / setCssVarTheme 渲染
 
-// 拷贝
+/**
+ * 拷贝。
+ *
+ * @since 1.0.0
+ */
 const copyConfig = async () => {
   const { copy, copied, isSupported } = useClipboard({
     legacy: true,
@@ -142,7 +174,11 @@ const copyConfig = async () => {
   }
 }
 
-// 清空缓存
+/**
+ * 清空缓存。
+ *
+ * @since 1.0.0
+ */
 const clear = () => {
   const { wsCache } = useCache()
   wsCache.delete(CACHE_KEY.LAYOUT)

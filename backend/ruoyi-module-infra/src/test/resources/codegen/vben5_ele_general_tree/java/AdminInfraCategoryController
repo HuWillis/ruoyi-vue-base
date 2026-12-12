@@ -29,15 +29,33 @@ import com.ruoyi.infra.demo.model.vo.*;
 import com.ruoyi.infra.demo.model.entity.InfraCategoryDO;
 import com.ruoyi.infra.demo.service.InfraCategoryService;
 
+/**
+ * 管理后台的分类接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 分类")
 @RestController
 @RequestMapping("/infra/category")
 @Validated
 public class AdminInfraCategoryController {
 
+    /**
+     * 分类服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private InfraCategoryService categoryService;
 
+    /**
+     * 创建分类。
+     *
+     * @param createReqVO 待写入的记录信息
+     * @return 新记录的编号
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建分类")
     @PreAuthorize("@ss.hasPermission('infra:category:create')")
@@ -45,6 +63,13 @@ public class AdminInfraCategoryController {
         return success(categoryService.createCategory(createReqVO));
     }
 
+    /**
+     * 更新分类。
+     *
+     * @param updateReqVO 待写入的记录信息
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "更新分类")
     @PreAuthorize("@ss.hasPermission('infra:category:update')")
@@ -53,6 +78,13 @@ public class AdminInfraCategoryController {
         return success(true);
     }
 
+    /**
+     * 删除分类。
+     *
+     * @param id 记录编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除分类")
     @Parameter(name = "id", description = "编号", required = true)
@@ -63,6 +95,13 @@ public class AdminInfraCategoryController {
     }
 
 
+    /**
+     * 获取分类。
+     *
+     * @param id 记录编号
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得分类")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -72,6 +111,13 @@ public class AdminInfraCategoryController {
         return success(BeanUtils.toBean(category, InfraCategoryRespVO.class));
     }
 
+    /**
+     * 获取分类列表。
+     *
+     * @param listReqVO 列表筛选条件
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/list")
     @Operation(summary = "获得分类列表")
     @PreAuthorize("@ss.hasPermission('infra:category:query')")
@@ -80,6 +126,14 @@ public class AdminInfraCategoryController {
         return success(BeanUtils.toBean(list, InfraCategoryRespVO.class));
     }
 
+    /**
+     * 导出分类 Excel。
+     *
+     * @param listReqVO 导出树形记录的筛选条件
+     * @param response 接收 Excel 文件的 HTTP 响应
+     * @throws IOException 写入响应流失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/export-excel")
     @Operation(summary = "导出分类 Excel")
     @PreAuthorize("@ss.hasPermission('infra:category:export')")

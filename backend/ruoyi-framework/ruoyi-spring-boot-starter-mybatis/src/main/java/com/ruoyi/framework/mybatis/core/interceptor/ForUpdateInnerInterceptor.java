@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 锁定读的拦截器，需要位于拦截器链的末尾：在 prepare 阶段处理，此时租户、数据权限、分页等插件已完成 SQL 改写
+ * 锁定读的拦截器，需要位于拦截器链的末尾：在 prepare 阶段处理，此时租户、数据权限、分页等插件已完成 SQL 改写。
  *
  * 只处理 SqlSource 为 {@link SelectForUpdateMethod.LockSqlSource} 的内置查询，其它 SQL 不做任何处理：
  * 1. 在实际执行的连接上校验事务：要求非自动提交；Oracle 首行锁定的主键查询（{@link SelectForUpdateMethod.Kind#FIRST_IDS}）
@@ -37,19 +37,29 @@ import java.util.List;
  * 3. Oracle 不支持 LIMIT 1 FOR UPDATE：首行加锁查询（{@link SelectForUpdateMethod.Kind#LOCK_FIRST}）直接报错，
  *    正常情况下 BaseMapperX 已按数据库类型改为多次查询
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class ForUpdateInnerInterceptor implements InnerInterceptor {
 
     /**
-     * SQL Server 的行锁提示：UPDLOCK 持有更新锁到事务结束，与 FOR UPDATE 一样阻塞其它事务的加锁读与修改；ROWLOCK 尽量使用行锁
+     * SQL Server 的行锁提示：UPDLOCK 持有更新锁到事务结束，与 FOR UPDATE 一样阻塞其它事务的加锁读与修改；ROWLOCK 尽量使用行锁。
+     *
+     * @since 1.0.0
      */
     static final String SQL_SERVER_LOCK_HINTS = " WITH (UPDLOCK, ROWLOCK)";
     /**
-     * SQL Server 的首行限制，替代 LIMIT 1
+     * SQL Server 的首行限制，替代 LIMIT 1。
+     *
+     * @since 1.0.0
      */
     static final String SQL_SERVER_TOP_ONE = " TOP (1)";
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void beforePrepare(StatementHandler sh, Connection connection, Integer transactionTimeout) {
         PluginUtils.MPStatementHandler mpSh = PluginUtils.mpStatementHandler(sh);
@@ -76,10 +86,11 @@ public class ForUpdateInnerInterceptor implements InnerInterceptor {
     }
 
     /**
-     * 校验连接在事务中；首行主键查询还要求隔离级别为 READ COMMITTED
+     * 校验连接在事务中；首行主键查询还要求隔离级别为 READ COMMITTED。
      *
      * @param connection 实际执行的连接
-     * @param kind       内置查询的类型
+     * @param kind 内置查询的类型
+     * @since 1.0.0
      */
     static void checkTransaction(Connection connection, SelectForUpdateMethod.Kind kind) {
         try {
@@ -98,6 +109,13 @@ public class ForUpdateInnerInterceptor implements InnerInterceptor {
         }
     }
 
+    /**
+     * 确定当前数据源的数据库类型。
+     *
+     * @param connection 连接实例
+     * @return 数据库类型
+     * @since 1.0.0
+     */
     private static DbType getDbType(Connection connection) {
         try {
             return DbTypeEnum.find(connection.getMetaData().getDatabaseProductName());
@@ -107,11 +125,12 @@ public class ForUpdateInnerInterceptor implements InnerInterceptor {
     }
 
     /**
-     * 将单表 SELECT 末尾的 FOR UPDATE 改写为表的 WITH (UPDLOCK, ROWLOCK)；首行时将 LIMIT 1 改写为 TOP (1)
+     * 将单表 SELECT 末尾的 FOR UPDATE 改写为表的 WITH (UPDLOCK, ROWLOCK)；首行时将 LIMIT 1 改写为 TOP (1)。
      *
-     * @param sql   SQL
+     * @param sql SQL语句
      * @param first 是否为首行加锁查询
      * @return 改写后的 SQL
+     * @since 1.0.0
      */
     static String rewriteForSqlServer(String sql, boolean first) {
         Statement statement;
@@ -197,6 +216,13 @@ public class ForUpdateInnerInterceptor implements InnerInterceptor {
         return SqlTokenUtils.apply(sql, patches);
     }
 
+    /**
+     * 判断查询是否仅取首行且未指定偏移量。
+     *
+     * @param limit 条数上限
+     * @return 未指定偏移且限制为一条记录时为 true，否则为 false
+     * @since 1.0.0
+     */
     private static boolean isLimitOne(Limit limit) {
         if (limit == null || limit.getOffset() != null) {
             return false;
@@ -205,6 +231,14 @@ public class ForUpdateInnerInterceptor implements InnerInterceptor {
         return rowCount instanceof LongValue && ((LongValue) rowCount).getValue() == 1L;
     }
 
+    /**
+     * 构建不支持当前操作的异常。
+     *
+     * @param reason 原因
+     * @param sql SQL语句
+     * @return 说明不支持当前操作的异常
+     * @since 1.0.0
+     */
     private static IllegalStateException unsupported(String reason, String sql) {
         return new IllegalStateException("SQL Server 不支持的行锁查询（" + reason + "）：" + sql);
     }

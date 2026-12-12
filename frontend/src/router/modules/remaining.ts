@@ -22,7 +22,7 @@ import { Layout } from '@/utils/routerHelper'
 
  breadcrumb: false         如果设置为false，则不会在breadcrumb面包屑中显示(默认 true)
 
- affix: true               如果设置为true，则会一直固定在tag项中(默认 false)
+ affix: true               如果设置为true，则会一直固定在标签页内容中(默认 false)
 
  noTagsView: true          如果设置为true，则不会出现在tag中(默认 false)
 
@@ -42,6 +42,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
       {
         path: '/redirect/:path(.*)',
         name: 'Redirect',
+        /**
+         * 按需加载路由对应的页面组件。
+         *
+         * @returns 异步加载的页面组件
+         * @since 1.0.0
+         */
         component: () => import('@/views/Redirect/Redirect.vue'),
         meta: {}
       }
@@ -60,6 +66,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
     children: [
       {
         path: 'index',
+        /**
+         * 按需加载路由对应的页面组件。
+         *
+         * @returns 异步加载的页面组件
+         * @since 1.0.0
+         */
         component: () => import('@/views/Home/Index.vue'),
         name: 'Index',
         meta: {
@@ -81,6 +93,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
     children: [
       {
         path: 'profile',
+        /**
+         * 按需加载路由对应的页面组件。
+         *
+         * @returns 异步加载的页面组件
+         * @since 1.0.0
+         */
         component: () => import('@/views/Profile/Index.vue'),
         name: 'Profile',
         meta: {
@@ -94,6 +112,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'notify-message',
+        /**
+         * 按需加载路由对应的页面组件。
+         *
+         * @returns 异步加载的页面组件
+         * @since 1.0.0
+         */
         component: () => import('@/views/system/notify/my/index.vue'),
         name: 'MyNotifyMessage',
         meta: {
@@ -116,6 +140,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
     children: [
       {
         path: 'type/data/:dictType',
+        /**
+         * 按需加载路由对应的页面组件。
+         *
+         * @returns 异步加载的页面组件
+         * @since 1.0.0
+         */
         component: () => import('@/views/system/dict/data/index.vue'),
         name: 'SystemDictData',
         meta: {
@@ -139,6 +169,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
     children: [
       {
         path: 'edit',
+        /**
+         * 按需加载路由对应的页面组件。
+         *
+         * @returns 异步加载的页面组件
+         * @since 1.0.0
+         */
         component: () => import('@/views/infra/codegen/EditTable.vue'),
         name: 'InfraCodegenEditTable',
         meta: {
@@ -162,6 +198,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
     children: [
       {
         path: 'job-log',
+        /**
+         * 按需加载路由对应的页面组件。
+         *
+         * @returns 异步加载的页面组件
+         * @since 1.0.0
+         */
         component: () => import('@/views/infra/job/logger/index.vue'),
         name: 'InfraJobLog',
         meta: {
@@ -177,6 +219,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
   },
   {
     path: '/login',
+    /**
+     * 按需加载路由对应的页面组件。
+     *
+     * @returns 异步加载的页面组件
+     * @since 1.0.0
+     */
     component: () => import('@/views/Login/Login.vue'),
     name: 'Login',
     meta: {
@@ -187,6 +235,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
   },
   {
     path: '/sso',
+    /**
+     * 按需加载路由对应的页面组件。
+     *
+     * @returns 异步加载的页面组件
+     * @since 1.0.0
+     */
     component: () => import('@/views/Login/Login.vue'),
     name: 'SSOLogin',
     meta: {
@@ -197,6 +251,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
   },
   {
     path: '/social-login',
+    /**
+     * 按需加载路由对应的页面组件。
+     *
+     * @returns 异步加载的页面组件
+     * @since 1.0.0
+     */
     component: () => import('@/views/Login/SocialLogin.vue'),
     name: 'SocialLogin',
     meta: {
@@ -207,6 +267,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
   },
   {
     path: '/403',
+    /**
+     * 按需加载路由对应的页面组件。
+     *
+     * @returns 异步加载的页面组件
+     * @since 1.0.0
+     */
     component: () => import('@/views/Error/403.vue'),
     name: 'NoAccess',
     meta: {
@@ -217,6 +283,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
   },
   {
     path: '/404',
+    /**
+     * 按需加载路由对应的页面组件。
+     *
+     * @returns 异步加载的页面组件
+     * @since 1.0.0
+     */
     component: () => import('@/views/Error/404.vue'),
     name: 'NoFound',
     meta: {
@@ -227,6 +299,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
   },
   {
     path: '/500',
+    /**
+     * 按需加载路由对应的页面组件。
+     *
+     * @returns 异步加载的页面组件
+     * @since 1.0.0
+     */
     component: () => import('@/views/Error/500.vue'),
     name: 'Error',
     meta: {
@@ -237,6 +315,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
   },
   {
     path: '/:pathMatch(.*)*',
+    /**
+     * 按需加载路由对应的页面组件。
+     *
+     * @returns 异步加载的页面组件
+     * @since 1.0.0
+     */
     component: () => import('@/views/Error/404.vue'),
     name: '',
     meta: {
@@ -255,6 +339,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
     children: [
       {
         path: 'manager/form/edit',
+        /**
+         * 按需加载路由对应的页面组件。
+         *
+         * @returns 异步加载的页面组件
+         * @since 1.0.0
+         */
         component: () => import('@/views/bpm/form/editor/index.vue'),
         name: 'BpmFormEditor',
         meta: {
@@ -267,6 +357,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'manager/definition',
+        /**
+         * 按需加载路由对应的页面组件。
+         *
+         * @returns 异步加载的页面组件
+         * @since 1.0.0
+         */
         component: () => import('@/views/bpm/model/definition/index.vue'),
         name: 'BpmProcessDefinition',
         meta: {
@@ -279,6 +375,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'process-instance/detail',
+        /**
+         * 按需加载路由对应的页面组件。
+         *
+         * @returns 异步加载的页面组件
+         * @since 1.0.0
+         */
         component: () => import('@/views/bpm/processInstance/detail/index.vue'),
         name: 'BpmProcessInstanceDetail',
         meta: {
@@ -288,6 +390,13 @@ const remainingRouter: AppRouteRecordRaw[] = [
           title: '流程详情',
           activeMenu: '/bpm/task/my'
         },
+        /**
+         * 组装传递给组件的属性。
+         *
+         * @param route - 路由信息
+         * @returns 组件的属性配置
+         * @since 1.0.0
+         */
         props: (route) => ({
           id: route.query.id,
           taskId: route.query.taskId,
@@ -296,6 +405,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'process-instance/report',
+        /**
+         * 按需加载路由对应的页面组件。
+         *
+         * @returns 异步加载的页面组件
+         * @since 1.0.0
+         */
         component: () => import('@/views/bpm/processInstance/report/index.vue'),
         name: 'BpmProcessInstanceReport',
         meta: {
@@ -308,6 +423,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'manager/model/create',
+        /**
+         * 按需加载路由对应的页面组件。
+         *
+         * @returns 异步加载的页面组件
+         * @since 1.0.0
+         */
         component: () => import('@/views/bpm/model/form/index.vue'),
         name: 'BpmModelCreate',
         meta: {
@@ -320,6 +441,12 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'manager/model/:type/:id',
+        /**
+         * 按需加载路由对应的页面组件。
+         *
+         * @returns 异步加载的页面组件
+         * @since 1.0.0
+         */
         component: () => import('@/views/bpm/model/form/index.vue'),
         name: 'BpmModelUpdate',
         meta: {

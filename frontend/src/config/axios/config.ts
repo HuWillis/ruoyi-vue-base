@@ -1,7 +1,27 @@
 const config: {
+  /**
+   * 基础地址。
+   *
+   * @since 1.0.0
+   */
   base_url: string
+  /**
+   * 结果编码。
+   *
+   * @since 1.0.0
+   */
   result_code: number | string
+  /**
+   * 默认请求头。
+   *
+   * @since 1.0.0
+   */
   default_headers: AxiosHeaders
+  /**
+   * 请求超时。
+   *
+   * @since 1.0.0
+   */
   request_timeout: number
 } = {
   /**

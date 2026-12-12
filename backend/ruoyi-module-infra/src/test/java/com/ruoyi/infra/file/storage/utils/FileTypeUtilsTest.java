@@ -21,19 +21,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link FileTypeUtils} 的单元测试
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class FileTypeUtilsTest {
 
+    /**
+     * 验证 writeAttachment 在 contentDispositionEncodeFilename 场景下的空值结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWriteAttachment_contentDispositionEncodeFilename() throws Exception {
-        // 准备参数
         MockHttpServletResponse response = new MockHttpServletResponse();
         byte[] content = "test".getBytes(StandardCharsets.UTF_8);
 
-        // 调用
         FileTypeUtils.writeAttachment(response, "中文 100%+文件.txt", content);
 
-        // 断言
         assertEquals("attachment;filename=\"__ 100%+__.txt\";"
                 + "filename*=UTF-8''%E4%B8%AD%E6%96%87%20100%25+%E6%96%87%E4%BB%B6.txt",
                 response.getHeader("Content-Disposition"));
@@ -42,6 +48,12 @@ public class FileTypeUtilsTest {
         assertArrayEquals(content, response.getContentAsByteArray());
     }
 
+    /**
+     * 核对 getMineType 在 streamKeepsPrefix 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetMineType_streamKeepsPrefix() throws Exception {
         // 准备参数：图片后追加超过探测上限的内容
@@ -49,7 +61,6 @@ public class FileTypeUtilsTest {
         byte[] content = Arrays.copyOf(image, image.length + 1024 * 1024);
         InputStream input = new BufferedInputStream(new ByteArrayInputStream(content));
 
-        // 调用
         String type = FileTypeUtils.getMineType(input, "二维码.jpg");
 
         // 断言：按文件头部识别类型，探测后流回到起点，后续读取得到完整内容
@@ -57,11 +68,21 @@ public class FileTypeUtilsTest {
         assertArrayEquals(content, input.readAllBytes());
     }
 
+    /**
+     * 验证 getMineType 在异常分支抛出 IllegalArgumentException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMineType_streamWithoutMarkRejected() {
         // 不支持 mark / reset 的流会在探测时吞掉头部，直接拒绝
         InputStream input = new InputStream() {
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public int read() {
                 return -1;
@@ -72,11 +93,21 @@ public class FileTypeUtilsTest {
         assertThrows(IllegalArgumentException.class, () -> FileTypeUtils.getMineType(input, "a.txt"));
     }
 
+    /**
+     * 验证 getMineType 在异常分支抛出 IOException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMineType_streamResetFailedThrows() {
         // 准备参数：重置失败的流
         InputStream input = new BufferedInputStream(new ByteArrayInputStream("test".getBytes(StandardCharsets.UTF_8))) {
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public synchronized void reset() throws IOException {
                 throw new IOException("reset failed");
@@ -88,25 +119,50 @@ public class FileTypeUtilsTest {
         assertThrows(IOException.class, () -> FileTypeUtils.getMineType(input, "a.txt"));
     }
 
+    /**
+     * 验证 getMineType 在异常分支抛出 IOException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMineType_streamReadFailedThrows() {
         // 准备参数：读取文件头失败的流
         InputStream input = new InputStream() {
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public int read() throws IOException {
                 throw new IOException("read failed");
             }
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public boolean markSupported() {
                 return true;
             }
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public void mark(int readlimit) {
             }
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public void reset() {
             }
@@ -117,6 +173,11 @@ public class FileTypeUtilsTest {
         assertThrows(IOException.class, () -> FileTypeUtils.getMineType(input, "a.txt"));
     }
 
+    /**
+     * 验证 detectContent 在异常分支抛出 AbstractMethodError。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDetectContent_incompatibleDetectorFallbackName() {
         // 准备参数：与 Tika 默认相同，组合全部 Detector，其中一个与 Tika 4 接口不兼容
@@ -137,6 +198,11 @@ public class FileTypeUtilsTest {
         assertEquals("application/octet-stream", FileTypeUtils.detectContent(tika, image, "a.unknown-ext"));
     }
 
+    /**
+     * 核对 getMineType 在 name 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMineType_name() {
         // 只按扩展名识别，不调用 Tika 的 Detector
@@ -148,13 +214,17 @@ public class FileTypeUtilsTest {
         assertEquals("application/octet-stream", FileTypeUtils.getMineType(""));
     }
 
+    /**
+     * 验证 writeAttachment 在 streamImageInline 场景下的空值结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWriteAttachment_streamImageInline() throws Exception {
-        // 准备参数
         MockHttpServletResponse response = new MockHttpServletResponse();
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
 
-        // 调用
         FileTypeUtils.writeAttachment(response, "二维码.jpg", new ByteArrayInputStream(content));
 
         // 断言：普通位图 inline 展示，不加沙箱，非 ASCII 文件名编码，正文完整
@@ -166,6 +236,12 @@ public class FileTypeUtilsTest {
         assertArrayEquals(content, response.getContentAsByteArray());
     }
 
+    /**
+     * 验证 writeAttachment 在 streamVideoWithoutFakeLength 场景下的空值结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWriteAttachment_streamVideoWithoutFakeLength() throws Exception {
         // 准备参数：超过探测上限的视频内容
@@ -173,7 +249,6 @@ public class FileTypeUtilsTest {
         byte[] content = new byte[3 * 1024 * 1024 + 7];
         Arrays.fill(content, (byte) 1);
 
-        // 调用
         FileTypeUtils.writeAttachment(response, "演示.mp4", new ByteArrayInputStream(content));
 
         // 断言：流式输出完整正文；长度未知且不支持 Range，不声明 Content-Length / Accept-Ranges
@@ -184,6 +259,12 @@ public class FileTypeUtilsTest {
         assertArrayEquals(content, response.getContentAsByteArray());
     }
 
+    /**
+     * 核对 writeAttachment 在 streamScriptableAttachment 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWriteAttachment_streamScriptableAttachment() throws Exception {
         // 文件下载接口走流式输出：SVG、HTML、XML 文件同样按附件下载
@@ -194,11 +275,9 @@ public class FileTypeUtilsTest {
                         "text/html", "attachment;filename=\"__.html\";filename*=UTF-8''%E9%A1%B5%E9%9D%A2.html"},
                 {"数据.xml", "<?xml version=\"1.0\"?><root>test</root>",
                         "application/xml", "attachment;filename=\"__.xml\";filename*=UTF-8''%E6%95%B0%E6%8D%AE.xml"}}) {
-            // 准备参数
             MockHttpServletResponse response = new MockHttpServletResponse();
             byte[] content = document[1].getBytes(StandardCharsets.UTF_8);
 
-            // 调用
             FileTypeUtils.writeAttachment(response, document[0], new ByteArrayInputStream(content));
 
             // 断言：保留原类型，直接打开时按附件下载，嵌入时按沙箱执行，正文完整
@@ -210,6 +289,12 @@ public class FileTypeUtilsTest {
         }
     }
 
+    /**
+     * 核对 writeAttachment 在 streamFakeImageNameDetectContent 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWriteAttachment_streamFakeImageNameDetectContent() throws Exception {
         // 准备参数：SVG 内容伪装成 png 文件名，正文超过探测上限，且文件流不支持 mark / reset
@@ -218,6 +303,11 @@ public class FileTypeUtilsTest {
                 + "</desc><script>alert(1)</script></svg>").getBytes(StandardCharsets.UTF_8);
         InputStream input = new FilterInputStream(new ByteArrayInputStream(content)) {
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public boolean markSupported() {
                 return false;
@@ -225,7 +315,6 @@ public class FileTypeUtilsTest {
 
         };
 
-        // 调用
         FileTypeUtils.writeAttachment(response, "图标.png", input);
 
         // 断言：以内容识别的 SVG 类型为准，按附件下载；两次探测都不吞掉头部，正文完整
@@ -237,13 +326,18 @@ public class FileTypeUtilsTest {
         assertArrayEquals(content, response.getContentAsByteArray());
     }
 
+    /**
+     * 核对 writeAttachment 在 streamImageNameHintDetectContent 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWriteAttachment_streamImageNameHintDetectContent() throws Exception {
         // 准备参数：XML 内容，文件名提示会把类型识别为图片（image/vnd.adobe.premiere）
         MockHttpServletResponse response = new MockHttpServletResponse();
         byte[] content = "<?xml version=\"1.0\"?><root>test</root>".getBytes(StandardCharsets.UTF_8);
 
-        // 调用
         FileTypeUtils.writeAttachment(response, "test.ppj", new ByteArrayInputStream(content));
 
         // 断言：仅按内容识别为 XML 时以内容为准，不按图片 inline
@@ -255,13 +349,17 @@ public class FileTypeUtilsTest {
         assertArrayEquals(content, response.getContentAsByteArray());
     }
 
+    /**
+     * 验证 writeAttachment 在 imageInline 场景下的空值结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWriteAttachment_imageInline() throws Exception {
-        // 准备参数
         MockHttpServletResponse response = new MockHttpServletResponse();
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
 
-        // 调用
         FileTypeUtils.writeAttachment(response, "头像.jpg", content);
 
         // 断言：普通位图保持 inline，可直接预览
@@ -273,6 +371,12 @@ public class FileTypeUtilsTest {
         assertArrayEquals(content, response.getContentAsByteArray());
     }
 
+    /**
+     * 核对 writeAttachment 在 scriptableAttachment 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWriteAttachment_scriptableAttachment() throws Exception {
         // 历史已上传的 SVG、HTML、XML 文件，没有文件记录时按路径中的文件名下载
@@ -283,11 +387,9 @@ public class FileTypeUtilsTest {
                         "text/html", "attachment;filename=\"__.html\";filename*=UTF-8''%E9%A1%B5%E9%9D%A2.html"},
                 {"数据.xml", "<?xml version=\"1.0\"?><root>test</root>",
                         "application/xml", "attachment;filename=\"__.xml\";filename*=UTF-8''%E6%95%B0%E6%8D%AE.xml"}}) {
-            // 准备参数
             MockHttpServletResponse response = new MockHttpServletResponse();
             byte[] content = document[1].getBytes(StandardCharsets.UTF_8);
 
-            // 调用
             FileTypeUtils.writeAttachment(response, document[0], content);
 
             // 断言：保留原类型，直接打开时按附件下载，嵌入时按沙箱执行
@@ -299,6 +401,12 @@ public class FileTypeUtilsTest {
         }
     }
 
+    /**
+     * 核对 writeAttachment 在 fakeImageNameDetectContent 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWriteAttachment_fakeImageNameDetectContent() throws Exception {
         // 准备参数：SVG 内容伪装成 png 文件名
@@ -306,7 +414,6 @@ public class FileTypeUtilsTest {
         byte[] content = "<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>"
                 .getBytes(StandardCharsets.UTF_8);
 
-        // 调用
         FileTypeUtils.writeAttachment(response, "图标.png", content);
 
         // 断言：以内容识别的 SVG 类型为准，按附件下载
@@ -317,13 +424,18 @@ public class FileTypeUtilsTest {
         assertEquals("sandbox", response.getHeader("Content-Security-Policy"));
     }
 
+    /**
+     * 核对 writeAttachment 在 imageNameHintDetectContent 场景下的返回值。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testWriteAttachment_imageNameHintDetectContent() throws Exception {
         // 准备参数：XML 内容，文件名提示会把类型识别为图片（image/vnd.adobe.premiere）
         MockHttpServletResponse response = new MockHttpServletResponse();
         byte[] content = "<?xml version=\"1.0\"?><root>test</root>".getBytes(StandardCharsets.UTF_8);
 
-        // 调用
         FileTypeUtils.writeAttachment(response, "test.ppj", content);
 
         // 断言：仅按内容识别为 XML 时以内容为准，不按图片 inline
@@ -335,6 +447,11 @@ public class FileTypeUtilsTest {
         assertArrayEquals(content, response.getContentAsByteArray());
     }
 
+    /**
+     * 验证 isScriptable 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsScriptable() {
         assertTrue(FileTypeUtils.isScriptable("image/svg+xml"));
@@ -349,11 +466,20 @@ public class FileTypeUtilsTest {
     }
 
     /**
-     * 模拟旧的 {@code org.gagravarr.tika.OggDetector}：检测器调用时抛出 AbstractMethodError，
+     * 模拟旧的 {@code org.gagravarr.tika.OggDetector}：检测器调用时抛出 AbstractMethodError，。
+     *
      * 验证文件类型识别失败后按文件名兜底。
+     *
+     * @author HuWillis
+     * @since 1.0.0
      */
     private static class IncompatibleDetector implements Detector {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public MediaType detect(InputStream input, Metadata metadata) {
             throw new AbstractMethodError("Receiver class org.gagravarr.tika.OggDetector does not define or inherit "

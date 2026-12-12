@@ -125,10 +125,35 @@ const { wsCache } = useCache()
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 对话框标题。
+ *
+ * @since 1.0.0
+ */
+const dialogTitle = ref('')
+/**
+ * 加载或提交表单时阻止重复操作。
+ *
+ * @since 1.0.0
+ */
+const formLoading = ref(false)
+/**
+ * 当前表单的操作类型。
+ *
+ * @since 1.0.0
+ */
+const formType = ref('')
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData = ref({
   id: undefined,
   name: '',
@@ -145,6 +170,11 @@ const formData = ref({
   keepAlive: true,
   alwaysShow: true
 })
+/**
+ * 按字段配置的表单校验规则。
+ *
+ * @since 1.0.0
+ */
 const formRules = reactive({
   name: [{ required: true, message: '菜单名称不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '菜单类型不能为空', trigger: 'blur' }],
@@ -152,9 +182,21 @@ const formRules = reactive({
   path: [{ required: true, message: '路由地址不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
 })
-const formRef = ref() // 表单 Ref
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
+const formRef = ref()
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param type - 类型标识
+ * @param id - 记录编号
+ * @param parentId - 上级节点编号
+ * @since 1.0.0
+ */
 const open = async (type: string, id?: number, parentId?: number) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
@@ -177,8 +219,17 @@ const open = async (type: string, id?: number, parentId?: number) => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-/** 提交表单 */
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+/**
+ * 校验并提交表单。
+ *
+ * @since 1.0.0
+ */
 const submitForm = async () => {
   // 校验表单
   if (!formRef) return
@@ -219,8 +270,17 @@ const submitForm = async () => {
   }
 }
 
-/** 获取下拉框[上级菜单]的数据  */
+/**
+ * 获取下拉框[上级菜单]的数据。
+ *
+ * @since 1.0.0
+ */
 const menuTree = ref<Tree[]>([]) // 树形结构
+/**
+ * 获取树形数据。
+ *
+ * @since 1.0.0
+ */
 const getTree = async () => {
   menuTree.value = []
   const res = await MenuApi.getSimpleMenusList()
@@ -229,7 +289,11 @@ const getTree = async () => {
   menuTree.value.push(menu)
 }
 
-/** 重置表单 */
+/**
+ * 恢复表单初始值并清除校验提示。
+ *
+ * @since 1.0.0
+ */
 const resetForm = () => {
   formData.value = {
     id: undefined,
@@ -250,7 +314,13 @@ const resetForm = () => {
   formRef.value?.resetFields()
 }
 
-/** 判断 path 是不是外部的 HTTP 等链接 */
+/**
+ * 判断 path 是不是外部的 HTTP 等链接。
+ *
+ * @param path - 访问路径
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isExternal = (path: string) => {
   return /^(https?:|mailto:|tel:)/.test(path)
 }

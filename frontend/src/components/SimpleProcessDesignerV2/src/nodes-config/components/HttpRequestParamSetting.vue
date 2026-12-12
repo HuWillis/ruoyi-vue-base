@@ -155,17 +155,49 @@ defineOptions({
   name: 'HttpRequestParamSetting'
 })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 表头内容。
+   *
+   * @since 1.0.0
+   */
   header: {
     type: Array as () => HttpRequestParam[],
     required: false,
+    /**
+     * 为 header 提供未传入属性时的默认值。
+     *
+     * @returns 独立的空数组
+     * @since 1.0.0
+     */
     default: () => []
   },
+  /**
+   * 响应内容。
+   *
+   * @since 1.0.0
+   */
   body: {
     type: Array as () => HttpRequestParam[],
     required: false,
+    /**
+     * 为 body 提供未传入属性时的默认值。
+     *
+     * @returns 独立的空数组
+     * @since 1.0.0
+     */
     default: () => []
   },
+  /**
+   * 绑定。
+   *
+   * @since 1.0.0
+   */
   bind: {
     type: String,
     required: true
@@ -175,13 +207,23 @@ const props = defineProps({
 // 流程表单字段，发起人字段
 const formFieldOptions = useFormFieldsAndStartUser()
 
-/** 监听类型变化，清空值 */
+/**
+ * 监听类型变化，清空值。
+ *
+ * @param item - 当前数据项
+ * @since 1.0.0
+ */
 const handleTypeChange = (item: HttpRequestParam) => {
   // 当类型改变时，清空值
   item.value = ''
 }
 
-/** 添加请求配置项 */
+/**
+ * 添加请求配置项。
+ *
+ * @param arr - 待处理的数组
+ * @since 1.0.0
+ */
 const addHttpRequestParam = (arr: HttpRequestParam[]) => {
   arr.push({
     key: '',
@@ -190,7 +232,13 @@ const addHttpRequestParam = (arr: HttpRequestParam[]) => {
   })
 }
 
-/** 删除请求配置项 */
+/**
+ * 删除请求配置项。
+ *
+ * @param arr - 待处理的数组
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const deleteHttpRequestParam = (arr: HttpRequestParam[], index: number) => {
   arr.splice(index, 1)
 }

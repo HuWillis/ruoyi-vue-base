@@ -8,37 +8,87 @@ import type { QrcodeLogo } from './types'
 
 defineOptions({ name: 'Qrcode' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
-  // img 或者 canvas,img不支持logo嵌套
+  /**
+   * img 或者 canvas,img不支持logo嵌套。
+   *
+   * @since 1.0.0
+   */
   tag: {
     type: String,
     default: 'canvas',
+    /**
+     * 校验输入并反馈不满足约束的原因。
+     *
+     * @param v - 输入值
+     * @returns 输入是否满足校验规则
+     * @since 1.0.0
+     */
     validator: (v: string) => ['canvas', 'img'].includes(v)
   },
-  // 二维码内容
+  /**
+   * 二维码内容。
+   *
+   * @since 1.0.0
+   */
   text: {
     type: [String, Array] as PropType<string | Recordable[]>,
     default: null
   },
-  // qrcode.js配置项
+  /**
+   * 可选项列表。
+   *
+   * @since 1.0.0
+   */
   options: {
     type: Object as PropType<QRCodeRenderersOptions>,
+    /**
+     * 为 options 提供未传入属性时的默认值。
+     *
+     * @returns 独立的空对象
+     * @since 1.0.0
+     */
     default: () => ({})
   },
-  // 宽度
+  /**
+   * 宽度。
+   *
+   * @since 1.0.0
+   */
   width: { type: Number, default: 200 },
-  // logo
+  /**
+   * 应用图标。
+   *
+   * @since 1.0.0
+   */
   logo: {
     type: [String, Object] as PropType<Partial<QrcodeLogo> | string>,
     default: ''
   },
-  // 是否过期
+  /**
+   * 是否过期。
+   *
+   * @since 1.0.0
+   */
   disabled: { type: Boolean, default: false },
-  // 过期提示内容
+  /**
+   * 过期提示内容。
+   *
+   * @since 1.0.0
+   */
   disabledText: { type: String, default: '' }
 })
 
-// error：编码失败、logo 加载失败或 canvas 无法导出时触发
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['done', 'click', 'disabled-click', 'error'])
 
 const { getPrefixCls } = useDesign()
@@ -47,6 +97,11 @@ const prefixCls = getPrefixCls('qrcode')
 
 const { toCanvas, toDataURL } = QRCode
 
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
 const loading = ref(true)
 
 const wrapRef = ref<Nullable<HTMLCanvasElement | HTMLImageElement>>(null)
@@ -66,7 +121,13 @@ let isUnmounted = false
 // 取消加载中的 logo（解绑图片回调）
 let cancelLogo: (() => void) | undefined
 
-// 将离屏 canvas 的画面与尺寸提交到页面 canvas
+/**
+ * 将离屏 canvas 的画面与尺寸提交到页面 canvas。
+ *
+ * @param source - 来源对象
+ * @param target - 目标对象
+ * @since 1.0.0
+ */
 const commitCanvas = (source: HTMLCanvasElement, target: HTMLCanvasElement) => {
   target.width = source.width
   target.height = source.height
@@ -75,7 +136,11 @@ const commitCanvas = (source: HTMLCanvasElement, target: HTMLCanvasElement) => {
   target.getContext('2d')?.drawImage(source, 0, 0)
 }
 
-// 清空已显示的二维码（canvas 画面、img 地址）
+/**
+ * 清空已显示的二维码（canvas 画面、img 地址）
+ *
+ * @since 1.0.0
+ */
 const clearQrcode = () => {
   const target = unref(wrapRef)
   if (!target) return
@@ -86,6 +151,11 @@ const clearQrcode = () => {
   }
 }
 
+/**
+ * 初始化二维码。
+ *
+ * @since 1.0.0
+ */
 const initQrcode = async () => {
   const id = ++renderId
   cancelLogo?.()
@@ -166,7 +236,14 @@ onBeforeUnmount(() => {
   cancelLogo?.()
 })
 
-// 在二维码副本上绘制 logo：logo 加载失败时，调用方仍可使用不带 logo 的二维码
+/**
+ * 在二维码副本上绘制 logo：logo 加载失败时，调用方仍可使用不带 logo 的二维码。
+ *
+ * @param qrCanvas - 绘制二维码的画布
+ * @param isStale - 回调函数
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const createLogoCode = (
   qrCanvas: HTMLCanvasElement,
   isStale: () => boolean
@@ -270,14 +347,26 @@ const createLogoCode = (
   })
 }
 
-// 得到原QrCode的大小，以便缩放得到正确的QrCode大小
+/**
+ * 得到原QrCode的大小，以便缩放得到正确的QrCode大小。
+ *
+ * @param content - 内容
+ * @param options - 可选项列表
+ * @returns 得到原QrCode的大小，以便缩放得到正确的QrCode大小
+ * @since 1.0.0
+ */
 const getOriginWidth = async (content: string, options: QRCodeRenderersOptions) => {
   const _canvas = document.createElement('canvas')
   await toCanvas(_canvas, content, options)
   return _canvas.width
 }
 
-// 对于内容少的QrCode，增大容错率
+/**
+ * 对于内容少的QrCode，增大容错率。
+ *
+ * @param content - 内容
+ * @since 1.0.0
+ */
 const getErrorCorrectionLevel = (content: string) => {
   if (content.length > 36) {
     return 'M'
@@ -288,7 +377,13 @@ const getErrorCorrectionLevel = (content: string) => {
   }
 }
 
-// copy来的方法，用于绘制圆角
+/**
+ * copy来的方法，用于绘制圆角。
+ *
+ * @param ctx - 上下文
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const canvasRoundRect = (ctx: CanvasRenderingContext2D) => {
   return (x: number, y: number, w: number, h: number, r: number) => {
     const minSize = Math.min(w, h)
@@ -306,10 +401,20 @@ const canvasRoundRect = (ctx: CanvasRenderingContext2D) => {
   }
 }
 
+/**
+ * 向父组件发送 click 事件。
+ *
+ * @since 1.0.0
+ */
 const clickCode = () => {
   emit('click')
 }
 
+/**
+ * 向父组件发送 disabled-click 事件。
+ *
+ * @since 1.0.0
+ */
 const disabledClick = () => {
   emit('disabled-click')
 }

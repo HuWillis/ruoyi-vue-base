@@ -49,14 +49,32 @@ import java.util.*;
 
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
+/**
+ * 装配租户上下文传递、请求校验和数据隔离组件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @AutoConfiguration
 @ConditionalOnProperty(prefix = "ruoyi.tenant", value = "enable", matchIfMissing = true) // 允许使用 ruoyi.tenant.enable=false 禁用多租户
 @EnableConfigurationProperties(TenantProperties.class)
 public class RuoyiTenantAutoConfiguration {
 
+    /**
+     * Spring应用上下文。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ApplicationContext applicationContext;
 
+    /**
+     * 向租户框架提供租户查询与可用性校验接口。
+     *
+     * @param tenantApi 多租户的跨模块接口
+     * @return 交由 Spring 管理的 TenantFrameworkService 实例
+     * @since 1.0.0
+     */
     @Bean
     public TenantFrameworkService tenantFrameworkService(TenantCommonApi tenantApi) {
         return new TenantFrameworkServiceImpl(tenantApi);
@@ -64,6 +82,12 @@ public class RuoyiTenantAutoConfiguration {
 
     // ========== AOP ==========
 
+    /**
+     * 在标记为忽略租户的调用期间切换租户过滤状态。
+     *
+     * @return 交由 Spring 管理的 TenantIgnoreAspect 实例
+     * @since 1.0.0
+     */
     @Bean
     public TenantIgnoreAspect tenantIgnoreAspect() {
         return new TenantIgnoreAspect();
@@ -71,6 +95,14 @@ public class RuoyiTenantAutoConfiguration {
 
     // ========== DB ==========
 
+    /**
+     * 为需要隔离的SQL语句追加租户条件。
+     *
+     * @param properties 多租户配置
+     * @param interceptor 拦截器
+     * @return 交由 Spring 管理的 TenantLineInnerInterceptor 实例
+     * @since 1.0.0
+     */
     @Bean
     public TenantLineInnerInterceptor tenantLineInnerInterceptor(TenantProperties properties,
                                                                  MybatisPlusInterceptor interceptor) {
@@ -83,6 +115,12 @@ public class RuoyiTenantAutoConfiguration {
 
     // ========== WEB ==========
 
+    /**
+     * 在请求入口读取租户标识并建立线程上下文。
+     *
+     * @return 交由 Spring 管理的 FilterRegistrationBean 实例
+     * @since 1.0.0
+     */
     @Bean
     public FilterRegistrationBean<TenantContextWebFilter> tenantContextWebFilter() {
         FilterRegistrationBean<TenantContextWebFilter> registrationBean = new FilterRegistrationBean<>();
@@ -91,17 +129,38 @@ public class RuoyiTenantAutoConfiguration {
         return registrationBean;
     }
 
+    /**
+     * 在控制器执行期间切换被访问租户的上下文。
+     *
+     * @param tenantProperties 多租户配置
+     * @param securityFrameworkService 安全框架服务
+     * @return 交由 Spring 管理的 TenantVisitContextInterceptor 实例
+     * @since 1.0.0
+     */
     @Bean
     public TenantVisitContextInterceptor tenantVisitContextInterceptor(TenantProperties tenantProperties,
                                                                        SecurityFrameworkService securityFrameworkService) {
         return new TenantVisitContextInterceptor(tenantProperties, securityFrameworkService);
     }
 
+    /**
+     * 将跨租户访问拦截器加入MVC请求链。
+     *
+     * @param tenantProperties 多租户配置
+     * @param tenantVisitContextInterceptor 租户访问上下文拦截器
+     * @return 交由 Spring 管理的 WebMvcConfigurer 实例
+     * @since 1.0.0
+     */
     @Bean
     public WebMvcConfigurer tenantWebMvcConfigurer(TenantProperties tenantProperties,
                                                    TenantVisitContextInterceptor tenantVisitContextInterceptor) {
         return new WebMvcConfigurer() {
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public void addInterceptors(InterceptorRegistry registry) {
                 registry.addInterceptor(tenantVisitContextInterceptor)
@@ -112,6 +171,16 @@ public class RuoyiTenantAutoConfiguration {
 
     // ========== Security ==========
 
+    /**
+     * 核对请求租户与登录身份，校验目标租户是否可用。
+     *
+     * @param tenantProperties 多租户配置
+     * @param webProperties Web配置属性
+     * @param globalExceptionHandler 全局异常处理器
+     * @param tenantFrameworkService 租户框架服务
+     * @return 交由 Spring 管理的 FilterRegistrationBean 实例
+     * @since 1.0.0
+     */
     @Bean
     public FilterRegistrationBean<TenantSecurityWebFilter> tenantSecurityWebFilter(TenantProperties tenantProperties,
                                                                                    WebProperties webProperties,
@@ -125,9 +194,10 @@ public class RuoyiTenantAutoConfiguration {
     }
 
     /**
-     * 如果 Controller 接口上，有 {@link TenantIgnore} 注解，则添加到忽略租户的 URL 集合中
+     * 如果 Controller 接口上，有 {@link TenantIgnore} 注解，则添加到忽略租户的 URL 集合中。
      *
      * @return 忽略租户的 URL 集合
+     * @since 1.0.0
      */
     private Set<String> getTenantIgnoreUrls() {
         Set<String> ignoreUrls = new HashSet<>();
@@ -156,10 +226,22 @@ public class RuoyiTenantAutoConfiguration {
 
     // ========== MQ ==========
 
+    /**
+     * 装配租户RedisMQ组件。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "com.ruoyi.framework.mq.redis.core.interceptor.RedisMessageInterceptor")
     public static class TenantRedisMQConfiguration {
 
+        /**
+         * 在Redis消息发送和消费时传递租户标识。
+         *
+         * @return 交由 Spring 管理的 TenantRedisMessageInterceptor 实例
+         * @since 1.0.0
+         */
         @Bean
         public TenantRedisMessageInterceptor tenantRedisMessageInterceptor() {
             return new TenantRedisMessageInterceptor();
@@ -167,10 +249,22 @@ public class RuoyiTenantAutoConfiguration {
 
     }
 
+    /**
+     * 装配租户RabbitMQ组件。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "org.springframework.amqp.rabbit.core.RabbitTemplate")
     public static class TenantRabbitMQConfiguration {
 
+        /**
+         * 为RabbitMQ消息收发配置租户上下文传递。
+         *
+         * @return 交由 Spring 管理的 TenantRabbitMQInitializer 实例
+         * @since 1.0.0
+         */
         @Bean
         public TenantRabbitMQInitializer tenantRabbitMQInitializer() {
             return new TenantRabbitMQInitializer();
@@ -178,10 +272,22 @@ public class RuoyiTenantAutoConfiguration {
 
     }
 
+    /**
+     * 装配租户RocketMQ组件。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "org.apache.rocketmq.spring.core.RocketMQTemplate")
     public static class TenantRocketMQConfiguration {
 
+        /**
+         * 为RocketMQ消息收发配置租户上下文传递。
+         *
+         * @return 交由 Spring 管理的 TenantRocketMQInitializer 实例
+         * @since 1.0.0
+         */
         @Bean
         public TenantRocketMQInitializer tenantRocketMQInitializer() {
             return new TenantRocketMQInitializer();
@@ -191,6 +297,16 @@ public class RuoyiTenantAutoConfiguration {
 
     // ========== Redis ==========
 
+    /**
+     * 按租户区分缓存键并保留配置为共享的缓存。
+     *
+     * @param redisTemplate Redis操作模板
+     * @param redisCacheConfiguration Redis缓存配置
+     * @param ruoyiCacheProperties Cache 配置项
+     * @param tenantProperties 多租户配置
+     * @return 交由 Spring 管理的 RedisCacheManager 实例
+     * @since 1.0.0
+     */
     @Bean
     @Primary // 引入租户时，tenantRedisCacheManager 为主 Bean
     public RedisCacheManager tenantRedisCacheManager(RedisTemplate<String, Object> redisTemplate,
@@ -212,10 +328,23 @@ public class RuoyiTenantAutoConfiguration {
 
     // ========== Job ==========
 
+    /**
+     * 装配租户定时任务组件。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "com.ruoyi.framework.quartz.core.handler.JobHandler")
     public static class TenantJobConfiguration {
 
+        /**
+         * 在租户任务执行期间切换租户上下文。
+         *
+         * @param tenantFrameworkService 租户框架服务
+         * @return 交由 Spring 管理的 TenantJobAspect 实例
+         * @since 1.0.0
+         */
         @Bean
         public TenantJobAspect tenantJobAspect(TenantFrameworkService tenantFrameworkService) {
             return new TenantJobAspect(tenantFrameworkService);

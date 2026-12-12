@@ -25,42 +25,56 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+/**
+ * 验证 S3FileClient 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @SuppressWarnings("resource")
 public class S3FileClientTest {
 
+    /**
+     * 核对 presignGetUrl 在 publicAccess_encodeUrlPath 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPresignGetUrl_publicAccess_encodeUrlPath() {
-        // 准备参数
         S3FileClientConfig config = new S3FileClientConfig();
         config.setDomain("https://static.iocoder.cn");
         config.setEnablePublicAccess(true);
         S3FileClient client = new S3FileClient(0L, config);
 
-        // 调用
         String result = client.presignGetUrl("avatar/中文 100%+文件.jpg", 300);
 
-        // 断言
         assertEquals("https://static.iocoder.cn/avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%96%87%E4%BB%B6.jpg", result);
     }
 
+    /**
+     * 核对 presignGetUrl 在 publicAccess_decodeDomainUrl 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPresignGetUrl_publicAccess_decodeDomainUrl() {
-        // 准备参数
         S3FileClientConfig config = new S3FileClientConfig();
         config.setDomain("https://static.iocoder.cn");
         config.setEnablePublicAccess(true);
         S3FileClient client = new S3FileClient(0L, config);
 
-        // 调用
         String result = client.presignGetUrl("https://static.iocoder.cn/avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%96%87%E4%BB%B6.jpg?token=1", 300);
 
-        // 断言
         assertEquals("https://static.iocoder.cn/avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%96%87%E4%BB%B6.jpg", result);
     }
 
+    /**
+     * 验证 presignGetUrl 在 privateAccess_rawPath 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPresignGetUrl_privateAccess_rawPath() {
-        // 准备参数
         S3FileClientConfig config = new S3FileClientConfig();
         config.setAccessKey("unit-test-access-key");
         config.setAccessSecret("unit-test-signing-secret");
@@ -72,19 +86,21 @@ public class S3FileClientTest {
         S3FileClient client = new S3FileClient(0L, config);
         client.init();
 
-        // 调用
         String result = client.presignGetUrl("avatar/中文 100%+文件.jpg", 300);
 
-        // 断言
         assertTrue(result.contains("/ruoyi/avatar/%E4%B8%AD%E6%96%87%20100%25"));
         assertTrue(result.contains("%E6%96%87%E4%BB%B6.jpg"));
         assertFalse(result.contains("%25E4%25B8%25AD"));
         assertFalse(result.contains("response-content-disposition"));
     }
 
+    /**
+     * 验证 init 在 privateAccess_scriptableAttachment 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPresignUrl_privateAccess_scriptableAttachment() {
-        // 准备参数
         S3FileClientConfig config = new S3FileClientConfig();
         config.setAccessKey("unit-test-access-key");
         config.setAccessSecret("unit-test-signing-secret");
@@ -111,6 +127,11 @@ public class S3FileClientTest {
         assertFalse(StrUtil.containsIgnoreCase(putResult, "content-disposition"));
     }
 
+    /**
+     * 核对 presignGetUrl 在 privateAccess_customDomainSignedUrl 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPresignGetUrl_privateAccess_customDomainSignedUrl() {
         // 准备参数：阿里云 OSS 配置自定义域名，预签名地址使用服务商的域名
@@ -143,9 +164,13 @@ public class S3FileClientTest {
         assertEquals(1, StrUtil.count(svgResult, "X-Amz-Signature="));
     }
 
+    /**
+     * 验证 upload 在 scriptableContentDisposition 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpload_scriptableContentDisposition() {
-        // 准备参数
         S3FileClientConfig config = new S3FileClientConfig();
         config.setAccessKey("unit-test-access-key");
         config.setAccessSecret("unit-test-signing-secret");
@@ -160,7 +185,6 @@ public class S3FileClientTest {
         S3Client s3Client = mock(S3Client.class);
         ReflectUtil.setFieldValue(client, "client", s3Client);
 
-        // 调用
         client.upload(new byte[]{1}, "avatar/图标.svg", "image/svg+xml");
         client.upload(new byte[]{1}, "avatar/页面.html", "text/html");
         client.upload(new byte[]{1}, "avatar/头像.jpg", "image/jpeg");
@@ -175,6 +199,11 @@ public class S3FileClientTest {
         assertNull(requestCaptor.getAllValues().get(2).contentDisposition());
     }
 
+    /**
+     * 验证 presignPutUrl 在 aliyunUsesEndpointInsteadOfCustomDomain 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPresignPutUrl_aliyunUsesEndpointInsteadOfCustomDomain() {
         S3FileClientConfig config = new S3FileClientConfig();
@@ -193,6 +222,11 @@ public class S3FileClientTest {
         assertTrue(result.startsWith("https://test-bucket.oss-cn-beijing.aliyuncs.com/"));
     }
 
+    /**
+     * 验证 presignPutUrl 在 qiniuUsesEndpointInsteadOfCustomDomain 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPresignPutUrl_qiniuUsesEndpointInsteadOfCustomDomain() {
         S3FileClientConfig config = new S3FileClientConfig();
@@ -211,6 +245,12 @@ public class S3FileClientTest {
         assertTrue(result.startsWith("https://test-bucket.s3-cn-south-1.qiniucs.com/"));
     }
 
+    /**
+     * 验证 minIO 的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     @Disabled // MinIO，如果要集成测试，可以注释本行
     public void testMinIO() throws Exception {
@@ -227,6 +267,12 @@ public class S3FileClientTest {
         testExecuteUpload(config);
     }
 
+    /**
+     * 验证 aliyun 的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     @Disabled // 阿里云 OSS，如果要集成测试，可以注释本行
     public void testAliyun() throws Exception {
@@ -243,6 +289,12 @@ public class S3FileClientTest {
         testExecuteUpload(config);
     }
 
+    /**
+     * 验证 qCloud 的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     @Disabled // 腾讯云 COS，如果要集成测试，可以注释本行
     public void testQCloud() throws Exception {
@@ -259,13 +311,17 @@ public class S3FileClientTest {
         testExecuteUpload(config);
     }
 
+    /**
+     * 验证 qiniu 的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     @Disabled // 七牛云存储，如果要集成测试，可以注释本行
     public void testQiniu() throws Exception {
         S3FileClientConfig config = new S3FileClientConfig();
         // 配置成你自己的
-//        config.setAccessKey(System.getenv("QINIU_ACCESS_KEY"));
-//        config.setAccessSecret(System.getenv("QINIU_SECRET_KEY"));
         config.setAccessKey(System.getenv("FILE_TEST_ACCESS_KEY"));
         config.setAccessSecret(System.getenv("FILE_TEST_ACCESS_SECRET"));
         config.setBucket("ruoyi-vue-pro");
@@ -278,13 +334,16 @@ public class S3FileClientTest {
         testExecuteUpload(config);
     }
 
+    /**
+     * 验证 qiniu 在 privateGet 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     @Disabled // 七牛云存储（读私有桶），如果要集成测试，可以注释本行
     public void testQiniu_privateGet() {
         S3FileClientConfig config = new S3FileClientConfig();
         // 配置成你自己的
-//        config.setAccessKey(System.getenv("QINIU_ACCESS_KEY"));
-//        config.setAccessSecret(System.getenv("QINIU_SECRET_KEY"));
         config.setAccessKey(System.getenv("FILE_TEST_ACCESS_KEY"));
         config.setAccessSecret(System.getenv("FILE_TEST_ACCESS_SECRET"));
         config.setBucket("ruoyi-vue-pro-private");
@@ -304,13 +363,17 @@ public class S3FileClientTest {
         System.out.println(presignedUrl);
     }
 
+    /**
+     * 验证 huaweiCloud 的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     @Disabled // 华为云存储，如果要集成测试，可以注释本行
     public void testHuaweiCloud() throws Exception {
         S3FileClientConfig config = new S3FileClientConfig();
         // 配置成你自己的
-//        config.setAccessKey(System.getenv("HUAWEI_CLOUD_ACCESS_KEY"));
-//        config.setAccessSecret(System.getenv("HUAWEI_CLOUD_SECRET_KEY"));
         config.setBucket("ruoyi");
         config.setDomain(null); // 如果有自定义域名，则可以设置。
         // 默认上海的 endpoint
@@ -320,6 +383,12 @@ public class S3FileClientTest {
         testExecuteUpload(config);
     }
 
+    /**
+     * 验证 validate 的处理行为。
+     *
+     * @param config 配置项
+     * @since 1.0.0
+     */
     private void testExecuteUpload(S3FileClientConfig config) {
         // 校验配置
         ValidationUtils.validate(Validation.buildDefaultValidatorFactory().getValidator(), config);

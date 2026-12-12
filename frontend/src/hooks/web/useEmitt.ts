@@ -1,13 +1,36 @@
 import mitt from 'mitt'
 import { getCurrentScope, onScopeDispose } from 'vue'
 
+/**
+ * 选择器的选项数据。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface Option {
-  name: string // 事件名称
-  callback: Fn // 回调
+  /**
+   * 事件名称。
+   *
+   * @since 1.0.0
+   */
+  name: string
+  /**
+   * 回调。
+   *
+   * @since 1.0.0
+   */
+  callback: Fn
 }
 
 const emitter = mitt()
 
+/**
+ * 提供 Emitt 的状态与操作。
+ *
+ * @param option - 当前选项
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useEmitt = (option?: Option) => {
   if (option) {
     emitter.on(option.name, option.callback)

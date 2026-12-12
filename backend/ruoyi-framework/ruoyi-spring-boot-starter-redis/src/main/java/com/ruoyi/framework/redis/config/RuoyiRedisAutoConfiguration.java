@@ -11,13 +11,20 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.RedisSerializer;
 
 /**
- * Redis 配置类
+ * Redis 配置类。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AutoConfiguration(before = RedissonAutoConfigurationV2.class) // 目的：使用自己定义的 RedisTemplate Bean
 public class RuoyiRedisAutoConfiguration {
 
     /**
-     * 创建 RedisTemplate Bean，使用 JSON 序列化方式
+     * 创建 RedisTemplate Bean，使用 JSON 序列化方式。
+     *
+     * @param factory 工厂
+     * @return 交由 Spring 管理的 RedisTemplate 实例
+     * @since 1.0.0
      */
     @Bean
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory) {
@@ -35,6 +42,12 @@ public class RuoyiRedisAutoConfiguration {
         return template;
     }
 
+    /**
+     * 构建Redis数据序列化器。
+     *
+     * @return Redis数据序列化器
+     * @since 1.0.0
+     */
     public static RedisSerializer<?> buildRedisSerializer() {
         RedisSerializer<Object> json = RedisSerializer.json();
         // 解决 LocalDateTime 的序列化

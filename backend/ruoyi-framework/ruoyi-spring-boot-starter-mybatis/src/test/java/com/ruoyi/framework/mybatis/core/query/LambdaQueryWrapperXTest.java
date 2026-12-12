@@ -16,15 +16,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link LambdaQueryWrapperX} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class LambdaQueryWrapperXTest {
 
+    /**
+     * 初始化表格信息。
+     *
+     * @since 1.0.0
+     */
     @BeforeAll
     public static void initTableInfo() {
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), TestDO.class);
     }
 
+    /**
+     * 验证 betweenIfPresent 在 overlap 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBetweenIfPresent_overlap() {
         // 调用，并断言：空范围不追加条件
@@ -55,11 +66,27 @@ public class LambdaQueryWrapperXTest {
         assertTrue(sqlSegment.contains("start_time <="));
     }
 
+    /**
+     * 供 LambdaQueryWrapperXTest 验证数据对象行为的测试类型，映射表 {@code test_data}。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Data
     @TableName("test_data")
     private static class TestDO {
 
+        /**
+         * 开始时间。
+         *
+         * @since 1.0.0
+         */
         private LocalDateTime startTime;
+        /**
+         * 结束时间。
+         *
+         * @since 1.0.0
+         */
         private LocalDateTime endTime;
 
     }

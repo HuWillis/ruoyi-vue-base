@@ -165,7 +165,12 @@ const { currentRoute, push, resolve } = useRouter()
 const redirect = ref<string>('')
 const loginLoading = ref(false)
 const verify = ref()
-const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码
+/**
+ * blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码。
+ *
+ * @since 1.0.0
+ */
+const captchaType = ref('blockPuzzle')
 
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.LOGIN)
 
@@ -197,7 +202,11 @@ const socialList = [
 // 登录进行中的同步锁：Enter 与点击、验证码 success 重复回调只触发一次登录；
 // 不复用 loginLoading，避免社交登录失败未复位 loginLoading 时阻塞账号登录
 let loginPending = false
-// 获取验证码
+/**
+ * 获取验证码。
+ *
+ * @since 1.0.0
+ */
 const getCode = async () => {
   if (loginPending) {
     return
@@ -211,19 +220,31 @@ const getCode = async () => {
     verify.value.show()
   }
 }
-// 获取租户 ID
+/**
+ * 读取当前租户编号。
+ *
+ * @since 1.0.0
+ */
 const getTenantId = async () => {
   if (loginData.tenantEnable === 'true') {
     const res = await LoginApi.getTenantIdByName(loginData.loginForm.tenantName)
     authUtil.setTenantId(res)
   }
 }
-// 扫码登录与账号登录一样，先确定租户。
+/**
+ * 扫码登录与账号登录一样，先确定租户。
+ *
+ * @since 1.0.0
+ */
 const handleQrcodeLogin = async () => {
   await getTenantId()
   setLoginState(LoginStateEnum.QR_CODE)
 }
-// 记住我
+/**
+ * 记住我。
+ *
+ * @since 1.0.0
+ */
 const getLoginFormCache = () => {
   const loginForm = authUtil.getLoginForm()
   if (loginForm) {
@@ -235,7 +256,11 @@ const getLoginFormCache = () => {
     }
   }
 }
-// 根据域名，获得租户信息
+/**
+ * 根据域名，获得租户信息。
+ *
+ * @since 1.0.0
+ */
 const getTenantByWebsite = async () => {
   if (loginData.tenantEnable === 'true') {
     const website = location.host
@@ -246,8 +271,18 @@ const getTenantByWebsite = async () => {
     }
   }
 }
-const loading = ref() // ElLoading.service 返回的实例
-// 登录
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref()
+/**
+ * 登录。
+ *
+ * @param params - 请求参数
+ * @since 1.0.0
+ */
 const handleLogin = async (params: any) => {
   if (loginPending) {
     return
@@ -296,7 +331,12 @@ const handleLogin = async (params: any) => {
   }
 }
 
-// 社交登录
+/**
+ * 社交登录。
+ *
+ * @param type - 类型标识
+ * @since 1.0.0
+ */
 const doSocialLogin = async (type: number) => {
   if (type === 0) {
     message.error('此方式未配置')

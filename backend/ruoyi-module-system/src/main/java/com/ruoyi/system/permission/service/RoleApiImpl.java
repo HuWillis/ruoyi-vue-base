@@ -13,27 +13,48 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 角色 API 实现类
+ * 角色跨模块接口实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 public class RoleApiImpl implements RoleApi {
 
+    /**
+     * 角色服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RoleService roleService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validRoleList(Collection<Long> ids) {
         roleService.validateRoleList(ids);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public RoleRespDTO getRole(Long id) {
         RoleDO role = roleService.getRole(id);
         return BeanUtils.toBean(role, RoleRespDTO.class);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<RoleRespDTO> getRoleList(Collection<Long> ids) {
         List<RoleDO> list = roleService.getRoleList(ids);

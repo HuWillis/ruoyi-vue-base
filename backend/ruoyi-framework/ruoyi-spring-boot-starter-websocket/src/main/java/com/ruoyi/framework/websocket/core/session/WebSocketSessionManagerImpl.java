@@ -15,28 +15,38 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * 默认的 {@link WebSocketSessionManager} 实现类
+ * 默认的 {@link WebSocketSessionManager} 实现类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
 
     /**
-     * id 与 WebSocketSession 映射
+     * id 与 WebSocketSession 映射。
      *
      * key：Session 编号
+     *
+     * @since 1.0.0
      */
     private final ConcurrentMap<String, WebSocketSession> idSessions = new ConcurrentHashMap<>();
 
     /**
-     * user 与 WebSocketSession 映射
+     * user 与 WebSocketSession 映射。
      *
      * key1：用户类型
      * key2：用户编号
+     *
+     * @since 1.0.0
      */
     private final ConcurrentMap<Integer, ConcurrentMap<Long, CopyOnWriteArrayList<WebSocketSession>>> userSessions
             = new ConcurrentHashMap<>();
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void addSession(WebSocketSession session) {
         // 添加到 idSessions 中
@@ -63,6 +73,11 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
         sessions.add(session);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void removeSession(WebSocketSession session) {
         // 移除从 idSessions 中
@@ -86,11 +101,21 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public WebSocketSession getSession(String id) {
         return idSessions.get(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Collection<WebSocketSession> getSessionList(Integer userType) {
         ConcurrentMap<Long, CopyOnWriteArrayList<WebSocketSession>> userSessionsMap = userSessions.get(userType);
@@ -115,6 +140,11 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
         return result;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Collection<WebSocketSession> getSessionList(Integer userType, Long userId) {
         ConcurrentMap<Long, CopyOnWriteArrayList<WebSocketSession>> userSessionsMap = userSessions.get(userType);

@@ -9,10 +9,16 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 /**
  * {@link DbTypeEnum} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class DbTypeEnumTest {
 
+    /**
+     * 验证 find 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFind() {
         // 华为 GaussDB 原生驱动（jdbc:gaussdb:）返回的 ProductName
@@ -30,6 +36,11 @@ public class DbTypeEnumTest {
         assertNull(DbTypeEnum.find(null));
     }
 
+    /**
+     * 验证 find 在 unregistered 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFind_unregistered() {
         // 未登记的产品名返回 null，而不是 NPE，由调用方给出明确的处理
@@ -37,6 +48,11 @@ public class DbTypeEnumTest {
         assertNull(DbTypeEnum.find("SQLite"));
     }
 
+    /**
+     * 核对 getFindInSetTemplate 在 mariaDB 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetFindInSetTemplate_mariaDB() {
         // MariaDB 与 MySQL 使用相同的 FIND_IN_SET 模板，不再因未登记而抛出异常
@@ -44,6 +60,11 @@ public class DbTypeEnumTest {
         assertEquals("FIND_IN_SET(#{value}, #{column}) <> 0", DbTypeEnum.getFindInSetTemplate(DbType.MARIADB));
     }
 
+    /**
+     * 核对 getFindInSetTemplate 在 postgreSQLCompatible 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetFindInSetTemplate_postgreSQLCompatible() {
         // GaussDB、openGauss（PG 兼容模式）与 PostgreSQL 使用相同的 POSITION 模板
@@ -51,6 +72,11 @@ public class DbTypeEnumTest {
         assertEquals(DbTypeEnum.getFindInSetTemplate(DbType.POSTGRE_SQL), DbTypeEnum.getFindInSetTemplate(DbType.OPENGAUSS));
     }
 
+    /**
+     * 核对 getFindInSetTemplate 在 oscar 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetFindInSetTemplate_oscar() {
         // 神通的 CAST(... AS VARCHAR) 不指定长度时为 VARCHAR(1)，所以不使用 CAST

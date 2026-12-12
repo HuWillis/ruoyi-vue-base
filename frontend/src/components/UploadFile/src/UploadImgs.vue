@@ -52,7 +52,12 @@ import { useUpload } from '@/components/UploadFile/src/useUpload'
 defineOptions({ name: 'UploadImgs' })
 
 const message = useMessage() // 消息弹窗
-// 查看图片
+/**
+ * 打开图片预览。
+ *
+ * @param imgUrl - img地址
+ * @since 1.0.0
+ */
 const imagePreview = (imgUrl: string) => {
   createImageViewer({
     zIndex: 9999999,
@@ -60,6 +65,12 @@ const imagePreview = (imgUrl: string) => {
   })
 }
 
+/**
+ * 允许处理的文件类型。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type FileTypes =
   | 'image/apng'
   | 'image/bmp'
@@ -72,17 +83,81 @@ type FileTypes =
   | 'image/webp'
   | 'image/x-icon'
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: { type: [String, Array] as PropType<string | string[]>, required: true },
-  drag: { type: Boolean, default: true }, // 是否支持拖拽上传 ==> 非必传（默认为 true）
-  disabled: { type: Boolean, default: false }, // 是否禁用上传组件 ==> 非必传（默认为 false）
-  limit: { type: Number, default: 5 }, // 最大图片上传数 ==> 非必传（默认为 5张）
-  fileSize: { type: Number, default: 5 }, // 图片大小限制 ==> 非必传（默认为 5M）
-  fileType: { type: Array, default: () => ['image/jpeg', 'image/png', 'image/gif'] }, // 图片类型限制 ==> 非必传（默认为 ["image/jpeg", "image/png", "image/gif"]）
-  height: { type: String, default: '150px' }, // 组件高度 ==> 非必传（默认为 150px）
-  width: { type: String, default: '150px' }, // 组件宽度 ==> 非必传（默认为 150px）
-  borderradius: { type: String, default: '8px' }, // 组件边框圆角 ==> 非必传（默认为 8px）
-  directory: { type: String } // 上传目录 ==> 非必传（默认为 undefined）
+  /**
+   * 是否支持拖拽上传，可选（默认为 true）
+   *
+   * @since 1.0.0
+   */
+  drag: { type: Boolean, default: true },
+  /**
+   * 是否禁用上传组件，可选（默认为 false）
+   *
+   * @since 1.0.0
+   */
+  disabled: { type: Boolean, default: false },
+  /**
+   * 最大图片上传数，可选（默认为 5张）
+   *
+   * @since 1.0.0
+   */
+  limit: { type: Number, default: 5 },
+  /**
+   * 图片大小限制，可选（默认为 5M）
+   *
+   * @since 1.0.0
+   */
+  fileSize: { type: Number, default: 5 },
+  /**
+   * 图片类型限制，可选（默认为 ["image/jpeg", "image/png", "image/gif"]）
+   *
+   * @since 1.0.0
+   */
+  fileType: {
+    type: Array,
+    /**
+     * 为 fileType 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 fileType 时使用的值
+     * @since 1.0.0
+     */
+    default: () => ['image/jpeg', 'image/png', 'image/gif']
+  },
+  /**
+   * 组件高度，可选（默认为 150px）
+   *
+   * @since 1.0.0
+   */
+  height: { type: String, default: '150px' },
+  /**
+   * 组件宽度，可选（默认为 150px）
+   *
+   * @since 1.0.0
+   */
+  width: { type: String, default: '150px' },
+  /**
+   * 组件边框圆角，可选（默认为 8px）
+   *
+   * @since 1.0.0
+   */
+  borderradius: { type: String, default: '8px' },
+  /**
+   * 上传目录，可选（默认为 undefined）
+   *
+   * @since 1.0.0
+   */
+  directory: { type: String }
 })
 
 const uploadStyle = computed(() => ({
@@ -96,9 +171,12 @@ const { uploadUrl, httpRequest } = useUpload(props.directory)
 const fileList = ref<UploadUserFile[]>([])
 let emittedModelValue: string[] | undefined // 区分自身回写与切换表单后的外部重置
 /**
- * @description 文件上传之前判断
- * @param rawFile 上传的文件
- * */
+ * 执行前准备文件上传设置。
+ *
+ * @param rawFile - 上传的文件
+ * @returns 执行前准备文件上传设置的结果
+ * @since 1.0.0
+ */
 const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
   const imgSize = rawFile.size / 1024 / 1024 < props.fileSize
   const imgType = props.fileType
@@ -121,19 +199,43 @@ const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
   return isValidType && isValidSize
 }
 
-// 图片上传成功
+/**
+ * 图片上传成功。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface UploadEmits {
   (e: 'update:modelValue', value: string[]): void
 }
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<UploadEmits>()
+/**
+ * 上传操作成功的通知事件。
+ *
+ * @param res - 返回的数据
+ * @param uploadFile - 待上传的文件
+ * @since 1.0.0
+ */
 const uploadSuccess: UploadProps['onSuccess'] = (res: any, uploadFile): void => {
   // 按上传文件定位；表单切换或文件删除后到达的旧回调不能写入新列表。
   const index = fileList.value.findIndex((item) => item.uid === uploadFile.uid)
   if (index < 0) {
     return
   }
-  const response = res as { data: string }
+  const response = res as {
+    /**
+     * 当前数据项。
+     *
+     * @since 1.0.0
+     */
+    data: string
+  }
   fileList.value[index] = {
     ...fileList.value[index],
     name: response.data,
@@ -165,14 +267,23 @@ watch(
   },
   { immediate: true, deep: true }
 )
-// 发送图片链接列表更新
+/**
+ * 发送图片链接列表更新。
+ *
+ * @since 1.0.0
+ */
 const emitUpdateModelValue = () => {
   emittedModelValue = fileList.value
     .filter((file) => !file.status || file.status === 'success')
     .map((file) => file.url!)
   emit('update:modelValue', emittedModelValue)
 }
-// 删除图片
+/**
+ * 删除图片。
+ *
+ * @param uploadFile - 待上传的文件
+ * @since 1.0.0
+ */
 const handleRemove = (uploadFile: UploadFile) => {
   fileList.value = fileList.value.filter(
     (item) => item.url !== uploadFile.url || item.name !== uploadFile.name
@@ -180,7 +291,11 @@ const handleRemove = (uploadFile: UploadFile) => {
   emitUpdateModelValue()
 }
 
-// 图片上传错误提示
+/**
+ * 图片上传错误提示。
+ *
+ * @since 1.0.0
+ */
 const uploadError = () => {
   ElNotification({
     title: '温馨提示',
@@ -189,7 +304,11 @@ const uploadError = () => {
   })
 }
 
-// 文件数超出提示
+/**
+ * 文件数超出提示。
+ *
+ * @since 1.0.0
+ */
 const handleExceed = () => {
   ElNotification({
     title: '温馨提示',

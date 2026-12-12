@@ -103,49 +103,127 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 流程模型部署、挂起、排序、清理、删除的 Flowable 集成测试
+ * 流程模型部署、挂起、排序、清理、删除的 Flowable 集成测试。
  *
  * <p>使用真实的 {@link BpmModelServiceImpl}、{@link BpmProcessDefinitionServiceImpl}（Flowable + bpm_process_definition_info 表），
  * 并让流程实例 Service 依赖的 {@link #processDefinitionService} 委托给真实实现，验证【模型部署 → 发起 → 审批】的完整闭环。</p>
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Sql(scripts = "/sql/flowable/create_tables.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @Sql(scripts = "/sql/flowable/clean.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
 public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
 
+    /**
+     * 模型对应的键名。
+     *
+     * @since 1.0.0
+     */
     private static final String MODEL_KEY = "modelDeploy";
+    /**
+     * 模型名称。
+     *
+     * @since 1.0.0
+     */
     private static final String MODEL_NAME = "模型部署";
 
+    /**
+     * 管理流程模型、流程定义与部署记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RepositoryService repositoryService;
+    /**
+     * 查询和操作运行中的流程实例。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RuntimeService runtimeService;
+    /**
+     * 查询历史流程实例和任务记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private HistoryService historyService;
+    /**
+     * 操作 Flowable 运行时任务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TaskService flowableTaskService;
+    /**
+     * 访问流程引擎的管理与作业接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ManagementService managementService;
+    /**
+     * 流程定义信息数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessDefinitionInfoMapper processDefinitionMapper;
 
+    /**
+     * 任务查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskQueryServiceImpl taskQueryService;
+    /**
+     * 任务更新服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskUpdateServiceImpl taskUpdateService;
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryServiceImpl processInstanceQueryService;
+    /**
+     * 流程实例更新服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceUpdateServiceImpl processInstanceUpdateService;
 
+    /**
+     * 流程定义服务实现。
+     *
+     * @since 1.0.0
+     */
     private final BpmProcessDefinitionServiceImpl processDefinitionServiceImpl = new BpmProcessDefinitionServiceImpl();
+    /**
+     * 模型服务实现。
+     *
+     * @since 1.0.0
+     */
     private final BpmModelServiceImpl modelServiceImpl = new BpmModelServiceImpl();
     /**
-     * 校验器工厂：测试切片未加载 ValidationAutoConfiguration（避免对其它 Service 开启方法级校验），所以自行创建，测试后关闭
+     * 校验器工厂：测试切片未加载 ValidationAutoConfiguration（避免对其它 Service 开启方法级校验），所以自行创建，测试后关闭。
+     *
+     * @since 1.0.0
      */
     private ValidatorFactory validatorFactory;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         validatorFactory = Validation.buildDefaultValidatorFactory();
@@ -175,6 +253,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
                 .canUserStartProcessDefinition(any(), any());
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         repositoryService.createDeploymentQuery().deploymentKey(MODEL_KEY).list()
@@ -184,6 +267,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         validatorFactory.close();
     }
 
+    /**
+     * 验证 deployModel 在 redeploy 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeployModel_redeploy() {
         // 准备参数：创建 Simple 模型
@@ -230,9 +318,13 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertTrue(sort > definitionInfo1.getSort());
     }
 
+    /**
+     * 核对 deployModel 在 notManager 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeployModel_notManager() {
-        // 准备参数
         String modelId = createModel();
 
         // 调用，并断言异常：非模型管理员不允许部署
@@ -240,9 +332,13 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertEquals(0, repositoryService.createProcessDefinitionQuery().processDefinitionKey(MODEL_KEY).count());
     }
 
+    /**
+     * 核对 updateModelState 在 suspendAndActive 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateModelState_suspendAndActive() {
-        // 准备参数
         String modelId = createModel();
         modelServiceImpl.deployModel(1L, modelId);
         String processDefinitionId = getActiveProcessDefinition().getId();
@@ -257,6 +353,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertEquals("approve", getRunningTask(startProcessInstance()).getTaskDefinitionKey());
     }
 
+    /**
+     * 验证 cleanModel 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCleanModel_success() {
         // 准备参数：一个进行中的流程，一个已结束的流程
@@ -267,7 +368,6 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         approveTask(getRunningTask(finishedId));
         assertProcessInstanceStatus(finishedId, BpmProcessInstanceStatusEnum.APPROVE.getStatus());
 
-        // 调用
         modelServiceImpl.cleanModel(1L, modelId);
         // 断言：流程实例、历史、任务、抄送全部清理，模型与流程定义保留
         assertEquals(0, runtimeService.createProcessInstanceQuery().processDefinitionKey(MODEL_KEY).count());
@@ -279,6 +379,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertNotNull(getActiveProcessDefinition());
     }
 
+    /**
+     * 验证 deleteModel 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteModel_success() {
         // 准备参数：一个进行中的流程
@@ -287,7 +392,6 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         String processDefinitionId = getActiveProcessDefinition().getId();
         String processInstanceId = startProcessInstance();
 
-        // 调用
         modelServiceImpl.deleteModel(1L, modelId);
         // 断言：模型被删除，流程定义被挂起，不允许再发起
         assertNull(repositoryService.getModel(modelId));
@@ -300,6 +404,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 审批超时自动跳转相关（模型保存 → 部署 → 定时器 → BpmTaskEventListener#timerFired） ==========
 
+    /**
+     * 核对 getVariable 在 sameConditionBranch 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimeoutJump_sameConditionBranch() {
         // 准备参数：金额 200 走 B1 分支，B1 超时跳转到同一分支的 B2
@@ -323,6 +432,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertProcessInstanceStatus(processInstanceId, BpmProcessInstanceStatusEnum.APPROVE.getStatus());
     }
 
+    /**
+     * 核对 calculateUsersByTask 在 otherConditionBranch 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimeoutJump_otherConditionBranch() {
         // 准备参数：金额 200 走 B1 分支，B1 为会签（用户 1、2），超时跳转到另一条分支的 C1
@@ -357,6 +471,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertProcessInstanceStatus(processInstanceId, BpmProcessInstanceStatusEnum.APPROVE.getStatus());
     }
 
+    /**
+     * 验证 getVariable 在 backward 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimeoutJump_backward() {
         // 准备参数：金额 200，A -> B1 -> B2 审批通过后，D 超时跳转回 A
@@ -386,6 +505,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertEquals("approve-b1", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
+    /**
+     * 验证 createSignTask 在 withBeforeSignTask 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimeoutJump_withBeforeSignTask() {
         // 准备参数：B1 向前加签给用户 2，加签任务未审批时，B1 超时跳转到 B2
@@ -422,6 +546,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertTrue(descriptions.get(childTask.getId()).startsWith(" / "));
     }
 
+    /**
+     * 验证 unclaim 在 unassignedTask 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimeoutJump_unassignedTask() {
         // 准备参数：B1 的任务未认领（没有 assignee）
@@ -438,6 +567,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertEquals("approve-b2", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
+    /**
+     * 验证 timeoutJump 在 approvalDetailOtherConditionBranch 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimeoutJump_approvalDetailOtherConditionBranch() {
         // 准备参数：金额 200 走 B1 分支，B1 超时跳转到另一条分支的 C1
@@ -463,6 +597,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertEquals(List.of("end"), getActivityNodeIds(detail, BpmTaskStatusEnum.NOT_START));
     }
 
+    /**
+     * 核对 deployModel 在 timeoutJumpScope 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeployModel_timeoutJumpScope() {
         // 调用，并断言异常：BPMN 设计器的模型，超时执行动作为【自动跳转】，不允许部署
@@ -491,6 +630,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertEquals(0, repositoryService.createProcessDefinitionQuery().processDefinitionKey(MODEL_KEY).count());
     }
 
+    /**
+     * 核对 deployModel 在 timeoutJumpInSubProcess 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeployModel_timeoutJumpInSubProcess() {
         // 调用，并断言异常：BPMN 设计器的嵌入式子流程中，超时执行动作为【自动跳转】，不允许部署
@@ -506,6 +650,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertEquals(1, repositoryService.createProcessDefinitionQuery().processDefinitionKey(MODEL_KEY).count());
     }
 
+    /**
+     * 核对 deployModel 在 timeoutJumpNotMatch 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeployModel_timeoutJumpNotMatch() {
         // 准备参数：SIMPLE 模型 B1 超时跳转到 C1，流程图与 SIMPLE 模型一致
@@ -540,6 +689,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertEquals(1, repositoryService.createProcessDefinitionQuery().processDefinitionKey(MODEL_KEY).count());
     }
 
+    /**
+     * 核对 deployModel 在 timeoutJumpTargetInvalid 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeployModel_timeoutJumpTargetInvalid() {
         // 准备参数：SIMPLE 模型 B1 超时跳转到 C1，流程图中跳转的配置与 SIMPLE 模型一致
@@ -568,6 +722,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertEquals(1, repositoryService.createProcessDefinitionQuery().processDefinitionKey(MODEL_KEY).count());
     }
 
+    /**
+     * 核对 getBpmnModel 在 withReminder 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimeoutJump_withReminder() {
         // 准备参数：SIMPLE 模型 B1 超时跳转到 B2；流程图中 B1 另有一个【自动提醒】的超时边界事件，并且排在【自动跳转】之前
@@ -619,6 +778,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertEquals(0, managementService.createTimerJobQuery().processInstanceId(processInstanceId).count());
     }
 
+    /**
+     * 验证 returnTask 在 approvalDetail 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testReturnTask_approvalDetail() {
         // 准备参数：金额 200，A -> B1 -> B2 审批通过后，D 手工退回到 A（C1 的超时跳转不在执行路径上）
@@ -651,6 +815,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertEquals(List.of("approve-b2", "approve-d", "end"), getActivityNodeIds(detail, BpmTaskStatusEnum.NOT_START));
     }
 
+    /**
+     * 验证 createModelQuery 在异常分支抛出 ConstraintViolationException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSaveSimpleModel_buttonsSetting() {
         // 准备参数：发起人（根节点）、审批 A（子节点）、审批 B1（条件分支内的节点）都配置合法的按钮类型编号
@@ -680,6 +849,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertEquals(List.of(7, 1), getButtonIds(getSimpleNode(modelServiceImpl.getSimpleModel(modelId), "approve-b1")));
     }
 
+    /**
+     * 验证 getValidator 在 buttonsSetting 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testValidateSimpleModelReqVO_buttonsSetting() {
         Validator validator = validatorFactory.getValidator();
@@ -699,6 +873,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertTrue(validator.validate(reqVO).isEmpty());
     }
 
+    /**
+     * 核对 deleteModel 在 saveInvalid 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimeoutJump_saveInvalid() {
         // 调用，并断言异常：跳转到自己
@@ -745,7 +924,10 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
     // ========== 私有方法 ==========
 
     /**
-     * 创建 Simple 模型：发起人 -> 审批（用户 1）-> 结束，管理员为用户 1
+     * 创建 Simple 模型：发起人 -> 审批（用户 1）-> 结束，管理员为用户 1。
+     *
+     * @return 处理后的字符串
+     * @since 1.0.0
      */
     private String createModel() {
         return modelServiceImpl.createModel(buildModelSaveReqVO(approveNode("approve", "审批")
@@ -753,7 +935,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
     }
 
     /**
-     * 构建 Simple 模型的保存请求：发起人 -> firstNode -> ...，管理员为用户 1
+     * 构建 Simple 模型的保存请求：发起人 -> firstNode -> ...，管理员为用户 1。
+     *
+     * @param firstNode 管理端仿钉钉流程设计模型节点
+     * @return Simple 模型的保存请求：发起人 -> firstNode -> ...，管理员为用户 1
+     * @since 1.0.0
      */
     private static BpmModelSaveReqVO buildModelSaveReqVO(BpmSimpleModelNodeVO firstNode) {
         BpmSimpleModelNodeVO startUserNode = new BpmSimpleModelNodeVO().setId("start-user").setName("发起人")
@@ -774,11 +960,12 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
     }
 
     /**
-     * 构建带条件分支的 Simple 模型：发起人 -> 审批 A -> 条件分支（金额大于 100：审批 B1 -> 审批 B2；默认：审批 C1）-> 审批 D -> 结束
+     * 构建带条件分支的 Simple 模型：发起人 -> 审批 A -> 条件分支（金额大于 100：审批 B1 -> 审批 B2；默认：审批 C1）-> 审批 D -> 结束。
      *
      * @param timeoutNodeId 开启超时（1 小时）自动跳转的节点
-     * @param jumpNodeId    跳转的目标节点
+     * @param jumpNodeId 跳转的目标节点
      * @return 第一个节点，即审批 A
+     * @since 1.0.0
      */
     private static BpmSimpleModelNodeVO buildTimeoutJumpNodes(String timeoutNodeId, String jumpNodeId) {
         BpmSimpleModelNodeVO approveD = approveNode("approve-d", "审批 D").setChildNode(endNode());
@@ -801,7 +988,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
     }
 
     /**
-     * 构建 BPMN 模型的保存请求，管理员为用户 1
+     * 构建 BPMN 模型的保存请求，管理员为用户 1。
+     *
+     * @param bpmnXml BPMN流程定义文本
+     * @return BPMN 模型的保存请求，管理员为用户 1
+     * @since 1.0.0
      */
     private static BpmModelSaveReqVO buildBpmnModelSaveReqVO(String bpmnXml) {
         BpmModelSaveReqVO reqVO = buildModelSaveReqVO(null);
@@ -812,13 +1003,14 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
     }
 
     /**
-     * 修改流程图中，用户任务超时边界事件的扩展元素：解析实际存储的流程图，修改后重新序列化，不依赖 XML 文本格式
+     * 修改流程图中，用户任务超时边界事件的扩展元素：解析实际存储的流程图，修改后重新序列化，不依赖 XML 文本格式。
      *
-     * @param bpmnXml     流程图
-     * @param userTaskId  用户任务编号
+     * @param bpmnXml 流程图
+     * @param userTaskId 用户任务编号
      * @param elementName 扩展元素名
      * @param elementText 扩展元素的新值
      * @return 修改后的流程图
+     * @since 1.0.0
      */
     private static String updateTimeoutBoundaryEvent(String bpmnXml, String userTaskId, String elementName, String elementText) {
         return updateBpmnXml(bpmnXml, bpmnModel -> {
@@ -829,15 +1021,37 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         });
     }
 
+    /**
+     * 构造节点按钮配置。
+     *
+     * @param ids 编号集合
+     * @return 管理端仿钉钉流程设计模型节点集合
+     * @since 1.0.0
+     */
     private static List<BpmSimpleModelNodeVO.OperationButtonSetting> buildButtonsSetting(Integer... ids) {
         return Stream.of(ids).map(id -> new BpmSimpleModelNodeVO.OperationButtonSetting()
                 .setId(id).setDisplayName("按钮" + id).setEnable(true)).collect(Collectors.toList());
     }
 
+    /**
+     * 获取按钮编号集合。
+     *
+     * @param simpleNode 管理端仿钉钉流程设计模型节点
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     private static List<Integer> getButtonIds(BpmSimpleModelNodeVO simpleNode) {
         return simpleNode.getButtonsSetting().stream().map(BpmSimpleModelNodeVO.OperationButtonSetting::getId).toList();
     }
 
+    /**
+     * 获取精简节点。
+     *
+     * @param rootNode 管理端仿钉钉流程设计模型节点
+     * @param nodeId 节点编号
+     * @return 精简节点
+     * @since 1.0.0
+     */
     private static BpmSimpleModelNodeVO getSimpleNode(BpmSimpleModelNodeVO rootNode, String nodeId) {
         List<BpmSimpleModelNodeVO> nodes = new ArrayList<>();
         SimpleModelUtils.traverseNode(rootNode, node -> {
@@ -850,11 +1064,12 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
     }
 
     /**
-     * 修改流程图：解析实际存储的流程图，修改后重新序列化
+     * 修改流程图：解析实际存储的流程图，修改后重新序列化。
      *
-     * @param bpmnXml  流程图
+     * @param bpmnXml 流程图
      * @param consumer 修改逻辑
      * @return 修改后的流程图
+     * @since 1.0.0
      */
     private static String updateBpmnXml(String bpmnXml, Consumer<BpmnModel> consumer) {
         BpmnModel bpmnModel = BpmnModelUtils.getBpmnModel(bpmnXml.getBytes(StandardCharsets.UTF_8));
@@ -862,6 +1077,14 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         return BpmnModelUtils.getBpmnXml(bpmnModel);
     }
 
+    /**
+     * 定位流程节点关联的超时边界事件。
+     *
+     * @param bpmnModel BPMN模型
+     * @param userTaskId 用户任务编号
+     * @return 匹配的任务超时边界事件
+     * @since 1.0.0
+     */
     private static BoundaryEvent getTimeoutBoundaryEvent(BpmnModel bpmnModel, String userTaskId) {
         UserTask userTask = (UserTask) BpmnModelUtils.getFlowElementById(bpmnModel, userTaskId);
         assertNotNull(userTask);
@@ -873,9 +1096,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
     }
 
     /**
-     * 构建 BPMN 流程图：开始 -> 嵌入式子流程（子流程审批，挂载超时边界事件）-> 结束
+     * 构建 BPMN 流程图：开始 -> 嵌入式子流程（子流程审批，挂载超时边界事件）-> 结束。
      *
      * @param timeoutHandlerType 超时执行动作
+     * @return BPMN 流程图：开始 -> 嵌入式子流程（子流程审批，挂载超时边界事件）-> 结束
+     * @since 1.0.0
      */
     private static String buildSubProcessBpmnXml(BpmUserTaskTimeoutHandlerTypeEnum timeoutHandlerType) {
         return """
@@ -913,19 +1138,39 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
                 """.formatted(MODEL_KEY, MODEL_NAME, timeoutHandlerType.getType());
     }
 
+    /**
+     * 获取审批详情。
+     *
+     * @param processInstanceId 流程实例编号
+     * @return 审批详情
+     * @since 1.0.0
+     */
     private BpmApprovalDetailRespVO getApprovalDetail(String processInstanceId) {
         return processInstanceQueryService.getApprovalDetail(1L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId));
     }
 
     /**
-     * 获得审批详情中，指定状态的节点编号们
+     * 获取审批详情中，指定状态的节点编号集合。
+     *
+     * @param detail 管理端审批详情
+     * @param status 状态
+     * @return 匹配记录列表
+     * @since 1.0.0
      */
     private static List<String> getActivityNodeIds(BpmApprovalDetailRespVO detail, BpmTaskStatusEnum status) {
         return detail.getActivityNodes().stream().filter(node -> status.getStatus().equals(node.getStatus()))
                 .map(BpmApprovalDetailRespVO.ActivityNode::getId).toList();
     }
 
+    /**
+     * 审批流程节点。
+     *
+     * @param id 编号
+     * @param name 名称
+     * @return 管理端仿钉钉流程设计模型节点
+     * @since 1.0.0
+     */
     private static BpmSimpleModelNodeVO approveNode(String id, String name) {
         return new BpmSimpleModelNodeVO().setId(id).setName(name)
                 .setType(BpmSimpleModelNodeTypeEnum.APPROVE_NODE.getType())
@@ -934,6 +1179,15 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
                 .setCandidateStrategy(BpmTaskCandidateStrategyEnum.USER.getStrategy()).setCandidateParam("1");
     }
 
+    /**
+     * 构造条件分支节点。
+     *
+     * @param id 编号
+     * @param expression 表达式
+     * @param childNode 管理端仿钉钉流程设计模型节点
+     * @return 管理端仿钉钉流程设计模型节点
+     * @since 1.0.0
+     */
     private static BpmSimpleModelNodeVO conditionNode(String id, String expression, BpmSimpleModelNodeVO childNode) {
         return new BpmSimpleModelNodeVO().setId(id).setName(id)
                 .setType(BpmSimpleModelNodeTypeEnum.CONDITION_NODE.getType())
@@ -943,14 +1197,24 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
                 .setChildNode(childNode);
     }
 
+    /**
+     * 构造流程结束节点。
+     *
+     * @return 管理端仿钉钉流程设计模型节点
+     * @since 1.0.0
+     */
     private static BpmSimpleModelNodeVO endNode() {
         return new BpmSimpleModelNodeVO().setId("end").setType(BpmSimpleModelNodeTypeEnum.END_NODE.getType());
     }
 
     /**
-     * 创建并部署 {@link #buildTimeoutJumpNodes(String, String)} 的模型，然后发起金额为 amount 的流程
+     * 创建并部署 {@link #buildTimeoutJumpNodes(String, String)} 的模型，然后发起金额为 amount 的流程。
      *
+     * @param timeoutNodeId 超时节点编号
+     * @param jumpNodeId 目标跳转节点编号
+     * @param amount 变化量
      * @return 流程实例编号
+     * @since 1.0.0
      */
     private String deployAndStartTimeoutJumpModel(String timeoutNodeId, String jumpNodeId, int amount) {
         String modelId = modelServiceImpl.createModel(buildModelSaveReqVO(buildTimeoutJumpNodes(timeoutNodeId, jumpNodeId)));
@@ -961,7 +1225,10 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
     }
 
     /**
-     * 将流程实例上唯一的定时器转为可执行任务并立即执行，模拟定时器到期，由 BpmTaskEventListener#timerFired 处理
+     * 将流程实例上唯一的定时器转为可执行任务并立即执行，模拟定时器到期，由 BpmTaskEventListener#timerFired 处理。
+     *
+     * @param processInstanceId 流程实例编号
+     * @since 1.0.0
      */
     private void executeTimerJob(String processInstanceId) {
         Job timerJob = managementService.createTimerJobQuery().processInstanceId(processInstanceId).singleResult();
@@ -970,7 +1237,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
     }
 
     /**
-     * 将流程实例上，指定边界事件的定时器转为可执行任务并立即执行，用于同一节点有多个定时器的场景
+     * 将流程实例上，指定边界事件的定时器转为可执行任务并立即执行，用于同一节点有多个定时器的场景。
+     *
+     * @param processInstanceId 流程实例编号
+     * @param elementId 元素编号
+     * @since 1.0.0
      */
     private void executeTimerJob(String processInstanceId, String elementId) {
         Job timerJob = managementService.createTimerJobQuery().processInstanceId(processInstanceId)
@@ -979,25 +1250,48 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         managementService.executeJob(managementService.moveTimerToExecutableJob(timerJob.getId()).getId());
     }
 
+    /**
+     * 核对任务实际状态与预期状态。
+     *
+     * @param taskId 任务编号
+     * @param status 状态
+     * @param reason 原因
+     * @since 1.0.0
+     */
     private void assertTaskStatus(String taskId, Integer status, String reason) {
         HistoricTaskInstance task = taskQueryService.getHistoricTask(taskId);
         assertEquals(status, FlowableUtils.getTaskStatus(task));
         assertEquals(reason, task.getTaskLocalVariables().get(BpmnVariableConstants.TASK_VARIABLE_REASON));
     }
 
+    /**
+     * 获取活动流程定义。
+     *
+     * @return 活动流程定义
+     * @since 1.0.0
+     */
     private ProcessDefinition getActiveProcessDefinition() {
         ProcessDefinition definition = processDefinitionServiceImpl.getActiveProcessDefinition(MODEL_KEY);
         assertNotNull(definition);
         return definition;
     }
 
+    /**
+     * 启动流程实例。
+     *
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private String startProcessInstance() {
         return processInstanceUpdateService.createProcessInstance(1L, new BpmProcessInstanceCreateReqDTO()
                 .setProcessDefinitionKey(MODEL_KEY).setBusinessKey("business-1"));
     }
 
     /**
-     * 发起流程失败：ServiceException 被 FlowableUtils#executeAuthenticatedUserId 包装，由全局异常处理器解包
+     * 发起流程失败：ServiceException 被 FlowableUtils#executeAuthenticatedUserId 包装，由全局异常处理器解包。
+     *
+     * @param errorCode 错误码
+     * @since 1.0.0
      */
     private void assertStartProcessInstanceFail(ErrorCode errorCode) {
         RuntimeException exception = assertThrows(RuntimeException.class, this::startProcessInstance);
@@ -1005,17 +1299,37 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertEquals(errorCode.getCode(), serviceException.getCode());
     }
 
+    /**
+     * 查询流程实例中正在执行的任务。
+     *
+     * @param processInstanceId 流程实例编号
+     * @return 流程实例中正在执行的任务
+     * @since 1.0.0
+     */
     private Task getRunningTask(String processInstanceId) {
         List<Task> tasks = taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, null);
         assertEquals(1, tasks.size());
         return tasks.get(0);
     }
 
+    /**
+     * 提交任务审批结果。
+     *
+     * @param task 任务信息
+     * @since 1.0.0
+     */
     private void approveTask(Task task) {
         taskUpdateService.approveTask(Long.valueOf(task.getAssignee()), new BpmTaskApproveReqVO().setId(task.getId())
                 .setReason("同意"));
     }
 
+    /**
+     * 核对流程实例的状态是否符合预期。
+     *
+     * @param processInstanceId 流程实例编号
+     * @param status 状态
+     * @since 1.0.0
+     */
     private void assertProcessInstanceStatus(String processInstanceId, Integer status) {
         assertEquals(status, FlowableUtils.getProcessInstanceStatus(
                 processInstanceQueryService.getHistoricProcessInstance(processInstanceId)));

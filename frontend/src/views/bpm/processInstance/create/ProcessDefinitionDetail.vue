@@ -99,33 +99,98 @@ import { useFormCreate } from '@/plugins/formCreate'
 
 defineOptions({ name: 'ProcessDefinitionDetail' })
 useFormCreate() // 按需安装 form-create，需在渲染表单之前
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps<{
+  /**
+   * 选择流程定义。
+   *
+   * @since 1.0.0
+   */
   selectProcessDefinition: any
 }>()
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['cancel'])
-const processInstanceStartLoading = ref(false) // 流程实例发起中
+/**
+ * 流程实例发起中。
+ *
+ * @since 1.0.0
+ */
+const processInstanceStartLoading = ref(false)
 const { push, currentRoute } = useRouter() // 路由
 const message = useMessage() // 消息弹窗
 const { delView } = useTagsViewStore() // 视图操作
 
+/**
+ * 流程表单详情。
+ *
+ * @since 1.0.0
+ */
 const detailForm: any = ref({
   rule: [],
   option: {},
   value: {}
-}) // 流程表单详情
+})
 const fApi = ref<FormCreateApi>()
 let subFormsPermission: string | undefined // 已写入表单规则的字段权限（子表单的子字段权限）
-// 指定审批人
+/**
+ * 指定审批人。
+ *
+ * @since 1.0.0
+ */
 const startUserSelectTasks: any = ref([]) // 发起人需要选择审批人或抄送人的任务列表
-const startUserSelectAssignees = ref({}) // 发起人选择审批人的数据
-const tempStartUserSelectAssignees = ref({}) // 历史发起人选择审批人的数据，用于每次表单变更时，临时保存
-const bpmnXML = ref('') // BPMN 数据
-const simpleJson = ref<string | undefined>() // Simple 设计器数据 json 格式
+/**
+ * 发起人选择审批人的数据。
+ *
+ * @since 1.0.0
+ */
+const startUserSelectAssignees = ref({})
+/**
+ * 历史发起人选择审批人的数据，用于每次表单变更时，临时保存。
+ *
+ * @since 1.0.0
+ */
+const tempStartUserSelectAssignees = ref({})
+/**
+ * BPMN 数据。
+ *
+ * @since 1.0.0
+ */
+const bpmnXML = ref('')
+/**
+ * Simple 设计器数据 json 格式。
+ *
+ * @since 1.0.0
+ */
+const simpleJson = ref<string | undefined>()
 
-const activeTab = ref('form') // 当前的 Tab
-const activityNodes = ref<ProcessInstanceApi.ApprovalNodeInfo[]>([]) // 审批节点信息
+/**
+ * 当前的 Tab。
+ *
+ * @since 1.0.0
+ */
+const activeTab = ref('form')
+/**
+ * 审批节点信息。
+ *
+ * @since 1.0.0
+ */
+const activityNodes = ref<ProcessInstanceApi.ApprovalNodeInfo[]>([])
 
-/** 设置表单信息、获取流程图数据 **/
+/**
+ * 设置表单信息、获取流程图数据 *。
+ *
+ * @param row - 当前数据行
+ * @param formVariables - 提交的表单值
+ * @since 1.0.0
+ */
 const initProcessInfo = async (row: any, formVariables?: any) => {
   // 重置指定审批人
   startUserSelectTasks.value = []
@@ -190,7 +255,12 @@ watch(
   }
 )
 
-/** 获取审批详情 */
+/**
+ * 获取审批详情。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const getApprovalDetail = async (row: any) => {
   try {
     // 获取审批详情。activityId 不能去掉：流程未发起时，后端按它获取发起人节点的表单字段权限
@@ -241,7 +311,12 @@ const getApprovalDetail = async (row: any) => {
   }
 }
 
-/** 设置子表单的子字段权限：需要写入规则后重新渲染表单，所以仅在权限变化时设置 */
+/**
+ * 设置子表单的子字段权限：需要写入规则后重新渲染表单，所以仅在权限变化时设置。
+ *
+ * @param formFieldsPermission - 表单字段权限
+ * @since 1.0.0
+ */
 const setSubFormsPermission = async (formFieldsPermission: Record<string, string>) => {
   const permission = JSON.stringify(formFieldsPermission)
   if (permission === subFormsPermission || !hasSubForm(detailForm.value.rule)) {
@@ -254,7 +329,14 @@ const setSubFormsPermission = async (formFieldsPermission: Record<string, string
   await nextTick()
 }
 
-/** 收集布局和条件规则中的字段，不额外挂载临时表单 */
+/**
+ * 收集布局和条件规则中的字段，不额外挂载临时表单。
+ *
+ * @param rules - 校验规则
+ * @param fields - 表单字段集合
+ * @returns 类型为 `Set<string>` 的结果
+ * @since 1.0.0
+ */
 function collectFormFields(rules: Record<string, any>[], fields = new Set<string>()): Set<string> {
   for (const rule of rules) {
     if (!rule || typeof rule !== 'object') {
@@ -276,7 +358,11 @@ function collectFormFields(rules: Record<string, any>[], fields = new Set<string
 }
 
 /**
- * 设置表单权限
+ * 设置表单权限。
+ *
+ * @param field - 绑定的数据字段
+ * @param permission - 待校验的权限标识
+ * @since 1.0.0
  */
 const setFieldPermission = (field: string, permission: string) => {
   if (permission === FieldPermissionType.READ) {
@@ -306,7 +392,11 @@ const setFieldPermission = (field: string, permission: string) => {
   }
 }
 
-/** 提交按钮 */
+/**
+ * 校验并提交表单。
+ *
+ * @since 1.0.0
+ */
 const submitForm = async () => {
   if (!fApi.value || !props.selectProcessDefinition) {
     return
@@ -351,12 +441,22 @@ const submitForm = async () => {
   }
 }
 
-/** 取消发起审批 */
+/**
+ * 取消发起审批。
+ *
+ * @since 1.0.0
+ */
 const handleCancel = () => {
   emit('cancel')
 }
 
-/** 选择发起人 */
+/**
+ * 选择发起人。
+ *
+ * @param id - 记录编号
+ * @param userList - 用户列表
+ * @since 1.0.0
+ */
 const selectUserConfirm = (id: string, userList: any[]) => {
   startUserSelectAssignees.value[id] = userList?.map((item: any) => item.id)
 }

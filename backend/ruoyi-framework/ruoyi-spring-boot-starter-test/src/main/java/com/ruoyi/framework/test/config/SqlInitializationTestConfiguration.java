@@ -15,13 +15,14 @@ import org.springframework.context.annotation.Lazy;
 import javax.sql.DataSource;
 
 /**
- * SQL 初始化的测试 Configuration
+ * SQL 初始化的测试 Configuration。
  *
  * 为什么不使用 org.springframework.boot.autoconfigure.sql.init.DataSourceInitializationConfiguration 呢？
  * 因为我们在单元测试会使用 spring.main.lazy-initialization 为 true，开启延迟加载。此时，会导致 DataSourceInitializationConfiguration 初始化
  * 不过呢，当前类的实现代码，基本是复制 DataSourceInitializationConfiguration 的哈！
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnMissingBean(AbstractScriptDatabaseInitializer.class)
@@ -31,6 +32,14 @@ import javax.sql.DataSource;
 @EnableConfigurationProperties(SqlInitializationProperties.class)
 public class SqlInitializationTestConfiguration {
 
+	/**
+	 * 初始化测试数据源并执行建表脚本。
+	 *
+	 * @param dataSource 数据源
+	 * @param initializationProperties 初始化参数
+	 * @return 交由 Spring 管理的 DataSourceScriptDatabaseInitializer 实例
+	 * @since 1.0.0
+	 */
 	@Bean
 	public DataSourceScriptDatabaseInitializer dataSourceScriptDatabaseInitializer(DataSource dataSource,
 																				   SqlInitializationProperties initializationProperties) {
@@ -38,6 +47,13 @@ public class SqlInitializationTestConfiguration {
 		return new DataSourceScriptDatabaseInitializer(dataSource, settings);
 	}
 
+	/**
+	 * 创建源数据。
+	 *
+	 * @param properties 配置属性
+	 * @return 用于加载数据库初始化脚本的配置
+	 * @since 1.0.0
+	 */
 	static DatabaseInitializationSettings createFrom(SqlInitializationProperties properties) {
 		DatabaseInitializationSettings settings = new DatabaseInitializationSettings();
 		settings.setSchemaLocations(properties.getSchemaLocations());

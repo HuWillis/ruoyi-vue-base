@@ -16,26 +16,43 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
+/**
+ * 验证 BpmTaskCandidateGroupStrategy 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 public class BpmTaskCandidateGroupStrategyTest extends BaseMockitoUnitTest {
 
+    /**
+     * 处理策略。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private BpmTaskCandidateGroupStrategy strategy;
 
+    /**
+     * 模拟用户组服务接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmUserGroupService userGroupService;
 
+    /**
+     * 核对 calculateUsers 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCalculateUsers() {
-        // 准备参数
         String param = "1,2";
-        // mock 方法
         BpmUserGroupDO userGroup1 = randomPojo(BpmUserGroupDO.class, o -> o.setUserIds(asSet(11L, 12L)));
         BpmUserGroupDO userGroup2 = randomPojo(BpmUserGroupDO.class, o -> o.setUserIds(asSet(21L, 22L)));
         when(userGroupService.getUserGroupList(eq(asSet(1L, 2L)))).thenReturn(Arrays.asList(userGroup1, userGroup2));
 
-        // 调用
         Set<Long> userIds = strategy.calculateUsersByTask(null, param);
-        // 断言
         assertEquals(asSet(11L, 12L, 21L, 22L), userIds);
     }
 

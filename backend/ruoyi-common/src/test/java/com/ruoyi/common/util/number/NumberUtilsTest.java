@@ -9,8 +9,19 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+/**
+ * 验证 NumberUtils 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 class NumberUtilsTest {
 
+    /**
+     * 核对 div 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testDiv() {
         assertEquals(2D, NumberUtils.div(6L, 3L));
@@ -18,6 +29,11 @@ class NumberUtilsTest {
         assertEquals(0.67D, NumberUtils.div(2L, 3L));
     }
 
+    /**
+     * 核对 div 在 nullOrZero 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testDiv_nullOrZero() {
         assertEquals(0D, NumberUtils.div(null, 3L));
@@ -27,6 +43,11 @@ class NumberUtilsTest {
         assertEquals(0D, NumberUtils.div(0L, 3L));
     }
 
+    /**
+     * 核对 div 在 halfUp 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testDiv_halfUp() {
         assertEquals(0.13D, NumberUtils.div(1L, 8L));
@@ -34,12 +55,22 @@ class NumberUtilsTest {
         assertEquals(-0.13D, NumberUtils.div(1L, -8L));
     }
 
+    /**
+     * 核对 div 在 largeValues 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testDiv_largeValues() {
         assertEquals(1D, NumberUtils.div(Long.MAX_VALUE, Long.MAX_VALUE));
         assertEquals(1D, NumberUtils.div(Long.MIN_VALUE, Long.MIN_VALUE));
     }
 
+    /**
+     * 核对 getPlainStringLength 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testGetPlainStringLength() {
         // 普通数字：与去掉末尾 0 后 toPlainString 的长度一致
@@ -54,6 +85,11 @@ class NumberUtilsTest {
         assertEquals(4L, NumberUtils.getPlainStringLength(new BigDecimal("1.5E+3")));
     }
 
+    /**
+     * 核对 getPlainStringLength 在 boundary 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testGetPlainStringLength_boundary() {
         // 100、101 个字符的边界：整数 1 后接 99、100 个 0；小数 0. 后接 97、98 个 0 再接 1
@@ -65,6 +101,11 @@ class NumberUtilsTest {
         assertEquals(101, new BigDecimal("1E+100").toPlainString().length());
     }
 
+    /**
+     * 核对 getPlainStringLength 在 hugeExponent 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testGetPlainStringLength_hugeExponent() {
         // scale 为 int 的上下界：按 long 计算，不溢出，也不展开文本
@@ -74,6 +115,11 @@ class NumberUtilsTest {
         assertEquals(2147483650L, NumberUtils.getPlainStringLength(new BigDecimal(BigInteger.ONE.negate(), Integer.MAX_VALUE)));
     }
 
+    /**
+     * 验证 getIntegerBound 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testGetIntegerBound() {
         long min = Integer.MIN_VALUE;

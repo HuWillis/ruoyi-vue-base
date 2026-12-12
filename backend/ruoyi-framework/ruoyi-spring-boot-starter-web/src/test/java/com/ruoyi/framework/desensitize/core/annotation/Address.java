@@ -12,11 +12,12 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * 地址
+ * 地址。
  *
  * 用于 {@link DesensitizeTest} 测试使用
  *
- * @author gaibu
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Documented
 @Target({ElementType.FIELD})
@@ -25,6 +26,12 @@ import java.lang.annotation.Target;
 @DesensitizeBy(handler = AddressHandler.class)
 public @interface Address {
 
+    /**
+     * 替换匹配到的文本。
+     *
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     String replacer() default "*";
 
 }

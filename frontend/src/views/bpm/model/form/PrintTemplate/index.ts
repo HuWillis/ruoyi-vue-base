@@ -5,7 +5,11 @@ import mentionModule from '@wangeditor-next/plugin-mention'
 let registered = false // 是否已注册
 
 // 注册：要在创建编辑器之前注册，且只能注册一次，不可重复注册
-// 由使用 wangEditor 的组件（Editor、PrintTemplate）在创建编辑器前调用，避免 wangEditor 进入首屏
+/**
+ * 由使用 wangEditor 的组件（Editor、PrintTemplate）在创建编辑器前调用，避免 wangEditor 进入首屏。
+ *
+ * @since 1.0.0
+ */
 export const setupWangEditorPlugin = () => {
   if (registered) {
     return

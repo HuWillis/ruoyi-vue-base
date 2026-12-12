@@ -22,20 +22,46 @@ import static org.mockito.Mockito.*;
 /**
  * {@link BpmTaskEventListener} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmTaskEventListenerTest extends BaseMockitoUnitTest {
 
+    /**
+     * 任务事件监听器。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private BpmTaskEventListener taskEventListener;
 
+    /**
+     * 模拟流程模型接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmModelService modelService;
+    /**
+     * 模拟流程任务实例查询服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmTaskQueryService taskQueryService;
+    /**
+     * 模拟流程任务实例变更服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmTaskUpdateService taskUpdateService;
 
+    /**
+     * 核对 timerFired 在 elementIdFromJobHandlerConfiguration 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testTimerFired_elementIdFromJobHandlerConfiguration() {
         // mock 流程模型：task 上挂载【超时提醒】的边界事件
@@ -59,7 +85,6 @@ public class BpmTaskEventListenerTest extends BaseMockitoUnitTest {
         when(event.getProcessInstanceId()).thenReturn("process-instance-1");
         when(event.getEntity()).thenReturn(job);
 
-        // 调用
         taskEventListener.timerFired(event);
 
         // 断言：使用解析出的 activityId 查找边界事件，并触发用户任务超时处理

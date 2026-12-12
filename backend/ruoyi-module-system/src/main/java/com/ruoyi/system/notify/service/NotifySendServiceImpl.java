@@ -16,31 +16,57 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
- * 站内信发送 Service 实现类
+ * 站内信发送服务实现。
  *
- * @author xrcoder
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class NotifySendServiceImpl implements NotifySendService {
 
+    /**
+     * 站内信模版服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private NotifyTemplateService notifyTemplateService;
 
+    /**
+     * 站内信服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private NotifyMessageService notifyMessageService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long sendSingleNotifyToAdmin(Long userId, String templateCode, Map<String, Object> templateParams) {
         return sendSingleNotify(userId, UserTypeEnum.ADMIN.getValue(), templateCode, templateParams);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long sendSingleNotifyToMember(Long userId, String templateCode, Map<String, Object> templateParams) {
         return sendSingleNotify(userId, UserTypeEnum.MEMBER.getValue(), templateCode, templateParams);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long sendSingleNotify(Long userId, Integer userType, String templateCode, Map<String, Object> templateParams) {
         // 校验模版
@@ -49,7 +75,6 @@ public class NotifySendServiceImpl implements NotifySendService {
             log.info("[sendSingleNotify][模版({})已经关闭，无法给用户({}/{})发送]", templateCode, userId, userType);
             return null;
         }
-        // 校验参数
         validateTemplateParams(template, templateParams);
 
         // 发送站内信
@@ -57,6 +82,13 @@ public class NotifySendServiceImpl implements NotifySendService {
         return notifyMessageService.createNotifyMessage(userId, userType, template, content, templateParams);
     }
 
+    /**
+     * 校验站内信模板。
+     *
+     * @param templateCode 模板编码
+     * @return 站内信模版持久化对象
+     * @since 1.0.0
+     */
     @VisibleForTesting
     public NotifyTemplateDO validateNotifyTemplate(String templateCode) {
         // 获得站内信模板。考虑到效率，从缓存中获取
@@ -69,10 +101,11 @@ public class NotifySendServiceImpl implements NotifySendService {
     }
 
     /**
-     * 校验站内信模版参数是否确实
+     * 校验站内信模版参数是否确实。
      *
      * @param template 邮箱模板
      * @param templateParams 参数列表
+     * @since 1.0.0
      */
     @VisibleForTesting
     public void validateTemplateParams(NotifyTemplateDO template, Map<String, Object> templateParams) {

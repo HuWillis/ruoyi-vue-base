@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 基于部门的 {@link DataPermissionRule} 数据权限规则实现
+ * 基于部门的 {@link DataPermissionRule} 数据权限规则实现。
  *
  * 注意，使用 DeptDataPermissionRule 时，需要保证表中有 dept_id 部门编号的字段，可自定义。
  *
@@ -45,48 +45,84 @@ import java.util.Set;
  *  3）想要保证原 dept_id 和 user_id 都可以看的到，此时使用 dept_id 和 user_id 一起过滤；
  *      最终过滤条件是 WHERE dept_id = ? OR user_id IN (?, ?, ? ...)
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AllArgsConstructor
 @Slf4j
 public class DeptDataPermissionRule implements DataPermissionRule {
 
     /**
-     * LoginUser 的 Context 缓存 Key
+     * LoginUser 的 Context 缓存 Key。
+     *
+     * @since 1.0.0
      */
     protected static final String CONTEXT_KEY = DeptDataPermissionRule.class.getSimpleName();
 
+    /**
+     * 部门列名称。
+     *
+     * @since 1.0.0
+     */
     private static final String DEPT_COLUMN_NAME = "dept_id";
+    /**
+     * 用户列名称。
+     *
+     * @since 1.0.0
+     */
     private static final String USER_COLUMN_NAME = "user_id";
 
+    /**
+     * 权限跨模块接口。
+     *
+     * @since 1.0.0
+     */
     private final PermissionCommonApi permissionApi;
 
     /**
-     * 基于部门的表字段配置
+     * 基于部门的表字段配置。
+     *
      * 一般情况下，每个表的部门编号字段是 dept_id，通过该配置自定义。
      *
      * key：表名
      * value：字段名
+     *
+     * @since 1.0.0
      */
     private final Map<String, String> deptColumns = new HashMap<>();
     /**
-     * 基于用户的表字段配置
+     * 基于用户的表字段配置。
+     *
      * 一般情况下，每个表的部门编号字段是 dept_id，通过该配置自定义。
      *
      * key：表名
      * value：字段名
+     *
+     * @since 1.0.0
      */
     private final Map<String, String> userColumns = new HashMap<>();
     /**
-     * 所有表名，是 {@link #deptColumns} 和 {@link #userColumns} 的合集
+     * 所有表名，是 {@link #deptColumns} 和 {@link #userColumns} 的合集。
+     *
+     * @since 1.0.0
      */
     private final Set<String> TABLE_NAMES = new HashSet<>();
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<String> getTableNames() {
         return TABLE_NAMES;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Expression getExpression(String tableName, Alias tableAlias) {
         // 只有有登陆用户的情况下，才进行数据权限的处理
@@ -128,11 +164,9 @@ public class DeptDataPermissionRule implements DataPermissionRule {
         Expression deptExpression = buildDeptExpression(tableName,tableAlias, deptDataPermission.getDeptIds());
         Expression userExpression = buildUserExpression(tableName, tableAlias, deptDataPermission.getSelf(), loginUser.getId());
         if (deptExpression == null && userExpression == null) {
-            // TODO 芋艿：获得不到条件的时候，暂时不抛出异常，而是不返回数据
+            // 获得不到条件的时候，暂时不抛出异常，而是不返回数据
             log.warn("[getExpression][LoginUser({}) Table({}/{}) DeptDataPermission({}) 构建的条件为空]",
                     JsonUtils.toJsonString(loginUser), tableName, tableAlias, JsonUtils.toJsonString(deptDataPermission));
-//            throw new NullPointerException(String.format("LoginUser(%d) Table(%s/%s) 构建的条件为空",
-//                    loginUser.getId(), tableName, tableAlias.getName()));
             return new EqualsTo(null, null); // WHERE null = null，可以保证返回的数据为空
         }
         if (deptExpression == null) {
@@ -145,6 +179,15 @@ public class DeptDataPermissionRule implements DataPermissionRule {
         return new ParenthesedExpressionList(new OrExpression(deptExpression, userExpression));
     }
 
+    /**
+     * 构建部门表达式。
+     *
+     * @param tableName 表名
+     * @param tableAlias 数据表别名
+     * @param deptIds 部门编号集合
+     * @return 部门表达式，未匹配时为 null
+     * @since 1.0.0
+     */
     private Expression buildDeptExpression(String tableName, Alias tableAlias, Set<Long> deptIds) {
         // 如果不存在配置，则无需作为条件
         String columnName = deptColumns.get(tableName);
@@ -161,6 +204,16 @@ public class DeptDataPermissionRule implements DataPermissionRule {
                 new ParenthesedExpressionList(new ExpressionList<LongValue>(CollectionUtils.convertList(deptIds, LongValue::new))));
     }
 
+    /**
+     * 构建用户表达式。
+     *
+     * @param tableName 表名
+     * @param tableAlias 数据表别名
+     * @param self 当前实例
+     * @param userId 用户编号
+     * @return 用户表达式，未匹配时为 null
+     * @since 1.0.0
+     */
     private Expression buildUserExpression(String tableName, Alias tableAlias, Boolean self, Long userId) {
         // 如果不查看自己，则无需作为条件
         if (Boolean.FALSE.equals(self)) {
@@ -176,29 +229,69 @@ public class DeptDataPermissionRule implements DataPermissionRule {
 
     // ==================== 添加配置 ====================
 
+    /**
+     * 添加部门列。
+     *
+     * @param entityClass 实体类
+     * @since 1.0.0
+     */
     public void addDeptColumn(Class<? extends BaseDO> entityClass) {
         addDeptColumn(entityClass, DEPT_COLUMN_NAME);
     }
 
+    /**
+     * 添加部门列。
+     *
+     * @param entityClass 实体类
+     * @param columnName 列名
+     * @since 1.0.0
+     */
     public void addDeptColumn(Class<? extends BaseDO> entityClass, String columnName) {
         String tableName = TableInfoHelper.getTableInfo(entityClass).getTableName();
        addDeptColumn(tableName, columnName);
     }
 
+    /**
+     * 添加部门列。
+     *
+     * @param tableName 表名
+     * @param columnName 列名
+     * @since 1.0.0
+     */
     public void addDeptColumn(String tableName, String columnName) {
         deptColumns.put(tableName, columnName);
         TABLE_NAMES.add(tableName);
     }
 
+    /**
+     * 添加用户列。
+     *
+     * @param entityClass 实体类
+     * @since 1.0.0
+     */
     public void addUserColumn(Class<? extends BaseDO> entityClass) {
         addUserColumn(entityClass, USER_COLUMN_NAME);
     }
 
+    /**
+     * 添加用户列。
+     *
+     * @param entityClass 实体类
+     * @param columnName 列名
+     * @since 1.0.0
+     */
     public void addUserColumn(Class<? extends BaseDO> entityClass, String columnName) {
         String tableName = TableInfoHelper.getTableInfo(entityClass).getTableName();
         addUserColumn(tableName, columnName);
     }
 
+    /**
+     * 添加用户列。
+     *
+     * @param tableName 表名
+     * @param columnName 列名
+     * @since 1.0.0
+     */
     public void addUserColumn(String tableName, String columnName) {
         userColumns.put(tableName, columnName);
         TABLE_NAMES.add(tableName);

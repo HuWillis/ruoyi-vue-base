@@ -27,31 +27,76 @@ import static org.mockito.Mockito.when;
 /**
  * {@link BpmProcessInstanceCopyServiceImpl} 的单元测试
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmProcessInstanceCopyServiceImplTest extends BaseMockitoUnitTest {
 
+    /**
+     * 抄送服务。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private BpmProcessInstanceCopyServiceImpl copyService;
 
+    /**
+     * 模拟流程实例抄送数据访问接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessInstanceCopyMapper copyMapper;
+    /**
+     * 模拟流程任务实例查询服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmTaskQueryService taskQueryService;
+    /**
+     * 模拟流程实例查询服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessInstanceQueryService processInstanceQueryService;
+    /**
+     * 模拟流程定义接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessDefinitionService processDefinitionService;
+    /**
+     * 任务信息。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private Task task;
+    /**
+     * 流程实例。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private ProcessInstance processInstance;
+    /**
+     * 流程定义。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private ProcessDefinition processDefinition;
 
+    /**
+     * 核对 createProcessInstanceCopy 在 task_success 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateProcessInstanceCopy_task_success() {
-        // 准备参数
         when(taskQueryService.getTask("task-1")).thenReturn(task);
         when(task.getProcessInstanceId()).thenReturn("process-instance-1");
         when(task.getTaskDefinitionKey()).thenReturn("approve");
@@ -59,9 +104,7 @@ public class BpmProcessInstanceCopyServiceImplTest extends BaseMockitoUnitTest {
         when(task.getId()).thenReturn("task-1");
         prepareProcessInstance();
 
-        // 调用
         copyService.createProcessInstanceCopy(List.of(2L, 3L), "请知悉", "task-1");
-        // 断言
         ArgumentCaptor<List<BpmProcessInstanceCopyDO>> captor = ArgumentCaptor.forClass(List.class);
         verify(copyMapper).insertBatch(captor.capture());
         assertEquals(List.of(2L, 3L), captor.getValue().stream().map(BpmProcessInstanceCopyDO::getUserId).toList());
@@ -69,38 +112,52 @@ public class BpmProcessInstanceCopyServiceImplTest extends BaseMockitoUnitTest {
         assertEquals(1L, captor.getValue().get(0).getStartUserId());
     }
 
+    /**
+     * 验证 createProcessInstanceCopy 在 taskNotExists 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateProcessInstanceCopy_taskNotExists() {
-        // 准备参数
         when(taskQueryService.getTask("task-1")).thenReturn(null);
 
-        // 调用，并断言异常
         assertServiceException(() -> copyService.createProcessInstanceCopy(List.of(2L), "请知悉", "task-1"),
                 TASK_NOT_EXISTS);
     }
 
+    /**
+     * 验证 createProcessInstanceCopy 在 processInstanceNotExists 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateProcessInstanceCopy_processInstanceNotExists() {
-        // 准备参数
         when(processInstanceQueryService.getProcessInstance("process-instance-1")).thenReturn(null);
 
-        // 调用，并断言异常
         assertServiceException(() -> copyService.createProcessInstanceCopy(List.of(2L), "请知悉",
                         "process-instance-1", "approve", "审批", "task-1"), PROCESS_INSTANCE_NOT_EXISTS);
     }
 
+    /**
+     * 验证 createProcessInstanceCopy 在 processDefinitionNotExists 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateProcessInstanceCopy_processDefinitionNotExists() {
-        // 准备参数
         when(processInstanceQueryService.getProcessInstance("process-instance-1")).thenReturn(processInstance);
         when(processInstance.getProcessDefinitionId()).thenReturn("definition-1");
         when(processDefinitionService.getProcessDefinition("definition-1")).thenReturn(null);
 
-        // 调用，并断言异常
         assertServiceException(() -> copyService.createProcessInstanceCopy(List.of(2L), "请知悉",
                         "process-instance-1", "approve", "审批", "task-1"), PROCESS_DEFINITION_NOT_EXISTS);
     }
 
+    /**
+     * 准备流程实例。
+     *
+     * @since 1.0.0
+     */
     private void prepareProcessInstance() {
         when(processInstanceQueryService.getProcessInstance("process-instance-1")).thenReturn(processInstance);
         when(processInstance.getStartUserId()).thenReturn("1");

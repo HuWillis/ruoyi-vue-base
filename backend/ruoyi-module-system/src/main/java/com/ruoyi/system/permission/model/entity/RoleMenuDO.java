@@ -8,9 +8,10 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * 角色和菜单关联
+ * 角色和菜单关联，映射表 {@code system_role_menu}。
  *
- * @author ruoyi
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName("system_role_menu")
 @KeySequence("system_role_menu_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -19,16 +20,22 @@ import lombok.EqualsAndHashCode;
 public class RoleMenuDO extends TenantBaseDO {
 
     /**
-     * 自增主键
+     * 自增主键。
+     *
+     * @since 1.0.0
      */
     @TableId
     private Long id;
     /**
-     * 角色ID
+     * 角色ID。
+     *
+     * @since 1.0.0
      */
     private Long roleId;
     /**
-     * 菜单ID
+     * 菜单ID。
+     *
+     * @since 1.0.0
      */
     private Long menuId;
 

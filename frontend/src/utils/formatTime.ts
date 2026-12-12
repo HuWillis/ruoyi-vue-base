@@ -7,6 +7,12 @@ import type { TableColumnCtx } from 'element-plus'
 export const defaultShortcuts = [
   {
     text: '今天',
+    /**
+     * 指定注解作用的目标值。
+     *
+     * @returns 按输入顺序生成的结果列表
+     * @since 1.0.0
+     */
     value: () => {
       const date = dayjs()
       return [date.startOf('day').toDate(), date.endOf('day').toDate()]
@@ -14,6 +20,12 @@ export const defaultShortcuts = [
   },
   {
     text: '昨天',
+    /**
+     * 指定注解作用的目标值。
+     *
+     * @returns 按输入顺序生成的结果列表
+     * @since 1.0.0
+     */
     value: () => {
       const date = dayjs().subtract(1, 'day')
       return [date.startOf('day').toDate(), date.endOf('day').toDate()]
@@ -21,6 +33,12 @@ export const defaultShortcuts = [
   },
   {
     text: '最近七天',
+    /**
+     * 指定注解作用的目标值。
+     *
+     * @returns 按输入顺序生成的结果列表
+     * @since 1.0.0
+     */
     value: () => {
       const date = dayjs()
       // 包含今天在内，共 7 个自然日
@@ -29,6 +47,12 @@ export const defaultShortcuts = [
   },
   {
     text: '最近 30 天',
+    /**
+     * 指定注解作用的目标值。
+     *
+     * @returns 按输入顺序生成的结果列表
+     * @since 1.0.0
+     */
     value: () => {
       const date = dayjs()
       // 包含今天在内，共 30 个自然日
@@ -37,6 +61,12 @@ export const defaultShortcuts = [
   },
   {
     text: '本月',
+    /**
+     * 指定注解作用的目标值。
+     *
+     * @returns 按输入顺序生成的结果列表
+     * @since 1.0.0
+     */
     value: () => {
       const date = dayjs()
       return [date.startOf('month').toDate(), date.endOf('day').toDate()]
@@ -44,6 +74,12 @@ export const defaultShortcuts = [
   },
   {
     text: '今年',
+    /**
+     * 指定注解作用的目标值。
+     *
+     * @returns 按输入顺序生成的结果列表
+     * @since 1.0.0
+     */
     value: () => {
       const date = dayjs()
       return [date.startOf('year').toDate(), date.endOf('day').toDate()]
@@ -52,15 +88,17 @@ export const defaultShortcuts = [
 ]
 
 /**
- * 时间日期转换
- * @param date 当前时间，支持 new Date()、字符串、时间戳、dayjs 等格式
- * @param format 需要转换的时间格式字符串
+ * 时间日期转换。
+ *
  * @description format 字符串随意，如 `YYYY-MM、YYYY-MM-DD`
  * @description format 季度："YYYY-MM-DD HH:mm:ss QQQQ"
  * @description format 星期："YYYY-MM-DD HH:mm:ss WWW"
  * @description format 几周："YYYY-MM-DD HH:mm:ss ZZZ"
  * @description format 季度 + 星期 + 几周："YYYY-MM-DD HH:mm:ss WWW QQQQ ZZZ"
+ * @param date - 当前时间，支持 new Date()、字符串、时间戳、dayjs 等格式
+ * @param format - 需要转换的时间格式字符串
  * @returns 返回拼接后的时间字符串
+ * @since 1.0.0
  */
 export function formatDate(date: dayjs.ConfigType, format?: string): string {
   // 日期不存在，则返回空
@@ -72,12 +110,13 @@ export function formatDate(date: dayjs.ConfigType, format?: string): string {
 }
 
 /**
- * 格式化可为空的时间日期
+ * 格式化可为空的时间日期。
  *
- * @param date 当前时间，支持 new Date()、字符串或者时间戳格式
- * @param format 需要转换的时间格式字符串
- * @param emptyText 空值展示文案
+ * @param date - 当前时间，支持 new Date()、字符串或者时间戳格式
+ * @param format - 需要转换的时间格式字符串
+ * @param emptyText - 空值展示文案
  * @returns 返回格式化后的时间字符串
+ * @since 1.0.0
  */
 export function formatNullableDate(
   date?: Date | string | number | null,
@@ -91,16 +130,21 @@ export function formatNullableDate(
 }
 
 /**
- * 获取当前的日期+时间
+ * 获取当前的日期+时间。
+ *
+ * @returns 当前的日期+时间
+ * @since 1.0.0
  */
 export function getNowDateTime() {
   return dayjs()
 }
 
 /**
- * 获取当前日期是第几周
- * @param dateTime 当前传入的日期值
+ * 获取当前日期是第几周。
+ *
+ * @param dateTime - 当前传入的日期值
  * @returns 返回第几周数字值
+ * @since 1.0.0
  */
 export function getWeek(dateTime: Date): number {
   const temptTime = new Date(dateTime.getTime())
@@ -118,15 +162,17 @@ export function getWeek(dateTime: Date): number {
 }
 
 /**
- * 将时间转换为 `几秒前`、`几分钟前`、`几小时前`、`几天前`
- * @param param 当前时间，new Date() 格式或者字符串时间格式
- * @param format 需要转换的时间格式字符串
+ * 将时间转换为 `几秒前`、`几分钟前`、`几小时前`、`几天前`。
+ *
  * @description param 10秒：  10 * 1000
  * @description param 1分：   60 * 1000
  * @description param 1小时： 60 * 60 * 1000
  * @description param 24小时：60 * 60 * 24 * 1000
  * @description param 3天：   60 * 60* 24 * 1000 * 3
+ * @param param - 当前时间，new Date() 格式或者字符串时间格式
+ * @param format - 需要转换的时间格式字符串
  * @returns 返回拼接后的时间字符串
+ * @since 1.0.0
  */
 export function formatPast(param: string | Date, format = 'YYYY-MM-DD HH:mm:ss'): string {
   // 传入格式处理、存储转换值
@@ -164,10 +210,12 @@ export function formatPast(param: string | Date, format = 'YYYY-MM-DD HH:mm:ss')
 }
 
 /**
- * 时间问候语
- * @param param 当前时间，new Date() 格式
+ * 时间问候语。
+ *
  * @description param 调用 `formatAxis(new Date())` 输出 `上午好`
+ * @param param - 当前时间，new Date() 格式
  * @returns 返回拼接后的时间字符串
+ * @since 1.0.0
  */
 export function formatAxis(param: Date): string {
   const hour: number = new Date(param).getHours()
@@ -182,10 +230,11 @@ export function formatAxis(param: Date): string {
 }
 
 /**
- * 将毫秒，转换成时间字符串。例如说，xx 分钟
+ * 将毫秒，转换成时间字符串。例如说，xx 分钟。
  *
- * @param ms 毫秒
+ * @param ms - 毫秒
  * @returns {string} 字符串
+ * @since 1.0.0
  */
 export function formatPast2(ms: number): string {
   const day = Math.floor(ms / (24 * 60 * 60 * 1000))
@@ -209,9 +258,11 @@ export function formatPast2(ms: number): string {
 }
 
 /**
- * 将秒数格式化为 mm:ss，适用于音视频时长、倒计时等
+ * 将秒数格式化为 mm:ss，适用于音视频时长、倒计时等。
  *
- * @param seconds 秒数
+ * @param seconds - 秒数
+ * @returns 处理后的文本
+ * @since 1.0.0
  */
 export function formatSeconds(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds || 0))
@@ -223,49 +274,60 @@ export function formatSeconds(seconds: number): string {
 }
 
 /**
- * element plus 的时间 Formatter 实现，使用 YYYY-MM-DD HH:mm:ss 格式
+ * element plus 的时间 Formatter 实现，使用 YYYY-MM-DD HH:mm:ss 格式。
  *
- * @param row 行数据
- * @param column 字段
- * @param cellValue 字段值
+ * @param _row - 行
+ * @param _column - 列
+ * @param cellValue - 字段值
+ * @returns 处理后的文本
+ * @since 1.0.0
  */
 export function dateFormatter(_row: any, _column: TableColumnCtx<any>, cellValue: any): string {
   return cellValue ? formatDate(cellValue) : ''
 }
 
 /**
- * element plus 的时间 Formatter 实现，使用 YYYY-MM-DD 格式
+ * element plus 的时间 Formatter 实现，使用 YYYY-MM-DD 格式。
  *
- * @param row 行数据
- * @param column 字段
- * @param cellValue 字段值
+ * @param _row - 行
+ * @param _column - 列
+ * @param cellValue - 字段值
+ * @returns 处理后的文本
+ * @since 1.0.0
  */
 export function dateFormatter2(_row: any, _column: TableColumnCtx<any>, cellValue: any): string {
   return cellValue ? formatDate(cellValue, 'YYYY-MM-DD') : ''
 }
 
 /**
- * 设置起始日期，时间为00:00:00
- * @param param 传入日期
+ * 设置起始日期，时间为00:00:00。
+ *
+ * @param param - 传入日期
  * @returns 带时间00:00:00的日期
+ * @since 1.0.0
  */
 export function beginOfDay(param: Date): Date {
   return new Date(param.getFullYear(), param.getMonth(), param.getDate(), 0, 0, 0)
 }
 
 /**
- * 设置结束日期，时间为23:59:59
- * @param param 传入日期
+ * 设置结束日期，时间为23:59:59。
+ *
+ * @param param - 传入日期
  * @returns 带时间23:59:59的日期
+ * @since 1.0.0
  */
 export function endOfDay(param: Date): Date {
   return new Date(param.getFullYear(), param.getMonth(), param.getDate(), 23, 59, 59)
 }
 
 /**
- * 计算两个日期间隔天数
- * @param param1 日期1
- * @param param2 日期2
+ * 计算两个日期间隔天数。
+ *
+ * @param param1 - 日期1
+ * @param param2 - 日期2
+ * @returns 类型为 `number` 的结果
+ * @since 1.0.0
  */
 export function betweenDay(param1: Date, param2: Date): number {
   param1 = convertDate(param1)
@@ -275,9 +337,12 @@ export function betweenDay(param1: Date, param2: Date): number {
 }
 
 /**
- * 日期计算
- * @param param1 日期
- * @param param2 添加的时间
+ * 日期计算。
+ *
+ * @param param1 - 日期
+ * @param param2 - 添加的时间
+ * @returns 类型为 `Date` 的结果
+ * @since 1.0.0
  */
 export function addTime(param1: Date, param2: number): Date {
   param1 = convertDate(param1)
@@ -285,8 +350,11 @@ export function addTime(param1: Date, param2: number): Date {
 }
 
 /**
- * 日期转换
- * @param param 日期
+ * 日期转换。
+ *
+ * @param param - 日期
+ * @returns 参数
+ * @since 1.0.0
  */
 export function convertDate(param: Date | string): Date {
   if (typeof param === 'string') {
@@ -296,9 +364,12 @@ export function convertDate(param: Date | string): Date {
 }
 
 /**
- * 指定的两个日期, 是否为同一天
- * @param a 日期 A
- * @param b 日期 B
+ * 指定的两个日期, 是否为同一天。
+ *
+ * @param a - 日期 A
+ * @param b - 日期 B
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
  */
 export function isSameDay(a: dayjs.ConfigType, b: dayjs.ConfigType): boolean {
   if (!a || !b) return false
@@ -309,9 +380,12 @@ export function isSameDay(a: dayjs.ConfigType, b: dayjs.ConfigType): boolean {
 }
 
 /**
- * 获取一天的开始时间、截止时间
- * @param date 日期
- * @param days 天数
+ * 获取一天的开始时间、截止时间。
+ *
+ * @param date - 日期
+ * @param days - 天数
+ * @returns 一天的开始时间、截止时间
+ * @since 1.0.0
  */
 export function getDayRange(
   date: dayjs.ConfigType,
@@ -322,7 +396,10 @@ export function getDayRange(
 }
 
 /**
- * 获取最近7天的开始时间、截止时间
+ * 获取最近7天的开始时间、截止时间。
+ *
+ * @returns 最近7天的开始时间、截止时间
+ * @since 1.0.0
  */
 export function getLast7Days(): [dayjs.ConfigType, dayjs.ConfigType] {
   const lastWeekDay = dayjs().subtract(7, 'd')
@@ -331,7 +408,10 @@ export function getLast7Days(): [dayjs.ConfigType, dayjs.ConfigType] {
 }
 
 /**
- * 获取最近30天的开始时间、截止时间
+ * 获取最近30天的开始时间、截止时间。
+ *
+ * @returns 最近30天的开始时间、截止时间
+ * @since 1.0.0
  */
 export function getLast30Days(): [string, string] {
   const lastMonthDay = dayjs().subtract(30, 'd')
@@ -346,7 +426,10 @@ export const DEFAULT_TIME_RANGE: [Date, Date] = [
 ]
 
 /**
- * 获取最近1年的开始时间、截止时间
+ * 获取最近1年的开始时间、截止时间。
+ *
+ * @returns 最近1年的开始时间、截止时间
+ * @since 1.0.0
  */
 export function getLast1Year(): [dayjs.ConfigType, dayjs.ConfigType] {
   const lastYearDay = dayjs().subtract(1, 'y')
@@ -355,9 +438,12 @@ export function getLast1Year(): [dayjs.ConfigType, dayjs.ConfigType] {
 }
 
 /**
- * 获取指定日期的开始时间、截止时间
- * @param beginDate 开始日期
- * @param endDate 截止日期
+ * 获取指定日期的开始时间、截止时间。
+ *
+ * @param beginDate - 开始日期
+ * @param endDate - 截止日期
+ * @returns 指定日期的开始时间、截止时间
+ * @since 1.0.0
  */
 export function getDateRange(
   beginDate: dayjs.ConfigType,
@@ -370,10 +456,11 @@ export function getDateRange(
 }
 
 /**
- * 将日期选择器的起止数组转换为左右闭合的日期时间范围
+ * 将日期选择器的起止数组转换为左右闭合的日期时间范围。
  *
- * @param dateRange 开始日期、结束日期
+ * @param dateRange - 开始日期、结束日期
  * @returns 开始日期零点至结束日期最后一秒；范围无效时返回 undefined
+ * @since 1.0.0
  */
 export function getDateRangeFromArray(
   dateRange?: dayjs.ConfigType[]
@@ -398,10 +485,11 @@ export function getDateRangeFromArray(
 }
 
 /**
- * 获取指定月份的开始时间、截止时间
+ * 获取指定月份的开始时间、截止时间。
  *
- * @param month 月份
- * @return 月初零点至月末最后一秒的闭区间
+ * @param month - 月份
+ * @returns 月初零点至月末最后一秒的闭区间
+ * @since 1.0.0
  */
 export function getMonthRange(month: dayjs.ConfigType): [string, string] {
   const monthDate = dayjs(month)

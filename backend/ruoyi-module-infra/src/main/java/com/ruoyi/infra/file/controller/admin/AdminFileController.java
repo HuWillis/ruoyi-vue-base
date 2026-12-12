@@ -37,6 +37,12 @@ import java.util.List;
 import static com.ruoyi.common.model.CommonResult.success;
 import static com.ruoyi.infra.file.storage.utils.FileTypeUtils.writeAttachment;
 
+/**
+ * 管理端文件存储接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 文件存储")
 @RestController("fileController")
 @RequestMapping("/infra/file")
@@ -44,9 +50,22 @@ import static com.ruoyi.infra.file.storage.utils.FileTypeUtils.writeAttachment;
 @Slf4j
 public class AdminFileController {
 
+    /**
+     * 文件服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private FileService fileService;
 
+    /**
+     * 上传文件。
+     *
+     * @param uploadReqVO 上传文件 请求参数
+     * @return 封装处理结果的统一响应
+     * @throws Exception 底层调用失败时向调用方传递异常
+     * @since 1.0.0
+     */
     @PostMapping("/upload")
     @Operation(summary = "上传文件", description = "模式一：后端上传文件")
     @Parameter(name = "file", description = "文件附件", required = true,
@@ -60,6 +79,14 @@ public class AdminFileController {
         }
     }
 
+    /**
+     * 获取文件预签名地址（上传）
+     *
+     * @param name 文件名称
+     * @param directory 文件目录
+     * @return 文件预签名地址（上传）
+     * @since 1.0.0
+     */
     @GetMapping("/presigned-url")
     @Operation(summary = "获取文件预签名地址（上传）", description = "模式二：前端上传文件：用于前端直接上传七牛、阿里云 OSS 等文件存储器")
     @Parameters({
@@ -72,12 +99,26 @@ public class AdminFileController {
         return success(fileService.presignPutUrl(name, directory));
     }
 
+    /**
+     * 创建文件。
+     *
+     * @param createReqVO 管理端文件创建
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建文件", description = "模式二：前端上传文件：配合 presigned-url 接口，记录上传了上传的文件")
     public CommonResult<Long> createFile(@Valid @RequestBody FileCreateReqVO createReqVO) {
         return success(fileService.createFile(createReqVO));
     }
 
+    /**
+     * 获取文件。
+     *
+     * @param id 编号
+     * @return 文件
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得文件")
     @Parameter(name = "id", description = "编号", required = true)
@@ -86,6 +127,14 @@ public class AdminFileController {
         return success(BeanUtils.toBean(fileService.getFile(id), FileRespVO.class));
     }
 
+    /**
+     * 删除文件。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @throws Exception 底层调用失败时向调用方传递异常
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除文件")
     @Parameter(name = "id", description = "编号", required = true)
@@ -95,6 +144,14 @@ public class AdminFileController {
         return success(true);
     }
 
+    /**
+     * 批量删除文件。
+     *
+     * @param ids 编号列表
+     * @return 操作完成时返回包含 true 的成功响应
+     * @throws Exception 底层调用失败时向调用方传递异常
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除文件")
     @Parameter(name = "ids", description = "编号列表", required = true)
@@ -104,6 +161,15 @@ public class AdminFileController {
         return success(true);
     }
 
+    /**
+     * 下载文件。
+     *
+     * @param request 当前 HTTP 请求
+     * @param response 用于写入响应头和响应内容的 HTTP 响应
+     * @param configId 配置编号
+     * @throws Exception 底层调用失败时向调用方传递异常
+     * @since 1.0.0
+     */
     @GetMapping("/{configId}/get/**")
     @PermitAll
     @TenantIgnore
@@ -135,6 +201,13 @@ public class AdminFileController {
         }
     }
 
+    /**
+     * 获取文件分页。
+     *
+     * @param pageVO 管理端文件分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得文件分页")
     @PreAuthorize("@ss.hasPermission('infra:file:query')")

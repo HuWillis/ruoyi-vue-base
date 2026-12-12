@@ -12,24 +12,38 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 默认的 DataPermissionRuleFactoryImpl 实现类
+ * 默认的 DataPermissionRuleFactoryImpl 实现类。
+ *
  * 支持通过 {@link DataPermissionContextHolder} 过滤数据权限
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @RequiredArgsConstructor
 public class DataPermissionRuleFactoryImpl implements DataPermissionRuleFactory {
 
     /**
-     * 数据权限规则数组
+     * 数据权限规则数组。
+     *
+     * @since 1.0.0
      */
     private final List<DataPermissionRule> rules;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<DataPermissionRule> getDataPermissionRules() {
         return rules;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override // mappedStatementId 参数，暂时没有用。以后，可以基于 mappedStatementId + DataPermission 进行缓存
     public List<DataPermissionRule> getDataPermissionRule(String mappedStatementId) {
         // 1.1 无数据权限
@@ -65,11 +79,12 @@ public class DataPermissionRuleFactoryImpl implements DataPermissionRuleFactory 
     }
 
     /**
-     * 判断是否为数据翻译 {@link org.dromara.core.trans.anno.Trans} 的调用
+     * 判断是否为数据翻译 {@link org.dromara.core.trans.anno.Trans} 的调用。
      *
      * 目前暂时只有这个办法，已经和 easy-trans 做过沟通
      *
      * @return 是否
+     * @since 1.0.0
      */
     private boolean isTranslateCall() {
         StackTraceElement[] stack = Thread.currentThread().getStackTrace();

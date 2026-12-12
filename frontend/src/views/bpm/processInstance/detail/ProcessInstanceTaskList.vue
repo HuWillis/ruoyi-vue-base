@@ -77,20 +77,55 @@ defineOptions({ name: 'BpmProcessInstanceTaskList' })
 
 useFormCreate() // 按需安装 form-create，需在渲染表单之前
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
-  loading: propTypes.bool.def(false), // 是否加载中
-  id: propTypes.string // 流程实例的编号
+  /**
+   * 是否加载中。
+   *
+   * @since 1.0.0
+   */
+  loading: propTypes.bool.def(false),
+  /**
+   * 流程实例的编号。
+   *
+   * @since 1.0.0
+   */
+  id: propTypes.string
 })
-const tasks = ref([]) // 流程任务的数组
+/**
+ * 流程任务的数组。
+ *
+ * @since 1.0.0
+ */
+const tasks = ref([])
 
-/** 查看表单 */
+/**
+ * 查看表单。
+ *
+ * @since 1.0.0
+ */
 const fApi = ref<FormCreateApi>() // form-create 的 API 操作类
+/**
+ * 流程任务的表单详情。
+ *
+ * @since 1.0.0
+ */
 const taskForm = ref({
   rule: [],
   option: {},
   value: {}
-}) // 流程任务的表单详情
+})
 const taskFormVisible = ref(false)
+/**
+ * 展示所选记录的表单详情。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleFormDetail = async (row: any) => {
   // 设置表单
   setConfAndFields2(taskForm, row.formConf, row.formFields, row.formVariables)

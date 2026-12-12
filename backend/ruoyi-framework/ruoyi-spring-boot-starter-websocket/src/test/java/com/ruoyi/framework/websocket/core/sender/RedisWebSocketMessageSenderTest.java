@@ -32,14 +32,18 @@ import static org.mockito.Mockito.verify;
 /**
  * {@link RedisWebSocketMessageSender} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, classes = RedisWebSocketMessageSenderTest.Application.class)
 @ActiveProfiles("unit-test")
 public class RedisWebSocketMessageSenderTest {
 
     /**
-     * 与 BaseRedisUnitTest 相同的内存 Redis 配置，额外引入 Redis MQ 的生产者、消费者配置
+     * 与 BaseRedisUnitTest 相同的内存 Redis 配置，额外引入 Redis MQ 的生产者、消费者配置。
+     *
+     * @author HuWillis
+     * @since 1.0.0
      */
     @Import({
             RedisTestConfiguration.class, // Redis 测试配置类，用于启动 RedisServer
@@ -53,9 +57,22 @@ public class RedisWebSocketMessageSenderTest {
     public static class Application {
     }
 
+    /**
+     * 供 RedisWebSocketMessageSenderTest 验证发送器配置行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Configuration(proxyBeanMethods = false)
     public static class SenderConfig {
 
+        /**
+         * 注册RedisWebSocket消息发送器。
+         *
+         * @param redisMQTemplate Redis MQ 操作模板类
+         * @return 交由 Spring 管理的 RedisWebSocketMessageSender 实例
+         * @since 1.0.0
+         */
         @Bean
         public RedisWebSocketMessageSender redisWebSocketMessageSender(RedisMQTemplate redisMQTemplate) {
             WebSocketSessionManagerImpl sessionManager = new WebSocketSessionManagerImpl();
@@ -63,6 +80,13 @@ public class RedisWebSocketMessageSenderTest {
             return new RedisWebSocketMessageSender(sessionManager, redisMQTemplate);
         }
 
+        /**
+         * 注册RedisWebSocket消息消费者。
+         *
+         * @param sender 消息发送方
+         * @return 交由 Spring 管理的 RedisWebSocketMessageConsumer 实例
+         * @since 1.0.0
+         */
         @Bean
         public RedisWebSocketMessageConsumer redisWebSocketMessageConsumer(RedisWebSocketMessageSender sender) {
             return new RedisWebSocketMessageConsumer(sender);
@@ -70,22 +94,40 @@ public class RedisWebSocketMessageSenderTest {
 
     }
 
+    /**
+     * 会话。
+     *
+     * @since 1.0.0
+     */
     private static final WebSocketSession SESSION = LocalWebSocketMessageSenderTest.mockSession("ws-1", 1L, 1, 100L);
 
+    /**
+     * 消息发送方。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RedisWebSocketMessageSender sender;
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         TenantContextHolder.clear();
     }
 
+    /**
+     * 核对 sendAndConsume 的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSendAndConsume() {
-        // 准备参数
         TenantContextHolder.setTenantId(1L);
 
-        // 调用
         sender.send(1, 100L, "notify-message-receive", "{\"id\":1}");
         // 断言：经 Redis Pub/Sub 广播后，投递到本节点的 WebSocket 连接
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> verify(SESSION).sendMessage(

@@ -8,10 +8,12 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 社交用户的绑定
+ * 社交用户的绑定，映射表 {@code system_social_user_bind}。
+ *
  * 即 {@link SocialUserDO} 与 UserDO 的关联表
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName(value = "system_social_user_bind", autoResultMap = true)
 @KeySequence("system_social_user_bind_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -23,33 +25,43 @@ import lombok.*;
 public class SocialUserBindDO extends BaseDO {
 
     /**
-     * 编号
+     * 编号。
+     *
+     * @since 1.0.0
      */
     @TableId
     private Long id;
     /**
-     * 关联的用户编号
+     * 关联的用户编号。
      *
      * 关联 UserDO 的编号
+     *
+     * @since 1.0.0
      */
     private Long userId;
     /**
-     * 用户类型
+     * 用户类型。
      *
      * 枚举 {@link UserTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer userType;
 
     /**
-     * 社交平台的用户编号
+     * 社交平台的用户编号。
      *
      * 关联 {@link SocialUserDO#getId()}
+     *
+     * @since 1.0.0
      */
     private Long socialUserId;
     /**
-     * 社交平台的类型
+     * 社交平台的类型。
      *
      * 冗余 {@link SocialUserDO#getType()}
+     *
+     * @since 1.0.0
      */
     private Integer socialType;
 

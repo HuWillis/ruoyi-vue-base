@@ -2,6 +2,12 @@ import { useTagsViewStoreWithOut } from '@/store/modules/tagsView'
 import { RouteLocationNormalizedLoaded, useRouter } from 'vue-router'
 import { computed, nextTick, unref } from 'vue'
 
+/**
+ * 提供标签视图。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useTagsView = () => {
   const tagsViewStore = useTagsViewStoreWithOut()
 

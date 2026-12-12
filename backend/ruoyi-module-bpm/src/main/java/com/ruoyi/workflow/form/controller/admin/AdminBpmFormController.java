@@ -22,15 +22,33 @@ import java.util.List;
 import static com.ruoyi.common.model.CommonResult.success;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
+/**
+ * 管理端动态表单接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 动态表单")
 @RestController("bpmFormController")
 @RequestMapping("/bpm/form")
 @Validated
 public class AdminBpmFormController {
 
+    /**
+     * 动态表单服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmFormService formService;
 
+    /**
+     * 创建动态表单。
+     *
+     * @param createReqVO 管理端动态表单创建/更新
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建动态表单")
     @PreAuthorize("@ss.hasPermission('bpm:form:create')")
@@ -38,6 +56,13 @@ public class AdminBpmFormController {
         return success(formService.createForm(createReqVO));
     }
 
+    /**
+     * 更新动态表单。
+     *
+     * @param updateReqVO 管理端动态表单创建/更新
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "更新动态表单")
     @PreAuthorize("@ss.hasPermission('bpm:form:update')")
@@ -46,6 +71,13 @@ public class AdminBpmFormController {
         return success(true);
     }
 
+    /**
+     * 删除动态表单。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除动态表单")
     @Parameter(name = "id", description = "编号", required = true)
@@ -55,6 +87,13 @@ public class AdminBpmFormController {
         return success(true);
     }
 
+    /**
+     * 获取动态表单。
+     *
+     * @param id 编号
+     * @return 动态表单
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得动态表单")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -64,6 +103,12 @@ public class AdminBpmFormController {
         return success(BeanUtils.toBean(form, BpmFormRespVO.class));
     }
 
+    /**
+     * 获取动态表单的精简列表。
+     *
+     * @return 管理端动态表单列表
+     * @since 1.0.0
+     */
     @GetMapping({"/list-all-simple", "/simple-list"})
     @Operation(summary = "获得动态表单的精简列表", description = "用于表单下拉框")
     public CommonResult<List<BpmFormRespVO>> getFormSimpleList() {
@@ -72,6 +117,13 @@ public class AdminBpmFormController {
                 new BpmFormRespVO().setId(formDO.getId()).setName(formDO.getName())));
     }
 
+    /**
+     * 获取动态表单分页。
+     *
+     * @param pageVO 管理端动态表单分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得动态表单分页")
     @PreAuthorize("@ss.hasPermission('bpm:form:query')")

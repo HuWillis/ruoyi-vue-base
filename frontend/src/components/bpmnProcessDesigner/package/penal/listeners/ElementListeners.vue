@@ -259,28 +259,89 @@ import ProcessListenerDialog from './ProcessListenerDialog.vue'
 
 defineOptions({ name: 'ElementListeners' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String
 })
 const prefix = inject('prefix')
 const width = inject('width')
-const elementListenersList = ref<any[]>([]) // 监听器列表
-const listenerForm = ref<any>({}) // 监听器详情表单
-const listenerFormModelVisible = ref(false) // 监听器 编辑 侧边栏显示状态
+/**
+ * 监听器列表。
+ *
+ * @since 1.0.0
+ */
+const elementListenersList = ref<any[]>([])
+/**
+ * 监听器详情表单。
+ *
+ * @since 1.0.0
+ */
+const listenerForm = ref<any>({})
+/**
+ * 监听器 编辑 侧边栏显示状态。
+ *
+ * @since 1.0.0
+ */
+const listenerFormModelVisible = ref(false)
 const fieldsListOfListener = ref<any[]>([])
-const listenerFieldForm = ref<any>({}) // 监听器 注入字段 详情表单
-const listenerFieldFormModelVisible = ref(false) // 监听器 注入字段表单弹窗 显示状态
-const editingListenerIndex = ref(-1) // 监听器所在下标，-1 为新增
-const editingListenerFieldIndex = ref(-1) // 字段所在下标，-1 为新增
+/**
+ * 监听器 注入字段 详情表单。
+ *
+ * @since 1.0.0
+ */
+const listenerFieldForm = ref<any>({})
+/**
+ * 监听器 注入字段表单弹窗 显示状态。
+ *
+ * @since 1.0.0
+ */
+const listenerFieldFormModelVisible = ref(false)
+/**
+ * 监听器所在下标，-1 为新增。
+ *
+ * @since 1.0.0
+ */
+const editingListenerIndex = ref(-1)
+/**
+ * 字段所在下标，-1 为新增。
+ *
+ * @since 1.0.0
+ */
+const editingListenerFieldIndex = ref(-1)
 const listenerTypeObject = ref(listenerType)
 const fieldTypeObject = ref(fieldType)
 const otherExtensionList = ref()
 const bpmnElementListeners = ref()
 const listenerFormRef = ref()
 const listenerFieldFormRef = ref()
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
+/**
+ * 重新读取当前节点的监听器列表。
+ *
+ * @since 1.0.0
+ */
 const resetListenersList = () => {
   const instances = bpmnInstances()
   if (!instances || !instances.bpmnElement) return
@@ -301,7 +362,13 @@ const resetListenersList = () => {
     initListenerType(listener)
   )
 }
-// 打开 监听器详情 侧边栏
+/**
+ * 打开 监听器详情 侧边栏。
+ *
+ * @param listener - 事件监听器
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const openListenerForm = (listener, index?) => {
   // debugger
   if (listener) {
@@ -328,7 +395,13 @@ const openListenerForm = (listener, index?) => {
     }
   })
 }
-// 打开监听器字段编辑弹窗
+/**
+ * 打开监听器字段编辑弹窗。
+ *
+ * @param field - 绑定的数据字段
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const openListenerFieldForm = (field, index?) => {
   listenerFieldForm.value = field ? JSON.parse(JSON.stringify(field)) : {}
   editingListenerFieldIndex.value = field ? index : -1
@@ -339,7 +412,11 @@ const openListenerFieldForm = (field, index?) => {
     }
   })
 }
-// 保存监听器注入字段
+/**
+ * 保存监听器注入字段。
+ *
+ * @since 1.0.0
+ */
 const saveListenerFiled = async () => {
   // debugger
   let validateStatus = await listenerFieldFormRef.value.validate()
@@ -356,7 +433,12 @@ const saveListenerFiled = async () => {
     listenerFieldForm.value = {}
   })
 }
-// 移除监听器字段
+/**
+ * 移除监听器字段。
+ *
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const removeListenerField = (index) => {
   // debugger
   ElMessageBox.confirm('确认移除该字段吗？', '提示', {
@@ -369,7 +451,12 @@ const removeListenerField = (index) => {
     })
     .catch(() => console.info('操作取消'))
 }
-// 移除监听器
+/**
+ * 移除监听器。
+ *
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const removeListener = (index) => {
   ElMessageBox.confirm('确认移除该监听器吗？', '提示', {
     confirmButtonText: '确 认',
@@ -388,7 +475,11 @@ const removeListener = (index) => {
     })
     .catch(() => console.info('操作取消'))
 }
-// 保存监听器配置
+/**
+ * 保存监听器配置。
+ *
+ * @since 1.0.0
+ */
 const saveListenerConfig = async () => {
   // debugger
   let validateStatus = await listenerFormRef.value.validate()
@@ -418,11 +509,26 @@ const saveListenerConfig = async () => {
   listenerForm.value = {}
 }
 
-// 打开监听器弹窗
+/**
+ * 打开监听器弹窗。
+ *
+ * @since 1.0.0
+ */
 const processListenerDialogRef = ref()
+/**
+ * 打开流程监听器选择对话框。
+ *
+ * @since 1.0.0
+ */
 const openProcessListenerDialog = async () => {
   processListenerDialogRef.value.open('execution')
 }
+/**
+ * 应用选中的流程监听器。
+ *
+ * @param listener - 事件监听器
+ * @since 1.0.0
+ */
 const selectProcessListener = (listener) => {
   const instances = bpmnInstances()
   if (!instances || !instances.bpmnElement) return

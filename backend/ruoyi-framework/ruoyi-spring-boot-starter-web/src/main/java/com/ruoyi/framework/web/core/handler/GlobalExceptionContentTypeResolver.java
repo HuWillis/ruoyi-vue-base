@@ -13,7 +13,7 @@ import org.springframework.web.servlet.ModelAndView;
 import java.util.List;
 
 /**
- * 全局异常的 Content-Type 预处理器
+ * 全局异常的 Content-Type 预处理器。
  *
  * 问题：SSE 流式接口的 Accept 为 text/event-stream 时，{@link GlobalExceptionHandler} 返回的 {@link CommonResult}
  * 会因为内容协商失败，抛出 HttpMediaTypeNotAcceptableException 异常，最终转发到 /error 地址；
@@ -23,16 +23,24 @@ import java.util.List;
  * 解决：在 {@link GlobalExceptionHandler} 处理异常前，预设 JSON 的 Content-Type，从而跳过内容协商，统一返回 {@link CommonResult}。
  * 注意：它不处理异常，返回 null 交给后续的 HandlerExceptionResolver 继续处理
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class GlobalExceptionContentTypeResolver implements HandlerExceptionResolver {
 
     /**
-     * Jackson 可输出的 JSON 类型，与 MappingJackson2HttpMessageConverter 默认支持的类型一致
+     * Jackson 可输出的 JSON 类型，与 MappingJackson2HttpMessageConverter 默认支持的类型一致。
+     *
+     * @since 1.0.0
      */
     private static final List<MediaType> JSON_MEDIA_TYPES = List.of(
             MediaType.APPLICATION_JSON, new MediaType("application", "*+json"));
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public ModelAndView resolveException(HttpServletRequest request, HttpServletResponse response,
                                          Object handler, Exception ex) {
@@ -45,15 +53,16 @@ public class GlobalExceptionContentTypeResolver implements HandlerExceptionResol
     }
 
     /**
-     * 判断客户端是否仅接受 SSE 响应：Accept 包含 text/event-stream，且不包含 Jackson 可输出的 JSON 类型
+     * 判断客户端是否仅接受 SSE 响应：Accept 包含 text/event-stream，且不包含 Jackson 可输出的 JSON 类型。
      *
      * 1. Accept 为空或格式不正确，返回 false，保持原有的内容协商
-     * 2. Accept 包含 application/json、application/*+json（例如说 application/vnd.example+json）或通配类型，
+     * 2. Accept 包含 application/json、application/*+json（例如 application/vnd.example+json）或通配类型，
      *    返回 false，由内容协商选择对应的 JSON 类型
-     * 3. Accept 不包含 text/event-stream（例如说 text/html），返回 false，保持原有的内容协商
+     * 3. Accept 不包含 text/event-stream（例如 text/html），返回 false，保持原有的内容协商
      *
      * @param request 请求
      * @return 是否仅接受 SSE
+     * @since 1.0.0
      */
     private static boolean isAcceptSseOnly(HttpServletRequest request) {
         String accept = request.getHeader(HttpHeaders.ACCEPT);

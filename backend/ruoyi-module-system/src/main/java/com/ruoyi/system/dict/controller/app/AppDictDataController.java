@@ -21,15 +21,33 @@ import java.util.List;
 
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 应用端字典数据接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "用户 App - 字典数据")
 @RestController("appDictDataController")
 @RequestMapping("/system/dict-data")
 @Validated
 public class AppDictDataController {
 
+    /**
+     * 字典数据服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DictDataService dictDataService;
 
+    /**
+     * 根据字典类型查询字典数据信息。
+     *
+     * @param type 字典类型
+     * @return 应用端字典数据信息 列表
+     * @since 1.0.0
+     */
     @GetMapping("/type")
     @Operation(summary = "根据字典类型查询字典数据信息")
     @Parameter(name = "type", description = "字典类型", required = true, example = "common_status")

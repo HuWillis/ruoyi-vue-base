@@ -20,31 +20,57 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 审批人为空 {@link BpmTaskCandidateStrategy} 实现类
+ * 审批人为空 {@link BpmTaskCandidateStrategy} 实现类。
  *
- * @author kyle
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 public class BpmTaskCandidateAssignEmptyStrategy implements BpmTaskCandidateStrategy {
 
+    /**
+     * 流程定义接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 延迟加载，避免循环依赖
     private BpmProcessDefinitionService processDefinitionService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmTaskCandidateStrategyEnum getStrategy() {
         return BpmTaskCandidateStrategyEnum.ASSIGN_EMPTY;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validateParam(String param) {
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<Long> calculateUsersByTask(DelegateExecution execution, String param) {
         return getCandidateUsers(execution.getProcessDefinitionId(), execution.getCurrentFlowElement());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<Long> calculateUsersByActivity(BpmnModel bpmnModel, String activityId, String param,
                                               Long startUserId, String processDefinitionId, Map<String, Object> processVariables) {
@@ -52,6 +78,14 @@ public class BpmTaskCandidateAssignEmptyStrategy implements BpmTaskCandidateStra
         return getCandidateUsers(processDefinitionId, flowElement);
     }
 
+    /**
+     * 获取候选人用户。
+     *
+     * @param processDefinitionId 流程定义编号
+     * @param flowElement 连线元素
+     * @return 匹配记录集合
+     * @since 1.0.0
+     */
     private Set<Long> getCandidateUsers(String processDefinitionId, FlowElement flowElement) {
         // 情况一：指定人员审批
         Integer assignEmptyHandlerType = BpmnModelUtils.parseAssignEmptyHandlerType(flowElement);

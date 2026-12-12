@@ -28,10 +28,35 @@ import { ProcessExpressionApi, ProcessExpressionVO } from '@/api/bpm/processExpr
 /** BPM 流程 表单 */
 defineOptions({ name: 'ProcessExpressionDialog' })
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const loading = ref(true) // 列表的加载中
-const list = ref<ProcessExpressionVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref<ProcessExpressionVO[]>([])
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -39,7 +64,12 @@ const queryParams = reactive({
   status: CommonStatusEnum.ENABLE
 })
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param type - 类型标识
+ * @since 1.0.0
+ */
 const open = (type: string) => {
   queryParams.pageNo = 1
   queryParams.type = type
@@ -48,7 +78,11 @@ const open = (type: string) => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -60,8 +94,18 @@ const getList = async () => {
   }
 }
 
-/** 提交表单 */
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['success', 'select']) // 定义 success/select 事件，用于操作成功后的回调
+/**
+ * 向父组件发送 select 事件。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const select = async (row: ProcessExpressionVO) => {
   dialogVisible.value = false
   // 发送操作成功的事件

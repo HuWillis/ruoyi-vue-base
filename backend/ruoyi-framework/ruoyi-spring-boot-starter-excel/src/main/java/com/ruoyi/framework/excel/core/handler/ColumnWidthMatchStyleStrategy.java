@@ -16,19 +16,35 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Excel 自适应列宽处理器
+ * Excel 自适应列宽处理器。
  *
  * 相比 {@link LongestMatchColumnWidthStyleStrategy} 来说，额外处理了 DATE 类型！
  *
  * @see <a href="https://github.com/YunaiV/yudao-cloud/pull/196/">添加自适应列宽处理器，并替换默认列宽策略</a>
- * @author hmb
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class ColumnWidthMatchStyleStrategy extends AbstractColumnWidthStyleStrategy {
 
+    /**
+     * 最大列宽度。
+     *
+     * @since 1.0.0
+     */
     private static final int MAX_COLUMN_WIDTH = 255;
 
+    /**
+     * 缓存实例。
+     *
+     * @since 1.0.0
+     */
     private final Map<Integer, Map<Integer, Integer>> cache = MapUtils.newHashMapWithExpectedSize(8);
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void setColumnWidth(WriteSheetHolder writeSheetHolder, List<WriteCellData<?>> cellDataList, Cell cell,
                                   Head head, Integer relativeRowIndex, Boolean isHead) {
@@ -53,6 +69,15 @@ public class ColumnWidthMatchStyleStrategy extends AbstractColumnWidthStyleStrat
         }
     }
 
+    /**
+     * 读取数据长度。
+     *
+     * @param cellDataList 单元格数据列表
+     * @param cell 单元格
+     * @param isHead 当前行是否为表头
+     * @return 数据长度
+     * @since 1.0.0
+     */
     @SuppressWarnings("EnhancedSwitchMigration")
     private Integer dataLength(List<WriteCellData<?>> cellDataList, Cell cell, Boolean isHead) {
         if (isHead) {

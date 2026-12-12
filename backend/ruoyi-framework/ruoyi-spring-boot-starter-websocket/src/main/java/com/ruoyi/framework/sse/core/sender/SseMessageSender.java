@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * SSE 消息的发送器，只在 ruoyi.sse.enable=true 时存在
+ * SSE 消息的发送器，只在 ruoyi.sse.enable=true 时存在。
  *
  * 1. 发送：补全 eventId、租户、时间后，调用 {@link #doPublish(SseMessage)}；
  *    local 直接本节点投递，Redis、RocketMQ、Kafka、RabbitMQ 先广播，各节点消费后调用 {@link #deliver(SseMessage)}
@@ -25,22 +25,40 @@ import java.util.Objects;
  *    隔离：消息租户不为空时，只投递给同租户的连接；
  *    失败：发送失败立即移除连接，等待发送锁超时则跳过本条，连续失败达到上限后断开
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public abstract class SseMessageSender {
 
+    /**
+     * 维护已建立的会话及其用户关联。
+     *
+     * @since 1.0.0
+     */
     private final SseEmitterSessionManager sessionManager;
 
     /**
-     * 等待发送锁的超时时间，单位：毫秒
+     * 等待发送锁的超时时间，单位：毫秒。
+     *
+     * @since 1.0.0
      */
     private final long sendTimeoutMillis;
     /**
-     * 连续发送失败多少次后断开
+     * 连续发送失败多少次后断开。
+     *
+     * @since 1.0.0
      */
     private final int maxSendFailures;
 
+    /**
+     * 创建 SseMessageSender 实例并初始化会话管理器、发送超时时间（毫秒）
+     *
+     * @param sessionManager SSE 连接管理器
+     * @param sendTimeoutMillis 发送超时时间（毫秒）
+     * @param maxSendFailures 允许的最大发送失败次数
+     * @since 1.0.0
+     */
     public SseMessageSender(SseEmitterSessionManager sessionManager, long sendTimeoutMillis, int maxSendFailures) {
         this.sessionManager = sessionManager;
         this.sendTimeoutMillis = sendTimeoutMillis;
@@ -48,53 +66,81 @@ public abstract class SseMessageSender {
     }
 
     /**
-     * 发送消息给指定用户
+     * 发送消息给指定用户。
      *
      * @param userType 用户类型
      * @param userId 用户编号
      * @param messageType 消息类型，作为 SSE 的 event 名
      * @param messageContent 消息内容，JSON 格式
+     * @since 1.0.0
      */
     public void send(Integer userType, Long userId, String messageType, String messageContent) {
         send(null, userType, userId, messageType, messageContent);
     }
 
     /**
-     * 发送消息给指定用户类型
+     * 发送消息给指定用户类型。
      *
      * @param userType 用户类型
      * @param messageType 消息类型，作为 SSE 的 event 名
      * @param messageContent 消息内容，JSON 格式
+     * @since 1.0.0
      */
     public void send(Integer userType, String messageType, String messageContent) {
         send(null, userType, null, messageType, messageContent);
     }
 
     /**
-     * 发送消息给指定 SSE 连接
+     * 发送消息给指定 SSE 连接。
      *
      * @param connectionId SSE 连接编号，以 sse: 开头
      * @param messageType 消息类型，作为 SSE 的 event 名
      * @param messageContent 消息内容，JSON 格式
+     * @since 1.0.0
      */
     public void send(String connectionId, String messageType, String messageContent) {
         send(connectionId, null, null, messageType, messageContent);
     }
 
+    /**
+     * 序列化对象并发送消息。
+     *
+     * @param userType 用户类型
+     * @param userId 用户编号
+     * @param messageType 消息类型
+     * @param messageContent 消息内容
+     * @since 1.0.0
+     */
     public void sendObject(Integer userType, Long userId, String messageType, Object messageContent) {
         send(userType, userId, messageType, JsonUtils.toJsonString(messageContent));
     }
 
+    /**
+     * 序列化对象并发送消息。
+     *
+     * @param userType 用户类型
+     * @param messageType 消息类型
+     * @param messageContent 消息内容
+     * @since 1.0.0
+     */
     public void sendObject(Integer userType, String messageType, Object messageContent) {
         send(userType, messageType, JsonUtils.toJsonString(messageContent));
     }
 
+    /**
+     * 序列化对象并发送消息。
+     *
+     * @param connectionId 连接编号
+     * @param messageType 消息类型
+     * @param messageContent 消息内容
+     * @since 1.0.0
+     */
     public void sendObject(String connectionId, String messageType, Object messageContent) {
         send(connectionId, messageType, JsonUtils.toJsonString(messageContent));
     }
 
     /**
-     * 发送消息
+     * 发送消息。
      *
      * @param connectionId SSE 连接编号，可为空
      * @param userType 用户类型
@@ -102,6 +148,7 @@ public abstract class SseMessageSender {
      * @param messageType 消息类型
      * @param messageContent 消息内容，JSON 格式
      * @return 事件编号
+     * @since 1.0.0
      */
     public String send(String connectionId, Integer userType, Long userId,
                        String messageType, String messageContent) {
@@ -114,20 +161,22 @@ public abstract class SseMessageSender {
     }
 
     /**
-     * 执行发布：local 直接调用 {@link #deliver(SseMessage)}；Redis、RocketMQ、Kafka、RabbitMQ 广播到集群
+     * 执行发布：local 直接调用 {@link #deliver(SseMessage)}；Redis、RocketMQ、Kafka、RabbitMQ 广播到集群。
      *
      * @param message 消息
+     * @since 1.0.0
      */
     protected abstract void doPublish(SseMessage message);
 
     // ==================== 本节点投递 ====================
 
     /**
-     * 投递消息到本节点的 SSE 连接
+     * 投递消息到本节点的 SSE 连接。
      *
      * local 直接调用；Redis、RocketMQ、Kafka、RabbitMQ 的 Consumer 消费广播消息后调用
      *
      * @param message 消息
+     * @since 1.0.0
      */
     public void deliver(SseMessage message) {
         // 1. 获得连接列表
@@ -146,6 +195,13 @@ public abstract class SseMessageSender {
         }
     }
 
+    /**
+     * 执行发送。
+     *
+     * @param connection 连接实例
+     * @param message 消息内容
+     * @since 1.0.0
+     */
     private void doSend(SseConnection connection, SseMessage message) {
         SseConnection.SendResult result = connection.send(SseEventEncoder.encodeMessage(message), sendTimeoutMillis);
         if (result == SseConnection.SendResult.SUCCESS) {
@@ -166,6 +222,13 @@ public abstract class SseMessageSender {
         }
     }
 
+    /**
+     * 获取连接列表。
+     *
+     * @param message 消息内容
+     * @return SSE 连接列表
+     * @since 1.0.0
+     */
     private List<SseConnection> getConnectionList(SseMessage message) {
         Long tenantId = message.getTenantId();
         // 情况一：指定连接

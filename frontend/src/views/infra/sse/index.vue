@@ -157,25 +157,114 @@ const BUSINESS_EVENTS = [DEMO_EVENT, 'notice-push']
 /** 系统事件：连接、关闭、异常 */
 const SYSTEM_EVENTS = ['connected', 'close', 'error']
 
-type SseEventItem = { id: string; kind: string; time: string; eventId: string; text: string }
+/**
+ * SSE事件项。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
+type SseEventItem = {
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
+  id: string
+  /**
+   * 分类标识。
+   *
+   * @since 1.0.0
+   */
+  kind: string
+  /**
+   * 时间。
+   *
+   * @since 1.0.0
+   */
+  time: string
+  /**
+   * 事件编号。
+   *
+   * @since 1.0.0
+   */
+  eventId: string
+  /**
+   * 显示文本。
+   *
+   * @since 1.0.0
+   */
+  text: string
+}
+/**
+ * SSE状态。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type SseStatus = 'CLOSED' | 'CONNECTING' | 'OPEN' | 'RECONNECTING'
 
 const message = useMessage() // 消息弹窗
 
-const ssePath = ref('/infra/sse') // SSE 接口路径前缀
-const heartbeatInterval = ref(25000) // 心跳间隔，单位：毫秒
-const retryInterval = ref(5000) // 重连间隔，单位：毫秒
+/**
+ * SSE 接口路径前缀。
+ *
+ * @since 1.0.0
+ */
+const ssePath = ref('/infra/sse')
+/**
+ * 心跳间隔，单位：毫秒。
+ *
+ * @since 1.0.0
+ */
+const heartbeatInterval = ref(25000)
+/**
+ * 重连间隔，单位：毫秒。
+ *
+ * @since 1.0.0
+ */
+const retryInterval = ref(5000)
 
-const status = ref<SseStatus>('CLOSED') // 连接状态
+/**
+ * 连接状态。
+ *
+ * @since 1.0.0
+ */
+const status = ref<SseStatus>('CLOSED')
 const connected = computed(() => status.value === 'OPEN')
-const connectionId = ref('') // 服务端分配的连接编号，用于主动关闭
-const openedAt = ref<number>() // 本次连接建立的时间
-const reconnectCount = ref(0) // 自动重连次数
-const now = ref(Date.now()) // 当前时间，用于计算连接时长
+/**
+ * 服务端分配的连接编号，用于主动关闭。
+ *
+ * @since 1.0.0
+ */
+const connectionId = ref('')
+/**
+ * 本次连接建立的时间。
+ *
+ * @since 1.0.0
+ */
+const openedAt = ref<number>()
+/**
+ * 自动重连次数。
+ *
+ * @since 1.0.0
+ */
+const reconnectCount = ref(0)
+/**
+ * 当前时间，用于计算连接时长。
+ *
+ * @since 1.0.0
+ */
+const now = ref(Date.now())
 let timer: ReturnType<typeof setInterval> | undefined
 
 /** 客户端编号：每个标签页一个，保存在 sessionStorage，同一标签页重连时服务端替换旧连接 */
 const CLIENT_ID_KEY = 'yudao.sse.client-id'
+/**
+ * 获取客户端标识。
+ *
+ * @returns 客户端标识
+ * @since 1.0.0
+ */
 const getClientId = () => {
   let id = sessionStorage.getItem(CLIENT_ID_KEY)
   if (!id || !/^[\w-]{1,64}$/.test(id)) {
@@ -191,14 +280,22 @@ const server = computed(
   () =>
     `${import.meta.env.VITE_BASE_URL}${ssePath.value}/connect?clientId=${clientId}&token=${encodeURIComponent(refreshToken)}`
 )
-/** 展示用的服务地址：令牌只保留首尾 4 位 */
+/**
+ * 展示用的服务地址：令牌只保留首尾 4 位。
+ *
+ * @since 1.0.0
+ */
 const maskedServer = computed(() => {
   const token = refreshToken || ''
   const masked = token.length > 8 ? `${token.slice(0, 4)}****${token.slice(-4)}` : '****'
   return server.value.replace(encodeURIComponent(token), masked)
 })
 
-/** 连接状态的展示：文案、标签颜色、圆点颜色、操作提示 */
+/**
+ * 连接状态的展示：文案、标签颜色、圆点颜色、操作提示。
+ *
+ * @since 1.0.0
+ */
 const statusMeta = computed(() => {
   switch (status.value) {
     case 'OPEN':
@@ -232,7 +329,11 @@ const statusMeta = computed(() => {
   }
 })
 
-/** 连接时长，格式 HH:mm:ss */
+/**
+ * 连接时长，格式 HH:mm:ss。
+ *
+ * @since 1.0.0
+ */
 const duration = computed(() => {
   if (!connected.value || !openedAt.value) {
     return '-'
@@ -242,7 +343,11 @@ const duration = computed(() => {
   return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`
 })
 
-/** 状态栏 */
+/**
+ * 状态栏。
+ *
+ * @since 1.0.0
+ */
 const statusItems = computed(() => [
   {
     label: '连接状态',
@@ -263,7 +368,11 @@ const statusItems = computed(() => [
   { label: '已连接时长', value: duration.value, class: '' }
 ])
 
-/** 事件流 */
+/**
+ * 事件流。
+ *
+ * @since 1.0.0
+ */
 const events = ref<SseEventItem[]>([]) // 最新的在前
 const filter = ref<'all' | 'business' | 'system'>('all')
 const businessCount = computed(
@@ -278,6 +387,14 @@ const filteredEvents = computed(() => {
   }
   return events.value
 })
+/**
+ * 追加新元素。
+ *
+ * @param kind - 分类标识
+ * @param text - 显示文本
+ * @param eventId - 事件编号
+ * @since 1.0.0
+ */
 const append = (kind: string, text: string, eventId = '') => {
   events.value.unshift({
     id: `${Date.now()}-${Math.random()}`,
@@ -288,7 +405,13 @@ const append = (kind: string, text: string, eventId = '') => {
   })
 }
 
-/** 事件标签的颜色 */
+/**
+ * 事件标签的颜色。
+ *
+ * @param kind - 分类标识
+ * @returns 事件标签的颜色
+ * @since 1.0.0
+ */
 const getEventTagType = (kind: string) => {
   if (kind === 'error' || kind === 'close') {
     return 'danger'
@@ -299,7 +422,12 @@ const getEventTagType = (kind: string) => {
   return 'primary'
 }
 
-/** 解析 JSON，失败时返回 undefined */
+/**
+ * 解析 JSON，失败时返回 undefined。
+ *
+ * @param text - 显示文本
+ * @since 1.0.0
+ */
 const parseJson = (text?: string) => {
   try {
     return text ? JSON.parse(text) : undefined
@@ -308,14 +436,24 @@ const parseJson = (text?: string) => {
   }
 }
 
-/** 处理 connected 事件 */
+/**
+ * 处理 connected 事件。
+ *
+ * @param event - 触发操作的事件
+ * @since 1.0.0
+ */
 const handleConnected = (event: MessageEvent) => {
   const data = parseJson(event.data) || {}
   connectionId.value = data.connectionId || ''
   append('connected', `连接成功，connectionId：${connectionId.value}`)
 }
 
-/** 处理 close 事件：reconnect=false 时（TOKEN_INVALID、REPLACED、CLIENT_CLOSE）停止重连 */
+/**
+ * 处理 close 事件：reconnect=false 时（TOKEN_INVALID、REPLACED、CLIENT_CLOSE）停止重连。
+ *
+ * @param event - 触发操作的事件
+ * @since 1.0.0
+ */
 const handleClose = (event: MessageEvent) => {
   const data = parseJson(event.data) || {}
   append('close', `${data.message || data.reason}（${data.reason}）`)
@@ -326,6 +464,12 @@ const handleClose = (event: MessageEvent) => {
 
 /** 处理业务事件：data 与 WebSocket 一致，为 {type, content, eventId, timestamp} */
 const receivedEventIds: string[] = [] // 最近收到的 eventId
+/**
+ * 处理业务事件。
+ *
+ * @param event - 触发操作的事件
+ * @since 1.0.0
+ */
 const handleBusinessEvent = (event: MessageEvent) => {
   const data = parseJson(event.data)
   if (!data) {
@@ -353,8 +497,17 @@ const handleBusinessEvent = (event: MessageEvent) => {
   append(event.type, text, eventId)
 }
 
-/** 关闭本地的 EventSource，停止自动重连 */
+/**
+ * 关闭本地的 EventSource，停止自动重连。
+ *
+ * @since 1.0.0
+ */
 const source = shallowRef<EventSource>()
+/**
+ * 关闭来源对象。
+ *
+ * @since 1.0.0
+ */
 const closeSource = () => {
   source.value?.close()
   source.value = undefined
@@ -363,7 +516,11 @@ const closeSource = () => {
   openedAt.value = undefined
 }
 
-/** 开启连接 */
+/**
+ * 开启连接。
+ *
+ * @since 1.0.0
+ */
 const connect = () => {
   closeSource()
   reconnectCount.value = 0
@@ -399,7 +556,11 @@ const connect = () => {
   }
 }
 
-/** 关闭连接：先关闭本地连接，再通知服务端释放 */
+/**
+ * 关闭连接：先关闭本地连接，再通知服务端释放。
+ *
+ * @since 1.0.0
+ */
 const disconnect = async () => {
   const id = connectionId.value
   closeSource()
@@ -409,10 +570,24 @@ const disconnect = async () => {
   append('close', '已主动关闭连接')
 }
 
-/** 发送测试事件 */
+/**
+ * 发送测试事件。
+ *
+ * @since 1.0.0
+ */
 const sendText = ref('hello sse') // 发送内容
-const toUserId = ref<number>() // 接收人，为空时群发
+/**
+ * 接收人，为空时群发。
+ *
+ * @since 1.0.0
+ */
+const toUserId = ref<number>()
 const sending = ref(false)
+/**
+ * 发送示例。
+ *
+ * @since 1.0.0
+ */
 const sendDemo = async () => {
   sending.value = true
   try {
@@ -423,7 +598,11 @@ const sendDemo = async () => {
   }
 }
 
-/** 初始化：读取 SSE 配置、用户列表 */
+/**
+ * 初始化：读取 SSE 配置、用户列表。
+ *
+ * @since 1.0.0
+ */
 const userList = ref<UserApi.UserVO[]>([])
 onMounted(async () => {
   timer = setInterval(() => (now.value = Date.now()), 1000)

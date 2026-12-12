@@ -8,7 +8,8 @@ import org.springframework.amqp.rabbit.annotation.*;
 /**
  * {@link SseMessage} 的 RabbitMQ 广播消息的消费者，投递到本节点的 SSE 连接
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @RabbitListener(
         bindings = @QueueBinding(
@@ -28,8 +29,19 @@ import org.springframework.amqp.rabbit.annotation.*;
 @RequiredArgsConstructor
 public class RabbitMQSseMessageConsumer {
 
+    /**
+     * RabbitMQSSE消息发送器。
+     *
+     * @since 1.0.0
+     */
     private final RabbitMQSseMessageSender rabbitMQSseMessageSender;
 
+    /**
+     * 接收并处理推送的消息。
+     *
+     * @param message 消息内容
+     * @since 1.0.0
+     */
     @RabbitHandler
     public void onMessage(SseMessage message) {
         rabbitMQSseMessageSender.deliver(message);

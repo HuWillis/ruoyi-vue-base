@@ -70,11 +70,26 @@ defineOptions({
   name: 'SimpleProcessModel'
 })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
     required: true
   },
+  /**
+   * 是否为只读状态。
+   *
+   * @since 1.0.0
+   */
   readonly: {
     type: Boolean,
     required: false,
@@ -83,6 +98,11 @@ const props = defineProps({
 })
 
 const emits = defineEmits<{
+  /**
+   * 保存。
+   *
+   * @since 1.0.0
+   */
   save: [node: SimpleFlowNode | undefined]
 }>()
 
@@ -91,7 +111,11 @@ const processNodeTree = useWatchNode(props)
 provide('readonly', props.readonly)
 
 // TODO 可优化：拖拽有点卡顿
-/** 拖拽、放大缩小等操作 */
+/**
+ * 拖拽、放大缩小等操作。
+ *
+ * @since 1.0.0
+ */
 let scaleValue = ref(100)
 const MAX_SCALE_VALUE = 200
 const MIN_SCALE_VALUE = 50
@@ -103,14 +127,30 @@ const currentY = ref(0)
 const initialX = ref(0)
 const initialY = ref(0)
 
+/**
+ * 更新 GrabCursor 配置。
+ *
+ * @since 1.0.0
+ */
 const setGrabCursor = () => {
   document.body.style.cursor = 'grab'
 }
 
+/**
+ * 恢复默认光标。
+ *
+ * @since 1.0.0
+ */
 const resetCursor = () => {
   document.body.style.cursor = 'default'
 }
 
+/**
+ * 启动拖动。
+ *
+ * @param e - 触发操作的事件
+ * @since 1.0.0
+ */
 const startDrag = (e: MouseEvent) => {
   isDragging.value = true
   startX.value = e.clientX - currentX.value
@@ -118,6 +158,12 @@ const startDrag = (e: MouseEvent) => {
   setGrabCursor() // 设置小手光标
 }
 
+/**
+ * 响应拖动。
+ *
+ * @param e - 触发操作的事件
+ * @since 1.0.0
+ */
 const onDrag = (e: MouseEvent) => {
   if (!isDragging.value) return
   e.preventDefault() // 禁用文本选择
@@ -129,11 +175,21 @@ const onDrag = (e: MouseEvent) => {
   })
 }
 
+/**
+ * 停止拖动。
+ *
+ * @since 1.0.0
+ */
 const stopDrag = () => {
   isDragging.value = false
   resetCursor() // 重置光标
 }
 
+/**
+ * 放大画布。
+ *
+ * @since 1.0.0
+ */
 const zoomIn = () => {
   if (scaleValue.value == MAX_SCALE_VALUE) {
     return
@@ -141,6 +197,11 @@ const zoomIn = () => {
   scaleValue.value += 10
 }
 
+/**
+ * 缩小画布。
+ *
+ * @since 1.0.0
+ */
 const zoomOut = () => {
   if (scaleValue.value == MIN_SCALE_VALUE) {
     return
@@ -148,19 +209,40 @@ const zoomOut = () => {
   scaleValue.value -= 10
 }
 
+/**
+ * 恢复流程画布的缩放比例。
+ *
+ * @since 1.0.0
+ */
 const processReZoom = () => {
   scaleValue.value = 100
 }
 
+/**
+ * 将视图恢复到初始位置。
+ *
+ * @since 1.0.0
+ */
 const resetPosition = () => {
   currentX.value = initialX.value
   currentY.value = initialY.value
 }
 
-/** 校验节点设置 */
+/**
+ * 校验节点设置。
+ *
+ * @since 1.0.0
+ */
 const errorDialogVisible = ref(false)
 let errorNodes: SimpleFlowNode[] = []
 
+/**
+ * 校验当前节点。
+ *
+ * @param node - 当前节点
+ * @param errorNodes - 错误节点
+ * @since 1.0.0
+ */
 const validateNode = (node: SimpleFlowNode | undefined, errorNodes: SimpleFlowNode[]) => {
   if (node) {
     const { type, showText, conditionNodes } = node
@@ -199,7 +281,11 @@ const validateNode = (node: SimpleFlowNode | undefined, errorNodes: SimpleFlowNo
   }
 }
 
-/** 获取当前流程数据 */
+/**
+ * 获取当前流程数据。
+ *
+ * @since 1.0.0
+ */
 const getCurrentFlowData = async () => {
   try {
     errorNodes = []
@@ -219,18 +305,40 @@ defineExpose({
   getCurrentFlowData
 })
 
-/** 导出 JSON */
+/**
+ * 导出 JSON。
+ *
+ * @since 1.0.0
+ */
 const exportJson = () => {
   download.json(new Blob([JSON.stringify(processNodeTree.value)]), 'model.json')
 }
 
-/** 导入 JSON */
+/**
+ * 导入 JSON。
+ *
+ * @since 1.0.0
+ */
 const refFile = ref()
-/** 导入后自增，作为 ProcessNodeTree 的 key，强制重新挂载以保证画布刷新 */
+/**
+ * 导入后自增，作为 ProcessNodeTree 的 key，强制重新挂载以保证画布刷新。
+ *
+ * @since 1.0.0
+ */
 const importKey = ref(0)
+/**
+ * 导入JSON文本。
+ *
+ * @since 1.0.0
+ */
 const importJson = () => {
   refFile.value.click()
 }
+/**
+ * 导入本地文件。
+ *
+ * @since 1.0.0
+ */
 const importLocalFile = () => {
   const file = refFile.value.files[0]
   // 清空 input 的 value，否则再次选择同一个文件时 change 事件不会触发

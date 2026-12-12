@@ -59,6 +59,11 @@ const { t } = useI18n()
 const userStore = useUserStore()
 const userInfo = ref({} as ProfileVO)
 
+/**
+ * 获取用户信息。
+ *
+ * @since 1.0.0
+ */
 const getUserInfo = async () => {
   const users = await getUserProfile()
   userInfo.value = users

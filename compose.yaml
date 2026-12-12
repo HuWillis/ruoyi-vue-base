@@ -1,5 +1,8 @@
+# 启动本地 MySQL 与 Redis，环境变量由本地初始化脚本准备。
+# @since 1.0.0
 name: ruoyi-vue-base
 services:
+  # 提供本地业务库，首次初始化使用挂载目录中的 SQL。
   mysql:
     image: mysql:8.0
     environment:
@@ -7,31 +10,38 @@ services:
       MYSQL_USER: ${DB_USERNAME:?Run scripts/init-local.py first}
       MYSQL_PASSWORD: ${DB_PASSWORD:?Run scripts/init-local.py first}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run scripts/init-local.py first}
+    # 将容器内数据库端口映射到宿主机，后端连接使用宿主机端口。
     ports:
       - '127.0.0.1:13326:3306'
+    # 分开挂载持久化数据和初始化脚本。已有数据卷不会重新执行初始化脚本。
     volumes:
       - mysql-data:/var/lib/mysql
       - ./.local/mysql-init:/docker-entrypoint-initdb.d:ro
     command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
+    # 通过容器内的数据库客户端确认服务已可响应。
     healthcheck:
       test: ['CMD-SHELL', 'MYSQL_PWD="$${MYSQL_ROOT_PASSWORD}" mysqladmin ping -h 127.0.0.1 -u root --silent']
       interval: 5s
       timeout: 5s
       retries: 30
+  # 本地缓存与会话存储，连接参数与后端共用本地环境配置。
   redis:
     image: ${REDIS_IMAGE:-redis:7.4-alpine}
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Run scripts/init-local.py first}
+    # 将缓存服务映射到宿主机，客户端需使用对应的映射端口。
     ports:
       - '127.0.0.1:16389:6379'
     command: ['sh', '-c', 'exec redis-server --appendonly yes --requirepass "$${REDIS_PASSWORD}"']
     volumes:
       - redis-data:/data
+    # 通过 Redis 探活命令判断服务是否就绪。
     healthcheck:
       test: ['CMD-SHELL', 'REDISCLI_AUTH="$${REDIS_PASSWORD}" redis-cli ping']
       interval: 5s
       timeout: 3s
       retries: 10
+# 持久化本地服务数据，重建容器时复用已有卷。
 volumes:
   mysql-data:
   redis-data:

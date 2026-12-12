@@ -29,30 +29,56 @@ import static cn.hutool.core.collection.CollUtil.findOne;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 社交应用的 API 实现类
+ * 社交应用的跨模块接口实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class SocialClientApiImpl implements SocialClientApi {
 
+    /**
+     * 社交应用服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SocialClientService socialClientService;
+    /**
+     * 第三方用户服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SocialUserService socialUserService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String getAuthorizeUrl(Integer socialType, Integer userType, String redirectUri) {
         return socialClientService.getAuthorizeUrl(socialType, userType, redirectUri);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<Integer> getAvailableSocialTypeList(Integer userType) {
         return socialClientService.getAvailableSocialTypeList(userType);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SocialWxJsapiSignatureRespDTO createWxMpJsapiSignature(Integer userType, String url) {
         WxJsapiSignature signature = socialClientService.createWxMpJsapiSignature(userType, url);
@@ -61,23 +87,43 @@ public class SocialClientApiImpl implements SocialClientApi {
 
     //======================= 微信小程序独有 =======================
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SocialWxPhoneNumberInfoRespDTO getWxMaPhoneNumberInfo(Integer userType, String phoneCode) {
         WxMaPhoneNumberInfo info = socialClientService.getWxMaPhoneNumberInfo(userType, phoneCode);
         return BeanUtils.toBean(info, SocialWxPhoneNumberInfoRespDTO.class);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public byte[] getWxaQrcode(SocialWxQrcodeReqDTO reqVO) {
         return socialClientService.getWxaQrcode(reqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<SocialWxaSubscribeTemplateRespDTO> getWxaSubscribeTemplateList(Integer userType) {
         List<TemplateInfo> list = socialClientService.getSubscribeTemplateList(userType);
         return convertList(list, item -> BeanUtils.toBean(item, SocialWxaSubscribeTemplateRespDTO.class).setId(item.getPriTmplId()));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void sendWxaSubscribeMessage(SocialWxaSubscribeMessageSendReqDTO reqDTO) {
         // 1.1 获得订阅模版列表

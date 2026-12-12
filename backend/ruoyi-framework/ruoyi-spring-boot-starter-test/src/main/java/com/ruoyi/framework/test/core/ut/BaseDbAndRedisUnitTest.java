@@ -18,17 +18,24 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 
 /**
- * 依赖内存 DB + Redis 的单元测试
+ * 依赖内存 DB + Redis 的单元测试。
  *
  * 相比 {@link BaseDbUnitTest} 来说，额外增加了内存 Redis
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, classes = BaseDbAndRedisUnitTest.Application.class)
 @ActiveProfiles("unit-test") // 设置使用 application-unit-test 配置文件
 @Sql(scripts = "/sql/clean.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD) // 每个单元测试结束后，清理 DB
 public class BaseDbAndRedisUnitTest {
 
+    /**
+     * 供 BaseDbAndRedisUnitTest 验证Application行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Import({
             // DB 配置类
             RuoyiDataSourceAutoConfiguration.class, // 自己的 DB 配置类

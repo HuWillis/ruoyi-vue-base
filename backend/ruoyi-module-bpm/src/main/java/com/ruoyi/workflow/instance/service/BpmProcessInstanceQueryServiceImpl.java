@@ -80,7 +80,8 @@ import static java.util.Collections.singletonList;
 import static org.flowable.bpmn.constants.BpmnXMLConstants.*;
 
 /**
- * 流程实例【读】Service 实现类
+ * 流程实例【读】Service 实现类。
+ *
  * <p>
  * ProcessDefinition & ProcessInstance & Execution & Task 的关系：
  * 1. <a href="https://blog.csdn.net/bobozai86/article/details/105210414" />
@@ -90,34 +91,75 @@ import static org.flowable.bpmn.constants.BpmnXMLConstants.*;
  * <p>
  * 简单来说，前者 = 历史 + 运行中的流程实例，后者仅是运行中的流程实例
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQueryService {
 
+    /**
+     * 查询和操作运行中的流程实例。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RuntimeService runtimeService;
+    /**
+     * 查询历史流程实例和任务记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private HistoryService historyService;
 
+    /**
+     * 流程定义接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessDefinitionService processDefinitionService;
+    /**
+     * 流程任务实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 避免循环依赖
     private BpmTaskQueryService taskQueryService;
 
+    /**
+     * 后台用户跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserApi adminUserApi;
+    /**
+     * 部门跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DeptApi deptApi;
 
+    /**
+     * 根据节点配置选择候选人计算策略。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskCandidateInvoker taskCandidateInvoker;
 
     // ========== Query 查询相关方法 ==========
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public ProcessInstance getProcessInstance(String id) {
         return runtimeService.createProcessInstanceQuery()
@@ -126,17 +168,32 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
                 .singleResult();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<ProcessInstance> getProcessInstances(Set<String> ids) {
         return runtimeService.createProcessInstanceQuery().processInstanceIds(ids).includeProcessVariables().list();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public HistoricProcessInstance getHistoricProcessInstance(String id) {
         return historyService.createHistoricProcessInstanceQuery().processInstanceId(id).includeProcessVariables()
                 .singleResult();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<HistoricProcessInstance> getHistoricProcessInstances(Set<String> ids) {
         return historyService.createHistoricProcessInstanceQuery().processInstanceIds(ids).includeProcessVariables()
@@ -144,15 +201,16 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
     }
 
     /**
-     * 获得当前登录用户的表单字段权限
+     * 获取当前登录用户的表单字段权限。
      *
-     * @param loginUserId     当前登录用户编号
-     * @param bpmnModel       流程模型
-     * @param reqVO           审批详情请求
+     * @param loginUserId 当前登录用户编号
+     * @param bpmnModel 流程模型
+     * @param reqVO 审批详情请求
      * @param processInstance 流程实例；为 null 时，表示流程未发起
-     * @param todoTask        当前登录用户的待办任务
-     * @param revisionTask    当前登录用户的退回修改中的任务
+     * @param todoTask 当前登录用户的待办任务
+     * @param revisionTask 当前登录用户的退回修改中的任务
      * @return 表单字段权限
+     * @since 1.0.0
      */
     private Map<String, String> getFormFieldsPermission(Long loginUserId, BpmnModel bpmnModel,
                                                         BpmApprovalDetailReqVO reqVO,
@@ -199,17 +257,19 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
     }
 
     /**
-     * 获得用户在指定流程实例中，办理过的任务所在的节点编号
+     * 获取用户在指定流程实例中，办理过的任务所在的节点编号。
+     *
      * <p>
      * 1. 优先，传递的 taskId 任务
      * 2. 其次，传递的 taskId 是该流程实例中退回修改过的任务（即【待我修改】的链接），但不是该用户办理的任务时，
      *    使用该用户最近审批通过的任务，见 {@link #getMyApprovedTaskDefinitionKey(Long, String)}。
      *    例如说：修改链接过期、或者重新提交后，避免看到之前隐藏的字段
      *
-     * @param userId            用户编号
-     * @param taskId            任务编号
+     * @param userId 用户编号
+     * @param taskId 任务编号
      * @param processInstanceId 流程实例编号
      * @return 节点编号；任务不存在、不属于该流程实例，或者找不到该用户办理的任务时，返回 null
+     * @since 1.0.0
      */
     private String getMyHistoricTaskDefinitionKey(Long userId, String taskId, String processInstanceId) {
         if (StrUtil.isEmpty(taskId)) {
@@ -232,13 +292,15 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
     }
 
     /**
-     * 获得用户在指定流程实例中，最近审批通过的任务所在的节点编号
+     * 获取用户在指定流程实例中，最近审批通过的任务所在的节点编号。
+     *
      * <p>
      * 只使用审批通过的任务：被取消、退回的任务，没有提交过表单；排除加签的子任务，它们与父任务共用节点
      *
-     * @param userId            用户编号
+     * @param userId 用户编号
      * @param processInstanceId 流程实例编号
      * @return 节点编号；没有时，返回 null
+     * @since 1.0.0
      */
     private String getMyApprovedTaskDefinitionKey(Long userId, String processInstanceId) {
         // 最近：按审批完成时间（endTime）最大；时间相同时，按编号排序，保证稳定。不按创建时间，因为先创建的任务可能后审批
@@ -252,10 +314,11 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
     }
 
     /**
-     * 将表单字段权限中的“可编辑”降级为“只读”
+     * 将表单字段权限中的“可编辑”降级为“只读”。
      *
      * @param fieldsPermission 表单字段权限
      * @return 表单字段权限
+     * @since 1.0.0
      */
     private static Map<String, String> downgradeWritePermission(Map<String, String> fieldsPermission) {
         if (CollUtil.isEmpty(fieldsPermission)) {
@@ -265,11 +328,23 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
         return fieldsPermission;
     }
 
+    /**
+     * 将表单字段的写权限降级。
+     *
+     * @param permission 权限标识
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String downgradeWritePermission(String permission) {
         return String.valueOf(BpmFieldPermissionEnum.WRITE.getPermission()).equals(permission)
                 ? String.valueOf(BpmFieldPermissionEnum.READ.getPermission()) : permission;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmApprovalDetailRespVO getApprovalDetail(Long loginUserId, BpmApprovalDetailReqVO reqVO) {
         // 1.1 从 reqVO 中，读取公共变量
@@ -366,6 +441,11 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
                 processInstanceStatus, endActivityNodes, runActivityNodes, simulateActivityNodes, todoTask, revisionTask);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<ActivityNode> getNextApprovalNodes(Long loginUserId, BpmApprovalDetailReqVO reqVO) {
         // 1.1 校验任务存在，且是当前用户的
@@ -424,6 +504,11 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
         return nextActivityNodes;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("unchecked")
     public PageResult<HistoricProcessInstance> getProcessInstancePage(Long userId,
@@ -470,22 +555,23 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
         if (processInstanceCount == 0) {
             return PageResult.empty(processInstanceCount);
         }
-        // 2.2 查询列表
         List<HistoricProcessInstance> processInstanceList = processInstanceQuery.listPage(PageUtils.getStart(pageReqVO),
                 pageReqVO.getPageSize());
         return new PageResult<>(processInstanceList, processInstanceCount);
     }
 
     /**
-     * 构建表单字段的查询条件，均通过 Flowable 的流程变量条件，在数据库中查询
+     * 构建表单字段的查询条件，均通过 Flowable 的流程变量条件，在数据库中查询。
+     *
      * <p>
      * 1. 值为标量时，按全等匹配
      * 2. 值为 {op, value} 时，按 op 查询，见 {@link BpmProcessInstanceFormFieldQueryTypeEnum}。范围的两端均包含，其中一端为空时只限制另一端
      * 补充说明：值、范围的两端都为空时，不进行筛选
      *
      * @param query 流程实例查询
-     * @param key   表单字段
+     * @param key 表单字段
      * @param value 查询值
+     * @since 1.0.0
      */
     @SuppressWarnings("unchecked")
     private static void buildFormFieldQuery(HistoricProcessInstanceQuery query, String key, Object value) {
@@ -546,7 +632,12 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
     }
 
     /**
-     * 解析表单字段的范围查询值：必须是 [开始, 结束]；为空时，返回 null，表示不进行筛选
+     * 解析表单字段的范围查询值：必须是 [开始, 结束]；为空时，返回 null，表示不进行筛选。
+     *
+     * @param key 键
+     * @param value 值
+     * @return 匹配记录列表
+     * @since 1.0.0
      */
     private static List<?> parseFormFieldRange(String key, Object value) {
         if (value == null) {
@@ -559,15 +650,17 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
     }
 
     /**
-     * 添加表单字段的数字边界条件
+     * 添加表单字段的数字边界条件。
+     *
      * <p>
      * 表单的数字，经 JSON 反序列化后为 Integer、Long、Double，Flowable 分别存储为 integer、long、double 类型的变量，
      * 并且只比较相同类型的变量。所以，通过 or 匹配任一类型；每个流程实例的同一字段只有一个变量，所以上、下边界的 or 组合后，即为该变量在范围内
      *
      * @param query 流程实例查询
-     * @param key   表单字段
+     * @param key 表单字段
      * @param value 边界值
      * @param lower 是否为下边界
+     * @since 1.0.0
      */
     private static void addFormFieldNumberBound(HistoricProcessInstanceQuery query, String key,
                                                 BigDecimal value, boolean lower) {
@@ -593,7 +686,12 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
     }
 
     /**
-     * 解析表单字段的日期区间：只支持 yyyy-MM-dd 格式；为空时，返回 null
+     * 解析表单字段的日期区间：只支持 yyyy-MM-dd 格式；为空时，返回 null。
+     *
+     * @param key 键
+     * @param date 日期
+     * @return 表单字段的日期区间：只支持 yyyy-MM-dd 格式；为空时，返回 null，未匹配时为 null
+     * @since 1.0.0
      */
     private static LocalDate parseFormFieldDate(String key, Object date) {
         if (StrUtil.isBlankIfStr(date)) {
@@ -609,9 +707,25 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
     }
 
     /**
-     * 拼接审批详情的最终数据
+     * 拼接审批详情的最终数据。
+     *
      * <p>
      * 主要是，拼接审批人的用户信息、部门信息
+     *
+     * @param loginUserId 登录用户编号
+     * @param reqVO 管理端审批详情
+     * @param bpmnModel BPMN模型
+     * @param processDefinition 流程定义
+     * @param processDefinitionInfo BPM 流程定义的扩展信息
+     * @param processInstance 流程实例
+     * @param processInstanceStatus 流程实例状态
+     * @param endApprovalNodeInfos 参与处理的元素集合
+     * @param runningApprovalNodeInfos 参与处理的元素集合
+     * @param simulateApprovalNodeInfos 参与处理的元素集合
+     * @param todoTask 管理端流程任务
+     * @param revisionTask 流程任务
+     * @return 管理端审批详情
+     * @since 1.0.0
      */
     private BpmApprovalDetailRespVO buildApprovalDetail(Long loginUserId,
                                                         BpmApprovalDetailReqVO reqVO,
@@ -636,7 +750,6 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
         Map<String, String> formFieldsPermission = getFormFieldsPermission(loginUserId, bpmnModel, reqVO,
                 processInstance, todoTask, revisionTask);
 
-        // 3. 拼接数据
         BpmApprovalDetailRespVO respVO = BpmProcessInstanceConvert.INSTANCE.buildApprovalDetail(bpmnModel, processDefinition,
                 processDefinitionInfo, processInstance,
                 processInstanceStatus, approveNodes, todoTask, formFieldsPermission, userMap, deptMap);
@@ -648,7 +761,17 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
     }
 
     /**
-     * 获得【已结束】的活动节点们
+     * 获取【已结束】的活动节点们。
+     *
+     * @param startUserId 发起人编号
+     * @param bpmnModel BPMN模型
+     * @param processDefinitionInfo BPM 流程定义的扩展信息
+     * @param historicProcessInstance 历史流程实例
+     * @param processInstanceStatus 流程实例状态
+     * @param activities 活动
+     * @param tasks 任务
+     * @return 活动节点信息列表
+     * @since 1.0.0
      */
     private List<ActivityNode> getEndActivityNodeList(Long startUserId, BpmnModel bpmnModel,
                                                       BpmProcessDefinitionInfoDO processDefinitionInfo,
@@ -736,7 +859,11 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
     }
 
     /**
-     * 获取结束节点的状态
+     * 获取结束节点的状态。
+     *
+     * @param task 任务信息
+     * @return 结束节点的状态
+     * @since 1.0.0
      */
     private Integer getEndActivityNodeStatus(HistoricTaskInstance task) {
         Integer status = FlowableUtils.getTaskStatus(task);
@@ -748,7 +875,16 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
     }
 
     /**
-     * 获得【进行中】的活动节点们
+     * 获取【进行中】的活动节点们。
+     *
+     * @param startUserId 发起人编号
+     * @param bpmnModel BPMN模型
+     * @param processDefinition 流程定义
+     * @param processVariables 流程变量
+     * @param activities 活动
+     * @param tasks 任务
+     * @return 活动节点信息列表
+     * @since 1.0.0
      */
     private List<ActivityNode> getRunApproveNodeList(Long startUserId,
                                                      BpmnModel bpmnModel,
@@ -825,7 +961,17 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
     }
 
     /**
-     * 获得【预测（未来）】的活动节点们
+     * 获取【预测（未来）】的活动节点们。
+     *
+     * @param startUserId 发起人编号
+     * @param bpmnModel BPMN模型
+     * @param processDefinitionInfo BPM 流程定义的扩展信息
+     * @param processVariables 流程变量
+     * @param activities 活动
+     * @param needSimulateTaskDefKeysByReturn 参与处理的元素集合
+     * @param simulateAfterRunningNodes 是否推演运行节点之后的流程
+     * @return 活动节点信息列表
+     * @since 1.0.0
      */
     private List<ActivityNode> getSimulateApproveNodeList(Long startUserId, BpmnModel bpmnModel,
                                                           BpmProcessDefinitionInfoDO processDefinitionInfo,
@@ -870,13 +1016,23 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
     }
 
     /**
-     * 获得手工退回、审批超时【自动跳转】过的 SIMPLE 流程实例，【预测（未来）】的活动节点们
+     * 获取手工退回、审批超时【自动跳转】过的 SIMPLE 流程实例，【预测（未来）】的活动节点们。
+     *
      * <p>
      * 跨条件分支跳转后，流程实例不再按流程变量从头执行：从头预测会展示已经绕过的节点，漏掉跳转目标之后的节点；
      * 退回、往回跳过已经执行的节点（包括并行分支）时，它们会因为执行过而不展示。所以，只按实际进行中的节点预测它们之后的节点，
      * 见 {@link SimpleModelUtils#simulateProcessAfterNodes}。这些节点都会再次执行，所以即使执行过，也需要展示
      * <p>
-     * 进行中的节点都不在模型中时（例如说，数据异常），无法可靠预测，不展示未来的节点，避免展示错误的分支
+     * 进行中的节点都不在模型中时（例如，数据异常），无法可靠预测，不展示未来的节点，避免展示错误的分支
+     *
+     * @param startUserId 发起人编号
+     * @param bpmnModel BPMN模型
+     * @param processDefinitionInfo BPM 流程定义的扩展信息
+     * @param processVariables 流程变量
+     * @param activities 活动
+     * @param simpleModel 管理端仿钉钉流程设计模型节点
+     * @return 活动节点信息列表
+     * @since 1.0.0
      */
     private List<ActivityNode> getSimulateApproveNodeListAfterRunningNodes(Long startUserId, BpmnModel bpmnModel,
                                                                           BpmProcessDefinitionInfoDO processDefinitionInfo,
@@ -901,6 +1057,19 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
                 runningActivityIds, needSimulateTaskDefKeys));
     }
 
+    /**
+     * 推演简易流程模型中尚未执行的审批节点。
+     *
+     * @param startUserId 发起人编号
+     * @param bpmnModel BPMN模型
+     * @param processDefinitionInfo BPM 流程定义的扩展信息
+     * @param processVariables 流程变量
+     * @param node 管理端仿钉钉流程设计模型节点
+     * @param runActivityIds 运行活动编号集合
+     * @param needSimulateTaskDefKeysByReturn 参与处理的元素集合
+     * @return 不运行审批节点For精简，未匹配时为 null
+     * @since 1.0.0
+     */
     private ActivityNode buildNotRunApproveNodeForSimple(Long startUserId, BpmnModel bpmnModel,
                                                          BpmProcessDefinitionInfoDO processDefinitionInfo, Map<String, Object> processVariables,
                                                          BpmSimpleModelNodeVO node, Set<String> runActivityIds,
@@ -951,6 +1120,20 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
         return null;
     }
 
+    /**
+     * 构建不运行审批节点ForBPMN。
+     *
+     * @param startUserId 发起人编号
+     * @param bpmnModel BPMN模型
+     * @param flowElements 参与处理的元素集合
+     * @param processDefinitionInfo BPM 流程定义的扩展信息
+     * @param processVariables 流程变量
+     * @param node 流程节点
+     * @param runActivityIds 运行活动编号集合
+     * @param needSimulateTaskDefKeysByReturn 参与处理的元素集合
+     * @return 不运行审批节点ForBPMN，未匹配时为 null
+     * @since 1.0.0
+     */
     private ActivityNode buildNotRunApproveNodeForBpmn(Long startUserId, BpmnModel bpmnModel, List<FlowElement> flowElements,
                                                        BpmProcessDefinitionInfoDO processDefinitionInfo,
                                                        Map<String, Object> processVariables,
@@ -996,6 +1179,17 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
         return null;
     }
 
+    /**
+     * 获取任务候选人用户列表。
+     *
+     * @param bpmnModel BPMN模型
+     * @param activityId 活动节点编号
+     * @param startUserId 发起人编号
+     * @param processDefinitionId 流程定义编号
+     * @param processVariables 流程变量
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     private List<Long> getTaskCandidateUserList(BpmnModel bpmnModel, String activityId,
                                                 Long startUserId, String processDefinitionId, Map<String, Object> processVariables) {
         Set<Long> userIds = taskCandidateInvoker.calculateUsersByActivity(bpmnModel, activityId,
@@ -1003,6 +1197,11 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
         return new ArrayList<>(userIds);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmProcessInstanceBpmnModelViewRespVO getProcessInstanceBpmnModelView(String id) {
         // 1.1 获得流程实例

@@ -39,31 +39,62 @@ defineOptions({
   name: 'SimpleProcessDesigner'
 })
 
-const emits = defineEmits(['success']) // 保存成功事件
+/**
+ * 保存成功事件。
+ *
+ * @since 1.0.0
+ */
+const emits = defineEmits(['success'])
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 模型名称。
+   *
+   * @since 1.0.0
+   */
   modelName: {
     type: String,
     required: false
   },
-  // 流程表单 ID
+  /**
+   * 流程表单 ID。
+   *
+   * @since 1.0.0
+   */
   modelFormId: {
     type: Number,
     required: false,
     default: undefined
   },
-  // 表单类型
+  /**
+   * 表单类型。
+   *
+   * @since 1.0.0
+   */
   modelFormType: {
     type: Number,
     required: false,
     default: BpmModelFormType.NORMAL
   },
-  // 可发起流程的人员编号
+  /**
+   * 可发起流程的人员编号。
+   *
+   * @since 1.0.0
+   */
   startUserIds: {
     type: Array,
     required: false
   },
-  // 可发起流程的部门编号
+  /**
+   * 可发起流程的部门编号。
+   *
+   * @since 1.0.0
+   */
   startDeptIds: {
     type: Array,
     required: false
@@ -71,6 +102,11 @@ const props = defineProps({
 })
 
 const processData = inject('processData') as Ref
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
 const loading = ref(false)
 const formFields = ref<string[]>([])
 const formType = ref(props.modelFormType)
@@ -98,12 +134,37 @@ watch(
   { immediate: true }
 )
 
-const roleOptions = ref<RoleApi.RoleVO[]>([]) // 角色列表
-const postOptions = ref<PostApi.PostVO[]>([]) // 岗位列表
-const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
-const deptOptions = ref<DeptApi.DeptVO[]>([]) // 部门列表
+/**
+ * 角色列表。
+ *
+ * @since 1.0.0
+ */
+const roleOptions = ref<RoleApi.RoleVO[]>([])
+/**
+ * 岗位列表。
+ *
+ * @since 1.0.0
+ */
+const postOptions = ref<PostApi.PostVO[]>([])
+/**
+ * 用户列表。
+ *
+ * @since 1.0.0
+ */
+const userOptions = ref<UserApi.UserVO[]>([])
+/**
+ * 部门列表。
+ *
+ * @since 1.0.0
+ */
+const deptOptions = ref<DeptApi.DeptVO[]>([])
 const deptTreeOptions = ref()
-const userGroupOptions = ref<UserGroupApi.UserGroupVO[]>([]) // 用户组列表
+/**
+ * 用户组列表。
+ *
+ * @since 1.0.0
+ */
+const userGroupOptions = ref<UserGroupApi.UserGroupVO[]>([])
 
 provide('formFields', formFields)
 provide('formType', formType)
@@ -123,7 +184,11 @@ provide('processNodeTree', processNodeTree)
 const errorDialogVisible = ref(false)
 let errorNodes: SimpleFlowNode[] = []
 
-// 添加更新模型的方法
+/**
+ * 添加更新模型的方法。
+ *
+ * @since 1.0.0
+ */
 const updateModel = () => {
   if (!processNodeTree.value) {
     processNodeTree.value = {
@@ -141,6 +206,12 @@ const updateModel = () => {
   }
 }
 
+/**
+ * 保存精简连线模型。
+ *
+ * @param simpleModelNode - 精简模型节点
+ * @since 1.0.0
+ */
 const saveSimpleFlowModel = async (simpleModelNode: SimpleFlowNode) => {
   if (!simpleModelNode) {
     return
@@ -156,7 +227,13 @@ const saveSimpleFlowModel = async (simpleModelNode: SimpleFlowNode) => {
   }
 }
 
-// 校验节点设置。 暂时以 showText 为空 未节点错误配置
+/**
+ * 校验节点设置。 暂时以 showText 为空 未节点错误配置。
+ *
+ * @param node - 当前节点
+ * @param errorNodes - 错误节点
+ * @since 1.0.0
+ */
 const validateNode = (node: SimpleFlowNode | undefined, errorNodes: SimpleFlowNode[]) => {
   if (node) {
     const { type, showText, conditionNodes } = node

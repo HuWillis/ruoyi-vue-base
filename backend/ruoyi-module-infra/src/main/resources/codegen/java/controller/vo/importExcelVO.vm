@@ -21,7 +21,10 @@ import ${converterClassName};
 #end
 
 /**
- * ${table.classComment} Excel 导入 VO
+ * ${table.classComment}导入表格的行数据
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Data
 @Builder
@@ -32,14 +35,19 @@ public class ${sceneEnum.prefixClass}${table.className}ImportExcelVO {
 ## 逐个处理字段
 #foreach ($column in $columns)
 #if (${column.createOperation})
+    /**
+     * ${column.columnComment}。
+     *
+     * @since 1.0.0
+     */
 #if ($codegenHelper.isCollection($column))## 集合字段：设置数据字典时，使用 MultiDictConvert 双向转换
     @ExcelProperty(value = "${column.columnComment}", converter = ${codegenHelper.getExcelConverter($column)}.class)
 #if ("$!column.dictType" != "")
-    @DictFormat("${column.dictType}") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat("${column.dictType}")
 #end
 #elseif ("$!column.dictType" != "")
     @ExcelProperty(value = "${column.columnComment}", converter = DictConvert.class)
-    @DictFormat("${column.dictType}") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat("${column.dictType}")
 #else
     @ExcelProperty("${column.columnComment}")
 #end

@@ -27,51 +27,72 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
- * OAuth2.0 Client Service 实现类
+ * OAuth2.0 Client服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class OAuth2ClientServiceImpl implements OAuth2ClientService {
 
+    /**
+     * OAuth2 客户端数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2ClientMapper oauth2ClientMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createOAuth2Client(OAuth2ClientSaveReqVO createReqVO) {
         validateClientIdExists(null, createReqVO.getClientId());
-        // 插入
         OAuth2ClientDO client = BeanUtils.toBean(createReqVO, OAuth2ClientDO.class);
         oauth2ClientMapper.insert(client);
         return client.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.OAUTH_CLIENT,
             allEntries = true) // allEntries 清空所有缓存，因为可能修改到 clientId 字段，不好清理
     public void updateOAuth2Client(OAuth2ClientSaveReqVO updateReqVO) {
-        // 校验存在
         validateOAuth2ClientExists(updateReqVO.getId());
         // 校验 Client 未被占用
         validateClientIdExists(updateReqVO.getId(), updateReqVO.getClientId());
 
-        // 更新
         OAuth2ClientDO updateObj = BeanUtils.toBean(updateReqVO, OAuth2ClientDO.class);
         oauth2ClientMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.OAUTH_CLIENT,
             allEntries = true) // allEntries 清空所有缓存，因为 id 不是直接的缓存 key，不好清理
     public void deleteOAuth2Client(Long id) {
-        // 校验存在
         validateOAuth2ClientExists(id);
-        // 删除
         oauth2ClientMapper.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.OAUTH_CLIENT,
             allEntries = true) // allEntries 清空所有缓存，因为 id 不是直接的缓存 key，不好清理
@@ -79,12 +100,25 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
         oauth2ClientMapper.deleteByIds(ids);
     }
 
+    /**
+     * 校验OAuth2客户端是否存在。
+     *
+     * @param id 编号
+     * @since 1.0.0
+     */
     private void validateOAuth2ClientExists(Long id) {
         if (oauth2ClientMapper.selectById(id) == null) {
             throw exception(OAUTH2_CLIENT_NOT_EXISTS);
         }
     }
 
+    /**
+     * 校验客户端编号是否存在。
+     *
+     * @param id 编号
+     * @param clientId 客户端标识
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateClientIdExists(Long id, String clientId) {
         OAuth2ClientDO client = oauth2ClientMapper.selectByClientId(clientId);
@@ -100,11 +134,21 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public OAuth2ClientDO getOAuth2Client(Long id) {
         return oauth2ClientMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Cacheable(cacheNames = RedisKeyConstants.OAUTH_CLIENT, key = "#clientId",
             unless = "#result == null")
@@ -112,11 +156,21 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
         return oauth2ClientMapper.selectByClientId(clientId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<OAuth2ClientDO> getOAuth2ClientPage(OAuth2ClientPageReqVO pageReqVO) {
         return oauth2ClientMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public OAuth2ClientDO validOAuthClientFromCache(String clientId, String clientSecret, String authorizedGrantType,
                                                     Collection<String> scopes, String redirectUri) {
@@ -150,9 +204,10 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
     }
 
     /**
-     * 获得自身的代理对象，解决 AOP 生效问题
+     * 获取自身的代理对象，解决 AOP 生效问题。
      *
      * @return 自己
+     * @since 1.0.0
      */
     private OAuth2ClientServiceImpl getSelf() {
         return SpringUtil.getBean(getClass());

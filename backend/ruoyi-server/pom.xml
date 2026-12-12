@@ -21,31 +21,34 @@
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
+        <!-- 接入用户、部门、权限和租户服务。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-module-system</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 接入配置管理、文件存储、定时任务与代码生成。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-module-infra</artifactId>
             <version>${revision}</version>
         </dependency>
 
+        <!-- 接入流程建模、实例流转与审批任务。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-module-bpm</artifactId>
             <version>${revision}</version>
         </dependency>
 
-        <!-- spring boot 配置所需依赖 -->
+        <!-- 编译时生成配置属性元数据供 IDE 提示。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
         </dependency>
 
-        <!-- 服务保障相关 -->
+        <!-- 为请求提供限流与幂等控制。 @since 1.0.0 -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-spring-boot-starter-protection</artifactId>

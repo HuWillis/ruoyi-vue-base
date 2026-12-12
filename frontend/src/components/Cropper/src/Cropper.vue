@@ -11,24 +11,106 @@ import { useDebounceFn } from '@vueuse/core'
 
 defineOptions({ name: 'Cropper' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 源数据。
+   *
+   * @since 1.0.0
+   */
   src: { type: String, default: '' },
+  /**
+   * 图片无法加载时的替代文本。
+   *
+   * @since 1.0.0
+   */
   alt: { type: String, default: '' },
+  /**
+   * 是否使用圆形显示。
+   *
+   * @since 1.0.0
+   */
   circled: { type: Boolean, default: false },
+  /**
+   * 实际时间预览。
+   *
+   * @since 1.0.0
+   */
   realTimePreview: { type: Boolean, default: true },
-  // 只返回原图坐标、不生成裁剪图片；坐标按未旋转、未斜切的图片换算
+  /**
+   * 只返回原图坐标、不生成裁剪图片；坐标按未旋转、未斜切的图片换算。
+   *
+   * @since 1.0.0
+   */
   coordinatesOnly: { type: Boolean, default: false },
+  /**
+   * 切面比例。
+   *
+   * @since 1.0.0
+   */
   aspectRatio: { type: Number, default: 1 },
+  /**
+   * 是否允许对图片执行变换操作。
+   *
+   * @since 1.0.0
+   */
   transformable: { type: Boolean, default: true },
+  /**
+   * 显示高度。
+   *
+   * @since 1.0.0
+   */
   height: { type: String, default: '360px' },
+  /**
+   * 资源跨域加载方式。
+   *
+   * @since 1.0.0
+   */
   crossorigin: {
     type: String as PropType<'' | 'anonymous' | 'use-credentials' | undefined>,
     default: undefined
   },
-  imageStyle: { type: Object as PropType<CSSProperties>, default: () => ({}) },
-  options: { type: Object as PropType<Record<string, any>>, default: () => ({}) }
+  /**
+   * 图片样式。
+   *
+   * @since 1.0.0
+   */
+  imageStyle: {
+    type: Object as PropType<CSSProperties>,
+    /**
+     * 为 imageStyle 提供未传入属性时的默认值。
+     *
+     * @returns 独立的空对象
+     * @since 1.0.0
+     */
+    default: () => ({})
+  },
+  /**
+   * 可选项列表。
+   *
+   * @since 1.0.0
+   */
+  options: {
+    type: Object as PropType<Record<string, any>>,
+    /**
+     * 为 options 提供未传入属性时的默认值。
+     *
+     * @returns 独立的空对象
+     * @since 1.0.0
+     */
+    default: () => ({})
+  }
 })
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['cropend', 'ready', 'cropendError'])
 const attrs = useAttrs()
 const imgElRef = ref<HTMLImageElement>()
@@ -52,6 +134,11 @@ onUnmounted(() => {
   cropper.value?.destroy()
 })
 
+/**
+ * 初始化当前组件所需的数据。
+ *
+ * @since 1.0.0
+ */
 async function init() {
   const imgEl = unref(imgElRef)
   const containerEl = unref(containerRef)
@@ -93,12 +180,20 @@ async function init() {
   }
 }
 
-// Real-time display preview
+/**
+ * 更新裁剪区域的预览内容。
+ *
+ * @since 1.0.0
+ */
 function realTimeCroppered() {
   props.realTimePreview && croppered()
 }
 
-// event: return base64 and width and height information after cropping
+/**
+ * 向父组件发送 cropend 事件。
+ *
+ * @since 1.0.0
+ */
 async function croppered() {
   if (!cropper.value) return
 
@@ -137,7 +232,13 @@ async function croppered() {
 }
 
 // 将选区坐标转换为原图坐标：取选区与图片的交集，无交集时返回空区域
-// 注意：按图片显示区域等比换算，适用于未旋转、未斜切的图片（缩放、平移不影响）
+/**
+ * 注意：按图片显示区域等比换算，适用于未旋转、未斜切的图片（缩放、平移不影响）
+ *
+ * @param selection - 选中的内容
+ * @returns 注意：按图片显示区域等比换算，适用于未旋转、未斜切的图片（缩放、平移不影响）
+ * @since 1.0.0
+ */
 function getSourceImageCoordinates(selection: HTMLElement) {
   const cropperImage = cropper.value?.getCropperImage()
   if (!cropperImage) return { x: 0, y: 0, width: 0, height: 0 }
@@ -171,7 +272,13 @@ function getSourceImageCoordinates(selection: HTMLElement) {
   }
 }
 
-// Get a circular picture canvas
+/**
+ * 读取 RoundedCanvas 信息。
+ *
+ * @param sourceCanvas - 源画布
+ * @returns  RoundedCanvas 信息
+ * @since 1.0.0
+ */
 function getRoundedCanvas(sourceCanvas: HTMLCanvasElement) {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('2d')!

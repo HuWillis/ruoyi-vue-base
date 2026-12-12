@@ -6,7 +6,13 @@
 
 // ========== 错误脱敏 ==========
 
-/** 生成可写入控制台的错误描述：去掉其中的地址，避免泄露带签名或 token 的文件链接 */
+/**
+ * 生成可写入控制台的错误描述：去掉其中的地址，避免泄露带签名或 token 的文件链接。
+ *
+ * @param error - 错误信息
+ * @returns 生成可写入控制台的错误描述：去掉其中的地址，避免泄露带签名或 token 的文件链接的结果
+ * @since 1.0.0
+ */
 export const describeErrorSafely = (error: unknown) => {
   const text = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
   return text.replace(/\b(?:https?|blob|data):[^\s"'()<>]+/gi, '[url]').slice(0, 300)
@@ -14,20 +20,50 @@ export const describeErrorSafely = (error: unknown) => {
 
 // ========== 预览参数与文件类型 ==========
 
-/** 自定义下载：由调用方重新校验权限并发起下载，viewer 不再下载内存中的副本 */
+/**
+ * 自定义下载：由调用方重新校验权限并发起下载，viewer 不再下载内存中的副本。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export type FilePreviewDownloadHandler = () => void | Promise<void>
 
-/** 文件预览公共参数，供 FilePreviewDialog.open 使用 */
+/**
+ * 文件预览公共参数，供 FilePreviewDialog.open 使用。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface FilePreviewOptions {
-  /** 文件地址，需可被浏览器直接 fetch（公开地址或后端签发的临时地址） */
+  /**
+   * 文件地址，需可被浏览器直接 fetch（公开地址或后端签发的临时地址）
+   *
+   * @since 1.0.0
+   */
   url: string
-  /** 文件名称，用于弹窗标题、类型识别和下载文件名 */
+  /**
+   * 文件名称，用于弹窗标题、类型识别和下载文件名。
+   *
+   * @since 1.0.0
+   */
   fileName?: string
-  /** 文件类型，支持扩展名（如 docx）或 MIME（如 application/pdf） */
+  /**
+   * 文件类型，支持扩展名（如 docx）或 MIME（如 application/pdf）
+   *
+   * @since 1.0.0
+   */
   fileType?: string
-  /** 是否允许下载、打印、导出 HTML，缺省不允许 */
+  /**
+   * 是否允许下载、打印、导出 HTML，缺省不允许。
+   *
+   * @since 1.0.0
+   */
   downloadable?: boolean
-  /** 自定义下载，仅在 downloadable 为 true 时生效；缺省使用 viewer 内置下载 */
+  /**
+   * 自定义下载，仅在 downloadable 为 true 时生效；缺省使用 viewer 内置下载。
+   *
+   * @since 1.0.0
+   */
   downloadHandler?: FilePreviewDownloadHandler
 }
 
@@ -81,7 +117,13 @@ const MIME_EXTENSIONS: Record<string, string> = {
   'audio/mp4': 'm4a'
 }
 
-/** 从文件名或地址中截取扩展名，忽略查询参数和锚点 */
+/**
+ * 从文件名或地址中截取扩展名，忽略查询参数和锚点。
+ *
+ * @param value - 当前取值
+ * @returns 从文件名或地址中截取扩展名，忽略查询参数和锚点
+ * @since 1.0.0
+ */
 const getExtension = (value?: string) => {
   const path = (value || '').split(/[?#]/)[0]
   const name = path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1)
@@ -95,10 +137,15 @@ const getExtension = (value?: string) => {
 }
 
 /**
- * 解析文件扩展名
- *
+ * 解析文件扩展名。
  * 优先级：扩展名形式的 fileType > 文件名 > MIME 映射 > 地址。
  * 都无法识别时返回空字符串，交给 viewer 自行识别并展示不支持提示。
+ *
+ * @param fileName - 文件名
+ * @param fileType - 文件类型
+ * @param url - 访问地址
+ * @returns 解析文件扩展名的结果
+ * @since 1.0.0
  */
 export const resolveFileExtension = (fileName?: string, fileType?: string, url?: string) => {
   const declaredType = (fileType || '').trim().toLowerCase().replace(/^\./, '')
@@ -109,7 +156,15 @@ export const resolveFileExtension = (fileName?: string, fileType?: string, url?:
   return getExtension(fileName) || MIME_EXTENSIONS[mimeType] || getExtension(url)
 }
 
-/** 解析展示和下载使用的文件名：缺少扩展名时补齐，避免下载文件无法打开 */
+/**
+ * 解析展示和下载使用的文件名：缺少扩展名时补齐，避免下载文件无法打开。
+ *
+ * @param extension - 扩展
+ * @param fileName - 文件名
+ * @param url - 访问地址
+ * @returns 解析展示和下载使用的文件名：缺少扩展名时补齐，避免下载文件无法打开的结果
+ * @since 1.0.0
+ */
 export const resolveFileName = (extension: string, fileName?: string, url?: string) => {
   const urlPath = (url || '').split(/[?#]/)[0]
   let name = (fileName || '').trim()
@@ -168,8 +223,20 @@ export const FILE_PREVIEW_MESSAGES = {
   }
 }
 
+/**
+ * 文件预览消息。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export type FilePreviewMessages = (typeof FILE_PREVIEW_MESSAGES)['zh-CN']
 
-/** 按项目语言获取提示文案 */
+/**
+ * 按项目语言获取提示文案。
+ *
+ * @param lang - 语言标识
+ * @returns 按项目语言获取提示文案
+ * @since 1.0.0
+ */
 export const getFilePreviewMessages = (lang?: string): FilePreviewMessages =>
   lang === 'en' ? FILE_PREVIEW_MESSAGES.en : FILE_PREVIEW_MESSAGES['zh-CN']

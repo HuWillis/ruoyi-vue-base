@@ -141,6 +141,11 @@ const smsVO = reactive({
 })
 const mobileCodeTimer = ref(0)
 const redirect = ref<string>('')
+/**
+ * 请求发送短信验证码。
+ *
+ * @since 1.0.0
+ */
 const getSmsCode = async () => {
   await getTenantId()
   smsVO.smsCode.mobile = loginData.loginForm.mobileNumber
@@ -165,14 +170,22 @@ watch(
     immediate: true
   }
 )
-// 获取租户 ID
+/**
+ * 读取当前租户编号。
+ *
+ * @since 1.0.0
+ */
 const getTenantId = async () => {
   if (loginData.tenantEnable === 'true') {
     const res = await getTenantIdByName(loginData.loginForm.tenantName)
     setTenantId(res)
   }
 }
-// 登录
+/**
+ * 登录。
+ *
+ * @since 1.0.0
+ */
 const signIn = async () => {
   await getTenantId()
   const data = await validForm()

@@ -36,18 +36,58 @@ import { useCache } from '@/hooks/web/useCache'
 
 defineOptions({ name: 'TableColumnSetting', inheritAttrs: false })
 
+/**
+ * 表格列的展示和取值规则。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface TableColumn {
+  /**
+   * 界面显示的标签。
+   *
+   * @since 1.0.0
+   */
   label: string
+  /**
+   * 属性名。
+   *
+   * @since 1.0.0
+   */
   prop: string
+  /**
+   * 是否可见。
+   *
+   * @since 1.0.0
+   */
   visible?: boolean
 }
 
 const props = withDefaults(
   defineProps<{
+    /**
+     * 表格列配置。
+     *
+     * @since 1.0.0
+     */
     columns: TableColumn[]
+    /**
+     * 按钮文字。
+     *
+     * @since 1.0.0
+     */
     buttonText?: string
+    /**
+     * 抽屉展开尺寸。
+     *
+     * @since 1.0.0
+     */
     drawerSize?: string | number
-    /** 列展示的本地存储 Key；不传时只在当前页面内生效 */
+    /**
+     * 列展示的本地存储 Key；不传时只在当前页面内生效。
+     *
+     * @since 1.0.0
+     */
     storageKey?: string
   }>(),
   {
@@ -62,7 +102,12 @@ const STORAGE_KEY_PREFIX = 'tableColumnSetting:'
 const checkedColumns = ref<string[]>([])
 const drawerVisible = ref(false)
 
-/** 获得已保存的列展示，按列 prop 记录是否展示；存储不可用或内容无效时返回 undefined */
+/**
+ * 获得已保存的列展示，按列 prop 记录是否展示；存储不可用或内容无效时返回 undefined。
+ *
+ * @returns 已保存的列展示，按列 prop 记录是否展示；存储不可用或内容无效时返回 undefined
+ * @since 1.0.0
+ */
 const getSavedColumns = (): Record<string, boolean> | undefined => {
   if (!props.storageKey) {
     return undefined
@@ -75,7 +120,11 @@ const getSavedColumns = (): Record<string, boolean> | undefined => {
   }
 }
 
-/** 加载列展示：已保存的列按保存的设置，新增的列按自身默认 */
+/**
+ * 加载列展示：已保存的列按保存的设置，新增的列按自身默认。
+ *
+ * @since 1.0.0
+ */
 const load = () => {
   const savedColumns = getSavedColumns()
   checkedColumns.value = props.columns
@@ -86,7 +135,11 @@ const load = () => {
     .map((column) => column.prop)
 }
 
-/** 保存列展示：只保存当前列，已不存在的列不再保留 */
+/**
+ * 保存列展示：只保存当前列，已不存在的列不再保留。
+ *
+ * @since 1.0.0
+ */
 const save = () => {
   if (!props.storageKey) {
     return
@@ -101,7 +154,11 @@ const save = () => {
   }
 }
 
-/** 重置列展示，并清除已保存的设置 */
+/**
+ * 重置列展示，并清除已保存的设置。
+ *
+ * @since 1.0.0
+ */
 const reset = () => {
   checkedColumns.value = props.columns
     .filter((column) => column.visible !== false)
@@ -116,7 +173,13 @@ const reset = () => {
   }
 }
 
-/** 判断列是否展示 */
+/**
+ * 判断列是否展示。
+ *
+ * @param prop - 属性名
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isVisible = (prop: string) => checkedColumns.value.includes(prop)
 
 // 只在列集合或存储 Key 变化时重新加载，列名随模型等变化时保留已调整的列展示；加载只读取，不写入存储

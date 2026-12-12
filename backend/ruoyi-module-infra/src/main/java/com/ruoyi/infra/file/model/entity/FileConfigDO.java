@@ -22,9 +22,10 @@ import java.lang.reflect.Field;
 import java.util.Map;
 
 /**
- * 文件配置表
+ * 文件配置表，映射表 {@code infra_file_config}。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName(value = "infra_file_config", autoResultMap = true)
 @KeySequence("infra_file_config_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -38,46 +39,82 @@ import java.util.Map;
 public class FileConfigDO extends BaseDO {
 
     /**
-     * 配置编号，数据库自增
+     * 配置编号，数据库自增。
+     *
+     * @since 1.0.0
      */
     private Long id;
     /**
-     * 配置名
+     * 配置名。
+     *
+     * @since 1.0.0
      */
     private String name;
     /**
-     * 存储器
+     * 存储器。
      *
      * 枚举 {@link FileStorageEnum}
+     *
+     * @since 1.0.0
      */
     private Integer storage;
     /**
-     * 备注
+     * 备注。
+     *
+     * @since 1.0.0
      */
     private String remark;
     /**
-     * 是否为主配置
+     * 是否为主配置。
      *
      * 由于我们可以配置多个文件配置，默认情况下，使用主配置进行文件的上传
+     *
+     * @since 1.0.0
      */
     private Boolean master;
 
     /**
-     * 支付渠道配置
+     * 支付渠道配置。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = FileClientConfigTypeHandler.class)
     private FileClientConfig config;
 
+    /**
+     * 文件客户端配置类型处理器。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     public static class FileClientConfigTypeHandler extends AbstractJsonTypeHandler<Object> {
 
+        /**
+         * 创建 FileClientConfigTypeHandler 实例并初始化类型。
+         *
+         * @param type 类型
+         * @since 1.0.0
+         */
         public FileClientConfigTypeHandler(Class<?> type) {
             super(type);
         }
 
+        /**
+         * 创建 FileClientConfigTypeHandler 实例并初始化类型、字段。
+         *
+         * @param type 类型
+         * @param field 字段
+         * @since 1.0.0
+         */
         public FileClientConfigTypeHandler(Class<?> type, Field field) {
             super(type, field);
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public Object parse(String json) {
             FileClientConfig config = JsonUtils.parseObjectQuietly(json, new TypeReference<>() {
@@ -112,6 +149,11 @@ public class FileConfigDO extends BaseDO {
             }
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public String toJson(Object obj) {
             return JsonUtils.toJsonString(obj);

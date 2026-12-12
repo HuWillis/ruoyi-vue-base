@@ -33,15 +33,31 @@ import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 import static com.ruoyi.common.util.collection.MapUtils.findAndThen;
 
 /**
- * Bpm 任务 Convert
+ * Bpm 任务对象转换器。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Mapper
 public interface BpmTaskConvert {
 
+    /**
+     * 由 MapStruct 创建的共享转换器。
+     *
+     * @since 1.0.0
+     */
     BpmTaskConvert INSTANCE = Mappers.getMapper(BpmTaskConvert.class);
 
+    /**
+     * 组装待办任务分页结果。
+     *
+     * @param pageResult 分页查询结果
+     * @param processInstanceMap 流程实例映射表
+     * @param userMap 用户映射表
+     * @param processDefinitionInfoMap 流程定义信息映射表
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     default PageResult<BpmTaskRespVO> buildTodoTaskPage(PageResult<Task> pageResult,
                                                         Map<String, ProcessInstance> processInstanceMap,
                                                         Map<Long, AdminUserRespDTO> userMap,
@@ -61,6 +77,18 @@ public interface BpmTaskConvert {
         });
     }
 
+    /**
+     * 构建任务分页。
+     *
+     * @param pageResult 分页查询结果
+     * @param processInstanceMap 流程实例映射表
+     * @param userMap 用户映射表
+     * @param deptMap 部门映射表
+     * @param processDefinitionInfoMap 流程定义信息映射表
+     * @param taskAttachmentMap 按键组织的映射数据
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     default PageResult<BpmTaskRespVO> buildTaskPage(PageResult<HistoricTaskInstance> pageResult,
                                                     Map<String, HistoricProcessInstance> processInstanceMap,
                                                     Map<Long, AdminUserRespDTO> userMap,
@@ -92,6 +120,17 @@ public interface BpmTaskConvert {
         return new PageResult<>(taskVOList, pageResult.getTotal());
     }
 
+    /**
+     * 按流程实例编号组装任务列表。
+     *
+     * @param taskList 任务列表
+     * @param formMap 表单映射表
+     * @param userMap 用户映射表
+     * @param deptMap 部门映射表
+     * @param taskAttachmentMap 按键组织的映射数据
+     * @return 管理端流程任务列表
+     * @since 1.0.0
+     */
     default List<BpmTaskRespVO> buildTaskListByProcessInstanceId(List<HistoricTaskInstance> taskList,
                                                                  Map<Long, BpmFormDO> formMap,
                                                                  Map<Long, AdminUserRespDTO> userMap,
@@ -119,6 +158,15 @@ public interface BpmTaskConvert {
         });
     }
 
+    /**
+     * 按父任务编号组装子任务列表。
+     *
+     * @param taskList 任务列表
+     * @param userMap 用户映射表
+     * @param deptMap 部门映射表
+     * @return 管理端流程任务列表
+     * @since 1.0.0
+     */
     default List<BpmTaskRespVO> buildTaskListByParentTaskId(List<Task> taskList,
                                                             Map<Long, AdminUserRespDTO> userMap,
                                                             Map<Long, DeptRespDTO> deptMap) {
@@ -139,6 +187,16 @@ public interface BpmTaskConvert {
         }));
     }
 
+    /**
+     * 组装待办任务信息。
+     *
+     * @param todoTask 流程任务
+     * @param childrenTasks 子节点任务
+     * @param buttonsSetting 按键组织的映射数据
+     * @param form BPM 工作流的表单定义
+     * @return 管理端流程任务
+     * @since 1.0.0
+     */
     default BpmTaskRespVO buildTodoTask(Task todoTask, List<Task> childrenTasks,
                                         Map<Integer, BpmTaskRespVO.OperationButtonSetting> buttonsSetting,
                                         BpmFormDO form) {
@@ -154,6 +212,15 @@ public interface BpmTaskConvert {
         return bpmTaskRespVO;
     }
 
+    /**
+     * 转换源对象并映射目标字段。
+     *
+     * @param processInstance 流程实例
+     * @param startUser 后台用户 Response DTO
+     * @param task 任务信息
+     * @return BPM 发送任务被分配 Request DTO
+     * @since 1.0.0
+     */
     default BpmMessageSendWhenTaskCreatedReqDTO convert(ProcessInstance processInstance, AdminUserRespDTO startUser,
                                                         Task task) {
         BpmMessageSendWhenTaskCreatedReqDTO reqDTO = new BpmMessageSendWhenTaskCreatedReqDTO();
@@ -164,6 +231,15 @@ public interface BpmTaskConvert {
         return reqDTO;
     }
 
+    /**
+     * 构建任务所有者。
+     *
+     * @param task 管理端流程任务
+     * @param taskOwner 任务所有者
+     * @param userMap 用户映射表
+     * @param deptMap 部门映射表
+     * @since 1.0.0
+     */
     default void buildTaskOwner(BpmTaskRespVO task, String taskOwner,
                                 Map<Long, AdminUserRespDTO> userMap,
                                 Map<Long, DeptRespDTO> deptMap) {
@@ -174,6 +250,15 @@ public interface BpmTaskConvert {
         }
     }
 
+    /**
+     * 构建任务子节点。
+     *
+     * @param task 管理端流程任务
+     * @param childrenTaskMap 子节点任务映射表
+     * @param userMap 用户映射表
+     * @param deptMap 部门映射表
+     * @since 1.0.0
+     */
     default void buildTaskChildren(BpmTaskRespVO task, Map<String, List<Task>> childrenTaskMap,
                                    Map<Long, AdminUserRespDTO> userMap, Map<Long, DeptRespDTO> deptMap) {
         List<Task> childTasks = childrenTaskMap.get(task.getId());
@@ -190,6 +275,15 @@ public interface BpmTaskConvert {
         }
     }
 
+    /**
+     * 构建任务办理人。
+     *
+     * @param task 管理端流程任务
+     * @param taskAssignee 任务办理人
+     * @param userMap 用户映射表
+     * @param deptMap 部门映射表
+     * @since 1.0.0
+     */
     default void buildTaskAssignee(BpmTaskRespVO task, String taskAssignee,
                                    Map<Long, AdminUserRespDTO> userMap,
                                    Map<Long, DeptRespDTO> deptMap) {
@@ -201,11 +295,12 @@ public interface BpmTaskConvert {
     }
 
     /**
-     * 构建任务审批证据
+     * 构建任务审批证据。
      *
-     * @param taskVO            任务 VO
-     * @param task              历史任务
+     * @param taskVO 任务 VO
+     * @param task 历史任务
      * @param taskAttachmentMap 任务附件 Map
+     * @since 1.0.0
      */
     default void buildTaskEvidence(BpmTaskRespVO taskVO, HistoricTaskInstance task,
                                    Map<String, List<Attachment>> taskAttachmentMap) {
@@ -216,12 +311,14 @@ public interface BpmTaskConvert {
 
     /**
      * 将父任务的属性，拷贝到子任务（加签任务）
+     *
      * <p>
      * 为什么不使用 mapstruct 映射？因为 TaskEntityImpl 还有很多其他属性，这里我们只设置我们需要的。
      * 使用 mapstruct 会将里面嵌套的各个属性值都设置进去，会出现意想不到的问题。
      *
      * @param parentTask 父任务
-     * @param childTask  加签任务
+     * @param childTask 加签任务
+     * @since 1.0.0
      */
     default void copyTo(TaskEntityImpl parentTask, TaskEntityImpl childTask) {
         childTask.setName(parentTask.getName());

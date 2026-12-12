@@ -17,17 +17,28 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 短信日志 Service 实现类
+ * 短信日志服务实现。
  *
- * @author zzf
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @Service
 public class SmsLogServiceImpl implements SmsLogService {
 
+    /**
+     * 短信日志数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsLogMapper smsLogMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createSmsLog(String mobile, Long userId, Integer userType, Boolean isSend,
                              SmsTemplateDO template, String templateContent, Map<String, Object> templateParams) {
@@ -46,12 +57,16 @@ public class SmsLogServiceImpl implements SmsLogService {
         // 设置接收相关字段
         logBuilder.receiveStatus(SmsReceiveStatusEnum.INIT.getStatus());
 
-        // 插入数据库
         SmsLogDO logDO = logBuilder.build();
         smsLogMapper.insert(logDO);
         return logDO.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateSmsSendResult(Long id, Boolean success,
                                     String apiSendCode, String apiSendMsg,
@@ -63,6 +78,11 @@ public class SmsLogServiceImpl implements SmsLogService {
                 .apiRequestId(apiRequestId).apiSerialNo(apiSerialNo).build());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateSmsReceiveResult(Long id, String apiSerialNo, Boolean success, LocalDateTime receiveTime,
                                        String apiReceiveCode, String apiReceiveMsg) {
@@ -79,11 +99,21 @@ public class SmsLogServiceImpl implements SmsLogService {
                 .receiveTime(receiveTime).apiReceiveCode(apiReceiveCode).apiReceiveMsg(apiReceiveMsg).build());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SmsLogDO getSmsLog(Long id) {
         return smsLogMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<SmsLogDO> getSmsLogPage(SmsLogPageReqVO pageReqVO) {
         return smsLogMapper.selectPage(pageReqVO);

@@ -15,9 +15,17 @@ const getCaches = computed((): string[] => {
   return tagsViewStore.getCachedViews
 })
 
-//region 无感刷新
+/**
+ * region 无感刷新。
+ *
+ * @since 1.0.0
+ */
 const routerAlive = ref(true)
-// 无感刷新，防止出现页面闪烁白屏
+/**
+ * 无感刷新，防止出现页面闪烁白屏。
+ *
+ * @since 1.0.0
+ */
 const reload = () => {
   routerAlive.value = false
   nextTick(() => (routerAlive.value = true))

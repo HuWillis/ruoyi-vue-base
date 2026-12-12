@@ -33,8 +33,23 @@ import { installedComponent } from './data'
 
 defineOptions({ name: 'ElementTaskConfig' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String
 })
 const taskConfigForm = ref({
@@ -46,7 +61,18 @@ const witchTaskComponent = ref()
 
 const bpmnElement = ref()
 
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any).bpmnInstances
+/**
+ * 变更任务异步。
+ *
+ * @since 1.0.0
+ */
 const changeTaskAsync = () => {
   if (!taskConfigForm.value.asyncBefore && !taskConfigForm.value.asyncAfter) {
     taskConfigForm.value.exclusive = false

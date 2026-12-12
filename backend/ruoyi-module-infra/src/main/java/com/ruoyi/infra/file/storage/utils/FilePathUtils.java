@@ -10,12 +10,18 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.FILE_PATH_INVALID;
 
 /**
- * 文件路径工具类
+ * 文件路径工具类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class FilePathUtils {
 
+    /**
+     * 创建 FilePathUtils 实例。
+     *
+     * @since 1.0.0
+     */
     private FilePathUtils() {
     }
 
@@ -24,6 +30,7 @@ public class FilePathUtils {
      *
      * @param name 文件名
      * @return 文件名
+     * @since 1.0.0
      */
     public static String validateFileName(String name) {
         if (StrUtil.isEmpty(name)) {
@@ -40,6 +47,7 @@ public class FilePathUtils {
      *
      * @param directory 文件目录，允许为空
      * @return 是否合法
+     * @since 1.0.0
      */
     public static boolean isDirectoryValid(String directory) {
         return StrUtil.isEmpty(directory) || isPathValid(directory);
@@ -49,6 +57,7 @@ public class FilePathUtils {
      * 校验文件目录是否合法，不合法时抛出业务异常。
      *
      * @param directory 文件目录，允许为空
+     * @since 1.0.0
      */
     public static void validateDirectory(String directory) {
         if (!isDirectoryValid(directory)) {
@@ -60,6 +69,7 @@ public class FilePathUtils {
      * 校验文件相对路径是否合法，不合法时抛出业务异常。
      *
      * @param path 文件相对路径
+     * @since 1.0.0
      */
     public static void validatePath(String path) {
         if (StrUtil.isEmpty(path) || !isPathValid(path)) {
@@ -72,6 +82,7 @@ public class FilePathUtils {
      *
      * @param path 路径
      * @return 是否合法
+     * @since 1.0.0
      */
     private static boolean isPathValid(String path) {
         // 不能以 / 或 \ 开头，避免传入绝对路径

@@ -17,20 +17,35 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 多租户 JobHandler AOP
+ * 多租户 JobHandler AOP。
+ *
  * 任务执行时，会按照租户逐个执行 Job 的逻辑
  *
  * 注意，需要保证 JobHandler 的幂等性。因为 Job 因为某个租户执行失败重试时，之前执行成功的租户也会再次执行。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Aspect
 @RequiredArgsConstructor
 @Slf4j
 public class TenantJobAspect {
 
+    /**
+     * 租户框架服务。
+     *
+     * @since 1.0.0
+     */
     private final TenantFrameworkService tenantFrameworkService;
 
+    /**
+     * 在目标方法执行前后应用切面逻辑。
+     *
+     * @param joinPoint 切面连接点
+     * @param tenantJob 多租户 Job 注解
+     * @return 处理后的字符串，无结果时为 null
+     * @since 1.0.0
+     */
     @Around("@annotation(tenantJob)")
     public String around(ProceedingJoinPoint joinPoint, TenantJob tenantJob) {
         // 获得租户列表
@@ -42,7 +57,7 @@ public class TenantJobAspect {
         // 逐个租户，执行 Job
         Map<Long, String> results = new ConcurrentHashMap<>();
         tenantIds.parallelStream().forEach(tenantId -> {
-            // TODO 芋艿：先通过 parallel 实现并行；1）多个租户，是一条执行日志；2）异常的情况
+            // 先通过 parallel 实现并行；1）多个租户，是一条执行日志；2）异常的情况
             TenantUtils.execute(tenantId, () -> {
                 try {
                     Object result = joinPoint.proceed();

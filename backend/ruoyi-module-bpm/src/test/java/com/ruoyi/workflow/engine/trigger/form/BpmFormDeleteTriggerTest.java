@@ -23,21 +23,41 @@ import static org.mockito.Mockito.*;
 /**
  * {@link BpmFormDeleteTrigger} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmFormDeleteTriggerTest extends BaseMockitoUnitTest {
 
+    /**
+     * 表单删除触发器。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private BpmFormDeleteTrigger formDeleteTrigger;
 
+    /**
+     * 模拟流程实例查询服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessInstanceQueryService processInstanceQueryService;
+    /**
+     * 模拟流程实例变更服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessInstanceUpdateService processInstanceUpdateService;
 
+    /**
+     * 核对 execute 在 conditionFilter 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_conditionFilter() {
-        // mock 方法
         Map<String, Object> processVariables = Map.of("day", 3);
         ProcessInstance processInstance = mock(ProcessInstance.class);
         when(processInstance.getProcessVariables()).thenReturn(processVariables);
@@ -54,16 +74,19 @@ public class BpmFormDeleteTriggerTest extends BaseMockitoUnitTest {
             bpmnModelUtilsMockedStatic.when(() -> BpmnModelUtils.evalConditionExpress(processVariables, "${notMatch}"))
                     .thenReturn(false);
 
-            // 调用
             formDeleteTrigger.execute("process-instance-1", JsonUtils.toJsonString(settings));
         }
         // 断言：合并删除无条件、条件满足的表单字段
         verify(processInstanceUpdateService).removeProcessInstanceVariables("process-instance-1", Set.of("a", "b"));
     }
 
+    /**
+     * 验证 execute 在 conditionNotMatched 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_conditionNotMatched() {
-        // mock 方法
         ProcessInstance processInstance = mock(ProcessInstance.class);
         when(processInstanceQueryService.getProcessInstance("process-instance-1")).thenReturn(processInstance);
         // 准备参数：条件不满足
@@ -73,13 +96,20 @@ public class BpmFormDeleteTriggerTest extends BaseMockitoUnitTest {
             bpmnModelUtilsMockedStatic.when(() -> BpmnModelUtils.evalConditionExpress(any(), eq("${notMatch}")))
                     .thenReturn(false);
 
-            // 调用
             formDeleteTrigger.execute("process-instance-1", JsonUtils.toJsonString(settings));
         }
         // 断言：没有需要删除的字段时，不删除流程变量
         verifyNoInteractions(processInstanceUpdateService);
     }
 
+    /**
+     * 构造删除操作配置。
+     *
+     * @param conditionExpression 条件表达式
+     * @param deleteFields 删除字段
+     * @return 流程表单触发器设置
+     * @since 1.0.0
+     */
     private static FormTriggerSetting buildDeleteSetting(String conditionExpression, Set<String> deleteFields) {
         FormTriggerSetting setting = new FormTriggerSetting();
         if (conditionExpression != null) {

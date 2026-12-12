@@ -133,9 +133,29 @@ defineOptions({ name: 'InfraJobLog' })
 const message = useMessage() // 消息弹窗
 const { query } = useRoute() // 查询参数
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref([])
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -145,10 +165,24 @@ const queryParams = reactive({
   endTime: undefined,
   status: undefined
 })
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
+/**
+ * 查询表单实例，用于重置筛选条件。
+ *
+ * @since 1.0.0
+ */
+const queryFormRef = ref()
+/**
+ * 导出的加载中。
+ *
+ * @since 1.0.0
+ */
+const exportLoading = ref(false)
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -160,25 +194,47 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
 }
 
-/** 查看操作 */
+/**
+ * 查看操作。
+ *
+ * @since 1.0.0
+ */
 const detailRef = ref()
+/**
+ * 打开所选记录的详情面板。
+ *
+ * @param rowId - 行编号
+ * @since 1.0.0
+ */
 const openDetail = (rowId?: number) => {
   detailRef.value.open(rowId)
 }
 
-/** 导出按钮操作 */
+/**
+ * 按当前筛选条件导出数据。
+ *
+ * @since 1.0.0
+ */
 const handleExport = async () => {
   try {
     // 导出的二次确认

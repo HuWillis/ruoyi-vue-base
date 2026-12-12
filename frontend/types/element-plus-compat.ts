@@ -28,16 +28,37 @@ import type { ElTable as EpElTable, ElTableColumn as EpElTableColumn } from 'ele
 export * from 'element-plus'
 export { default } from 'element-plus'
 
-/** 与 element-plus 内部 DefaultRow 相同的约束 */
+/**
+ * 与 element-plus 内部 DefaultRow 相同的约束。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type TableRow = Record<PropertyKey, any>
 
-/** element-plus 原始列组件按行类型 T 实例化后的类型 */
+/**
+ * element-plus 原始列组件按行类型 T 实例化后的类型。
+ *
+ * @author HuWillis
+ * @typeParam T - 输入数据的类型
+ * @since 1.0.0
+ */
 type EpTableColumn<T extends TableRow> = typeof EpElTableColumn<T>
 
-/** 原始列组件的静态成员（install 等），不含调用签名 */
+/**
+ * 原始列组件的静态成员（install 等），不含调用签名。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type EpTableColumnStatics = Pick<typeof EpElTableColumn, keyof typeof EpElTableColumn>
 
-/** 与原始列组件相同的泛型调用签名，仅缺省行类型为 any */
+/**
+ * 与原始列组件相同的泛型调用签名，仅缺省行类型为 any。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type TableColumnWithAnyDefaultRow = <T extends TableRow = any>(
   props: Parameters<EpTableColumn<T>>[0],
   ctx?: Parameters<EpTableColumn<T>>[1],
@@ -47,23 +68,55 @@ type TableColumnWithAnyDefaultRow = <T extends TableRow = any>(
 
 export declare const ElTableColumn: TableColumnWithAnyDefaultRow & EpTableColumnStatics
 
-/** 表格可直接绑定的原始值行类型（如 string[] 列表） */
+/**
+ * 表格可直接绑定的原始值行类型（如 string[] 列表）
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type TablePrimitiveRow = string | number
 
-/** element-plus 原始表格按对象行实例化后的类型 */
+/**
+ * element-plus 原始表格按对象行实例化后的类型。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type EpTableWithObjectRow = typeof EpElTable<TableRow>
 
-/** element-plus 原始表格属性 */
+/**
+ * element-plus 原始表格属性。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type EpTableProps = Parameters<EpTableWithObjectRow>[0]
 
-/** 去掉 data 的表格属性：键重映射保留已知属性，避免被 vue-tsc 属性兜底的索引签名吞掉 */
+/**
+ * 去掉 data 的表格属性：键重映射保留已知属性，避免被 vue-tsc 属性兜底的索引签名吞掉。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type TablePropsWithoutData = {
   [K in keyof EpTableProps as K extends 'data' ? never : K]: EpTableProps[K]
 }
 
-/** 原始值数据的追加调用签名：仅 data 为 string / number 数组时匹配 */
+/**
+ * 原始值数据的追加调用签名：仅 data 为 string / number 数组时匹配。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type TableWithPrimitiveData = (
-  props: TablePropsWithoutData & { data: TablePrimitiveRow[] },
+  props: TablePropsWithoutData & {
+    /**
+     * 当前数据项。
+     *
+     * @since 1.0.0
+     */
+    data: TablePrimitiveRow[]
+  },
   ctx?: Parameters<EpTableWithObjectRow>[1],
   exposed?: Parameters<EpTableWithObjectRow>[2],
   setup?: Parameters<EpTableWithObjectRow>[3]

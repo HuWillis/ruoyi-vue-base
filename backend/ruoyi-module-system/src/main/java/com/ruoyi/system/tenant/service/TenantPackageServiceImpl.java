@@ -23,40 +23,57 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
- * 租户套餐 Service 实现类
+ * 租户套餐服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class TenantPackageServiceImpl implements TenantPackageService {
 
+    /**
+     * 租户套餐数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TenantPackageMapper tenantPackageMapper;
 
+    /**
+     * 租户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 避免循环依赖的报错
     private TenantService tenantService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createTenantPackage(TenantPackageSaveReqVO createReqVO) {
         // 校验套餐名是否重复
         validateTenantPackageNameUnique(null, createReqVO.getName());
-        // 插入
         TenantPackageDO tenantPackage = BeanUtils.toBean(createReqVO, TenantPackageDO.class);
         tenantPackageMapper.insert(tenantPackage);
-        // 返回
         return tenantPackage.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
     public void updateTenantPackage(TenantPackageSaveReqVO updateReqVO) {
-        // 校验存在
         TenantPackageDO tenantPackage = validateTenantPackageExists(updateReqVO.getId());
         // 校验套餐名是否重复
         validateTenantPackageNameUnique(updateReqVO.getId(), updateReqVO.getName());
-        // 更新
         TenantPackageDO updateObj = BeanUtils.toBean(updateReqVO, TenantPackageDO.class);
         tenantPackageMapper.updateById(updateObj);
         // 如果菜单发生变化，则修改每个租户的菜单
@@ -66,16 +83,24 @@ public class TenantPackageServiceImpl implements TenantPackageService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteTenantPackage(Long id) {
-        // 校验存在
         validateTenantPackageExists(id);
         // 校验正在使用
         validateTenantUsed(id);
-        // 删除
         tenantPackageMapper.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteTenantPackageList(List<Long> ids) {
         // 1. 校验是否有租户正在使用该套餐
@@ -89,6 +114,13 @@ public class TenantPackageServiceImpl implements TenantPackageService {
         tenantPackageMapper.deleteByIds(ids);
     }
 
+    /**
+     * 校验租户套餐是否存在。
+     *
+     * @param id 编号
+     * @return 租户套餐持久化对象
+     * @since 1.0.0
+     */
     private TenantPackageDO validateTenantPackageExists(Long id) {
         TenantPackageDO tenantPackage = tenantPackageMapper.selectById(id);
         if (tenantPackage == null) {
@@ -97,22 +129,43 @@ public class TenantPackageServiceImpl implements TenantPackageService {
         return tenantPackage;
     }
 
+    /**
+     * 校验租户是否仍被使用。
+     *
+     * @param id 编号
+     * @since 1.0.0
+     */
     private void validateTenantUsed(Long id) {
         if (tenantService.getTenantCountByPackageId(id) > 0) {
             throw exception(TENANT_PACKAGE_USED);
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public TenantPackageDO getTenantPackage(Long id) {
         return tenantPackageMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<TenantPackageDO> getTenantPackagePage(TenantPackagePageReqVO pageReqVO) {
         return tenantPackageMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public TenantPackageDO validTenantPackage(Long id) {
         TenantPackageDO tenantPackage = tenantPackageMapper.selectById(id);
@@ -125,12 +178,24 @@ public class TenantPackageServiceImpl implements TenantPackageService {
         return tenantPackage;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<TenantPackageDO> getTenantPackageListByStatus(Integer status) {
         return tenantPackageMapper.selectListByStatus(status);
     }
 
 
+    /**
+     * 校验租户套餐名称是否唯一。
+     *
+     * @param id 编号
+     * @param name 名称
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateTenantPackageNameUnique(Long id, String name) {
         if (StrUtil.isBlank(name)) {

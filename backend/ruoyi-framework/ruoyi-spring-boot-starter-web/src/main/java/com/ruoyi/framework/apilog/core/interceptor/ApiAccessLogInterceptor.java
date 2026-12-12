@@ -22,19 +22,35 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 /**
- * API 访问日志 Interceptor
+ * API 访问日志 Interceptor。
  *
  * 目的：在非 prod 环境时，打印 request 和 response 两条日志到日志文件（控制台）中。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class ApiAccessLogInterceptor implements HandlerInterceptor {
 
+    /**
+     * 请求中保存目标处理方法的属性名。
+     *
+     * @since 1.0.0
+     */
     public static final String ATTRIBUTE_HANDLER_METHOD = "HANDLER_METHOD";
 
+    /**
+     * 请求中保存耗时计时器的属性名。
+     *
+     * @since 1.0.0
+     */
     private static final String ATTRIBUTE_STOP_WATCH = "ApiAccessLogInterceptor.StopWatch";
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         // 记录 HandlerMethod，提供给 ApiAccessLogFilter 使用
@@ -67,6 +83,11 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
         // 打印 response 日志
@@ -79,7 +100,10 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * 打印 Controller 方法路径
+     * 打印 Controller 方法路径。
+     *
+     * @param handlerMethod 处理器方法
+     * @since 1.0.0
      */
     private void printHandlerMethodPosition(HandlerMethod handlerMethod) {
         if (handlerMethod == null) {

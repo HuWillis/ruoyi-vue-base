@@ -17,10 +17,17 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link CodegenEngine} 的前端组件契约回归测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest {
 
+    /**
+     * 验证 execute 在 dictionaryControls 场景下的处理行为。
+     *
+     * @param frontType 前端模板类型
+     * @since 1.0.0
+     */
     @ParameterizedTest
     @EnumSource(value = CodegenFrontTypeEnum.class, names = {
             "VUE3_VBEN5_ANTD_SCHEMA", "VUE3_VBEN5_ANTDV_NEXT_SCHEMA", "VUE3_VBEN5_EP_SCHEMA"})
@@ -39,7 +46,6 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
                 .setColumnComment("金额").setHtmlType("inputNumber").setDictType("")
                 .setCreateOperation(true).setUpdateOperation(true).setNullable(false).setPrimaryKey(false));
 
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
         // 调试用：导出真实生成结果，供前端组件验证
         String outputPath = System.getProperty("codegen.contractOutput");
@@ -63,12 +69,15 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         }
     }
 
+    /**
+     * 验证 execute 在 eleTreeParentSelectable 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_eleTreeParentSelectable() {
-        // 准备参数
         CodegenTableDO table = getTable("category").setFrontType(CodegenFrontTypeEnum.VUE3_VBEN5_EP_SCHEMA.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.TREE.getType());
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("category"), null, null);
         // 断言：父节点可作为上级，使用 Element Plus 属性
         String data = findFile(result, "/data.ts");
@@ -77,18 +86,22 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         assertFalse(data.contains("treeDefaultExpandAll"));
     }
 
+    /**
+     * 验证 execute 在 importRemovalClearsPayload 场景下的成立条件。
+     *
+     * @param frontType 前端模板类型
+     * @since 1.0.0
+     */
     @ParameterizedTest
     @EnumSource(value = CodegenFrontTypeEnum.class, names = {
             "VUE3_VBEN5_ANTD_SCHEMA", "VUE3_VBEN5_ANTD_GENERAL",
             "VUE3_VBEN5_ANTDV_NEXT_SCHEMA", "VUE3_VBEN5_ANTDV_NEXT_GENERAL",
             "VUE3_VBEN5_EP_SCHEMA", "VUE3_VBEN5_EP_GENERAL"})
     public void testExecute_importRemovalClearsPayload(CodegenFrontTypeEnum frontType) {
-        // 准备参数
         codegenProperties.setImportEnable(true);
         codegenEngine.initGlobalBindingMap();
         CodegenTableDO table = getTable("student").setFrontType(frontType.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"), null, null);
         // 断言：移除可视文件时也清空提交来源
         String form = findFile(result, "/import-form.vue");
@@ -100,6 +113,12 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         }
     }
 
+    /**
+     * 验证 execute 在 masterChildEditing 场景下的处理行为。
+     *
+     * @param frontType 前端模板类型
+     * @since 1.0.0
+     */
     @ParameterizedTest
     @EnumSource(value = CodegenFrontTypeEnum.class, names = {
             "VUE3_VBEN5_ANTD_SCHEMA", "VUE3_VBEN5_ANTD_GENERAL",
@@ -113,7 +132,6 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType()).setSubJoinColumnId(100L).setSubJoinMany(true);
         CodegenTableDO teacher = getTable("teacher").setFrontType(frontType.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType()).setSubJoinColumnId(200L).setSubJoinMany(false);
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"),
                 List.of(contact, teacher), List.of(getColumnList("contact"), getColumnList("teacher")));
         // 断言：新增和删除以当前表格为准，不重复追加，新增临时编号不提交
@@ -150,16 +168,20 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         assertFalse(parentForm.contains("TODO 列表值校验"));
     }
 
+    /**
+     * 验证 execute 在 eleChildListImports 场景下的处理行为。
+     *
+     * @param templateType 模版类型
+     * @since 1.0.0
+     */
     @ParameterizedTest
     @EnumSource(value = CodegenTemplateTypeEnum.class, names = { "MASTER_ERP", "MASTER_INNER" })
     public void testExecute_eleChildListImports(CodegenTemplateTypeEnum templateType) {
-        // 准备参数
         CodegenFrontTypeEnum frontType = CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL;
         CodegenTableDO table = getTable("student").setFrontType(frontType.getType())
                 .setTemplateType(templateType.getType());
         CodegenTableDO contact = getTable("contact").setFrontType(frontType.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType()).setSubJoinColumnId(100L).setSubJoinMany(true);
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"),
                 List.of(contact), List.of(getColumnList("contact")));
         // 断言：ERP 子表查询实际调用的工具必须导入
@@ -179,28 +201,33 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         assertTrue(list.matches("(?s).*import\\s*\\{[^}]*\\bformatDateTime\\b[^}]*}\\s*from '@vben/utils'.*"));
     }
 
+    /**
+     * 验证 execute 在 vue3ImportUploadResponse 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_vue3ImportUploadResponse() {
-        // 准备参数
         codegenProperties.setImportEnable(true);
         codegenEngine.initGlobalBindingMap();
         CodegenTableDO table = getTable("student").setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"), null, null);
-        // 断言
         String form = findFile(result, "/StudentImportForm.vue");
         assertTrue(form.contains("const res = await StudentApi.importStudent(formData)"));
         assertTrue(form.contains("const data = res.data"));
     }
 
 
+    /**
+     * 验证 execute 在 vben2DateRangeFormat 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_vben2DateRangeFormat() {
-        // 准备参数
         CodegenTableDO table = getTable("student").setFrontType(CodegenFrontTypeEnum.VUE3_VBEN2_ANTD_SCHEMA.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"), null, null);
         // 断言：查询区间提交后端需要的时间字符串
         String data = findFile(result, ".data.ts");
@@ -208,12 +235,15 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         assertTrue(data.contains("allowClear: true"));
     }
 
+    /**
+     * 验证 execute 在 uniappPaginationContract 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_uniappPaginationContract() {
-        // 准备参数
         CodegenTableDO table = getTable("student").setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
-        // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"), null, null);
         // 断言：移动端已有分页/失败恢复契约保持有效，避免机械套用 PC 组件写法
         String api = findFile(result, "/index.ts");
@@ -227,6 +257,14 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         assertTrue(list.contains("uni.$off("));
     }
 
+    /**
+     * 查找文件。
+     *
+     * @param result 处理结果
+     * @param suffix 后缀
+     * @return 文件
+     * @since 1.0.0
+     */
     private static String findFile(Map<String, String> result, String suffix) {
         return result.entrySet().stream().filter(entry -> entry.getKey().endsWith(suffix))
                 .findFirst().orElseThrow(() -> new AssertionError("缺少生成文件：" + suffix)).getValue();

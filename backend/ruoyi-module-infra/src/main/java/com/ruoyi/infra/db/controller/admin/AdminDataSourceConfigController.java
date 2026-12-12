@@ -19,15 +19,33 @@ import java.util.List;
 
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端数据源配置接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 数据源配置")
 @RestController("dataSourceConfigController")
 @RequestMapping("/infra/data-source-config")
 @Validated
 public class AdminDataSourceConfigController {
 
+    /**
+     * 数据源配置服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DataSourceConfigService dataSourceConfigService;
 
+    /**
+     * 创建数据源配置。
+     *
+     * @param createReqVO 管理端数据源配置创建/修改
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建数据源配置")
     @PreAuthorize("@ss.hasPermission('infra:data-source-config:create')")
@@ -35,6 +53,13 @@ public class AdminDataSourceConfigController {
         return success(dataSourceConfigService.createDataSourceConfig(createReqVO));
     }
 
+    /**
+     * 更新数据源配置。
+     *
+     * @param updateReqVO 管理端数据源配置创建/修改
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "更新数据源配置")
     @PreAuthorize("@ss.hasPermission('infra:data-source-config:update')")
@@ -43,6 +68,13 @@ public class AdminDataSourceConfigController {
         return success(true);
     }
 
+    /**
+     * 删除数据源配置。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除数据源配置")
     @Parameter(name = "id", description = "编号", required = true)
@@ -52,6 +84,13 @@ public class AdminDataSourceConfigController {
         return success(true);
     }
 
+    /**
+     * 批量删除数据源配置。
+     *
+     * @param ids 编号列表
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除数据源配置")
     @Parameter(name = "ids", description = "编号列表", required = true)
@@ -61,6 +100,13 @@ public class AdminDataSourceConfigController {
         return success(true);
     }
 
+    /**
+     * 获取数据源配置。
+     *
+     * @param id 编号
+     * @return 数据源配置
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得数据源配置")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -70,6 +116,12 @@ public class AdminDataSourceConfigController {
         return success(BeanUtils.toBean(config, DataSourceConfigRespVO.class));
     }
 
+    /**
+     * 获取数据源配置列表。
+     *
+     * @return 管理端数据源配置列表
+     * @since 1.0.0
+     */
     @GetMapping("/list")
     @Operation(summary = "获得数据源配置列表")
     @PreAuthorize("@ss.hasPermission('infra:data-source-config:query')")

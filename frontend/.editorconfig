@@ -1,4 +1,6 @@
+# 前端编辑器使用 UTF-8、LF 和两空格缩进。 @since 1.0.0
 root = true
+
 [*.{js,ts,vue}]
 charset = utf-8 # 设置文件字符集为 utf-8
 end_of_line = lf # 控制换行类型(lf | cr | crlf)
@@ -7,6 +9,7 @@ indent_style = space # 缩进风格（tab | space）
 indent_size = 2 # 缩进大小
 max_line_length = 100 # 最大行长度
 
+# Markdown 保留行尾空格以支持显式换行。
 [*.md] # 仅 md 文件适用以下规则
 max_line_length = off # 关闭最大行长度限制
 trim_trailing_whitespace = false # 关闭末尾空格修剪

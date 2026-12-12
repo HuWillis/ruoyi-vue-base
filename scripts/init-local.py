@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Prepare isolated local credentials and fresh-install SQL without printing secrets."""
+"""初始化本地环境文件和首次安装所需的 SQL，避免在终端显示凭据。
+
+@author HuWillis
+@since 1.0.0
+"""
 from pathlib import Path
 import os
 import secrets
@@ -9,6 +13,10 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 
 def main():
+    """在尚未初始化的工作目录中生成本地凭据，并据此渲染初始化脚本。
+
+    @since 1.0.0
+    """
     if (ROOT / '.env').exists() or (ROOT / '.local/mysql-init').exists():
         raise SystemExit('Local initialization already exists; refusing to overwrite credentials or SQL.')
     htpasswd = shutil.which('htpasswd')

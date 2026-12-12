@@ -21,10 +21,16 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * 不连接数据库：通过 JDK 动态代理执行 default 方法，记录传给 MyBatis Plus 的分页参数
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BaseMapperXTest {
 
+    /**
+     * 核对 selectListLimitN 在 limit 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSelectListLimitN_limit() {
         FakeMapper fake = new FakeMapper(List.of("a", "b"));
@@ -34,7 +40,6 @@ public class BaseMapperXTest {
                 .orderByDesc("id");
         String sqlSegment = wrapper.getSqlSegment();
 
-        // 调用
         List<String> list = fake.mapper.selectListLimitN(wrapper, 5);
         // 断言：第 1 页、每页 5 条、不执行 COUNT、不追加排序
         assertEquals(List.of("a", "b"), list);
@@ -50,6 +55,11 @@ public class BaseMapperXTest {
         assertFalse(wrapper.getSqlSegment().toUpperCase().contains("LIMIT"));
     }
 
+    /**
+     * 验证 selectListLimitN 在 zero 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSelectListLimitN_zero() {
         FakeMapper fake = new FakeMapper(List.of("a"));
@@ -60,6 +70,11 @@ public class BaseMapperXTest {
         assertEquals(0, fake.invocations);
     }
 
+    /**
+     * 验证 selectListLimitN 在异常分支抛出 IllegalArgumentException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSelectListLimitN_negative() {
         FakeMapper fake = new FakeMapper(List.of("a"));
@@ -70,6 +85,11 @@ public class BaseMapperXTest {
         assertEquals(0, fake.invocations);
     }
 
+    /**
+     * 验证 selectFirstOne 的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSelectFirstOne() {
         FakeMapper fake = new FakeMapper(List.of("a", "b"));
@@ -84,6 +104,11 @@ public class BaseMapperXTest {
         assertSame(wrapper, fake.wrapper);
     }
 
+    /**
+     * 验证 selectFirstOne 对空集合的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSelectFirstOne_empty() {
         FakeMapper fake = new FakeMapper(Collections.emptyList());
@@ -94,9 +119,12 @@ public class BaseMapperXTest {
     }
 
     /**
-     * 分页插件按执行连接识别的数据库类型生成的分页语句（第 1 页的 offset 为 0），均可被 JSqlParser 解析
+     * 分页插件按执行连接识别的数据库类型生成的分页语句（第 1 页的 offset 为 0），均可被 JSqlParser 解析。
      *
      * 注意：SQL Server 的 OFFSET FETCH 要求原语句有 ORDER BY，因此调用方必须设置排序
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
      */
     @Test
     public void testPaginationDialect() throws Exception {
@@ -124,23 +152,63 @@ public class BaseMapperXTest {
         }
     }
 
+    /**
+     * 应用分页条件并查询数据。
+     *
+     * @param dbType 数据库类型
+     * @param sql SQL语句
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String paginate(DbType dbType, String sql) {
         return DialectFactory.getDialect(dbType).buildPaginationSql(sql, 0, 5).getDialectSql();
     }
 
     /**
-     * 基于 JDK 动态代理的 {@link BaseMapperX}：default 方法真实执行，selectList(IPage, Wrapper) 记录参数并返回固定结果
+     * 基于 JDK 动态代理的 {@link BaseMapperX}：default 方法真实执行，selectList(IPage, Wrapper) 记录参数并返回固定结果。
      *
-     * @author 芋道源码
+     * @author HuWillis
+     * @since 1.0.0
      */
     private static class FakeMapper implements InvocationHandler {
 
+        /**
+         * 记录。
+         *
+         * @since 1.0.0
+         */
         private final List<String> records;
+        /**
+         * 数据访问接口。
+         *
+         * @since 1.0.0
+         */
         private final BaseMapperX<String> mapper;
+        /**
+         * 分页信息。
+         *
+         * @since 1.0.0
+         */
         private IPage<?> page;
+        /**
+         * 查询条件。
+         *
+         * @since 1.0.0
+         */
         private Wrapper<?> wrapper;
+        /**
+         * 已记录的方法调用。
+         *
+         * @since 1.0.0
+         */
         private int invocations;
 
+        /**
+         * 创建 FakeMapper 实例并初始化记录。
+         *
+         * @param records 记录
+         * @since 1.0.0
+         */
         @SuppressWarnings("unchecked")
         FakeMapper(List<String> records) {
             this.records = records;
@@ -148,6 +216,11 @@ public class BaseMapperXTest {
                     new Class<?>[]{BaseMapperX.class}, this);
         }
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
             if (method.isDefault()) {

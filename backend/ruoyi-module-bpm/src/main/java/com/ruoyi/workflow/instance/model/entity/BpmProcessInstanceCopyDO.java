@@ -12,10 +12,12 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * 流程抄送 DO
+ * 流程抄送持久化对象，映射表 {@code bpm_process_instance_copy}。
  *
- * @author kyle
- * @since 2024-01-22
+ * 上游版本记录为 2024-01-22。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName(value = "bpm_process_instance_copy", autoResultMap = true)
 @KeySequence("bpm_process_instance_copy_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -26,59 +28,78 @@ import lombok.NoArgsConstructor;
 public class BpmProcessInstanceCopyDO extends BaseDO {
 
     /**
-     * 编号
+     * 编号。
+     *
+     * @since 1.0.0
      */
     @TableId
     private Long id;
 
     /**
-     * 发起人 Id
+     * 发起人 Id。
      *
      * 冗余 ProcessInstance 的 startUserId 字段
+     *
+     * @since 1.0.0
      */
     private Long startUserId;
     /**
-     * 流程名
+     * 流程名。
      *
      * 冗余 ProcessInstance 的 name 字段
+     *
+     * @since 1.0.0
      */
     private String processInstanceName;
     /**
-     * 流程实例的编号
+     * 流程实例的编号。
      *
      * 关联 ProcessInstance 的 id 属性
+     *
+     * @since 1.0.0
      */
     private String processInstanceId;
     /**
-     * 流程实例的流程定义编号
+     * 流程实例的流程定义编号。
      *
      * 关联 ProcessInstance 的 processDefinitionId 属性
+     *
+     * @since 1.0.0
      */
     private String processDefinitionId;
     /**
-     * 流程分类
+     * 流程分类。
      *
      * 冗余 ProcessInstance 的 category 字段
+     *
+     * @since 1.0.0
      */
     private String category;
     /**
-     * 流程活动的编号
+     * 流程活动的编号。
+     *
      * <p/>
      *
      * 冗余 {@link FlowNode#getId()}，对应 BPMN XML 节点编号
      * 原因：用于查询抄送节点的表单字段权限。因为仿钉钉/飞书的抄送节点 (ServiceTask)，没有 taskId，只有 activityId
+     *
+     * @since 1.0.0
      */
     private String activityId;
     /**
-     * 流程活动的名字
+     * 流程活动的名字。
      *
      * 冗余 {@link FlowNode#getName()}
+     *
+     * @since 1.0.0
      */
     private String activityName;
     /**
-     * 流程活动的编号
+     * 流程活动的编号。
      *
      * 关联 {@link HistoricTaskInstance#getId()}
+     *
+     * @since 1.0.0
      */
     private String taskId;
 
@@ -86,11 +107,15 @@ public class BpmProcessInstanceCopyDO extends BaseDO {
      * 用户编号（被抄送的用户编号）
      *
      * 关联 system_users 的 id 属性
+     *
+     * @since 1.0.0
      */
     private Long userId;
 
     /**
-     * 抄送意见
+     * 抄送意见。
+     *
+     * @since 1.0.0
      */
     private String reason;
 

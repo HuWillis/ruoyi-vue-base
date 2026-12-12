@@ -8,10 +8,26 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 校验输入是否属于指定枚举。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 public class InEnumValidator implements ConstraintValidator<InEnum, Object> {
 
+    /**
+     * 值集合。
+     *
+     * @since 1.0.0
+     */
     private List<?> values;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void initialize(InEnum annotation) {
         ArrayValuable<?>[] values = annotation.value().getEnumConstants();
@@ -22,6 +38,11 @@ public class InEnumValidator implements ConstraintValidator<InEnum, Object> {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean isValid(Object value, ConstraintValidatorContext context) {
         // 为空时，默认不校验，即认为通过

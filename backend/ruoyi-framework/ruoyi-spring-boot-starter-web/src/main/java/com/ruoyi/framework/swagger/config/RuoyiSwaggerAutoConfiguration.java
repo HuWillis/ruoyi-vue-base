@@ -43,7 +43,8 @@ import static com.ruoyi.framework.web.core.util.WebFrameworkUtils.HEADER_TENANT_
  * 1. Springdoc 文档地址：<a href="https://github.com/springdoc/springdoc-openapi">仓库</a>
  * 2. Swagger 规范，于 2015 更名为 OpenAPI 规范，本质是一个东西
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AutoConfiguration(before = Knife4jAutoConfiguration.class) // before 原因，保证覆写的 Knife4jOpenApiCustomizer 先生效！相关 https://github.com/YunaiV/ruoyi-vue-pro/issues/954 讨论
 @ConditionalOnClass({OpenAPI.class})
@@ -54,6 +55,13 @@ public class RuoyiSwaggerAutoConfiguration {
 
     // ========== 全局 OpenAPI 配置 ==========
 
+    /**
+     * 生成接口文档的基本信息和认证说明。
+     *
+     * @param properties Swagger 配置属性
+     * @return 交由 Spring 管理的 OpenAPI 实例
+     * @since 1.0.0
+     */
     @Bean
     public OpenAPI createApi(SwaggerProperties properties) {
         Map<String, SecurityScheme> securitySchemas = buildSecuritySchemes();
@@ -68,7 +76,11 @@ public class RuoyiSwaggerAutoConfiguration {
     }
 
     /**
-     * API 摘要信息
+     * API 摘要信息。
+     *
+     * @param properties Swagger 配置属性
+     * @return 接口文档的基本信息
+     * @since 1.0.0
      */
     private Info buildInfo(SwaggerProperties properties) {
         return new Info()
@@ -80,7 +92,10 @@ public class RuoyiSwaggerAutoConfiguration {
     }
 
     /**
-     * 安全模式，这里配置通过请求头 Authorization 传递 token 参数
+     * 安全模式，这里配置通过请求头 Authorization 传递 token 参数。
+     *
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
      */
     private Map<String, SecurityScheme> buildSecuritySchemes() {
         Map<String, SecurityScheme> securitySchemes = new HashMap<>();
@@ -93,7 +108,17 @@ public class RuoyiSwaggerAutoConfiguration {
     }
 
     /**
-     * 自定义 OpenAPI 处理器
+     * 自定义 OpenAPI 处理器。
+     *
+     * @param openAPI 接口文档模型
+     * @param securityParser 安全配置解析器
+     * @param springDocConfigProperties 接口文档配置
+     * @param propertyResolverUtils 属性解析器工具
+     * @param openApiBuilderCustomizers 接口文档构建定制器
+     * @param serverBaseUrlCustomizers 服务地址定制器
+     * @param javadocProvider 接口注释提供器
+     * @return 交由 Spring 管理的 OpenAPIService 实例
+     * @since 1.0.0
      */
     @Bean
     @Primary // 目的：以我们创建的 OpenAPIService Bean 为主，避免一键改包后，启动报错！
@@ -111,17 +136,35 @@ public class RuoyiSwaggerAutoConfiguration {
     // ========== 分组 OpenAPI 配置 ==========
 
     /**
-     * 所有模块的 API 分组
+     * 所有模块的 API 分组。
+     *
+     * @return 交由 Spring 管理的 GroupedOpenApi 实例
+     * @since 1.0.0
      */
     @Bean
     public GroupedOpenApi allGroupedOpenApi() {
         return buildGroupedOpenApi("all", "");
     }
 
+    /**
+     * 按模块构造接口文档分组。
+     *
+     * @param group 分组
+     * @return 当前模块的接口文档分组
+     * @since 1.0.0
+     */
     public static GroupedOpenApi buildGroupedOpenApi(String group) {
         return buildGroupedOpenApi(group, group);
     }
 
+    /**
+     * 按模块构造接口文档分组。
+     *
+     * @param group 分组
+     * @param path 路径
+     * @return 当前模块的接口文档分组
+     * @since 1.0.0
+     */
     public static GroupedOpenApi buildGroupedOpenApi(String group, String path) {
         return GroupedOpenApi.builder()
                 .group(group)
@@ -134,9 +177,10 @@ public class RuoyiSwaggerAutoConfiguration {
     }
 
     /**
-     * 构建 Tenant 租户编号请求头参数
+     * 构建 Tenant 租户编号请求头参数。
      *
      * @return 多租户参数
+     * @since 1.0.0
      */
     private static Parameter buildTenantHeaderParameter() {
         return new Parameter()
@@ -147,11 +191,12 @@ public class RuoyiSwaggerAutoConfiguration {
     }
 
     /**
-     * 构建 Authorization 认证请求头参数
+     * 构建 Authorization 认证请求头参数。
      *
      * 解决 Knife4j <a href="https://gitee.com/xiaoym/knife4j/issues/I69QBU">Authorize 未生效，请求header里未包含参数</a>
      *
      * @return 认证参数
+     * @since 1.0.0
      */
     private static Parameter buildSecurityHeaderParameter() {
         return new Parameter()
@@ -162,9 +207,11 @@ public class RuoyiSwaggerAutoConfiguration {
     }
 
     /**
-     * 核心：自定义OperationId生成规则，组合「类名前缀 + 方法名」
+     * 核心：自定义OperationId生成规则，组合「类名前缀 + 方法名」。
      *
+     * @return 接口操作标识的定制器
      * @see <a href="https://github.com/YunaiV/ruoyi-vue-pro/issues/957">app-api 前缀不生效，都是使用 admin-api</a>
+     * @since 1.0.0
      */
     private static OperationCustomizer buildOperationIdCustomizer() {
         return (operation, handlerMethod) -> {

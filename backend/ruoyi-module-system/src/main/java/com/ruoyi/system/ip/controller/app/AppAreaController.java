@@ -18,12 +18,24 @@ import java.util.List;
 
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 应用端地区接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "用户 App - 地区")
 @RestController("appAreaController")
 @RequestMapping("/system/area")
 @Validated
 public class AppAreaController {
 
+    /**
+     * 获取地区树。
+     *
+     * @return 地区节点 列表
+     * @since 1.0.0
+     */
     @GetMapping("/tree")
     @Operation(summary = "获得地区树")
     @PermitAll

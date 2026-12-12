@@ -24,32 +24,63 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Excel 多值数据字典转换器
+ * Excel 多值数据字典转换器。
  *
  * 数据库存储值使用半角逗号分隔，例如 {@code 1,2}
  * Excel 展示使用顿号分隔，例如 {@code 男、女}
  * 使用时，需要在字段上同时配置
  * {@code @ExcelProperty(converter = MultiDictConvert.class)} 和 {@link DictFormat}
  *
- * @author NaCl
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class MultiDictConvert implements Converter<Object> {
 
+    /**
+     * 表格单元格中的多值分隔符。
+     *
+     * @since 1.0.0
+     */
     private static final String EXCEL_SEPARATOR = "、";
+    /**
+     * 数据库字段中的多值分隔符。
+     *
+     * @since 1.0.0
+     */
     private static final String DB_SEPARATOR = ",";
+    /**
+     * 拆分单元格多值内容的正则表达式。
+     *
+     * @since 1.0.0
+     */
     private static final String EXCEL_SEPARATOR_REGEX = "[、,，]";
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Class<?> supportJavaTypeKey() {
         throw new UnsupportedOperationException("暂不支持，也不需要");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public CellDataTypeEnum supportExcelTypeKey() {
         throw new UnsupportedOperationException("暂不支持，也不需要");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Object convertToJavaData(ReadCellData readCellData, ExcelContentProperty contentProperty,
                                     GlobalConfiguration globalConfiguration) {
@@ -80,6 +111,11 @@ public class MultiDictConvert implements Converter<Object> {
         return convertToFieldValue(field, values);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public WriteCellData<String> convertToExcelData(Object object, ExcelContentProperty contentProperty,
                                                     GlobalConfiguration globalConfiguration) {
@@ -104,6 +140,14 @@ public class MultiDictConvert implements Converter<Object> {
         return new WriteCellData<>(String.join(EXCEL_SEPARATOR, labels));
     }
 
+    /**
+     * 将单元格内容转换为字段值。
+     *
+     * @param field 字段
+     * @param values 值集合
+     * @return 转换后的目标对象
+     * @since 1.0.0
+     */
     private static Object convertToFieldValue(Field field, List<String> values) {
         Class<?> fieldClazz = field.getType();
         if (String.class == fieldClazz) {
@@ -118,6 +162,14 @@ public class MultiDictConvert implements Converter<Object> {
         return Convert.convert(fieldClazz, String.join(DB_SEPARATOR, values));
     }
 
+    /**
+     * 将输入元素转换为数组。
+     *
+     * @param componentType 组件类型
+     * @param values 值集合
+     * @return 转换后的目标对象
+     * @since 1.0.0
+     */
     private static Object convertToArray(Class<?> componentType, List<String> values) {
         Object array = Array.newInstance(componentType, values.size());
         for (int i = 0; i < values.size(); i++) {
@@ -126,6 +178,14 @@ public class MultiDictConvert implements Converter<Object> {
         return array;
     }
 
+    /**
+     * 将输入元素转换为集合。
+     *
+     * @param field 字段
+     * @param values 值集合
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     private static Collection<?> convertToCollection(Field field, List<String> values) {
         Class<?> elementClazz = getCollectionElementClazz(field);
         Collection<Object> result = createCollection(field.getType());
@@ -135,6 +195,13 @@ public class MultiDictConvert implements Converter<Object> {
         return result;
     }
 
+    /**
+     * 创建待处理集合。
+     *
+     * @param fieldClazz 字段类型
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     @SuppressWarnings("unchecked")
     private static Collection<Object> createCollection(Class<?> fieldClazz) {
         if (!fieldClazz.isInterface() && !Modifier.isAbstract(fieldClazz.getModifiers())) {
@@ -147,6 +214,13 @@ public class MultiDictConvert implements Converter<Object> {
         return Set.class.isAssignableFrom(fieldClazz) ? new LinkedHashSet<>() : new ArrayList<>();
     }
 
+    /**
+     * 解析集合声明中的元素类型。
+     *
+     * @param field 字段
+     * @return 集合声明中的元素类型
+     * @since 1.0.0
+     */
     private static Class<?> getCollectionElementClazz(Field field) {
         Type genericType = field.getGenericType();
         if (!(genericType instanceof ParameterizedType)) {
@@ -163,6 +237,13 @@ public class MultiDictConvert implements Converter<Object> {
         return String.class;
     }
 
+    /**
+     * 将输入转换为字符串列表。
+     *
+     * @param object 目标对象
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     private static List<String> convertToStringList(Object object) {
         List<String> values = new ArrayList<>();
         if (object instanceof String) {
@@ -189,6 +270,13 @@ public class MultiDictConvert implements Converter<Object> {
         return values;
     }
 
+    /**
+     * 添加字符串值。
+     *
+     * @param values 值集合
+     * @param value 值
+     * @since 1.0.0
+     */
     private static void addStringValue(List<String> values, Object value) {
         if (value == null) {
             return;
@@ -200,6 +288,13 @@ public class MultiDictConvert implements Converter<Object> {
         values.add(str);
     }
 
+    /**
+     * 读取当前对象的类型标识。
+     *
+     * @param contentProperty 内容属性
+     * @return 当前对象的类型标识
+     * @since 1.0.0
+     */
     private static String getType(ExcelContentProperty contentProperty) {
         return contentProperty.getField().getAnnotation(DictFormat.class).value();
     }

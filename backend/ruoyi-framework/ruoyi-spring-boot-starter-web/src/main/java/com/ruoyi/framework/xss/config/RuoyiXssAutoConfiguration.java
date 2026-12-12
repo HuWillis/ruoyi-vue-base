@@ -18,15 +18,22 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import static com.ruoyi.framework.web.config.RuoyiWebAutoConfiguration.createFilterBean;
 
+/**
+ * 配置请求内容的 XSS 过滤处理。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @AutoConfiguration
 @EnableConfigurationProperties(XssProperties.class)
 @ConditionalOnProperty(prefix = "ruoyi.xss", name = "enable", havingValue = "true", matchIfMissing = true) // 设置为 false 时，禁用
 public class RuoyiXssAutoConfiguration implements WebMvcConfigurer {
 
     /**
-     * Xss 清理者
+     * Xss 清理者。
      *
      * @return XssCleaner
+     * @since 1.0.0
      */
     @Bean
     @ConditionalOnMissingBean(XssCleaner.class)
@@ -35,9 +42,13 @@ public class RuoyiXssAutoConfiguration implements WebMvcConfigurer {
     }
 
     /**
-     * 注册 Jackson 的序列化器，用于处理 json 类型参数的 xss 过滤
+     * 注册 Jackson 的序列化器，用于处理 json 类型参数的 xss 过滤。
      *
+     * @param properties Xss 配置属性
+     * @param pathMatcher 路径匹配器
+     * @param xssCleaner 对 html 文本中的有 Xss 风险的数据进行清理
      * @return Jackson2ObjectMapperBuilderCustomizer
+     * @since 1.0.0
      */
     @Bean
     @ConditionalOnMissingBean(name = "xssJacksonCustomizer")
@@ -51,7 +62,13 @@ public class RuoyiXssAutoConfiguration implements WebMvcConfigurer {
     }
 
     /**
-     * 创建 XssFilter Bean，解决 Xss 安全问题
+     * 创建 XssFilter Bean，解决 Xss 安全问题。
+     *
+     * @param properties Xss 配置属性
+     * @param pathMatcher 路径匹配器
+     * @param xssCleaner 对 html 文本中的有 Xss 风险的数据进行清理
+     * @return 交由 Spring 管理的 FilterRegistrationBean 实例
+     * @since 1.0.0
      */
     @Bean
     @ConditionalOnBean(XssCleaner.class)

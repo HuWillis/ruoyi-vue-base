@@ -14,7 +14,17 @@ const { t } = useI18n()
 
 const lockStore = useLockStore()
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: {
     type: Boolean
   }
@@ -24,10 +34,32 @@ const userStore = useUserStore()
 const avatar = computed(() => userStore.user.avatar || avatarImg)
 const userName = computed(() => userStore.user.nickname ?? 'Admin')
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:modelValue'])
 
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
 const dialogVisible = computed({
+  /**
+   * 读取当前值。
+   *
+   * @returns 当前值
+   * @since 1.0.0
+   */
   get: () => props.modelValue,
+  /**
+   * 写入新的绑定值。
+   *
+   * @param val - 输入值
+   * @since 1.0.0
+   */
   set: (val) => {
     emit('update:modelValue', val)
   }
@@ -35,16 +67,46 @@ const dialogVisible = computed({
 
 const dialogTitle = ref(t('lock.lockScreen'))
 
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData = ref({
   password: undefined
 })
+/**
+ * 按字段配置的表单校验规则。
+ *
+ * @since 1.0.0
+ */
 const formRules = reactive({
   password: [required()]
 })
 
-const formRef = ref() // 表单 Ref
-const passwordRef = ref() // 密码输入框 Ref
-const locking = ref(false) // 锁定处理中，避免连续回车重复执行
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
+const formRef = ref()
+/**
+ * 密码输入框 Ref。
+ *
+ * @since 1.0.0
+ */
+const passwordRef = ref()
+/**
+ * 锁定处理中，避免连续回车重复执行。
+ *
+ * @since 1.0.0
+ */
+const locking = ref(false)
+/**
+ * 处理锁。
+ *
+ * @since 1.0.0
+ */
 const handleLock = async () => {
   if (!formRef.value || locking.value) return
   locking.value = true
@@ -62,13 +124,22 @@ const handleLock = async () => {
   })
 }
 
-/** 回车锁定；输入法组合输入（确认候选词）与按住重复触发时忽略 */
+/**
+ * 回车锁定；输入法组合输入（确认候选词）与按住重复触发时忽略。
+ *
+ * @param e - 触发操作的事件
+ * @since 1.0.0
+ */
 const handleEnter = (e: KeyboardEvent) => {
   if (e.isComposing || e.keyCode === 229 || e.repeat) return
   handleLock()
 }
 
-/** 弹窗打开动画结束后聚焦密码框（首次挂载与重新打开都会触发） */
+/**
+ * 弹窗打开动画结束后聚焦密码框（首次挂载与重新打开都会触发）
+ *
+ * @since 1.0.0
+ */
 const handleOpened = () => {
   locking.value = false
   passwordRef.value?.focus()

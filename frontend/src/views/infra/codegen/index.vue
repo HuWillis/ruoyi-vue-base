@@ -175,9 +175,29 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const { push } = useRouter() // 路由跳转
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<CodegenApi.CodegenTableVO[]>([]) // 列表的数据
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref<CodegenApi.CodegenTableVO[]>([])
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -185,10 +205,24 @@ const queryParams = reactive({
   tableComment: undefined,
   createTime: []
 })
-const queryFormRef = ref() // 搜索的表单
-const dataSourceConfigList = ref<DataSourceConfigApi.DataSourceConfigVO[]>([]) // 数据源列表
+/**
+ * 查询表单实例，用于重置筛选条件。
+ *
+ * @since 1.0.0
+ */
+const queryFormRef = ref()
+/**
+ * 数据源列表。
+ *
+ * @since 1.0.0
+ */
+const dataSourceConfigList = ref<DataSourceConfigApi.DataSourceConfigVO[]>([])
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -200,36 +234,73 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
 }
 
-/** 导入操作 */
+/**
+ * 导入操作。
+ *
+ * @since 1.0.0
+ */
 const importRef = ref()
+/**
+ * 打开导入表格。
+ *
+ * @since 1.0.0
+ */
 const openImportTable = () => {
   importRef.value.open()
 }
 
-/** 编辑操作 */
+/**
+ * 编辑操作。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const handleUpdate = (id: number) => {
   push('/codegen/edit?id=' + id)
 }
 
-/** 预览操作 */
+/**
+ * 预览操作。
+ *
+ * @since 1.0.0
+ */
 const previewRef = ref()
+/**
+ * 预览选中的文件。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handlePreview = (row: CodegenApi.CodegenTableVO) => {
   previewRef.value.open(row.id)
 }
 
-/** 删除按钮操作 */
+/**
+ * 确认后删除选中的记录。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const handleDelete = async (id: number) => {
   try {
     // 删除的二次确认
@@ -237,17 +308,31 @@ const handleDelete = async (id: number) => {
     // 发起删除
     await CodegenApi.deleteCodegenTable(id)
     message.success(t('common.delSuccess'))
-    // 刷新列表
     await getList()
   } catch {}
 }
 
-/** 批量删除操作 */
+/**
+ * 批量删除操作。
+ *
+ * @since 1.0.0
+ */
 const checkedIds = ref<number[]>([])
+/**
+ * 根据表格勾选结果更新待操作的记录。
+ *
+ * @param rows - 选中的数据行
+ * @since 1.0.0
+ */
 const handleRowCheckboxChange = (rows: CodegenApi.CodegenTableVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
+/**
+ * 批量删除当前勾选的记录。
+ *
+ * @since 1.0.0
+ */
 const handleDeleteBatch = async () => {
   try {
     // 删除的二次确认
@@ -256,12 +341,16 @@ const handleDeleteBatch = async () => {
     await CodegenApi.deleteCodegenTableList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
-    // 刷新列表
     await getList()
   } catch {}
 }
 
-/** 同步操作  */
+/**
+ * 同步操作。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleSyncDB = async (row: CodegenApi.CodegenTableVO) => {
   // 基于 DB 同步
   const tableName = row.tableName
@@ -272,7 +361,12 @@ const handleSyncDB = async (row: CodegenApi.CodegenTableVO) => {
   } catch {}
 }
 
-/** 生成代码操作 */
+/**
+ * 生成代码操作。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleGenTable = async (row: CodegenApi.CodegenTableVO) => {
   const res = await CodegenApi.downloadCodegen(row.id)
   download.zip(res, 'codegen-' + row.className + '.zip')

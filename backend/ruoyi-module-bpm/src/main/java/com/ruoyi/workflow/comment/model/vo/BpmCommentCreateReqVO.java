@@ -6,14 +6,30 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+/**
+ * 管理端流程评论创建。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Schema(description = "管理后台 - 流程评论创建 Request VO")
 @Data
 public class BpmCommentCreateReqVO {
 
+    /**
+     * 任务编号。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "任务编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "2048")
     @NotEmpty(message = "任务编号不能为空")
     private String taskId;
 
+    /**
+     * 评论内容。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "评论内容", requiredMode = Schema.RequiredMode.REQUIRED, example = "请关注报销发票附件")
     @NotBlank(message = "评论内容不能为空")
     @Size(max = 500, message = "评论内容不能超过 500 个字符")

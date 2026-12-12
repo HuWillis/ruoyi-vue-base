@@ -25,16 +25,39 @@ import java.util.List;
 import static com.ruoyi.common.model.CommonResult.success;
 import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
+/**
+ * 管理端邮件模版接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 邮件模版")
 @RestController("mailTemplateController")
 @RequestMapping("/system/mail-template")
 public class AdminMailTemplateController {
 
+    /**
+     * 邮件模版服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailTemplateService mailTempleService;
+    /**
+     * 邮件发送服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailSendService mailSendService;
 
+    /**
+     * 创建邮件模版。
+     *
+     * @param createReqVO 管理端邮件模版创建/修改
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建邮件模版")
     @PreAuthorize("@ss.hasPermission('system:mail-template:create')")
@@ -42,6 +65,13 @@ public class AdminMailTemplateController {
         return success(mailTempleService.createMailTemplate(createReqVO));
     }
 
+    /**
+     * 修改邮件模版。
+     *
+     * @param updateReqVO 管理端邮件模版创建/修改
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "修改邮件模版")
     @PreAuthorize("@ss.hasPermission('system:mail-template:update')")
@@ -50,6 +80,13 @@ public class AdminMailTemplateController {
         return success(true);
     }
 
+    /**
+     * 删除邮件模版。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除邮件模版")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -59,6 +96,13 @@ public class AdminMailTemplateController {
         return success(true);
     }
 
+    /**
+     * 批量删除邮件模版。
+     *
+     * @param ids 编号列表
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除邮件模版")
     @Parameter(name = "ids", description = "编号列表", required = true)
@@ -68,6 +112,13 @@ public class AdminMailTemplateController {
         return success(true);
     }
 
+    /**
+     * 获取邮件模版。
+     *
+     * @param id 编号
+     * @return 邮件模版
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得邮件模版")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -77,6 +128,13 @@ public class AdminMailTemplateController {
         return success(BeanUtils.toBean(template, MailTemplateRespVO.class));
     }
 
+    /**
+     * 获取邮件模版分页。
+     *
+     * @param pageReqVO 管理端邮件模版分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得邮件模版分页")
     @PreAuthorize("@ss.hasPermission('system:mail-template:query')")
@@ -85,6 +143,12 @@ public class AdminMailTemplateController {
         return success(BeanUtils.toBean(pageResult, MailTemplateRespVO.class));
     }
 
+    /**
+     * 获取邮件模版精简列表。
+     *
+     * @return 管理端邮件模版的精简列表
+     * @since 1.0.0
+     */
     @GetMapping({"/list-all-simple", "/simple-list"})
     @Operation(summary = "获得邮件模版精简列表", description = "只包含被开启的邮件模版，主要用于前端的下拉选项")
     public CommonResult<List<MailTemplateSimpleRespVO>> getSimpleMailTemplateList() {
@@ -93,6 +157,13 @@ public class AdminMailTemplateController {
         return success(BeanUtils.toBean(list, MailTemplateSimpleRespVO.class));
     }
 
+    /**
+     * 发送短信。
+     *
+     * @param sendReqVO 管理端邮件发送 Req
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
+     */
     @PostMapping("/send-mail")
     @Operation(summary = "发送短信")
     @PreAuthorize("@ss.hasPermission('system:mail-template:send-mail')")

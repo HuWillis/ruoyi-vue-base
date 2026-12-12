@@ -30,16 +30,32 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 /**
- * RocketMQ、Kafka、RabbitMQ 的 {@link WebSocketMessageSender} 单元测试
+ * RocketMQ、Kafka、RabbitMQ 的 {@link WebSocketMessageSender} 单元测试。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @SuppressWarnings("unchecked")
 public class MQWebSocketMessageSenderTest {
 
+    /**
+     * 会话。
+     *
+     * @since 1.0.0
+     */
     private WebSocketSession session;
+    /**
+     * WebSocket会话管理器。
+     *
+     * @since 1.0.0
+     */
     private WebSocketSessionManagerImpl webSocketSessionManager;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         webSocketSessionManager = new WebSocketSessionManagerImpl();
@@ -48,21 +64,30 @@ public class MQWebSocketMessageSenderTest {
         TenantContextHolder.setTenantId(1L);
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         TenantContextHolder.clear();
     }
 
+    /**
+     * 核对 sendAndConsume 在 rocketMQ 场景下的调用参数与执行次数。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSendAndConsume_rocketMQ() throws Exception {
-        // 准备参数
         RocketMQTemplate template = mock(RocketMQTemplate.class);
         RocketMQWebSocketMessageSender sender = new RocketMQWebSocketMessageSender(webSocketSessionManager, template, "topic");
         RocketMQWebSocketMessageConsumer consumer = new RocketMQWebSocketMessageConsumer(sender);
 
         // 调用：发送只广播，不直接投递
         sender.send(1, 100L, "t", "c");
-        // 断言
         ArgumentCaptor<RocketMQWebSocketMessage> captor = ArgumentCaptor.forClass(RocketMQWebSocketMessage.class);
         verify(template).syncSend(eq("topic"), captor.capture());
         RocketMQWebSocketMessage mqMessage = captor.getValue();
@@ -74,21 +99,23 @@ public class MQWebSocketMessageSenderTest {
 
         // 调用：消费后投递到本节点
         consumer.onMessage(mqMessage);
-        // 断言
         verify(session).sendMessage(any());
     }
 
+    /**
+     * 核对 sendAndConsume 在 kafka 场景下的调用参数与执行次数。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSendAndConsume_kafka() throws Exception {
-        // 准备参数
         KafkaTemplate<Object, Object> template = mock(KafkaTemplate.class);
         when(template.send(eq("topic"), any())).thenReturn(CompletableFuture.completedFuture(null));
         KafkaWebSocketMessageSender sender = new KafkaWebSocketMessageSender(webSocketSessionManager, template, "topic");
         KafkaWebSocketMessageConsumer consumer = new KafkaWebSocketMessageConsumer(sender);
 
-        // 调用
         sender.publish(new WebSocketPushMessage().setUserType(1).setMessageType("t").setMessageContent("c"));
-        // 断言
         ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
         verify(template).send(eq("topic"), captor.capture());
         KafkaWebSocketMessage mqMessage = (KafkaWebSocketMessage) captor.getValue();
@@ -96,15 +123,17 @@ public class MQWebSocketMessageSenderTest {
         assertNotNull(mqMessage.getEventId());
         verify(session, never()).sendMessage(any());
 
-        // 调用
         consumer.onMessage(mqMessage);
-        // 断言
         verify(session).sendMessage(any());
     }
 
+    /**
+     * 验证 send 在 kafkaFailed 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSend_kafkaFailed() {
-        // 准备参数
         KafkaTemplate<Object, Object> template = mock(KafkaTemplate.class);
         when(template.send(eq("topic"), any())).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("down")));
         KafkaWebSocketMessageSender sender = new KafkaWebSocketMessageSender(webSocketSessionManager, template, "topic");
@@ -113,29 +142,36 @@ public class MQWebSocketMessageSenderTest {
         assertDoesNotThrow(() -> sender.send(1, 100L, "t", "c"));
     }
 
+    /**
+     * 核对 sendAndConsume 在 rabbitMQ 场景下的调用参数与执行次数。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSendAndConsume_rabbitMQ() throws Exception {
-        // 准备参数
         RabbitTemplate template = mock(RabbitTemplate.class);
         TopicExchange exchange = new TopicExchange("exchange");
         RabbitMQWebSocketMessageSender sender = new RabbitMQWebSocketMessageSender(webSocketSessionManager, template, exchange);
         RabbitMQWebSocketMessageConsumer consumer = new RabbitMQWebSocketMessageConsumer(sender);
 
-        // 调用
         sender.send("ws-1", "t", "c");
-        // 断言
         ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
         verify(template).convertAndSend(eq("exchange"), (String) isNull(), captor.capture());
         RabbitMQWebSocketMessage mqMessage = (RabbitMQWebSocketMessage) captor.getValue();
         assertEquals("ws-1", mqMessage.getSessionId());
         assertNotNull(mqMessage.getEventId());
 
-        // 调用
         consumer.onMessage(mqMessage);
-        // 断言
         verify(session).sendMessage(any());
     }
 
+    /**
+     * 核对 consume 在 legacyMessage 场景下的调用参数与执行次数。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testConsume_legacyMessage() throws Exception {
         // 准备参数：旧版本节点发出的消息，没有 eventId、tenantId、timestamp
@@ -147,7 +183,6 @@ public class MQWebSocketMessageSenderTest {
         legacy.setMessageType("t");
         legacy.setMessageContent("c");
 
-        // 调用
         consumer.onMessage(legacy);
         // 断言：租户取自 MQ 租户拦截器恢复的上下文
         verify(session).sendMessage(any());

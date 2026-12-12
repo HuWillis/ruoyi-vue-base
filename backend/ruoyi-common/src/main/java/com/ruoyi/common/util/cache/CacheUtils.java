@@ -8,21 +8,23 @@ import java.time.Duration;
 import java.util.concurrent.Executors;
 
 /**
- * Cache 工具类
+ * Cache 工具类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class CacheUtils {
 
     /**
-     * 异步刷新的 LoadingCache 最大缓存数量
+     * 异步刷新的 LoadingCache 最大缓存数量。
      *
      * @see <a href="">本地缓存 CacheUtils 工具类建议</a>
+     * @since 1.0.0
      */
     private static final Integer CACHE_MAX_SIZE = 10000;
 
     /**
-     * 构建异步刷新的 LoadingCache 对象
+     * 构建异步刷新的 LoadingCache 对象。
      *
      * 注意：如果你的缓存和 ThreadLocal 有关系，要么自己处理 ThreadLocal 的传递，要么使用 {@link #buildCache(Duration, CacheLoader)} 方法
      *
@@ -30,9 +32,12 @@ public class CacheUtils {
      * 1、和“人”相关的，使用 {@link #buildCache(Duration, CacheLoader)} 方法
      * 2、和“全局”、“系统”相关的，使用当前缓存方法
      *
+     * @param <K> 键的类型
+     * @param <V> 值的类型
      * @param duration 过期时间
-     * @param loader  CacheLoader 对象
+     * @param loader CacheLoader 对象
      * @return LoadingCache 对象
+     * @since 1.0.0
      */
     public static <K, V> LoadingCache<K, V> buildAsyncReloadingCache(Duration duration, CacheLoader<K, V> loader) {
         return CacheBuilder.newBuilder()
@@ -40,15 +45,18 @@ public class CacheUtils {
                 // 只阻塞当前数据加载线程，其他线程返回旧值
                 .refreshAfterWrite(duration)
                 // 通过 asyncReloading 实现全异步加载，包括 refreshAfterWrite 被阻塞的加载线程
-                .build(CacheLoader.asyncReloading(loader, Executors.newCachedThreadPool())); // TODO 芋艿：可能要思考下，未来要不要做成可配置
+                .build(CacheLoader.asyncReloading(loader, Executors.newCachedThreadPool())); // 可能要思考下，未来要不要做成可配置
     }
 
     /**
-     * 构建同步刷新的 LoadingCache 对象
+     * 构建同步刷新的 LoadingCache 对象。
      *
+     * @param <K> 键的类型
+     * @param <V> 值的类型
      * @param duration 过期时间
-     * @param loader  CacheLoader 对象
+     * @param loader CacheLoader 对象
      * @return LoadingCache 对象
+     * @since 1.0.0
      */
     public static <K, V> LoadingCache<K, V> buildCache(Duration duration, CacheLoader<K, V> loader) {
         return CacheBuilder.newBuilder()

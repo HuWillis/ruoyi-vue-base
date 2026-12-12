@@ -35,22 +35,55 @@ import static com.ruoyi.common.model.CommonResult.success;
 import static com.ruoyi.common.util.collection.CollectionUtils.*;
 import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
+/**
+ * 管理端流程实例抄送接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 流程实例抄送")
 @RestController("bpmProcessInstanceCopyController")
 @RequestMapping("/bpm/process-instance/copy")
 @Validated
 public class AdminBpmProcessInstanceCopyController {
 
+    /**
+     * 流程抄送服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceCopyService processInstanceCopyService;
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryService processInstanceQueryService;
+    /**
+     * 流程定义接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessDefinitionService processDefinitionService;
 
+    /**
+     * 后台用户跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserApi adminUserApi;
 
+    /**
+     * 获取抄送流程分页列表。
+     *
+     * @param pageReqVO 管理端流程实例抄送的分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得抄送流程分页列表")
     @PreAuthorize("@ss.hasPermission('bpm:process-instance-cc:query')")

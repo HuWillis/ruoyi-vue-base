@@ -16,134 +16,152 @@
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
-        <!-- Spring 核心 -->
+        <!-- 提供资源加载、反射与类型解析工具。设置为 provided，只有工具类需要使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-core</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+            <scope>provided</scope>
         </dependency>
+        <!-- 解析并求值 Spring 表达式。设置为 provided，只有工具类需要使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-expression</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+            <scope>provided</scope>
         </dependency>
+        <!-- 支持 Spring 代理和切面调用。设置为 provided，只有工具类需要使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-aop</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+            <scope>provided</scope>
         </dependency>
+        <!-- 提供切面编织和 JoinPoint 连接点类型。设置为 provided，只有工具类需要使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>org.aspectj</groupId>
             <artifactId>aspectjweaver</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+            <scope>provided</scope>
         </dependency>
 
+        <!-- 编译时生成配置属性元数据供 IDE 提示。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>
-            <!-- 用于生成自定义的 Spring @ConfigurationProperties 配置类的说明文件 -->
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- 处理 HTTP 请求和媒体类型。设置为 provided，只有工具类需要使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-web</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+            <scope>provided</scope>
         </dependency>
 
+        <!-- 提供 Servlet 请求和响应接口。设置为 provided，只有工具类需要使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+            <scope>provided</scope>
         </dependency>
 
+        <!-- 使用 OpenAPI 注解描述接口和请求模型。设置为 provided，主要是 PageParam 使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，主要是 PageParam 使用到 -->
+            <scope>provided</scope>
         </dependency>
 
-        <!-- 监控相关 -->
+        <!-- 读取当前链路上下文并记录遥测信息。 @since 1.0.0 -->
         <dependency>
             <groupId>io.opentelemetry</groupId>
             <artifactId>opentelemetry-api</artifactId>
         </dependency>
 
-        <!-- 工具类相关 -->
+        <!-- 编译时生成访问器、构造器等样板代码。 @since 1.0.0 -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
 
+        <!-- 声明 Java 对象间的字段映射规则。 @since 1.0.0 -->
         <dependency>
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
         </dependency>
+        <!-- 兼容使用 MapStruct JDK 8 坐标的映射代码。 @since 1.0.0 -->
         <dependency>
             <groupId>org.mapstruct</groupId>
-            <artifactId>mapstruct-jdk8</artifactId> <!-- use mapstruct-jdk8 for Java 8 or higher -->
+            <artifactId>mapstruct-jdk8</artifactId>
         </dependency>
+        <!-- 编译时生成 MapStruct 映射接口实现。 @since 1.0.0 -->
         <dependency>
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct-processor</artifactId>
         </dependency>
 
+        <!-- Guava 为集合转换和本地缓存工具提供支持。设置为 provided，只有工具类需要使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+            <scope>provided</scope>
         </dependency>
 
+        <!-- 在 Java 对象和 JSON 之间进行映射。设置为 provided，只有工具类需要使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+            <scope>provided</scope>
         </dependency>
+        <!-- 使用 Jackson 流式读写 JSON 并保留泛型类型信息。设置为 provided，只有工具类需要使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-core</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+            <scope>provided</scope>
         </dependency>
+        <!-- 支持 Java 日期与时间类型的 JSON 转换。设置为 provided，只有工具类需要使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>com.fasterxml.jackson.datatype</groupId>
             <artifactId>jackson-datatype-jsr310</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+            <scope>provided</scope>
         </dependency>
 
+        <!-- 通过 SLF4J 接口记录日志。设置为 provided，只有工具类需要使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+            <scope>provided</scope>
         </dependency>
 
+        <!-- 声明参数约束并执行 Bean 校验。设置为 provided，主要是 PageParam 使用到。 @since 1.0.0 -->
         <dependency>
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，主要是 PageParam 使用到 -->
+            <scope>provided</scope>
         </dependency>
 
+        <!-- 提供日期、集合、加密及文件处理工具。 @since 1.0.0 -->
         <dependency>
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-all</artifactId>
         </dependency>
 
+        <!-- 在线程池任务间传递调用上下文。 @since 1.0.0 -->
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>transmittable-thread-local</artifactId>
         </dependency>
 
+        <!-- 兼容 Fastjson 1.x 的 JSON 读写接口。 @since 1.0.0 -->
         <dependency>
             <groupId>com.alibaba</groupId>
-            <artifactId>fastjson</artifactId> <!-- JustAuth、Jimu 等三方库仍使用 1.x 包名，由项目统一提供 fastjson2 兼容实现 -->
+            <artifactId>fastjson</artifactId>
         </dependency>
 
+        <!-- 声明字段翻译规则。 @since 1.0.0 -->
         <dependency>
-            <groupId>org.dromara</groupId> <!-- VO 数据翻译 -->
-            <artifactId>easy-trans-anno</artifactId> <!-- 默认引入的原因，方便 xxx-module-api 包使用 -->
+            <groupId>org.dromara</groupId>
+            <artifactId>easy-trans-anno</artifactId>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- 提供 Spring 测试上下文、JUnit 与断言支持。仅在测试时使用。 @since 1.0.0 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

@@ -32,15 +32,33 @@ import static com.ruoyi.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.ruoyi.common.model.CommonResult.success;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
+/**
+ * 管理端租户接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 租户")
 @RestController("tenantController")
 @RequestMapping("/system/tenant")
 @Validated
 public class AdminTenantController {
 
+    /**
+     * 租户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TenantService tenantService;
 
+    /**
+     * 使用租户名，获取租户编号。
+     *
+     * @param name 租户名
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
+     */
     @GetMapping("/get-id-by-name")
     @PermitAll
     @TenantIgnore
@@ -51,6 +69,12 @@ public class AdminTenantController {
         return success(tenant != null ? tenant.getId() : null);
     }
 
+    /**
+     * 获取租户精简信息列表。
+     *
+     * @return 管理端租户列表
+     * @since 1.0.0
+     */
     @GetMapping({ "simple-list" })
     @PermitAll
     @TenantIgnore
@@ -61,6 +85,13 @@ public class AdminTenantController {
                 new TenantRespVO().setId(tenantDO.getId()).setName(tenantDO.getName())));
     }
 
+    /**
+     * 使用域名，获取租户信息。
+     *
+     * @param website 域名
+     * @return 管理端租户
+     * @since 1.0.0
+     */
     @GetMapping("/get-by-website")
     @PermitAll
     @TenantIgnore
@@ -75,6 +106,13 @@ public class AdminTenantController {
         return success(new TenantRespVO().setId(tenant.getId()).setName(tenant.getName()));
     }
 
+    /**
+     * 创建租户。
+     *
+     * @param createReqVO 管理端租户创建/修改
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建租户")
     @PreAuthorize("@ss.hasPermission('system:tenant:create')")
@@ -82,6 +120,13 @@ public class AdminTenantController {
         return success(tenantService.createTenant(createReqVO));
     }
 
+    /**
+     * 更新租户。
+     *
+     * @param updateReqVO 管理端租户创建/修改
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "更新租户")
     @PreAuthorize("@ss.hasPermission('system:tenant:update')")
@@ -90,6 +135,13 @@ public class AdminTenantController {
         return success(true);
     }
 
+    /**
+     * 删除租户。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除租户")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -99,6 +151,13 @@ public class AdminTenantController {
         return success(true);
     }
 
+    /**
+     * 批量删除租户。
+     *
+     * @param ids 编号列表
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete-list")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @Operation(summary = "批量删除租户")
@@ -108,6 +167,13 @@ public class AdminTenantController {
         return success(true);
     }
 
+    /**
+     * 获取租户。
+     *
+     * @param id 编号
+     * @return 租户
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得租户")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -117,6 +183,13 @@ public class AdminTenantController {
         return success(BeanUtils.toBean(tenant, TenantRespVO.class));
     }
 
+    /**
+     * 获取租户分页。
+     *
+     * @param pageVO 管理端租户分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得租户分页")
     @PreAuthorize("@ss.hasPermission('system:tenant:query')")
@@ -125,6 +198,14 @@ public class AdminTenantController {
         return success(BeanUtils.toBean(pageResult, TenantRespVO.class));
     }
 
+    /**
+     * 导出租户 Excel。
+     *
+     * @param exportReqVO 管理端租户分页
+     * @param response 用于写入响应头和响应内容的 HTTP 响应
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/export-excel")
     @Operation(summary = "导出租户 Excel")
     @PreAuthorize("@ss.hasPermission('system:tenant:export')")

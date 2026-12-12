@@ -10,36 +10,119 @@ import {
 } from 'vue'
 
 /**
- * 可选的通用 CRUD 状态 hook
- *
+ * 可选的通用 CRUD 状态 hook。
  * - 与现有 useTable 相互独立，不替换业务中直接使用的 el-table
  * - service 的分页参数为 pageIndex / pageSize，芋道接口的 pageNo 由 service 自行适配，例如：
  *   list: ({ pageIndex, ...params }) => XxxApi.getXxxPage({ ...params, pageNo: pageIndex })
  * - 取消是协作式的：通过 context.signal 通知 service；service 忽略 signal 时 Promise 不必立即结束，
  *   但取消、reset 或作用域销毁后，晚到的结果与错误不再写入当前状态，也不再触发刷新
  * - query 只浅复制顶层字段，嵌套对象与调用方共享引用
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 export type CrudKey = string | number
+/**
+ * 增删改查页面的筛选条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export type CrudQuery = Record<string, unknown>
+/**
+ * CrudMutation 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export type CrudMutation = 'create' | 'update' | 'remove'
+/**
+ * 列表请求的作用范围。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export type CrudRequestScope = 'list' | 'detail' | 'mutation' | 'all'
 
+/**
+ * CrudPagination 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface CrudPagination {
+  /**
+   * 分页索引。
+   *
+   * @since 1.0.0
+   */
   pageIndex: number
+  /**
+   * 每页显示的记录数。
+   *
+   * @since 1.0.0
+   */
   pageSize: number
 }
 
+/**
+ * 列表查询参数。
+ *
+ * @author HuWillis
+ * @typeParam Query - 调用方指定的泛型类型
+ * @since 1.0.0
+ */
 export type CrudListParams<Query extends CrudQuery> = Query & CrudPagination
 
+/**
+ * 列表查询结果。
+ *
+ * @author HuWillis
+ * @typeParam Row - 调用方指定的泛型类型
+ * @since 1.0.0
+ */
 export interface CrudListResult<Row> {
+  /**
+   * 记录列表。
+   *
+   * @since 1.0.0
+   */
   list: Row[]
+  /**
+   * 满足查询条件的记录总数。
+   *
+   * @since 1.0.0
+   */
   total?: number
 }
 
+/**
+ * 增删改查请求的上下文。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface CrudRequestContext {
+  /**
+   * 取消异步请求的信号。
+   *
+   * @since 1.0.0
+   */
   signal: AbortSignal
 }
 
+/**
+ * 列表和记录管理接口。
+ *
+ * @author HuWillis
+ * @typeParam Row - 调用方指定的泛型类型
+ * @typeParam Detail - 调用方指定的泛型类型
+ * @typeParam Query - 调用方指定的泛型类型
+ * @typeParam CreateInput - 调用方指定的泛型类型
+ * @typeParam UpdateInput - 调用方指定的泛型类型
+ * @typeParam Key - 调用方指定的泛型类型
+ * @since 1.0.0
+ */
 export interface CrudService<
   Row,
   Detail = Row,
@@ -48,13 +131,50 @@ export interface CrudService<
   UpdateInput = Partial<Row>,
   Key extends CrudKey = CrudKey
 > {
+  /**
+   * 记录列表。
+   *
+   * @since 1.0.0
+   */
   list: (params: CrudListParams<Query>, context: CrudRequestContext) => Promise<CrudListResult<Row>>
+  /**
+   * 详情。
+   *
+   * @since 1.0.0
+   */
   detail?: (key: Key, context: CrudRequestContext) => Promise<Detail>
+  /**
+   * 创建。
+   *
+   * @since 1.0.0
+   */
   create?: (input: CreateInput, context: CrudRequestContext) => Promise<unknown>
+  /**
+   * 更新。
+   *
+   * @since 1.0.0
+   */
   update?: (key: Key, input: UpdateInput, context: CrudRequestContext) => Promise<unknown>
+  /**
+   * 移除。
+   *
+   * @since 1.0.0
+   */
   remove?: (keys: Key[], context: CrudRequestContext) => Promise<unknown>
 }
 
+/**
+ * 增删改查组合函数的选项。
+ *
+ * @author HuWillis
+ * @typeParam Row - 调用方指定的泛型类型
+ * @typeParam Detail - 调用方指定的泛型类型
+ * @typeParam Query - 调用方指定的泛型类型
+ * @typeParam CreateInput - 调用方指定的泛型类型
+ * @typeParam UpdateInput - 调用方指定的泛型类型
+ * @typeParam Key - 调用方指定的泛型类型
+ * @since 1.0.0
+ */
 export interface UseCrudOptions<
   Row,
   Detail = Row,
@@ -63,33 +183,124 @@ export interface UseCrudOptions<
   UpdateInput = Partial<Row>,
   Key extends CrudKey = CrudKey
 > {
+  /**
+   * 服务。
+   *
+   * @since 1.0.0
+   */
   service: CrudService<Row, Detail, Query, CreateInput, UpdateInput, Key>
+  /**
+   * 是否启用 immediate。
+   *
+   * @since 1.0.0
+   */
   immediate?: boolean
+  /**
+   * 首次加载的查询条件。
+   *
+   * @since 1.0.0
+   */
   initialQuery?: Query
+  /**
+   * 初始页码。
+   *
+   * @since 1.0.0
+   */
   initialPage?: number
+  /**
+   * 初始每页条数。
+   *
+   * @since 1.0.0
+   */
   initialPageSize?: number
 }
 
+/**
+ * 列表刷新选项。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface CrudRefreshOptions {
+  /**
+   * 重置分页。
+   *
+   * @since 1.0.0
+   */
   resetPage?: boolean
 }
 
+/**
+ * CrudMutationOptions 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface CrudMutationOptions extends CrudRefreshOptions {
+  /**
+   * 刷新。
+   *
+   * @since 1.0.0
+   */
   refresh?: boolean
 }
 
+/**
+ * 重置筛选条件的选项。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 export interface CrudResetOptions {
+  /**
+   * 是否启用 fetch。
+   *
+   * @since 1.0.0
+   */
   fetch?: boolean
 }
 
+/**
+ * 创建表示操作被取消的错误。
+ *
+ * @returns 表示操作取消的异常对象
+ * @since 1.0.0
+ */
 const abortError = () =>
   Object.assign(new Error('The operation was aborted'), { name: 'AbortError' })
 
+/**
+ * 判断是否符合 AbortError 条件。
+ *
+ * @param error - 错误信息
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isAbortError = (error: unknown) => error instanceof Error && error.name === 'AbortError'
 
+/**
+ * 将页码整理为有效的分页值。
+ *
+ * @param value - 当前取值
+ * @returns 可用于分页请求的数值
+ * @since 1.0.0
+ */
 const normalizePageValue = (value: number) =>
   Number.isFinite(value) ? Math.max(1, Math.trunc(value)) : 1
 
+/**
+ * 提供 Crud 的状态与操作。
+ *
+ * @typeParam Row - 调用方指定的泛型类型
+ * @typeParam Detail - 调用方指定的泛型类型
+ * @typeParam Query - 调用方指定的泛型类型
+ * @typeParam CreateInput - 调用方指定的泛型类型
+ * @typeParam UpdateInput - 调用方指定的泛型类型
+ * @typeParam Key - 调用方指定的泛型类型
+ * @param options - 可选项列表
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useCrud = <
   Row,
   Detail = Row,
@@ -130,10 +341,38 @@ export const useCrud = <
   // 变更代次：cancel('mutation' | 'all')、reset 后递增，作废此前仍在进行中的变更
   let mutationEpoch = 0
   // 进行中的变更（按开始顺序）；mutationType 取最近开始且仍在进行中的一项
-  const activeMutations: { type: CrudMutation; controller: AbortController }[] = []
+  const activeMutations: {
+    /**
+     * 类型标识。
+     *
+     * @since 1.0.0
+     */
+    type: CrudMutation
+    /**
+     * 控制器。
+     *
+     * @since 1.0.0
+     */
+    controller: AbortController
+  }[] = []
   // 内部主动修改页码时，抑制页码 watch 对这次修改的请求：只匹配当时设置的页码 / 页大小，
   // 等待结束后无论 watch 是否触发都释放，避免页码被改回等情况下标记残留、吞掉之后的正常翻页
-  let suppressedPagination: { page: number; pageSize: number } | undefined
+  let suppressedPagination:
+    | {
+        /**
+         * 分页信息。
+         *
+         * @since 1.0.0
+         */
+        page: number
+        /**
+         * 每页显示的记录数。
+         *
+         * @since 1.0.0
+         */
+        pageSize: number
+      }
+    | undefined
   let disposed = false
 
   const suppressPaginationFetch = () => {
@@ -142,7 +381,20 @@ export const useCrud = <
     return token
   }
 
-  const releasePaginationFetch = (token: { page: number; pageSize: number }) => {
+  const releasePaginationFetch = (token: {
+    /**
+     * 分页信息。
+     *
+     * @since 1.0.0
+     */
+    page: number
+    /**
+     * 每页显示的记录数。
+     *
+     * @since 1.0.0
+     */
+    pageSize: number
+  }) => {
     if (suppressedPagination === token) suppressedPagination = undefined
   }
 

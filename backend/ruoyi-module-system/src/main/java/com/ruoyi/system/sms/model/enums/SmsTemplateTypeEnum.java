@@ -4,21 +4,39 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 短信的模板类型枚举
+ * 短信的模板类型枚举。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Getter
 @AllArgsConstructor
 public enum SmsTemplateTypeEnum {
 
-    VERIFICATION_CODE(1), // 验证码
-    NOTICE(2), // 通知
-    PROMOTION(3), // 营销
+    /**
+     * 验证码。
+     *
+     * @since 1.0.0
+     */
+    VERIFICATION_CODE(1),
+    /**
+     * 通知。
+     *
+     * @since 1.0.0
+     */
+    NOTICE(2),
+    /**
+     * 营销。
+     *
+     * @since 1.0.0
+     */
+    PROMOTION(3),
     ;
 
     /**
-     * 类型
+     * 类型。
+     *
+     * @since 1.0.0
      */
     private final int type;
 

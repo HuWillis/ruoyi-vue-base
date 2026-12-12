@@ -19,17 +19,19 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 /**
- * HTTP 工具类
+ * HTTP 工具类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class HttpUtils {
 
     /**
-     * 编码 URL 参数
+     * 编码 URL 参数。
      *
      * @param value 参数
      * @return 编码后的参数
+     * @since 1.0.0
      */
     public static String encodeUtf8(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8);
@@ -37,23 +39,27 @@ public class HttpUtils {
 
     /**
      * 解码 URL 参数（query parameter）
+     *
      * 注意：此方法会将 + 解码为空格，适用于 query parameter，不适用于 URL path
      *
-     * @see #decodeUrlPath(String)
      * @param value 参数
      * @return 解码后的参数
+     * @see #decodeUrlPath(String)
+     * @since 1.0.0
      */
     public static String decodeUtf8(String value) {
         return URLDecoder.decode(value, StandardCharsets.UTF_8);
     }
 
     /**
-     * 解码 URL 路径
+     * 解码 URL 路径。
+     *
      * 与 {@link #decodeUtf8(String)} 不同，此方法不会将 + 解码为空格，保持 + 为字面字符
      * 适用于 URL path 部分的解码
      *
      * @param path URL 路径
      * @return 解码后的路径
+     * @since 1.0.0
      */
     public static String decodeUrlPath(String path) {
         if (StrUtil.isEmpty(path)) {
@@ -65,10 +71,11 @@ public class HttpUtils {
     }
 
     /**
-     * 编码 URL 路径，按路径段编码，保留 / 分隔符
+     * 编码 URL 路径，按路径段编码，保留 / 分隔符。
      *
      * @param path URL 路径，例如 20250602/xxx.pdf
      * @return 编码后的路径
+     * @since 1.0.0
      */
     public static String encodeUrlPath(String path) {
         if (StrUtil.isEmpty(path)) {
@@ -86,15 +93,23 @@ public class HttpUtils {
     }
 
     /**
-     * 编码 URL 路径段
+     * 编码 URL 路径段。
      *
      * @param segment URL 路径段
      * @return 编码后的路径段
+     * @since 1.0.0
      */
     public static String encodeUrlPathSegment(String segment) {
         return UriUtils.encodePathSegment(segment, StandardCharsets.UTF_8);
     }
 
+    /**
+     * 移除地址中的查询参数和片段标识。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     public static String removeUrlPathQueryAndFragment(String path) {
         if (StrUtil.isEmpty(path)) {
             return path;
@@ -111,6 +126,15 @@ public class HttpUtils {
         return path.substring(0, endIndex);
     }
 
+    /**
+     * 替换地址查询。
+     *
+     * @param url 访问地址
+     * @param key 键
+     * @param value 值
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     public static String replaceUrlQuery(String url, String key, String value) {
         UrlBuilder builder = UrlBuilder.of(url, Charset.defaultCharset());
         // 先移除；再添加
@@ -119,6 +143,13 @@ public class HttpUtils {
         return builder.build();
     }
 
+    /**
+     * 移除地址查询。
+     *
+     * @param url 访问地址
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     public static String removeUrlQuery(String url) {
         if (!StrUtil.contains(url, '?')) {
             return url;
@@ -131,15 +162,16 @@ public class HttpUtils {
     }
 
     /**
-     * 拼接 URL
+     * 拼接 URL。
      *
      * copy from Spring Security OAuth2 的 AuthorizationEndpoint 类的 append 方法
      *
      * @param base 基础 URL
      * @param query 查询参数
-     * @param keys query 的 key，对应的原本的 key 的映射。例如说 query 里有个 key 是 xx，实际它的 key 是 extra_xx，则通过 keys 里添加这个映射
+     * @param keys query 的 key，对应的原本的 key 的映射。例如 query 里有个 key 是 xx，实际它的 key 是 extra_xx，则通过 keys 里添加这个映射
      * @param fragment URL 的 fragment，即拼接到 # 中
      * @return 拼接后的 URL
+     * @since 1.0.0
      */
     public static String append(String base, Map<String, ?> query, Map<String, String> keys, boolean fragment) {
         UriComponentsBuilder template = UriComponentsBuilder.newInstance();
@@ -149,7 +181,6 @@ public class HttpUtils {
             // assume it's encoded to start with (if it came in over the wire)
             redirectUri = builder.build(true).toUri();
         } catch (Exception e) {
-            // ... but allow client registrations to contain hard-coded non-encoded values
             redirectUri = builder.build().toUri();
             builder = UriComponentsBuilder.fromUri(redirectUri);
         }
@@ -192,6 +223,13 @@ public class HttpUtils {
         return builder.build().toUriString();
     }
 
+    /**
+     * 解析HTTP基本认证中的客户端信息。
+     *
+     * @param request 当前 HTTP 请求
+     * @return 解析出的客户端标识和凭证，无结果时为 null
+     * @since 1.0.0
+     */
     public static String[] obtainBasicAuthorization(HttpServletRequest request) {
         String clientId;
         String clientSecret;
@@ -216,14 +254,15 @@ public class HttpUtils {
     }
 
     /**
-     * HTTP post 请求，基于 {@link cn.hutool.http.HttpUtil} 实现
+     * HTTP post 请求，基于 {@link cn.hutool.http.HttpUtil} 实现。
      *
      * 为什么要封装该方法，因为 HttpUtil 默认封装的方法，没有允许传递 headers 参数
      *
-     * @param url URL
+     * @param url 访问地址
      * @param headers 请求头
      * @param requestBody 请求体
      * @return 请求结果
+     * @since 1.0.0
      */
     public static String post(String url, Map<String, String> headers, String requestBody) {
         try (HttpResponse response = HttpRequest.post(url)
@@ -235,13 +274,14 @@ public class HttpUtils {
     }
 
     /**
-     * HTTP get 请求，基于 {@link cn.hutool.http.HttpUtil} 实现
+     * HTTP get 请求，基于 {@link cn.hutool.http.HttpUtil} 实现。
      *
      * 为什么要封装该方法，因为 HttpUtil 默认封装的方法，没有允许传递 headers 参数
      *
-     * @param url URL
+     * @param url 访问地址
      * @param headers 请求头
      * @return 请求结果
+     * @since 1.0.0
      */
     public static String get(String url, Map<String, String> headers) {
         try (HttpResponse response = HttpRequest.get(url)
@@ -252,10 +292,11 @@ public class HttpUtils {
     }
 
     /**
-     * WebSocket URL 切换成 HTTP URL：ws:// → http://；wss:// → https://；其它格式原样保留
+     * WebSocket URL 切换成 HTTP URL：ws:// → http://；wss:// → https://；其它格式原样保留。
      *
      * @param url 原始 URL
      * @return 切换协议后的 URL
+     * @since 1.0.0
      */
     public static String wsUrlToHttp(String url) {
         return StrUtil.startWithIgnoreCase(url, "ws") ? "http" + url.substring(2) : url;

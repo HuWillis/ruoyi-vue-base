@@ -30,84 +30,125 @@ import static org.mockito.Mockito.*;
 /**
  * {@link InfraStudentServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Import(InfraStudentServiceImpl.class)
 public class InfraStudentServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 学生服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private InfraStudentServiceImpl studentService;
 
+    /**
+     * 学生数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private InfraStudentMapper studentMapper;
 
+    /**
+     * 验证新增记录的持久化结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateStudent_success() {
-        // 准备参数
+
         InfraStudentSaveReqVO createReqVO = randomPojo(InfraStudentSaveReqVO.class).setId(null);
 
-        // 调用
+
         Long studentId = studentService.createStudent(createReqVO);
-        // 断言
+
         assertNotNull(studentId);
-        // 校验记录的属性是否正确
+
         InfraStudentDO student = studentMapper.selectById(studentId);
         assertPojoEquals(createReqVO, student, "id");
     }
 
+    /**
+     * 验证记录更新结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateStudent_success() {
-        // mock 数据
+
         InfraStudentDO dbStudent = randomPojo(InfraStudentDO.class);
         studentMapper.insert(dbStudent);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+
         InfraStudentSaveReqVO updateReqVO = randomPojo(InfraStudentSaveReqVO.class, o -> {
             o.setId(dbStudent.getId()); // 设置更新的 ID
         });
 
-        // 调用
+
         studentService.updateStudent(updateReqVO);
         // 校验是否更新正确
         InfraStudentDO student = studentMapper.selectById(updateReqVO.getId()); // 获取最新的
         assertPojoEquals(updateReqVO, student);
     }
 
+    /**
+     * 验证更新不存在的记录时返回业务错误。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateStudent_notExists() {
-        // 准备参数
+
         InfraStudentSaveReqVO updateReqVO = randomPojo(InfraStudentSaveReqVO.class);
 
         // 调用, 并断言异常
         assertServiceException(() -> studentService.updateStudent(updateReqVO), STUDENT_NOT_EXISTS);
     }
 
+    /**
+     * 验证删除结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteStudent_success() {
-        // mock 数据
+
         InfraStudentDO dbStudent = randomPojo(InfraStudentDO.class);
         studentMapper.insert(dbStudent);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+
         Long id = dbStudent.getId();
 
-        // 调用
+
         studentService.deleteStudent(id);
-       // 校验数据不存在了
+
        assertNull(studentMapper.selectById(id));
     }
 
+    /**
+     * 验证删除不存在的记录时返回业务错误。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteStudent_notExists() {
-        // 准备参数
+
         Long id = randomLongId();
 
         // 调用, 并断言异常
         assertServiceException(() -> studentService.deleteStudent(id), STUDENT_NOT_EXISTS);
     }
 
+    /**
+     * 核对学生服务的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     @Disabled  // TODO 请修改 null 为需要的值，然后删除 @Disabled 注解
     public void testGetStudentPage() {
-       // mock 数据
+
        InfraStudentDO dbStudent = randomPojo(InfraStudentDO.class, o -> { // 等会查询到
            o.setName(null);
            o.setBirthday(null);
@@ -126,7 +167,7 @@ public class InfraStudentServiceImplTest extends BaseDbUnitTest {
        studentMapper.insert(cloneIgnoreId(dbStudent, o -> o.setEnabled(null)));
        // 测试 createTime 不匹配
        studentMapper.insert(cloneIgnoreId(dbStudent, o -> o.setCreateTime(null)));
-       // 准备参数
+
        InfraStudentPageReqVO reqVO = new InfraStudentPageReqVO();
        reqVO.setName(null);
        reqVO.setBirthday(null);
@@ -134,9 +175,9 @@ public class InfraStudentServiceImplTest extends BaseDbUnitTest {
        reqVO.setEnabled(null);
        reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
 
-       // 调用
+
        PageResult<InfraStudentDO> pageResult = studentService.getStudentPage(reqVO);
-       // 断言
+
        assertEquals(1, pageResult.getTotal());
        assertEquals(1, pageResult.getList().size());
        assertPojoEquals(dbStudent, pageResult.getList().get(0));

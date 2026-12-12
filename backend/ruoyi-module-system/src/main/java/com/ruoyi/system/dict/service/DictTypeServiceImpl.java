@@ -19,34 +19,65 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
- * 字典类型 Service 实现类
+ * 字典类型服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 public class DictTypeServiceImpl implements DictTypeService {
 
+    /**
+     * 字典数据服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DictDataService dictDataService;
 
+    /**
+     * 字典类型数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DictTypeMapper dictTypeMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<DictTypeDO> getDictTypePage(DictTypePageReqVO pageReqVO) {
         return dictTypeMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public DictTypeDO getDictType(Long id) {
         return dictTypeMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public DictTypeDO getDictType(String type) {
         return dictTypeMapper.selectByType(type);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createDictType(DictTypeSaveReqVO createReqVO) {
         // 校验字典类型的名字的唯一性
@@ -61,6 +92,11 @@ public class DictTypeServiceImpl implements DictTypeService {
         return dictType.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateDictType(DictTypeSaveReqVO updateReqVO) {
         // 校验自己存在
@@ -75,6 +111,11 @@ public class DictTypeServiceImpl implements DictTypeService {
         dictTypeMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteDictType(Long id) {
         // 校验是否存在
@@ -87,6 +128,11 @@ public class DictTypeServiceImpl implements DictTypeService {
         dictTypeMapper.updateToDelete(id, LocalDateTime.now());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteDictTypeList(List<Long> ids) {
         // 1. 校验是否有字典数据
@@ -102,11 +148,23 @@ public class DictTypeServiceImpl implements DictTypeService {
         ids.forEach(id -> dictTypeMapper.updateToDelete(id, now));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<DictTypeDO> getDictTypeList() {
         return dictTypeMapper.selectList();
     }
 
+    /**
+     * 校验字典类型名称是否唯一。
+     *
+     * @param id 编号
+     * @param name 名称
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateDictTypeNameUnique(Long id, String name) {
         DictTypeDO dictType = dictTypeMapper.selectByName(name);
@@ -122,6 +180,13 @@ public class DictTypeServiceImpl implements DictTypeService {
         }
     }
 
+    /**
+     * 校验字典类型是否唯一。
+     *
+     * @param id 编号
+     * @param type 类型
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateDictTypeUnique(Long id, String type) {
         if (StrUtil.isEmpty(type)) {
@@ -140,6 +205,13 @@ public class DictTypeServiceImpl implements DictTypeService {
         }
     }
 
+    /**
+     * 校验字典类型是否存在。
+     *
+     * @param id 编号
+     * @return 字典类型表，无结果时为 null
+     * @since 1.0.0
+     */
     @VisibleForTesting
     DictTypeDO validateDictTypeExists(Long id) {
         if (id == null) {

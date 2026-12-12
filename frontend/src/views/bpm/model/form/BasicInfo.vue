@@ -161,21 +161,46 @@ import { UserVO } from '@/api/system/user'
 import { DeptVO } from '@/api/system/dept'
 import { CategoryVO } from '@/api/bpm/category'
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 分类列表。
+   *
+   * @since 1.0.0
+   */
   categoryList: {
     type: Array as PropType<CategoryVO[]>,
     required: true
   },
+  /**
+   * 用户列表。
+   *
+   * @since 1.0.0
+   */
   userList: {
     type: Array,
     required: true
   },
+  /**
+   * 部门列表。
+   *
+   * @since 1.0.0
+   */
   deptList: {
     type: Array,
     required: true
   }
 })
 
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref()
 const selectedStartUsers = ref<UserVO[]>([])
 const selectedStartDepts = ref<DeptVO[]>([])
@@ -189,6 +214,14 @@ const rules = {
   key: [
     { required: true, message: '流程标识不能为空', trigger: 'blur' },
     {
+      /**
+       * 校验输入并反馈不满足约束的原因。
+       *
+       * @param _rule - 规则
+       * @param value - 当前取值
+       * @returns 输入是否满足校验规则
+       * @since 1.0.0
+       */
       validator: (_rule: any, value: string) => {
         if (!value) {
           return Promise.resolve()
@@ -209,7 +242,11 @@ const rules = {
   managerUserIds: [{ required: true, message: '流程管理员不能为空', trigger: 'blur' }]
 }
 
-// 创建本地数据副本
+/**
+ * 创建本地数据副本。
+ *
+ * @since 1.0.0
+ */
 const modelData = defineModel<any>()
 
 // 初始化选中的用户
@@ -243,24 +280,42 @@ watch(
   }
 )
 
-/** 打开发起人选择 */
+/**
+ * 打开发起人选择。
+ *
+ * @since 1.0.0
+ */
 const openStartUserSelect = () => {
   currentSelectType.value = 'start'
   userSelectFormRef.value.open(0, selectedStartUsers.value)
 }
 
-/** 打开部门选择 */
+/**
+ * 打开部门选择。
+ *
+ * @since 1.0.0
+ */
 const openStartDeptSelect = () => {
   deptSelectFormRef.value.open(selectedStartDepts.value)
 }
 
-/** 打开管理员选择 */
+/**
+ * 打开管理员选择。
+ *
+ * @since 1.0.0
+ */
 const openManagerUserSelect = () => {
   currentSelectType.value = 'manager'
   userSelectFormRef.value.open(0, selectedManagerUsers.value)
 }
 
-/** 处理用户选择确认 */
+/**
+ * 处理用户选择确认。
+ *
+ * @param _ - 回调签名中未使用的参数
+ * @param users - 用户
+ * @since 1.0.0
+ */
 const handleUserSelectConfirm = (_, users: UserVO[]) => {
   if (currentSelectType.value === 'start') {
     modelData.value = {
@@ -275,7 +330,12 @@ const handleUserSelectConfirm = (_, users: UserVO[]) => {
   }
 }
 
-/** 处理部门选择确认 */
+/**
+ * 处理部门选择确认。
+ *
+ * @param depts - 部门
+ * @since 1.0.0
+ */
 const handleDeptSelectConfirm = (depts: DeptVO[]) => {
   modelData.value = {
     ...modelData.value,
@@ -283,7 +343,12 @@ const handleDeptSelectConfirm = (depts: DeptVO[]) => {
   }
 }
 
-/** 处理发起人类型变化 */
+/**
+ * 处理发起人类型变化。
+ *
+ * @param value - 当前取值
+ * @since 1.0.0
+ */
 const handleStartUserTypeChange = (value: number) => {
   if (value === 0) {
     modelData.value = {
@@ -304,7 +369,12 @@ const handleStartUserTypeChange = (value: number) => {
   }
 }
 
-/** 移除发起人 */
+/**
+ * 移除发起人。
+ *
+ * @param user - 用户信息
+ * @since 1.0.0
+ */
 const handleRemoveStartUser = (user: UserVO) => {
   modelData.value = {
     ...modelData.value,
@@ -312,7 +382,12 @@ const handleRemoveStartUser = (user: UserVO) => {
   }
 }
 
-/** 移除部门 */
+/**
+ * 移除部门。
+ *
+ * @param dept - 部门
+ * @since 1.0.0
+ */
 const handleRemoveStartDept = (dept: DeptVO) => {
   modelData.value = {
     ...modelData.value,
@@ -320,7 +395,12 @@ const handleRemoveStartDept = (dept: DeptVO) => {
   }
 }
 
-/** 移除管理员 */
+/**
+ * 移除管理员。
+ *
+ * @param user - 用户信息
+ * @since 1.0.0
+ */
 const handleRemoveManagerUser = (user: UserVO) => {
   modelData.value = {
     ...modelData.value,
@@ -328,7 +408,11 @@ const handleRemoveManagerUser = (user: UserVO) => {
   }
 }
 
-/** 表单校验 */
+/**
+ * 根据当前规则校验输入。
+ *
+ * @since 1.0.0
+ */
 const validate = async () => {
   await formRef.value?.validate()
 }

@@ -29,59 +29,76 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
-* {@link TenantPackageServiceImpl} 的单元测试类
-*
-* @author 芋道源码
-*/
+ * {@link TenantPackageServiceImpl} 的单元测试类
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Import(TenantPackageServiceImpl.class)
 public class TenantPackageServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 租户套餐服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TenantPackageServiceImpl tenantPackageService;
 
+    /**
+     * 租户套餐数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TenantPackageMapper tenantPackageMapper;
 
+    /**
+     * 模拟租户服务接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @MockitoBean
     private TenantService tenantService;
 
+    /**
+     * 验证 createTenantPackage 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateTenantPackage_success() {
-        // 准备参数
         TenantPackageSaveReqVO reqVO = randomPojo(TenantPackageSaveReqVO.class,
                 o -> o.setStatus(randomCommonStatus()))
                 .setId(null); // 防止 id 被赋值
 
-        // 调用
         Long tenantPackageId = tenantPackageService.createTenantPackage(reqVO);
-        // 断言
         assertNotNull(tenantPackageId);
-        // 校验记录的属性是否正确
         TenantPackageDO tenantPackage = tenantPackageMapper.selectById(tenantPackageId);
         assertPojoEquals(reqVO, tenantPackage, "id");
     }
 
+    /**
+     * 验证 updateTenantPackage 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateTenantPackage_success() {
-        // mock 数据
         TenantPackageDO dbTenantPackage = randomPojo(TenantPackageDO.class,
                 o -> o.setStatus(randomCommonStatus()));
         tenantPackageMapper.insert(dbTenantPackage);// @Sql: 先插入出一条存在的数据
-        // 准备参数
         TenantPackageSaveReqVO reqVO = randomPojo(TenantPackageSaveReqVO.class, o -> {
             o.setId(dbTenantPackage.getId()); // 设置更新的 ID
             o.setStatus(randomCommonStatus());
         });
-        // mock 方法
         Long tenantId01 = randomLongId();
         Long tenantId02 = randomLongId();
         when(tenantService.getTenantListByPackageId(eq(reqVO.getId()))).thenReturn(
                 asList(randomPojo(TenantDO.class, o -> o.setId(tenantId01)),
                         randomPojo(TenantDO.class, o -> o.setId(tenantId02))));
 
-        // 调用
         tenantPackageService.updateTenantPackage(reqVO);
-        // 校验是否更新正确
         TenantPackageDO tenantPackage = tenantPackageMapper.selectById(reqVO.getId()); // 获取最新的
         assertPojoEquals(reqVO, tenantPackage);
         // 校验调用租户的菜单
@@ -89,57 +106,70 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
         verify(tenantService).updateTenantRoleMenu(eq(tenantId02), eq(reqVO.getMenuIds()));
     }
 
+    /**
+     * 验证 updateTenantPackage 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateTenantPackage_notExists() {
-        // 准备参数
         TenantPackageSaveReqVO reqVO = randomPojo(TenantPackageSaveReqVO.class);
 
-        // 调用, 并断言异常
         assertServiceException(() -> tenantPackageService.updateTenantPackage(reqVO), TENANT_PACKAGE_NOT_EXISTS);
     }
 
+    /**
+     * 验证 deleteTenantPackage 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteTenantPackage_success() {
-        // mock 数据
         TenantPackageDO dbTenantPackage = randomPojo(TenantPackageDO.class);
         tenantPackageMapper.insert(dbTenantPackage);// @Sql: 先插入出一条存在的数据
-        // 准备参数
         Long id = dbTenantPackage.getId();
         // mock 租户未使用该套餐
         when(tenantService.getTenantCountByPackageId(eq(id))).thenReturn(0L);
 
-        // 调用
         tenantPackageService.deleteTenantPackage(id);
-       // 校验数据不存在了
        assertNull(tenantPackageMapper.selectById(id));
     }
 
+    /**
+     * 验证 deleteTenantPackage 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteTenantPackage_notExists() {
-        // 准备参数
         Long id = randomLongId();
 
-        // 调用, 并断言异常
         assertServiceException(() -> tenantPackageService.deleteTenantPackage(id), TENANT_PACKAGE_NOT_EXISTS);
     }
 
+    /**
+     * 验证 deleteTenantPackage 在 used 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteTenantPackage_used() {
-        // mock 数据
         TenantPackageDO dbTenantPackage = randomPojo(TenantPackageDO.class);
         tenantPackageMapper.insert(dbTenantPackage);// @Sql: 先插入出一条存在的数据
-        // 准备参数
         Long id = dbTenantPackage.getId();
         // mock 租户在使用该套餐
         when(tenantService.getTenantCountByPackageId(eq(id))).thenReturn(1L);
 
-        // 调用, 并断言异常
         assertServiceException(() -> tenantPackageService.deleteTenantPackage(id), TENANT_PACKAGE_USED);
     }
 
+    /**
+     * 逐项核对 getTenantPackagePage 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetTenantPackagePage() {
-       // mock 数据
        TenantPackageDO dbTenantPackage = randomPojo(TenantPackageDO.class, o -> { // 等会查询到
            o.setName("芋道源码");
            o.setStatus(CommonStatusEnum.ENABLE.getStatus());
@@ -155,70 +185,81 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
        tenantPackageMapper.insert(cloneIgnoreId(dbTenantPackage, o -> o.setRemark("解析")));
        // 测试 createTime 不匹配
        tenantPackageMapper.insert(cloneIgnoreId(dbTenantPackage, o -> o.setCreateTime(buildTime(2022, 11, 11))));
-       // 准备参数
        TenantPackagePageReqVO reqVO = new TenantPackagePageReqVO();
        reqVO.setName("芋道");
        reqVO.setStatus(CommonStatusEnum.ENABLE.getStatus());
        reqVO.setRemark("源码");
        reqVO.setCreateTime(buildBetweenTime(2022, 10, 9, 2022, 10, 11));
 
-       // 调用
        PageResult<TenantPackageDO> pageResult = tenantPackageService.getTenantPackagePage(reqVO);
-       // 断言
        assertEquals(1, pageResult.getTotal());
        assertEquals(1, pageResult.getList().size());
        assertPojoEquals(dbTenantPackage, pageResult.getList().get(0));
     }
 
+    /**
+     * 验证 validTenantPackage 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testValidTenantPackage_success() {
-        // mock 数据
         TenantPackageDO dbTenantPackage = randomPojo(TenantPackageDO.class,
                 o -> o.setStatus(CommonStatusEnum.ENABLE.getStatus()));
         tenantPackageMapper.insert(dbTenantPackage);// @Sql: 先插入出一条存在的数据
 
-        // 调用
         TenantPackageDO result = tenantPackageService.validTenantPackage(dbTenantPackage.getId());
-        // 断言
         assertPojoEquals(dbTenantPackage, result);
     }
 
+    /**
+     * 验证 validTenantPackage 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testValidTenantPackage_notExists() {
-        // 准备参数
         Long id = randomLongId();
 
-        // 调用, 并断言异常
         assertServiceException(() -> tenantPackageService.validTenantPackage(id), TENANT_PACKAGE_NOT_EXISTS);
     }
 
+    /**
+     * 验证 validTenantPackage 在 disable 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testValidTenantPackage_disable() {
-        // mock 数据
         TenantPackageDO dbTenantPackage = randomPojo(TenantPackageDO.class,
                 o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus()));
         tenantPackageMapper.insert(dbTenantPackage);// @Sql: 先插入出一条存在的数据
 
-        // 调用, 并断言异常
         assertServiceException(() -> tenantPackageService.validTenantPackage(dbTenantPackage.getId()),
                 TENANT_PACKAGE_DISABLE, dbTenantPackage.getName());
     }
 
+    /**
+     * 逐项核对 getTenantPackage 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetTenantPackage() {
-        // mock 数据
         TenantPackageDO dbTenantPackage = randomPojo(TenantPackageDO.class);
         tenantPackageMapper.insert(dbTenantPackage);// @Sql: 先插入出一条存在的数据
 
-        // 调用
         TenantPackageDO result = tenantPackageService.getTenantPackage(dbTenantPackage.getId());
-        // 断言
         assertPojoEquals(result, dbTenantPackage);
     }
 
+    /**
+     * 逐项核对 getTenantPackageListByStatus 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetTenantPackageListByStatus() {
-        // mock 数据
         TenantPackageDO dbTenantPackage = randomPojo(TenantPackageDO.class,
                 o -> o.setStatus(CommonStatusEnum.ENABLE.getStatus()));
         tenantPackageMapper.insert(dbTenantPackage);
@@ -226,7 +267,6 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
         tenantPackageMapper.insert(cloneIgnoreId(dbTenantPackage,
                 o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus())));
 
-        // 调用
         List<TenantPackageDO> list = tenantPackageService.getTenantPackageListByStatus(
                 CommonStatusEnum.ENABLE.getStatus());
         assertEquals(1, list.size());

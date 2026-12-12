@@ -28,29 +28,61 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
- * 邮箱发送 Service 实现类
+ * 邮箱发送服务实现。
  *
- * @author wangjingyi
- * @since 2022-03-21
+ * 上游版本记录为 2022-03-21。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class MailSendServiceImpl implements MailSendService {
 
+    /**
+     * 后台用户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserService adminUserService;
 
+    /**
+     * 邮箱账号服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailAccountService mailAccountService;
+    /**
+     * 邮件模版服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailTemplateService mailTemplateService;
 
+    /**
+     * 邮件日志服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailLogService mailLogService;
+    /**
+     * 邮件生产者。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private MailProducer mailProducer;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long sendSingleMail(Collection<String> toMails, Collection<String> ccMails, Collection<String> bccMails,
                                Long userId, Integer userType,
@@ -99,7 +131,7 @@ public class MailSendServiceImpl implements MailSendService {
     }
 
     /**
-     * 格式化邮件标题
+     * 格式化邮件标题。
      *
      * 标题是纯文本，不按 HTML 正文解析（避免 < > 等字符被当作标签）：
      * 只替换参数，并按原有的替换链反转义 HTML 实体（先替换一次 &amp;amp;，&amp;nbsp; 替换为空格）
@@ -107,6 +139,7 @@ public class MailSendServiceImpl implements MailSendService {
      * @param title 标题模板
      * @param params 参数
      * @return 标题
+     * @since 1.0.0
      */
     private static String formatMailTitle(String title, Map<String, Object> params) {
         String formattedTitle = StrUtil.format(title, params);
@@ -122,6 +155,14 @@ public class MailSendServiceImpl implements MailSendService {
                 .replace("&nbsp;", " ");
     }
 
+    /**
+     * 获取用户邮件。
+     *
+     * @param userId 用户编号
+     * @param userType 用户类型
+     * @return 用户邮件，未匹配时为 null
+     * @since 1.0.0
+     */
     private String getUserMail(Long userId, Integer userType) {
         if (userId == null || userType == null) {
             return null;
@@ -135,6 +176,11 @@ public class MailSendServiceImpl implements MailSendService {
         return null;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void doSendMail(MailSendMessage message) {
         // 1. 创建发送账号
@@ -152,6 +198,14 @@ public class MailSendServiceImpl implements MailSendService {
         }
     }
 
+    /**
+     * 构建邮件账号。
+     *
+     * @param account 邮箱账号持久化对象
+     * @param nickname 用户昵称
+     * @return 邮件账号
+     * @since 1.0.0
+     */
     private MailAccount buildMailAccount(MailAccountDO account, String nickname) {
         String from = StrUtil.isNotEmpty(nickname) ? nickname + " <" + account.getMail() + ">" : account.getMail();
         return new MailAccount().setFrom(from).setAuth(true)
@@ -161,6 +215,13 @@ public class MailSendServiceImpl implements MailSendService {
                 .setTimeout(account.getTimeout());
     }
 
+    /**
+     * 校验邮件模板。
+     *
+     * @param templateCode 模板编码
+     * @return 邮件模版持久化对象
+     * @since 1.0.0
+     */
     @VisibleForTesting
     MailTemplateDO validateMailTemplate(String templateCode) {
         // 获得邮件模板。考虑到效率，从缓存中获取
@@ -172,6 +233,13 @@ public class MailSendServiceImpl implements MailSendService {
         return template;
     }
 
+    /**
+     * 校验邮件账号。
+     *
+     * @param accountId 邮箱账号编号
+     * @return 邮箱账号持久化对象
+     * @since 1.0.0
+     */
     @VisibleForTesting
     MailAccountDO validateMailAccount(Long accountId) {
         // 获得邮箱账号。考虑到效率，从缓存中获取
@@ -184,10 +252,11 @@ public class MailSendServiceImpl implements MailSendService {
     }
 
     /**
-     * 校验邮件参数是否缺失
+     * 校验邮件参数是否缺失。
      *
      * @param template 邮箱模板
      * @param templateParams 参数列表
+     * @since 1.0.0
      */
     @VisibleForTesting
     void validateTemplateParams(MailTemplateDO template, Map<String, Object> templateParams) {

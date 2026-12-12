@@ -29,35 +29,102 @@
 defineOptions({ name: 'EventDefinitionRef' })
 
 /**
- * 消息、信号事件引用的消息/信号：支持中间捕获事件（消息、信号）、中间抛出事件（信号）
- *
+ * 父组件传入的属性。
  * 相关 issue：https://github.com/YunaiV/yudao-cloud/issues/271
+ *
+ * @since 1.0.0
  */
 const props = defineProps({
+  /**
+   * 流程元素对应的业务对象。
+   *
+   * @since 1.0.0
+   */
   businessObject: Object,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String
 })
 
-const isMessage = ref(false) // 是否为消息事件，否则为信号事件
-const bindRefId = ref<string>() // 引用的消息/信号编号
-const refOptions = ref<Array<{ id: string; name?: string }>>([]) // 可选择的消息/信号
+/**
+ * 是否为消息事件，否则为信号事件。
+ *
+ * @since 1.0.0
+ */
+const isMessage = ref(false)
+/**
+ * 引用的消息/信号编号。
+ *
+ * @since 1.0.0
+ */
+const bindRefId = ref<string>()
+/**
+ * 可选择的消息/信号。
+ *
+ * @since 1.0.0
+ */
+const refOptions = ref<
+  Array<{
+    /**
+     * 记录编号。
+     *
+     * @since 1.0.0
+     */
+    id: string
+    /**
+     * 名称。
+     *
+     * @since 1.0.0
+     */
+    name?: string
+  }>
+>([])
 
-/** 消息中间抛出事件：Flowable 不支持，无法部署 */
+/**
+ * 消息中间抛出事件：Flowable 不支持，无法部署。
+ *
+ * @since 1.0.0
+ */
 const isMessageThrow = computed(() => isMessage.value && props.type === 'IntermediateThrowEvent')
 
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
+/**
+ * 获取事件定义。
+ *
+ * @returns 事件定义
+ * @since 1.0.0
+ */
 const getEventDefinition = () => {
   return bpmnInstances().bpmnElement?.businessObject?.eventDefinitions?.[0]
 }
 
+/**
+ * 读取 RootElements 信息。
+ *
+ * @returns  RootElements 信息
+ * @since 1.0.0
+ */
 const getRootElements = () => {
   const rootType = isMessage.value ? 'bpmn:Message' : 'bpmn:Signal'
   const rootElements: any[] = bpmnInstances().modeler.getDefinitions().rootElements
   return rootElements.filter((item) => item.$type === rootType)
 }
 
-/** 读取事件引用的消息/信号，以及可选择的消息/信号 */
+/**
+ * 读取事件引用的消息/信号，以及可选择的消息/信号。
+ *
+ * @since 1.0.0
+ */
 const resetEventRef = () => {
   const eventDefinition = getEventDefinition()
   if (!eventDefinition) {
@@ -68,7 +135,12 @@ const resetEventRef = () => {
   refOptions.value = getRootElements().map((item) => ({ id: item.id, name: item.name }))
 }
 
-/** 更新事件引用的消息/信号，清空时移除引用 */
+/**
+ * 更新事件引用的消息/信号，清空时移除引用。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const updateEventRef = (id?: string) => {
   const { bpmnElement, modeling } = bpmnInstances()
   const refElement = getRootElements().find((item) => item.id === id)

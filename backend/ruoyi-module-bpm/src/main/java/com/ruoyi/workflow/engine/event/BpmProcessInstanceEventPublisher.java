@@ -10,14 +10,26 @@ import jakarta.validation.Valid;
 /**
  * {@link BpmProcessInstanceStatusEvent} 的生产者
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AllArgsConstructor
 @Validated
 public class BpmProcessInstanceEventPublisher {
 
+    /**
+     * 事件发布器。
+     *
+     * @since 1.0.0
+     */
     private final ApplicationEventPublisher publisher;
 
+    /**
+     * 发送流程实例结果事件。
+     *
+     * @param event 事件对象
+     * @since 1.0.0
+     */
     public void sendProcessInstanceResultEvent(@Valid BpmProcessInstanceStatusEvent event) {
         publisher.publishEvent(event);
     }

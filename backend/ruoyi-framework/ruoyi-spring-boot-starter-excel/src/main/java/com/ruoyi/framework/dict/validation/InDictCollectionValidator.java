@@ -8,15 +8,36 @@ import jakarta.validation.ConstraintValidatorContext;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * 校验集合中的每一项是否属于指定字典。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 public class InDictCollectionValidator implements ConstraintValidator<InDict, Collection<?>> {
 
+    /**
+     * 字典类型。
+     *
+     * @since 1.0.0
+     */
     private String dictType;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void initialize(InDict annotation) {
         this.dictType = annotation.type();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean isValid(Collection<?> list, ConstraintValidatorContext context) {
         // 为空时，默认不校验，即认为通过

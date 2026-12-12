@@ -34,18 +34,49 @@ import static org.mockito.Mockito.*;
  *
  * 使用 {@link SelectForUpdateMethod} 实际注入的 MappedStatement 生成 BoundSql，连接为桩对象
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class ForUpdateInnerInterceptorTest {
 
+    /**
+     * SQL服务端。
+     *
+     * @since 1.0.0
+     */
     private static final String SQL_SERVER = "Microsoft SQL Server";
+    /**
+     * MySQL数据库标识。
+     *
+     * @since 1.0.0
+     */
     private static final String MYSQL = "MySQL";
+    /**
+     * Oracle数据库标识。
+     *
+     * @since 1.0.0
+     */
     private static final String ORACLE = "Oracle";
 
+    /**
+     * 拦截器。
+     *
+     * @since 1.0.0
+     */
     private final ForUpdateInnerInterceptor interceptor = new ForUpdateInnerInterceptor();
 
+    /**
+     * 配置对象。
+     *
+     * @since 1.0.0
+     */
     private MybatisConfiguration configuration;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         configuration = new MybatisConfiguration();
@@ -60,6 +91,11 @@ public class ForUpdateInnerInterceptorTest {
 
     // ========== 内置查询 ==========
 
+    /**
+     * 验证 mappedStatement 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testMappedStatement() {
         for (SelectForUpdateMethod.Kind kind : SelectForUpdateMethod.Kind.values()) {
@@ -75,6 +111,11 @@ public class ForUpdateInnerInterceptorTest {
         }
     }
 
+    /**
+     * 验证 boundSql 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBoundSql() {
         // 准备参数：OR 条件
@@ -107,6 +148,11 @@ public class ForUpdateInnerInterceptorTest {
 
     // ========== 拦截 ==========
 
+    /**
+     * 验证 beforePrepare 在 notLockStatement 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBeforePrepare_notLockStatement() {
         // 准备参数：普通查询，即使 SQL 包含 FOR UPDATE
@@ -117,16 +163,20 @@ public class ForUpdateInnerInterceptorTest {
         String sql = boundSql.getSql();
         Connection connection = mock(Connection.class);
 
-        // 调用
         interceptor.beforePrepare(newHandler(ms, params, boundSql), connection, null);
         // 断言：SQL 不变，不访问连接
         assertSame(sql, boundSql.getSql());
         verifyNoInteractions(connection);
     }
 
+    /**
+     * 核对 beforePrepare 在 sqlServerLock 场景下的返回值。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testBeforePrepare_sqlServerLock() throws SQLException {
-        // 准备参数
         BoundSql boundSql = beforePrepare(SelectForUpdateMethod.Kind.LOCK,
                 new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a").orderByAsc(LockDO::getId), 1L,
                 mockConnection(SQL_SERVER, false, Connection.TRANSACTION_READ_COMMITTED));
@@ -138,9 +188,14 @@ public class ForUpdateInnerInterceptorTest {
                 .replace("FOR UPDATE", "")), normalize(boundSql.getSql()));
     }
 
+    /**
+     * 核对 beforePrepare 在 sqlServerLockFirst 场景下的返回值。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testBeforePrepare_sqlServerLockFirst() throws SQLException {
-        // 准备参数
         BoundSql boundSql = beforePrepare(SelectForUpdateMethod.Kind.LOCK_FIRST,
                 new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a").orderByAsc(LockDO::getId), null,
                 mockConnection(SQL_SERVER, false, Connection.TRANSACTION_REPEATABLE_READ));
@@ -153,6 +208,12 @@ public class ForUpdateInnerInterceptorTest {
                 .replace("LIMIT 1 FOR UPDATE", "")), normalize(boundSql.getSql()));
     }
 
+    /**
+     * 验证 beforePrepare 在 sqlServerMarkerAfterCopy 场景下的处理行为。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testBeforePrepare_sqlServerMarkerAfterCopy() throws SQLException {
         // 准备参数：与 MyBatis Plus Join 一样，复制 MappedStatement 时保留同一个 SqlSource
@@ -162,14 +223,18 @@ public class ForUpdateInnerInterceptorTest {
         Map<String, Object> params = buildParams(new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a"), null);
         BoundSql boundSql = ms.getBoundSql(params);
 
-        // 调用
         interceptor.beforePrepare(newHandler(ms, params, boundSql),
                 mockConnection(SQL_SERVER, false, Connection.TRANSACTION_READ_COMMITTED), null);
-        // 断言
         assertTrue(boundSql.getSql().contains("FROM infra_lock_demo WITH (UPDLOCK, ROWLOCK)"), boundSql.getSql());
         assertFalse(boundSql.getSql().contains("FOR UPDATE"), boundSql.getSql());
     }
 
+    /**
+     * 核对 beforePrepare 在 mysql 场景下的调用参数与执行次数。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testBeforePrepare_mysql() throws SQLException {
         LambdaQueryWrapper<LockDO> wrapper = new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a");
@@ -178,7 +243,6 @@ public class ForUpdateInnerInterceptorTest {
             // 准备参数：MySQL 默认的 REPEATABLE READ
             Connection connection = mockConnection(MYSQL, false, Connection.TRANSACTION_REPEATABLE_READ);
 
-            // 调用
             BoundSql boundSql = beforePrepare(kind, wrapper, null, connection);
             // 断言：SQL 不变，不校验隔离级别
             assertEquals(getBoundSql(kind, wrapper, null).getSql(), boundSql.getSql());
@@ -186,17 +250,28 @@ public class ForUpdateInnerInterceptorTest {
         }
     }
 
+    /**
+     * 验证 beforePrepare 在异常分支抛出 IllegalStateException。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testBeforePrepare_autoCommit() throws SQLException {
         LambdaQueryWrapper<LockDO> wrapper = new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a");
         for (SelectForUpdateMethod.Kind kind : SelectForUpdateMethod.Kind.values()) {
-            // 调用，并断言异常
             IllegalStateException ex = assertThrows(IllegalStateException.class, () -> beforePrepare(kind, wrapper, null,
                     mockConnection(MYSQL, true, Connection.TRANSACTION_READ_COMMITTED)));
             assertTrue(ex.getMessage().contains("自动提交"));
         }
     }
 
+    /**
+     * 验证 beforePrepare 在异常分支抛出 IllegalStateException。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testBeforePrepare_firstIds() throws SQLException {
         LambdaQueryWrapper<LockDO> wrapper = new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a");
@@ -212,6 +287,12 @@ public class ForUpdateInnerInterceptorTest {
         assertEquals(getBoundSql(SelectForUpdateMethod.Kind.FIRST_IDS, wrapper, null).getSql(), boundSql.getSql());
     }
 
+    /**
+     * 验证 beforePrepare 在异常分支抛出 IllegalStateException。
+     *
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testBeforePrepare_oracle() throws SQLException {
         LambdaQueryWrapper<LockDO> wrapper = new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a");
@@ -227,6 +308,11 @@ public class ForUpdateInnerInterceptorTest {
 
     // ========== SQL Server 改写 ==========
 
+    /**
+     * 核对 rewriteForSqlServer 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRewriteForSqlServer() {
         // 字符串中的 for update 不改写
@@ -246,6 +332,11 @@ public class ForUpdateInnerInterceptorTest {
                 ForUpdateInnerInterceptor.rewriteForSqlServer("SELECT id\r\nFROM t\r\nWHERE a = ?\r\nLIMIT 1 FOR UPDATE", true));
     }
 
+    /**
+     * 验证 rewriteForSqlServer 在异常分支抛出 IllegalStateException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRewriteForSqlServer_unsupported() {
         assertThrows(IllegalStateException.class, () -> ForUpdateInnerInterceptor.rewriteForSqlServer(
@@ -264,6 +355,16 @@ public class ForUpdateInnerInterceptorTest {
 
     // ========== 工具方法 ==========
 
+    /**
+     * 模拟SQL预编译前的拦截处理。
+     *
+     * @param kind 分类标识
+     * @param wrapper 查询条件
+     * @param id 编号
+     * @param connection 连接实例
+     * @return 预编译前处理结果
+     * @since 1.0.0
+     */
     private BoundSql beforePrepare(SelectForUpdateMethod.Kind kind, LambdaQueryWrapper<LockDO> wrapper, Object id,
                                    Connection connection) {
         MappedStatement ms = getMappedStatement(kind.getMethod());
@@ -273,10 +374,27 @@ public class ForUpdateInnerInterceptorTest {
         return boundSql;
     }
 
+    /**
+     * 获取绑定参数后的SQL对象。
+     *
+     * @param kind 分类标识
+     * @param wrapper 查询条件
+     * @param id 编号
+     * @return 绑定参数后的SQL对象
+     * @since 1.0.0
+     */
     private BoundSql getBoundSql(SelectForUpdateMethod.Kind kind, LambdaQueryWrapper<LockDO> wrapper, Object id) {
         return getMappedStatement(kind.getMethod()).getBoundSql(buildParams(wrapper, id));
     }
 
+    /**
+     * 构建参数集合。
+     *
+     * @param wrapper 查询条件
+     * @param id 编号
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
+     */
     private static Map<String, Object> buildParams(LambdaQueryWrapper<LockDO> wrapper, Object id) {
         Map<String, Object> params = new HashMap<>();
         params.put("ew", wrapper);
@@ -284,14 +402,40 @@ public class ForUpdateInnerInterceptorTest {
         return params;
     }
 
+    /**
+     * 获取映射语句的配置。
+     *
+     * @param method 目标方法
+     * @return 匹配记录的键值映射
+     * @since 1.0.0
+     */
     private MappedStatement getMappedStatement(String method) {
         return configuration.getMappedStatement(LockMapper.class.getName() + "." + method);
     }
 
+    /**
+     * 创建处理器。
+     *
+     * @param ms 按键组织的映射数据
+     * @param params 参数集合
+     * @param boundSql 绑定参数后的SQL对象
+     * @return 构造的处理器
+     * @since 1.0.0
+     */
     private static RoutingStatementHandler newHandler(MappedStatement ms, Object params, BoundSql boundSql) {
         return new RoutingStatementHandler(mock(Executor.class), ms, params, RowBounds.DEFAULT, null, boundSql);
     }
 
+    /**
+     * 模拟连接实例。
+     *
+     * @param productName 数据库产品名称
+     * @param autoCommit 是否自动提交
+     * @param isolation 事务隔离级别
+     * @return 按当前测试场景配置的 Connection 模拟对象
+     * @throws SQLException 执行数据库操作失败时抛出
+     * @since 1.0.0
+     */
     private static Connection mockConnection(String productName, boolean autoCommit, int isolation) throws SQLException {
         Connection connection = mock(Connection.class, RETURNS_DEEP_STUBS);
         when(connection.getMetaData().getDatabaseProductName()).thenReturn(productName);
@@ -300,23 +444,62 @@ public class ForUpdateInnerInterceptorTest {
         return connection;
     }
 
+    /**
+     * 将输入转换为统一格式。
+     *
+     * @param sql SQL语句
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String normalize(String sql) {
         return sql.replaceAll("\\s+", " ").trim();
     }
 
+    /**
+     * 供 ForUpdateInnerInterceptorTest 验证锁数据对象行为的测试类型，映射表 {@code infra_lock_demo}。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Data
     @TableName("infra_lock_demo")
     public static class LockDO {
 
+        /**
+         * 编号。
+         *
+         * @since 1.0.0
+         */
         @TableId
         private Long id;
+        /**
+         * 名称。
+         *
+         * @since 1.0.0
+         */
         private String name;
+        /**
+         * 状态。
+         *
+         * @since 1.0.0
+         */
         private Integer status;
+        /**
+         * 是否已逻辑删除。
+         *
+         * @since 1.0.0
+         */
         @TableLogic
         private Boolean deleted;
 
     }
 
+    /**
+     * 供 ForUpdateInnerInterceptorTest 验证锁数据访问接口行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     public interface LockMapper extends BaseMapper<LockDO> {
     }
 

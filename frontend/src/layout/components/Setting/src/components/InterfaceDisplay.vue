@@ -16,58 +16,138 @@ const appStore = useAppStore()
 
 const water = ref()
 
-// 面包屑
+/**
+ * 面包屑。
+ *
+ * @since 1.0.0
+ */
 const breadcrumb = ref(appStore.getBreadcrumb)
 
+/**
+ * 同步面包屑导航设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const breadcrumbChange = (show: boolean) => {
   appStore.setBreadcrumb(show)
 }
 
-// 面包屑图标
+/**
+ * 面包屑图标。
+ *
+ * @since 1.0.0
+ */
 const breadcrumbIcon = ref(appStore.getBreadcrumbIcon)
 
+/**
+ * 同步面包屑导航图标设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const breadcrumbIconChange = (show: boolean) => {
   appStore.setBreadcrumbIcon(show)
 }
 
-// 折叠图标
+/**
+ * 折叠图标。
+ *
+ * @since 1.0.0
+ */
 const hamburger = ref(appStore.getHamburger)
 
+/**
+ * 同步菜单折叠按钮设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const hamburgerChange = (show: boolean) => {
   appStore.setHamburger(show)
 }
 
-// 全屏图标
+/**
+ * 全屏图标。
+ *
+ * @since 1.0.0
+ */
 const screenfull = ref(appStore.getScreenfull)
 
+/**
+ * 同步全屏设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const screenfullChange = (show: boolean) => {
   appStore.setScreenfull(show)
 }
 
-// 尺寸图标
+/**
+ * 尺寸图标。
+ *
+ * @since 1.0.0
+ */
 const size = ref(appStore.getSize)
 
+/**
+ * 同步尺寸设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const sizeChange = (show: boolean) => {
   appStore.setSize(show)
 }
 
-// 多语言图标
+/**
+ * 多语言图标。
+ *
+ * @since 1.0.0
+ */
 const locale = ref(appStore.getLocale)
 
+/**
+ * 同步当前语言标识设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const localeChange = (show: boolean) => {
   appStore.setLocale(show)
 }
 
-// 消息图标
+/**
+ * 消息图标。
+ *
+ * @since 1.0.0
+ */
 const message = ref(appStore.getMessage)
 
+/**
+ * 同步提示内容设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const messageChange = (show: boolean) => {
   appStore.setMessage(show)
 }
 
-// 标签页
+/**
+ * 标签页。
+ *
+ * @since 1.0.0
+ */
 const tagsView = ref(appStore.getTagsView)
 
+/**
+ * 同步标签视图设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const tagsViewChange = (show: boolean) => {
   // 切换标签栏显示时，同步切换标签栏的高度
   // 显示时去掉内联值，回落 var.css 的标签栏高度（38px）
@@ -79,63 +159,147 @@ const tagsViewChange = (show: boolean) => {
   appStore.setTagsView(show)
 }
 
-// 标签页沉浸
+/**
+ * 标签页沉浸。
+ *
+ * @since 1.0.0
+ */
 const tagsViewImmerse = ref(appStore.getTagsViewImmerse)
 
+/**
+ * 同步标签页沉浸模式设置。
+ *
+ * @param immerse - 是否使用沉浸模式
+ * @since 1.0.0
+ */
 const tagsViewImmerseChange = (immerse: boolean) => {
   appStore.setTagsViewImmerse(immerse)
 }
 
-// 标签页图标
+/**
+ * 标签页图标。
+ *
+ * @since 1.0.0
+ */
 const tagsViewIcon = ref(appStore.getTagsViewIcon)
 
+/**
+ * 同步标签视图图标设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const tagsViewIconChange = (show: boolean) => {
   appStore.setTagsViewIcon(show)
 }
 
-// logo
+/**
+ * 应用图标。
+ *
+ * @since 1.0.0
+ */
 const logo = ref(appStore.getLogo)
 
+/**
+ * 同步标识图设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const logoChange = (show: boolean) => {
   appStore.setLogo(show)
 }
 
-// 菜单手风琴
+/**
+ * 菜单手风琴。
+ *
+ * @since 1.0.0
+ */
 const uniqueOpened = ref(appStore.getUniqueOpened)
 
+/**
+ * 同步是否只展开一个子菜单设置。
+ *
+ * @param uniqueOpened - 是否只展开一个子菜单
+ * @since 1.0.0
+ */
 const uniqueOpenedChange = (uniqueOpened: boolean) => {
   appStore.setUniqueOpened(uniqueOpened)
 }
 
-// 固定头部
+/**
+ * 固定头部。
+ *
+ * @since 1.0.0
+ */
 const fixedHeader = ref(appStore.getFixedHeader)
 
+/**
+ * 同步固定顶部栏设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const fixedHeaderChange = (show: boolean) => {
   appStore.setFixedHeader(show)
 }
 
-// 页脚
+/**
+ * 页脚。
+ *
+ * @since 1.0.0
+ */
 const footer = ref(appStore.getFooter)
 
+/**
+ * 同步页脚设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const footerChange = (show: boolean) => {
   appStore.setFooter(show)
 }
 
-// 灰色模式
+/**
+ * 灰色模式。
+ *
+ * @since 1.0.0
+ */
 const greyMode = ref(appStore.getGreyMode)
 
+/**
+ * 同步灰色模式设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const greyModeChange = (show: boolean) => {
   appStore.setGreyMode(show)
 }
 
-// 固定菜单
+/**
+ * 固定菜单。
+ *
+ * @since 1.0.0
+ */
 const fixedMenu = ref(appStore.getFixedMenu)
 
+/**
+ * 同步固定菜单设置。
+ *
+ * @param show - 是否显示
+ * @since 1.0.0
+ */
 const fixedMenuChange = (show: boolean) => {
   appStore.setFixedMenu(show)
 }
 
-// 设置水印
+/**
+ * 设置水印。
+ *
+ * @since 1.0.0
+ */
 const setWater = () => {
   setWatermark(water.value)
 }

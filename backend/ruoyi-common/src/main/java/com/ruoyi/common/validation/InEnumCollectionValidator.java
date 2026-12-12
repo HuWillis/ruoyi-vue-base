@@ -10,10 +10,26 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 校验集合元素是否均属于指定枚举。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 public class InEnumCollectionValidator implements ConstraintValidator<InEnum, Collection<?>> {
 
+    /**
+     * 值集合。
+     *
+     * @since 1.0.0
+     */
     private List<?> values;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void initialize(InEnum annotation) {
         ArrayValuable<?>[] values = annotation.value().getEnumConstants();
@@ -24,6 +40,11 @@ public class InEnumCollectionValidator implements ConstraintValidator<InEnum, Co
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean isValid(Collection<?> list, ConstraintValidatorContext context) {
         if (list == null) {

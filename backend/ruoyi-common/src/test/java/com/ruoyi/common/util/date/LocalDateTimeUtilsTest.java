@@ -23,13 +23,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link LocalDateTimeUtils} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class LocalDateTimeUtilsTest {
 
+    /**
+     * 验证 getDaysBetween 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDaysBetween() {
-        // 准备参数
         LocalDateTime beginTime = LocalDateTime.of(2026, 12, 31, 23, 0);
 
         // 调用，并断言：按时长四舍五入，跨日不改变计算规则
@@ -44,9 +49,13 @@ public class LocalDateTimeUtilsTest {
         assertNull(LocalDateTimeUtils.getDaysBetween(beginTime, null, 1));
     }
 
+    /**
+     * 验证 getDaysBetweenCeiling 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDaysBetweenCeiling() {
-        // 准备参数
         LocalDateTime beginTime = LocalDateTime.of(2026, 12, 31, 23, 0);
 
         // 调用，并断言：按时长取整，不因跨午夜额外增加一天
@@ -61,9 +70,13 @@ public class LocalDateTimeUtilsTest {
         assertNull(LocalDateTimeUtils.getDaysBetweenCeiling(beginTime, null));
     }
 
+    /**
+     * 验证 getDaysBetweenInclusive 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDaysBetweenInclusive() {
-        // 准备参数
         LocalDateTime beginTime = LocalDateTime.of(2026, 12, 31, 23, 0);
         LocalDateTime endTime = LocalDateTime.of(2027, 1, 2, 1, 0);
 
@@ -77,13 +90,16 @@ public class LocalDateTimeUtilsTest {
                 LocalDateTime.of(2024, 2, 28, 0, 0), LocalDateTime.of(2024, 3, 1, 0, 0)));
     }
 
+    /**
+     * 验证 isBeforeOrEqual 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDateCompare() {
-        // 准备参数
         LocalDate firstDate = LocalDate.of(2026, 7, 23);
         LocalDate secondDate = LocalDate.of(2026, 7, 24);
 
-        // 调用，并断言
         assertTrue(LocalDateTimeUtils.isBeforeOrEqual(firstDate, secondDate));
         assertTrue(LocalDateTimeUtils.isBeforeOrEqual(secondDate, secondDate));
         assertFalse(LocalDateTimeUtils.isBeforeOrEqual(secondDate, firstDate));
@@ -92,13 +108,16 @@ public class LocalDateTimeUtilsTest {
         assertFalse(LocalDateTimeUtils.isAfterOrEqual(firstDate, secondDate));
     }
 
+    /**
+     * 验证 isBeforeOrEqual 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDateTimeCompare() {
-        // 准备参数
         LocalDateTime firstTime = LocalDateTime.of(2026, 7, 24, 9, 0);
         LocalDateTime secondTime = LocalDateTime.of(2026, 7, 24, 18, 0);
 
-        // 调用，并断言
         assertTrue(LocalDateTimeUtils.isBeforeOrEqual(firstTime, secondTime));
         assertTrue(LocalDateTimeUtils.isBeforeOrEqual(secondTime, secondTime));
         assertFalse(LocalDateTimeUtils.isBeforeOrEqual(secondTime, firstTime));
@@ -107,13 +126,16 @@ public class LocalDateTimeUtilsTest {
         assertFalse(LocalDateTimeUtils.isAfterOrEqual(firstTime, secondTime));
     }
 
+    /**
+     * 验证 isTimeRangeValid 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTimeRangeValid() {
-        // 准备参数
         LocalDateTime beginTime = LocalDateTime.of(2026, 7, 24, 9, 0);
         LocalDateTime endTime = LocalDateTime.of(2026, 7, 24, 18, 0);
 
-        // 调用，并断言
         assertTrue(LocalDateTimeUtils.isTimeRangeValid(beginTime, endTime));
         assertFalse(LocalDateTimeUtils.isTimeRangeValid(beginTime, beginTime));
         assertFalse(LocalDateTimeUtils.isTimeRangeValid(endTime, beginTime));
@@ -121,9 +143,13 @@ public class LocalDateTimeUtilsTest {
         assertFalse(LocalDateTimeUtils.isTimeRangeValid(beginTime, null));
     }
 
+    /**
+     * 验证 isTimeRangePresent 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsTimeRangePresent() {
-        // 准备参数
         LocalDateTime time = LocalDateTime.of(2026, 7, 24, 9, 0);
 
         // 调用，并断言：空数组和双空边界都不是有效范围
@@ -137,13 +163,16 @@ public class LocalDateTimeUtilsTest {
         assertTrue(LocalDateTimeUtils.isTimeRangePresent(new LocalDateTime[]{time, time.plusHours(1)}));
     }
 
+    /**
+     * 验证 getDayBeginTime 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDayTime() {
-        // 准备参数
         LocalDate date = LocalDate.of(2026, 7, 24);
         LocalDateTime time = date.atTime(15, 30);
 
-        // 调用，并断言
         assertEquals(LocalDateTime.of(2026, 7, 24, 0, 0),
                 LocalDateTimeUtils.getDayBeginTime(date));
         assertEquals(LocalDateTime.of(2026, 7, 24, 0, 0),
@@ -157,9 +186,13 @@ public class LocalDateTimeUtilsTest {
         assertNull(LocalDateTimeUtils.getDayEndTime((LocalDate) null));
     }
 
+    /**
+     * 验证 getDateTimeRange 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDateTimeRange() {
-        // 准备参数
         LocalDate beginDate = LocalDate.of(2026, 7, 1);
         LocalDate endDate = LocalDate.of(2026, 7, 31);
 
@@ -180,6 +213,11 @@ public class LocalDateTimeUtilsTest {
         assertNull(LocalDateTimeUtils.getDateTimeRange(null, null));
     }
 
+    /**
+     * 核对 getMonthDateTimeRange 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMonthDateTimeRange() {
         // 调用：闰年二月
@@ -190,21 +228,28 @@ public class LocalDateTimeUtilsTest {
         assertEquals(LocalDate.of(2024, 2, 29).atTime(LocalTime.MAX), result[1]);
     }
 
+    /**
+     * 核对 getMonthBeginTime 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetMonthBeginTime() {
-        // 准备参数
         YearMonth month = YearMonth.of(2026, 12);
 
-        // 调用，并断言
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 0),
                 LocalDateTimeUtils.getMonthBeginTime(month));
         assertEquals(LocalDateTime.of(2027, 1, 1, 0, 0),
                 LocalDateTimeUtils.getNextMonthBeginTime(month));
     }
 
+    /**
+     * 验证 isBetween 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsBetween() {
-        // 准备参数
         LocalDate beginDate = LocalDate.of(2026, 7, 23);
         LocalDate endDate = LocalDate.of(2026, 7, 25);
         LocalDateTime beginTime = beginDate.atTime(9, 0);
@@ -231,9 +276,13 @@ public class LocalDateTimeUtilsTest {
         assertTrue(LocalDateTimeUtils.isNotBetween(beginTime, endTime, null));
     }
 
+    /**
+     * 验证 isClosedRangeOverlap 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIsClosedRangeOverlap() {
-        // 准备参数
         LocalDateTime firstBeginTime = LocalDateTime.of(2026, 7, 24, 9, 0);
         LocalDateTime firstEndTime = LocalDateTime.of(2026, 7, 24, 12, 0);
 
@@ -248,9 +297,13 @@ public class LocalDateTimeUtilsTest {
                 firstBeginTime, firstEndTime, null, firstEndTime));
     }
 
+    /**
+     * 验证 subtractTimeRanges 的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSubtractTimeRanges() {
-        // 准备参数
         LocalDate date = LocalDate.of(2026, 7, 24);
         TimeRange sourceRange = new TimeRange(date.atTime(9, 0), date.atTime(18, 0));
 
@@ -279,9 +332,13 @@ public class LocalDateTimeUtilsTest {
         assertTimeRange(CollUtil.getFirst(result), date.atTime(9, 0), date.atTime(18, 0));
     }
 
+    /**
+     * 验证 mergeTimeRanges 的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testMergeTimeRanges() {
-        // 准备参数
         LocalDate date = LocalDate.of(2026, 7, 24);
         List<TimeRange> timeRanges = Arrays.asList(
                 new TimeRange(date.atTime(13, 0), date.atTime(14, 0)),
@@ -289,7 +346,6 @@ public class LocalDateTimeUtilsTest {
                 new TimeRange(date.atTime(10, 0), date.atTime(13, 0)),
                 new TimeRange(date.atTime(16, 0), date.atTime(17, 0)));
 
-        // 调用
         List<TimeRange> result = LocalDateTimeUtils.mergeTimeRanges(timeRanges);
 
         // 断言：重叠或首尾相接的时段被合并，独立时段保持不变
@@ -300,9 +356,13 @@ public class LocalDateTimeUtilsTest {
         assertTrue(LocalDateTimeUtils.mergeTimeRanges(Collections.emptyList()).isEmpty());
     }
 
+    /**
+     * 验证 intersectTimeRanges 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testIntersectTimeRanges() {
-        // 准备参数
         LocalDate date = LocalDate.of(2026, 7, 24);
         List<TimeRange> firstRanges = Arrays.asList(
                 new TimeRange(date.atTime(9, 0), date.atTime(12, 0)),
@@ -311,10 +371,8 @@ public class LocalDateTimeUtilsTest {
                 new TimeRange(date.atTime(10, 0), date.atTime(14, 0)),
                 new TimeRange(date.atTime(17, 0), date.atTime(19, 0)));
 
-        // 调用
         List<TimeRange> result = LocalDateTimeUtils.intersectTimeRanges(firstRanges, secondRanges);
 
-        // 断言
         assertEquals(3, result.size());
         assertTimeRange(CollUtil.getFirst(result), date.atTime(10, 0), date.atTime(12, 0));
         assertTimeRange(result.get(1), date.atTime(13, 0), date.atTime(14, 0));
@@ -325,23 +383,30 @@ public class LocalDateTimeUtilsTest {
                 new TimeRange(date.atTime(10, 0), date.atTime(11, 0))));
     }
 
+    /**
+     * 核对 calculateDurationMinutes 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCalculateDurationMinutes() {
-        // 准备参数
         LocalDate date = LocalDate.of(2026, 7, 24);
         List<TimeRange> timeRanges = Arrays.asList(
                 new TimeRange(date.atTime(9, 0), date.atTime(10, 0)),
                 new TimeRange(date.atTime(13, 0), date.atTime(14, 30)));
 
-        // 调用，并断言
         assertEquals(150, LocalDateTimeUtils.calculateDurationMinutes(timeRanges));
         // 调用，并断言：空列表
         assertEquals(0, LocalDateTimeUtils.calculateDurationMinutes(Collections.emptyList()));
     }
 
+    /**
+     * 验证 buildDailyTimeRanges 的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testBuildDailyTimeRanges() {
-        // 准备参数
         LocalDate beginDate = LocalDate.of(2026, 7, 24);
         LocalDate endDate = LocalDate.of(2026, 7, 25);
 
@@ -349,7 +414,6 @@ public class LocalDateTimeUtilsTest {
         List<TimeRange> result = LocalDateTimeUtils.buildDailyTimeRanges(
                 beginDate, endDate, LocalTime.of(22, 0), LocalTime.of(6, 0));
 
-        // 断言
         assertEquals(2, result.size());
         assertTimeRange(CollUtil.getFirst(result), beginDate.atTime(22, 0), beginDate.plusDays(1).atTime(6, 0));
         assertTimeRange(result.get(1), endDate.atTime(22, 0), endDate.plusDays(1).atTime(6, 0));
@@ -366,9 +430,13 @@ public class LocalDateTimeUtilsTest {
                 endDate, beginDate, LocalTime.of(9, 0), LocalTime.of(18, 0)).isEmpty());
     }
 
+    /**
+     * 验证 findDailyTimeRange 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFindDailyTimeRange() {
-        // 准备参数
         LocalDate date = LocalDate.of(2026, 7, 8);
 
         // 调用，并断言普通时间范围的左右边界
@@ -388,6 +456,11 @@ public class LocalDateTimeUtilsTest {
                 date, LocalTime.of(8, 0), LocalTime.of(10, 0), date.atTime(12, 0)));
     }
 
+    /**
+     * 验证 plusWorkdays 在异常分支抛出 IllegalArgumentException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPlusWorkdays() {
         // 准备参数：2026-10-23 为周五
@@ -405,6 +478,11 @@ public class LocalDateTimeUtilsTest {
         assertThrows(IllegalArgumentException.class, () -> LocalDateTimeUtils.plusWorkdays(friday, -1));
     }
 
+    /**
+     * 核对 countWorkdays 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCountWorkdays() {
         // 准备参数：2026-10-23 为周五
@@ -423,6 +501,14 @@ public class LocalDateTimeUtilsTest {
         assertEquals(0, LocalDateTimeUtils.countWorkdays(friday, null));
     }
 
+    /**
+     * 校验起止时间是否落在预期区间。
+     *
+     * @param timeRange 时间范围
+     * @param expectedStartTime 预期开始时间
+     * @param expectedEndTime 预期结束时间
+     * @since 1.0.0
+     */
     private static void assertTimeRange(TimeRange timeRange,
                                         LocalDateTime expectedStartTime,
                                         LocalDateTime expectedEndTime) {

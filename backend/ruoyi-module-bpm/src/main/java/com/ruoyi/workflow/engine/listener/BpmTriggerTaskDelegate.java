@@ -18,28 +18,55 @@ import static com.ruoyi.workflow.engine.listener.BpmTriggerTaskDelegate.BEAN_NAM
 
 
 /**
- * 处理触发器任务 {@link JavaDelegate} 的实现类
+ * 处理触发器任务 {@link JavaDelegate} 的实现类。
+ *
  * <p>
  * 目前只有 Simple 设计器【触发器节点】使用
  *
- * @author jason
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component(BEAN_NAME)
 @Slf4j
 public class BpmTriggerTaskDelegate implements JavaDelegate {
 
+    /**
+     * 组件名称。
+     *
+     * @since 1.0.0
+     */
     public static final String BEAN_NAME = "bpmTriggerTaskDelegate";
 
+    /**
+     * 任务触发器集合。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private List<BpmTrigger> triggers;
 
+    /**
+     * 触发器映射表。
+     *
+     * @since 1.0.0
+     */
     private final EnumMap<BpmTriggerTypeEnum, BpmTrigger> triggerMap = new EnumMap<>(BpmTriggerTypeEnum.class);
 
+    /**
+     * 初始化组件所需的运行状态。
+     *
+     * @since 1.0.0
+     */
     @PostConstruct
     private void init() {
         triggers.forEach(trigger -> triggerMap.put(trigger.getType(), trigger));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void execute(DelegateExecution execution) {
         FlowElement flowElement = execution.getCurrentFlowElement();

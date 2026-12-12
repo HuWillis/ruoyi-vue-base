@@ -131,10 +131,30 @@ import { CropperImage } from '@/components/Cropper'
 
 defineOptions({ name: 'CopperModal' })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 资源地址。
+   *
+   * @since 1.0.0
+   */
   srcValue: { type: String, default: '' },
+  /**
+   * 是否使用圆形显示。
+   *
+   * @since 1.0.0
+   */
   circled: { type: Boolean, default: true }
 })
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['uploadSuccess'])
 const { t } = useI18n()
 const { getPrefixCls } = useDesign()
@@ -143,12 +163,23 @@ const prefixCls = getPrefixCls('cropper-am')
 const src = ref(props.srcValue)
 const previewSource = ref('')
 const cropper = ref<Cropper>()
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
 const dialogVisible = ref(false)
 let filename = ''
 let scaleX = 1
 let scaleY = 1
 
-// Block upload
+/**
+ * 处理前置上传。
+ *
+ * @param file - 文件对象
+ * @returns 条件满足时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 function handleBeforeUpload(file: File) {
   const reader = new FileReader()
   reader.readAsDataURL(file)
@@ -161,14 +192,32 @@ function handleBeforeUpload(file: File) {
   return false
 }
 
+/**
+ * 处理 Cropend 事件。
+ *
+ * @since 1.0.0
+ */
 function handleCropend({ imgBase64 }: CropendResult) {
   previewSource.value = imgBase64
 }
 
+/**
+ * 处理 Ready 事件。
+ *
+ * @param cropperInstance - 裁剪器实例
+ * @since 1.0.0
+ */
 function handleReady(cropperInstance: Cropper) {
   cropper.value = cropperInstance
 }
 
+/**
+ * 处理 rToolbar 事件。
+ *
+ * @param event - 触发操作的事件
+ * @param arg - 回调参数
+ * @since 1.0.0
+ */
 function handlerToolbar(event: string, arg?: number) {
   if (!cropper.value) return
   const cropperImage = cropper.value.getCropperImage()
@@ -190,15 +239,30 @@ function handlerToolbar(event: string, arg?: number) {
   }
 }
 
+/**
+ * 确认当前选择。
+ *
+ * @since 1.0.0
+ */
 async function handleOk() {
   const blob = dataURLtoBlob(previewSource.value)
   emit('uploadSuccess', { source: previewSource.value, data: blob, filename: filename })
 }
 
+/**
+ * 打开模态窗口。
+ *
+ * @since 1.0.0
+ */
 function openModal() {
   dialogVisible.value = true
 }
 
+/**
+ * 关闭模态窗口。
+ *
+ * @since 1.0.0
+ */
 function closeModal() {
   dialogVisible.value = false
 }

@@ -4,21 +4,39 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 菜单类型枚举类
+ * 菜单类型枚举类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Getter
 @AllArgsConstructor
 public enum MenuTypeEnum {
 
-    DIR(1), // 目录
-    MENU(2), // 菜单
-    BUTTON(3) // 按钮
+    /**
+     * 目录。
+     *
+     * @since 1.0.0
+     */
+    DIR(1),
+    /**
+     * 菜单。
+     *
+     * @since 1.0.0
+     */
+    MENU(2),
+    /**
+     * 按钮。
+     *
+     * @since 1.0.0
+     */
+    BUTTON(3)
     ;
 
     /**
-     * 类型
+     * 类型。
+     *
+     * @since 1.0.0
      */
     private final Integer type;
 

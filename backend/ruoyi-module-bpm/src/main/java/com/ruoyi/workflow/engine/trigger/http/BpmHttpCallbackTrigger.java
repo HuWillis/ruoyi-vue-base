@@ -16,22 +16,38 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * BPM HTTP 回调触发器
+ * BPM HTTP 回调触发器。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 @Slf4j
 public class BpmHttpCallbackTrigger extends BpmAbstractHttpRequestTrigger {
 
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryService processInstanceQueryService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmTriggerTypeEnum getType() {
         return BpmTriggerTypeEnum.HTTP_CALLBACK;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void execute(String processInstanceId, String param) {
         // 1. 解析 http 请求配置

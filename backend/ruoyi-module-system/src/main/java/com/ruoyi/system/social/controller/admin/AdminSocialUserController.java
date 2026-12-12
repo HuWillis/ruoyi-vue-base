@@ -26,15 +26,33 @@ import static com.ruoyi.common.model.CommonResult.success;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
+/**
+ * 管理端社交用户接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 社交用户")
 @RestController("socialUserController")
 @RequestMapping("/system/social-user")
 @Validated
 public class AdminSocialUserController {
 
+    /**
+     * 第三方用户服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SocialUserService socialUserService;
 
+    /**
+     * 社交绑定，使用 code 授权码。
+     *
+     * @param reqVO 请求参数
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     @PostMapping("/bind")
     @Operation(summary = "社交绑定，使用 code 授权码")
     public CommonResult<Boolean> socialBind(@RequestBody @Valid SocialUserBindReqVO reqVO) {
@@ -44,6 +62,13 @@ public class AdminSocialUserController {
         return CommonResult.success(true);
     }
 
+    /**
+     * 取消社交绑定。
+     *
+     * @param reqVO 管理端取消社交绑定
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     @DeleteMapping("/unbind")
     @Operation(summary = "取消社交绑定")
     public CommonResult<Boolean> socialUnbind(@RequestBody SocialUserUnbindReqVO reqVO) {
@@ -51,6 +76,12 @@ public class AdminSocialUserController {
         return CommonResult.success(true);
     }
 
+    /**
+     * 获取绑定社交用户列表。
+     *
+     * @return 管理端社交用户列表
+     * @since 1.0.0
+     */
     @GetMapping("/get-bind-list")
     @Operation(summary = "获得绑定社交用户列表")
     public CommonResult<List<SocialUserRespVO>> getBindSocialUserList() {
@@ -62,6 +93,13 @@ public class AdminSocialUserController {
 
     // ==================== 社交用户 CRUD ====================
 
+    /**
+     * 获取社交用户。
+     *
+     * @param id 编号
+     * @return 社交用户
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得社交用户")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -71,6 +109,13 @@ public class AdminSocialUserController {
         return success(BeanUtils.toBean(socialUser, SocialUserRespVO.class));
     }
 
+    /**
+     * 获取社交用户分页。
+     *
+     * @param pageVO 管理端社交用户分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得社交用户分页")
     @PreAuthorize("@ss.hasPermission('system:social-user:query')")

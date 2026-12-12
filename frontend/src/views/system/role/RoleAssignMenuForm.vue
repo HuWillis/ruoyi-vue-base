@@ -55,25 +55,69 @@ defineOptions({ name: 'SystemRoleAssignMenuForm' })
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 加载或提交表单时阻止重复操作。
+ *
+ * @since 1.0.0
+ */
+const formLoading = ref(false)
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData = reactive({
   id: undefined as number | undefined,
   name: '',
   code: '',
   menuIds: []
 })
-const formRef = ref() // 表单 Ref
-const menuOptions = ref<any[]>([]) // 菜单树形结构
-const menuExpand = ref(false) // 展开/折叠
-const treeRef = ref() // 菜单树组件 Ref
-const treeNodeAll = ref(false) // 全选/全不选
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
+const formRef = ref()
+/**
+ * 菜单树形结构。
+ *
+ * @since 1.0.0
+ */
+const menuOptions = ref<any[]>([])
+/**
+ * 展开/折叠。
+ *
+ * @since 1.0.0
+ */
+const menuExpand = ref(false)
+/**
+ * 菜单树组件 Ref。
+ *
+ * @since 1.0.0
+ */
+const treeRef = ref()
+/**
+ * 全选/全不选。
+ *
+ * @since 1.0.0
+ */
+const treeNodeAll = ref(false)
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const open = async (row: RoleApi.RoleVO) => {
   dialogVisible.value = true
   resetForm()
-  // 设置数据
   formData.id = row.id
   formData.name = row.name
   formData.code = row.code
@@ -92,8 +136,17 @@ const open = async (row: RoleApi.RoleVO) => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-/** 提交表单 */
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+/**
+ * 校验并提交表单。
+ *
+ * @since 1.0.0
+ */
 const submitForm = async () => {
   // 校验表单
   if (!formRef) return
@@ -119,12 +172,15 @@ const submitForm = async () => {
   }
 }
 
-/** 重置表单 */
+/**
+ * 恢复表单初始值并清除校验提示。
+ *
+ * @since 1.0.0
+ */
 const resetForm = () => {
   // 重置选项
   treeNodeAll.value = false
   menuExpand.value = false
-  // 重置表单
   Object.assign(formData, {
     id: undefined,
     name: '',
@@ -135,12 +191,20 @@ const resetForm = () => {
   formRef.value?.resetFields()
 }
 
-/** 全选/全不选 */
+/**
+ * 全选/全不选。
+ *
+ * @since 1.0.0
+ */
 const handleCheckedTreeNodeAll = () => {
   treeRef.value.setCheckedNodes(treeNodeAll.value ? menuOptions.value : [])
 }
 
-/** 展开/折叠全部 */
+/**
+ * 展开/折叠全部。
+ *
+ * @since 1.0.0
+ */
 const handleCheckedTreeExpand = () => {
   const nodes = treeRef.value?.store.nodesMap
   for (let node in nodes) {

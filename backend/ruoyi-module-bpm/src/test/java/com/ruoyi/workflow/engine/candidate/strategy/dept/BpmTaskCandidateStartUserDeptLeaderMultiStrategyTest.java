@@ -26,21 +26,51 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * 验证 BpmTaskCandidateStartUserDeptLeaderMultiStrategy 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 public class BpmTaskCandidateStartUserDeptLeaderMultiStrategyTest extends BaseMockitoUnitTest {
 
+    /**
+     * 处理策略。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private BpmTaskCandidateStartUserDeptLeaderMultiStrategy strategy;
 
+    /**
+     * 模拟流程实例查询服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessInstanceQueryService processInstanceQueryService;
+    /**
+     * 模拟后台用户跨模块接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private AdminUserApi adminUserApi;
+    /**
+     * 模拟部门跨模块接口的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private DeptApi deptApi;
 
+    /**
+     * 核对 calculateUsersByTask 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCalculateUsersByTask() {
-        // 准备参数
         String param = "2";
         // mock 方法（获得流程发起人）
         Long startUserId = 1L;
@@ -55,30 +85,35 @@ public class BpmTaskCandidateStartUserDeptLeaderMultiStrategyTest extends BaseMo
         // mock 方法（获取发起人的 multi 部门负责人）
         mockGetStartUserDept(processVariableStartUserId);
 
-        // 调用
         Set<Long> userIds = strategy.calculateUsersByTask(execution, param);
-        // 断言
         assertEquals(Sets.newLinkedHashSet(11L, 1001L), userIds);
     }
 
+    /**
+     * 核对 calculateUsersByActivity 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCalculateUsersByActivity() {
-        // 准备参数
         String param = "2";
-        // mock 方法
         Long startUserId = 1L;
         Long processVariableStartUserId = 2L;
         Map<String, Object> processVariables = new HashMap<>();
         processVariables.put(BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_START_USER_ID, processVariableStartUserId);
         mockGetStartUserDept(processVariableStartUserId);
 
-        // 调用
         Set<Long> userIds = strategy.calculateUsersByActivity(null, null, param,
                 startUserId, null, processVariables);
-        // 断言
         assertEquals(Sets.newLinkedHashSet(11L, 1001L), userIds);
     }
 
+    /**
+     * 模拟流程发起人的所属部门。
+     *
+     * @param startUserId 发起人编号
+     * @since 1.0.0
+     */
     private void mockGetStartUserDept(Long startUserId) {
         when(adminUserApi.getUser(eq(startUserId))).thenReturn(
                 randomPojo(AdminUserRespDTO.class, o -> o.setId(startUserId).setDeptId(10L)));

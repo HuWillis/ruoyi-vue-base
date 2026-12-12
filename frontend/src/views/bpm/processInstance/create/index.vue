@@ -105,14 +105,43 @@ const { proxy } = getCurrentInstance() as any
 const route = useRoute() // 路由
 const message = useMessage() // 消息
 
-const searchName = ref('') // 当前搜索关键字
+/**
+ * 当前搜索关键字。
+ *
+ * @since 1.0.0
+ */
+const searchName = ref('')
 const processInstanceId: any = route.query.processInstanceId // 流程实例编号。场景：重新发起时
-const loading = ref(true) // 加载中
-const categoryList: any = ref([]) // 分类的列表
-const categoryActive: any = ref({}) // 选中的分类
-const processDefinitionList = ref([]) // 流程定义的列表
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 分类的列表。
+ *
+ * @since 1.0.0
+ */
+const categoryList: any = ref([])
+/**
+ * 选中的分类。
+ *
+ * @since 1.0.0
+ */
+const categoryActive: any = ref({})
+/**
+ * 流程定义的列表。
+ *
+ * @since 1.0.0
+ */
+const processDefinitionList = ref([])
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -142,7 +171,11 @@ const getList = async () => {
   }
 }
 
-/** 获取所有流程分类数据 */
+/**
+ * 获取所有流程分类数据。
+ *
+ * @since 1.0.0
+ */
 const getCategoryList = async () => {
   try {
     // 流程分类
@@ -151,7 +184,11 @@ const getCategoryList = async () => {
   }
 }
 
-/** 获取所有流程定义数据 */
+/**
+ * 获取所有流程定义数据。
+ *
+ * @since 1.0.0
+ */
 const getProcessDefinitionList = async () => {
   try {
     // 流程定义
@@ -169,8 +206,17 @@ const getProcessDefinitionList = async () => {
   }
 }
 
-/** 搜索流程 */
+/**
+ * 搜索流程。
+ *
+ * @since 1.0.0
+ */
 const filteredProcessDefinitionList = ref([]) // 用于存储搜索过滤后的流程定义
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   if (searchName.value.trim()) {
     // 如果有搜索关键字，进行过滤
@@ -183,7 +229,11 @@ const handleQuery = () => {
   }
 }
 
-/** 流程定义的分组 */
+/**
+ * 流程定义的分组。
+ *
+ * @since 1.0.0
+ */
 const processDefinitionGroup: any = computed(() => {
   if (!processDefinitionList.value?.length) {
     return {}
@@ -200,7 +250,12 @@ const processDefinitionGroup: any = computed(() => {
   return orderedGroup
 })
 
-/** 左侧分类切换 */
+/**
+ * 左侧分类切换。
+ *
+ * @param category - 分类
+ * @since 1.0.0
+ */
 const handleCategoryClick = (category: any) => {
   categoryActive.value = category
   const categoryRef = proxy.$refs[`category-${category.code}`] // 获取点击分类对应的 DOM 元素
@@ -213,16 +268,32 @@ const handleCategoryClick = (category: any) => {
   }
 }
 
-/** 通过分类 code 获取对应的名称 */
+/**
+ * 通过分类 code 获取对应的名称。
+ *
+ * @param categoryCode - 分类编码
+ * @returns 通过分类 code 获取对应的名称
+ * @since 1.0.0
+ */
 const getCategoryName = (categoryCode: string) => {
   return categoryList.value?.find((ctg: any) => ctg.code === categoryCode)?.name
 }
 
-// ========== 表单相关 ==========
+/**
+ * ========== 表单相关 ==========。
+ *
+ * @since 1.0.0
+ */
 const selectProcessDefinition = ref() // 选择的流程定义
 const processDefinitionDetailRef = ref()
 
-/** 处理选择流程的按钮操作 **/
+/**
+ * 处理选择流程的按钮操作 *。
+ *
+ * @param row - 当前数据行
+ * @param formVariables - 提交的表单值
+ * @since 1.0.0
+ */
 const handleSelect = async (row, formVariables?) => {
   // 设置选择的流程
   selectProcessDefinition.value = row
@@ -231,7 +302,12 @@ const handleSelect = async (row, formVariables?) => {
   processDefinitionDetailRef.value?.initProcessInfo(row, formVariables)
 }
 
-/** 处理滚动事件，和左侧分类联动 */
+/**
+ * 处理滚动事件，和左侧分类联动。
+ *
+ * @param e - 触发操作的事件
+ * @since 1.0.0
+ */
 const handleScroll = (e: any) => {
   // 直接使用事件对象获取滚动位置
   const scrollTop = e.scrollTop
@@ -270,7 +346,11 @@ const handleScroll = (e: any) => {
   }
 }
 
-/** 过滤出有流程的分类列表。目的：只展示有流程的分类 */
+/**
+ * 过滤出有流程的分类列表。目的：只展示有流程的分类。
+ *
+ * @since 1.0.0
+ */
 const availableCategories = computed(() => {
   if (!categoryList.value?.length || !processDefinitionGroup.value) {
     return []

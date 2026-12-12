@@ -19,33 +19,57 @@ import java.util.Objects;
  * 2. 封装 {@link WebSocketSession} 支持并发操作
  * 3. 同一用户、同一 clientId 重新连接时，关闭旧连接
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class WebSocketSessionHandlerDecorator extends WebSocketHandlerDecorator {
 
     /**
-     * 发送时间的限制，单位：毫秒
+     * 发送时间的限制，单位：毫秒。
+     *
+     * @since 1.0.0
      */
     private static final Integer SEND_TIME_LIMIT = 1000 * 5;
     /**
-     * 发送消息缓冲上线，单位：bytes
+     * 发送消息缓冲上线，单位：bytes。
+     *
+     * @since 1.0.0
      */
     private static final Integer BUFFER_SIZE_LIMIT = 1024 * 100;
 
     /**
-     * 同一客户端重新连接，旧连接被替换时的关闭状态
+     * 同一客户端重新连接，旧连接被替换时的关闭状态。
+     *
+     * @since 1.0.0
      */
     public static final CloseStatus CLOSE_STATUS_REPLACED = new CloseStatus(4001, "REPLACED");
 
+    /**
+     * 维护已建立的会话及其用户关联。
+     *
+     * @since 1.0.0
+     */
     private final WebSocketSessionManager sessionManager;
 
+    /**
+     * 创建 WebSocketSessionHandlerDecorator 实例并初始化委派、会话管理器。
+     *
+     * @param delegate 委派
+     * @param sessionManager 会话管理器
+     * @since 1.0.0
+     */
     public WebSocketSessionHandlerDecorator(WebSocketHandler delegate,
                                             WebSocketSessionManager sessionManager) {
         super(delegate);
         this.sessionManager = sessionManager;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         // 实现 session 支持并发，可参考 https://blog.csdn.net/abu935009066/article/details/131218149
@@ -56,11 +80,22 @@ public class WebSocketSessionHandlerDecorator extends WebSocketHandlerDecorator 
         sessionManager.addSession(session);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus closeStatus) {
         sessionManager.removeSession(session);
     }
 
+    /**
+     * 关闭被新连接替代的旧会话。
+     *
+     * @param session 会话
+     * @since 1.0.0
+     */
     private void closeReplacedSessions(WebSocketSession session) {
         String clientId = WebSocketFrameworkUtils.getClientId(session);
         LoginUser user = WebSocketFrameworkUtils.getLoginUser(session);

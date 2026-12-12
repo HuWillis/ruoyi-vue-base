@@ -51,33 +51,79 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 /**
- * 多实例（会签、或签、依次审批、子流程多实例）的 Flowable 集成测试
+ * 多实例（会签、或签、依次审批、子流程多实例）的 Flowable 集成测试。
  *
  * <p>覆盖 {@link BpmParallelMultiInstanceBehavior}、{@link BpmSequentialMultiInstanceBehavior} 在真实引擎中的实例创建、
  * 审批人分配，以及 {@link BpmTaskUpdateServiceImpl} 审批后完成条件的流转。</p>
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
 
+    /**
+     * 管理流程模型、流程定义与部署记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RepositoryService repositoryService;
+    /**
+     * 查询和操作运行中的流程实例。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RuntimeService runtimeService;
+    /**
+     * 查询历史流程实例和任务记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private HistoryService historyService;
 
+    /**
+     * 任务查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskQueryServiceImpl taskQueryService;
+    /**
+     * 任务更新服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskUpdateServiceImpl taskUpdateService;
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryServiceImpl processInstanceQueryService;
+    /**
+     * 流程实例更新服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceUpdateServiceImpl processInstanceUpdateService;
 
+    /**
+     * 部署编号集合。
+     *
+     * @since 1.0.0
+     */
     private final List<String> deploymentIds = new ArrayList<>();
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         deploymentIds.add(repositoryService.createDeployment()
@@ -89,6 +135,11 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
         when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(new LinkedHashSet<>(List.of(1L, 2L)));
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         deploymentIds.forEach(id -> repositoryService.deleteDeployment(id, true));
@@ -96,9 +147,13 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 多人审批 ==========
 
+    /**
+     * 核对 approveTask 在 any 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testApproveTask_any() {
-        // 准备参数
         String processInstanceId = startProcessInstance("multiAny", null);
         List<Task> tasks = getRunningTasks(processInstanceId);
         assertEquals(List.of("1", "2"), convertList(tasks, Task::getAssignee));
@@ -111,9 +166,13 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
         assertProcessInstanceStatus(processInstanceId, BpmProcessInstanceStatusEnum.APPROVE.getStatus());
     }
 
+    /**
+     * 验证 rejectTask 在 any 场景下的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRejectTask_any() {
-        // 准备参数
         String processInstanceId = startProcessInstance("multiAny", null);
         List<Task> tasks = getRunningTasks(processInstanceId);
 
@@ -127,9 +186,13 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
         assertProcessInstanceStatus(processInstanceId, BpmProcessInstanceStatusEnum.REJECT.getStatus());
     }
 
+    /**
+     * 核对 approveTask 在 ratio 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testApproveTask_ratio() {
-        // 准备参数
         String processInstanceId = startProcessInstance("multiRatio", null);
         List<Task> tasks = getRunningTasks(processInstanceId);
         assertEquals(List.of("1", "2"), convertList(tasks, Task::getAssignee));
@@ -142,6 +205,11 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
         assertProcessInstanceStatus(processInstanceId, BpmProcessInstanceStatusEnum.APPROVE.getStatus());
     }
 
+    /**
+     * 核对 approveTask 在 ratioPartial 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testApproveTask_ratioPartial() {
         // 准备参数：通过比例 60%，审批人为用户 1、用户 2、用户 3
@@ -161,6 +229,11 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
         assertProcessInstanceStatus(processInstanceId, BpmProcessInstanceStatusEnum.APPROVE.getStatus());
     }
 
+    /**
+     * 验证 rejectTask 在 ratio 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRejectTask_ratio() {
         // 准备参数：用户 1 已审批通过
@@ -176,6 +249,11 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
         assertProcessInstanceStatus(processInstanceId, BpmProcessInstanceStatusEnum.REJECT.getStatus());
     }
 
+    /**
+     * 核对 rejectTask 在 ratioReturn 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRejectTask_ratioReturn() {
         // 准备参数：发起审批节点由用户 1 审批，会签节点由用户 1、用户 2 审批
@@ -206,6 +284,11 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
         assertProcessInstanceStatus(processInstanceId, BpmProcessInstanceStatusEnum.APPROVE.getStatus());
     }
 
+    /**
+     * 核对 rejectTask 在 ratioReturn_processLevelAssignees 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test // Gitee ID259K：流程实例上存在同名的审批人变量（老版本使用 setVariable 写入），修改审批人后退回重新进入会签节点
     public void testRejectTask_ratioReturn_processLevelAssignees() {
         // 准备参数：会签节点由用户 1、用户 2 审批
@@ -241,6 +324,11 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
         assertProcessInstanceStatus(processInstanceId, BpmProcessInstanceStatusEnum.APPROVE.getStatus());
     }
 
+    /**
+     * 核对 startProcessInstance 在 processLevelAssignees 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test // 发起时传入与审批人变量同名的流程变量（例如说，表单字段），并行、依次审批都不使用它
     public void testStartProcessInstance_processLevelAssignees() {
         // 调用 + 断言：会签
@@ -253,9 +341,13 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("1", getRunningTask(sequentialProcessInstanceId).getAssignee());
     }
 
+    /**
+     * 核对 approveTask 在 sequential 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testApproveTask_sequential() {
-        // 准备参数
         String processInstanceId = startProcessInstance("multiSequential", null);
         Task task1 = getRunningTask(processInstanceId);
         assertEquals("1", task1.getAssignee());
@@ -271,9 +363,13 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 子流程多实例 ==========
 
+    /**
+     * 核对 callActivity 在 fixedQuantity 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCallActivity_fixedQuantity() {
-        // 调用
         String processInstanceId = startProcessInstance("multiChildFixedQuantity", null);
         // 断言：并行发起 2 个子流程，全部审批通过后，主流程结束
         List<ProcessInstance> children = getChildProcessInstances(processInstanceId);
@@ -282,6 +378,11 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
         assertProcessInstanceStatus(processInstanceId, BpmProcessInstanceStatusEnum.APPROVE.getStatus());
     }
 
+    /**
+     * 核对 callActivity 在 numberForm 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCallActivity_numberForm() {
         // 调用：表单 count = 3
@@ -293,6 +394,11 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
         assertProcessInstanceStatus(processInstanceId, BpmProcessInstanceStatusEnum.APPROVE.getStatus());
     }
 
+    /**
+     * 核对 createHistoricProcessInstanceQuery 在 multipleFormSequential 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCallActivity_multipleFormSequential() {
         // 调用：表单 users 选择了 2 个用户
@@ -311,6 +417,11 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
 
     // ========== Simple 设计器模型 ==========
 
+    /**
+     * 核对 buildBpmnModel 在 ratioApproveThenChildProcess 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSimpleModel_ratioApproveThenChildProcess() {
         // 准备参数：由 SimpleModelUtils 生成【会签 -> 子流程（固定数量 2 个）】的流程，与 Simple 设计器保存后部署的模型一致
@@ -351,38 +462,88 @@ public class BpmMultiInstanceFlowableTest extends BaseFlowableUnitTest {
 
     // ========== 私有方法 ==========
 
+    /**
+     * 启动流程实例。
+     *
+     * @param processDefinitionKey 流程定义标识
+     * @param variables 流程变量
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private String startProcessInstance(String processDefinitionKey, Map<String, Object> variables) {
         return processInstanceUpdateService.createProcessInstance(1L, new BpmProcessInstanceCreateReqDTO()
                 .setProcessDefinitionKey(processDefinitionKey).setVariables(variables));
     }
 
+    /**
+     * 获取子级流程实例。
+     *
+     * @param processInstanceId 流程实例编号
+     * @return 流程实例列表
+     * @since 1.0.0
+     */
     private List<ProcessInstance> getChildProcessInstances(String processInstanceId) {
         return runtimeService.createProcessInstanceQuery().superProcessInstanceId(processInstanceId).list();
     }
 
+    /**
+     * 获取运行中任务。
+     *
+     * @param processInstanceId 流程实例编号
+     * @return 流程任务列表
+     * @since 1.0.0
+     */
     private List<Task> getRunningTasks(String processInstanceId) {
         // 按审批人排序，便于断言
         return taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, null).stream()
                 .sorted(Comparator.comparing(Task::getAssignee)).toList();
     }
 
+    /**
+     * 查询流程实例中正在执行的任务。
+     *
+     * @param processInstanceId 流程实例编号
+     * @return 流程实例中正在执行的任务
+     * @since 1.0.0
+     */
     private Task getRunningTask(String processInstanceId) {
         List<Task> tasks = getRunningTasks(processInstanceId);
         assertEquals(1, tasks.size());
         return tasks.get(0);
     }
 
+    /**
+     * 提交任务审批结果。
+     *
+     * @param task 任务信息
+     * @since 1.0.0
+     */
     private void approveTask(Task task) {
         taskUpdateService.approveTask(Long.valueOf(task.getAssignee()), new BpmTaskApproveReqVO().setId(task.getId())
                 .setReason("同意"));
     }
 
+    /**
+     * 核对任务实际状态与预期状态。
+     *
+     * @param taskId 任务编号
+     * @param status 状态
+     * @param reason 原因
+     * @since 1.0.0
+     */
     private void assertTaskStatus(String taskId, Integer status, String reason) {
         HistoricTaskInstance task = taskQueryService.getHistoricTask(taskId);
         assertEquals(status, FlowableUtils.getTaskStatus(task));
         assertEquals(reason, FlowableUtils.getTaskReason(task));
     }
 
+    /**
+     * 核对流程实例的状态是否符合预期。
+     *
+     * @param processInstanceId 流程实例编号
+     * @param status 状态
+     * @since 1.0.0
+     */
     private void assertProcessInstanceStatus(String processInstanceId, Integer status) {
         HistoricProcessInstance processInstance = processInstanceQueryService.getHistoricProcessInstance(processInstanceId);
         assertNotNull(processInstance.getEndTime());

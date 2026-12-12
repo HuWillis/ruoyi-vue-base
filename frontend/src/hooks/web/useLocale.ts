@@ -1,6 +1,12 @@
 import { i18n } from '@/plugins/vueI18n'
 import { useLocaleStoreWithOut } from '@/store/modules/locale'
 
+/**
+ * 更新 I18nLanguage 配置。
+ *
+ * @param locale - 当前语言标识
+ * @since 1.0.0
+ */
 const setI18nLanguage = (locale: LocaleType) => {
   const localeStore = useLocaleStoreWithOut()
 
@@ -12,6 +18,12 @@ const setI18nLanguage = (locale: LocaleType) => {
   document.documentElement.lang = locale
 }
 
+/**
+ * 提供当前语言标识。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useLocale = () => {
   // Switching the language will change the locale of useI18n
   // And submit to configuration modification

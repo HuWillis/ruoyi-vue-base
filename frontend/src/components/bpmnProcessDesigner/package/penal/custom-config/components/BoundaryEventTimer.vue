@@ -80,13 +80,34 @@ import {
 import { convertTimeUnit } from '@/components/SimpleProcessDesignerV2/src/utils'
 
 defineOptions({ name: 'ElementCustomConfig4BoundaryEventTimer' })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String,
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
   type: String
 })
 const prefix = inject('prefix')
 
 const bpmnElement = ref()
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
 const timeoutHandlerEnable = ref(false)
@@ -104,6 +125,11 @@ const otherExtensions = ref()
 const configExtensions = ref<any[]>([])
 const eventDefinition = ref()
 
+/**
+ * 重置目标元素。
+ *
+ * @since 1.0.0
+ */
 const resetElement = () => {
   bpmnElement.value = bpmnInstances().bpmnElement
   eventDefinition.value = bpmnElement.value.businessObject.eventDefinitions[0]
@@ -154,6 +180,12 @@ const resetElement = () => {
     ) ?? []
 }
 
+/**
+ * 按超时策略更新节点配置。
+ *
+ * @param val - 输入值
+ * @since 1.0.0
+ */
 const timeoutHandlerChange = (val) => {
   timeoutHandlerEnable.value = val
   if (val) {
@@ -185,12 +217,22 @@ const timeoutHandlerChange = (val) => {
   updateElementExtensions()
 }
 
+/**
+ * 响应超时处理器类型已变更。
+ *
+ * @since 1.0.0
+ */
 const onTimeoutHandlerTypeChanged = () => {
   maxRemindCount.value = 1
   updateElementExtensions()
   updateTimeModdle()
 }
 
+/**
+ * 处理 TimeUnitChange 事件。
+ *
+ * @since 1.0.0
+ */
 const onTimeUnitChange = () => {
   // 分钟，默认是 60 分钟
   if (timeUnit.value === TimeUnitType.MINUTE) {
@@ -208,6 +250,11 @@ const onTimeUnitChange = () => {
   updateElementExtensions()
 }
 
+/**
+ * 将时间设置写回节点扩展属性。
+ *
+ * @since 1.0.0
+ */
 const updateTimeModdle = () => {
   if (maxRemindCount.value > 1) {
     timeModdle.value.body = 'R' + maxRemindCount.value + '/' + isoTimeDuration()
@@ -224,6 +271,12 @@ const updateTimeModdle = () => {
   }
 }
 
+/**
+ * 判断是否符合 oTimeDuration 条件。
+ *
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isoTimeDuration = () => {
   let strTimeDuration = 'PT'
   if (timeUnit.value === TimeUnitType.MINUTE) {
@@ -238,6 +291,11 @@ const isoTimeDuration = () => {
   return strTimeDuration
 }
 
+/**
+ * 将扩展属性写回当前流程元素。
+ *
+ * @since 1.0.0
+ */
 const updateElementExtensions = () => {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [...otherExtensions.value, ...configExtensions.value]

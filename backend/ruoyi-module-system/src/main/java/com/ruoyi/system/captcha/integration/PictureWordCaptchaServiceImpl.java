@@ -17,50 +17,95 @@ import java.awt.image.BufferedImage;
 import java.util.Properties;
 
 /**
- * 图片文字验证码
+ * 图片文字验证码。
  *
- * @author Tsui
- * @since 2025/7/23 20:44
+ * 上游版本记录为 2025/7/23 20:44。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
 
     /**
-     * 验证码的基础字符
+     * 验证码的基础字符。
+     *
+     * @since 1.0.0
      */
     private static final String CHARACTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     /**
-     * 验证码长度
+     * 验证码长度。
+     *
+     * @since 1.0.0
      */
     private static final Integer LENGTH = 4;
 
+    /**
+     * 宽度。
+     *
+     * @since 1.0.0
+     */
     private static final int WIDTH = 120;
+    /**
+     * 高度。
+     *
+     * @since 1.0.0
+     */
     private static final int HEIGHT = 40;
+    /**
+     * 按行读取的测试内容。
+     *
+     * @since 1.0.0
+     */
     private static final int LINES = 10;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void init(Properties config) {
         super.init(config);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void destroy(Properties config) {
         logger.info("start-clear-history-data-{}", captchaType());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String captchaType() {
         return "pictureWord";
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public ResponseModel get(CaptchaVO captchaVO) {
         String text = generateRandomText(LENGTH);
         CaptchaVO imageData = getImageData(text);
         // pointJson 不传到前端，只做后端校验，测试时放开
-//        imageData.setPointJson(text);
         return ResponseModel.successData(imageData);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public ResponseModel check(CaptchaVO captchaVO) {
         ResponseModel r = super.check(captchaVO);
@@ -103,6 +148,11 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
         return ResponseModel.successData(captchaVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public ResponseModel verification(CaptchaVO captchaVO) {
         ResponseModel r = super.verification(captchaVO);
@@ -124,6 +174,13 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
     }
 
 
+    /**
+     * 获取图片数据。
+     *
+     * @param text 文本
+     * @return 图片数据
+     * @since 1.0.0
+     */
     private CaptchaVO getImageData(String text) {
         CaptchaVO dataVO = new CaptchaVO();
         BufferedImage image = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
@@ -171,25 +228,54 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
 
         dataVO.setOriginalImageBase64(ImageUtils.getImageToBase64Str(image).replaceAll("\r|\n", ""));
         dataVO.setToken(RandomUtils.getUUID());
-//        dataVO.setSecretKey(secretKey);
         // 将坐标信息存入 redis 中
         String codeKey = String.format(REDIS_CAPTCHA_KEY, dataVO.getToken());
         CaptchaServiceFactory.getCache(cacheType).set(codeKey, getCodeValue(text, secretKey), EXPIRESIN_SECONDS);
         return dataVO;
     }
 
+    /**
+     * 获取编码值。
+     *
+     * @param text 文本
+     * @param secretKey 密钥键
+     * @return 编码值
+     * @since 1.0.0
+     */
     private String getCodeValue(String text, String secretKey) {
         return text + "," + secretKey;
     }
 
+    /**
+     * 按编码值查找对应编码。
+     *
+     * @param codeValue 编码值
+     * @return 匹配的编码
+     * @since 1.0.0
+     */
     private String getCodeByCodeValue(String codeValue) {
         return codeValue.split(",")[0];
     }
 
+    /**
+     * 根据验证码构造缓存键。
+     *
+     * @param codeValue 编码值
+     * @return 密钥键By编码值
+     * @since 1.0.0
+     */
     private String getSecretKeyByCodeValue(String codeValue) {
         return codeValue.split(",")[1];
     }
 
+    /**
+     * 获取 RandomColor 的值。
+     *
+     * @param min 下限
+     * @param max 上限
+     * @return RandomColor 的值
+     * @since 1.0.0
+     */
     private Color getRandomColor(int min, int max) {
         int minVal = Math.min(min, max);
         int maxVal = Math.max(min, max);
@@ -200,10 +286,11 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
     }
 
     /**
-     * 生成指定长度的随机字符串
+     * 生成指定长度的随机字符串。
      *
      * @param length 长度
      * @return {@link String}
+     * @since 1.0.0
      */
     public static String generateRandomText(int length) {
         return RandomUtil.randomString(CHARACTERS, length);

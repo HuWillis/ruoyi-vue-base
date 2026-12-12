@@ -8,18 +8,66 @@ const { t } = useI18n()
 const slots = useSlots()
 const emits = defineEmits(['update:modelValue'])
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: { type: Boolean, default: false },
+  /**
+   * 显示标题。
+   *
+   * @since 1.0.0
+   */
   title: { type: String, default: 'Dialog' },
+  /**
+   * 全屏。
+   *
+   * @since 1.0.0
+   */
   fullscreen: { type: Boolean, default: true },
+  /**
+   * 默认全屏。
+   *
+   * @since 1.0.0
+   */
   defaultFullscreen: { type: Boolean, default: false },
-  // 未传时不设默认值，由 ElDialog 使用 Element Plus 默认宽度 50%
+  /**
+   * 未传时不设默认值，由 ElDialog 使用 Element Plus 默认宽度 50%。
+   *
+   * @since 1.0.0
+   */
   width: { type: [String, Number] },
-  scroll: { type: Boolean, default: false }, // 是否开启滚动条。如果是的话，按照 maxHeight 设置最大高度
+  /**
+   * 是否开启滚动条。如果是的话，按照 maxHeight 设置最大高度。
+   *
+   * @since 1.0.0
+   */
+  scroll: { type: Boolean, default: false },
+  /**
+   * 最大高度。
+   *
+   * @since 1.0.0
+   */
   maxHeight: { type: [String, Number], default: '400px' },
+  /**
+   * 是否正在加载。
+   *
+   * @since 1.0.0
+   */
   loading: { type: Boolean, default: false },
   // 点击遮罩是否关闭：默认 false。声明为 prop 后，未传与显式 undefined 都取默认值，
-  // close-on-click-modal / closeOnClickModal 由 Vue 统一归一化，空布尔属性按 true 处理
+  /**
+   * close-on-click-modal / closeOnClickModal 由 Vue 统一归一化，空布尔属性按 true 处理。
+   *
+   * @since 1.0.0
+   */
   closeOnClickModal: { type: Boolean, default: false }
 })
 
@@ -27,7 +75,12 @@ const attrs = useAttrs()
 
 // 转发给 ElDialog 的 attrs + props（class/style/事件/aria/append-to-body 等原样转发）。
 // 在渲染时调用而非 computed：attrs 起初为空时整体展开不会建立依赖，渲染时读取总能拿到最新 attrs。
-// align-center 由下方 alignCenter 单独传入，这里剔除原始值
+/**
+ * align-center 由下方 alignCenter 单独传入，这里剔除原始值。
+ *
+ * @returns align-center 由下方 alignCenter 单独传入，这里剔除原始值
+ * @since 1.0.0
+ */
 const getBindValue = () => {
   const delArr: string[] = [
     'fullscreen',
@@ -50,7 +103,11 @@ const getBindValue = () => {
 
 // 默认垂直居中：用 ElDialog 自带 align-center，不改全局遮罩样式，原生 el-dialog 不受影响。
 // 调用方传了 align-center（含 false）时原样透传；传了 top 时交回 ElDialog 默认；值为 undefined 视为未传。
-// 按键读取 attrs 会被追踪，动态增删这些属性时同样更新
+/**
+ * 按键读取 attrs 会被追踪，动态增删这些属性时同样更新。
+ *
+ * @since 1.0.0
+ */
 const alignCenter = computed(() => {
   const explicit = attrs.alignCenter !== undefined ? attrs.alignCenter : attrs['align-center']
   if (explicit !== undefined) return explicit as boolean
@@ -68,6 +125,11 @@ watch(
   }
 )
 
+/**
+ * 切换全屏显示。
+ *
+ * @since 1.0.0
+ */
 const toggleFull = () => {
   isFullscreen.value = !unref(isFullscreen)
 }
@@ -107,11 +169,21 @@ const dialogStyle = computed(() => {
 
 const closing = ref(false)
 
+/**
+ * 关闭处理器。
+ *
+ * @since 1.0.0
+ */
 function closeHandler() {
   emits('update:modelValue', false)
   closing.value = true
 }
 
+/**
+ * 在窗口关闭后清理组件状态。
+ *
+ * @since 1.0.0
+ */
 function closedHandler() {
   closing.value = false
 }

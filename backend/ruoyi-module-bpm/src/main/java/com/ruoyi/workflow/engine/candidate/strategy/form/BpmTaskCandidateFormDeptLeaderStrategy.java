@@ -13,18 +13,29 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 表单内部门负责人 {@link BpmTaskCandidateStrategy} 实现类
+ * 表单内部门负责人 {@link BpmTaskCandidateStrategy} 实现类。
  *
- * @author jason
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 public class BpmTaskCandidateFormDeptLeaderStrategy extends AbstractBpmTaskCandidateDeptLeaderStrategy {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmTaskCandidateStrategyEnum getStrategy() {
         return BpmTaskCandidateStrategyEnum.FORM_DEPT_LEADER;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validateParam(String param) {
         // 参数格式: | 分隔：1）左边为表单内部门字段。2）右边为部门层级
@@ -35,6 +46,11 @@ public class BpmTaskCandidateFormDeptLeaderStrategy extends AbstractBpmTaskCandi
         Assert.isTrue(level > 0, "部门层级必须大于 0");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<Long> calculateUsersByTask(DelegateExecution execution, String param) {
         String[] params = param.split("\\|");
@@ -43,6 +59,11 @@ public class BpmTaskCandidateFormDeptLeaderStrategy extends AbstractBpmTaskCandi
         return super.getMultiLevelDeptLeaderIds(Convert.toList(Long.class, result), level);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Set<Long> calculateUsersByActivity(BpmnModel bpmnModel, String activityId,
                                               String param, Long startUserId, String processDefinitionId,

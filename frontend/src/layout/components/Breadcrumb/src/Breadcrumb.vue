@@ -18,19 +18,43 @@ const prefixCls = getPrefixCls('breadcrumb')
 
 const appStore = useAppStore()
 
-// 面包屑图标
+/**
+ * 面包屑图标。
+ *
+ * @since 1.0.0
+ */
 const breadcrumbIcon = computed(() => appStore.getBreadcrumbIcon)
 
-// 原始标题相同（且同为后端原文或同为语言 key）才算同名；空标题不参与
+/**
+ * 原始标题相同（且同为后端原文或同为语言 key）才算同名；空标题不参与。
+ *
+ * @param a - 第一个输入值
+ * @param b - 第二个比较值
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isSameTitle = (a: AppRouteRecordRaw, b: AppRouteRecordRaw) =>
   !!a.meta?.title &&
   a.meta.title === b.meta?.title &&
   isBackendTitle(a.meta) === isBackendTitle(b.meta)
 
-// 是否有可点击的跳转目标（与面包屑可点击规则一致）
+/**
+ * 是否有可点击的跳转目标（与面包屑可点击规则一致）
+ *
+ * @param v - 输入值
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const hasRedirect = (v: AppRouteRecordRaw) => !!v.redirect && v.redirect !== 'noredirect'
 
-// redirect 是否就指向下一级（字符串路径，或只含 path / name 的对象）
+/**
+ * redirect 是否就指向下一级（字符串路径，或只含 path / name 的对象）
+ *
+ * @param v - 输入值
+ * @param target - 目标对象
+ * @returns 条件满足时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const redirectsTo = (v: AppRouteRecordRaw, target: AppRouteRecordRaw) => {
   const redirect = v.redirect
   if (typeof redirect === 'string') return redirect === target.path
@@ -45,7 +69,13 @@ const redirectsTo = (v: AppRouteRecordRaw, target: AppRouteRecordRaw) => {
 }
 
 // 相邻同名层级只显示一次：去掉前一项，最后一项始终保留。
-// 不做无条件去重：前一项有指向其它位置的跳转时保留，避免丢失祖先导航
+/**
+ * 不做无条件去重：前一项有指向其它位置的跳转时保留，避免丢失祖先导航。
+ *
+ * @param list - 记录列表
+ * @returns 条件满足时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const removeDuplicateParents = (list: AppRouteRecordRaw[]) =>
   list.filter((v, index) => {
     const next = list[index + 1]
@@ -55,6 +85,12 @@ const removeDuplicateParents = (list: AppRouteRecordRaw[]) =>
 
 export default defineComponent({
   name: 'Breadcrumb',
+  /**
+   * 初始化组件的响应式状态与事件处理器。
+   *
+   * @returns 组件渲染函数或公开给模板的状态
+   * @since 1.0.0
+   */
   setup() {
     const { currentRoute } = useRouter()
 

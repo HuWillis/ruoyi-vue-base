@@ -27,21 +27,37 @@ import static com.ruoyi.common.util.collection.CollectionUtils.containsAny;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 
 /**
- * 定时任务 Service 实现类
+ * 定时任务服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class JobServiceImpl implements JobService {
 
+    /**
+     * 定时任务数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private JobMapper jobMapper;
 
+    /**
+     * 调度器管理器。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SchedulerManager schedulerManager;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createJob(JobSaveReqVO createReqVO) throws SchedulerException {
@@ -68,11 +84,15 @@ public class JobServiceImpl implements JobService {
         return job.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateJob(JobSaveReqVO updateReqVO) throws SchedulerException {
         validateCronExpression(updateReqVO.getCronExpression());
-        // 1.1 校验存在
         JobDO job = validateJobExists(updateReqVO.getId());
         // 1.2 只有开启状态，才可以修改.原因是，如果出暂停状态，修改 Quartz Job 时，会导致任务又开始执行
         if (!job.getStatus().equals(JobStatusEnum.NORMAL.getStatus())) {
@@ -91,6 +111,12 @@ public class JobServiceImpl implements JobService {
                 updateReqVO.getRetryCount(), updateReqVO.getRetryInterval());
     }
 
+    /**
+     * 校验定时任务处理器是否存在。
+     *
+     * @param handlerName 处理器的名字
+     * @since 1.0.0
+     */
     private void validateJobHandlerExists(String handlerName) {
         try {
             Object handler = SpringUtil.getBean(handlerName);
@@ -103,6 +129,11 @@ public class JobServiceImpl implements JobService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateJobStatus(Long id, Integer status) throws SchedulerException {
@@ -110,7 +141,6 @@ public class JobServiceImpl implements JobService {
         if (!containsAny(status, JobStatusEnum.NORMAL.getStatus(), JobStatusEnum.STOP.getStatus())) {
             throw exception(JOB_CHANGE_STATUS_INVALID);
         }
-        // 校验存在
         JobDO job = validateJobExists(id);
         // 校验是否已经为当前状态
         if (job.getStatus().equals(status)) {
@@ -128,15 +158,24 @@ public class JobServiceImpl implements JobService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void triggerJob(Long id) throws SchedulerException {
-        // 校验存在
         JobDO job = validateJobExists(id);
 
         // 触发 Quartz 中的 Job
         schedulerManager.triggerJob(job.getId(), job.getHandlerName(), job.getHandlerParam());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void syncJob() throws SchedulerException {
@@ -157,18 +196,26 @@ public class JobServiceImpl implements JobService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteJob(Long id) throws SchedulerException {
-        // 校验存在
         JobDO job = validateJobExists(id);
-        // 更新
         jobMapper.deleteById(id);
 
         // 删除 Job 到 Quartz 中
         schedulerManager.deleteJob(job.getHandlerName());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteJobList(List<Long> ids) throws SchedulerException {
@@ -182,6 +229,13 @@ public class JobServiceImpl implements JobService {
         }
     }
 
+    /**
+     * 校验定时任务是否存在。
+     *
+     * @param id 编号
+     * @return 定时任务持久化对象
+     * @since 1.0.0
+     */
     private JobDO validateJobExists(Long id) {
         JobDO job = jobMapper.selectById(id);
         if (job == null) {
@@ -190,22 +244,44 @@ public class JobServiceImpl implements JobService {
         return job;
     }
 
+    /**
+     * 校验任务调度表达式。
+     *
+     * @param cronExpression CRON 表达式
+     * @since 1.0.0
+     */
     private void validateCronExpression(String cronExpression) {
         if (!CronUtils.isValid(cronExpression)) {
             throw exception(JOB_CRON_EXPRESSION_VALID);
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public JobDO getJob(Long id) {
         return jobMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<JobDO> getJobPage(JobPageReqVO pageReqVO) {
         return jobMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * 为未指定监控超时的任务补充默认值。
+     *
+     * @param job 定时任务持久化对象
+     * @since 1.0.0
+     */
     private static void fillJobMonitorTimeoutEmpty(JobDO job) {
         if (job.getMonitorTimeout() == null) {
             job.setMonitorTimeout(0);

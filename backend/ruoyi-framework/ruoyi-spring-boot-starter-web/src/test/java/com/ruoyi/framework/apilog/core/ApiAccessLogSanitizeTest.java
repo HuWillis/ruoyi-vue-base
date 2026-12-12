@@ -34,21 +34,47 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 /**
- * API 访问日志脱敏测试：访问日志入库、非 prod 控制台打印、异常日志入库三个出口使用相同规则
+ * API 访问日志脱敏测试：访问日志入库、非 prod 控制台打印、异常日志入库三个出口使用相同规则。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 class ApiAccessLogSanitizeTest {
 
+    /**
+     * 正文。
+     *
+     * @since 1.0.0
+     */
     private static final String BODY = "{\"username\":\"fake-user\",\"password\":\"FAKE_PASSWORD\","
             + "\"config\":{\"accessKey\":\"FAKE_ACCESS_KEY\",\"endpoint\":\"https://s3.example.com\","
             + "\"items\":[{\"token\":\"FAKE_TOKEN\",\"accessSecret\":\"FAKE_ACCESS_SECRET\",\"name\":\"keep\"}]},"
             + "\"customKey\":\"FAKE_CUSTOM_KEY\"}";
 
+    /**
+     * 调用上下文。
+     *
+     * @since 1.0.0
+     */
     private GenericApplicationContext context;
+    /**
+     * 收集测试日志事件的内存输出器。
+     *
+     * @since 1.0.0
+     */
     private ListAppender<ILoggingEvent> appender;
+    /**
+     * 记录当前组件的运行日志。
+     *
+     * @since 1.0.0
+     */
     private Logger interceptorLogger;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     void setUp() {
         new WebFrameworkUtils(new WebProperties());
@@ -64,12 +90,22 @@ class ApiAccessLogSanitizeTest {
         interceptorLogger.addAppender(appender);
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     void tearDown() {
         interceptorLogger.detachAppender(appender);
         context.close();
     }
 
+    /**
+     * 验证 sanitizeJson 在 defaultAndAnnotationKeys 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testSanitizeJson_defaultAndAnnotationKeys() {
         String result = ApiAccessLogFilter.sanitizeJson(BODY, new String[]{"customKey"});
@@ -87,6 +123,11 @@ class ApiAccessLogSanitizeTest {
         assertTrue(result.contains("keep"));
     }
 
+    /**
+     * 验证 sanitizeJson 在 withoutAnnotationKeys 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testSanitizeJson_withoutAnnotationKeys() {
         String result = ApiAccessLogFilter.sanitizeJson(BODY, null);
@@ -98,6 +139,11 @@ class ApiAccessLogSanitizeTest {
         assertTrue(result.contains("FAKE_CUSTOM_KEY"));
     }
 
+    /**
+     * 验证 sanitizeJson 在 realCredentialFields 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testSanitizeJson_realCredentialFields() {
         // 修改密码、短信渠道、OAuth2 客户端、社交客户端、文件存储的真实字段，未注解也需要移除
@@ -118,6 +164,11 @@ class ApiAccessLogSanitizeTest {
         }
     }
 
+    /**
+     * 验证 sanitizeJson 在 malformed 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testSanitizeJson_malformed() {
         Logger filterLogger = (Logger) LoggerFactory.getLogger(ApiAccessLogFilter.class);
@@ -135,6 +186,11 @@ class ApiAccessLogSanitizeTest {
         }
     }
 
+    /**
+     * 验证 sanitizeMap 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testSanitizeMap() {
         Map<String, String> query = new HashMap<>();
@@ -152,6 +208,12 @@ class ApiAccessLogSanitizeTest {
         assertNull(ApiAccessLogFilter.sanitizeMap(new HashMap<>(), null));
     }
 
+    /**
+     * 验证 interceptor 在 jsonBodyWithAnnotation 场景下的处理行为。
+     *
+     * @throws NoSuchMethodException 未找到指定方法时抛出
+     * @since 1.0.0
+     */
     @Test
     void testInterceptor_jsonBodyWithAnnotation() throws NoSuchMethodException {
         MockHttpServletRequest request = jsonRequest(BODY);
@@ -167,6 +229,11 @@ class ApiAccessLogSanitizeTest {
         assertFalse(messages.contains("FAKE_ACCESS_SECRET"));
     }
 
+    /**
+     * 验证 interceptor 在 jsonBodyWithoutHandler 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testInterceptor_jsonBodyWithoutHandler() {
         MockHttpServletRequest request = jsonRequest("{\"username\":\"fake-user\",\"password\":\"FAKE_PASSWORD\"}");
@@ -179,6 +246,12 @@ class ApiAccessLogSanitizeTest {
         assertFalse(messages.contains("FAKE_PASSWORD"));
     }
 
+    /**
+     * 验证 interceptor 在 queryParams 场景下的处理行为。
+     *
+     * @throws NoSuchMethodException 未找到指定方法时抛出
+     * @since 1.0.0
+     */
     @Test
     void testInterceptor_queryParams() throws NoSuchMethodException {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/admin-api/system/auth/login");
@@ -194,6 +267,11 @@ class ApiAccessLogSanitizeTest {
         assertFalse(messages.contains("FAKE_CUSTOM_KEY"));
     }
 
+    /**
+     * 验证 interceptor 在 oauth2ClientSecretParam 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testInterceptor_oauth2ClientSecretParam() {
         // OAuth2 开放接口通过 client_secret、refresh_token 表单参数传递客户端密钥、刷新令牌
@@ -211,6 +289,11 @@ class ApiAccessLogSanitizeTest {
         assertFalse(messages.contains("FAKE_REFRESH_TOKEN"));
     }
 
+    /**
+     * 验证 interceptor 在 malformedJson 场景下的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testInterceptor_malformedJson() {
         MockHttpServletRequest request = jsonRequest("{\"password\":\"FAKE_PASSWORD\"");
@@ -220,6 +303,12 @@ class ApiAccessLogSanitizeTest {
         assertFalse(joinMessages(appender).contains("FAKE_PASSWORD"));
     }
 
+    /**
+     * 核对 defaultExceptionHandler 在 sanitizeRequestParams 场景下的调用参数与执行次数。
+     *
+     * @throws NoSuchMethodException 未找到指定方法时抛出
+     * @since 1.0.0
+     */
     @Test
     void testGlobalExceptionHandler_sanitizeRequestParams() throws NoSuchMethodException {
         ApiErrorLogCommonApi apiErrorLogApi = mock(ApiErrorLogCommonApi.class);
@@ -255,6 +344,11 @@ class ApiAccessLogSanitizeTest {
         assertFalse(requestParams.get("query").has("client_secret"));
     }
 
+    /**
+     * 验证 defaultExceptionHandler 在 malformedJsonWithoutHandler 场景下的否定判断。
+     *
+     * @since 1.0.0
+     */
     @Test
     void testGlobalExceptionHandler_malformedJsonWithoutHandler() {
         ApiErrorLogCommonApi apiErrorLogApi = mock(ApiErrorLogCommonApi.class);
@@ -268,6 +362,13 @@ class ApiAccessLogSanitizeTest {
         assertFalse(captor.getValue().getRequestParams().contains("FAKE_PASSWORD"));
     }
 
+    /**
+     * 构造携带JSON请求体的HTTP请求。
+     *
+     * @param body 请求体
+     * @return 请求体为JSON的测试请求
+     * @since 1.0.0
+     */
     private static MockHttpServletRequest jsonRequest(String body) {
         MockHttpServletRequest request = new MockHttpServletRequest("PUT", "/admin-api/test/update");
         request.setContentType("application/json");
@@ -275,16 +376,41 @@ class ApiAccessLogSanitizeTest {
         return request;
     }
 
+    /**
+     * 创建用于验证敏感信息过滤的异常处理器。
+     *
+     * @return 用于测试敏感信息过滤的处理器
+     * @throws NoSuchMethodException 未找到指定方法时抛出
+     * @since 1.0.0
+     */
     private static HandlerMethod sanitizedHandler() throws NoSuchMethodException {
         return new HandlerMethod(new TestController(), TestController.class.getMethod("update"));
     }
 
+    /**
+     * 合并多条消息文本。
+     *
+     * @param appender 收集测试日志事件的内存输出器
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String joinMessages(ListAppender<ILoggingEvent> appender) {
         return appender.list.stream().map(ILoggingEvent::getFormattedMessage).collect(Collectors.joining("\n"));
     }
 
+    /**
+     * 供 ApiAccessLogSanitizeTest 验证控制器行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     static class TestController {
 
+        /**
+         * 更新指定记录。
+         *
+         * @since 1.0.0
+         */
         @ApiAccessLog(sanitizeKeys = {"customKey"})
         public void update() {
         }

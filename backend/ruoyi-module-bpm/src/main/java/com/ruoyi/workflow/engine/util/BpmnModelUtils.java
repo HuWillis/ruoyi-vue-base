@@ -46,13 +46,22 @@ import static org.flowable.bpmn.constants.BpmnXMLConstants.FLOWABLE_EXTENSIONS_P
  * 3. BPMN 复杂遍历相关的方法
  * 4. BPMN 流程预测相关的方法
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class BpmnModelUtils {
 
     // ========== BPMN 修改 + 解析元素相关的方法 ==========
 
+    /**
+     * 向流程元素写入扩展信息。
+     *
+     * @param element 当前元素
+     * @param name 名称
+     * @param value 值
+     * @since 1.0.0
+     */
     public static void addExtensionElement(FlowElement element, String name, String value) {
         if (value == null) {
             return;
@@ -65,6 +74,14 @@ public class BpmnModelUtils {
         element.addExtensionElement(extensionElement);
     }
 
+    /**
+     * 向流程元素写入扩展信息。
+     *
+     * @param element 当前元素
+     * @param name 名称
+     * @param value 值
+     * @since 1.0.0
+     */
     public static void addExtensionElement(FlowElement element, String name, Integer value) {
         if (value == null) {
             return;
@@ -72,6 +89,14 @@ public class BpmnModelUtils {
         addExtensionElement(element, name, String.valueOf(value));
     }
 
+    /**
+     * 添加扩展元素JSON。
+     *
+     * @param element 当前元素
+     * @param name 名称
+     * @param value 值
+     * @since 1.0.0
+     */
     public static void addExtensionElementJson(FlowElement element, String name, Object value) {
         if (value == null) {
             return;
@@ -79,6 +104,14 @@ public class BpmnModelUtils {
         addExtensionElement(element, name, JsonUtils.toJsonString(value));
     }
 
+    /**
+     * 向流程元素写入扩展信息。
+     *
+     * @param element 当前元素
+     * @param name 名称
+     * @param attributes 按键组织的映射数据
+     * @since 1.0.0
+     */
     public static void addExtensionElement(FlowElement element, String name, Map<String, String> attributes) {
         if (attributes == null) {
             return;
@@ -95,11 +128,12 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 解析扩展元素
+     * 解析扩展元素。
      *
      * @param flowElement 节点
      * @param elementName 元素名称
      * @return 扩展元素
+     * @since 1.0.0
      */
     public static String parseExtensionElement(FlowElement flowElement, String elementName) {
         if (flowElement == null) {
@@ -110,11 +144,12 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 给节点添加候选人元素
+     * 给节点添加候选人元素。
      *
      * @param candidateStrategy 候选人策略
      * @param candidateParam 候选人参数，允许空
      * @param flowElement 节点
+     * @since 1.0.0
      */
     public static void addCandidateElements(Integer candidateStrategy, String candidateParam, FlowElement flowElement) {
         addExtensionElement(flowElement, BpmnModelConstants.USER_TASK_CANDIDATE_STRATEGY,
@@ -123,10 +158,11 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 解析候选人策略
+     * 解析候选人策略。
      *
      * @param userTask 任务节点
      * @return 候选人策略
+     * @since 1.0.0
      */
     public static Integer parseCandidateStrategy(FlowElement userTask) {
         Integer candidateStrategy = NumberUtils.parseInt(userTask.getAttributeValue(
@@ -140,10 +176,11 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 解析候选人参数
+     * 解析候选人参数。
      *
      * @param userTask 任务节点
      * @return 候选人参数
+     * @since 1.0.0
      */
     public static String parseCandidateParam(FlowElement userTask) {
         String candidateParam = userTask.getAttributeValue(
@@ -156,32 +193,35 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 解析审批类型
+     * 解析审批类型。
      *
-     * @see BpmUserTaskApproveTypeEnum
      * @param userTask 任务节点
      * @return 审批类型
+     * @see BpmUserTaskApproveTypeEnum
+     * @since 1.0.0
      */
     public static Integer parseApproveType(FlowElement userTask) {
         return NumberUtils.parseInt(parseExtensionElement(userTask, BpmnModelConstants.USER_TASK_APPROVE_TYPE));
     }
 
     /**
-     * 解析子流程多实例来源类型
+     * 解析子流程多实例来源类型。
      *
-     * @see BpmChildProcessMultiInstanceSourceTypeEnum
      * @param element 任务节点
      * @return 多实例来源类型
+     * @see BpmChildProcessMultiInstanceSourceTypeEnum
+     * @since 1.0.0
      */
     public static Integer parseMultiInstanceSourceType(FlowElement element) {
         return NumberUtils.parseInt(parseExtensionElement(element, BpmnModelConstants.CHILD_PROCESS_MULTI_INSTANCE_SOURCE_TYPE));
     }
 
     /**
-     * 添加任务拒绝处理元素
+     * 添加任务拒绝处理元素。
      *
      * @param rejectHandler 任务拒绝处理
      * @param userTask 任务节点
+     * @since 1.0.0
      */
     public static void addTaskRejectElements(BpmSimpleModelNodeVO.RejectHandler rejectHandler, UserTask userTask) {
         if (rejectHandler == null) {
@@ -192,10 +232,11 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 解析任务拒绝处理类型
+     * 解析任务拒绝处理类型。
      *
      * @param userTask 任务节点
      * @return 任务拒绝处理类型
+     * @since 1.0.0
      */
     public static BpmUserTaskRejectHandlerTypeEnum parseRejectHandlerType(FlowElement userTask) {
         Integer rejectHandlerType = NumberUtils.parseInt(parseExtensionElement(userTask, USER_TASK_REJECT_HANDLER_TYPE));
@@ -203,30 +244,33 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 解析任务拒绝返回任务节点 ID
+     * 解析任务拒绝返回任务节点 ID。
      *
      * @param flowElement 任务节点
      * @return 任务拒绝返回任务节点 ID
+     * @since 1.0.0
      */
     public static String parseReturnTaskId(FlowElement flowElement) {
         return parseExtensionElement(flowElement, USER_TASK_REJECT_RETURN_TASK_ID);
     }
 
     /**
-     * 给用户任务添加退回后的审批方式
+     * 给用户任务添加退回后的审批方式。
      *
      * @param returnApproveMode 退回后的审批方式，参见 {@link BpmReturnApproveModeEnum}
-     * @param userTask          用户任务
+     * @param userTask 用户任务
+     * @since 1.0.0
      */
     public static void addReturnApproveMode(Integer returnApproveMode, UserTask userTask) {
         addExtensionElement(userTask, USER_TASK_RETURN_APPROVE_MODE, returnApproveMode);
     }
 
     /**
-     * 解析用户任务退回后的审批方式
+     * 解析用户任务退回后的审批方式。
      *
      * @param userTask 用户任务
-     * @return 退回后的审批方式；未配置时（例如说，历史版本的流程），默认为重新依次审批
+     * @return 退回后的审批方式；未配置时（例如，历史版本的流程），默认为重新依次审批
+     * @since 1.0.0
      */
     public static BpmReturnApproveModeEnum parseReturnApproveMode(FlowElement userTask) {
         Integer mode = NumberUtils.parseInt(parseExtensionElement(userTask, USER_TASK_RETURN_APPROVE_MODE));
@@ -234,11 +278,12 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 给节点添加用户任务的审批人与发起人相同时，处理类型枚举
+     * 给节点添加用户任务的审批人与发起人相同时，处理类型枚举。
      *
-     * @see BpmUserTaskAssignStartUserHandlerTypeEnum
      * @param assignStartUserHandlerType 发起人处理类型
      * @param userTask 任务节点
+     * @see BpmUserTaskAssignStartUserHandlerTypeEnum
+     * @since 1.0.0
      */
     public static void addAssignStartUserHandlerType(Integer assignStartUserHandlerType, UserTask userTask) {
         if (assignStartUserHandlerType == null) {
@@ -248,11 +293,12 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 给节点添加用户任务的审批人为空时，处理类型枚举
+     * 给节点添加用户任务的审批人为空时，处理类型枚举。
      *
-     * @see BpmUserTaskAssignEmptyHandlerTypeEnum
      * @param emptyHandler 空处理
      * @param userTask 任务节点
+     * @see BpmUserTaskAssignEmptyHandlerTypeEnum
+     * @since 1.0.0
      */
     public static void addAssignEmptyHandlerType(BpmSimpleModelNodeVO.AssignEmptyHandler emptyHandler, UserTask userTask) {
         if (emptyHandler == null) {
@@ -263,40 +309,44 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 解析用户任务的审批人与发起人相同时，处理类型枚举
+     * 解析用户任务的审批人与发起人相同时，处理类型枚举。
      *
      * @param userTask 任务节点
      * @return 处理类型枚举
+     * @since 1.0.0
      */
     public static Integer parseAssignStartUserHandlerType(FlowElement userTask) {
         return NumberUtils.parseInt(parseExtensionElement(userTask, USER_TASK_ASSIGN_START_USER_HANDLER_TYPE));
     }
 
     /**
-     * 解析用户任务的审批人为空时，处理类型枚举
+     * 解析用户任务的审批人为空时，处理类型枚举。
      *
      * @param userTask 任务节点
      * @return 处理类型枚举
+     * @since 1.0.0
      */
     public static Integer parseAssignEmptyHandlerType(FlowElement userTask) {
         return NumberUtils.parseInt(parseExtensionElement(userTask, USER_TASK_ASSIGN_EMPTY_HANDLER_TYPE));
     }
 
     /**
-     * 解析用户任务的审批人为空时，处理用户 ID 数组
+     * 解析用户任务的审批人为空时，处理用户编号 数组。
      *
      * @param userTask 任务节点
      * @return 处理用户 ID 数组
+     * @since 1.0.0
      */
     public static List<Long> parseAssignEmptyHandlerUserIds(FlowElement userTask) {
         return StrUtils.splitToLong(parseExtensionElement(userTask, USER_TASK_ASSIGN_USER_IDS), ",");
     }
 
     /**
-     * 给节点添加表单字段权限元素
+     * 给节点添加表单字段权限元素。
      *
      * @param fieldsPermissions 表单字段权限
      * @param flowElement 节点
+     * @since 1.0.0
      */
     public static void addFormFieldsPermission(List<Map<String, String>> fieldsPermissions, FlowElement flowElement) {
         if (CollUtil.isNotEmpty(fieldsPermissions)) {
@@ -305,11 +355,12 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 解析表单字段权限
+     * 解析表单字段权限。
      *
      * @param bpmnModel bpmnModel 对象
      * @param flowElementId 元素 ID
      * @return 表单字段权限
+     * @since 1.0.0
      */
     public static Map<String, String> parseFormFieldsPermission(BpmnModel bpmnModel, String flowElementId) {
         if (bpmnModel == null || StrUtil.isEmpty(flowElementId)) {
@@ -335,7 +386,11 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 给节点添加操作按钮设置元素
+     * 给节点添加操作按钮设置元素。
+     *
+     * @param buttonsSetting 参与处理的元素集合
+     * @param userTask BPMN UserTask 用户任务
+     * @since 1.0.0
      */
     public static void addButtonsSetting(List<BpmSimpleModelNodeVO.OperationButtonSetting> buttonsSetting, UserTask userTask) {
         if (CollUtil.isNotEmpty(buttonsSetting)) {
@@ -351,11 +406,12 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 解析操作按钮设置
+     * 解析操作按钮设置。
      *
      * @param bpmnModel bpmnModel 对象
      * @param flowElementId 元素 ID
      * @return 操作按钮设置
+     * @since 1.0.0
      */
     public static Map<Integer, BpmTaskRespVO.OperationButtonSetting> parseButtonsSetting(BpmnModel bpmnModel, String flowElementId) {
         FlowElement flowElement = getFlowElementById(bpmnModel, flowElementId);
@@ -380,11 +436,12 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 解析边界事件扩展元素
+     * 解析边界事件扩展元素。
      *
      * @param boundaryEvent 边界事件
      * @param customElement 元素
      * @return 扩展元素
+     * @since 1.0.0
      */
     public static String parseBoundaryEventExtensionElement(BoundaryEvent boundaryEvent, String customElement) {
         if (boundaryEvent == null) {
@@ -395,12 +452,14 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 解析用户任务审批超时【自动跳转】的目标节点，记录在用户任务的超时边界事件上
+     * 解析用户任务审批超时【自动跳转】的目标节点，记录在用户任务的超时边界事件上。
+     *
      * <p>
-     * 同一个用户任务，可能有多个超时边界事件（例如说，流程图中同时有【自动提醒】、【自动跳转】），只读取执行动作为【自动跳转】的
+     * 同一个用户任务，可能有多个超时边界事件（例如，流程图中同时有【自动提醒】、【自动跳转】），只读取执行动作为【自动跳转】的
      *
      * @param userTask 用户任务
      * @return 目标节点 Id；未配置时，返回 null
+     * @since 1.0.0
      */
     public static String parseTimeoutJumpNodeId(FlowElement userTask) {
         if (!(userTask instanceof Activity activity)) {
@@ -414,11 +473,26 @@ public class BpmnModelUtils {
         return parseBoundaryEventExtensionElement(boundaryEvent, USER_TASK_TIMEOUT_JUMP_NODE_ID);
     }
 
+    /**
+     * 添加签署启用。
+     *
+     * @param signEnable 是否需要签名
+     * @param userTask 用户任务
+     * @since 1.0.0
+     */
     public static void addSignEnable(Boolean signEnable, FlowElement userTask) {
         addExtensionElement(userTask, SIGN_ENABLE,
                 ObjUtil.isNotNull(signEnable) ? signEnable.toString() : Boolean.FALSE.toString());
     }
 
+    /**
+     * 解析签署启用。
+     *
+     * @param bpmnModel BPMN模型
+     * @param flowElementId 连线元素编号
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     public static Boolean parseSignEnable(BpmnModel bpmnModel, String flowElementId) {
         FlowElement flowElement = getFlowElementById(bpmnModel, flowElementId);
         if (flowElement == null) {
@@ -431,11 +505,26 @@ public class BpmnModelUtils {
         return Convert.toBool(extensionElements.get(0).getElementText(), false);
     }
 
+    /**
+     * 写入是否必填审批意见的节点属性。
+     *
+     * @param reasonRequire 是否填写审批意见
+     * @param userTask 用户任务
+     * @since 1.0.0
+     */
     public static void addReasonRequire(Boolean reasonRequire, FlowElement userTask) {
         addExtensionElement(userTask, REASON_REQUIRE,
                 ObjUtil.isNotNull(reasonRequire) ? reasonRequire.toString() : Boolean.FALSE.toString());
     }
 
+    /**
+     * 解析节点的审批意见必填设置。
+     *
+     * @param bpmnModel BPMN模型
+     * @param flowElementId 连线元素编号
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     public static Boolean parseReasonRequire(BpmnModel bpmnModel, String flowElementId) {
         FlowElement flowElement = getFlowElementById(bpmnModel, flowElementId);
         if (flowElement == null) {
@@ -448,6 +537,13 @@ public class BpmnModelUtils {
         return Convert.toBool(extensionElements.get(0).getElementText(), false);
     }
 
+    /**
+     * 添加监听器配置。
+     *
+     * @param flowableListener 流程引擎监听器
+     * @param handler 处理器
+     * @since 1.0.0
+     */
     public static void addListenerConfig(FlowableListener flowableListener, BpmSimpleModelNodeVO.ListenerHandler handler) {
         FieldExtension fieldExtension = new FieldExtension();
         fieldExtension.setFieldName("listenerConfig");
@@ -455,36 +551,59 @@ public class BpmnModelUtils {
         flowableListener.getFieldExtensions().add(fieldExtension);
     }
 
+    /**
+     * 解析监听器配置。
+     *
+     * @param fixedValue 固定值
+     * @return 监听器配置
+     * @since 1.0.0
+     */
     public static BpmSimpleModelNodeVO.ListenerHandler parseListenerConfig(Expression fixedValue) {
         String expressionText = fixedValue.getExpressionText();
         Assert.notNull(expressionText, "监听器扩展字段({})不能为空", expressionText);
         return JsonUtils.parseObject(expressionText, BpmSimpleModelNodeVO.ListenerHandler.class);
     }
 
+    /**
+     * 解析触发器类型。
+     *
+     * @param flowElement 连线元素
+     * @return 触发器类型
+     * @since 1.0.0
+     */
     public static BpmTriggerTypeEnum parserTriggerType(FlowElement flowElement) {
         Integer triggerType = NumberUtils.parseInt(parseExtensionElement(flowElement, TRIGGER_TYPE));
         return BpmTriggerTypeEnum.typeOf(triggerType);
     }
 
+    /**
+     * 解析触发器参数。
+     *
+     * @param flowElement 连线元素
+     * @return 触发器参数
+     * @since 1.0.0
+     */
     public static String parserTriggerParam(FlowElement flowElement) {
         return parseExtensionElement(flowElement, TRIGGER_PARAM);
     }
 
     /**
-     * 给节点添加节点类型
+     * 给节点添加节点类型。
      *
      * @param nodeType 节点类型
      * @param flowElement 节点
+     * @since 1.0.0
      */
     public static void addNodeType(Integer nodeType, FlowElement flowElement) {
         addExtensionElement(flowElement, BpmnModelConstants.NODE_TYPE, nodeType);
     }
 
     /**
-     * 解析节点类型
+     * 解析节点类型。
      *
      * @param flowElement 节点
      * @return 节点类型
+     * @since 1.0.0
      */
     public static Integer parseNodeType(FlowElement flowElement) {
         return NumberUtils.parseInt(parseExtensionElement(flowElement, BpmnModelConstants.NODE_TYPE));
@@ -493,10 +612,11 @@ public class BpmnModelUtils {
     // ========== BPM 简单查找相关的方法 ==========
 
     /**
-     * 根据节点，获取入口连线
+     * 根据节点，获取入口连线。
      *
      * @param source 起始节点
      * @return 入口连线列表
+     * @since 1.0.0
      */
     public static List<SequenceFlow> getElementIncomingFlows(FlowElement source) {
         if (source instanceof FlowNode) {
@@ -506,7 +626,7 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 根据节点，递归获取上游 source 为 UserTask 的入口连线
+     * 根据节点，递归获取上游 source 为 UserTask 的入口连线。
      *
      * 1. 如果当前节点的直接入口连线 source 就是 UserTask，则直接返回该连线
      * 2. 如果当前节点的直接入口连线 source 不是 UserTask，则继续向上递归查找
@@ -514,6 +634,7 @@ public class BpmnModelUtils {
      *
      * @param source 起始节点
      * @return 上游连接 UserTask 的入口连线列表
+     * @since 1.0.0
      */
     public static List<SequenceFlow> getElementIncomingUserTaskFlows(FlowElement source) {
         List<SequenceFlow> result = new ArrayList<>();
@@ -521,6 +642,15 @@ public class BpmnModelUtils {
         return result;
     }
 
+    /**
+     * 收集通向当前元素的用户任务连线。
+     *
+     * @param source 源数据
+     * @param visitedSequenceFlowIds 参与处理的元素集合
+     * @param resultSequenceFlowIds 结果顺序连线编号集合
+     * @param result 处理结果
+     * @since 1.0.0
+     */
     private static void collectElementIncomingUserTaskFlows(FlowElement source, Set<String> visitedSequenceFlowIds,
                                                             Set<String> resultSequenceFlowIds, List<SequenceFlow> result) {
         // 如果是开始节点或子流程，则停止该分支向上查找
@@ -554,10 +684,11 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 根据节点，获取出口连线
+     * 根据节点，获取出口连线。
      *
      * @param source 起始节点
      * @return 出口连线列表
+     * @since 1.0.0
      */
     public static List<SequenceFlow> getElementOutgoingFlows(FlowElement source) {
         if (source instanceof FlowNode) {
@@ -567,11 +698,12 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 获取流程元素信息
+     * 获取流程元素信息。
      *
-     * @param model         bpmnModel 对象
+     * @param model bpmnModel 对象
      * @param flowElementId 元素 ID
      * @return 元素信息
+     * @since 1.0.0
      */
     public static FlowElement getFlowElementById(BpmnModel model, String flowElementId) {
         Process process = model.getMainProcess();
@@ -583,11 +715,13 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 获得 BPMN 流程中，指定的元素们
+     * 获取 BPMN 流程中，指定的元素们。
      *
+     * @param <T> 数据类型
      * @param model 模型
-     * @param clazz 指定元素。例如说，{@link UserTask}、{@link Gateway} 等等
+     * @param clazz 指定元素。例如，{@link UserTask}、{@link Gateway} 等等
      * @return 元素们
+     * @since 1.0.0
      */
     @SuppressWarnings("unchecked")
     public static <T extends FlowElement> List<T> getBpmnModelElements(BpmnModel model, Class<T> clazz) {
@@ -600,6 +734,13 @@ public class BpmnModelUtils {
         return result;
     }
 
+    /**
+     * 获取开始事件。
+     *
+     * @param model 模型信息
+     * @return 开始事件
+     * @since 1.0.0
+     */
     public static StartEvent getStartEvent(BpmnModel model) {
         Process process = model.getMainProcess();
         // 从 initialFlowElement 找
@@ -611,12 +752,26 @@ public class BpmnModelUtils {
         return (StartEvent) CollUtil.findOne(process.getFlowElements(), flowElement -> flowElement instanceof StartEvent);
     }
 
+    /**
+     * 获取结束事件。
+     *
+     * @param model 模型信息
+     * @return 结束事件
+     * @since 1.0.0
+     */
     public static EndEvent getEndEvent(BpmnModel model) {
         Process process = model.getMainProcess();
         // 从 flowElementList 找 endEvent
         return (EndEvent) CollUtil.findOne(process.getFlowElements(), flowElement -> flowElement instanceof EndEvent);
     }
 
+    /**
+     * 获取BPMN模型。
+     *
+     * @param bpmnBytes BPMN字节数组
+     * @return BPMN模型，未匹配时为 null
+     * @since 1.0.0
+     */
     public static BpmnModel getBpmnModel(byte[] bpmnBytes) {
         if (ArrayUtil.isEmpty(bpmnBytes)) {
             return null;
@@ -626,6 +781,13 @@ public class BpmnModelUtils {
         return converter.convertToBpmnModel(new BytesStreamSource(bpmnBytes), false, false);
     }
 
+    /**
+     * 读取流程定义的 BPMN XML 内容。
+     *
+     * @param model 模型信息
+     * @return 流程定义的 BPMN XML 内容，未匹配时为 null
+     * @since 1.0.0
+     */
     public static String getBpmnXml(BpmnModel model) {
         if (model == null) {
             return null;
@@ -634,6 +796,13 @@ public class BpmnModelUtils {
         return StrUtil.utf8Str(converter.convertToXML(model));
     }
 
+    /**
+     * 读取流程定义的 BPMN XML 内容。
+     *
+     * @param bpmnBytes BPMN字节数组
+     * @return 流程定义的 BPMN XML 内容，未匹配时为 null
+     * @since 1.0.0
+     */
     public static String getBpmnXml(byte[] bpmnBytes) {
         if (ArrayUtil.isEmpty(bpmnBytes)) {
             return null;
@@ -644,12 +813,13 @@ public class BpmnModelUtils {
     // ========== BPMN 复杂遍历相关的方法 ==========
 
     /**
-     * 找到 source 节点之前的所有用户任务节点
+     * 找到 source 节点之前的所有用户任务节点。
      *
-     * @param source          起始节点
+     * @param source 起始节点
      * @param hasSequenceFlow 已经经过的连线的 ID，用于判断线路是否重复
-     * @param userTaskList    已找到的用户任务节点
+     * @param userTaskList 已找到的用户任务节点
      * @return 用户任务节点 数组
+     * @since 1.0.0
      */
     public static List<UserTask> getPreviousUserTaskList(FlowElement source, Set<String> hasSequenceFlow, List<UserTask> userTaskList) {
         userTaskList = userTaskList == null ? new ArrayList<>() : userTaskList;
@@ -692,12 +862,13 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 迭代获取子流程用户任务节点
+     * 迭代获取子流程用户任务节点。
      *
-     * @param source          起始节点
+     * @param source 起始节点
      * @param hasSequenceFlow 已经经过的连线的 ID，用于判断线路是否重复
-     * @param userTaskList    需要撤回的用户任务列表
+     * @param userTaskList 需要撤回的用户任务列表
      * @return 用户任务节点
+     * @since 1.0.0
      */
     public static List<UserTask> findChildProcessUserTaskList(FlowElement source, Set<String> hasSequenceFlow, List<UserTask> userTaskList) {
         hasSequenceFlow = hasSequenceFlow == null ? new HashSet<>() : hasSequenceFlow;
@@ -737,13 +908,15 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 迭代从后向前扫描，判断目标节点相对于当前节点是否是串行
+     * 迭代从后向前扫描，判断目标节点相对于当前节点是否是串行。
+     *
      * 不存在直接退回到子流程中的情况，但存在从子流程出去到父流程情况
      *
-     * @param source          起始节点
-     * @param target          目标节点
+     * @param source 起始节点
+     * @param target 目标节点
      * @param visitedElements 已经经过的连线的 ID，用于判断线路是否重复
-     * @return 结果
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
      */
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean isSequentialReachable(FlowElement source, FlowElement target, Set<String> visitedElements) {
@@ -788,10 +961,11 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 判断当前节点是否属于不同的子流程
+     * 判断当前节点是否属于不同的子流程。
      *
      * @param flowElement 被判断的节点
      * @return true 表示属于子流程
+     * @since 1.0.0
      */
     private static boolean isInEventSubprocess(FlowElement flowElement) {
         FlowElementsContainer flowElementsContainer = flowElement.getParentContainer();
@@ -810,13 +984,14 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 根据正在运行的任务节点，迭代获取子级任务节点列表，向后找
+     * 根据正在运行的任务节点，迭代获取子级任务节点列表，向后找。
      *
-     * @param source          起始节点
-     * @param runTaskKeyList  正在运行的任务 Key，用于校验任务节点是否是正在运行的节点
+     * @param source 起始节点
+     * @param runTaskKeyList 正在运行的任务 Key，用于校验任务节点是否是正在运行的节点
      * @param hasSequenceFlow 已经经过的连线的 ID，用于判断线路是否重复
-     * @param userTaskList    需要撤回的用户任务列表
+     * @param userTaskList 需要撤回的用户任务列表
      * @return 子级任务节点列表
+     * @since 1.0.0
      */
     public static List<UserTask> iteratorFindChildUserTasks(FlowElement source, List<String> runTaskKeyList,
                                                             Set<String> hasSequenceFlow, List<UserTask> userTaskList) {
@@ -863,11 +1038,12 @@ public class BpmnModelUtils {
     // ========== BPMN 流程预测相关的方法 ==========
 
     /**
-     * 流程预测，返回 StartEvent、UserTask、ServiceTask、EndEvent 节点元素，最终是 List 串行结果
+     * 流程预测，返回 StartEvent、UserTask、ServiceTask、EndEvent 节点元素，最终是 List 串行结果。
      *
      * @param bpmnModel BPMN 图
      * @param variables 变量
      * @return 节点元素数组
+     * @since 1.0.0
      */
     public static List<FlowElement> simulateProcess(BpmnModel bpmnModel, Map<String, Object> variables) {
         List<FlowElement> resultElements = new ArrayList<>();
@@ -885,16 +1061,18 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 模拟从指定节点之后的流程执行，获得接下来会执行的节点们；指定节点自身不包括在内
+     * 模拟从指定节点之后的流程执行，获取接下来会执行的节点们；指定节点自身不包括在内。
+     *
      * <p>
      * 用于退回、审批超时【自动跳转】后的预测：从进行中的节点开始，而不是从 StartEvent 开始。原因是：
      * 1. 进行中的节点已经通过上游的网关，之后修改的流程变量（表单），从头预测可能走其它分支，展示错误的分支、漏掉实际的后续节点
      * 2. 退回后，进行中的节点之后的节点会再次执行，即使历史中执行过，也需要预测
      *
-     * @param bpmnModel  流程模型
-     * @param elementIds 指定节点的编号们，例如说进行中的节点
-     * @param variables  流程变量
+     * @param bpmnModel 流程模型
+     * @param elementIds 指定节点的编号集合，例如说进行中的节点
+     * @param variables 流程变量
      * @return 节点们，按照遍历的顺序去重，EndEvent 放在末尾。指定节点在流程模型中都不存在时，返回 null
+     * @since 1.0.0
      */
     public static List<FlowElement> simulateProcessAfterElements(BpmnModel bpmnModel, Collection<String> elementIds,
                                                                  Map<String, Object> variables) {
@@ -922,6 +1100,15 @@ public class BpmnModelUtils {
         return resultElements;
     }
 
+    /**
+     * 按流程条件推演后续可达元素。
+     *
+     * @param currentElement 当前元素
+     * @param variables 流程变量
+     * @param resultElements 参与处理的元素集合
+     * @param visitElements 参与处理的元素集合
+     * @since 1.0.0
+     */
     private static void simulateNextFlowElements(FlowElement currentElement, Map<String, Object> variables,
                                                  List<FlowElement> resultElements, Set<FlowElement> visitElements) {
         // 如果为空，或者已经遍历过，则直接结束
@@ -975,10 +1162,12 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 判断是否跳过此节点
+     * 判断是否跳过此节点。
      *
      * @param flowNode 节点
      * @param variables 流程变量
+     * @return 跳过此节点时为 true，否则为 false
+     * @since 1.0.0
      */
     public static boolean isSkipNode(FlowElement flowNode, Map<String, Object> variables) {
         // 1. 检查节点是否有跳过表达式（支持多种任务节点类型）
@@ -1000,11 +1189,13 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 根据当前节点，获取下一个节点
+     * 根据当前节点，获取下一个节点。
      *
      * @param currentElement 当前节点
-     * @param bpmnModel  BPMN模型
+     * @param bpmnModel BPMN模型
      * @param variables 流程变量
+     * @return 匹配记录列表
+     * @since 1.0.0
      */
     @SuppressWarnings("PatternVariableCanBeUsed")
     public static List<FlowNode> getNextFlowNodes(FlowElement currentElement, BpmnModel bpmnModel,
@@ -1047,7 +1238,7 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 查找起始节点下一个用户任务列表, 该方法会递归向下查找：跳过非 UserTask 节点, 支持网关条件判断
+     * 查找起始节点下一个用户任务列表, 该方法会递归向下查找：跳过非 UserTask 节点, 支持网关条件判断。
      *
      * <ul>
      *     <li>排他网关：走满足条件的唯一一条路径（含默认路径兜底）</li>
@@ -1056,15 +1247,27 @@ public class BpmnModelUtils {
      * </ul>
      *
      * @param currentElement 当前节点
-     * @param bpmnModel      BPMN 模型
-     * @param variables      流程变量（用于网关条件判断）
+     * @param bpmnModel BPMN 模型
+     * @param variables 流程变量（用于网关条件判断）
      * @return 下一个用户任务节点列表
+     * @since 1.0.0
      */
     public static List<UserTask> getNextUserTasks(FlowElement currentElement, BpmnModel bpmnModel,
                                                       Map<String, Object> variables) {
         return getNextUserTasks(currentElement, bpmnModel, variables, new HashSet<>(), new ArrayList<>());
     }
 
+    /**
+     * 获取下一个用户任务。
+     *
+     * @param currentElement 当前元素
+     * @param bpmnModel BPMN模型
+     * @param variables 流程变量
+     * @param hasSequenceFlow has顺序连线
+     * @param userTaskList 用户任务列表
+     * @return BPMN UserTask 用户任务列表
+     * @since 1.0.0
+     */
     private static List<UserTask> getNextUserTasks(FlowElement currentElement, BpmnModel bpmnModel,
                                                        Map<String, Object> variables,
                                                        Set<String> hasSequenceFlow, List<UserTask> userTaskList) {
@@ -1103,11 +1306,12 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 根据网关类型与流程变量，筛选网关的出口连线
+     * 根据网关类型与流程变量，筛选网关的出口连线。
      *
-     * @param gateway   网关节点
+     * @param gateway 网关节点
      * @param variables 流程变量
      * @return 命中的出口连线列表
+     * @since 1.0.0
      */
     private static List<SequenceFlow> getGatewayOutgoingFlows(Gateway gateway, Map<String, Object> variables) {
         if (gateway instanceof ExclusiveGateway) {
@@ -1122,21 +1326,24 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 查找起始节点下一个用户任务列表列表, 不判断网关条件
+     * 查找起始节点下一个用户任务列表列表, 不判断网关条件。
      *
      * @param source 起始节点
-     * @return 结果
+     * @return BPMN UserTask 用户任务列表
+     * @since 1.0.0
      */
     public static List<UserTask> getNextUserTasks(FlowElement source) {
         return getNextUserTasks(source, new HashSet<>(), new ArrayList<>());
     }
 
     /**
-     * 查找起始节点下一个用户任务列表列表
+     * 查找起始节点下一个用户任务列表列表。
+     *
      * @param source 起始节点
      * @param hasSequenceFlow 已经经过的连线的 ID，用于判断线路是否重复
      * @param userTaskList 用户任务列表
-     * @return 结果
+     * @return BPMN UserTask 用户任务列表
+     * @since 1.0.0
      */
     public static List<UserTask> getNextUserTasks(FlowElement source, Set<String> hasSequenceFlow, List<UserTask> userTaskList) {
         hasSequenceFlow = Optional.ofNullable(hasSequenceFlow).orElse(new HashSet<>());
@@ -1165,12 +1372,13 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 处理排它网关
+     * 处理排它网关。
      *
      * @param gateway 排他网关
      * @param bpmnModel BPMN模型
      * @param variables 流程变量
      * @param nextFlowNodes 下一个执行的流程节点集合
+     * @since 1.0.0
      */
     private static void handleExclusiveGateway(Gateway gateway, BpmnModel bpmnModel,
                                                Map<String, Object> variables, List<FlowNode> nextFlowNodes) {
@@ -1186,11 +1394,12 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 处理排它网关（Exclusive Gateway），选择符合条件的路径
+     * 处理排它网关（Exclusive Gateway），选择符合条件的路径。
      *
      * @param gateway 排他网关
      * @param variables 流程变量
      * @return 符合条件的路径
+     * @since 1.0.0
      */
     private static SequenceFlow findMatchSequenceFlowByExclusiveGateway(Gateway gateway, Map<String, Object> variables) {
         SequenceFlow matchSequenceFlow = CollUtil.findOne(gateway.getOutgoingFlows(),
@@ -1208,12 +1417,13 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 处理包容网关
+     * 处理包容网关。
      *
      * @param gateway 排他网关
      * @param bpmnModel BPMN模型
      * @param variables 流程变量
      * @param nextFlowNodes 下一个执行的流程节点集合
+     * @since 1.0.0
      */
     private static void handleInclusiveGateway(Gateway gateway, BpmnModel bpmnModel,
                                                Map<String, Object> variables, List<FlowNode> nextFlowNodes) {
@@ -1229,11 +1439,12 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 处理排它网关（Inclusive Gateway），选择符合条件的路径
+     * 处理包容网关（Inclusive Gateway），选择符合条件的路径。
      *
      * @param gateway 排他网关
      * @param variables 流程变量
      * @return 符合条件的路径
+     * @since 1.0.0
      */
     private static Collection<SequenceFlow> findMatchSequenceFlowsByInclusiveGateway(Gateway gateway, Map<String, Object> variables) {
         // 查找满足条件的 SequenceFlow 路径
@@ -1253,12 +1464,13 @@ public class BpmnModelUtils {
 
 
     /**
-     * 处理并行网关
+     * 处理并行网关。
      *
      * @param gateway 排他网关
      * @param bpmnModel BPMN模型
      * @param variables 流程变量
      * @param nextFlowNodes 下一个执行的流程节点集合
+     * @since 1.0.0
      */
     private static void handleParallelGateway(Gateway gateway, BpmnModel bpmnModel,
                                               Map<String, Object> variables, List<FlowNode> nextFlowNodes) {
@@ -1272,11 +1484,12 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 计算条件表达式是否为 true 满足条件
+     * 计算条件表达式是否为 true 满足条件。
      *
      * @param variables 流程实例
      * @param expression 条件表达式
      * @return 是否满足条件
+     * @since 1.0.0
      */
     public static boolean evalConditionExpress(Map<String, Object> variables, String expression) {
         if (StrUtil.isEmpty(expression)) {
@@ -1298,6 +1511,13 @@ public class BpmnModelUtils {
         }
     }
 
+    /**
+     * 判断用户任务是否按顺序执行。
+     *
+     * @param flowElement 连线元素
+     * @return 用户任务按顺序执行时为 true，否则为 false
+     * @since 1.0.0
+     */
     @SuppressWarnings("PatternVariableCanBeUsed")
     public static boolean isSequentialUserTask(FlowElement flowElement) {
         if (!(flowElement instanceof UserTask)) {

@@ -22,21 +22,41 @@ import static org.mockito.Mockito.*;
 /**
  * {@link BpmFormUpdateTrigger} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmFormUpdateTriggerTest extends BaseMockitoUnitTest {
 
+    /**
+     * 表单更新触发器。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private BpmFormUpdateTrigger formUpdateTrigger;
 
+    /**
+     * 模拟流程实例查询服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessInstanceQueryService processInstanceQueryService;
+    /**
+     * 模拟流程实例变更服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessInstanceUpdateService processInstanceUpdateService;
 
+    /**
+     * 核对 execute 在 conditionFilter 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_conditionFilter() {
-        // mock 方法
         Map<String, Object> processVariables = Map.of("day", 3);
         ProcessInstance processInstance = mock(ProcessInstance.class);
         when(processInstance.getProcessVariables()).thenReturn(processVariables);
@@ -54,7 +74,6 @@ public class BpmFormUpdateTriggerTest extends BaseMockitoUnitTest {
             bpmnModelUtilsMockedStatic.when(() -> BpmnModelUtils.evalConditionExpress(processVariables, "${notMatch}"))
                     .thenReturn(false);
 
-            // 调用
             formUpdateTrigger.execute("process-instance-1", JsonUtils.toJsonString(settings));
         }
         // 断言：只更新无条件、条件满足的表单字段
@@ -63,14 +82,26 @@ public class BpmFormUpdateTriggerTest extends BaseMockitoUnitTest {
         verify(processInstanceUpdateService, times(2)).updateProcessInstanceVariables(anyString(), anyMap());
     }
 
+    /**
+     * 验证 execute 在 settingsEmpty 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecute_settingsEmpty() {
-        // 调用
         formUpdateTrigger.execute("process-instance-1", "[]");
         // 断言：配置为空时，不查询、不更新流程变量
         verifyNoInteractions(processInstanceQueryService, processInstanceUpdateService);
     }
 
+    /**
+     * 构造更新操作配置。
+     *
+     * @param conditionExpression 条件表达式
+     * @param updateFormFields 更新表单字段
+     * @return 流程表单触发器设置
+     * @since 1.0.0
+     */
     private static FormTriggerSetting buildUpdateSetting(String conditionExpression, Map<String, Object> updateFormFields) {
         FormTriggerSetting setting = new FormTriggerSetting();
         if (conditionExpression != null) {

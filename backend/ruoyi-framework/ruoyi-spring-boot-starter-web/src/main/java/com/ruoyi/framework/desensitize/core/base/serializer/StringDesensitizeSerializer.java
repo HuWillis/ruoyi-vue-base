@@ -21,23 +21,39 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 
 /**
- * 脱敏序列化器
+ * 脱敏序列化器。
  *
  * 实现 JSON 返回数据时，使用 {@link DesensitizationHandler} 对声明脱敏注解的字段，进行脱敏处理。
  *
- * @author gaibu
+ * @author HuWillis
+ * @since 1.0.0
  */
 @SuppressWarnings("rawtypes")
 public class StringDesensitizeSerializer extends StdSerializer<String> implements ContextualSerializer {
 
+    /**
+     * 脱敏处理器接口。
+     *
+     * @since 1.0.0
+     */
     @Getter
     @Setter
     private DesensitizationHandler desensitizationHandler;
 
+    /**
+     * 创建 StringDesensitizeSerializer 实例。
+     *
+     * @since 1.0.0
+     */
     protected StringDesensitizeSerializer() {
         super(String.class);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public JsonSerializer<?> createContextual(SerializerProvider serializerProvider, BeanProperty beanProperty) {
         DesensitizeBy annotation = beanProperty.getAnnotation(DesensitizeBy.class);
@@ -50,6 +66,11 @@ public class StringDesensitizeSerializer extends StdSerializer<String> implement
         return serializer;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("unchecked")
     public void serialize(String value, JsonGenerator gen, SerializerProvider serializerProvider) throws IOException {
@@ -77,10 +98,11 @@ public class StringDesensitizeSerializer extends StdSerializer<String> implement
     }
 
     /**
-     * 获取字段
+     * 获取字段。
      *
-     * @param generator JsonGenerator
+     * @param generator 生成器
      * @return 字段
+     * @since 1.0.0
      */
     private Field getField(JsonGenerator generator) {
         String currentName = generator.getOutputContext().getCurrentName();

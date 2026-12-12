@@ -15,10 +15,12 @@ import lombok.ToString;
 import java.util.List;
 
 /**
- * 短信模板 DO
+ * 短信模板持久化对象，映射表 {@code system_sms_template}。
  *
- * @author zzf
- * @since 2021-01-25
+ * 上游版本记录为 2021-01-25。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName(value = "system_sms_template", autoResultMap = true)
 @KeySequence("system_sms_template_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -29,64 +31,86 @@ import java.util.List;
 public class SmsTemplateDO extends BaseDO {
 
     /**
-     * 自增编号
+     * 自增编号。
+     *
+     * @since 1.0.0
      */
     private Long id;
 
     // ========= 模板相关字段 =========
 
     /**
-     * 短信类型
+     * 短信类型。
      *
      * 枚举 {@link SmsTemplateTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer type;
     /**
-     * 启用状态
+     * 启用状态。
      *
      * 枚举 {@link CommonStatusEnum}
+     *
+     * @since 1.0.0
      */
     private Integer status;
     /**
-     * 模板编码，保证唯一
+     * 模板编码，保证唯一。
+     *
+     * @since 1.0.0
      */
     private String code;
     /**
-     * 模板名称
+     * 模板名称。
+     *
+     * @since 1.0.0
      */
     private String name;
     /**
-     * 模板内容
+     * 模板内容。
      *
-     * 内容的参数，使用 {} 包括，例如说 {name}
+     * 内容的参数，使用 {} 包括，例如 {name}
+     *
+     * @since 1.0.0
      */
     private String content;
     /**
-     * 参数数组(自动根据内容生成)
+     * 参数数组(自动根据内容生成)。
+     *
+     * @since 1.0.0
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private List<String> params;
     /**
-     * 备注
+     * 备注。
+     *
+     * @since 1.0.0
      */
     private String remark;
     /**
-     * 短信 API 的模板编号
+     * 短信 API 的模板编号。
+     *
+     * @since 1.0.0
      */
     private String apiTemplateId;
 
     // ========= 渠道相关字段 =========
 
     /**
-     * 短信渠道编号
+     * 短信渠道编号。
      *
      * 关联 {@link SmsChannelDO#getId()}
+     *
+     * @since 1.0.0
      */
     private Long channelId;
     /**
-     * 短信渠道编码
+     * 短信渠道编码。
      *
      * 冗余 {@link SmsChannelDO#getCode()}
+     *
+     * @since 1.0.0
      */
     private String channelCode;
 

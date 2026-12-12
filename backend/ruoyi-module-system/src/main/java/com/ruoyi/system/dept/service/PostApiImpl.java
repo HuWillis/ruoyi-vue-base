@@ -13,21 +13,37 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 岗位 API 实现类
+ * 岗位跨模块接口实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 public class PostApiImpl implements PostApi {
 
+    /**
+     * 岗位服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PostService postService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validPostList(Collection<Long> ids) {
         postService.validatePostList(ids);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<PostRespDTO> getPostList(Collection<Long> ids) {
         List<PostDO> list = postService.getPostList(ids);

@@ -11,11 +11,12 @@ import lombok.EqualsAndHashCode;
 import java.time.LocalDateTime;
 
 /**
- * OAuth2 批准 DO
+ * OAuth2 批准持久化对象，映射表 {@code system_oauth2_approve}。
  *
  * 用户在 sso.vue 界面时，记录接受的 scope 列表
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName(value = "system_oauth2_approve", autoResultMap = true)
 @KeySequence("system_oauth2_approve_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -24,39 +25,53 @@ import java.time.LocalDateTime;
 public class OAuth2ApproveDO extends BaseDO {
 
     /**
-     * 编号，数据库自增
+     * 编号，数据库自增。
+     *
+     * @since 1.0.0
      */
     @TableId
     private Long id;
     /**
-     * 用户编号
+     * 用户编号。
+     *
+     * @since 1.0.0
      */
     private Long userId;
     /**
-     * 用户类型
+     * 用户类型。
      *
      * 枚举 {@link UserTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer userType;
     /**
-     * 客户端编号
+     * 客户端编号。
      *
      * 关联 {@link OAuth2ClientDO#getId()}
+     *
+     * @since 1.0.0
      */
     private String clientId;
     /**
-     * 授权范围
+     * 授权范围。
+     *
+     * @since 1.0.0
      */
     private String scope;
     /**
-     * 是否接受
+     * 是否接受。
      *
      * true - 接受
      * false - 拒绝
+     *
+     * @since 1.0.0
      */
     private Boolean approved;
     /**
-     * 过期时间
+     * 过期时间。
+     *
+     * @since 1.0.0
      */
     private LocalDateTime expiresTime;
 

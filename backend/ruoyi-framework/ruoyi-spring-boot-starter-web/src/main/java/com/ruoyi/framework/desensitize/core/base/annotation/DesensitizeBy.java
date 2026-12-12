@@ -12,9 +12,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * 顶级脱敏注解，自定义注解需要使用此注解
+ * 顶级脱敏注解，自定义注解需要使用此注解。
  *
- * @author gaibu
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Documented
 @Target(ElementType.ANNOTATION_TYPE)
@@ -24,7 +25,10 @@ import java.lang.annotation.Target;
 public @interface DesensitizeBy {
 
     /**
-     * 脱敏处理器
+     * 脱敏处理器。
+     *
+     * @return 解析得到的目标类型
+     * @since 1.0.0
      */
     @SuppressWarnings("rawtypes")
     Class<? extends DesensitizationHandler> handler();

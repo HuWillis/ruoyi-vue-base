@@ -29,24 +29,55 @@ import static org.mockito.Mockito.*;
 /**
  * {@link BpmHttpRequestUtils} 的单元测试
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
 
+    /**
+     * 模拟流程实例查询服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessInstanceQueryService processInstanceQueryService;
+    /**
+     * 模拟流程实例变更服务的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private BpmProcessInstanceUpdateService processInstanceUpdateService;
+    /**
+     * 流程实例。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private ProcessInstance processInstance;
+    /**
+     * 模拟HTTP客户端的调用结果。
+     *
+     * @since 1.0.0
+     */
     @Mock
     private RestTemplate restTemplate;
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         TenantContextHolder.clear();
     }
 
+    /**
+     * 核对 executeBpmHttpRequest 在 statusEventTenantFromProcessInstance 场景下的调用参数与执行次数。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecuteBpmHttpRequest_statusEventTenantFromProcessInstance() {
         // 准备参数：事务完成后的回调可能已经没有租户上下文，但流程实例仍带有租户编号
@@ -61,7 +92,6 @@ public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
                     .thenReturn(processInstanceQueryService);
             springUtilMockedStatic.when(() -> SpringUtil.getBean(RestTemplate.class)).thenReturn(restTemplate);
 
-            // 调用
             BpmHttpRequestUtils.executeBpmHttpRequest(event, "http://callback");
         }
         // 断言：请求头使用流程实例租户，而不是已清空的上下文租户
@@ -70,6 +100,11 @@ public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
         assertEquals("tenant-1", requestCaptor.getValue().getHeaders().getFirst(HEADER_TENANT_ID));
     }
 
+    /**
+     * 验证 executeBpmHttpRequest 在 disabled 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecuteBpmHttpRequest_disabled() {
         // 准备参数：默认关闭，不做任何校验，与原有行为一致
@@ -80,6 +115,11 @@ public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
         executeBpmHttpRequestSuccess(properties, "http://169.254.169.254/latest");
     }
 
+    /**
+     * 验证 executeBpmHttpRequest 在 allowHostMatch 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecuteBpmHttpRequest_allowHostMatch() {
         // 准备参数：域名、IP 精确匹配，忽略大小写
@@ -90,6 +130,11 @@ public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
                 "http://10.0.0.8:8080/callback", "http://[::1]:48080/callback");
     }
 
+    /**
+     * 验证 executeBpmHttpRequest 在 denyHostFirst 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecuteBpmHttpRequest_denyHostFirst() {
         // 准备参数：同时在黑名单、白名单中，黑名单优先
@@ -99,6 +144,11 @@ public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
         executeBpmHttpRequestFail(properties, "http://10.0.0.8/callback");
     }
 
+    /**
+     * 验证 executeBpmHttpRequest 在 notInAllowHosts 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecuteBpmHttpRequest_notInAllowHosts() {
         // 准备参数：白名单非空时，只允许列表中的域名或 IP，不做后缀、包含匹配
@@ -109,6 +159,11 @@ public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
                 "http://erp.example.internal.evil.com/callback", "http://10.0.0.9/callback");
     }
 
+    /**
+     * 验证 executeBpmHttpRequest 在 emptyHosts 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecuteBpmHttpRequest_emptyHosts() {
         // 准备参数：开启，但黑白名单都为空时，不额外限制
@@ -118,6 +173,11 @@ public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
         executeBpmHttpRequestSuccess(properties, "http://169.254.169.254/latest");
     }
 
+    /**
+     * 验证 executeBpmHttpRequest 在 denyHostsOnly 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecuteBpmHttpRequest_denyHostsOnly() {
         // 准备参数：只配置黑名单时，命中黑名单拒绝
@@ -127,6 +187,11 @@ public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
         executeBpmHttpRequestFail(properties, "http://169.254.169.254/latest");
     }
 
+    /**
+     * 验证 executeBpmHttpRequest 在 invalidUrl 场景下的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testExecuteBpmHttpRequest_invalidUrl() {
         // 准备参数：开启后，只允许带域名或 IP 的 http、https 地址
@@ -137,6 +202,14 @@ public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
                 "//10.0.0.8/callback", "callback", "http:///callback", "", null);
     }
 
+    /**
+     * 构建配置属性。
+     *
+     * @param allowHosts 参与处理的元素集合
+     * @param denyHosts 参与处理的元素集合
+     * @return 配置属性
+     * @since 1.0.0
+     */
     private static BpmHttpRequestProperties buildProperties(Set<String> allowHosts, Set<String> denyHosts) {
         BpmHttpRequestProperties properties = new BpmHttpRequestProperties();
         properties.setEnabled(true);
@@ -145,6 +218,13 @@ public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
         return properties;
     }
 
+    /**
+     * 执行流程HTTP请求成功。
+     *
+     * @param properties 配置属性
+     * @param urls 地址集合
+     * @since 1.0.0
+     */
     private void executeBpmHttpRequestSuccess(BpmHttpRequestProperties properties, String... urls) {
         when(restTemplate.exchange(anyString(), any(), any(), eq(String.class))).thenReturn(ResponseEntity.ok("{}"));
         try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
@@ -154,7 +234,6 @@ public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
             springUtilMockedStatic.when(() -> SpringUtil.getBean(RestTemplate.class)).thenReturn(restTemplate);
 
             for (String url : urls) {
-                // 调用
                 BpmHttpRequestUtils.executeBpmHttpRequest(processInstance, url, null, null, false, null);
                 // 断言：使用原有 RestTemplate 发起请求
                 verify(restTemplate).exchange(eq(url), any(), any(), eq(String.class));
@@ -162,12 +241,18 @@ public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
         }
     }
 
+    /**
+     * 执行流程HTTP请求失败。
+     *
+     * @param properties 配置属性
+     * @param urls 地址集合
+     * @since 1.0.0
+     */
     private void executeBpmHttpRequestFail(BpmHttpRequestProperties properties, String... urls) {
         try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
             springUtilMockedStatic.when(() -> SpringUtil.getBean(BpmHttpRequestProperties.class)).thenReturn(properties);
 
             for (String url : urls) {
-                // 调用，并断言
                 assertServiceException(() -> BpmHttpRequestUtils.executeBpmHttpRequest(processInstance, url,
                         null, null, false, null), PROCESS_INSTANCE_HTTP_CALL_ERROR);
             }

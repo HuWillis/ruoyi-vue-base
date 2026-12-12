@@ -1,6 +1,12 @@
 import type { App } from 'vue'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 
+/**
+ * 判断是否具有角色。
+ *
+ * @param app - Vue应用实例
+ * @since 1.0.0
+ */
 export function hasRole(app: App<Element>) {
   app.directive('hasRole', (el, binding) => {
     const { wsCache } = useCache()

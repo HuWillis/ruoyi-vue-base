@@ -25,11 +25,33 @@ const jsonObj = useVModel(props, 'modelValue', emits) as Ref<any>
 const jsonEditorContainer = ref<HTMLElement | null>(null)
 let jsonEditor: JSONEditor | null = null
 
-// 高度跟随 props 变化
+/**
+ * 高度跟随 props 变化。
+ *
+ * @since 1.0.0
+ */
 const height = computed(() => props.height)
 
-// 读取编辑器当前 JSON；code / text 模式下文本草稿无法解析（如输入到一半）时 valid 为 false
-const readEditorJson = (): { valid: boolean; value?: any } => {
+/**
+ * 读取编辑器当前 JSON；code / text 模式下文本草稿无法解析（如输入到一半）时 valid 为 false。
+ *
+ * @returns 组装后的配置对象
+ * @since 1.0.0
+ */
+const readEditorJson = (): {
+  /**
+   * 有效。
+   *
+   * @since 1.0.0
+   */
+  valid: boolean
+  /**
+   * 当前取值。
+   *
+   * @since 1.0.0
+   */
+  value?: any
+} => {
   try {
     return { valid: true, value: jsonEditor?.get() }
   } catch {
@@ -37,7 +59,12 @@ const readEditorJson = (): { valid: boolean; value?: any } => {
   }
 }
 
-// v-model 未设值（undefined、''）时沿用 SDK 的空对象初值；false / 0 / null 为合法 JSON，原样使用
+/**
+ * v-model 未设值（undefined、''）时沿用 SDK 的空对象初值；false / 0 / null 为合法 JSON，原样使用。
+ *
+ * @returns v-model 未设值（undefined、''）时沿用 SDK 的空对象初值；false / 0 / null 为合法 JSON，原样使用
+ * @since 1.0.0
+ */
 const getModelJson = () => {
   return jsonObj.value === undefined || jsonObj.value === '' ? {} : jsonObj.value
 }
@@ -45,7 +72,11 @@ const getModelJson = () => {
 // 编辑器本次写回 v-model 的 JSON 文本（仅在同一轮更新内有效）：其回声到达时不再回写编辑器，避免覆盖其后输入的（可能无效的）草稿
 let pendingEchoJson: string | undefined
 
-// 初始化JSONEditor
+/**
+ * 初始化JSONEditor。
+ *
+ * @since 1.0.0
+ */
 const initJsonEditor = () => {
   if (!jsonEditorContainer.value) return
 
@@ -58,6 +89,11 @@ const initJsonEditor = () => {
     navigationBar: props.showNavigationBar,
     statusBar: props.showStatusBar,
     mainMenuBar: props.showMainMenuBar,
+    /**
+     * 响应值发生变化时触发的事件。
+     *
+     * @since 1.0.0
+     */
     onChange: () => {
       // 草稿暂时无效时不写回 v-model、不触发 change，保留最近一次有效值
       const current = readEditorJson()
@@ -71,6 +107,12 @@ const initJsonEditor = () => {
       })
       emits('change', current.value)
     },
+    /**
+     * 响应校验错误。
+     *
+     * @param errors - 错误列表
+     * @since 1.0.0
+     */
     onValidationError: (errors: any) => {
       emits('error', errors)
     },
@@ -153,7 +195,12 @@ onBeforeUnmount(() => {
 
 // 暴露方法
 defineExpose<JsonEditorExpose>({
-  // 获取编辑器实例，以便可以调用更多JSONEditor的原生方法
+  /**
+   * 获取编辑器实例，以便可以调用更多JSONEditor的原生方法。
+   *
+   * @returns 编辑器实例，以便可以调用更多JSONEditor的原生方法
+   * @since 1.0.0
+   */
   getEditor: () => jsonEditor
 })
 </script>

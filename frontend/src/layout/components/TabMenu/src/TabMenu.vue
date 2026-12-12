@@ -21,6 +21,12 @@ const prefixCls = getPrefixCls('tab-menu')
 
 export default defineComponent({
   name: 'TabMenu',
+  /**
+   * 初始化组件的响应式状态与事件处理器。
+   *
+   * @returns 组件渲染函数或公开给模板的状态
+   * @since 1.0.0
+   */
   setup() {
     const { push, currentRoute, resolve } = useRouter()
 

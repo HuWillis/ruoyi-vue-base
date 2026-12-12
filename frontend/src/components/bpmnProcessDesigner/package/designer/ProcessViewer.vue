@@ -147,11 +147,26 @@ import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter, formatPast2 } from '@/utils/formatTime'
 import { BpmProcessInstanceStatus } from '@/utils/constants'
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 流程定义的XML文本。
+   *
+   * @since 1.0.0
+   */
   xml: {
     type: String,
     required: true
   },
+  /**
+   * 目标视图。
+   *
+   * @since 1.0.0
+   */
   view: {
     type: Object,
     require: true
@@ -161,26 +176,116 @@ const props = defineProps({
 const processCanvas = ref()
 const bpmnViewer = ref<BpmnViewer | null>(null)
 const customDefs = ref()
-const defaultZoom = ref(1) // 默认缩放比例
-const isLoading = ref(false) // 是否加载中
+/**
+ * 默认缩放比例。
+ *
+ * @since 1.0.0
+ */
+const defaultZoom = ref(1)
+/**
+ * 是否加载中。
+ *
+ * @since 1.0.0
+ */
+const isLoading = ref(false)
 
-const processInstance = ref<any>({}) // 流程实例
-const tasks = ref([]) // 流程任务
+/**
+ * 流程实例。
+ *
+ * @since 1.0.0
+ */
+const processInstance = ref<any>({})
+/**
+ * 流程任务。
+ *
+ * @since 1.0.0
+ */
+const tasks = ref([])
 
-const dialogVisible = ref(false) // 弹窗可见性
-const dialogTitle = ref<string | undefined>(undefined) // 弹窗标题
-const selectActivityType = ref<string | undefined>(undefined) // 选中 Task 的活动编号
-const selectTasks = ref<any[]>([]) // 选中的任务数组
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 对话框标题。
+ *
+ * @since 1.0.0
+ */
+const dialogTitle = ref<string | undefined>(undefined)
+/**
+ * 选中 Task 的活动编号。
+ *
+ * @since 1.0.0
+ */
+const selectActivityType = ref<string | undefined>(undefined)
+/**
+ * 选中的任务数组。
+ *
+ * @since 1.0.0
+ */
+const selectTasks = ref<any[]>([])
 
+/**
+ * BpmnCanvas 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type BpmnCanvas = Omit<Canvas, 'zoom'> & {
+  /**
+   * 流程图的SVG容器。
+   *
+   * @since 1.0.0
+   */
   _svg?: SVGSVGElement
-  zoom: (newScale?: number | 'fit-viewport', center?: 'auto' | { x: number; y: number }) => number
+  /**
+   * 供调用方处理 zoom 事件的回调。
+   *
+   * @since 1.0.0
+   */
+  zoom: (
+    newScale?: number | 'fit-viewport',
+    center?:
+      | 'auto'
+      | {
+          /**
+           * 横向坐标。
+           *
+           * @since 1.0.0
+           */
+          x: number
+          /**
+           * 纵向坐标。
+           *
+           * @since 1.0.0
+           */
+          y: number
+        }
+  ) => number
 }
 
+/**
+ * 读取 Canvas 信息。
+ *
+ * @returns  Canvas 信息
+ * @since 1.0.0
+ */
 const getCanvas = () => bpmnViewer.value?.get<BpmnCanvas>('canvas')
+/**
+ * 读取 ElementRegistry 信息。
+ *
+ * @returns  ElementRegistry 信息
+ * @since 1.0.0
+ */
 const getElementRegistry = () => bpmnViewer.value?.get<ElementRegistry>('elementRegistry')
 
-/** Zoom：恢复 */
+/**
+ * 恢复流程画布的缩放比例。
+ *
+ * @since 1.0.0
+ */
 const processReZoom = () => {
   defaultZoom.value = 1
   getCanvas()?.zoom('fit-viewport', 'auto')
@@ -188,7 +293,11 @@ const processReZoom = () => {
 
 let resizeObserver: ResizeObserver | null = null
 
-/** 停止 ResizeObserver */
+/**
+ * 停止 ResizeObserver。
+ *
+ * @since 1.0.0
+ */
 const stopResizeObserver = () => {
   if (resizeObserver) {
     resizeObserver.disconnect()
@@ -196,7 +305,11 @@ const stopResizeObserver = () => {
   }
 }
 
-/** 启动 ResizeObserver 监听容器尺寸变化 */
+/**
+ * 启动 ResizeObserver 监听容器尺寸变化。
+ *
+ * @since 1.0.0
+ */
 const startResizeObserver = () => {
   stopResizeObserver()
   if (!processCanvas.value || !bpmnViewer.value) {
@@ -221,7 +334,12 @@ const startResizeObserver = () => {
   resizeObserver.observe(processCanvas.value)
 }
 
-/** Zoom：放大 */
+/**
+ * 放大流程图。
+ *
+ * @param zoomStep - 单次缩放的步长
+ * @since 1.0.0
+ */
 const processZoomIn = (zoomStep = 0.1) => {
   let newZoom = Math.floor(defaultZoom.value * 100 + zoomStep * 100) / 100
   if (newZoom > 4) {
@@ -231,7 +349,12 @@ const processZoomIn = (zoomStep = 0.1) => {
   getCanvas()?.zoom(defaultZoom.value)
 }
 
-/** Zoom：缩小 */
+/**
+ * 缩小流程图。
+ *
+ * @param zoomStep - 单次缩放的步长
+ * @since 1.0.0
+ */
 const processZoomOut = (zoomStep = 0.1) => {
   let newZoom = Math.floor(defaultZoom.value * 100 - zoomStep * 100) / 100
   if (newZoom < 0.2) {
@@ -241,7 +364,11 @@ const processZoomOut = (zoomStep = 0.1) => {
   getCanvas()?.zoom(defaultZoom.value)
 }
 
-/** 流程图预览清空 */
+/**
+ * 流程图预览清空。
+ *
+ * @since 1.0.0
+ */
 const clearViewer = () => {
   stopResizeObserver()
   if (processCanvas.value) {
@@ -254,7 +381,11 @@ const clearViewer = () => {
 }
 
 /** 添加自定义箭头 */
-// TODO 芋艿：自定义箭头不生效，有点奇怪！！！！相关的 marker-end、marker-start 暂时也注释了！！！
+/**
+ * 注册流程图使用的自定义图形定义。
+ *
+ * @since 1.0.0
+ */
 const addCustomDefs = () => {
   if (!bpmnViewer.value) {
     return
@@ -264,7 +395,12 @@ const addCustomDefs = () => {
   svg?.appendChild(customDefs.value)
 }
 
-/** 节点选中 */
+/**
+ * 节点选中。
+ *
+ * @param element - 目标元素
+ * @since 1.0.0
+ */
 const onSelectElement = (element: any) => {
   // 清空原选中
   selectActivityType.value = undefined
@@ -295,7 +431,12 @@ const onSelectElement = (element: any) => {
   }
 }
 
-/** 初始化 BPMN 视图 */
+/**
+ * 初始化 BPMN 视图。
+ *
+ * @param xml - 流程定义的XML文本
+ * @since 1.0.0
+ */
 const importXML = async (xml: string) => {
   // 清空流程图
   clearViewer()
@@ -333,7 +474,12 @@ const importXML = async (xml: string) => {
   }
 }
 
-/** 高亮流程 */
+/**
+ * 高亮流程。
+ *
+ * @param view - 目标视图
+ * @since 1.0.0
+ */
 const setProcessStatus = (view: any) => {
   // 设置相关变量
   if (!view || !view.processInstance) {

@@ -3,20 +3,48 @@ import { getCurrentScope, onScopeDispose, ref } from 'vue'
 // 与上游 @/hooks/web/useClipboard 同名同返回结构：copy / text / copied / isSupported
 // 只有真正写入成功才更新 text、copied；业务页面原有的 @vueuse/core useClipboard 不受影响
 
+/**
+ * UseClipboardOptions 的数据结构。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface UseClipboardOptions {
-  // 复制成功后 copied 保持为 true 的毫秒数
+  /**
+   * 复制成功后 copied 保持为 true 的毫秒数。
+   *
+   * @since 1.0.0
+   */
   copiedDuring?: number
 }
 
+/**
+ * 判断浏览器能否使用剪贴板接口。
+ *
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const hasClipboardApi = (): boolean => {
   return typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function'
 }
 
+/**
+ * 判断浏览器是否支持兼容复制方式。
+ *
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const hasLegacyCopy = (): boolean => {
   return typeof document !== 'undefined' && typeof document.execCommand === 'function'
 }
 
-// 优先使用 Clipboard API，拒绝或异常时返回 false
+/**
+ * 优先使用 Clipboard API，拒绝或异常时返回 false。
+ *
+ * @param value - 当前取值
+ * @returns 异步操作完成后的结果
+ * @since 1.0.0
+ */
 const writeByClipboardApi = async (value: string): Promise<boolean> => {
   if (!hasClipboardApi()) return false
   try {
@@ -27,7 +55,13 @@ const writeByClipboardApi = async (value: string): Promise<boolean> => {
   }
 }
 
-// 非安全上下文（如内网 http）兜底：临时 textarea + execCommand，以其返回值判断是否成功
+/**
+ * 非安全上下文（如内网 http）兜底：临时 textarea + execCommand，以其返回值判断是否成功。
+ *
+ * @param value - 当前取值
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const writeByExecCommand = (value: string): boolean => {
   if (!hasLegacyCopy() || !document.body) return false
   // 记录原焦点与选区，复制后恢复
@@ -67,6 +101,13 @@ const writeByExecCommand = (value: string): boolean => {
   }
 }
 
+/**
+ * 提供 Clipboard 的状态与操作。
+ *
+ * @param options - 可选项列表
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 const useClipboard = (options: UseClipboardOptions = {}) => {
   const { copiedDuring = 1500 } = options
 

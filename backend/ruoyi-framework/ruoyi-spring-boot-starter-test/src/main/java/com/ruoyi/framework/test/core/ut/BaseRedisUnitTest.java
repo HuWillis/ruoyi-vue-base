@@ -10,16 +10,23 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
- * 依赖内存 Redis 的单元测试
+ * 依赖内存 Redis 的单元测试。
  *
  * 相比 {@link BaseDbUnitTest} 来说，从内存 DB 改成了内存 Redis
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, classes = BaseRedisUnitTest.Application.class)
 @ActiveProfiles("unit-test") // 设置使用 application-unit-test 配置文件
 public class BaseRedisUnitTest {
 
+    /**
+     * 供 BaseRedisUnitTest 验证Application行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Import({
             // Redis 配置类
             RedisTestConfiguration.class, // Redis 测试配置类，用于启动 RedisServer

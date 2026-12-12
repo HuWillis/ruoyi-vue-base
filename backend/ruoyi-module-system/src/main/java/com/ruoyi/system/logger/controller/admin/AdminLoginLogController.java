@@ -28,15 +28,33 @@ import java.util.List;
 import static com.ruoyi.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端登录日志接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 登录日志")
 @RestController("loginLogController")
 @RequestMapping("/system/login-log")
 @Validated
 public class AdminLoginLogController {
 
+    /**
+     * 登录日志服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private LoginLogService loginLogService;
 
+    /**
+     * 获取登录日志。
+     *
+     * @param id 登录日志编号
+     * @return 登录日志
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得登录日志")
     @PreAuthorize("@ss.hasPermission('system:login-log:query')")
@@ -45,6 +63,13 @@ public class AdminLoginLogController {
         return success(BeanUtils.toBean(loginLog, LoginLogRespVO.class));
     }
 
+    /**
+     * 获取登录日志分页列表。
+     *
+     * @param pageReqVO 管理端登录日志分页列表
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得登录日志分页列表")
     @PreAuthorize("@ss.hasPermission('system:login-log:query')")
@@ -53,6 +78,14 @@ public class AdminLoginLogController {
         return success(BeanUtils.toBean(pageResult, LoginLogRespVO.class));
     }
 
+    /**
+     * 导出登录日志 Excel。
+     *
+     * @param response 用于写入响应头和响应内容的 HTTP 响应
+     * @param exportReqVO 管理端登录日志分页列表
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/export-excel")
     @Operation(summary = "导出登录日志 Excel")
     @PreAuthorize("@ss.hasPermission('system:login-log:export')")

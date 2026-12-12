@@ -35,23 +35,49 @@ import static org.mockito.Mockito.when;
 /**
  * {@link DataSourceConfigServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Import(DataSourceConfigServiceImpl.class)
 public class DataSourceConfigServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 数据源配置服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DataSourceConfigServiceImpl dataSourceConfigService;
 
+    /**
+     * 数据源配置数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DataSourceConfigMapper dataSourceConfigMapper;
 
+    /**
+     * AES加解密工具。
+     *
+     * @since 1.0.0
+     */
     @MockitoBean
     private AES aes;
 
+    /**
+     * 模拟动态数据源配置的调用结果。
+     *
+     * @since 1.0.0
+     */
     @MockitoBean
     private DynamicDataSourceProperties dynamicDataSourceProperties;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         // mock 一个空实现的 StringEncryptor，避免 EncryptTypeHandler 报错
@@ -68,101 +94,112 @@ public class DataSourceConfigServiceImplTest extends BaseDbUnitTest {
         when(dynamicDataSourceProperties.getDatasource()).thenReturn(MapUtil.of("primary", dataSourceProperty));
     }
 
+    /**
+     * 验证 createDataSourceConfig 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateDataSourceConfig_success() {
         try (MockedStatic<JdbcUtils> databaseUtilsMock = mockStatic(JdbcUtils.class)) {
-            // 准备参数
             DataSourceConfigSaveReqVO reqVO = randomPojo(DataSourceConfigSaveReqVO.class)
                     .setId(null); // 避免 id 被设置
-            // mock 方法
             databaseUtilsMock.when(() -> JdbcUtils.isConnectionOK(eq(reqVO.getUrl()),
                     eq(reqVO.getUsername()), eq(reqVO.getPassword()))).thenReturn(true);
 
-            // 调用
             Long dataSourceConfigId = dataSourceConfigService.createDataSourceConfig(reqVO);
-            // 断言
             assertNotNull(dataSourceConfigId);
-            // 校验记录的属性是否正确
             DataSourceConfigDO dataSourceConfig = dataSourceConfigMapper.selectById(dataSourceConfigId);
             assertPojoEquals(reqVO, dataSourceConfig, "id");
         }
     }
 
+    /**
+     * 验证 updateDataSourceConfig 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateDataSourceConfig_success() {
         try (MockedStatic<JdbcUtils> databaseUtilsMock = mockStatic(JdbcUtils.class)) {
-            // mock 数据
             DataSourceConfigDO dbDataSourceConfig = randomPojo(DataSourceConfigDO.class);
             dataSourceConfigMapper.insert(dbDataSourceConfig);// @Sql: 先插入出一条存在的数据
-            // 准备参数
             DataSourceConfigSaveReqVO reqVO = randomPojo(DataSourceConfigSaveReqVO.class, o -> {
                 o.setId(dbDataSourceConfig.getId()); // 设置更新的 ID
             });
-            // mock 方法
             databaseUtilsMock.when(() -> JdbcUtils.isConnectionOK(eq(reqVO.getUrl()),
                     eq(reqVO.getUsername()), eq(reqVO.getPassword()))).thenReturn(true);
 
-            // 调用
             dataSourceConfigService.updateDataSourceConfig(reqVO);
-            // 校验是否更新正确
             DataSourceConfigDO dataSourceConfig = dataSourceConfigMapper.selectById(reqVO.getId()); // 获取最新的
             assertPojoEquals(reqVO, dataSourceConfig);
         }
     }
 
+    /**
+     * 验证 updateDataSourceConfig 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateDataSourceConfig_notExists() {
-        // 准备参数
         DataSourceConfigSaveReqVO reqVO = randomPojo(DataSourceConfigSaveReqVO.class);
 
-        // 调用, 并断言异常
         assertServiceException(() -> dataSourceConfigService.updateDataSourceConfig(reqVO), DATA_SOURCE_CONFIG_NOT_EXISTS);
     }
 
+    /**
+     * 验证 deleteDataSourceConfig 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteDataSourceConfig_success() {
-        // mock 数据
         DataSourceConfigDO dbDataSourceConfig = randomPojo(DataSourceConfigDO.class);
         dataSourceConfigMapper.insert(dbDataSourceConfig);// @Sql: 先插入出一条存在的数据
-        // 准备参数
         Long id = dbDataSourceConfig.getId();
 
-        // 调用
         dataSourceConfigService.deleteDataSourceConfig(id);
-        // 校验数据不存在了
         assertNull(dataSourceConfigMapper.selectById(id));
     }
 
+    /**
+     * 验证 deleteDataSourceConfig 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteDataSourceConfig_notExists() {
-        // 准备参数
         Long id = randomLongId();
 
-        // 调用, 并断言异常
         assertServiceException(() -> dataSourceConfigService.deleteDataSourceConfig(id), DATA_SOURCE_CONFIG_NOT_EXISTS);
     }
 
+    /**
+     * 逐项核对 insert 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test // 测试使用 password 查询，可以查询到数据
     public void testSelectPassword() {
-        // mock 数据
         DataSourceConfigDO dbDataSourceConfig = randomPojo(DataSourceConfigDO.class);
         dataSourceConfigMapper.insert(dbDataSourceConfig);// @Sql: 先插入出一条存在的数据
 
-        // 调用
         DataSourceConfigDO result = dataSourceConfigMapper.selectOne(DataSourceConfigDO::getPassword,
                 EncryptTypeHandler.encrypt(dbDataSourceConfig.getPassword()));
         assertPojoEquals(dbDataSourceConfig, result);
     }
 
+    /**
+     * 核对 getDataSourceConfig 在 master 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDataSourceConfig_master() {
-        // 准备参数
         Long id = 0L;
-        // mock 方法
 
-        // 调用
         DataSourceConfigDO dataSourceConfig = dataSourceConfigService.getDataSourceConfig(id);
-        // 断言
         assertEquals(id, dataSourceConfig.getId());
         assertEquals("primary", dataSourceConfig.getName());
         assertEquals("http://localhost:3306", dataSourceConfig.getUrl());
@@ -170,30 +207,32 @@ public class DataSourceConfigServiceImplTest extends BaseDbUnitTest {
         assertEquals("tudou", dataSourceConfig.getPassword());
     }
 
+    /**
+     * 逐项核对 getDataSourceConfig 在 normal 场景下处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDataSourceConfig_normal() {
-        // mock 数据
         DataSourceConfigDO dbDataSourceConfig = randomPojo(DataSourceConfigDO.class);
         dataSourceConfigMapper.insert(dbDataSourceConfig);// @Sql: 先插入出一条存在的数据
-        // 准备参数
         Long id = dbDataSourceConfig.getId();
 
-        // 调用
         DataSourceConfigDO dataSourceConfig = dataSourceConfigService.getDataSourceConfig(id);
-        // 断言
         assertPojoEquals(dbDataSourceConfig, dataSourceConfig);
     }
 
+    /**
+     * 逐项核对 getDataSourceConfigList 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetDataSourceConfigList() {
-        // mock 数据
         DataSourceConfigDO dbDataSourceConfig = randomPojo(DataSourceConfigDO.class);
         dataSourceConfigMapper.insert(dbDataSourceConfig);// @Sql: 先插入出一条存在的数据
-        // 准备参数
 
-        // 调用
         List<DataSourceConfigDO> dataSourceConfigList = dataSourceConfigService.getDataSourceConfigList();
-        // 断言
         assertEquals(2, dataSourceConfigList.size());
         // master
         assertEquals(0L, dataSourceConfigList.get(0).getId());

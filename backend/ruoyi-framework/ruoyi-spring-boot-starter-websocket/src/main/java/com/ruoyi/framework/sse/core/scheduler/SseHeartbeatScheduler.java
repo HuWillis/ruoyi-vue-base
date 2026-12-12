@@ -16,32 +16,73 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * SSE 心跳调度器
+ * SSE 心跳调度器。
  *
  * 1. 心跳：独立的单线程调度器，按周期向全部连接发送注释帧 : ping
  * 2. 令牌过期：访问令牌过期的连接，发送 close: TOKEN_INVALID 后断开
  * 3. 兜底扫描：超过 3 个心跳周期没有发送成功的连接，视为僵尸连接并清理
  * 4. 优雅停机：先于 Web 服务器的优雅停机执行，向全部连接发送 close: SHUTDOWN，避免长连接阻塞停机
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class SseHeartbeatScheduler implements SmartLifecycle {
 
+    /**
+     * 执行后台任务的线程名称。
+     *
+     * @since 1.0.0
+     */
     private static final String THREAD_NAME = "ruoyi-sse-heartbeat-";
     /**
-     * 僵尸连接的判定倍数：超过 N 个心跳周期没有发送成功
+     * 僵尸连接的判定倍数：超过 N 个心跳周期没有发送成功。
+     *
+     * @since 1.0.0
      */
     private static final int ZOMBIE_HEARTBEAT_TIMES = 3;
 
+    /**
+     * 维护已建立的会话及其用户关联。
+     *
+     * @since 1.0.0
+     */
     private final SseEmitterSessionManager sessionManager;
 
+    /**
+     * 心跳间隔（毫秒）
+     *
+     * @since 1.0.0
+     */
     private final long heartbeatIntervalMillis;
+    /**
+     * 发送超时时间（毫秒）
+     *
+     * @since 1.0.0
+     */
     private final long sendTimeoutMillis;
 
+    /**
+     * 执行器。
+     *
+     * @since 1.0.0
+     */
     private ScheduledExecutorService executor;
+    /**
+     * 运行中。
+     *
+     * @since 1.0.0
+     */
     private volatile boolean running;
 
+    /**
+     * 创建 SseHeartbeatScheduler 实例并初始化会话管理器、心跳间隔（毫秒）
+     *
+     * @param sessionManager SSE 连接管理器
+     * @param heartbeatIntervalMillis 心跳间隔（毫秒）
+     * @param sendTimeoutMillis 发送超时时间（毫秒）
+     * @since 1.0.0
+     */
     public SseHeartbeatScheduler(SseEmitterSessionManager sessionManager,
                                  long heartbeatIntervalMillis, long sendTimeoutMillis) {
         this.sessionManager = sessionManager;
@@ -49,6 +90,11 @@ public class SseHeartbeatScheduler implements SmartLifecycle {
         this.sendTimeoutMillis = sendTimeoutMillis;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public synchronized void start() {
         if (running) {
@@ -59,6 +105,11 @@ public class SseHeartbeatScheduler implements SmartLifecycle {
         running = true;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public synchronized void stop() {
         running = false;
@@ -69,13 +120,21 @@ public class SseHeartbeatScheduler implements SmartLifecycle {
         sessionManager.shutdown();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public boolean isRunning() {
         return running;
     }
 
     /**
-     * 使用最大的 phase，保证最先停止，早于 Web 服务器的优雅停机
+     * 使用最大的 phase，保证最先停止，早于 Web 服务器的优雅停机。
+     *
+     * @return 生命周期阶段的执行顺序
+     * @since 1.0.0
      */
     @Override
     public int getPhase() {
@@ -83,7 +142,9 @@ public class SseHeartbeatScheduler implements SmartLifecycle {
     }
 
     /**
-     * 执行一轮心跳
+     * 执行一轮心跳。
+     *
+     * @since 1.0.0
      */
     public void heartbeat() {
         long now = System.currentTimeMillis();
@@ -99,11 +160,12 @@ public class SseHeartbeatScheduler implements SmartLifecycle {
     }
 
     /**
-     * 处理单个连接：令牌过期则关闭，长时间未活跃则清理，否则发送心跳
+     * 处理单个连接：令牌过期则关闭，长时间未活跃则清理，否则发送心跳。
      *
      * @param connection 连接
      * @param now 当前时间戳，单位：毫秒
      * @param nowTime 当前时间，用于比较令牌过期时间
+     * @since 1.0.0
      */
     private void heartbeat(SseConnection connection, long now, LocalDateTime nowTime) {
         // 1. 访问令牌已过期，断开连接

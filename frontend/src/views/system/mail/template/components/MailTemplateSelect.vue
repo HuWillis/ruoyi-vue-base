@@ -26,8 +26,23 @@ defineOptions({ name: 'MailTemplateSelect' })
 
 withDefaults(
   defineProps<{
+    /**
+     * 是否禁用交互。
+     *
+     * @since 1.0.0
+     */
     disabled?: boolean
+    /**
+     * 双向绑定的当前值。
+     *
+     * @since 1.0.0
+     */
     modelValue?: string
+    /**
+     * 未填写时的输入提示。
+     *
+     * @since 1.0.0
+     */
     placeholder?: string
   }>(),
   {
@@ -37,19 +52,40 @@ withDefaults(
   }
 )
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
   (e: 'update:modelValue', value?: string): void
   (e: 'change', value?: string): void
 }>()
 
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
 const loading = ref(false)
 const templateList = ref<MailTemplateSimpleVO[]>([])
 
+/**
+ * 同步用户修改后的值。
+ *
+ * @param value - 当前取值
+ * @since 1.0.0
+ */
 const handleChange = (value?: string) => {
   emit('update:modelValue', value)
   emit('change', value)
 }
 
+/**
+ * 查询可选模板列表。
+ *
+ * @since 1.0.0
+ */
 const getTemplateList = async () => {
   try {
     loading.value = true

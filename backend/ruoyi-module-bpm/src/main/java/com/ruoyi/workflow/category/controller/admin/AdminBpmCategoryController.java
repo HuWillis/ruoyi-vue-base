@@ -24,15 +24,33 @@ import java.util.List;
 import static com.ruoyi.common.model.CommonResult.success;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
+/**
+ * 管理端BPM 流程分类接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - BPM 流程分类")
 @RestController("bpmCategoryController")
 @RequestMapping("/bpm/category")
 @Validated
 public class AdminBpmCategoryController {
 
+    /**
+     * BPM 流程分类服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmCategoryService categoryService;
 
+    /**
+     * 创建流程分类。
+     *
+     * @param createReqVO 管理端BPM 流程分类新增/修改
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建流程分类")
     @PreAuthorize("@ss.hasPermission('bpm:category:create')")
@@ -40,6 +58,13 @@ public class AdminBpmCategoryController {
         return success(categoryService.createCategory(createReqVO));
     }
 
+    /**
+     * 更新流程分类。
+     *
+     * @param updateReqVO 管理端BPM 流程分类新增/修改
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "更新流程分类")
     @PreAuthorize("@ss.hasPermission('bpm:category:update')")
@@ -48,6 +73,13 @@ public class AdminBpmCategoryController {
         return success(true);
     }
 
+    /**
+     * 批量更新流程分类的排序。
+     *
+     * @param ids 分类编号列表
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update-sort-batch")
     @Operation(summary = "批量更新流程分类的排序")
     @Parameter(name = "ids", description = "分类编号列表", required = true, example = "1,2,3")
@@ -57,6 +89,13 @@ public class AdminBpmCategoryController {
         return success(true);
     }
 
+    /**
+     * 删除流程分类。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除流程分类")
     @Parameter(name = "id", description = "编号", required = true)
@@ -66,6 +105,13 @@ public class AdminBpmCategoryController {
         return success(true);
     }
 
+    /**
+     * 获取流程分类。
+     *
+     * @param id 编号
+     * @return 流程分类
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得流程分类")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -75,6 +121,13 @@ public class AdminBpmCategoryController {
         return success(BeanUtils.toBean(category, BpmCategoryRespVO.class));
     }
 
+    /**
+     * 获取流程分类分页。
+     *
+     * @param pageReqVO 管理端BPM 流程分类分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得流程分类分页")
     @PreAuthorize("@ss.hasPermission('bpm:category:query')")
@@ -83,6 +136,12 @@ public class AdminBpmCategoryController {
         return success(BeanUtils.toBean(pageResult, BpmCategoryRespVO.class));
     }
 
+    /**
+     * 获取流程分类的精简信息列表。
+     *
+     * @return 管理端BPM 流程分类列表
+     * @since 1.0.0
+     */
     @GetMapping("/simple-list")
     @Operation(summary = "获取流程分类的精简信息列表", description = "只包含被开启的分类，主要用于前端的下拉选项")
     public CommonResult<List<BpmCategoryRespVO>> getCategorySimpleList() {

@@ -7,17 +7,28 @@ import org.springframework.boot.env.EnvironmentPostProcessor;
 import org.springframework.core.env.ConfigurableEnvironment;
 
 /**
- * 多租户的 Kafka 的 {@link EnvironmentPostProcessor} 实现类
+ * 多租户的 Kafka 的 {@link EnvironmentPostProcessor} 实现类。
  *
  * Kafka Producer 发送消息时，增加 {@link TenantKafkaProducerInterceptor} 拦截器
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class TenantKafkaEnvironmentPostProcessor implements EnvironmentPostProcessor {
 
+    /**
+     * 指定拦截器类名的配置键。
+     *
+     * @since 1.0.0
+     */
     private static final String PROPERTY_KEY_INTERCEPTOR_CLASSES = "spring.kafka.producer.properties.interceptor.classes";
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
         // 添加 TenantKafkaProducerInterceptor 拦截器

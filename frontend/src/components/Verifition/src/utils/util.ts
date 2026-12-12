@@ -1,3 +1,10 @@
+/**
+ * 重置尺寸。
+ *
+ * @param vm - 当前组件实例
+ * @returns 重置尺寸的结果
+ * @since 1.0.0
+ */
 export function resetSize(vm) {
   let img_width, img_height, bar_width, bar_height //图片的宽度、高度，移动条的宽度、高度
   const EmployeeWindow = window as any

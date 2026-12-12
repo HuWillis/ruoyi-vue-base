@@ -4,22 +4,52 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 登录结果的枚举类
+ * 登录结果的枚举类。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Getter
 @AllArgsConstructor
 public enum LoginResultEnum {
 
-    SUCCESS(0), // 成功
-    BAD_CREDENTIALS(10), // 账号或密码不正确
-    USER_DISABLED(20), // 用户被禁用
-    CAPTCHA_NOT_FOUND(30), // 图片验证码不存在
-    CAPTCHA_CODE_ERROR(31), // 图片验证码不正确
+    /**
+     * 成功。
+     *
+     * @since 1.0.0
+     */
+    SUCCESS(0),
+    /**
+     * 账号或密码不正确。
+     *
+     * @since 1.0.0
+     */
+    BAD_CREDENTIALS(10),
+    /**
+     * 用户被禁用。
+     *
+     * @since 1.0.0
+     */
+    USER_DISABLED(20),
+    /**
+     * 图片验证码不存在。
+     *
+     * @since 1.0.0
+     */
+    CAPTCHA_NOT_FOUND(30),
+    /**
+     * 图片验证码不正确。
+     *
+     * @since 1.0.0
+     */
+    CAPTCHA_CODE_ERROR(31),
 
     ;
 
     /**
-     * 结果
+     * 结果。
+     *
+     * @since 1.0.0
      */
     private final Integer result;
 

@@ -31,15 +31,33 @@ import java.util.List;
 import static com.ruoyi.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端操作日志接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 操作日志")
 @RestController("operateLogController")
 @RequestMapping("/system/operate-log")
 @Validated
 public class AdminOperateLogController {
 
+    /**
+     * 操作日志服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OperateLogService operateLogService;
 
+    /**
+     * 查看操作日志。
+     *
+     * @param id 编号
+     * @return 管理端操作日志
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "查看操作日志")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -49,6 +67,13 @@ public class AdminOperateLogController {
         return success(BeanUtils.toBean(operateLog, OperateLogRespVO.class));
     }
 
+    /**
+     * 查看操作日志分页列表。
+     *
+     * @param pageReqVO 管理端操作日志分页列表
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "查看操作日志分页列表")
     @PreAuthorize("@ss.hasPermission('system:operate-log:query')")
@@ -58,6 +83,14 @@ public class AdminOperateLogController {
         return success(BeanUtils.toBean(pageResult, OperateLogRespVO.class));
     }
 
+    /**
+     * 导出操作日志。
+     *
+     * @param response 用于写入响应头和响应内容的 HTTP 响应
+     * @param exportReqVO 管理端操作日志分页列表
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     @Operation(summary = "导出操作日志")
     @GetMapping("/export-excel")
     @PreAuthorize("@ss.hasPermission('system:operate-log:export')")

@@ -31,15 +31,33 @@ import com.ruoyi.infra.demo.model.entity.InfraStudentContactDO;
 import com.ruoyi.infra.demo.model.entity.InfraStudentTeacherDO;
 import com.ruoyi.infra.demo.service.InfraStudentService;
 
+/**
+ * 管理后台的学生接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 学生")
 @RestController
 @RequestMapping("/infra/student")
 @Validated
 public class AdminInfraStudentController {
 
+    /**
+     * 学生服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private InfraStudentService studentService;
 
+    /**
+     * 创建学生。
+     *
+     * @param createReqVO 待写入的记录信息
+     * @return 新记录的编号
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建学生")
     @PreAuthorize("@ss.hasPermission('infra:student:create')")
@@ -47,6 +65,13 @@ public class AdminInfraStudentController {
         return success(studentService.createStudent(createReqVO));
     }
 
+    /**
+     * 更新学生。
+     *
+     * @param updateReqVO 待写入的记录信息
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "更新学生")
     @PreAuthorize("@ss.hasPermission('infra:student:update')")
@@ -55,6 +80,13 @@ public class AdminInfraStudentController {
         return success(true);
     }
 
+    /**
+     * 删除学生。
+     *
+     * @param id 记录编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除学生")
     @Parameter(name = "id", description = "编号", required = true)
@@ -64,6 +96,13 @@ public class AdminInfraStudentController {
         return success(true);
     }
 
+    /**
+     * 批量删除学生。
+     *
+     * @param ids 记录编号集合
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete-list")
     @Parameter(name = "ids", description = "编号", required = true)
     @Operation(summary = "批量删除学生")
@@ -73,6 +112,13 @@ public class AdminInfraStudentController {
         return success(true);
     }
 
+    /**
+     * 获取学生。
+     *
+     * @param id 记录编号
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得学生")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -82,6 +128,13 @@ public class AdminInfraStudentController {
         return success(BeanUtils.toBean(student, InfraStudentRespVO.class));
     }
 
+    /**
+     * 获取学生分页。
+     *
+     * @param pageReqVO 分页查询条件
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得学生分页")
     @PreAuthorize("@ss.hasPermission('infra:student:query')")
@@ -90,6 +143,14 @@ public class AdminInfraStudentController {
         return success(BeanUtils.toBean(pageResult, InfraStudentRespVO.class));
     }
 
+    /**
+     * 导出学生 Excel。
+     *
+     * @param pageReqVO 导出筛选条件，导出时不限制页大小
+     * @param response 接收 Excel 文件的 HTTP 响应
+     * @throws IOException 写入响应流失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/export-excel")
     @Operation(summary = "导出学生 Excel")
     @PreAuthorize("@ss.hasPermission('infra:student:export')")
@@ -105,6 +166,14 @@ public class AdminInfraStudentController {
 
     // ==================== 子表（学生联系人） ====================
 
+    /**
+     * 获取学生联系人分页。
+     *
+     * @param pageReqVO 分页查询条件
+     * @param studentId 关联记录编号
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/student-contact/page")
     @Operation(summary = "获得学生联系人分页")
     @Parameter(name = "studentId", description = "学生编号")
@@ -114,6 +183,13 @@ public class AdminInfraStudentController {
         return success(studentService.getStudentContactPage(pageReqVO, studentId));
     }
 
+    /**
+     * 创建学生联系人。
+     *
+     * @param studentContact 待写入的记录信息
+     * @return 新记录的编号
+     * @since 1.0.0
+     */
     @PostMapping("/student-contact/create")
     @Operation(summary = "创建学生联系人")
     @PreAuthorize("@ss.hasPermission('infra:student:create')")
@@ -121,6 +197,13 @@ public class AdminInfraStudentController {
         return success(studentService.createStudentContact(studentContact));
     }
 
+    /**
+     * 更新学生联系人。
+     *
+     * @param studentContact 待写入的记录信息
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/student-contact/update")
     @Operation(summary = "更新学生联系人")
     @PreAuthorize("@ss.hasPermission('infra:student:update')")
@@ -129,6 +212,13 @@ public class AdminInfraStudentController {
         return success(true);
     }
 
+    /**
+     * 删除学生联系人。
+     *
+     * @param id 记录编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/student-contact/delete")
     @Parameter(name = "id", description = "编号", required = true)
     @Operation(summary = "删除学生联系人")
@@ -138,6 +228,13 @@ public class AdminInfraStudentController {
         return success(true);
     }
 
+    /**
+     * 批量删除学生联系人。
+     *
+     * @param ids 记录编号集合
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/student-contact/delete-list")
     @Parameter(name = "ids", description = "编号", required = true)
     @Operation(summary = "批量删除学生联系人")
@@ -147,6 +244,13 @@ public class AdminInfraStudentController {
         return success(true);
     }
 
+	/**
+	 * 获取学生联系人。
+	 *
+	 * @param id 记录编号
+	 * @return 符合条件的查询结果
+	 * @since 1.0.0
+	 */
 	@GetMapping("/student-contact/get")
 	@Operation(summary = "获得学生联系人")
 	@Parameter(name = "id", description = "编号", required = true)
@@ -157,6 +261,14 @@ public class AdminInfraStudentController {
 
     // ==================== 子表（学生班主任） ====================
 
+    /**
+     * 获取学生班主任分页。
+     *
+     * @param pageReqVO 分页查询条件
+     * @param studentId 关联记录编号
+     * @return 符合条件的查询结果
+     * @since 1.0.0
+     */
     @GetMapping("/student-teacher/page")
     @Operation(summary = "获得学生班主任分页")
     @Parameter(name = "studentId", description = "学生编号")
@@ -166,6 +278,13 @@ public class AdminInfraStudentController {
         return success(studentService.getStudentTeacherPage(pageReqVO, studentId));
     }
 
+    /**
+     * 创建学生班主任。
+     *
+     * @param studentTeacher 待写入的记录信息
+     * @return 新记录的编号
+     * @since 1.0.0
+     */
     @PostMapping("/student-teacher/create")
     @Operation(summary = "创建学生班主任")
     @PreAuthorize("@ss.hasPermission('infra:student:create')")
@@ -173,6 +292,13 @@ public class AdminInfraStudentController {
         return success(studentService.createStudentTeacher(studentTeacher));
     }
 
+    /**
+     * 更新学生班主任。
+     *
+     * @param studentTeacher 待写入的记录信息
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/student-teacher/update")
     @Operation(summary = "更新学生班主任")
     @PreAuthorize("@ss.hasPermission('infra:student:update')")
@@ -181,6 +307,13 @@ public class AdminInfraStudentController {
         return success(true);
     }
 
+    /**
+     * 删除学生班主任。
+     *
+     * @param id 记录编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/student-teacher/delete")
     @Parameter(name = "id", description = "编号", required = true)
     @Operation(summary = "删除学生班主任")
@@ -190,6 +323,13 @@ public class AdminInfraStudentController {
         return success(true);
     }
 
+    /**
+     * 批量删除学生班主任。
+     *
+     * @param ids 记录编号集合
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/student-teacher/delete-list")
     @Parameter(name = "ids", description = "编号", required = true)
     @Operation(summary = "批量删除学生班主任")
@@ -199,6 +339,13 @@ public class AdminInfraStudentController {
         return success(true);
     }
 
+	/**
+	 * 获取学生班主任。
+	 *
+	 * @param id 记录编号
+	 * @return 符合条件的查询结果
+	 * @since 1.0.0
+	 */
 	@GetMapping("/student-teacher/get")
 	@Operation(summary = "获得学生班主任")
 	@Parameter(name = "id", description = "编号", required = true)

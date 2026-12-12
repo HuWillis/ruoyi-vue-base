@@ -1,3 +1,10 @@
+/**
+ * 生成节点的展示模板。
+ *
+ * @param isTaskListener - is任务监听器
+ * @returns 生成节点的展示模板的结果
+ * @since 1.0.0
+ */
 export const template = (isTaskListener) => {
   return `
   <div class="panel-tab__content">

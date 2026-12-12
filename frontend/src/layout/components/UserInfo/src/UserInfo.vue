@@ -26,11 +26,26 @@ const userName = computed(() => userStore.user.nickname ?? 'Admin')
 // 锁定屏幕
 const lockStore = useLockStore()
 const getIsLock = computed(() => lockStore.getLockInfo?.isLock ?? false)
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
 const dialogVisible = ref<boolean>(false)
+/**
+ * 锁定当前页面。
+ *
+ * @since 1.0.0
+ */
 const lockScreen = () => {
   dialogVisible.value = true
 }
 
+/**
+ * 结束登录并返回登录页。
+ *
+ * @since 1.0.0
+ */
 const loginOut = async () => {
   try {
     await ElMessageBox.confirm(t('common.loginOutMessage'), t('common.reminder'), {
@@ -45,9 +60,19 @@ const loginOut = async () => {
   await userStore.loginOut().catch(() => {})
   replace('/login?redirect=/index')
 }
+/**
+ * 转换为个人信息。
+ *
+ * @since 1.0.0
+ */
 const toProfile = async () => {
   push('/user/profile')
 }
+/**
+ * 打开文档页面。
+ *
+ * @since 1.0.0
+ */
 const toDocument = () => {
   window.open('https://doc.iocoder.cn/')
 }

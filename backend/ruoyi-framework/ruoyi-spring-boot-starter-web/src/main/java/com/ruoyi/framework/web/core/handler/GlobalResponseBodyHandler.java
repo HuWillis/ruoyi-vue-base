@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
 /**
- * 全局响应结果（ResponseBody）处理器
+ * 全局响应结果（ResponseBody）处理器。
  *
  * 不同于在网上看到的很多文章，会选择自动将 Controller 返回结果包上 {@link CommonResult}，
  * 在 onemall 中，是 Controller 在返回时，主动自己包上 {@link CommonResult}。
@@ -19,10 +19,18 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
  *
  * 目前，GlobalResponseBodyHandler 的主要作用是，记录 Controller 的返回结果，
  * 方便 {@link com.ruoyi.framework.apilog.core.filter.ApiAccessLogFilter} 记录访问日志
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @ControllerAdvice
 public class GlobalResponseBodyHandler implements ResponseBodyAdvice {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("NullableProblems") // 避免 IDEA 警告
     public boolean supports(MethodParameter returnType, Class converterType) {
@@ -33,6 +41,11 @@ public class GlobalResponseBodyHandler implements ResponseBodyAdvice {
         return returnType.getMethod().getReturnType() == CommonResult.class;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("NullableProblems") // 避免 IDEA 警告
     public Object beforeBodyWrite(Object body, MethodParameter returnType, MediaType selectedContentType, Class selectedConverterType,

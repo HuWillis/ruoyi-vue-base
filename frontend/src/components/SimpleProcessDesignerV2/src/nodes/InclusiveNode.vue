@@ -126,16 +126,45 @@ const { proxy } = getCurrentInstance() as any
 defineOptions({
   name: 'InclusiveNode'
 })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
     required: true
   }
 })
-// 定义事件，更新父组件
+/**
+ * 定义事件，更新父组件。
+ *
+ * @since 1.0.0
+ */
 const emits = defineEmits<{
+  /**
+   * 更新 modelValue 绑定值时传递的新值。
+   *
+   * @since 1.0.0
+   */
   'update:modelValue': [node: SimpleFlowNode | undefined]
+  /**
+   * 查找父节点时使用的条件。
+   *
+   * @since 1.0.0
+   */
   'find:parentNode': [nodeList: SimpleFlowNode[], nodeType: number]
+  /**
+   * 递归查找上级节点时传递的条件。
+   *
+   * @since 1.0.0
+   */
   'find:recursiveFindParentNode': [
     nodeList: SimpleFlowNode[],
     curentNode: SimpleFlowNode,
@@ -155,7 +184,12 @@ watch(
 )
 
 const showInputs = ref<boolean[]>([])
-// 失去焦点
+/**
+ * 失去焦点。
+ *
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const blurEvent = (index: number) => {
   showInputs.value[index] = false
   const conditionNode = currentNode.value.conditionNodes?.at(index) as SimpleFlowNode
@@ -164,11 +198,22 @@ const blurEvent = (index: number) => {
     getDefaultInclusiveConditionNodeName(index, conditionNode.conditionSetting?.defaultFlow)
 }
 
-// 点击条件名称
+/**
+ * 点击条件名称。
+ *
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const clickEvent = (index: number) => {
   showInputs.value[index] = true
 }
 
+/**
+ * 读取条件分支节点的配置。
+ *
+ * @param nodeId - 流程节点标识
+ * @since 1.0.0
+ */
 const conditionNodeConfig = (nodeId: string) => {
   if (readonly) {
     return
@@ -177,7 +222,11 @@ const conditionNodeConfig = (nodeId: string) => {
   conditionNode.open()
 }
 
-// 新增条件
+/**
+ * 新增条件。
+ *
+ * @since 1.0.0
+ */
 const addCondition = () => {
   const conditionNodes = currentNode.value.conditionNodes
   if (conditionNodes) {
@@ -200,7 +249,12 @@ const addCondition = () => {
   }
 }
 
-// 删除条件
+/**
+ * 删除条件。
+ *
+ * @param index - 当前位置索引
+ * @since 1.0.0
+ */
 const deleteCondition = (index: number) => {
   const conditionNodes = currentNode.value.conditionNodes
   if (conditionNodes) {
@@ -213,7 +267,13 @@ const deleteCondition = (index: number) => {
   }
 }
 
-// 移动节点
+/**
+ * 移动节点。
+ *
+ * @param index - 当前位置索引
+ * @param to - 目标路由
+ * @since 1.0.0
+ */
 const moveNode = (index: number, to: number) => {
   // -1 ：向左  1： 向右
   if (currentNode.value.conditionNodes) {
@@ -224,7 +284,14 @@ const moveNode = (index: number, to: number) => {
     )[0]
   }
 }
-// 递归从父节点中查询匹配的节点
+/**
+ * 递归从父节点中查询匹配的节点。
+ *
+ * @param nodeList - 节点列表
+ * @param node - 当前节点
+ * @param nodeType - 流程节点类型
+ * @since 1.0.0
+ */
 const recursiveFindParentNode = (
   nodeList: SimpleFlowNode[],
   node: SimpleFlowNode,

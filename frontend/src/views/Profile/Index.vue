@@ -34,7 +34,11 @@ defineOptions({ name: 'Profile' })
 const activeName = ref('basicInfo')
 const profileUserRef = ref()
 
-// 处理基本信息更新成功
+/**
+ * 处理基本信息更新成功。
+ *
+ * @since 1.0.0
+ */
 const handleBasicInfoSuccess = async () => {
   await profileUserRef.value?.refresh()
 }

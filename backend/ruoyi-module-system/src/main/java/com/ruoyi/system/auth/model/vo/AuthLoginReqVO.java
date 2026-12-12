@@ -14,6 +14,12 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
 
+/**
+ * 管理后台 - 账号密码登录 Request VO，如果登录并绑定社交用户，需要传递 social 开头的参数。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Schema(description = "管理后台 - 账号密码登录 Request VO，如果登录并绑定社交用户，需要传递 social 开头的参数")
 @Data
 @NoArgsConstructor
@@ -21,12 +27,22 @@ import jakarta.validation.constraints.Pattern;
 @Builder
 public class AuthLoginReqVO extends CaptchaVerificationReqVO {
 
+    /**
+     * 账号。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "ruoyiyuanma")
     @NotEmpty(message = "登录账号不能为空")
     @Length(min = 4, max = 30, message = "账号长度为 4-30 位")
     @Pattern(regexp = "^[a-zA-Z0-9]{4,30}$", message = "账号格式为数字以及字母")
     private String username;
 
+    /**
+     * 密码。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "密码", requiredMode = Schema.RequiredMode.REQUIRED, example = "buzhidao")
     @NotEmpty(message = "密码不能为空")
     @Length(min = 4, max = 16, message = "密码长度为 4-16 位")
@@ -34,21 +50,48 @@ public class AuthLoginReqVO extends CaptchaVerificationReqVO {
 
     // ========== 绑定社交登录时，需要传递如下参数 ==========
 
+    /**
+     * 社交平台的类型，参见 SocialTypeEnum 枚举值。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "社交平台的类型，参见 SocialTypeEnum 枚举值", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     @InEnum(SocialTypeEnum.class)
     private Integer socialType;
 
+    /**
+     * 授权码。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "授权码", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private String socialCode;
 
+    /**
+     * state。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "state", requiredMode = Schema.RequiredMode.REQUIRED, example = "9b2ffbc1-7425-4155-9894-9d5c08541d62")
     private String socialState;
 
+    /**
+     * 判断社交编码是否有效。
+     *
+     * @return 社交编码有效时为 true，否则为 false
+     * @since 1.0.0
+     */
     @AssertTrue(message = "授权码不能为空")
     public boolean isSocialCodeValid() {
         return socialType == null || StrUtil.isNotEmpty(socialCode);
     }
 
+    /**
+     * 判断是否为社交状态。
+     *
+     * @return 符合“社交状态”条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     @AssertTrue(message = "授权 state 不能为空")
     public boolean isSocialState() {
         return socialType == null || StrUtil.isNotEmpty(socialState);

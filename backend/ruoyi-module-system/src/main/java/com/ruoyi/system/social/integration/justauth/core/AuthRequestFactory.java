@@ -43,25 +43,38 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-// TODO @芋艿：等官方发布 1.4.1！！！
 /**
+ * 认证请求工厂。
+ *
  * <p>
  * AuthRequest工厂类
  * </p>
  *
- * @author yangkai.shen
  * @date Created in 2019-07-22 14:21
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @RequiredArgsConstructor
 public class AuthRequestFactory {
+    /**
+     * 配置属性。
+     *
+     * @since 1.0.0
+     */
     private final JustAuthProperties properties;
+    /**
+     * 认证状态缓存。
+     *
+     * @since 1.0.0
+     */
     private final AuthStateCache authStateCache;
 
     /**
-     * 返回当前Oauth列表
+     * 返回当前Oauth列表。
      *
      * @return Oauth列表
+     * @since 1.0.0
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public List<String> oauthList() {
@@ -86,10 +99,11 @@ public class AuthRequestFactory {
     }
 
     /**
-     * 返回AuthRequest对象
+     * 返回AuthRequest对象。
      *
      * @param source {@link AuthSource}
      * @return {@link AuthRequest}
+     * @since 1.0.0
      */
     public AuthRequest get(String source) {
         if (StrUtil.isBlank(source)) {
@@ -112,11 +126,12 @@ public class AuthRequestFactory {
     }
 
     /**
-     * 获取自定义的 request
+     * 获取自定义的 request。
      *
-     * @param clazz  枚举类 {@link AuthSource}
+     * @param clazz 枚举类 {@link AuthSource}
      * @param source {@link AuthSource}
      * @return {@link AuthRequest}
+     * @since 1.0.0
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private AuthRequest getExtendRequest(Class clazz, String source) {
@@ -153,10 +168,11 @@ public class AuthRequestFactory {
 
 
     /**
-     * 获取默认的 Request
+     * 获取默认的 Request。
      *
      * @param source {@link AuthSource}
      * @return {@link AuthRequest}
+     * @since 1.0.0
      */
     private AuthRequest getDefaultRequest(String source) {
         AuthDefaultSource authDefaultSource;
@@ -293,10 +309,12 @@ public class AuthRequestFactory {
     }
 
     /**
-     * 配置 http 相关的配置
+     * 配置 http 相关的配置。
      *
      * @param authSource {@link AuthSource}
      * @param authConfig {@link AuthConfig}
+     * @param httpConfig HTTP配置
+     * @since 1.0.0
      */
     private void configureHttpConfig(String authSource, AuthConfig authConfig, JustAuthProperties.JustAuthHttpConfig httpConfig) {
         if (null == httpConfig) {

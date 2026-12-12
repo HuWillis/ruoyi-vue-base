@@ -20,12 +20,24 @@ import java.util.List;
 
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端地区接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 地区")
 @RestController("areaController")
 @RequestMapping("/system/area")
 @Validated
 public class AdminAreaController {
 
+    /**
+     * 获取地区树。
+     *
+     * @return 地区节点 列表
+     * @since 1.0.0
+     */
     @GetMapping("/tree")
     @Operation(summary = "获得地区树")
     public CommonResult<List<AreaNodeRespVO>> getAreaTree() {
@@ -34,6 +46,13 @@ public class AdminAreaController {
         return success(BeanUtils.toBean(area.getChildren(), AreaNodeRespVO.class));
     }
 
+    /**
+     * 获取 IP 对应的地区名。
+     *
+     * @param ip IP
+     * @return IP 对应的地区名
+     * @since 1.0.0
+     */
     @GetMapping("/get-by-ip")
     @Operation(summary = "获得 IP 对应的地区名")
     @Parameter(name = "ip", description = "IP", required = true)

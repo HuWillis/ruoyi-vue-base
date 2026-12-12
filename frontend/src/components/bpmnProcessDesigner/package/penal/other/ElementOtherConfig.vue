@@ -18,12 +18,33 @@
 
 <script lang="ts" setup>
 defineOptions({ name: 'ElementOtherConfig' })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: String
 })
 const documentation = ref('')
 const bpmnElement = ref()
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any).bpmnInstances
+/**
+ * 将说明写回流程元素。
+ *
+ * @since 1.0.0
+ */
 const updateDocumentation = () => {
   ;(bpmnElement.value && bpmnElement.value.id === props.id) ||
     (bpmnElement.value = bpmnInstances().elementRegistry.get(props.id))

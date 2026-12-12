@@ -26,28 +26,43 @@ import static org.mockito.Mockito.mockStatic;
 /**
  * {@link TencentSmsClient} 的单元测试
  *
- * @author shiwp
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class TencentSmsClientTest extends BaseMockitoUnitTest {
 
+    /**
+     * 配置属性。
+     *
+     * @since 1.0.0
+     */
     private final SmsChannelProperties properties = new SmsChannelProperties()
             .setApiKey(randomString() + " " + randomString()) // 随机一个 apiKey，避免构建报错
             .setApiSecret(randomString()) // 随机一个 apiSecret，避免构建报错
             .setSignature("芋道源码");
 
+    /**
+     * 模拟腾讯云短信功能实现的调用结果。
+     *
+     * @since 1.0.0
+     */
     @InjectMocks
     private TencentSmsClient smsClient = new TencentSmsClient(properties);
 
+    /**
+     * 验证 post 正常输入时的处理结果。
+     *
+     * @throws Throwable 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testDoSendSms_success() throws Throwable {
         try (MockedStatic<HttpUtils> httpUtilsMockedStatic = mockStatic(HttpUtils.class)) {
-            // 准备参数
             Long sendLogId = randomLongId();
             String mobile = randomString();
             String apiTemplateId = randomString();
             List<KeyValue<String, Object>> templateParams = Lists.newArrayList(
                     new KeyValue<>("1", 1234), new KeyValue<>("2", "login"));
-            // mock 方法
             httpUtilsMockedStatic.when(() -> HttpUtils.post(anyString(), anyMap(), anyString()))
                     .thenReturn("{\n" +
                                     "    \"Response\": {\n" +
@@ -66,10 +81,8 @@ public class TencentSmsClientTest extends BaseMockitoUnitTest {
                                     "    }\n" +
                                     "}");
 
-            // 调用
             SmsSendRespDTO result = smsClient.sendSms(sendLogId, mobile,
                     apiTemplateId, templateParams);
-            // 断言
             assertTrue(result.getSuccess());
             assertEquals("5000:1045710669157053657849499619", result.getSerialNo());
             assertEquals("a0aabda6-cf91-4f3e-a81f-9198114a2279", result.getApiRequestId());
@@ -77,17 +90,21 @@ public class TencentSmsClientTest extends BaseMockitoUnitTest {
         }
     }
 
+    /**
+     * 验证 post 在 fail_01 场景下的否定判断。
+     *
+     * @throws Throwable 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testDoSendSms_fail_01() throws Throwable {
         try (MockedStatic<HttpUtils> httpUtilsMockedStatic = mockStatic(HttpUtils.class)) {
-            // 准备参数
             Long sendLogId = randomLongId();
             String mobile = randomString();
             String apiTemplateId = randomString();
             List<KeyValue<String, Object>> templateParams = Lists.newArrayList(
                     new KeyValue<>("1", 1234), new KeyValue<>("2", "login"));
 
-            // mock 方法
             httpUtilsMockedStatic.when(() -> HttpUtils.post(anyString(), anyMap(), anyString()))
                     .thenReturn("{\n" +
                                     "    \"Response\": {\n" +
@@ -106,10 +123,8 @@ public class TencentSmsClientTest extends BaseMockitoUnitTest {
                                     "    }\n" +
                                     "}");
 
-            // 调用
             SmsSendRespDTO result = smsClient.sendSms(sendLogId, mobile,
                     apiTemplateId, templateParams);
-            // 断言
             assertFalse(result.getSuccess());
             assertEquals("5000:1045710669157053657849499619", result.getSerialNo());
             assertEquals("a0aabda6-cf91-4f3e-a81f-9198114a2279", result.getApiRequestId());
@@ -117,24 +132,26 @@ public class TencentSmsClientTest extends BaseMockitoUnitTest {
         }
     }
 
+    /**
+     * 验证 post 在 fail_02 场景下的否定判断。
+     *
+     * @throws Throwable 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testDoSendSms_fail_02() throws Throwable {
         try (MockedStatic<HttpUtils> httpUtilsMockedStatic = mockStatic(HttpUtils.class)) {
-            // 准备参数
             Long sendLogId = randomLongId();
             String mobile = randomString();
             String apiTemplateId = randomString();
             List<KeyValue<String, Object>> templateParams = Lists.newArrayList(
                     new KeyValue<>("1", 1234), new KeyValue<>("2", "login"));
 
-            // mock 方法
             httpUtilsMockedStatic.when(() -> HttpUtils.post(anyString(), anyMap(), anyString()))
                     .thenReturn("{\"Response\":{\"Error\":{\"Code\":\"AuthFailure.SecretIdNotFound\",\"Message\":\"The SecretId is not found, please ensure that your SecretId is correct.\"},\"RequestId\":\"2a88f82a-261c-4ac6-9fa9-c7d01aaa486a\"}}");
 
-            // 调用
             SmsSendRespDTO result = smsClient.sendSms(sendLogId, mobile,
                     apiTemplateId, templateParams);
-            // 断言
             assertFalse(result.getSuccess());
             assertEquals("2a88f82a-261c-4ac6-9fa9-c7d01aaa486a", result.getApiRequestId());
             assertEquals("AuthFailure.SecretIdNotFound", result.getApiCode());
@@ -142,9 +159,13 @@ public class TencentSmsClientTest extends BaseMockitoUnitTest {
         }
     }
 
+    /**
+     * 验证 parseSmsReceiveStatus 的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testParseSmsReceiveStatus() {
-        // 准备参数
         String text = "[\n" +
                 "    {\n" +
                 "        \"user_receive_time\": \"2015-10-17 08:03:04\",\n" +
@@ -158,9 +179,7 @@ public class TencentSmsClientTest extends BaseMockitoUnitTest {
                 "    }\n" +
                 "]";
 
-        // 调用
         List<SmsReceiveRespDTO> statuses = smsClient.parseSmsReceiveStatus(text);
-        // 断言
         assertEquals(1, statuses.size());
         assertTrue(statuses.get(0).getSuccess());
         assertEquals("DELIVRD", statuses.get(0).getErrorCode());
@@ -169,13 +188,17 @@ public class TencentSmsClientTest extends BaseMockitoUnitTest {
         assertEquals("12345", statuses.get(0).getSerialNo());
     }
 
+    /**
+     * 核对 getSmsTemplate 的实际结果与预期值。
+     *
+     * @throws Throwable 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testGetSmsTemplate() throws Throwable {
         try (MockedStatic<HttpUtils> httpUtilsMockedStatic = mockStatic(HttpUtils.class)) {
-            // 准备参数
             String apiTemplateId = "1122";
 
-            // mock 方法
             httpUtilsMockedStatic.when(() -> HttpUtils.post(anyString(), anyMap(), anyString()))
                     .thenReturn("{     \"Response\": {\n" +
                             "        \"DescribeTemplateStatusSet\": [\n" +
@@ -193,9 +216,7 @@ public class TencentSmsClientTest extends BaseMockitoUnitTest {
                             "        \"RequestId\": \"f36e4f00-605e-49b1-ad0d-bfaba81c7325\"\n" +
                             "    }}");
 
-            // 调用
             SmsTemplateRespDTO result = smsClient.getSmsTemplate(apiTemplateId);
-            // 断言
             assertEquals("1122", result.getId());
             assertEquals("您的验证码是{1}", result.getContent());
             assertEquals(SmsTemplateAuditStatusEnum.SUCCESS.getStatus(), result.getAuditStatus());
@@ -203,6 +224,11 @@ public class TencentSmsClientTest extends BaseMockitoUnitTest {
         }
     }
 
+    /**
+     * 验证 convertSmsTemplateAuditStatus 在异常分支抛出 IllegalArgumentException。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testConvertSmsTemplateAuditStatus() {
         assertEquals(SmsTemplateAuditStatusEnum.SUCCESS.getStatus(),

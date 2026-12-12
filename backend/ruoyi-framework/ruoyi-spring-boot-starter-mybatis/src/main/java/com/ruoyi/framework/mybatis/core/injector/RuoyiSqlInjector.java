@@ -12,16 +12,22 @@ import org.apache.ibatis.session.Configuration;
 import java.util.List;
 
 /**
- * 自定义 SQL 注入器
+ * 自定义 SQL 注入器。
  *
  * 在 MyBatis Plus Join 的 {@link MPJSqlInjector} 基础上，将 selectMaps 的结果行替换为 {@link CaseInsensitiveResultMap}，
  * 解决 PostgreSQL、Oracle 等数据库列标签大小写折叠，导致按固定 key 取不到值的问题；
  * 并增加锁定读使用的内置查询 {@link SelectForUpdateMethod}
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class RuoyiSqlInjector extends MPJSqlInjector {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<AbstractMethod> getMethodList(Configuration configuration, Class<?> mapperClass, TableInfo tableInfo) {
         List<AbstractMethod> methods = super.getMethodList(configuration, mapperClass, tableInfo);
@@ -33,12 +39,20 @@ public class RuoyiSqlInjector extends MPJSqlInjector {
     }
 
     /**
-     * 结果行为 {@link CaseInsensitiveResultMap} 的 selectMaps
+     * 结果行为 {@link CaseInsensitiveResultMap} 的 selectMaps。
      *
      * 仅修改结果类型，SQL 仍由 MyBatis Plus Join 的 {@link SelectMaps} 生成，兼容 MPJ 的 Wrapper
+     *
+     * @author HuWillis
+     * @since 1.0.0
      */
     private static class CaseInsensitiveSelectMaps extends SelectMaps {
 
+        /**
+         * {@inheritDoc}
+         *
+         * @since 1.0.0
+         */
         @Override
         protected MappedStatement addSelectMappedStatementForOther(Class<?> mapperClass, String id, SqlSource sqlSource,
                                                                    Class<?> resultType) {

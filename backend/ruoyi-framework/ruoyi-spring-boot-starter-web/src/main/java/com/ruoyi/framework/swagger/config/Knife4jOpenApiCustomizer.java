@@ -25,13 +25,15 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 增强扩展属性支持
+ * 增强扩展属性支持。
  *
  * 参考 <a href="https://github.com/xiaoymin/knife4j/issues/913">Spring Boot 3.4 以上版本 /v3/api-docs 解决接口报错，依赖修复</a>
  *
- * @since 4.1.0
- * @author <a href="xiaoymin@foxmail.com">xiaoymin@foxmail.com</a>
+ * 上游版本记录为 4.1.0。
+ *
  * 2022/12/11 22:40
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Primary
 @Configuration
@@ -39,15 +41,37 @@ import java.util.stream.Collectors;
 public class Knife4jOpenApiCustomizer extends com.github.xiaoymin.knife4j.spring.extension.Knife4jOpenApiCustomizer
         implements GlobalOpenApiCustomizer {
 
+    /**
+     * 接口文档界面配置。
+     *
+     * @since 1.0.0
+     */
     final Knife4jProperties knife4jProperties;
+    /**
+     * 配置属性。
+     *
+     * @since 1.0.0
+     */
     final SpringDocConfigProperties properties;
 
+    /**
+     * 创建 Knife4jOpenApiCustomizer 实例并初始化接口文档界面配置、配置属性。
+     *
+     * @param knife4jProperties 接口文档界面配置
+     * @param properties 配置属性
+     * @since 1.0.0
+     */
     public Knife4jOpenApiCustomizer(Knife4jProperties knife4jProperties, SpringDocConfigProperties properties) {
         super(knife4jProperties,properties);
         this.knife4jProperties = knife4jProperties;
         this.properties = properties;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void customise(OpenAPI openApi) {
         if (knife4jProperties.isEnable()) {
@@ -64,9 +88,10 @@ public class Knife4jOpenApiCustomizer extends com.github.xiaoymin.knife4j.spring
     }
 
     /**
-     * 往 OpenAPI 内 tags 字段添加 x-order 属性
+     * 往 OpenAPI 内 tags 字段添加 x-order 属性。
      *
-     * @param openApi openApi
+     * @param openApi 接口文档模型
+     * @since 1.0.0
      */
     private void addOrderExtension(OpenAPI openApi) {
         if (CollectionUtils.isEmpty(properties.getGroupConfigs())) {
@@ -109,6 +134,13 @@ public class Knife4jOpenApiCustomizer extends com.github.xiaoymin.knife4j.spring
         }
     }
 
+    /**
+     * 读取接口分组标签。
+     *
+     * @param clazz 目标类型
+     * @return 接口分组标签
+     * @since 1.0.0
+     */
     private Tag getTag(Class<?> clazz) {
         // 从类上获取
         Tag tag = clazz.getAnnotation(Tag.class);
@@ -128,6 +160,14 @@ public class Knife4jOpenApiCustomizer extends com.github.xiaoymin.knife4j.spring
         return tag;
     }
 
+    /**
+     * 在指定包内扫描带目标注解的类型。
+     *
+     * @param packageName 套餐名称
+     * @param annotationClass 注解类
+     * @return 匹配记录集合
+     * @since 1.0.0
+     */
     private Set<Class<?>> scanPackageByAnnotation(String packageName, final Class<? extends Annotation> annotationClass) {
         ClassPathScanningCandidateComponentProvider scanner =
                 new ClassPathScanningCandidateComponentProvider(false);

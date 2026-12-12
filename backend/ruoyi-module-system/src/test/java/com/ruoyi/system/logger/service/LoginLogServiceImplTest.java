@@ -20,18 +20,38 @@ import static com.ruoyi.system.logger.model.enums.LoginResultEnum.CAPTCHA_CODE_E
 import static com.ruoyi.system.logger.model.enums.LoginResultEnum.SUCCESS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * 验证 LoginLogServiceImpl 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Import(LoginLogServiceImpl.class)
 public class LoginLogServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 登录日志服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private LoginLogServiceImpl loginLogService;
 
+    /**
+     * 登录日志数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private LoginLogMapper loginLogMapper;
 
+    /**
+     * 逐项核对 getLoginLogPage 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetLoginLogPage() {
-        // mock 数据
         LoginLogDO loginLogDO = randomPojo(LoginLogDO.class, o -> {
             o.setUserIp("192.168.199.16");
             o.setUsername("wang");
@@ -54,7 +74,6 @@ public class LoginLogServiceImplTest extends BaseDbUnitTest {
         reqVO.setStatus(true);
         reqVO.setCreateTime(buildBetweenTime(2021, 3, 5, 2021, 3, 7));
 
-        // 调用
         PageResult<LoginLogDO> pageResult = loginLogService.getLoginLogPage(reqVO);
         // 断言，只查到了一条符合条件的
         assertEquals(1, pageResult.getTotal());
@@ -62,13 +81,16 @@ public class LoginLogServiceImplTest extends BaseDbUnitTest {
         assertPojoEquals(loginLogDO, pageResult.getList().get(0));
     }
 
+    /**
+     * 逐项核对 createLoginLog 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateLoginLog() {
         LoginLogCreateReqDTO reqDTO = randomPojo(LoginLogCreateReqDTO.class);
 
-        // 调用
         loginLogService.createLoginLog(reqDTO);
-        // 断言
         LoginLogDO loginLogDO = loginLogMapper.selectOne(null);
         assertPojoEquals(reqDTO, loginLogDO);
     }

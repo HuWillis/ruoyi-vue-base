@@ -5,10 +5,21 @@ import java.util.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.ruoyi.common.model.PageParam;
 
+/**
+ * 管理后台 - 分类列表请求参数。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Schema(description = "管理后台 - 分类列表 Request VO")
 @Data
 public class InfraCategoryListReqVO {
 
+    /**
+     * 名字。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "名字", example = "芋头")
     private String name;
 

@@ -7,36 +7,54 @@ import java.util.Calendar;
 import java.util.Date;
 
 /**
- * 时间工具类
+ * 时间工具类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class DateUtils {
 
     /**
-     * 时区 - 默认
+     * 时区 - 默认。
+     *
+     * @since 1.0.0
      */
     public static final String TIME_ZONE_DEFAULT = "GMT+8";
 
     /**
-     * 秒转换成毫秒
+     * 秒转换成毫秒。
+     *
+     * @since 1.0.0
      */
     public static final long SECOND_MILLIS = 1000;
 
+    /**
+     * 精确到日期的格式模板。
+     *
+     * @since 1.0.0
+     */
     public static final String FORMAT_YEAR_MONTH_DAY = "yyyy-MM-dd";
 
+    /**
+     * 精确到秒的日期时间格式模板。
+     *
+     * @since 1.0.0
+     */
     public static final String FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND = "yyyy-MM-dd HH:mm:ss";
 
     /**
-     * 整点格式：分钟固定输出 00，例如 2026-01-01 08:00
+     * 整点格式：分钟固定输出 00，例如 2026-01-01 08:00。
+     *
+     * @since 1.0.0
      */
     public static final String FORMAT_YEAR_MONTH_DAY_HOUR = "yyyy-MM-dd HH:00";
 
     /**
-     * 将 LocalDateTime 转换成 Date
+     * 将 LocalDateTime 转换成 Date。
      *
-     * @param date LocalDateTime
+     * @param date 日期
      * @return LocalDateTime
+     * @since 1.0.0
      */
     public static Date of(LocalDateTime date) {
         if (date == null) {
@@ -51,10 +69,11 @@ public class DateUtils {
     }
 
     /**
-     * 将 Date 转换成 LocalDateTime
+     * 将 Date 转换成 LocalDateTime。
      *
-     * @param date Date
+     * @param date 日期
      * @return LocalDateTime
+     * @since 1.0.0
      */
     public static LocalDateTime of(Date date) {
         if (date == null) {
@@ -66,37 +85,53 @@ public class DateUtils {
         return LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
     }
 
+    /**
+     * 在基准时间上增加指定时长。
+     *
+     * @param duration 执行时长
+     * @return 增加指定时长后的时间
+     * @since 1.0.0
+     */
     public static Date addTime(Duration duration) {
         return new Date(System.currentTimeMillis() + duration.toMillis());
     }
 
+    /**
+     * 判断是否为已过期。
+     *
+     * @param time 时间
+     * @return 符合“已过期”条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     public static boolean isExpired(LocalDateTime time) {
         LocalDateTime now = LocalDateTime.now();
         return now.isAfter(time);
     }
 
     /**
-     * 创建指定时间
+     * 创建指定时间。
      *
-     * @param year  年
+     * @param year 年
      * @param month 月
-     * @param day   日
+     * @param day 日
      * @return 指定时间
+     * @since 1.0.0
      */
     public static Date buildTime(int year, int month, int day) {
         return buildTime(year, month, day, 0, 0, 0);
     }
 
     /**
-     * 创建指定时间
+     * 创建指定时间。
      *
-     * @param year   年
-     * @param month  月
-     * @param day    日
-     * @param hour   小时
+     * @param year 年
+     * @param month 月
+     * @param day 日
+     * @param hour 小时
      * @param minute 分钟
      * @param second 秒
      * @return 指定时间
+     * @since 1.0.0
      */
     public static Date buildTime(int year, int month, int day,
                                  int hour, int minute, int second) {
@@ -111,6 +146,14 @@ public class DateUtils {
         return calendar.getTime();
     }
 
+    /**
+     * 取候选值中的最大值。
+     *
+     * @param a 第一个输入值
+     * @param b 第二个输入值
+     * @return 候选项中的最大值
+     * @since 1.0.0
+     */
     public static Date max(Date a, Date b) {
         if (a == null) {
             return b;
@@ -121,6 +164,14 @@ public class DateUtils {
         return a.compareTo(b) > 0 ? a : b;
     }
 
+    /**
+     * 取候选值中的最大值。
+     *
+     * @param a 第一个输入值
+     * @param b 第二个输入值
+     * @return 候选项中的最大值
+     * @since 1.0.0
+     */
     public static LocalDateTime max(LocalDateTime a, LocalDateTime b) {
         if (a == null) {
             return b;
@@ -132,20 +183,22 @@ public class DateUtils {
     }
 
     /**
-     * 是否今天
+     * 是否今天。
      *
      * @param date 日期
      * @return 是否
+     * @since 1.0.0
      */
     public static boolean isToday(LocalDateTime date) {
         return LocalDateTimeUtil.isSameDay(date, LocalDateTime.now());
     }
 
     /**
-     * 是否昨天
+     * 是否昨天。
      *
      * @param date 日期
      * @return 是否
+     * @since 1.0.0
      */
     public static boolean isYesterday(LocalDateTime date) {
         return LocalDateTimeUtil.isSameDay(date, LocalDateTime.now().minusDays(1));

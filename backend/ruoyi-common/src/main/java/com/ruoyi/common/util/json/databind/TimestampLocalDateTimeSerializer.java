@@ -20,17 +20,33 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 基于时间戳的 LocalDateTime 序列化器
+ * 基于时间戳的 LocalDateTime 序列化器。
  *
- * @author 老五
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class TimestampLocalDateTimeSerializer extends JsonSerializer<LocalDateTime> {
 
+    /**
+     * 将本地日期时间转换为时间戳的共享序列化器。
+     *
+     * @since 1.0.0
+     */
     public static final TimestampLocalDateTimeSerializer INSTANCE = new TimestampLocalDateTimeSerializer();
 
+    /**
+     * 字段缓存。
+     *
+     * @since 1.0.0
+     */
     private static final Map<Class<?>, Map<String, Field>> FIELD_CACHE = new ConcurrentHashMap<>();
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void serialize(LocalDateTime value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
         // 情况一：有 JsonFormat 自定义注解，则使用它。https://github.com/YunaiV/ruoyi-vue-pro/pull/1019
@@ -65,6 +81,7 @@ public class TimestampLocalDateTimeSerializer extends JsonSerializer<LocalDateTi
      *
      * @param clazz 类
      * @return 字段映射
+     * @since 1.0.0
      */
     private Map<String, Field> buildFieldMap(Class<?> clazz) {
         Map<String, Field> fieldMap = new HashMap<>();

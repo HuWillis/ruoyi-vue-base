@@ -8,9 +8,10 @@ import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.model.PageParam;
 
 /**
- * 分类 Service 接口
+ * 分类服务接口
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public interface InfraCategoryService {
 
@@ -19,6 +20,8 @@ public interface InfraCategoryService {
      *
      * @param createReqVO 创建信息
      * @return 编号
+     *
+     * @since 1.0.0
      */
     Long createCategory(@Valid InfraCategorySaveReqVO createReqVO);
 
@@ -26,6 +29,8 @@ public interface InfraCategoryService {
      * 更新分类
      *
      * @param updateReqVO 更新信息
+     *
+     * @since 1.0.0
      */
     void updateCategory(@Valid InfraCategorySaveReqVO updateReqVO);
 
@@ -33,23 +38,29 @@ public interface InfraCategoryService {
      * 删除分类
      *
      * @param id 编号
+     *
+     * @since 1.0.0
      */
     void deleteCategory(Long id);
 
 
     /**
-     * 获得分类
+     * 获取分类
      *
      * @param id 编号
      * @return 分类
+     *
+     * @since 1.0.0
      */
     InfraCategoryDO getCategory(Long id);
 
     /**
-     * 获得分类列表
+     * 获取分类列表
      *
      * @param listReqVO 查询条件
      * @return 分类列表
+     *
+     * @since 1.0.0
      */
     List<InfraCategoryDO> getCategoryList(InfraCategoryListReqVO listReqVO);
 

@@ -26,20 +26,38 @@ import static cn.hutool.crypto.digest.DigestUtil.sha256Hex;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 腾讯云短信功能实现
+ * 腾讯云短信功能实现。
  *
  * 参见 <a href="https://cloud.tencent.com/document/product/382/52077">文档</a>
  *
- * @author shiwp
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class TencentSmsClient extends AbstractSmsClient {
 
+    /**
+     * 集成测试连接的服务主机。
+     *
+     * @since 1.0.0
+     */
     private static final String HOST = "sms.tencentcloudapi.com";
+    /**
+     * 版本。
+     *
+     * @since 1.0.0
+     */
     private static final String VERSION = "2021-01-11";
+    /**
+     * 区域。
+     *
+     * @since 1.0.0
+     */
     private static final String REGION = "ap-guangzhou";
 
     /**
-     * 调用成功 code
+     * 调用成功 code。
+     *
+     * @since 1.0.0
      */
     public static final String API_CODE_SUCCESS = "Ok";
 
@@ -48,9 +66,17 @@ public class TencentSmsClient extends AbstractSmsClient {
      *
      * 0：表示国内短信。
      * 1：表示国际/港澳台短信。
+     *
+     * @since 1.0.0
      */
     private static final long INTERNATIONAL_CHINA = 0L;
 
+    /**
+     * 创建 TencentSmsClient 实例并初始化配置属性。
+     *
+     * @param properties 短信渠道配置类
+     * @since 1.0.0
+     */
     public TencentSmsClient(SmsChannelProperties properties) {
         super(properties);
         Assert.notEmpty(properties.getApiSecret(), "apiSecret 不能为空");
@@ -58,13 +84,14 @@ public class TencentSmsClient extends AbstractSmsClient {
     }
 
     /**
-     * 参数校验腾讯云的 SDK AppId
+     * 参数校验腾讯云的 SDK AppId。
      *
      * 原因是：腾讯云发放短信的时候，需要额外的参数 sdkAppId
      *
      * 解决方案：考虑到不破坏原有的 apiKey + apiSecret 的结构，所以将 secretId 拼接到 apiKey 字段中，格式为 "secretId sdkAppId"。
      *
      * @param properties 配置
+     * @since 1.0.0
      */
     private static void validateSdkAppId(SmsChannelProperties properties) {
         String combineKey = properties.getApiKey();
@@ -73,14 +100,31 @@ public class TencentSmsClient extends AbstractSmsClient {
         Assert.isTrue(keys.length == 2, "腾讯云短信 apiKey 配置格式错误，请配置 为[secretId sdkAppId]");
     }
 
+    /**
+     * 获取 SdkAppId 的值。
+     *
+     * @return SdkAppId 的值
+     * @since 1.0.0
+     */
     private String getSdkAppId() {
         return StrUtil.subAfter(properties.getApiKey(), " ", true);
     }
 
+    /**
+     * 获取接口键。
+     *
+     * @return 接口键
+     * @since 1.0.0
+     */
     private String getApiKey() {
         return StrUtil.subBefore(properties.getApiKey(), " ", true);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SmsSendRespDTO sendSms(Long sendLogId, String mobile,
                                   String apiTemplateId, List<KeyValue<String, Object>> templateParams) throws Throwable {
@@ -110,6 +154,11 @@ public class TencentSmsClient extends AbstractSmsClient {
                 .setApiMsg(sendResult.getStr("Message"));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<SmsReceiveRespDTO> parseSmsReceiveStatus(String text) {
         JSONArray statuses = JSONUtil.parseArray(text);
@@ -126,6 +175,11 @@ public class TencentSmsClient extends AbstractSmsClient {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SmsTemplateRespDTO getSmsTemplate(String apiTemplateId) throws Throwable {
         // 1. 构建请求
@@ -144,6 +198,13 @@ public class TencentSmsClient extends AbstractSmsClient {
                 .setAuditReason(statusResult.get("ReviewReply").toString());
     }
 
+    /**
+     * 将供应商模板审核结果转换为系统状态。
+     *
+     * @param templateStatus 模板状态
+     * @return 转换后的目标对象
+     * @since 1.0.0
+     */
     @VisibleForTesting
     Integer convertSmsTemplateAuditStatus(int templateStatus) {
         switch (templateStatus) {
@@ -155,13 +216,13 @@ public class TencentSmsClient extends AbstractSmsClient {
     }
 
     /**
-     * 请求腾讯云短信
-     *
-     * @see <a href="https://cloud.tencent.com/document/product/382/52072">签名方法 v3</a>
+     * 请求腾讯云短信。
      *
      * @param action 请求的 API 名称
      * @param body 请求参数
      * @return 请求结果
+     * @see <a href="https://cloud.tencent.com/document/product/382/52072">签名方法 v3</a>
+     * @since 1.0.0
      */
     private JSONObject request(String action, TreeMap<String, Object> body) {
         // 1.1 请求 Header
@@ -195,6 +256,14 @@ public class TencentSmsClient extends AbstractSmsClient {
         return JSONUtil.parseObj(responseBody);
     }
 
+    /**
+     * 使用HMAC-SHA256计算签名摘要。
+     *
+     * @param key 键
+     * @param msg 消息内容
+     * @return 签名计算得到的摘要字节
+     * @since 1.0.0
+     */
     private static byte[] hmac256(byte[] key, String msg) {
         return DigestUtil.hmac(HmacAlgorithm.HmacSHA256, key).digest(msg);
     }

@@ -8,7 +8,17 @@ const { getPrefixCls } = useDesign()
 
 const prefixCls = getPrefixCls('collapse')
 
-withDefaults(defineProps<{ color?: string }>(), { color: '' })
+withDefaults(
+  defineProps<{
+    /**
+     * 显示颜色。
+     *
+     * @since 1.0.0
+     */
+    color?: string
+  }>(),
+  { color: '' }
+)
 
 const appStore = useAppStore()
 
@@ -16,6 +26,11 @@ const { t } = useI18n()
 
 const collapse = computed(() => appStore.getCollapse)
 
+/**
+ * 切换侧边菜单的展开状态。
+ *
+ * @since 1.0.0
+ */
 const toggleCollapse = () => {
   const collapsed = unref(collapse)
   appStore.setCollapse(!collapsed)

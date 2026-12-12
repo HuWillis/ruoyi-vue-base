@@ -13,10 +13,18 @@ const prefixCls = getPrefixCls('layout')
 
 const appStore = useAppStore()
 
-// 是否是移动端
+/**
+ * 是否是移动端。
+ *
+ * @since 1.0.0
+ */
 const mobile = computed(() => appStore.getMobile)
 
-// 菜单折叠
+/**
+ * 菜单折叠。
+ *
+ * @since 1.0.0
+ */
 const collapse = computed(() => appStore.getCollapse)
 
 const layout = computed(() => appStore.getLayout)
@@ -24,10 +32,20 @@ const layout = computed(() => appStore.getLayout)
 // 是否隐藏全局设置，仅 VITE_HIDE_GLOBAL_SETTING 为 'true' 时隐藏
 const hideSetting = import.meta.env.VITE_HIDE_GLOBAL_SETTING === 'true'
 
+/**
+ * 处理 ClickOutside 事件。
+ *
+ * @since 1.0.0
+ */
 const handleClickOutside = () => {
   appStore.setCollapse(true)
 }
 
+/**
+ * 根据当前布局设置渲染页面。
+ *
+ * @since 1.0.0
+ */
 const renderLayout = () => {
   const { renderClassic, renderTopLeft, renderTop, renderCutMenu } = useRenderLayout()
   switch (getLayoutRenderMode(unref(layout))) {
@@ -46,6 +64,12 @@ const renderLayout = () => {
 
 export default defineComponent({
   name: 'Layout',
+  /**
+   * 初始化组件的响应式状态与事件处理器。
+   *
+   * @returns 组件渲染函数或公开给模板的状态
+   * @since 1.0.0
+   */
   setup() {
     const { t } = useI18n()
 

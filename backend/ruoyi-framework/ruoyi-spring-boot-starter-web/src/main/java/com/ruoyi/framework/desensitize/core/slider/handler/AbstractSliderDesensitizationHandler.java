@@ -6,13 +6,20 @@ import com.ruoyi.framework.desensitize.core.base.handler.DesensitizationHandler;
 import java.lang.annotation.Annotation;
 
 /**
- * 滑动脱敏处理器抽象类，已实现通用的方法
+ * 滑动脱敏处理器抽象类，已实现通用的方法。
  *
- * @author gaibu
+ * @param <T> 数据类型
+ * @author HuWillis
+ * @since 1.0.0
  */
 public abstract class AbstractSliderDesensitizationHandler<T extends Annotation>
         implements DesensitizationHandler<T> {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String desensitize(String origin, T annotation) {
         // 1. 判断是否禁用脱敏
@@ -40,37 +47,41 @@ public abstract class AbstractSliderDesensitizationHandler<T extends Annotation>
     }
 
     /**
-     * 根据长度循环构建替换符
+     * 根据长度循环构建替换符。
      *
      * @param replacer 替换符
-     * @param length   长度
+     * @param length 长度
      * @return 构建后的替换符
+     * @since 1.0.0
      */
     private String buildReplacerByLength(String replacer, int length) {
         return replacer.repeat(length);
     }
 
     /**
-     * 前缀保留长度
+     * 前缀保留长度。
      *
      * @param annotation 注解信息
      * @return 前缀保留长度
+     * @since 1.0.0
      */
     abstract Integer getPrefixKeep(T annotation);
 
     /**
-     * 后缀保留长度
+     * 后缀保留长度。
      *
      * @param annotation 注解信息
      * @return 后缀保留长度
+     * @since 1.0.0
      */
     abstract Integer getSuffixKeep(T annotation);
 
     /**
-     * 替换符
+     * 替换符。
      *
      * @param annotation 注解信息
      * @return 替换符
+     * @since 1.0.0
      */
     abstract String getReplacer(T annotation);
 

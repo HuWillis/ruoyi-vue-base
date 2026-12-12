@@ -46,30 +46,66 @@ import static com.ruoyi.workflow.engine.enums.BpmnModelConstants.START_USER_NODE
 import static com.ruoyi.workflow.engine.util.BpmnModelUtils.*;
 
 /**
- * 流程任务实例【读】Service 实现类
+ * 流程任务实例【读】Service 实现类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @Service
 public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
 
+    /**
+     * 任务服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TaskService taskService;
+    /**
+     * 查询历史流程实例和任务记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private HistoryService historyService;
+    /**
+     * 访问流程引擎的管理与作业接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private ManagementService managementService;
 
+    /**
+     * 流程定义接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessDefinitionService bpmProcessDefinitionService;
+    /**
+     * 流程模型接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmModelService modelService;
+    /**
+     * 动态表单服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmFormService formService;
 
     // ========== Query 查询相关方法 ==========
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<Task> getTaskTodoPage(Long userId, BpmTaskPageReqVO pageVO) {
         TaskQuery taskQuery = taskService.createTaskQuery()
@@ -102,6 +138,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         return new PageResult<>(tasks, count);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmTaskRespVO getTodoTask(Long userId, String taskId, String processInstanceId) {
         // 1.1 获取指定的用户待办任务
@@ -137,12 +178,13 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
     }
 
     /**
-     * 获得用户指定 taskId 任务编号的“待办”（未审批、且可审核）的任务
+     * 获取用户指定 taskId 任务编号的“待办”（未审批、且可审核）的任务。
      *
-     * @param userId            用户编号
-     * @param taskId            任务编号
+     * @param userId 用户编号
+     * @param taskId 任务编号
      * @param processInstanceId 流程编号
      * @return 任务
+     * @since 1.0.0
      */
     private Task getMyTodoTask(Long userId, String taskId, String processInstanceId) {
         if (StrUtil.isEmpty(taskId)) {
@@ -167,11 +209,12 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
     }
 
     /**
-     * 获得用户指定 processInstanceId 流程编号下的首个“待办”（未审批、且可审核）的任务
+     * 获取用户指定 processInstanceId 流程编号下的首个“待办”（未审批、且可审核）的任务。
      *
-     * @param userId            用户编号
+     * @param userId 用户编号
      * @param processInstanceId 流程编号
      * @return 任务
+     * @since 1.0.0
      */
     private Task getMyFirstTodoTask(Long userId, String processInstanceId) {
         if (processInstanceId == null) {
@@ -196,6 +239,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Task getRevisionTask(Long userId, String processInstanceId, String taskId) {
         if (StrUtil.isAllEmpty(processInstanceId, taskId)) {
@@ -212,6 +260,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         return CollUtil.getFirst(taskQuery.orderByTaskCreateTime().asc().orderByTaskId().asc().list());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<Task> getRevisionTaskPage(Long userId, BpmTaskPageReqVO pageVO) {
         TaskQuery taskQuery = buildRevisionTaskQuery(userId)
@@ -226,12 +279,14 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
     }
 
     /**
-     * 构建指定用户的退回修改中（WAIT_REVISION）的任务查询
+     * 构建指定用户的退回修改中（WAIT_REVISION）的任务查询。
+     *
      * <p>
      * 修改人记录在任务变量中，而不是 assignee（仍然是审批人），所以按任务变量查询，并限定当前租户
      *
      * @param userId 用户编号，即修改人
      * @return 任务查询
+     * @since 1.0.0
      */
     private TaskQuery buildRevisionTaskQuery(Long userId) {
         return taskService.createTaskQuery()
@@ -242,6 +297,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
                 .includeTaskLocalVariables();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<HistoricTaskInstance> getTaskDonePage(Long userId, BpmTaskPageReqVO pageVO) {
         HistoricTaskInstanceQuery taskQuery = historyService.createHistoricTaskInstanceQuery()
@@ -273,6 +333,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         return new PageResult<>(tasks, count);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<HistoricTaskInstance> getTaskPage(Long userId, BpmTaskPageReqVO pageVO) {
         HistoricTaskInstanceQuery taskQuery = historyService.createHistoricTaskInstanceQuery()
@@ -299,6 +364,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         return new PageResult<>(tasks, count);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<Task> getTasksByProcessInstanceIds(List<String> processInstanceIds) {
         if (CollUtil.isEmpty(processInstanceIds)) {
@@ -307,6 +377,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         return taskService.createTaskQuery().processInstanceIdIn(processInstanceIds).list();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<HistoricTaskInstance> getTaskListByProcessInstanceId(String processInstanceId, Boolean asc) {
         HistoricTaskInstanceQuery query = historyService.createHistoricTaskInstanceQuery()
@@ -320,6 +395,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         return query.list();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Task validateTask(Long userId, String taskId) {
         Task task = validateTaskExists(taskId);
@@ -351,6 +431,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         return task;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Task validateTaskExists(String id) {
         Task task = getTask(id);
@@ -360,16 +445,31 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         return task;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Task getTask(String id) {
         return taskService.createTaskQuery().taskId(id).includeTaskLocalVariables().singleResult();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public HistoricTaskInstance getHistoricTask(String id) {
         return historyService.createHistoricTaskInstanceQuery().taskId(id).includeTaskLocalVariables().singleResult();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<HistoricTaskInstance> getHistoricTasks(Collection<String> taskIds) {
         if (CollUtil.isEmpty(taskIds)) {
@@ -378,6 +478,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         return historyService.createHistoricTaskInstanceQuery().taskIds(taskIds).includeTaskLocalVariables().list();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<Task> getRunningTaskListByProcessInstanceId(String processInstanceId, Boolean assigned, String defineKey) {
         Assert.notNull(processInstanceId, "processInstanceId 不能为空");
@@ -394,6 +499,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         return taskQuery.list();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<UserTask> getUserTaskListByReturn(String id) {
         // 1.1 校验当前任务 task 存在
@@ -420,6 +530,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         return previousUserList;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public <T extends TaskInfo> List<T> getAllChildrenTaskListByParentTaskId(String parentTaskId, List<T> tasks) {
         if (CollUtil.isEmpty(tasks)) {
@@ -452,6 +567,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         return result;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<Task> getTaskListByParentTaskId(String parentTaskId) {
         String tableName = managementService.getTableName(TaskEntity.class);
@@ -460,17 +580,32 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         return taskService.createNativeTaskQuery().sql(sql).parameter("parentTaskId", parentTaskId).list();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<HistoricActivityInstance> getActivityListByProcessInstanceId(String processInstanceId) {
         return historyService.createHistoricActivityInstanceQuery().processInstanceId(processInstanceId)
                 .orderByHistoricActivityInstanceStartTime().asc().list();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<HistoricActivityInstance> getHistoricActivityListByExecutionId(String executionId) {
         return historyService.createHistoricActivityInstanceQuery().executionId(executionId).list();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<HistoricTaskInstance> getFinishedTaskListByProcessInstanceIdWithoutCancel(String processInstanceId) {
         return historyService.createHistoricTaskInstanceQuery()
@@ -482,6 +617,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
                 .orderByHistoricTaskInstanceStartTime().asc().list();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<Attachment> getAttachments(String processInstanceId, Set<String> taskIds, BpmAttachmentTypeEnum attachmentType) {
         List<Attachment> result = taskService.getProcessInstanceAttachments(processInstanceId);
@@ -495,11 +635,12 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
     }
 
     /**
-     * 判断指定用户，是否是当前任务的审批人
+     * 判断指定用户，是否是当前任务的审批人。
      *
      * @param userId 用户编号
-     * @param task   任务
+     * @param task 任务
      * @return 是否
+     * @since 1.0.0
      */
     static boolean isAssignUserTask(Long userId, Task task) {
         Long assignee = NumberUtil.parseLong(task.getAssignee(), null);
@@ -507,7 +648,8 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
     }
 
     /**
-     * 获得【加签】场景下，任务的拥有人：即等待中（WAIT）恢复审批的用户
+     * 获取【加签】场景下，任务的拥有人：即等待中（WAIT）恢复审批的用户。
+     *
      * <p>
      * 1. 被委派的任务向前加签时，等待人记录在 {@link BpmnVariableConstants#TASK_SIGN_WAIT_ASSIGNEE} 任务变量中，
      *    此时 owner 是委派人（仅用于归还），由等待人替代 owner
@@ -515,6 +657,7 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
      *
      * @param task 任务，需要包含任务变量
      * @return 用户编号
+     * @since 1.0.0
      */
     static String getSignTaskOwner(Task task) {
         String waitAssignee = (String) task.getTaskLocalVariables().get(BpmnVariableConstants.TASK_SIGN_WAIT_ASSIGNEE);
@@ -522,11 +665,12 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
     }
 
     /**
-     * 判断指定用户，是否是当前任务的审批人，或者加签等待中的拥有人
+     * 判断指定用户，是否是当前任务的审批人，或者加签等待中的拥有人。
      *
      * @param userId 用户编号
-     * @param task   任务
+     * @param task 任务
      * @return 是否
+     * @since 1.0.0
      */
     static boolean isSignTaskUser(Long userId, Task task) {
         return isAssignUserTask(userId, task)
@@ -534,11 +678,12 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
     }
 
     /**
-     * 判断指定用户，是否是当前任务的加签人
+     * 判断指定用户，是否是当前任务的加签人。
      *
      * @param userId 用户 Id
-     * @param task   任务
+     * @param task 任务
      * @return 是否
+     * @since 1.0.0
      */
     private boolean isAddSignUserTask(Long userId, Task task) {
         return BpmTaskSignTypeEnum.of(task.getScopeType()) != null
@@ -546,10 +691,11 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
     }
 
     /**
-     * 判断任务是否退回修改中（WAIT_REVISION）：等待修改人重新提交，审批人暂时不能处理
+     * 判断任务是否退回修改中（WAIT_REVISION）：等待修改人重新提交，审批人暂时不能处理。
      *
      * @param task 任务，需要包含任务变量
      * @return 是否
+     * @since 1.0.0
      */
     static boolean isWaitRevisionTask(TaskInfo task) {
         return BpmTaskStatusEnum.WAIT_REVISION.getStatus().equals(FlowableUtils.getTaskStatus(task));

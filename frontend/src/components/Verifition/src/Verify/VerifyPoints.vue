@@ -67,22 +67,51 @@ import { aesEncrypt } from './../utils/ase'
 import { getCode, reqCheck } from '@/api/login'
 import { getCurrentInstance, nextTick, onMounted, reactive, ref, toRefs } from 'vue'
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
-  //弹出式pop，固定fixed
+  /**
+   * 弹出式pop，固定fixed。
+   *
+   * @since 1.0.0
+   */
   mode: {
     type: String,
     default: 'fixed'
   },
+  /**
+   * 验证码类型。
+   *
+   * @since 1.0.0
+   */
   captchaType: {
     type: String
   },
-  //间隔
+  /**
+   * 间隔。
+   *
+   * @since 1.0.0
+   */
   vSpace: {
     type: Number,
     default: 5
   },
+  /**
+   * 图片尺寸。
+   *
+   * @since 1.0.0
+   */
   imgSize: {
     type: Object,
+    /**
+     * 为 imgSize 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 imgSize 时使用的值
+     * @since 1.0.0
+     */
     default() {
       return {
         width: '310px',
@@ -90,8 +119,19 @@ const props = defineProps({
       }
     }
   },
+  /**
+   * 滑动条尺寸。
+   *
+   * @since 1.0.0
+   */
   barSize: {
     type: Object,
+    /**
+     * 为 barSize 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 barSize 时使用的值
+     * @since 1.0.0
+     */
     default() {
       return {
         width: '310px',
@@ -125,6 +165,11 @@ let secretKey = ref(''), //后端返回的ase加密秘钥
   showRefresh = ref(true),
   bindingClick = ref(true)
 
+/**
+ * 初始化当前组件所需的数据。
+ *
+ * @since 1.0.0
+ */
 const init = () => {
   //加载页面
   fontPos.splice(0, fontPos.length)
@@ -148,6 +193,12 @@ onMounted(() => {
   }
 })
 const canvas = ref(null)
+/**
+ * 处理流程画布的点击事件。
+ *
+ * @param e - 触发操作的事件
+ * @since 1.0.0
+ */
 const canvasClick = (e) => {
   checkPosArr.push(getMousePos(canvas, e))
   if (num.value == checkNum.value) {
@@ -199,17 +250,35 @@ const canvasClick = (e) => {
     num.value = createPoint(getMousePos(canvas, e))
   }
 }
-//获取坐标
+/**
+ * 获取坐标。
+ *
+ * @param obj - 待处理对象
+ * @param e - 触发操作的事件
+ * @returns 坐标
+ * @since 1.0.0
+ */
 const getMousePos = function (obj, e) {
   var x = e.offsetX
   var y = e.offsetY
   return { x, y }
 }
-//创建坐标点
+/**
+ * 创建坐标点。
+ *
+ * @param pos - 目标位置
+ * @returns 创建的坐标点
+ * @since 1.0.0
+ */
 const createPoint = function (pos) {
   tempPoints.push(Object.assign({}, pos))
   return num.value + 1
 }
+/**
+ * 重新加载当前数据。
+ *
+ * @since 1.0.0
+ */
 const refresh = async function () {
   tempPoints.splice(0, tempPoints.length)
   barAreaColor.value = '#000'
@@ -222,7 +291,11 @@ const refresh = async function () {
   showRefresh.value = true
 }
 
-// 请求背景图片和验证图片
+/**
+ * 请求背景图片和验证图片。
+ *
+ * @since 1.0.0
+ */
 const getPictrue = async () => {
   let data = {
     captchaType: captchaType.value
@@ -238,7 +311,14 @@ const getPictrue = async () => {
     text.value = res.repMsg
   }
 }
-//坐标转换函数
+/**
+ * 坐标转换函数。
+ *
+ * @param pointArr - 坐标点集合
+ * @param imgSize - 图片尺寸
+ * @returns 组装后的配置对象
+ * @since 1.0.0
+ */
 const pointTransfrom = function (pointArr, imgSize) {
   var newPointArr = pointArr.map((p) => {
     let x = Math.round((310 * p.x) / parseInt(imgSize.imgWidth))

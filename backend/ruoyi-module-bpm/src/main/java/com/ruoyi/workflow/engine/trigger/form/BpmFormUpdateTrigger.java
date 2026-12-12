@@ -18,24 +18,45 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * BPM 更新流程表单触发器
+ * BPM 更新流程表单触发器。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Component
 @Slf4j
 public class BpmFormUpdateTrigger implements BpmTrigger {
 
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryService processInstanceQueryService;
+    /**
+     * 流程实例变更服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceUpdateService processInstanceUpdateService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmTriggerTypeEnum getType() {
         return BpmTriggerTypeEnum.FORM_UPDATE;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void execute(String processInstanceId, String param) {
         // 1. 解析更新流程表单配置

@@ -61,38 +61,87 @@ import static com.ruoyi.workflow.engine.enums.BpmnModelConstants.USER_TASK_TIMEO
 import static com.ruoyi.workflow.engine.util.BpmnModelUtils.parseCandidateStrategy;
 
 /**
- * 流程模型实现：主要进行 Flowable {@link Model} 的维护
+ * 流程模型实现：主要进行 Flowable {@link Model} 的维护。
  *
- * @author yunlongn
- * @author 芋道源码
- * @author jason
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class BpmModelServiceImpl implements BpmModelService {
 
+    /**
+     * 管理流程模型、流程定义与部署记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RepositoryService repositoryService;
+    /**
+     * 流程定义接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessDefinitionService processDefinitionService;
+    /**
+     * 动态表单服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmFormService bpmFormService;
 
+    /**
+     * 根据节点配置选择候选人计算策略。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmTaskCandidateInvoker taskCandidateInvoker;
 
+    /**
+     * 查询历史流程实例和任务记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private HistoryService historyService;
+    /**
+     * 查询和操作运行中的流程实例。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RuntimeService runtimeService;
+    /**
+     * 任务服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private TaskService taskService;
+    /**
+     * 流程抄送服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceCopyService processInstanceCopyService;
+    /**
+     * 校验器。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private Validator validator;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<Model> getModelList(String name) {
         ModelQuery modelQuery = repositoryService.createModelQuery();
@@ -103,6 +152,11 @@ public class BpmModelServiceImpl implements BpmModelService {
         return modelQuery.list();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long getModelCountByCategory(String category) {
         return repositoryService.createModelQuery()
@@ -111,6 +165,11 @@ public class BpmModelServiceImpl implements BpmModelService {
                 .count();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String createModel(@Valid BpmModelSaveReqVO createReqVO) {
@@ -134,6 +193,11 @@ public class BpmModelServiceImpl implements BpmModelService {
         return model.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String importModel(@Valid BpmModelSaveReqVO reqVO) {
@@ -157,6 +221,11 @@ public class BpmModelServiceImpl implements BpmModelService {
         return model.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmModelSaveReqVO exportModel(String id) {
         Model model = validateModelExists(id);
@@ -170,6 +239,11 @@ public class BpmModelServiceImpl implements BpmModelService {
         return result;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class) // 因为进行多个操作，所以开启事务
     public void updateModel(Long userId, BpmModelSaveReqVO updateReqVO) {
@@ -184,10 +258,11 @@ public class BpmModelServiceImpl implements BpmModelService {
     }
 
     /**
-     * 保存模型的基本信息、流程图
+     * 保存模型的基本信息、流程图。
      *
      * @param model 模型
      * @param saveReqVO 保存信息
+     * @since 1.0.0
      */
     private void saveModel(Model model, BpmModelSaveReqVO saveReqVO) {
         // 0. 校验 SIMPLE 模型
@@ -215,6 +290,11 @@ public class BpmModelServiceImpl implements BpmModelService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateModelSortBatch(Long userId, List<String> ids) {
@@ -243,6 +323,13 @@ public class BpmModelServiceImpl implements BpmModelService {
         }
     }
 
+    /**
+     * 校验模型是否存在。
+     *
+     * @param id 编号
+     * @return 校验通过的流程模型
+     * @since 1.0.0
+     */
     private Model validateModelExists(String id) {
         Model model = repositoryService.createModelQuery()
                 .modelId(id).modelTenantId(FlowableUtils.getTenantId()).singleResult();
@@ -253,11 +340,12 @@ public class BpmModelServiceImpl implements BpmModelService {
     }
 
     /**
-     * 校验是否有流程模型的管理权限
+     * 校验是否有流程模型的管理权限。
      *
-     * @param id     流程模型编号
+     * @param id 流程模型编号
      * @param userId 用户编号
      * @return 流程模型
+     * @since 1.0.0
      */
     private Model validateModelManager(String id, Long userId) {
         Model model = validateModelExists(id);
@@ -268,6 +356,11 @@ public class BpmModelServiceImpl implements BpmModelService {
         return model;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class) // 因为进行多个操作，所以开启事务
     public void deployModel(Long userId, String id) {
@@ -302,6 +395,13 @@ public class BpmModelServiceImpl implements BpmModelService {
         repositoryService.saveModel(model);
     }
 
+    /**
+     * 校验BPMN流程定义文本。
+     *
+     * @param bpmnBytes BPMN字节数组
+     * @param type 类型
+     * @since 1.0.0
+     */
     private void validateBpmnXml(byte[] bpmnBytes, Integer type) {
         BpmnModel bpmnModel = BpmnModelUtils.getBpmnModel(bpmnBytes);
         if (bpmnModel == null) {
@@ -337,6 +437,11 @@ public class BpmModelServiceImpl implements BpmModelService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteModel(Long userId, String id) {
@@ -349,6 +454,11 @@ public class BpmModelServiceImpl implements BpmModelService {
         updateProcessDefinitionSuspended(model.getDeploymentId());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void cleanModel(Long userId, String id) {
         // 1. 校验流程模型存在
@@ -377,6 +487,11 @@ public class BpmModelServiceImpl implements BpmModelService {
         tasks.forEach(task -> taskService.deleteTask(task.getId(),BpmReasonEnum.CANCEL_BY_PROCESS_CLEAN.getReason()));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateModelState(Long userId, String id, Integer state) {
         // 1.1 校验流程模型存在
@@ -392,11 +507,21 @@ public class BpmModelServiceImpl implements BpmModelService {
         processDefinitionService.updateProcessDefinitionState(definition.getId(), state);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmnModel getBpmnModelByDefinitionId(String processDefinitionId) {
         return repositoryService.getBpmnModel(processDefinitionId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public BpmSimpleModelNodeVO getSimpleModel(String modelId) {
         Model model = validateModelExists(modelId);
@@ -405,6 +530,11 @@ public class BpmModelServiceImpl implements BpmModelService {
         return JsonUtils.parseObject(json, BpmSimpleModelNodeVO.class);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateSimpleModel(Long userId, BpmSimpleModelUpdateReqVO reqVO) {
         // 1. 校验流程模型存在
@@ -421,13 +551,15 @@ public class BpmModelServiceImpl implements BpmModelService {
     }
 
     /**
-     * 校验 SIMPLE 模型的审批超时【自动跳转】，与实际部署的流程图一致
+     * 校验 SIMPLE 模型的审批超时【自动跳转】，与实际部署的流程图一致。
+     *
      * <p>
-     * 为什么需要校验？流程图可以单独修改（例如说，/update-bpmn 接口），只校验 SIMPLE 模型时，流程图中可能多出、缺少、或者替换了跳转的目标节点。
+     * 为什么需要校验？流程图可以单独修改（例如，/update-bpmn 接口），只校验 SIMPLE 模型时，流程图中可能多出、缺少、或者替换了跳转的目标节点。
      * 所以，比较两者中【开启自动跳转的节点 - 跳转的目标节点】是否一致，并校验流程图中两个节点实际存在、可以跳转，不比较流程图的其它内容
      *
-     * @param bpmnModel   实际部署的流程图
+     * @param bpmnModel 实际部署的流程图
      * @param simpleModel SIMPLE 模型
+     * @since 1.0.0
      */
     private void validateSimpleModelTimeoutJumpMatch(BpmnModel bpmnModel, BpmSimpleModelNodeVO simpleModel) {
         // 1. SIMPLE 模型中，开启自动跳转的节点
@@ -463,7 +595,11 @@ public class BpmModelServiceImpl implements BpmModelService {
     }
 
     /**
-     * 获得流程图中，超时执行动作为【自动跳转】的用户任务超时边界事件，包括嵌入式子流程中的
+     * 获取流程图中，超时执行动作为【自动跳转】的用户任务超时边界事件，包括嵌入式子流程中的。
+     *
+     * @param bpmnModel BPMN模型
+     * @return 匹配记录列表
+     * @since 1.0.0
      */
     private static List<BoundaryEvent> getTimeoutJumpBoundaryEvents(BpmnModel bpmnModel) {
         return bpmnModel.getProcesses().stream()
@@ -476,9 +612,14 @@ public class BpmModelServiceImpl implements BpmModelService {
     }
 
     /**
-     * 判断流程图中的节点，是否为人工审批的用户任务，可以作为审批超时【自动跳转】的当前节点、目标节点
+     * 判断流程图中的节点，是否为人工审批的用户任务，可以作为审批超时【自动跳转】的当前节点、目标节点。
+     *
      * <p>
      * 特殊：办理节点也是人工审批的用户任务，通过节点类型区分，所以需要是审批节点
+     *
+     * @param element 当前元素
+     * @return 流程图中的节点，为人工审批的用户任务，可以作为审批超时【自动跳转】的当前节点、目标节点时为 true，否则为 false
+     * @since 1.0.0
      */
     private static boolean isTimeoutJumpUserTask(FlowElement element) {
         return element instanceof UserTask
@@ -486,17 +627,26 @@ public class BpmModelServiceImpl implements BpmModelService {
                 && ObjUtil.equal(BpmSimpleModelNodeTypeEnum.APPROVE_NODE.getType(), BpmnModelUtils.parseNodeType(element));
     }
 
+    /**
+     * 读取边界事件所依附节点的名称。
+     *
+     * @param boundaryEvent 边界事件
+     * @return 边界事件所依附节点的名称
+     * @since 1.0.0
+     */
     private static String getAttachedToName(BoundaryEvent boundaryEvent) {
         return boundaryEvent.getAttachedToRef() != null && StrUtil.isNotEmpty(boundaryEvent.getAttachedToRef().getName())
                 ? boundaryEvent.getAttachedToRef().getName() : boundaryEvent.getAttachedToRefId();
     }
 
     /**
-     * 校验 SIMPLE 模型的配置
+     * 校验 SIMPLE 模型的配置。
+     *
      * <p>
      * 目前只校验审批超时【自动跳转】的目标节点，范围见 {@link SimpleModelUtils#isValidTimeoutJump}
      *
      * @param simpleModel SIMPLE 模型
+     * @since 1.0.0
      */
     private void validateSimpleModel(BpmSimpleModelNodeVO simpleModel) {
         if (simpleModel == null) {
@@ -509,12 +659,14 @@ public class BpmModelServiceImpl implements BpmModelService {
     }
 
     /**
-     * 校验 SIMPLE 模型所有节点的操作按钮，例如说按钮类型编号
+     * 校验 SIMPLE 模型所有节点的操作按钮，例如说按钮类型编号。
+     *
      * <p>
      * 为什么需要遍历？请求参数只级联校验到根节点的按钮，子节点（childNode、conditionNodes）未级联校验，避免一并校验节点的其它约束。
      * 所以，遍历所有节点，只按 {@link BpmSimpleModelNodeVO.OperationButtonSetting} 自身的约束校验
      *
      * @param simpleModel SIMPLE 模型
+     * @since 1.0.0
      */
     private void validateSimpleModelButtons(BpmSimpleModelNodeVO simpleModel) {
         List<BpmSimpleModelNodeVO.OperationButtonSetting> buttons = new ArrayList<>();
@@ -524,10 +676,11 @@ public class BpmModelServiceImpl implements BpmModelService {
     }
 
     /**
-     * 校验流程表单已配置
+     * 校验流程表单已配置。
      *
      * @param metaInfo 流程模型元数据
      * @return 表单配置
+     * @since 1.0.0
      */
     private BpmFormDO validateFormConfig(BpmModelMetaInfoVO metaInfo) {
         if (metaInfo == null || metaInfo.getFormType() == null) {
@@ -552,6 +705,11 @@ public class BpmModelServiceImpl implements BpmModelService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateModelBpmnXml(String id, String bpmnXml) {
         if (StrUtil.isEmpty(bpmnXml)) {
@@ -560,6 +718,13 @@ public class BpmModelServiceImpl implements BpmModelService {
         repositoryService.addModelEditorSource(id, StrUtil.utf8Bytes(bpmnXml));
     }
 
+    /**
+     * 获取模型精简JSON。
+     *
+     * @param id 编号
+     * @return 模型精简JSON，未匹配时为 null
+     * @since 1.0.0
+     */
     @SuppressWarnings("JavaExistingMethodCanBeUsed")
     private String getModelSimpleJson(String id) {
         byte[] bytes = repositoryService.getModelEditorSourceExtra(id);
@@ -569,6 +734,13 @@ public class BpmModelServiceImpl implements BpmModelService {
         return StrUtil.utf8Str(bytes);
     }
 
+    /**
+     * 更新模型精简JSON。
+     *
+     * @param id 编号
+     * @param node 管理端仿钉钉流程设计模型节点
+     * @since 1.0.0
+     */
     private void updateModelSimpleJson(String id, BpmSimpleModelNodeVO node) {
         if (node == null) {
             return;
@@ -578,11 +750,13 @@ public class BpmModelServiceImpl implements BpmModelService {
     }
 
     /**
-     * 挂起 deploymentId 对应的流程定义
+     * 挂起 deploymentId 对应的流程定义。
+     *
      * <p>
      * 注意：这里一个 deploymentId 只关联一个流程定义
      *
      * @param deploymentId 流程发布Id
+     * @since 1.0.0
      */
     private void updateProcessDefinitionSuspended(String deploymentId) {
         if (StrUtil.isEmpty(deploymentId)) {
@@ -596,18 +770,35 @@ public class BpmModelServiceImpl implements BpmModelService {
                 SuspensionState.SUSPENDED.getStateCode());
     }
 
+    /**
+     * 按模型标识查询流程模型。
+     *
+     * @param key 键
+     * @return 标识匹配的流程模型
+     * @since 1.0.0
+     */
     private Model getModelByKey(String key) {
         return repositoryService.createModelQuery()
                 .modelTenantId(FlowableUtils.getTenantId())
                 .modelKey(key).singleResult();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Model getModel(String id) {
         return repositoryService.createModelQuery()
                 .modelId(id).modelTenantId(FlowableUtils.getTenantId()).singleResult();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public byte[] getModelBpmnXML(String id) {
         return repositoryService.getModelEditorSource(id);

@@ -43,10 +43,25 @@ const getShow = computed(() => unref(getLoginState) === LoginStateEnum.QR_CODE)
 const route = useRoute()
 const router = useRouter()
 const qrcode = ref<AuthQrcodeCreateRespVO>()
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
 const loading = ref(false)
 const error = ref('')
+/**
+ * 停止定时轮询。
+ *
+ * @since 1.0.0
+ */
 let stopPolling = () => {}
 
+/**
+ * 创建二维码。
+ *
+ * @since 1.0.0
+ */
 const createQrcode = async () => {
   stopPolling()
   let stopped = false

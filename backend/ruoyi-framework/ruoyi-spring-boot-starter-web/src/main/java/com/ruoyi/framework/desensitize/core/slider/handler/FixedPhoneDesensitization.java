@@ -5,20 +5,36 @@ import com.ruoyi.framework.desensitize.core.slider.annotation.FixedPhoneDesensit
 /**
  * {@link FixedPhoneDesensitize} 的脱敏处理器
  *
- * @author gaibu
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class FixedPhoneDesensitization extends AbstractSliderDesensitizationHandler<FixedPhoneDesensitize> {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     Integer getPrefixKeep(FixedPhoneDesensitize annotation) {
         return annotation.prefixKeep();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     Integer getSuffixKeep(FixedPhoneDesensitize annotation) {
         return annotation.suffixKeep();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     String getReplacer(FixedPhoneDesensitize annotation) {
         return annotation.replacer();

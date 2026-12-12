@@ -22,78 +22,105 @@ import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.PROCESS_EXP
 /**
  * {@link BpmProcessExpressionServiceImpl} 的单元测试类
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Import(BpmProcessExpressionServiceImpl.class)
 public class BpmProcessExpressionServiceImplTest extends BaseDbUnitTest {
 
+    /**
+     * 流程表达式服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessExpressionServiceImpl processExpressionService;
+    /**
+     * BPM 流程表达式数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessExpressionMapper processExpressionMapper;
 
+    /**
+     * 验证 createProcessExpression 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateProcessExpression_success() {
-        // 准备参数
         BpmProcessExpressionSaveReqVO reqVO = RandomUtils.randomPojo(BpmProcessExpressionSaveReqVO.class)
                 .setId(null);
 
-        // 调用
         Long expressionId = processExpressionService.createProcessExpression(reqVO);
-        // 断言
         Assertions.assertNotNull(expressionId);
         AssertUtils.assertPojoEquals(reqVO, processExpressionMapper.selectById(expressionId), "id");
     }
 
+    /**
+     * 验证 updateProcessExpression 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateProcessExpression_success() {
-        // 准备参数
         BpmProcessExpressionDO dbExpression = RandomUtils.randomPojo(BpmProcessExpressionDO.class);
         processExpressionMapper.insert(dbExpression);
         BpmProcessExpressionSaveReqVO reqVO = RandomUtils.randomPojo(BpmProcessExpressionSaveReqVO.class)
                 .setId(dbExpression.getId());
 
-        // 调用
         processExpressionService.updateProcessExpression(reqVO);
-        // 断言
         AssertUtils.assertPojoEquals(reqVO, processExpressionMapper.selectById(dbExpression.getId()));
     }
 
+    /**
+     * 验证 updateProcessExpression 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateProcessExpression_notExists() {
-        // 准备参数
         BpmProcessExpressionSaveReqVO reqVO = RandomUtils.randomPojo(BpmProcessExpressionSaveReqVO.class);
 
-        // 调用，并断言异常
         AssertUtils.assertServiceException(() -> processExpressionService.updateProcessExpression(reqVO),
                 PROCESS_EXPRESSION_NOT_EXISTS);
     }
 
+    /**
+     * 验证 deleteProcessExpression 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteProcessExpression_success() {
-        // 准备参数
         BpmProcessExpressionDO dbExpression = RandomUtils.randomPojo(BpmProcessExpressionDO.class);
         processExpressionMapper.insert(dbExpression);
 
-        // 调用
         processExpressionService.deleteProcessExpression(dbExpression.getId());
-        // 断言
         Assertions.assertNull(processExpressionMapper.selectById(dbExpression.getId()));
     }
 
+    /**
+     * 验证 deleteProcessExpression 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteProcessExpression_notExists() {
-        // 准备参数
         Long id = RandomUtils.randomLongId();
 
-        // 调用，并断言异常
         AssertUtils.assertServiceException(() -> processExpressionService.deleteProcessExpression(id),
                 PROCESS_EXPRESSION_NOT_EXISTS);
     }
 
+    /**
+     * 逐项核对 getProcessExpressionPage 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetProcessExpressionPage() {
-        // 准备参数
         BpmProcessExpressionDO dbExpression = RandomUtils.randomPojo(BpmProcessExpressionDO.class, o -> {
             o.setName("请假审批");
             o.setStatus(CommonStatusEnum.ENABLE.getStatus());
@@ -108,9 +135,7 @@ public class BpmProcessExpressionServiceImplTest extends BaseDbUnitTest {
         reqVO.setStatus(CommonStatusEnum.ENABLE.getStatus());
         reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
 
-        // 调用
         PageResult<BpmProcessExpressionDO> pageResult = processExpressionService.getProcessExpressionPage(reqVO);
-        // 断言
         Assertions.assertEquals(1, pageResult.getTotal());
         AssertUtils.assertPojoEquals(dbExpression, pageResult.getList().get(0));
     }

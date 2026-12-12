@@ -44,7 +44,7 @@ import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 /**
- * 提供给外部应用调用为主
+ * 管理端OAuth2.0 授权接口。
  *
  * 一般来说，管理后台的 /system-api/* 是不直接提供给外部应用使用，主要是外部应用能够访问的数据与接口是有限的，而管理后台的 RBAC 无法很好的控制。
  * 参考大量的开放平台，都是独立的一套 OpenAPI，对应到【本系统】就是在 Controller 下新建 open 包，实现 /open-api/* 接口，然后通过 scope 进行控制。
@@ -53,7 +53,8 @@ import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getL
  * 考虑到【本系统】暂时不想做的过于复杂，默认只有获取到 access token 之后，可以访问【本系统】管理后台的 /system-api/* 所有接口，除非手动添加 scope 控制。
  * scope 的使用示例，可见 {@link OAuth2UserController} 类
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Tag(name = "管理后台 - OAuth2.0 授权")
 @RestController("OAuth2OpenController")
@@ -62,17 +63,37 @@ import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getL
 @Slf4j
 public class AdminOAuth2OpenController {
 
+    /**
+     * OAuth2 授权服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2GrantService oauth2GrantService;
+    /**
+     * OAuth2 客户端服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2ClientService oauth2ClientService;
+    /**
+     * OAuth2 审批服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2ApproveService oauth2ApproveService;
+    /**
+     * OAuth2 令牌服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2TokenService oauth2TokenService;
 
     /**
-     * 对应 Spring Security OAuth 的 TokenEndpoint 类的 postAccessToken 方法
+     * 对应 Spring Security OAuth 的 TokenEndpoint 类的 postAccessToken 方法。
      *
      * 授权码 authorization_code 模式时：code + redirectUri + state 参数
      * 密码 password 模式时：username + password + scope 参数
@@ -81,6 +102,18 @@ public class AdminOAuth2OpenController {
      * 简化 implicit 模式时：不支持
      *
      * 注意，默认需要传递 client_id + client_secret 参数
+     *
+     * @param request 当前 HTTP 请求
+     * @param grantType 授权类型
+     * @param code 授权范围
+     * @param redirectUri 授权后跳转地址
+     * @param state 状态
+     * @param username 用户账号
+     * @param password 密码
+     * @param scope 范围
+     * @param refreshToken 刷新令牌
+     * @return 管理端【开放接口】访问令牌
+     * @since 1.0.0
      */
     @PostMapping("/token")
     @PermitAll
@@ -143,6 +176,14 @@ public class AdminOAuth2OpenController {
         return success(OAuth2OpenConvert.INSTANCE.convert(accessTokenDO));
     }
 
+    /**
+     * 删除访问令牌。
+     *
+     * @param request 当前 HTTP 请求
+     * @param token 访问令牌
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
+     */
     @DeleteMapping("/token")
     @PermitAll
     @Operation(summary = "删除访问令牌")
@@ -159,7 +200,12 @@ public class AdminOAuth2OpenController {
     }
 
     /**
-     * 对应 Spring Security OAuth 的 CheckTokenEndpoint 类的 checkToken 方法
+     * 对应 Spring Security OAuth 的 CheckTokenEndpoint 类的 checkToken 方法。
+     *
+     * @param request 当前 HTTP 请求
+     * @param token 访问令牌
+     * @return 管理端【开放接口】校验令牌
+     * @since 1.0.0
      */
     @PostMapping("/check-token")
     @PermitAll
@@ -179,7 +225,11 @@ public class AdminOAuth2OpenController {
     }
 
     /**
-     * 对应 Spring Security OAuth 的 AuthorizationEndpoint 类的 authorize 方法
+     * 对应 Spring Security OAuth 的 AuthorizationEndpoint 类的 authorize 方法。
+     *
+     * @param clientId 客户端编号
+     * @return 管理端授权页的信息
+     * @since 1.0.0
      */
     @GetMapping("/authorize")
     @Operation(summary = "获得授权信息", description = "适合 code 授权码模式，或者 implicit 简化模式；在 sso.vue 单点登录界面被【获取】调用")
@@ -196,7 +246,7 @@ public class AdminOAuth2OpenController {
     }
 
     /**
-     * 对应 Spring Security OAuth 的 AuthorizationEndpoint 类的 approveOrDeny 方法
+     * 对应 Spring Security OAuth 的 AuthorizationEndpoint 类的 approveOrDeny 方法。
      *
      * 场景一：【自动授权 autoApprove = true】
      *      刚进入 sso.vue 界面，调用该接口，用户历史已经给该应用做过对应的授权，或者 OAuth2Client 支持该 scope 的自动授权
@@ -204,6 +254,15 @@ public class AdminOAuth2OpenController {
      *      在 sso.vue 界面，用户选择好 scope 授权范围，调用该接口，进行授权。此时，approved 为 true 或者 false
      *
      * 因为前后端分离，Axios 无法很好的处理 302 重定向，所以和 Spring Security OAuth 略有不同，返回结果是重定向的 URL，剩余交给前端处理
+     *
+     * @param responseType 响应类型
+     * @param clientId 客户端标识
+     * @param scope 授权范围
+     * @param redirectUri 授权后跳转地址
+     * @param autoApprove 自动审批
+     * @param state 状态
+     * @return 查询结果，未匹配时响应数据为 null
+     * @since 1.0.0
      */
     @PostMapping("/authorize")
     @Operation(summary = "申请授权", description = "适合 code 授权码模式，或者 implicit 简化模式；在 sso.vue 单点登录界面被【提交】调用")
@@ -255,6 +314,13 @@ public class AdminOAuth2OpenController {
         return success(getImplicitGrantRedirect(getLoginUserId(), client, approveScopes, redirectUri, state));
     }
 
+    /**
+     * 获取 GrantTypeEnum 的值。
+     *
+     * @param responseType 响应类型
+     * @return GrantTypeEnum 的值
+     * @since 1.0.0
+     */
     private static OAuth2GrantTypeEnum getGrantTypeEnum(String responseType) {
         if (StrUtil.equals(responseType, "code")) {
             return OAuth2GrantTypeEnum.AUTHORIZATION_CODE;
@@ -265,6 +331,17 @@ public class AdminOAuth2OpenController {
         throw exception0(BAD_REQUEST.getCode(), "response_type 参数值只允许 code 和 token");
     }
 
+    /**
+     * 获取 ImplicitGrantRedirect 的值。
+     *
+     * @param userId 用户编号
+     * @param client OAuth2 客户端持久化对象
+     * @param scopes 授权范围
+     * @param redirectUri 授权后跳转地址
+     * @param state 状态
+     * @return ImplicitGrantRedirect 的值
+     * @since 1.0.0
+     */
     private String getImplicitGrantRedirect(Long userId, OAuth2ClientDO client,
                                             List<String> scopes, String redirectUri, String state) {
         // 1. 创建 access token 访问令牌
@@ -276,6 +353,17 @@ public class AdminOAuth2OpenController {
                 scopes, JsonUtils.parseObject(client.getAdditionalInformation(), Map.class));
     }
 
+    /**
+     * 获取 AuthorizationCodeRedirect 的值。
+     *
+     * @param userId 用户编号
+     * @param client OAuth2 客户端持久化对象
+     * @param scopes 授权范围
+     * @param redirectUri 授权后跳转地址
+     * @param state 状态
+     * @return AuthorizationCodeRedirect 的值
+     * @since 1.0.0
+     */
     private String getAuthorizationCodeRedirect(Long userId, OAuth2ClientDO client,
                                                 List<String> scopes, String redirectUri, String state) {
         // 1. 创建 code 授权码
@@ -285,10 +373,23 @@ public class AdminOAuth2OpenController {
         return OAuth2Utils.buildAuthorizationCodeRedirectUri(redirectUri, authorizationCode, state);
     }
 
+    /**
+     * 获取用户类型。
+     *
+     * @return 用户类型
+     * @since 1.0.0
+     */
     private Integer getUserType() {
         return UserTypeEnum.ADMIN.getValue();
     }
 
+    /**
+     * 解析HTTP基本认证中的客户端信息。
+     *
+     * @param request 当前 HTTP 请求
+     * @return 解析出的客户端标识和凭证
+     * @since 1.0.0
+     */
     private String[] obtainBasicAuthorization(HttpServletRequest request) {
         String[] clientIdAndSecret = HttpUtils.obtainBasicAuthorization(request);
         if (ArrayUtil.isEmpty(clientIdAndSecret) || clientIdAndSecret.length != 2) {

@@ -27,7 +27,7 @@ import java.util.Arrays;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 远程文件客户端文件流读写的集成测试
+ * 远程文件客户端文件流读写的集成测试。
  *
  * 通过 {@code -Dinfra.file.integration=true} 开启，复用以下 FTP、SFTP 和 S3 测试服务
  *
@@ -41,16 +41,43 @@ import static org.junit.jupiter.api.Assertions.*;
  *   minio/minio server /data --address :9000
  * }</pre>
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @EnabledIfSystemProperty(named = "infra.file.integration", matches = "true")
 public class RemoteFileClientStreamIntegrationTest {
 
+    /**
+     * 集成测试连接的服务主机。
+     *
+     * @since 1.0.0
+     */
     private static final String HOST = "127.0.0.1";
+    /**
+     * 用户名。
+     *
+     * @since 1.0.0
+     */
     private static final String USERNAME = "cms";
+    /**
+     * 密码。
+     *
+     * @since 1.0.0
+     */
     private static final String PASSWORD = "cms-pass";
+    /**
+     * 测试文件使用的对象存储桶。
+     *
+     * @since 1.0.0
+     */
     private static final String S3_BUCKET = "infra-file-client-test";
 
+    /**
+     * 验证 init 的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testFtp() throws Exception {
         FtpFileClientConfig config = new FtpFileClientConfig().setBasePath("/infra")
@@ -62,6 +89,13 @@ public class RemoteFileClientStreamIntegrationTest {
         executeFtpMissingOperations(client);
     }
 
+    /**
+     * 验证远程文件缺失时FTP操作的结果。
+     *
+     * @param client 客户端
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     private static void executeFtpMissingOperations(FtpFileClient client) throws Exception {
         // 准备：已存在的目录中放一个文件
         String directory = "missing-" + IdUtil.fastSimpleUUID();
@@ -83,6 +117,12 @@ public class RemoteFileClientStreamIntegrationTest {
         }
     }
 
+    /**
+     * 验证 init 的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testSftp() throws Exception {
         SftpFileClientConfig config = new SftpFileClientConfig().setBasePath("/upload/infra")
@@ -93,6 +133,12 @@ public class RemoteFileClientStreamIntegrationTest {
         executeStreamOperations(client);
     }
 
+    /**
+     * 验证 init 的处理行为。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testS3() throws Exception {
         S3FileClientConfig config = new S3FileClientConfig();
@@ -110,6 +156,13 @@ public class RemoteFileClientStreamIntegrationTest {
         executeStreamOperations(client);
     }
 
+    /**
+     * 验证文件流操作的读写结果。
+     *
+     * @param client 客户端
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     private static void executeStreamOperations(FileClient client) throws Exception {
         // 1. 上传超过 SDK 默认回退长度和探测上限的文件流
         byte[] content = RandomUtil.randomBytes(5 * 1024 * 1024 + 13);
@@ -136,6 +189,12 @@ public class RemoteFileClientStreamIntegrationTest {
         }
     }
 
+    /**
+     * 创建对象存储测试桶。
+     *
+     * @param config 配置项
+     * @since 1.0.0
+     */
     private static void createS3Bucket(S3FileClientConfig config) {
         S3Configuration serviceConfig = S3Configuration.builder()
                 .pathStyleAccessEnabled(true)

@@ -13,29 +13,41 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * 短信客户端工厂接口
+ * 短信客户端工厂接口。
  *
- * @author zzf
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Validated
 @Slf4j
 public class SmsClientFactoryImpl implements SmsClientFactory {
 
     /**
-     * 短信客户端 Map
+     * 短信客户端 Map。
+     *
      * key：渠道编号，使用 {@link SmsChannelProperties#getId()}
+     *
+     * @since 1.0.0
      */
     private final ConcurrentMap<Long, AbstractSmsClient> channelIdClients = new ConcurrentHashMap<>();
 
     /**
-     * 短信客户端 Map
+     * 短信客户端 Map。
+     *
      * key：渠道编码，使用 {@link SmsChannelProperties#getCode()} ()}
      *
      * 注意，一些场景下，需要获得某个渠道类型的客户端，所以需要使用它。
-     * 例如说，解析短信接收结果，是相对通用的，不需要使用某个渠道编号的 {@link #channelIdClients}
+     * 例如，解析短信接收结果，是相对通用的，不需要使用某个渠道编号的 {@link #channelIdClients}
+     *
+     * @since 1.0.0
      */
     private final ConcurrentMap<String, AbstractSmsClient> channelCodeClients = new ConcurrentHashMap<>();
 
+    /**
+     * 创建 SmsClientFactoryImpl 实例。
+     *
+     * @since 1.0.0
+     */
     public SmsClientFactoryImpl() {
         // 初始化 channelCodeClients 集合
         Arrays.stream(SmsChannelEnum.values()).forEach(channel -> {
@@ -48,16 +60,31 @@ public class SmsClientFactoryImpl implements SmsClientFactory {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SmsClient getSmsClient(Long channelId) {
         return channelIdClients.get(channelId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SmsClient getSmsClient(String channelCode) {
         return channelCodeClients.get(channelCode);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SmsClient createOrUpdateSmsClient(SmsChannelProperties properties) {
         AbstractSmsClient client = channelIdClients.get(properties.getId());
@@ -71,6 +98,13 @@ public class SmsClientFactoryImpl implements SmsClientFactory {
         return client;
     }
 
+    /**
+     * 创建短信客户端。
+     *
+     * @param properties 短信渠道配置类
+     * @return 短信渠道对应的客户端
+     * @since 1.0.0
+     */
     private AbstractSmsClient createSmsClient(SmsChannelProperties properties) {
         SmsChannelEnum channelEnum = SmsChannelEnum.getByCode(properties.getCode());
         Assert.notNull(channelEnum, String.format("渠道类型(%s) 为空", channelEnum));

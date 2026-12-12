@@ -8,54 +8,73 @@ import java.io.File;
 import java.util.Collection;
 
 /**
- * 邮箱发送消息
+ * 邮箱发送消息。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Data
 public class MailSendMessage {
 
     /**
-     * 邮件日志编号
+     * 邮件日志编号。
+     *
+     * @since 1.0.0
      */
     @NotNull(message = "邮件日志编号不能为空")
     private Long logId;
     /**
-     * 接收邮件地址
+     * 接收邮件地址。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "接收邮件地址不能为空")
     private Collection<String> toMails;
     /**
-     * 抄送邮件地址
+     * 抄送邮件地址。
+     *
+     * @since 1.0.0
      */
     private Collection<String> ccMails;
     /**
-     * 密送邮件地址
+     * 密送邮件地址。
+     *
+     * @since 1.0.0
      */
     private Collection<String> bccMails;
     /**
-     * 邮件账号编号
+     * 邮件账号编号。
+     *
+     * @since 1.0.0
      */
     @NotNull(message = "邮件账号编号不能为空")
     private Long accountId;
 
     /**
-     * 邮件发件人
+     * 邮件发件人。
+     *
+     * @since 1.0.0
      */
     private String nickname;
     /**
-     * 邮件标题
+     * 邮件标题。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "邮件标题不能为空")
     private String title;
     /**
-     * 邮件内容
+     * 邮件内容。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "邮件内容不能为空")
     private String content;
 
     /**
-     * 附件
+     * 附件。
+     *
+     * @since 1.0.0
      */
     private File[] attachments;
 

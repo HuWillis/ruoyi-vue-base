@@ -23,7 +23,6 @@
 
     <properties>
         <revision>1.0.0-SNAPSHOT</revision>
-        <!-- Maven 相关 -->
         <java.version>17</java.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
@@ -39,6 +38,7 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 导入 BOM，统一管理本工程模块与第三方依赖版本。 @since 1.0.0 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-dependencies</artifactId>
@@ -60,7 +60,6 @@
                     <version>${maven-surefire-plugin.version}</version>
                 </plugin>
                 <!-- maven-compiler-plugin 插件，解决 spring-boot-configuration-processor + Lombok + MapStruct 组合 -->
-                <!-- https://stackoverflow.com/questions/33483697/re-run-spring-boot-configuration-annotation-processor-to-update-generated-metada -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>

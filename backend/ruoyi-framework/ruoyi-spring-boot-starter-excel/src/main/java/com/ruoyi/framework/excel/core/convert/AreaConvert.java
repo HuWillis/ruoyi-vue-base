@@ -12,23 +12,39 @@ import org.apache.fesod.sheet.metadata.data.WriteCellData;
 import org.apache.fesod.sheet.metadata.property.ExcelContentProperty;
 
 /**
- * Excel 数据地区转换器
+ * Excel 数据地区转换器。
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class AreaConvert implements Converter<Object> {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Class<?> supportJavaTypeKey() {
         throw new UnsupportedOperationException("暂不支持，也不需要");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public CellDataTypeEnum supportExcelTypeKey() {
         throw new UnsupportedOperationException("暂不支持，也不需要");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Object convertToJavaData(ReadCellData readCellData, ExcelContentProperty contentProperty,
                                     GlobalConfiguration globalConfiguration) {
@@ -44,6 +60,11 @@ public class AreaConvert implements Converter<Object> {
         return Convert.convert(fieldClazz, area.getId());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public WriteCellData<String> convertToExcelData(Object object, ExcelContentProperty contentProperty,
                                                     GlobalConfiguration globalConfiguration) {

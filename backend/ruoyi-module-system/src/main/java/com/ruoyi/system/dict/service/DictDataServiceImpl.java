@@ -24,27 +24,45 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
- * 字典数据 Service 实现类
+ * 字典数据服务实现。
  *
- * @author ruoyi
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Slf4j
 public class DictDataServiceImpl implements DictDataService {
 
     /**
-     * 排序 dictType > sort
+     * 排序 dictType > sort。
+     *
+     * @since 1.0.0
      */
     private static final Comparator<DictDataDO> COMPARATOR_TYPE_AND_SORT = Comparator
             .comparing(DictDataDO::getDictType)
             .thenComparingInt(DictDataDO::getSort);
 
+    /**
+     * 字典类型服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DictTypeService dictTypeService;
 
+    /**
+     * 字典数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DictDataMapper dictDataMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<DictDataDO> getDictDataList(Integer status, String dictType) {
         List<DictDataDO> list = dictDataMapper.selectListByStatusAndDictType(status, dictType);
@@ -52,16 +70,31 @@ public class DictDataServiceImpl implements DictDataService {
         return list;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<DictDataDO> getDictDataPage(DictDataPageReqVO pageReqVO) {
         return dictDataMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public DictDataDO getDictData(Long id) {
         return dictDataMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Long createDictData(DictDataSaveReqVO createReqVO) {
         // 校验字典类型有效
@@ -75,6 +108,11 @@ public class DictDataServiceImpl implements DictDataService {
         return dictData.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateDictData(DictDataSaveReqVO updateReqVO) {
         // 校验自己存在
@@ -89,6 +127,11 @@ public class DictDataServiceImpl implements DictDataService {
         dictDataMapper.updateById(updateObj);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteDictData(Long id) {
         // 校验是否存在
@@ -98,16 +141,34 @@ public class DictDataServiceImpl implements DictDataService {
         dictDataMapper.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void deleteDictDataList(List<Long> ids) {
         dictDataMapper.deleteByIds(ids);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public long getDictDataCountByDictType(String dictType) {
         return dictDataMapper.selectCountByDictType(dictType);
     }
 
+    /**
+     * 校验字典数据值是否唯一。
+     *
+     * @param id 编号
+     * @param dictType 字典类型
+     * @param value 值
+     * @since 1.0.0
+     */
     @VisibleForTesting
     public void validateDictDataValueUnique(Long id, String dictType, String value) {
         DictDataDO dictData = dictDataMapper.selectByDictTypeAndValue(dictType, value);
@@ -123,6 +184,12 @@ public class DictDataServiceImpl implements DictDataService {
         }
     }
 
+    /**
+     * 校验字典数据是否存在。
+     *
+     * @param id 编号
+     * @since 1.0.0
+     */
     @VisibleForTesting
     public void validateDictDataExists(Long id) {
         if (id == null) {
@@ -134,6 +201,12 @@ public class DictDataServiceImpl implements DictDataService {
         }
     }
 
+    /**
+     * 校验字典类型是否存在。
+     *
+     * @param type 类型
+     * @since 1.0.0
+     */
     @VisibleForTesting
     public void validateDictTypeExists(String type) {
         DictTypeDO dictType = dictTypeService.getDictType(type);
@@ -145,6 +218,11 @@ public class DictDataServiceImpl implements DictDataService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void validateDictDataList(String dictType, Collection<String> values) {
         if (CollUtil.isEmpty(values)) {
@@ -152,7 +230,6 @@ public class DictDataServiceImpl implements DictDataService {
         }
         Map<String, DictDataDO> dictDataMap = CollectionUtils.convertMap(
                 dictDataMapper.selectByDictTypeAndValues(dictType, values), DictDataDO::getValue);
-        // 校验
         values.forEach(value -> {
             DictDataDO dictData = dictDataMap.get(value);
             if (dictData == null) {
@@ -164,16 +241,31 @@ public class DictDataServiceImpl implements DictDataService {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public DictDataDO getDictData(String dictType, String value) {
         return dictDataMapper.selectByDictTypeAndValue(dictType, value);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public DictDataDO parseDictData(String dictType, String label) {
         return dictDataMapper.selectByDictTypeAndLabel(dictType, label);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<DictDataDO> getDictDataListByDictType(String dictType) {
         List<DictDataDO> list = dictDataMapper.selectList(DictDataDO::getDictType, dictType);

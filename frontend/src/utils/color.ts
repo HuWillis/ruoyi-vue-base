@@ -1,9 +1,10 @@
 /**
- * 判断是否 十六进制颜色值.
+ * 判断是否 十六进制颜色值.。
  * 输入形式可为 #fff000 #f00
  *
- * @param   String  color   十六进制颜色值
- * @return  Boolean
+ * @param color - 显示颜色
+ * @returns Boolean
+ * @since 1.0.0
  */
 export const isHexColor = (color: string) => {
   const reg = /^#([0-9a-fA-F]{3}|[0-9a-fA-f]{6})$/
@@ -11,13 +12,14 @@ export const isHexColor = (color: string) => {
 }
 
 /**
- * RGB 颜色值转换为 十六进制颜色值.
+ * RGB 颜色值转换为 十六进制颜色值.。
  * r, g, 和 b 需要在 [0, 255] 范围内
  *
- * @return  String          类似#ff00ff
- * @param r
- * @param g
- * @param b
+ * @param r - 红色通道值
+ * @param g - 绿色通道值
+ * @param b - 第二个比较值
+ * @returns String          类似#ff00ff
+ * @since 1.0.0
  */
 export const rgbToHex = (r: number, g: number, b: number) => {
   // tslint:disable-next-line:no-bitwise
@@ -26,9 +28,12 @@ export const rgbToHex = (r: number, g: number, b: number) => {
 }
 
 /**
- * Transform a HEX color to its RGB representation
- * @param {string} hex The color to transform
- * @returns The RGB representation of the passed color
+ * 将十六进制颜色转换为RGB分量。
+ *
+ * @param hex - 十六进制颜色值
+ * @param opacity - 不透明度
+ * @returns 红、绿、蓝三个颜色分量
+ * @since 1.0.0
  */
 export const hexToRGB = (hex: string, opacity?: number) => {
   let sHex = hex.toLowerCase()
@@ -52,6 +57,13 @@ export const hexToRGB = (hex: string, opacity?: number) => {
   return sHex
 }
 
+/**
+ * 判断当前颜色是否为深色。
+ *
+ * @param color - 显示颜色
+ * @returns 颜色属于深色时返回true
+ * @since 1.0.0
+ */
 export const colorIsDark = (color: string) => {
   if (!isHexColor(color)) return
   const [r, g, b] = hexToRGB(color)
@@ -62,10 +74,12 @@ export const colorIsDark = (color: string) => {
 }
 
 /**
- * Darkens a HEX color given the passed percentage
- * @param {string} color The color to process
- * @param {number} amount The amount to change the color by
- * @returns {string} The HEX representation of the processed color
+ * 按指定比例调暗颜色。
+ *
+ * @param color - 显示颜色
+ * @param amount - 变化量
+ * @returns 调暗后的颜色值
+ * @since 1.0.0
  */
 export const darken = (color: string, amount: number) => {
   color = color.indexOf('#') >= 0 ? color.substring(1, color.length) : color
@@ -77,10 +91,12 @@ export const darken = (color: string, amount: number) => {
 }
 
 /**
- * Lightens a 6 char HEX color according to the passed percentage
- * @param {string} color The color to change
- * @param {number} amount The amount to change the color by
- * @returns {string} The processed color represented as HEX
+ * 按指定比例调亮颜色。
+ *
+ * @param color - 显示颜色
+ * @param amount - 变化量
+ * @returns 调亮后的颜色值
+ * @since 1.0.0
  */
 export const lighten = (color: string, amount: number) => {
   color = color.indexOf('#') >= 0 ? color.substring(1, color.length) : color
@@ -93,10 +109,12 @@ export const lighten = (color: string, amount: number) => {
 
 /* Suma el porcentaje indicado a un color (RR, GG o BB) hexadecimal para aclararlo */
 /**
- * Sums the passed percentage to the R, G or B of a HEX color
- * @param {string} color The color to change
- * @param {number} amount The amount to change the color by
+ * 增加颜色分量的亮度。
+ *
+ * @param color - 显示颜色
+ * @param amount - 变化量
  * @returns {string} The processed part of the color
+ * @since 1.0.0
  */
 const addLight = (color: string, amount: number) => {
   const cc = parseInt(color, 16) + amount
@@ -105,10 +123,13 @@ const addLight = (color: string, amount: number) => {
 }
 
 /**
- * Calculates luminance of an rgb color
- * @param {number} r red
- * @param {number} g green
- * @param {number} b blue
+ * 计算颜色的相对亮度。
+ *
+ * @param r - 红色通道值
+ * @param g - 绿色通道值
+ * @param b - 第二个比较值
+ * @returns 按输入顺序生成的结果列表
+ * @since 1.0.0
  */
 const luminanace = (r: number, g: number, b: number) => {
   const a = [r, g, b].map((v) => {
@@ -119,9 +140,12 @@ const luminanace = (r: number, g: number, b: number) => {
 }
 
 /**
- * Calculates contrast between two rgb colors
- * @param {string} rgb1 rgb color 1
- * @param {string} rgb2 rgb color 2
+ * 计算两种颜色之间的对比度。
+ *
+ * @param rgb1 - 第一组颜色分量
+ * @param rgb2 - 第二组颜色分量
+ * @returns 计算两种颜色之间的对比度的结果
+ * @since 1.0.0
  */
 const contrast = (rgb1: string[], rgb2: number[]) => {
   return (
@@ -131,8 +155,11 @@ const contrast = (rgb1: string[], rgb2: number[]) => {
 }
 
 /**
- * Determines what the best text color is (black or white) based con the contrast with the background
+ * 根据背景亮度选择清晰可读的文字颜色。
+ *
  * @param hexColor - Last selected color by the user
+ * @returns 根据背景亮度选择清晰可读的文字颜色的结果
+ * @since 1.0.0
  */
 export const calculateBestTextColor = (hexColor: string) => {
   // 按 HEX（#fff / #ffffff，兼容不带 #）解析出 R、G、B 数值再计算对比度
@@ -146,10 +173,12 @@ export const calculateBestTextColor = (hexColor: string) => {
 }
 
 /**
- * Subtracts the indicated percentage to the R, G or B of a HEX color
- * @param {string} color The color to change
- * @param {number} amount The amount to change the color by
+ * 降低颜色分量的亮度。
+ *
+ * @param color - 显示颜色
+ * @param amount - 变化量
  * @returns {string} The processed part of the color
+ * @since 1.0.0
  */
 const subtractLight = (color: string, amount: number) => {
   const cc = parseInt(color, 16) - amount
@@ -179,12 +208,13 @@ export const PREDEFINE_COLORS = [
 ]
 
 /**
- * Mixes two colors.
+ * 按比例混合两种颜色。
  *
- * @param {string} color1 - The first color, should be a 6-digit hexadecimal color code starting with `#`.
- * @param {string} color2 - The second color, should be a 6-digit hexadecimal color code starting with `#`.
- * @param {number} [weight=0.5] - The weight of color1 in the mix, should be a number between 0 and 1, where 0 represents 100% of color2, and 1 represents 100% of color1.
- * @returns {string} The mixed color, a 6-digit hexadecimal color code starting with `#`.
+ * @param color1 - 颜色1
+ * @param color2 - 颜色2
+ * @param weight - 混合权重
+ * @returns 按指定比例混合后的颜色值
+ * @since 1.0.0
  */
 export const mix = (color1: string, color2: string, weight: number = 0.5): string => {
   let color = '#'
@@ -198,14 +228,16 @@ export const mix = (color1: string, color2: string, weight: number = 0.5): strin
 }
 
 /**
- * getCssColorVariable
+ * 读取 CssColorVariable 信息。
+ *
  * @description 获取css变量的颜色值
- * @param colorVariable css变量名
- * @param opacity 透明度
- * @returns {string} 颜色值
  * @example getCssColorVariable('--el-color-primary', 0.5)
  * @example getCssColorVariable('--el-color-primary')
  * @example getCssColorVariable()
+ * @param colorVariable - css变量名
+ * @param opacity - 透明度
+ * @returns {string} 颜色值
+ * @since 1.0.0
  */
 export const getCssColorVariable = (
   colorVariable: string = '--el-color-primary',

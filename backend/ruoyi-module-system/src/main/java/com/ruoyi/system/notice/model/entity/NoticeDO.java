@@ -9,9 +9,10 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * 通知公告表
+ * 通知公告表，映射表 {@code system_notice}。
  *
- * @author ruoyi
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName("system_notice")
 @KeySequence("system_notice_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -20,27 +21,37 @@ import lombok.EqualsAndHashCode;
 public class NoticeDO extends BaseDO {
 
     /**
-     * 公告ID
+     * 公告ID。
+     *
+     * @since 1.0.0
      */
     private Long id;
     /**
-     * 公告标题
+     * 公告标题。
+     *
+     * @since 1.0.0
      */
     private String title;
     /**
-     * 公告类型
+     * 公告类型。
      *
      * 枚举 {@link NoticeTypeEnum}
+     *
+     * @since 1.0.0
      */
     private Integer type;
     /**
-     * 公告内容
+     * 公告内容。
+     *
+     * @since 1.0.0
      */
     private String content;
     /**
-     * 公告状态
+     * 公告状态。
      *
      * 枚举 {@link CommonStatusEnum}
+     *
+     * @since 1.0.0
      */
     private Integer status;
 

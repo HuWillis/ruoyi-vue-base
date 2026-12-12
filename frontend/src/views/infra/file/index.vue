@@ -148,9 +148,29 @@ defineOptions({ name: 'InfraFile' })
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref([])
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -159,9 +179,18 @@ const queryParams = reactive({
   path: undefined,
   createTime: []
 })
-const queryFormRef = ref() // 搜索的表单
+/**
+ * 查询表单实例，用于重置筛选条件。
+ *
+ * @since 1.0.0
+ */
+const queryFormRef = ref()
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -173,27 +202,73 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
 }
 
-/** 添加/修改操作 */
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref()
+/**
+ * 根据操作类型打开新增或编辑表单。
+ *
+ * @since 1.0.0
+ */
 const openForm = () => {
   formRef.value.open()
 }
 
-/** 预览操作：文件名用于识别类型，type 为 MIME，由预览组件转换为扩展名 */
+/**
+ * 预览操作：文件名用于识别类型，type 为 MIME，由预览组件转换为扩展名。
+ *
+ * @since 1.0.0
+ */
 const previewRef = ref<InstanceType<typeof FilePreviewDialog>>()
-const openPreview = (row: { url: string; name: string; type?: string }) => {
+/**
+ * 打开预览。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
+const openPreview = (row: {
+  /**
+   * 访问地址。
+   *
+   * @since 1.0.0
+   */
+  url: string
+  /**
+   * 名称。
+   *
+   * @since 1.0.0
+   */
+  name: string
+  /**
+   * 类型标识。
+   *
+   * @since 1.0.0
+   */
+  type?: string
+}) => {
   previewRef.value?.open({
     url: row.url,
     fileName: row.name,
@@ -202,7 +277,12 @@ const openPreview = (row: { url: string; name: string; type?: string }) => {
   })
 }
 
-/** 复制到剪贴板方法 */
+/**
+ * 复制到剪贴板方法。
+ *
+ * @param text - 显示文本
+ * @since 1.0.0
+ */
 const copyToClipboard = async (text: string) => {
   const { copy, copied, isSupported } = useClipboard({ legacy: true, source: text })
   if (!isSupported) {
@@ -215,7 +295,12 @@ const copyToClipboard = async (text: string) => {
   }
 }
 
-/** 删除按钮操作 */
+/**
+ * 确认后删除选中的记录。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const handleDelete = async (id: number) => {
   try {
     // 删除的二次确认
@@ -223,17 +308,31 @@ const handleDelete = async (id: number) => {
     // 发起删除
     await FileApi.deleteFile(id)
     message.success(t('common.delSuccess'))
-    // 刷新列表
     await getList()
   } catch {}
 }
 
-/** 批量删除按钮操作 */
+/**
+ * 批量删除选中的记录。
+ *
+ * @since 1.0.0
+ */
 const checkedIds = ref<number[]>([])
+/**
+ * 根据表格勾选结果更新待操作的记录。
+ *
+ * @param rows - 选中的数据行
+ * @since 1.0.0
+ */
 const handleRowCheckboxChange = (rows) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
+/**
+ * 批量删除当前勾选的记录。
+ *
+ * @since 1.0.0
+ */
 const handleDeleteBatch = async () => {
   try {
     // 删除的二次确认
@@ -242,7 +341,6 @@ const handleDeleteBatch = async () => {
     await FileApi.deleteFileList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
-    // 刷新列表
     await getList()
   } catch {}
 }

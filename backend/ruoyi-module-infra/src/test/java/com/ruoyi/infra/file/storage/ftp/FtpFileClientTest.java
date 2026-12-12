@@ -11,7 +11,8 @@ import org.junit.jupiter.api.Test;
 /**
  * {@link FtpFileClient} 集成测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class FtpFileClientTest {
 
@@ -25,6 +26,11 @@ public class FtpFileClientTest {
 //            -v $(pwd)/ftp-data:/home/vsftpd \
 //    fauria/vsftpd
 
+    /**
+     * 验证 FtpFileClient 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     @Disabled
     public void test() {

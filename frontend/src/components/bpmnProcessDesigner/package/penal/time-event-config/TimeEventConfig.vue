@@ -128,8 +128,26 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { CircleCheckFilled, WarningFilled, QuestionFilled } from '@element-plus/icons-vue'
 import DurationConfig from './DurationConfig.vue'
 import CycleConfig from './CycleConfig.vue'
+/**
+ * 获取当前流程设计器的建模实例和服务。
+ *
+ * @returns 当前流程设计器的实例集合
+ * @since 1.0.0
+ */
 const bpmnInstances = () => (window as any).bpmnInstances
-const props = defineProps({ businessObject: Object })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
+const props = defineProps({
+  /**
+   * 流程元素对应的业务对象。
+   *
+   * @since 1.0.0
+   */
+  businessObject: Object
+})
 const type = ref('time')
 const condition = ref('')
 const valid = ref(true)
@@ -163,7 +181,11 @@ const helpHtml = computed(() => {
   return ''
 })
 
-// 初始化和监听
+/**
+ * 初始化和监听。
+ *
+ * @since 1.0.0
+ */
 function syncFromBusinessObject() {
   if (props.businessObject) {
     const timerDef = (props.businessObject.eventDefinitions || [])[0]
@@ -183,7 +205,12 @@ function syncFromBusinessObject() {
 }
 onMounted(syncFromBusinessObject)
 
-// 切换类型
+/**
+ * 切换类型。
+ *
+ * @param t - 国际化翻译函数
+ * @since 1.0.0
+ */
 function setType(t) {
   type.value = t
   condition.value = ''
@@ -196,6 +223,12 @@ watch([type, condition], () => {
   // updateNode() // 可以注释掉，避免频繁触发
 })
 
+/**
+ * 根据当前规则校验输入。
+ *
+ * @returns 条件满足时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 function validate() {
   if (type.value === 'time') {
     return !!condition.value && !isNaN(Date.parse(condition.value))
@@ -209,10 +242,20 @@ function validate() {
   return true
 }
 
-// 选择时间
+/**
+ * 选择时间。
+ *
+ * @param val - 输入值
+ * @since 1.0.0
+ */
 function onDateChange(val) {
   dateValue.value = val
 }
+/**
+ * 响应日期确认。
+ *
+ * @since 1.0.0
+ */
 function onDateConfirm() {
   if (dateValue.value) {
     condition.value = new Date(dateValue.value).toISOString()
@@ -221,32 +264,60 @@ function onDateConfirm() {
   }
 }
 
-// 持续时长
+/**
+ * 持续时长。
+ *
+ * @param val - 输入值
+ * @since 1.0.0
+ */
 function onDurationChange(val) {
   condition.value = val
 }
+/**
+ * 响应时长确认。
+ *
+ * @since 1.0.0
+ */
 function onDurationConfirm() {
   showDurationDialog.value = false
   updateNode()
 }
 
-// 循环
+/**
+ * 循环。
+ *
+ * @param val - 输入值
+ * @since 1.0.0
+ */
 function onCycleChange(val) {
   condition.value = val
 }
+/**
+ * 处理 CycleConfirm 事件。
+ *
+ * @since 1.0.0
+ */
 function onCycleConfirm() {
   showCycleDialog.value = false
   updateNode()
 }
 
-// 输入框聚焦时弹窗（可选）
+/**
+ * 输入框聚焦时弹窗（可选）
+ *
+ * @since 1.0.0
+ */
 function handleInputFocus() {
   if (type.value === 'time') showDatePicker.value = true
   if (type.value === 'duration') showDurationDialog.value = true
   if (type.value === 'cycle') showCycleDialog.value = true
 }
 
-// 同步到节点
+/**
+ * 同步到节点。
+ *
+ * @since 1.0.0
+ */
 function updateNode() {
   const moddle = window.bpmnInstances?.moddle
   const modeling = window.bpmnInstances?.modeling

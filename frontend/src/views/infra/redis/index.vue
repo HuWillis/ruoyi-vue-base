@@ -70,7 +70,11 @@ import type { EChartsOption } from 'echarts'
 
 const cache = ref<RedisMonitorInfoVO>()
 
-// 基本信息
+/**
+ * 基本信息。
+ *
+ * @since 1.0.0
+ */
 const readRedisInfo = async () => {
   cache.value = await RedisApi.getCache()
 }
@@ -207,22 +211,28 @@ const commandStatsRefChika = reactive<EChartsOption>({
   ]
 }) as EChartsOption
 
-/** 加载数据 */
+/**
+ * 加载数据。
+ *
+ * @since 1.0.0
+ */
 const getSummary = () => {
   // 初始化命令图表
   initCommandStatsChart()
   usedMemoryInstance()
 }
 
-/** 命令使用情况 */
+/**
+ * 命令使用情况。
+ *
+ * @since 1.0.0
+ */
 const initCommandStatsChart = async () => {
   const usedMemorySeries = usedmemoryEchartChika.series![0] as any
   usedMemorySeries.data = []
-  // 发起请求
   try {
     const data = await RedisApi.getCache()
     cache.value = data
-    // 处理数据
     const commandStats = [] as any[]
     const nameList = [] as string[]
     data.commandStats.forEach((row) => {
@@ -236,6 +246,11 @@ const initCommandStatsChart = async () => {
     ;(commandStatsRefChika.series![0] as any).data = commandStats
   } catch {}
 }
+/**
+ * 提供 dMemoryInstance 的状态与操作。
+ *
+ * @since 1.0.0
+ */
 const usedMemoryInstance = async () => {
   try {
     const data = await RedisApi.getCache()
@@ -265,7 +280,6 @@ const usedMemoryInstance = async () => {
 onMounted(() => {
   // 读取 redis 信息
   readRedisInfo()
-  // 加载数据
   getSummary()
 })
 </script>

@@ -1,4 +1,10 @@
-// 初始化表单数据
+/**
+ * 初始化表单数据。
+ *
+ * @param listener - 事件监听器
+ * @returns 初始化表单数据的结果
+ * @since 1.0.0
+ */
 export function initListenerForm(listener) {
   let self = {
     ...listener
@@ -27,6 +33,13 @@ export function initListenerForm(listener) {
   return self
 }
 
+/**
+ * 初始化监听器类型。
+ *
+ * @param listener - 事件监听器
+ * @returns 组装后的配置对象
+ * @since 1.0.0
+ */
 export function initListenerType(listener) {
   let listenerType
   if (listener.class) listenerType = 'classListener'
@@ -40,7 +53,12 @@ export function initListenerType(listener) {
   }
 }
 
-/** 将 ProcessListenerDO 转换成 initListenerForm 想同的 Form 对象 */
+/**
+ * 将 ProcessListenerDO 转换成 initListenerForm 想同的 Form 对象。
+ *
+ * @param processListener - 流程监听器
+ * @since 1.0.0
+ */
 export function initListenerForm2(processListener) {
   if (processListener.valueType === 'class') {
     return {

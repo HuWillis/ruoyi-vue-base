@@ -4,15 +4,51 @@ import { ElTree } from 'element-plus'
 
 defineOptions({ name: 'Tree' })
 
+/**
+ * 树属性。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface TreeProps {
+  /**
+   * 当前数据项。
+   *
+   * @since 1.0.0
+   */
   data: any[]
+  /**
+   * 树属性。
+   *
+   * @since 1.0.0
+   */
   treeProps?: Record<string, any>
+  /**
+   * 显示宽度。
+   *
+   * @since 1.0.0
+   */
   width?: string
+  /**
+   * 显示高度。
+   *
+   * @since 1.0.0
+   */
   height?: string
 }
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps<TreeProps>()
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
   (e: 'node-click', nodeData: any): void
   (e: 'node-expand', nodeData: any): void
@@ -28,7 +64,11 @@ const menuStyle = ref<CSSProperties>({})
 const defaultWidth = '300px'
 const defaultHeight = '400px'
 
-// 关闭菜单，同时移除本组件注册在 document 上的监听
+/**
+ * 关闭菜单，同时移除本组件注册在 document 上的监听。
+ *
+ * @since 1.0.0
+ */
 const closeTreeMenu = () => {
   showTreeMenu.value = false
   document.removeEventListener('click', closeTreeMenu)
@@ -36,7 +76,13 @@ const closeTreeMenu = () => {
 }
 
 // 右键菜单事件处理函数
-// ElTree 存在 node-contextmenu 监听时会阻止该次右键事件冒泡，因此打开菜单的这次右键不会触发 document 上的关闭监听
+/**
+ * ElTree 存在 node-contextmenu 监听时会阻止该次右键事件冒泡，因此打开菜单的这次右键不会触发 document 上的关闭监听。
+ *
+ * @param event - 触发操作的事件
+ * @param data - 当前数据项
+ * @since 1.0.0
+ */
 const openTreeMenu = (event: MouseEvent, data: any) => {
   contextNode.value = data
   const container = treeContainer.value
@@ -62,25 +108,44 @@ const openTreeMenu = (event: MouseEvent, data: any) => {
   document.addEventListener('contextmenu', closeTreeMenu)
 }
 
-// 节点点击事件
+/**
+ * 节点点击事件。
+ *
+ * @param data - 当前数据项
+ * @since 1.0.0
+ */
 const handleNodeClick = (data: any) => {
   emit('node-click', data)
   closeTreeMenu()
 }
 
-// 节点展开事件
+/**
+ * 节点展开事件。
+ *
+ * @param data - 当前数据项
+ * @since 1.0.0
+ */
 const handleNodeExpand = (data: any) => {
   emit('node-expand', data)
   closeTreeMenu()
 }
 
-// 节点关闭事件
+/**
+ * 节点关闭事件。
+ *
+ * @param data - 当前数据项
+ * @since 1.0.0
+ */
 const handleNodeCollapse = (data: any) => {
   emit('node-collapse', data)
   closeTreeMenu()
 }
 
-// 计算容器样式，宽高随 props 变化
+/**
+ * 计算容器样式，宽高随 props 变化。
+ *
+ * @since 1.0.0
+ */
 const containerStyle = computed<CSSProperties>(() => ({
   position: 'relative',
   overflow: 'auto',

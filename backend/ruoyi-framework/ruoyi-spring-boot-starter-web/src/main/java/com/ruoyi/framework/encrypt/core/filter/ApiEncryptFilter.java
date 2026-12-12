@@ -38,23 +38,68 @@ import static com.ruoyi.common.exception.util.ServiceExceptionUtil.invalidParamE
  * 疑问：为什么不使用 SpringMVC 的 RequestBodyAdvice 或 ResponseBodyAdvice 机制呢？
  * 回答：考虑到项目中会记录访问日志、异常日志，以及 HTTP API 签名等场景，最好是全局级、且提前做解析！！！
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class ApiEncryptFilter extends ApiRequestFilter {
 
+    /**
+     * HTTP接口 加解密配置。
+     *
+     * @since 1.0.0
+     */
     private final ApiEncryptProperties apiEncryptProperties;
 
+    /**
+     * 请求路径与控制器方法的映射。
+     *
+     * @since 1.0.0
+     */
     private final RequestMappingHandlerMapping requestMappingHandlerMapping;
 
+    /**
+     * 全局异常处理器。
+     *
+     * @since 1.0.0
+     */
     private final GlobalExceptionHandler globalExceptionHandler;
 
+    /**
+     * 请求体对称解密器。
+     *
+     * @since 1.0.0
+     */
     private final SymmetricDecryptor requestSymmetricDecryptor;
+    /**
+     * 请求体非对称解密器。
+     *
+     * @since 1.0.0
+     */
     private final AsymmetricDecryptor requestAsymmetricDecryptor;
 
+    /**
+     * 响应体对称加密器。
+     *
+     * @since 1.0.0
+     */
     private final SymmetricEncryptor responseSymmetricEncryptor;
+    /**
+     * 响应体非对称加密器。
+     *
+     * @since 1.0.0
+     */
     private final AsymmetricEncryptor responseAsymmetricEncryptor;
 
+    /**
+     * 创建 ApiEncryptFilter 实例并初始化Web配置属性、接口加密配置属性。
+     *
+     * @param webProperties Web配置属性
+     * @param apiEncryptProperties HTTP API 加解密配置
+     * @param requestMappingHandlerMapping 请求路径与控制器方法的映射
+     * @param globalExceptionHandler 全局异常处理器
+     * @since 1.0.0
+     */
     public ApiEncryptFilter(WebProperties webProperties,
                             ApiEncryptProperties apiEncryptProperties,
                             RequestMappingHandlerMapping requestMappingHandlerMapping,
@@ -79,6 +124,11 @@ public class ApiEncryptFilter extends ApiRequestFilter {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("NullableProblems")
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -125,9 +175,11 @@ public class ApiEncryptFilter extends ApiRequestFilter {
     }
 
     /**
-     * 获取 @ApiEncrypt 注解
+     * 获取 @ApiEncrypt 注解。
      *
      * @param request 请求
+     * @return @ApiEncrypt 注解，未匹配时为 null
+     * @since 1.0.0
      */
     @SuppressWarnings("PatternVariableCanBeUsed")
     private ApiEncrypt getApiEncrypt(HttpServletRequest request) {

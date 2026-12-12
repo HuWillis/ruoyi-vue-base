@@ -55,42 +55,90 @@ import static com.ruoyi.workflow.instance.model.vo.BpmApprovalDetailRespVO.Activ
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.*;
 
 /**
- * 流程实例【写】Service 实现类
+ * 流程实例【写】Service 实现类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUpdateService {
 
+    /**
+     * 查询和操作运行中的流程实例。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RuntimeService runtimeService;
 
+    /**
+     * 流程定义接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessDefinitionService processDefinitionService;
+    /**
+     * 流程实例查询服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceQueryService processInstanceQueryService;
+    /**
+     * 流程任务实例变更服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     @Lazy // 避免循环依赖
     private BpmTaskUpdateService taskUpdateService;
+    /**
+     * BPM 消息服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmMessageService messageService;
 
+    /**
+     * 后台用户跨模块接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserApi adminUserApi;
 
+    /**
+     * 发布流程实例状态变更的事件发布器。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessInstanceEventPublisher processInstanceEventPublisher;
 
+    /**
+     * 流程编号的Redis读写操作。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmProcessIdRedisDAO processIdRedisDAO;
 
     // ========== Update 写入相关方法 ==========
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     public String createProcessInstance(Long userId, @Valid BpmProcessInstanceCreateReqVO createReqVO) {
         // 获得流程定义
         ProcessDefinition definition = processDefinitionService
@@ -103,9 +151,12 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
     }
 
     /**
-     * 校验动态表单的必填字段
+     * 校验动态表单的必填字段。
      *
+     * @param definition 定义
+     * @param variables 流程变量
      * @see <a href="https://github.com/YunaiV/ruoyi-vue-pro/pull/1245">相关 issue</a>
+     * @since 1.0.0
      */
     private void validateDynamicFormRequiredFields(ProcessDefinition definition, Map<String, Object> variables) {
         // 流程定义不存在时，交给 createProcessInstance0 统一校验，避免空指针
@@ -145,8 +196,15 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     public String createProcessInstance(Long userId, @Valid BpmProcessInstanceCreateReqDTO createReqDTO) {
         return FlowableUtils.executeAuthenticatedUserId(userId, () -> {
             // 获得流程定义
@@ -159,6 +217,17 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
         });
     }
 
+    /**
+     * 创建流程实例0。
+     *
+     * @param userId 用户编号
+     * @param definition 定义
+     * @param variables 流程变量
+     * @param businessKey 业务标识
+     * @param startUserSelectAssignees 发起人自选审批人 Map
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private String createProcessInstance0(Long userId, ProcessDefinition definition,
                                           Map<String, Object> variables, String businessKey,
                                           Map<String, List<Long>> startUserSelectAssignees) {
@@ -213,6 +282,15 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
         return instance.getId();
     }
 
+    /**
+     * 校验发起人选择的任务办理人。
+     *
+     * @param userId 用户编号
+     * @param definition 定义
+     * @param startUserSelectAssignees 发起人自选审批人 Map
+     * @param variables 流程变量
+     * @since 1.0.0
+     */
     private void validateStartUserSelectAssignees(Long userId, ProcessDefinition definition,
                                                   Map<String, List<Long>> startUserSelectAssignees,
                                                   Map<String, Object> variables) {
@@ -243,6 +321,16 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
         });
     }
 
+    /**
+     * 生成流程实例名称。
+     *
+     * @param userId 用户编号
+     * @param definition 定义
+     * @param definitionInfo BPM 流程定义的扩展信息
+     * @param variables 流程变量
+     * @return 处理后的字符串，无结果时为 null
+     * @since 1.0.0
+     */
     private String generateProcessInstanceName(Long userId,
                                                ProcessDefinition definition,
                                                BpmProcessDefinitionInfoDO definitionInfo,
@@ -262,8 +350,15 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
         return StrUtil.format(definitionInfo.getTitleSetting().getTitle(), cloneVariables);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     public void cancelProcessInstanceByStartUser(Long userId, @Valid BpmProcessInstanceCancelReqVO cancelReqVO) {
         // 1.1 校验流程实例存在
         ProcessInstance instance = processInstanceQueryService.getProcessInstance(cancelReqVO.getId());
@@ -292,8 +387,15 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
                 BpmReasonEnum.CANCEL_PROCESS_INSTANCE_BY_START_USER.format(cancelReqVO.getReason()));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     *
+     * @since 1.0.0
+     */
     @Override
-    @DataPermission(enable = false) // 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA
+    @DataPermission(enable = false)
     public void cancelProcessInstanceByAdmin(Long userId, BpmProcessInstanceCancelReqVO cancelReqVO) {
         // 1.1 校验流程实例存在
         ProcessInstance instance = processInstanceQueryService.getProcessInstance(cancelReqVO.getId());
@@ -307,6 +409,13 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
                 BpmReasonEnum.CANCEL_PROCESS_INSTANCE_BY_ADMIN.format(user.getNickname(), cancelReqVO.getReason()));
     }
 
+    /**
+     * 更新流程实例取消。
+     *
+     * @param id 编号
+     * @param reason 原因
+     * @since 1.0.0
+     */
     private void updateProcessInstanceCancel(String id, String reason) {
         // 1. 更新流程实例 status
         runtimeService.setVariable(id, BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS,
@@ -328,6 +437,11 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateProcessInstanceReject(ProcessInstance processInstance, String reason) {
         runtimeService.setVariable(processInstance.getProcessInstanceId(),
@@ -338,11 +452,21 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
                 BpmReasonEnum.REJECT_TASK.format(reason));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void updateProcessInstanceVariables(String id, Map<String, Object> variables) {
         runtimeService.setVariables(id, variables);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void removeProcessInstanceVariables(String id, Collection<String> variableNames) {
         runtimeService.removeVariables(id, variableNames);
@@ -350,6 +474,11 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
 
     // ========== Event 事件相关方法 ==========
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void processProcessInstanceCompleted(ProcessInstance instance) {
         // 1.1 获取当前状态
@@ -377,6 +506,11 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
             // 1.3.2 结束父流程。需要在子流程结束事务提交后执行
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 
+                /**
+                 * {@inheritDoc}
+                 *
+                 * @since 1.0.0
+                 */
                 @Override
                 public void afterCompletion(int transactionStatus) {
                     // 回滚情况，直接返回
@@ -415,6 +549,11 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void processProcessInstanceCreated(ProcessInstance instance) {
         BpmProcessDefinitionInfoDO processDefinitionInfo = processDefinitionService.
@@ -428,6 +567,11 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
         // 注意：必须使用 TransactionSynchronizationManager 事务提交后，否则不生效！！！
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             public void afterCommit() {
                 String name = generateProcessInstanceName(Long.valueOf(instance.getStartUserId()),

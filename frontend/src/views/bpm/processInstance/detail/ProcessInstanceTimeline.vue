@@ -208,9 +208,24 @@ import childProcessSvg from '@/assets/svgs/bpm/child-process.svg'
 defineOptions({ name: 'BpmProcessInstanceTimeline' })
 const props = withDefaults(
   defineProps<{
-    activityNodes: ProcessInstanceApi.ApprovalNodeInfo[] // 审批节点信息
-    showStatusIcon?: boolean // 是否显示头像右下角状态图标
-    enableApproveUserSelect?: boolean // 是否开启审批人自选功能
+    /**
+     * 审批节点信息。
+     *
+     * @since 1.0.0
+     */
+    activityNodes: ProcessInstanceApi.ApprovalNodeInfo[]
+    /**
+     * 是否显示头像右下角状态图标。
+     *
+     * @since 1.0.0
+     */
+    showStatusIcon?: boolean
+    /**
+     * 是否开启审批人自选功能。
+     *
+     * @since 1.0.0
+     */
+    enableApproveUserSelect?: boolean
   }>(),
   {
     showStatusIcon: true, // 默认值为 true
@@ -296,11 +311,24 @@ const onlyStatusIconShow = [
   TaskStatusEnum.WAIT_REVISION
 ]
 
-// timeline时间线上icon图标
+/**
+ * timeline时间线上icon图标。
+ *
+ * @param nodeType - 流程节点类型
+ * @returns timeline时间线上icon图标
+ * @since 1.0.0
+ */
 const getApprovalNodeImg = (nodeType: NodeType) => {
   return nodeTypeSvgMap[nodeType]?.svg
 }
 
+/**
+ * 获取审批节点图标。
+ *
+ * @param taskStatus - 任务状态
+ * @param nodeType - 流程节点类型
+ * @since 1.0.0
+ */
 const getApprovalNodeIcon = (taskStatus: number, nodeType: NodeType) => {
   if (taskStatus == TaskStatusEnum.NOT_START) {
     return statusIconMap[taskStatus]?.icon
@@ -317,10 +345,23 @@ const getApprovalNodeIcon = (taskStatus: number, nodeType: NodeType) => {
   }
 }
 
+/**
+ * 获取审批节点颜色。
+ *
+ * @param taskStatus - 任务状态
+ * @returns 审批节点颜色
+ * @since 1.0.0
+ */
 const getApprovalNodeColor = (taskStatus: number) => {
   return statusIconMap[taskStatus]?.color
 }
 
+/**
+ * 获取审批节点时间。
+ *
+ * @param node - 当前节点
+ * @since 1.0.0
+ */
 const getApprovalNodeTime = (node: ProcessInstanceApi.ApprovalNodeInfo) => {
   if (node.nodeType === NodeType.START_USER_NODE && node.startTime) {
     return `${formatDate(node.startTime)}`
@@ -333,7 +374,15 @@ const getApprovalNodeTime = (node: ProcessInstanceApi.ApprovalNodeInfo) => {
   }
 }
 
-/** 是否展示审批意见、附件和签名 */
+/**
+ * 是否展示审批意见、附件和签名。
+ *
+ * @param task - 任务信息
+ * @param nodeType - 流程节点类型
+ * @param nodeIndex - 节点索引
+ * @returns 条件满足时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const shouldShowTaskEvidence = (
   task: ProcessInstanceApi.ApprovalTaskInfo,
   nodeType: NodeType,
@@ -354,27 +403,70 @@ const shouldShowTaskEvidence = (
   )
 }
 
-/** 获取任务留痕意见标题 */
+/**
+ * 获取任务留痕意见标题。
+ *
+ * @param nodeType - 流程节点类型
+ * @returns 任务留痕意见标题
+ * @since 1.0.0
+ */
 const getTaskEvidenceReasonLabel = (nodeType: NodeType) => {
   return nodeType === NodeType.TRANSACTOR_NODE ? '办理意见' : '审批意见'
 }
 
-// 选择自定义审批人
+/**
+ * 选择自定义审批人。
+ *
+ * @since 1.0.0
+ */
 const userSelectFormRef = ref()
+/**
+ * 处理选择用户。
+ *
+ * @param activityId - 活动节点编号
+ * @param selectedList - 已选项列表
+ * @since 1.0.0
+ */
 const handleSelectUser = (activityId, selectedList) => {
   userSelectFormRef.value.open(activityId, selectedList)
 }
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
+  /**
+   * 选择用户确认。
+   *
+   * @since 1.0.0
+   */
   selectUserConfirm: [id: any, userList: any[]]
 }>()
-const customApproveUsers: any = ref({}) // key：activityId，value：用户列表
-// 选择完成
+/**
+ * key：activityId，value：用户列表。
+ *
+ * @since 1.0.0
+ */
+const customApproveUsers: any = ref({})
+/**
+ * 选择完成。
+ *
+ * @param activityId - 活动节点编号
+ * @param userList - 用户列表
+ * @since 1.0.0
+ */
 const handleUserSelectConfirm = (activityId: string, userList: any[]) => {
   customApproveUsers.value[activityId] = userList || []
   emit('selectUserConfirm', activityId, userList)
 }
 
-/** 跳转子流程 */
+/**
+ * 跳转子流程。
+ *
+ * @param activity - 活动
+ * @since 1.0.0
+ */
 const handleChildProcess = (activity: any) => {
   if (!activity.processInstanceId) {
     return
@@ -387,12 +479,23 @@ const handleChildProcess = (activity: any) => {
   })
 }
 
-/** 设置自定义审批人 */
+/**
+ * 设置自定义审批人。
+ *
+ * @param activityId - 活动节点编号
+ * @param users - 用户
+ * @since 1.0.0
+ */
 const setCustomApproveUsers = (activityId: string, users: any[]) => {
   customApproveUsers.value[activityId] = users || []
 }
 
-/** 批量设置多个节点的自定义审批人 */
+/**
+ * 批量设置多个节点的自定义审批人。
+ *
+ * @param data - 当前数据项
+ * @since 1.0.0
+ */
 const batchSetCustomApproveUsers = (data: Record<string, any[]>) => {
   Object.keys(data).forEach((activityId) => {
     customApproveUsers.value[activityId] = data[activityId] || []

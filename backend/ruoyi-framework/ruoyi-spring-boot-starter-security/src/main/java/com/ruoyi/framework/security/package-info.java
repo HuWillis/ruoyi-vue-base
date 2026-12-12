@@ -1,7 +1,9 @@
 /**
- * 基于 Spring Security 框架
+ * 基于 Spring Security 框架。
+ *
  * 实现安全认证功能
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 package com.ruoyi.framework.security;

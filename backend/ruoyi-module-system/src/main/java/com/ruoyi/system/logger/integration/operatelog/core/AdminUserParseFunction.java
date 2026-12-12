@@ -10,24 +10,45 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * 管理员名字的 {@link IParseFunction} 实现类
+ * 管理员名字的 {@link IParseFunction} 实现类。
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @Component
 public class AdminUserParseFunction implements IParseFunction {
 
+    /**
+     * 名称。
+     *
+     * @since 1.0.0
+     */
     public static final String NAME = "getAdminUserById";
 
+    /**
+     * 后台用户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserService adminUserService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String functionName() {
         return NAME;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String apply(Object value) {
         if (StrUtil.isEmptyIfStr(value)) {

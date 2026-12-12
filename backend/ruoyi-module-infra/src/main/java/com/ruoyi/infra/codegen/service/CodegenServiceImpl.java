@@ -40,31 +40,72 @@ import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 
 /**
- * 代码生成 Service 实现类
+ * 代码生成服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 public class CodegenServiceImpl implements CodegenService {
 
+    /**
+     * 数据库表服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DatabaseTableService databaseTableService;
+    /**
+     * 数据源配置服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DataSourceConfigService dataSourceConfigService;
 
+    /**
+     * 代码生成表格数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private CodegenTableMapper codegenTableMapper;
+    /**
+     * 代码生成列数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private CodegenColumnMapper codegenColumnMapper;
 
+    /**
+     * 代码生成构建器。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private CodegenBuilder codegenBuilder;
+    /**
+     * 代码生成引擎。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private CodegenEngine codegenEngine;
 
+    /**
+     * 代码生成配置属性。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private CodegenProperties codegenProperties;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public List<Long> createCodegenList(String author, CodegenCreateListReqVO reqVO) {
@@ -74,6 +115,15 @@ public class CodegenServiceImpl implements CodegenService {
         return ids;
     }
 
+    /**
+     * 创建代码生成。
+     *
+     * @param author 作者
+     * @param dataSourceConfigId 数据源配置编号
+     * @param tableName 表名
+     * @return 新建的代码生成配置编号
+     * @since 1.0.0
+     */
     private Long createCodegen(String author, Long dataSourceConfigId, String tableName) {
         // 从数据库中，获得数据库表结构
         TableInfo tableInfo = databaseTableService.getTable(dataSourceConfigId, tableName);
@@ -81,6 +131,15 @@ public class CodegenServiceImpl implements CodegenService {
         return createCodegen0(author, dataSourceConfigId, tableInfo);
     }
 
+    /**
+     * 创建代码生成0。
+     *
+     * @param author 作者
+     * @param dataSourceConfigId 数据源配置编号
+     * @param tableInfo 表格信息
+     * @return 新建的代码生成配置编号
+     * @since 1.0.0
+     */
     private Long createCodegen0(String author, Long dataSourceConfigId, TableInfo tableInfo) {
         // 校验导入的表和字段非空
         validateTableInfo(tableInfo);
@@ -108,6 +167,12 @@ public class CodegenServiceImpl implements CodegenService {
         return table.getId();
     }
 
+    /**
+     * 校验表格信息。
+     *
+     * @param tableInfo 表格信息
+     * @since 1.0.0
+     */
     @VisibleForTesting
     void validateTableInfo(TableInfo tableInfo) {
         if (tableInfo == null) {
@@ -126,6 +191,11 @@ public class CodegenServiceImpl implements CodegenService {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateCodegen(CodegenUpdateReqVO updateReqVO) {
@@ -152,6 +222,11 @@ public class CodegenServiceImpl implements CodegenService {
         updateColumnObjs.forEach(updateColumnObj -> codegenColumnMapper.updateById(updateColumnObj));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void syncCodegenFromDB(Long tableId) {
@@ -166,6 +241,13 @@ public class CodegenServiceImpl implements CodegenService {
         syncCodegen0(tableId, tableInfo);
     }
 
+    /**
+     * 将数据库结构变更同步到生成配置。
+     *
+     * @param tableId 表编号
+     * @param tableInfo 表格信息
+     * @since 1.0.0
+     */
     private void syncCodegen0(Long tableId, TableInfo tableInfo) {
         // 1. 校验导入的表和字段非空
         validateTableInfo(tableInfo);
@@ -214,6 +296,11 @@ public class CodegenServiceImpl implements CodegenService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteCodegen(Long tableId) {
@@ -228,6 +315,11 @@ public class CodegenServiceImpl implements CodegenService {
         codegenColumnMapper.deleteListByTableId(tableId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteCodegenList(List<Long> tableIds) {
@@ -237,26 +329,51 @@ public class CodegenServiceImpl implements CodegenService {
         codegenColumnMapper.deleteListByTableId(tableIds);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<CodegenTableDO> getCodegenTableList(Long dataSourceConfigId) {
         return codegenTableMapper.selectListByDataSourceConfigId(dataSourceConfigId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<CodegenTableDO> getCodegenTablePage(CodegenTablePageReqVO pageReqVO) {
         return codegenTableMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public CodegenTableDO getCodegenTable(Long id) {
         return codegenTableMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<CodegenColumnDO> getCodegenColumnListByTableId(Long tableId) {
         return codegenColumnMapper.selectListByTableId(tableId);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Map<String, String> generationCodes(Long tableId) {
         // 校验是否已经存在
@@ -297,6 +414,11 @@ public class CodegenServiceImpl implements CodegenService {
         return codegenEngine.execute(dbType, table, columns, subTables, subColumnsList);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<DatabaseTableRespVO> getDatabaseTableList(Long dataSourceConfigId, String name, String comment) {
         List<TableInfo> tables = databaseTableService.getTableList(dataSourceConfigId, name, comment);

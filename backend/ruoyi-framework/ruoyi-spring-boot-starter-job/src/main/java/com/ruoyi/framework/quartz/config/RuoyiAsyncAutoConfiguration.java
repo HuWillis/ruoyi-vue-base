@@ -10,16 +10,30 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.core.task.SimpleAsyncTaskExecutor;
 
 /**
- * 异步任务 Configuration
+ * 异步任务 Configuration。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AutoConfiguration
 @EnableAsync(proxyTargetClass = true) // proxyTargetClass=true：与 @EnableTransactionManagement(proxyTargetClass = true) 保持一致，否则会有 https://github.com/YunaiV/ruoyi-vue-pro/pull/1223 问题
 public class RuoyiAsyncAutoConfiguration {
 
+    /**
+     * 为线程池任务装配上下文传递支持。
+     *
+     * @return 交由 Spring 管理的 BeanPostProcessor 实例
+     * @since 1.0.0
+     */
     @Bean
     public BeanPostProcessor threadPoolTaskExecutorBeanPostProcessor() {
         return new BeanPostProcessor() {
 
+            /**
+             * {@inheritDoc}
+             *
+             * @since 1.0.0
+             */
             @Override
             @SuppressWarnings("PatternVariableCanBeUsed")
             public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {

@@ -16,22 +16,35 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.OAUTH2_CODE_E
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.OAUTH2_CODE_NOT_EXISTS;
 
 /**
- * OAuth2.0 授权码 Service 实现类
+ * OAuth2.0 授权码服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 public class OAuth2CodeServiceImpl implements OAuth2CodeService {
 
     /**
-     * 授权码的过期时间，默认 5 分钟
+     * 授权码的过期时间，默认 5 分钟。
+     *
+     * @since 1.0.0
      */
     private static final Integer TIMEOUT = 5 * 60;
 
+    /**
+     * OAuth2编码数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private OAuth2CodeMapper oauth2CodeMapper;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public OAuth2CodeDO createAuthorizationCode(Long userId, Integer userType, String clientId,
                                                 List<String> scopes, String redirectUri, String state) {
@@ -44,6 +57,11 @@ public class OAuth2CodeServiceImpl implements OAuth2CodeService {
         return codeDO;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public OAuth2CodeDO consumeAuthorizationCode(String code) {
         OAuth2CodeDO codeDO = oauth2CodeMapper.selectByCode(code);
@@ -57,6 +75,12 @@ public class OAuth2CodeServiceImpl implements OAuth2CodeService {
         return codeDO;
     }
 
+    /**
+     * 生成编码。
+     *
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     private static String generateCode() {
         return IdUtil.fastSimpleUUID();
     }

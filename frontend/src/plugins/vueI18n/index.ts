@@ -4,6 +4,13 @@ import { useLocaleStoreWithOut } from '@/store/modules/locale'
 // 语言包与默认语言取自语言注册表；语言包仍为静态引入，切换语言无需加载 chunk
 import { DEFAULT_LOCALE, localeMessages } from '@/config/locale'
 
+/**
+ * 创建应用I18n。
+ *
+ * @param locale - 当前语言标识
+ * @returns 创建的应用I18n
+ * @since 1.0.0
+ */
 const createAppI18n = (locale: LocaleType) =>
   createI18n({
     legacy: false,
@@ -19,7 +26,12 @@ const createAppI18n = (locale: LocaleType) =>
 // 组合式 i18n 实例，供 @/hooks/web/useI18n、useLocale 在组件外使用
 export let i18n: ReturnType<typeof createAppI18n>
 
-// 语言包为静态引入，安装过程无异步步骤，同步执行
+/**
+ * 语言包为静态引入，安装过程无异步步骤，同步执行。
+ *
+ * @param app - Vue应用实例
+ * @since 1.0.0
+ */
 export const setupI18n = (app: App<Element>) => {
   const localeStore = useLocaleStoreWithOut()
   const lang = localeStore.getCurrentLocale.lang

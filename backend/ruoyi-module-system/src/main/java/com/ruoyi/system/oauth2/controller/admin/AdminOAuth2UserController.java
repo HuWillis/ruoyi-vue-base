@@ -27,12 +27,13 @@ import static com.ruoyi.common.model.CommonResult.success;
 import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 /**
- * 提供给外部应用调用为主
+ * 管理端OAuth2.0 用户接口。
  *
  * 1. 在 getUserInfo 方法上，添加 @PreAuthorize("@ss.hasScope('user.read')") 注解，声明需要满足 scope = user.read
  * 2. 在 updateUserInfo 方法上，添加 @PreAuthorize("@ss.hasScope('user.write')") 注解，声明需要满足 scope = user.write
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Tag(name = "管理后台 - OAuth2.0 用户")
 @RestController("OAuth2UserController")
@@ -41,16 +42,37 @@ import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getL
 @Slf4j
 public class AdminOAuth2UserController {
 
+    /**
+     * 后台用户服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private AdminUserService userService;
+    /**
+     * 部门服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private DeptService deptService;
+    /**
+     * 岗位服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PostService postService;
 
+    /**
+     * 获取用户基本信息。
+     *
+     * @return 用户基本信息
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得用户基本信息")
-    @PreAuthorize("@ss.hasScope('user.read')") //
+    @PreAuthorize("@ss.hasScope('user.read')")
     public CommonResult<OAuth2UserInfoRespVO> getUserInfo() {
         // 获得用户基本信息
         AdminUserDO user = userService.getUser(getLoginUserId());
@@ -68,6 +90,13 @@ public class AdminOAuth2UserController {
         return success(resp);
     }
 
+    /**
+     * 更新用户基本信息。
+     *
+     * @param reqVO 管理端OAuth2 更新用户基本信息
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "更新用户基本信息")
     @PreAuthorize("@ss.hasScope('user.write')")

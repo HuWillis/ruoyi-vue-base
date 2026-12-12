@@ -46,7 +46,11 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload()
 })
 
-// 创建实例
+/**
+ * 创建实例。
+ *
+ * @since 1.0.0
+ */
 const setupAll = async () => {
   const app = createApp(App)
 

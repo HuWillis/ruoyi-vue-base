@@ -9,48 +9,109 @@ import java.time.LocalDateTime;
 import com.ruoyi.infra.demo.model.entity.InfraStudentContactDO;
 import com.ruoyi.infra.demo.model.entity.InfraStudentTeacherDO;
 
+/**
+ * 管理后台 - 学生新增/修改请求参数。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Schema(description = "管理后台 - 学生新增/修改 Request VO")
 @Data
 public class InfraStudentSaveReqVO {
 
+    /**
+     * 编号。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long id;
 
+    /**
+     * 名字。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋头")
     @NotEmpty(message = "名字不能为空")
     private String name;
 
+    /**
+     * 简介。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "简介", requiredMode = Schema.RequiredMode.REQUIRED, example = "我是介绍")
     @NotEmpty(message = "简介不能为空")
     private String description;
 
+    /**
+     * 出生日期。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "出生日期", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "出生日期不能为空")
     private LocalDateTime birthday;
 
+    /**
+     * 性别。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "性别", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     @NotNull(message = "性别不能为空")
     private Integer sex;
 
+    /**
+     * 是否有效。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "是否有效", requiredMode = Schema.RequiredMode.REQUIRED, example = "true")
     @NotNull(message = "是否有效不能为空")
     private Boolean enabled;
 
+    /**
+     * 头像。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "头像", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://www.iocoder.cn/1.png")
     @NotEmpty(message = "头像不能为空")
     private String avatar;
 
+    /**
+     * 附件。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "附件", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://www.iocoder.cn/1.mp4")
     @NotEmpty(message = "附件不能为空")
     private String video;
 
+    /**
+     * 备注。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "备注", requiredMode = Schema.RequiredMode.REQUIRED, example = "我是备注")
     @NotEmpty(message = "备注不能为空")
     private String memo;
 
+    /**
+     * 学生联系人列表。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "学生联系人列表")
     private List<InfraStudentContactDO> studentContacts;
 
+    /**
+     * 学生班主任。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "学生班主任")
     private InfraStudentTeacherDO studentTeacher;
 

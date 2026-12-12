@@ -42,6 +42,12 @@ export default defineComponent({
     // 表头
     columns: {
       type: Array as PropType<TableColumn[]>,
+      /**
+       * 为 columns 提供未传入属性时的默认值。
+       *
+       * @returns 独立的空数组
+       * @since 1.0.0
+       */
       default: () => []
     },
     // 列设置“还原”使用的默认列；未传时使用源列定义
@@ -52,6 +58,12 @@ export default defineComponent({
     // 是否展示分页
     pagination: {
       type: Object as PropType<Pagination>,
+      /**
+       * 为 pagination 提供未传入属性时的默认值。
+       *
+       * @returns 未指定 pagination 时使用的值
+       * @since 1.0.0
+       */
       default: (): Pagination | undefined => undefined
     },
     // 仅对 type=selection 的列有效，类型为 Boolean，为 true 则会在数据更新之后保留之前选中的数据（需指定 row-key）
@@ -64,26 +76,58 @@ export default defineComponent({
     align: {
       type: String,
       default: 'center',
+      /**
+       * 校验输入并反馈不满足约束的原因。
+       *
+       * @param v - 输入值
+       * @returns 输入是否满足校验规则
+       * @since 1.0.0
+       */
       validator: (v: string) => ['left', 'center', 'right'].includes(v)
     },
     // 表头对齐方式（芋道默认 center）
     headerAlign: {
       type: String,
       default: 'center',
+      /**
+       * 校验输入并反馈不满足约束的原因。
+       *
+       * @param v - 输入值
+       * @returns 输入是否满足校验规则
+       * @since 1.0.0
+       */
       validator: (v: string) => ['left', 'center', 'right'].includes(v)
     },
     data: {
       type: Array as PropType<Recordable[]>,
+      /**
+       * 为 data 提供未传入属性时的默认值。
+       *
+       * @returns 独立的空数组
+       * @since 1.0.0
+       */
       default: () => []
     },
     // 图片自动预览字段数组
     imagePreview: {
       type: Array as PropType<string[]>,
+      /**
+       * 为 imagePreview 提供未传入属性时的默认值。
+       *
+       * @returns 独立的空数组
+       * @since 1.0.0
+       */
       default: () => []
     },
     // 视频自动预览字段数组
     videoPreview: {
       type: Array as PropType<string[]>,
+      /**
+       * 为 videoPreview 提供未传入属性时的默认值。
+       *
+       * @returns 独立的空数组
+       * @since 1.0.0
+       */
       default: () => []
     },
     height: { type: [Number, String] },
@@ -92,6 +136,13 @@ export default defineComponent({
     border: { type: Boolean, default: true },
     size: {
       type: String as PropType<ComponentSize>,
+      /**
+       * 校验输入并反馈不满足约束的原因。
+       *
+       * @param v - 输入值
+       * @returns 输入是否满足校验规则
+       * @since 1.0.0
+       */
       validator: (v: ComponentSize) => ['default', 'small', 'large'].includes(v)
     },
     fit: { type: Boolean, default: true },
@@ -156,7 +207,26 @@ export default defineComponent({
       default: undefined
     },
     defaultSort: {
-      type: Object as PropType<{ prop: string; order: string }>,
+      type: Object as PropType<{
+        /**
+         * 属性名。
+         *
+         * @since 1.0.0
+         */
+        prop: string
+        /**
+         * 排列顺序。
+         *
+         * @since 1.0.0
+         */
+        order: string
+      }>,
+      /**
+       * 为 defaultSort 提供未传入属性时的默认值。
+       *
+       * @returns 独立的空对象
+       * @since 1.0.0
+       */
       default: () => ({})
     },
     tooltipEffect: {
@@ -178,6 +248,12 @@ export default defineComponent({
           | 'showArrow'
         >
       >,
+      /**
+       * 为 tooltipOptions 提供未传入属性时的默认值。
+       *
+       * @returns 未指定 tooltipOptions 时使用的值
+       * @since 1.0.0
+       */
       default: () => ({
         enterable: true,
         placement: 'top',
@@ -190,12 +266,52 @@ export default defineComponent({
     // 未传时交给 ElementPlus 的国际化默认文案
     sumText: { type: String },
     summaryMethod: {
-      type: Function as PropType<(param: { columns: any[]; data: any[] }) => any[]>,
+      type: Function as PropType<
+        (param: {
+          /**
+           * 表格列配置。
+           *
+           * @since 1.0.0
+           */
+          columns: any[]
+          /**
+           * 当前数据项。
+           *
+           * @since 1.0.0
+           */
+          data: any[]
+        }) => any[]
+      >,
       default: undefined
     },
     spanMethod: {
       type: Function as PropType<
-        (param: { row: any; column: any; rowIndex: number; columnIndex: number }) => any[]
+        (param: {
+          /**
+           * 当前数据行。
+           *
+           * @since 1.0.0
+           */
+          row: any
+          /**
+           * 列配置。
+           *
+           * @since 1.0.0
+           */
+          column: any
+          /**
+           * 当前行索引。
+           *
+           * @since 1.0.0
+           */
+          rowIndex: number
+          /**
+           * 列索引。
+           *
+           * @since 1.0.0
+           */
+          columnIndex: number
+        }) => any[]
       >,
       default: undefined
     },
@@ -207,7 +323,32 @@ export default defineComponent({
       default: undefined
     },
     treeProps: {
-      type: Object as PropType<{ hasChildren?: string; children?: string; label?: string }>,
+      type: Object as PropType<{
+        /**
+         * 是否存在子节点。
+         *
+         * @since 1.0.0
+         */
+        hasChildren?: string
+        /**
+         * 下级节点列表。
+         *
+         * @since 1.0.0
+         */
+        children?: string
+        /**
+         * 界面显示的标签。
+         *
+         * @since 1.0.0
+         */
+        label?: string
+      }>,
+      /**
+       * 为 treeProps 提供未传入属性时的默认值。
+       *
+       * @returns 未指定 treeProps 时使用的值
+       * @since 1.0.0
+       */
       default: () => ({ hasChildren: 'hasChildren', children: 'children', label: 'label' })
     },
     tableLayout: {
@@ -220,6 +361,12 @@ export default defineComponent({
     customContent: { type: Boolean, default: false },
     cardBodyStyle: {
       type: Object as PropType<CSSProperties>,
+      /**
+       * 为 cardBodyStyle 提供未传入属性时的默认值。
+       *
+       * @returns 独立的空对象
+       * @since 1.0.0
+       */
       default: () => ({})
     },
     cardBodyClass: {
@@ -228,6 +375,12 @@ export default defineComponent({
     },
     cardWrapStyle: {
       type: Object as PropType<CSSProperties>,
+      /**
+       * 为 cardWrapStyle 提供未传入属性时的默认值。
+       *
+       * @returns 独立的空对象
+       * @since 1.0.0
+       */
       default: () => ({})
     },
     cardWrapClass: {
@@ -236,6 +389,13 @@ export default defineComponent({
     }
   },
   emits: ['update:pageSize', 'update:currentPage', 'register', 'refresh', 'selection-change'],
+  /**
+   * 初始化组件的响应式状态与事件处理器。
+   *
+   * @param props - 组件接收的属性
+   * @returns 组件渲染函数或公开给模板的状态
+   * @since 1.0.0
+   */
   setup(props, { attrs, emit, slots, expose }) {
     const elTableRef = ref<TableInstance>()
 
@@ -349,14 +509,56 @@ export default defineComponent({
       const columns = unref(sourceColumns)
       const preferences = unref(columnPreferences)
       if (!preferences.length) return columns
-      const preferenceMap = new Map<string, { order: number; preference: ColumnPreference }>()
+      const preferenceMap = new Map<
+        string,
+        {
+          /**
+           * 排列顺序。
+           *
+           * @since 1.0.0
+           */
+          order: number
+          /**
+           * 用户偏好设置。
+           *
+           * @since 1.0.0
+           */
+          preference: ColumnPreference
+        }
+      >()
       preferences.forEach((preference, order) => {
         if (!preferenceMap.has(preference.key)) {
           preferenceMap.set(preference.key, { order, preference })
         }
       })
-      const ordered: { order: number; column: TableColumn }[] = []
-      const rest: { index: number; column: TableColumn }[] = []
+      const ordered: {
+        /**
+         * 排列顺序。
+         *
+         * @since 1.0.0
+         */
+        order: number
+        /**
+         * 列配置。
+         *
+         * @since 1.0.0
+         */
+        column: TableColumn
+      }[] = []
+      const rest: {
+        /**
+         * 当前位置索引。
+         *
+         * @since 1.0.0
+         */
+        index: number
+        /**
+         * 列配置。
+         *
+         * @since 1.0.0
+         */
+        column: TableColumn
+      }[] = []
       columns.forEach((column, index) => {
         const matched =
           column && isSettingColumn(column) ? preferenceMap.get(getColumnKey(column)) : undefined
@@ -508,6 +710,13 @@ export default defineComponent({
     const getColumnSlots = (v: TableColumn) => {
       const children = v.children
       const columnSlots: Recordable = {
+        /**
+         * 为 columnSlots 提供未传入属性时的默认值。
+         *
+         * @param args - 调用参数
+         * @returns 未指定 columnSlots 时使用的值
+         * @since 1.0.0
+         */
         default: (...args: any[]) => {
           if (children && children.length) return renderTreeTableColumn(children)
           const data = args[0] as TableSlotDefault
@@ -582,7 +791,19 @@ export default defineComponent({
           ) : videoPreview.includes(field) ? (
             <ElButton type="primary" onClick={() => openVideoViewer(url)}>
               {{
+                /**
+                 * 按名称解析图标。
+                 *
+                 * @returns 按名称解析图标的结果
+                 * @since 1.0.0
+                 */
                 icon: () => <Icon icon="ep:video-play" />,
+                /**
+                 * 为 renderPreview 提供未传入属性时的默认值。
+                 *
+                 * @returns 未指定 renderPreview 时使用的值
+                 * @since 1.0.0
+                 */
                 default: () => '预览'
               }}
             </ElButton>
@@ -621,6 +842,13 @@ export default defineComponent({
           width={v.width}
         >
           {{
+            /**
+             * 为 renderExpandColumn 提供未传入属性时的默认值。
+             *
+             * @param data - 当前数据项
+             * @returns 未指定 renderExpandColumn 时使用的值
+             * @since 1.0.0
+             */
             default: (data: TableSlotDefault) =>
               v.slots?.default ? v.slots.default(data) : getSlot(slots, 'expand', data)
           }}
@@ -691,6 +919,12 @@ export default defineComponent({
               {unref(getProps)?.data?.length ? (
                 unref(getProps)?.data.map((item) => {
                   const cardSlots: Recordable = {
+                    /**
+                     * 为 cardSlots 提供未传入属性时的默认值。
+                     *
+                     * @returns 未指定 cardSlots 时使用的值
+                     * @since 1.0.0
+                     */
                     default: () => {
                       return getSlot(slots, 'content', item)
                     }
@@ -741,6 +975,12 @@ export default defineComponent({
                 onSelection-change={selectionChange}
               >
                 {{
+                  /**
+                   * 为 setup 提供未传入属性时的默认值。
+                   *
+                   * @returns 未指定 setup 时使用的值
+                   * @since 1.0.0
+                   */
                   default: () => renderTableColumn(),
                   ...tableSlots
                 }}

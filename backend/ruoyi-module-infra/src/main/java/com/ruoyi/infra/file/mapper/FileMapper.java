@@ -8,13 +8,21 @@ import com.ruoyi.infra.file.model.entity.FileDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 文件操作 Mapper
+ * 文件操作数据访问接口。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Mapper
 public interface FileMapper extends BaseMapperX<FileDO> {
 
+    /**
+     * 按查询条件分页读取记录。
+     *
+     * @param reqVO 管理端文件分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     default PageResult<FileDO> selectPage(FilePageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<FileDO>()
                 .likeIfPresent(FileDO::getPath, reqVO.getPath())
@@ -23,6 +31,14 @@ public interface FileMapper extends BaseMapperX<FileDO> {
                 .orderByDesc(FileDO::getId));
     }
 
+    /**
+     * 按存储配置编号和路径查询最新的文件记录。
+     *
+     * @param configId 配置编号
+     * @param path 路径
+     * @return 文件表
+     * @since 1.0.0
+     */
     default FileDO selectLatestByConfigIdAndPath(Long configId, String path) {
         return selectLastOne(new LambdaQueryWrapperX<FileDO>()
                 .eq(FileDO::getConfigId, configId)

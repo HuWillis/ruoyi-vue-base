@@ -15,18 +15,29 @@ import java.util.List;
 import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.skipPermissionCheck;
 
 /**
- * 基于 {@link DataPermissionRule} 的数据权限处理器
+ * 基于 {@link DataPermissionRule} 的数据权限处理器。
  *
  * 它的底层，是基于 MyBatis Plus 的 <a href="https://baomidou.com/plugins/data-permission/">数据权限插件</a>
  * 核心原理：它会在 SQL 执行前拦截 SQL 语句，并根据用户权限动态添加权限相关的 SQL 片段。这样，只有用户有权限访问的数据才会被查询出来
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @RequiredArgsConstructor
 public class DataPermissionRuleHandler implements MultiDataPermissionHandler {
 
+    /**
+     * 数据权限规则工厂。
+     *
+     * @since 1.0.0
+     */
     private final DataPermissionRuleFactory ruleFactory;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Expression getSqlSegment(Table table, Expression where, String mappedStatementId) {
         // 特殊：跨租户访问

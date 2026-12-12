@@ -13,19 +13,61 @@ import { useResize } from './useResize'
  */
 defineOptions({ name: 'ResizeDialog', inheritAttrs: false })
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: { type: Boolean, default: false },
-  // 初始宽度 40%、内容区初始高度 400px：保留本组件原有兼容默认值（不随 Dialog 回落 50%）
+  /**
+   * 初始宽度 40%、内容区初始高度 400px：保留本组件原有兼容默认值（不随 Dialog 回落 50%）
+   *
+   * @since 1.0.0
+   */
   width: { type: [String, Number], default: '40%' },
+  /**
+   * 最大高度。
+   *
+   * @since 1.0.0
+   */
   maxHeight: { type: [String, Number], default: '400px' },
-  // 初始宽高：设置时优先于 width / maxHeight（单位 px）
+  /**
+   * 初始宽高：设置时优先于 width / maxHeight（单位 px）
+   *
+   * @since 1.0.0
+   */
   initWidth: { type: Number },
+  /**
+   * 初始化高度。
+   *
+   * @since 1.0.0
+   */
   initHeight: { type: Number },
-  // 拖拽时的最小宽度、最小内容高度（px）
+  /**
+   * 拖拽时的最小宽度、最小内容高度（px）
+   *
+   * @since 1.0.0
+   */
   minResizeWidth: { type: Number, default: 300 },
+  /**
+   * 调整大小时允许的最小高度。
+   *
+   * @since 1.0.0
+   */
   minResizeHeight: { type: Number, default: 100 }
 })
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:modelValue'])
 
 const { getPrefixCls, variables } = useDesign()
@@ -34,6 +76,13 @@ const prefixCls = getPrefixCls('resize-dialog')
 // 每个实例独立的标记类名：Dialog 内容通过 Teleport 渲染到 body，按该类名定位自己的 .el-dialog
 const ownerClass = `${prefixCls}--${useId()}`
 
+/**
+ * 转换为尺寸。
+ *
+ * @param value - 当前取值
+ * @returns 转换后的值
+ * @since 1.0.0
+ */
 const toSize = (value: string | number) => (isNumber(value) ? `${value}px` : value)
 
 const currentWidth = ref<string | number>(props.initWidth ?? props.width)
@@ -53,17 +102,46 @@ watch(
 )
 
 const { attach, detach } = useResize({
+  /**
+   * 计算允许的最小宽度。
+   *
+   * @returns 计算允许的最小宽度的结果
+   * @since 1.0.0
+   */
   minWidth: () => props.minResizeWidth,
+  /**
+   * 计算允许的最小高度。
+   *
+   * @returns 计算允许的最小高度的结果
+   * @since 1.0.0
+   */
   minHeight: () => props.minResizeHeight,
+  /**
+   * 响应宽度变更。
+   *
+   * @param width - 显示宽度
+   * @since 1.0.0
+   */
   onWidthChange: (width) => {
     currentWidth.value = `${width}px`
   },
+  /**
+   * 响应高度变更。
+   *
+   * @param height - 显示高度
+   * @since 1.0.0
+   */
   onHeightChange: (height) => {
     currentHeight.value = `${height}px`
   }
 })
 
-// 定位本实例的 .el-dialog：标记类名通常落在 .el-dialog 上，兼容落在其外层或内层的结构
+/**
+ * 定位本实例的 .el-dialog：标记类名通常落在 .el-dialog 上，兼容落在其外层或内层的结构。
+ *
+ * @returns 定位本实例的 .el-dialog：标记类名通常落在 .el-dialog 上，兼容落在其外层或内层的结构
+ * @since 1.0.0
+ */
 const getDialogEl = () => {
   const owner = document.querySelector<HTMLElement>(`.${ownerClass}`)
   if (!owner) return null
@@ -76,13 +154,23 @@ const getDialogEl = () => {
 
 let isUnmounted = false
 
-// 绑定拖拽监听；重复打开时 attach 内部会先清理上一次的监听
+/**
+ * 绑定拖拽监听；重复打开时 attach 内部会先清理上一次的监听。
+ *
+ * @since 1.0.0
+ */
 const handleOpened = () => {
   if (isUnmounted || !props.modelValue) return
   const dialogEl = getDialogEl()
   if (dialogEl) attach(dialogEl)
 }
 
+/**
+ * 处理更新。
+ *
+ * @param value - 当前取值
+ * @since 1.0.0
+ */
 const handleUpdate = (value: boolean) => {
   emit('update:modelValue', value)
 }

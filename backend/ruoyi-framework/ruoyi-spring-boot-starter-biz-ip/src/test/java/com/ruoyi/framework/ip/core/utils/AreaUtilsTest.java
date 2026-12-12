@@ -15,15 +15,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link AreaUtils} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class AreaUtilsTest {
 
+    /**
+     * 核对 getArea 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetArea() {
         // 调用：北京
         Area area = AreaUtils.getArea(110100);
-        // 断言
         assertEquals(area.getId(), 110100);
         assertEquals(area.getName(), "北京市");
         assertEquals(area.getType(), AreaTypeEnum.CITY.getType());
@@ -31,6 +36,11 @@ public class AreaUtilsTest {
         assertEquals(area.getChildren().size(), 16);
     }
 
+    /**
+     * 验证 format 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testFormat() {
         assertEquals(AreaUtils.format(110105), "北京市 北京市 朝阳区");
@@ -44,22 +54,30 @@ public class AreaUtilsTest {
         assertNull(AreaUtils.format(-1));
     }
 
+    /**
+     * 验证 parseArea 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testParseArea() {
         // 调用：通过路径解析得到地区
         Area area = AreaUtils.parseArea("北京市/北京市/朝阳区");
-        // 断言
         assertNotNull(area);
         assertEquals(area.getId(), 110105);
         // 路径不存在时返回 null
         assertNull(AreaUtils.parseArea("不存在/路径"));
     }
 
+    /**
+     * 验证 getParentIdByType 的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetParentIdByType() {
         // 调用：朝阳区向上找省
         Integer provinceId = AreaUtils.getParentIdByType(110105, AreaTypeEnum.PROVINCE);
-        // 断言
         assertEquals(provinceId, 110000);
         // 自身就是目标类型
         assertEquals(AreaUtils.getParentIdByType(110000, AreaTypeEnum.PROVINCE), 110000);
@@ -67,6 +85,11 @@ public class AreaUtilsTest {
         assertNull(AreaUtils.getParentIdByType(-1, AreaTypeEnum.PROVINCE));
     }
 
+    /**
+     * 验证 getByType 的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetByType() {
         // 调用：获取所有省份

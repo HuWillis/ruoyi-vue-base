@@ -1,8 +1,30 @@
+/**
+ * 在指定浏览器窗口打开链接。
+ *
+ * @param url - 访问地址
+ * @param opt - 可选配置
+ * @since 1.0.0
+ */
 export const openWindow = (
   url: string,
   opt?: {
+    /**
+     * 目标对象。
+     *
+     * @since 1.0.0
+     */
     target?: '_self' | '_blank' | string
+    /**
+     * 是否启用 noopener。
+     *
+     * @since 1.0.0
+     */
     noopener?: boolean
+    /**
+     * 是否启用 noreferrer。
+     *
+     * @since 1.0.0
+     */
     noreferrer?: boolean
   }
 ) => {
@@ -16,7 +38,11 @@ export const openWindow = (
 }
 
 /**
- * @description: base64 to blob
+ * 将数据地址转换为二进制对象。
+ *
+ * @param base64Buf - 基础64Buf
+ * @returns 数据地址对应的二进制内容
+ * @since 1.0.0
  */
 export const dataURLtoBlob = (base64Buf: string): Blob => {
   const arr = base64Buf.split(',')
@@ -32,8 +58,12 @@ export const dataURLtoBlob = (base64Buf: string): Blob => {
 }
 
 /**
- * img url to base64
- * @param url
+ * 读取远程内容并转换为Base64数据。
+ *
+ * @param url - 访问地址
+ * @param mineType - 文件媒体类型
+ * @returns 编码后的资源内容
+ * @since 1.0.0
  */
 export const urlToBase64 = (url: string, mineType?: string): Promise<string> => {
   return new Promise((resolve, reject) => {
@@ -58,11 +88,13 @@ export const urlToBase64 = (url: string, mineType?: string): Promise<string> => 
 }
 
 /**
- * Download online pictures
- * @param url
- * @param filename
- * @param mime
- * @param bom
+ * 通过远程文件地址发起下载。
+ *
+ * @param url - 访问地址
+ * @param filename - 文件名
+ * @param mime - 媒体类型
+ * @param bom - 是否写入字节顺序标记
+ * @since 1.0.0
  */
 export const downloadByOnlineUrl = (
   url: string,
@@ -76,11 +108,13 @@ export const downloadByOnlineUrl = (
 }
 
 /**
- * Download pictures based on base64
- * @param buf
- * @param filename
- * @param mime
- * @param bom
+ * 将Base64编码的数据下载为文件。
+ *
+ * @param buf - 数据缓冲区
+ * @param filename - 文件名
+ * @param mime - 媒体类型
+ * @param bom - 是否写入字节顺序标记
+ * @since 1.0.0
  */
 export const downloadByBase64 = (buf: string, filename: string, mime?: string, bom?: BlobPart) => {
   const base64Buf = dataURLtoBlob(buf)
@@ -88,11 +122,13 @@ export const downloadByBase64 = (buf: string, filename: string, mime?: string, b
 }
 
 /**
- * Download according to the background interface file stream
- * @param {*} data
- * @param {*} filename
- * @param {*} mime
- * @param {*} bom
+ * 将二进制数据下载为文件。
+ *
+ * @param data - 当前数据项
+ * @param filename - 文件名
+ * @param mime - 媒体类型
+ * @param bom - 是否写入字节顺序标记
+ * @since 1.0.0
  */
 export const downloadByData = (data: BlobPart, filename: string, mime?: string, bom?: BlobPart) => {
   const blobData = typeof bom !== 'undefined' ? [bom, data] : [data]
@@ -113,16 +149,33 @@ export const downloadByData = (data: BlobPart, filename: string, mime?: string, 
 }
 
 /**
- * Download file according to file address
- * @param {*} sUrl
+ * 从指定地址下载文件。
+ *
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
  */
 export const downloadByUrl = ({
   url,
   target = '_blank',
   fileName
 }: {
+  /**
+   * 访问地址。
+   *
+   * @since 1.0.0
+   */
   url: string
+  /**
+   * 目标对象。
+   *
+   * @since 1.0.0
+   */
   target?: '_self' | '_blank'
+  /**
+   * 文件名。
+   *
+   * @since 1.0.0
+   */
   fileName?: string
 }): boolean => {
   const isChrome = window.navigator.userAgent.toLowerCase().indexOf('chrome') > -1

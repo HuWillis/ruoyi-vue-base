@@ -18,64 +18,112 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * {@link CollectionUtils} 的单元测试
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class CollectionUtilsTest {
 
+    /**
+     * 核对 addIfNotBlank 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testAddIfNotBlank() {
-        // 准备参数
         List<String> values = new ArrayList<>();
 
-        // 调用
         CollectionUtils.addIfNotBlank(values, "a", null, "", " ", "b");
 
-        // 断言
         assertEquals(Arrays.asList("a", "b"), values);
     }
 
+    /**
+     * 核对 convertMultiMap 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testConvertMultiMapWithLinkedHashMap() {
-        // 准备参数
         List<String> values = Arrays.asList("b1", "a1", "b2");
 
-        // 调用
         Map<String, List<String>> result = CollectionUtils.convertMultiMap(
                 values, value -> value.substring(0, 1),
                 value -> value, LinkedHashMap::new);
 
-        // 断言
         assertEquals(Arrays.asList("b", "a"), new ArrayList<>(result.keySet()));
         assertEquals(Arrays.asList("b1", "b2"), result.get("b"));
     }
 
+    /**
+     * 供 CollectionUtilsTest 验证Dog行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @Data
     @AllArgsConstructor
     private static class Dog {
 
+        /**
+         * 编号。
+         *
+         * @since 1.0.0
+         */
         private Integer id;
+        /**
+         * 名称。
+         *
+         * @since 1.0.0
+         */
         private String name;
+        /**
+         * 编码。
+         *
+         * @since 1.0.0
+         */
         private String code;
 
     }
 
+    /**
+     * 核对 sum 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testSum() {
         assertEquals(6L, CollectionUtils.sum(Arrays.asList(1L, 2L, 3L), Long::longValue));
         assertEquals(0L, CollectionUtils.sum(Collections.<Long>emptyList(), Long::longValue));
     }
 
+    /**
+     * 核对 count 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCount() {
         assertEquals(2L, CollectionUtils.count(Arrays.asList(1, 2, 3, 4), value -> value % 2 == 0));
         assertEquals(0L, CollectionUtils.count(Collections.emptyList(), value -> true));
     }
 
+    /**
+     * 核对 distinctCount 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDistinctCount() {
         assertEquals(3L, CollectionUtils.distinctCount(Arrays.asList("a", "b", "a", "c"), value -> value));
         assertEquals(0L, CollectionUtils.distinctCount(Collections.emptyList(), value -> value));
     }
 
+    /**
+     * 核对 convertSet 在 withSupplier 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testConvertSet_withSupplier() {
         // 调用，并断言：按指定 Set 类型完成转换、去重和排序
@@ -90,9 +138,13 @@ public class CollectionUtilsTest {
         assertEquals(TreeSet.class, result.getClass());
     }
 
+    /**
+     * 核对 diffList 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDiffList() {
-        // 准备参数
         Collection<Dog> oldList = Arrays.asList(
                 new Dog(1, "花花", "hh"),
                 new Dog(2, "旺财", "wc")
@@ -110,9 +162,7 @@ public class CollectionUtilsTest {
             return same;
         };
 
-        // 调用
         List<List<Dog>> result = CollectionUtils.diffList(oldList, newList, sameFunc);
-        // 断言
         assertEquals(result.size(), 3);
         // 断言 create
         assertEquals(result.get(0).size(), 1);

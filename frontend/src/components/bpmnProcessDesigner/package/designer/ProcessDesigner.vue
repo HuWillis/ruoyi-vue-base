@@ -239,6 +239,11 @@ import 'highlight.js/styles/github.css' // 导入代码高亮样式
 defineOptions({ name: 'MyProcessDesigner' })
 
 const refFile = ref()
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits([
   'destroy',
   'init-finished',
@@ -251,62 +256,175 @@ const emit = defineEmits([
   'element-click'
 ])
 
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
-  value: String, // xml 字符串
-  // valueWatch: true, // xml 字符串的 watch 状态
+  /**
+   * xml 字符串。
+   *
+   * @since 1.0.0
+   */
+  value: String,
+  /**
+   * valueWatch: true, // xml 字符串的 watch 状态。
+   *
+   * @since 1.0.0
+   */
   processId: String, // 流程 key 标识
-  processName: String, // 流程 name 名字
-  formId: Number, // 流程 form 表单编号
+  /**
+   * 流程 name 名字。
+   *
+   * @since 1.0.0
+   */
+  processName: String,
+  /**
+   * 流程 form 表单编号。
+   *
+   * @since 1.0.0
+   */
+  formId: Number,
+  /**
+   * 界面文案的翻译映射。
+   *
+   * @since 1.0.0
+   */
   translations: {
     // 自定义的翻译文件
     type: Object,
+    /**
+     * 为 translations 提供未传入属性时的默认值。
+     *
+     * @since 1.0.0
+     */
     default: () => {}
   },
-  additionalModel: [Object, Array], // 自定义model
+  /**
+   * 自定义模型。
+   *
+   * @since 1.0.0
+   */
+  additionalModel: [Object, Array],
+  /**
+   * 流程建模器的扩展属性定义。
+   *
+   * @since 1.0.0
+   */
   moddleExtension: {
     // 自定义moddle
     type: Object,
+    /**
+     * 为 moddleExtension 提供未传入属性时的默认值。
+     *
+     * @since 1.0.0
+     */
     default: () => {}
   },
+  /**
+   * 处理 lyCustomizeAddi 事件的回调。
+   *
+   * @since 1.0.0
+   */
   onlyCustomizeAddi: {
     type: Boolean,
     default: false
   },
+  /**
+   * 处理 lyCustomizeModdle 事件的回调。
+   *
+   * @since 1.0.0
+   */
   onlyCustomizeModdle: {
     type: Boolean,
     default: false
   },
+  /**
+   * 流程模拟运行设置。
+   *
+   * @since 1.0.0
+   */
   simulation: {
     type: Boolean,
     default: true
   },
+  /**
+   * 键盘操作配置。
+   *
+   * @since 1.0.0
+   */
   keyboard: {
     type: Boolean,
     default: true
   },
+  /**
+   * 前缀。
+   *
+   * @since 1.0.0
+   */
   prefix: {
     type: String,
     default: 'camunda'
   },
+  /**
+   * 绑定的事件集合。
+   *
+   * @since 1.0.0
+   */
   events: {
     type: Array,
+    /**
+     * 为 events 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 events 时使用的值
+     * @since 1.0.0
+     */
     default: () => ['element.click']
   },
+  /**
+   * 顶部栏按钮大小。
+   *
+   * @since 1.0.0
+   */
   headerButtonSize: {
     type: String,
     default: 'small',
+    /**
+     * 校验输入并反馈不满足约束的原因。
+     *
+     * @param value - 当前取值
+     * @returns 输入是否满足校验规则
+     * @since 1.0.0
+     */
     validator: (value: string) => ['default', 'medium', 'small', 'mini'].indexOf(value) !== -1
   },
+  /**
+   * 顶部栏按钮类型。
+   *
+   * @since 1.0.0
+   */
   headerButtonType: {
     type: String,
     default: 'primary',
+    /**
+     * 校验输入并反馈不满足约束的原因。
+     *
+     * @param value - 当前取值
+     * @returns 输入是否满足校验规则
+     * @since 1.0.0
+     */
     validator: (value: string) =>
       ['default', 'primary', 'success', 'warning', 'danger', 'info'].indexOf(value) !== -1
   }
 })
 
 /**
- * 代码高亮
+ * 代码高亮。
+ *
+ * @param code - 编码
+ * @returns 代码高亮的结果
+ * @since 1.0.0
  */
 const highlightedCode = (code: string) => {
   // 高亮
@@ -403,6 +521,11 @@ const moddleExtensions = computed(() => {
 })
 console.log(additionalModules, 'additionalModules()')
 console.log(moddleExtensions, 'moddleExtensions()')
+/**
+ * 初始化BPMN流程建模器。
+ *
+ * @since 1.0.0
+ */
 const initBpmnModeler = () => {
   if (bpmnModeler) return
   const data = document.getElementById('bpmnCanvas')
@@ -441,11 +564,15 @@ const initBpmnModeler = () => {
 
   // bpmnModeler.createDiagram()
 
-  // console.log(bpmnModeler, 'bpmnModeler111111')
   emit('init-finished', bpmnModeler)
   initModelListeners()
 }
 
+/**
+ * 订阅建模器的节点和画布事件。
+ *
+ * @since 1.0.0
+ */
 const initModelListeners = () => {
   const EventBus = bpmnModeler.get('eventBus')
   console.log(EventBus, 'EventBus')
@@ -483,6 +610,12 @@ const initModelListeners = () => {
   })
 }
 /* 创建新的流程图 */
+/**
+ * 创建新的流程图。
+ *
+ * @param xml - 流程定义的XML文本
+ * @since 1.0.0
+ */
 const createNewDiagram = async (xml) => {
   console.log(xml, 'xml')
   // 将字符串转换成图显示出来
@@ -490,8 +623,6 @@ const createNewDiagram = async (xml) => {
   let newName = props.processName || `业务流程_${new Date().getTime()}`
   let xmlString = xml || DefaultEmptyXML(newId, newName, props.prefix)
   try {
-    // console.log(xmlString, 'xmlString')
-    // console.log(this.bpmnModeler.importXML);
     let { warnings } = await bpmnModeler.importXML(xmlString)
     console.log(warnings, 'warnings')
     if (warnings && warnings.length) {
@@ -502,7 +633,12 @@ const createNewDiagram = async (xml) => {
   }
 }
 
-// 下载流程图到本地
+/**
+ * 下载流程图到本地。
+ *
+ * @param type - 类型标识
+ * @since 1.0.0
+ */
 const downloadProcess = async (type) => {
   try {
     // 按需要类型创建文件并下载
@@ -526,7 +662,13 @@ const downloadProcess = async (type) => {
   } catch (e: any) {
     console.error(`[Process Designer Warn ]: ${e.message || e}`)
   }
-  // 文件下载方法
+  /**
+   * 文件下载方法。
+   *
+   * @param href - 目标链接
+   * @param filename - 文件名
+   * @since 1.0.0
+   */
   function downloadFunc(href, filename) {
     if (href && filename) {
       let a = document.createElement('a')
@@ -538,7 +680,14 @@ const downloadProcess = async (type) => {
   }
 }
 
-// 根据所需类型进行转码并返回下载地址
+/**
+ * 根据所需类型进行转码并返回下载地址。
+ *
+ * @param type - 类型标识
+ * @param data - 当前数据项
+ * @returns 组装后的配置对象
+ * @since 1.0.0
+ */
 const setEncoded = (type, data) => {
   const filename = 'diagram'
   const encodedData = encodeURIComponent(data)
@@ -551,7 +700,11 @@ const setEncoded = (type, data) => {
   }
 }
 
-// 加载本地文件
+/**
+ * 加载本地文件。
+ *
+ * @since 1.0.0
+ */
 const importLocalFile = () => {
   const file = refFile.value.files[0]
   const reader = new FileReader()
@@ -563,26 +716,62 @@ const importLocalFile = () => {
   }
 }
 /* ------------------------------------------------ refs methods ------------------------------------------------------ */
+/**
+ * 下载流程AsXML。
+ *
+ * @since 1.0.0
+ */
 const downloadProcessAsXml = () => {
   downloadProcess('xml')
 }
+/**
+ * 下载流程AsBPMN。
+ *
+ * @since 1.0.0
+ */
 const downloadProcessAsBpmn = () => {
   downloadProcess('bpmn')
 }
+/**
+ * 将流程图下载为SVG文件。
+ *
+ * @since 1.0.0
+ */
 const downloadProcessAsSvg = () => {
   downloadProcess('svg')
 }
+/**
+ * 切换流程模拟运行状态。
+ *
+ * @since 1.0.0
+ */
 const processSimulation = () => {
   simulationStatus.value = !simulationStatus.value
   console.log(bpmnModeler.get('toggleMode', 'strict'), "bpmnModeler.get('toggleMode')")
   props.simulation && bpmnModeler.get('toggleMode', 'strict').toggleMode()
 }
+/**
+ * 重做上一次撤销的建模操作。
+ *
+ * @since 1.0.0
+ */
 const processRedo = () => {
   bpmnModeler.get('commandStack').redo()
 }
+/**
+ * 撤销最近的建模操作。
+ *
+ * @since 1.0.0
+ */
 const processUndo = () => {
   bpmnModeler.get('commandStack').undo()
 }
+/**
+ * 放大流程图。
+ *
+ * @param zoomStep - 单次缩放的步长
+ * @since 1.0.0
+ */
 const processZoomIn = (zoomStep = 0.1) => {
   let newZoom = Math.floor(defaultZoom.value * 100 + zoomStep * 100) / 100
   if (newZoom > 4) {
@@ -591,6 +780,12 @@ const processZoomIn = (zoomStep = 0.1) => {
   defaultZoom.value = newZoom
   bpmnModeler.get('canvas').zoom(defaultZoom.value)
 }
+/**
+ * 缩小流程图。
+ *
+ * @param zoomStep - 单次缩放的步长
+ * @since 1.0.0
+ */
 const processZoomOut = (zoomStep = 0.1) => {
   let newZoom = Math.floor(defaultZoom.value * 100 - zoomStep * 100) / 100
   if (newZoom < 0.2) {
@@ -599,15 +794,31 @@ const processZoomOut = (zoomStep = 0.1) => {
   defaultZoom.value = newZoom
   bpmnModeler.get('canvas').zoom(defaultZoom.value)
 }
+/**
+ * 恢复流程画布的缩放比例。
+ *
+ * @since 1.0.0
+ */
 const processReZoom = () => {
   defaultZoom.value = 1
   bpmnModeler.get('canvas').zoom('fit-viewport', 'auto')
 }
+/**
+ * 重置流程图编辑状态。
+ *
+ * @since 1.0.0
+ */
 const processRestart = () => {
   recoverable.value = false
   revocable.value = false
   createNewDiagram(null)
 }
+/**
+ * 按指定方向对齐选中节点。
+ *
+ * @param align - 单元格内容对齐方式
+ * @since 1.0.0
+ */
 const elementsAlign = (align) => {
   const Align = bpmnModeler.get('alignElements')
   const Selection = bpmnModeler.get('selection')
@@ -626,15 +837,24 @@ const elementsAlign = (align) => {
   })
 }
 /*-----------------------------    方法结束     ---------------------------------*/
+/**
+ * 预览当前流程的XML定义。
+ *
+ * @since 1.0.0
+ */
 const previewProcessXML = () => {
   console.log(bpmnModeler.saveXML, 'bpmnModeler')
   bpmnModeler.saveXML({ format: true }).then(({ xml }) => {
-    // console.log(xml, 'xml111111')
     previewResult.value = xml
     previewType.value = 'xml'
     previewModelVisible.value = true
   })
 }
+/**
+ * 预览当前流程的JSON结构。
+ *
+ * @since 1.0.0
+ */
 const previewProcessJson = () => {
   bpmnModeler.saveXML({ format: true }).then(({ xml }) => {
     const rootNodes = new XmlNode(XmlNodeType.Root, parseXmlString(xml))

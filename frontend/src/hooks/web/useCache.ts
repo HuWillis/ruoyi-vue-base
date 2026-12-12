@@ -4,6 +4,12 @@
 
 import WebStorageCache from 'web-storage-cache'
 
+/**
+ * 缓存类型。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type CacheType = 'localStorage' | 'sessionStorage'
 
 export const CACHE_KEY = {
@@ -28,6 +34,13 @@ export const CACHE_KEY = {
   TenantId: 'tenantId'
 }
 
+/**
+ * 提供缓存实例。
+ *
+ * @param type - 类型标识
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useCache = (type: CacheType = 'localStorage') => {
   const wsCache: WebStorageCache = new WebStorageCache({
     storage: type
@@ -38,6 +51,11 @@ export const useCache = (type: CacheType = 'localStorage') => {
   }
 }
 
+/**
+ * 删除用户缓存。
+ *
+ * @since 1.0.0
+ */
 export const deleteUserCache = () => {
   const { wsCache } = useCache()
   wsCache.delete(CACHE_KEY.USER)

@@ -28,63 +28,97 @@ import static org.mockito.Mockito.mock;
 /**
  * {@link DataPermissionContextHolder} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 class DataPermissionContextHolderTest {
 
+    /**
+     * 超时秒。
+     *
+     * @since 1.0.0
+     */
     private static final long TIMEOUT_SECONDS = 5;
 
+    /**
+     * 启用。
+     *
+     * @since 1.0.0
+     */
     private static final DataPermission ENABLE = EnableClass.class.getAnnotation(DataPermission.class);
+    /**
+     * 停用。
+     *
+     * @since 1.0.0
+     */
     private static final DataPermission DISABLE = DisableClass.class.getAnnotation(DataPermission.class);
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         DataPermissionContextHolder.clear();
     }
 
+    /**
+     * 验证 get 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGet() {
-        // mock 方法
         DataPermission dataPermission01 = mock(DataPermission.class);
         DataPermissionContextHolder.add(dataPermission01);
         DataPermission dataPermission02 = mock(DataPermission.class);
         DataPermissionContextHolder.add(dataPermission02);
 
-        // 调用
         DataPermission result = DataPermissionContextHolder.get();
-        // 断言
         assertSame(result, dataPermission02);
     }
 
+    /**
+     * 验证 push 的处理行为。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testPush() {
-        // 调用
         DataPermission dataPermission01 = mock(DataPermission.class);
         DataPermissionContextHolder.add(dataPermission01);
         DataPermission dataPermission02 = mock(DataPermission.class);
         DataPermissionContextHolder.add(dataPermission02);
-        // 断言
         DataPermission first = DataPermissionContextHolder.getAll().get(0);
         DataPermission second = DataPermissionContextHolder.getAll().get(1);
         assertSame(dataPermission01, first);
         assertSame(dataPermission02, second);
     }
 
+    /**
+     * 核对 remove 的实际结果与预期值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRemove() {
-        // mock 方法
         DataPermission dataPermission01 = mock(DataPermission.class);
         DataPermissionContextHolder.add(dataPermission01);
         DataPermission dataPermission02 = mock(DataPermission.class);
         DataPermissionContextHolder.add(dataPermission02);
 
-        // 调用
         DataPermission result = DataPermissionContextHolder.remove();
-        // 断言
         assertSame(result, dataPermission02);
         assertEquals(1, DataPermissionContextHolder.getAll().size());
     }
 
+    /**
+     * 验证 ttlRunnable 在 preStartedExecutor 场景下的空值结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testTtlRunnable_preStartedExecutor() throws Exception {
         ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -128,6 +162,12 @@ class DataPermissionContextHolderTest {
         }
     }
 
+    /**
+     * 验证 ttlRunnable 在 captureSnapshot 场景下的成立条件。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testTtlRunnable_captureSnapshot() throws Exception {
         ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -153,9 +193,14 @@ class DataPermissionContextHolderTest {
         }
     }
 
+    /**
+     * 验证 childThread 的空值结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testChildThread() throws Exception {
-        // 准备参数
         DataPermissionContextHolder.add(ENABLE);
         CountDownLatch entered = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
@@ -190,6 +235,12 @@ class DataPermissionContextHolderTest {
         assertTrue(DataPermissionContextHolder.get().enable());
     }
 
+    /**
+     * 验证 unmanagedWorker 在 notRetainParent 场景下的空值结果。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testUnmanagedWorker_notRetainParent() throws Exception {
         ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -209,6 +260,12 @@ class DataPermissionContextHolderTest {
         }
     }
 
+    /**
+     * 等待异步操作完成。
+     *
+     * @param latch 异步任务同步计数器
+     * @since 1.0.0
+     */
     private static void await(CountDownLatch latch) {
         try {
             assertTrue(latch.await(TIMEOUT_SECONDS, TimeUnit.SECONDS));
@@ -218,10 +275,22 @@ class DataPermissionContextHolderTest {
         }
     }
 
+    /**
+     * 供 DataPermissionContextHolderTest 验证启用类行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @DataPermission
     private static class EnableClass {
     }
 
+    /**
+     * 供 DataPermissionContextHolderTest 验证停用类行为的测试类型。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
     @DataPermission(enable = false)
     private static class DisableClass {
     }

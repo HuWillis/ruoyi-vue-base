@@ -181,9 +181,29 @@ const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 const { push } = useRouter() // 路由
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<JobApi.JobVO[]>([]) // 列表的数据
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref<JobApi.JobVO[]>([])
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -191,11 +211,30 @@ const queryParams = reactive({
   status: undefined,
   handlerName: undefined
 })
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-const syncLoading = ref(false) // 同步的加载中
+/**
+ * 查询表单实例，用于重置筛选条件。
+ *
+ * @since 1.0.0
+ */
+const queryFormRef = ref()
+/**
+ * 导出的加载中。
+ *
+ * @since 1.0.0
+ */
+const exportLoading = ref(false)
+/**
+ * 同步的加载中。
+ *
+ * @since 1.0.0
+ */
+const syncLoading = ref(false)
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -207,19 +246,31 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
 }
 
-/** 导出按钮操作 */
+/**
+ * 按当前筛选条件导出数据。
+ *
+ * @since 1.0.0
+ */
 const handleExport = async () => {
   try {
     // 导出的二次确认
@@ -234,7 +285,11 @@ const handleExport = async () => {
   }
 }
 
-/** 同步任务到 Quartz */
+/**
+ * 同步任务到 Quartz。
+ *
+ * @since 1.0.0
+ */
 const handleSyncJob = async () => {
   try {
     await message.confirm('确认要同步所有任务到调度器?', t('common.reminder'))
@@ -248,13 +303,29 @@ const handleSyncJob = async () => {
   }
 }
 
-/** 添加/修改操作 */
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
 const formRef = ref()
+/**
+ * 根据操作类型打开新增或编辑表单。
+ *
+ * @param type - 类型标识
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
 }
 
-/** 修改状态操作 */
+/**
+ * 修改状态操作。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleChangeStatus = async (row: JobApi.JobVO) => {
   try {
     // 修改状态的二次确认
@@ -267,12 +338,16 @@ const handleChangeStatus = async (row: JobApi.JobVO) => {
       row.status === InfraJobStatusEnum.STOP ? InfraJobStatusEnum.NORMAL : InfraJobStatusEnum.STOP
     await JobApi.updateJobStatus(row.id, status)
     message.success(text + '成功')
-    // 刷新列表
     await getList()
   } catch {}
 }
 
-/** 删除按钮操作 */
+/**
+ * 确认后删除选中的记录。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const handleDelete = async (id: number) => {
   try {
     // 删除的二次确认
@@ -280,17 +355,31 @@ const handleDelete = async (id: number) => {
     // 发起删除
     await JobApi.deleteJob(id)
     message.success(t('common.delSuccess'))
-    // 刷新列表
     await getList()
   } catch {}
 }
 
-/** 批量删除按钮操作 */
+/**
+ * 批量删除选中的记录。
+ *
+ * @since 1.0.0
+ */
 const checkedIds = ref<number[]>([])
+/**
+ * 根据表格勾选结果更新待操作的记录。
+ *
+ * @param rows - 选中的数据行
+ * @since 1.0.0
+ */
 const handleRowCheckboxChange = (rows: JobApi.JobVO[]) => {
   checkedIds.value = rows.map((row) => row.id)
 }
 
+/**
+ * 批量删除当前勾选的记录。
+ *
+ * @since 1.0.0
+ */
 const handleDeleteBatch = async () => {
   try {
     // 删除的二次确认
@@ -299,12 +388,17 @@ const handleDeleteBatch = async () => {
     await JobApi.deleteJobList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
-    // 刷新列表
     await getList()
   } catch {}
 }
 
-/** '更多'操作按钮 */
+/**
+ * '更多'操作按钮。
+ *
+ * @param command - 操作命令
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleCommand = (command, row) => {
   switch (command) {
     case 'handleRun':
@@ -321,7 +415,12 @@ const handleCommand = (command, row) => {
   }
 }
 
-/** 执行一次 */
+/**
+ * 执行一次。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleRun = async (row: JobApi.JobVO) => {
   try {
     // 二次确认
@@ -329,18 +428,32 @@ const handleRun = async (row: JobApi.JobVO) => {
     // 提交执行
     await JobApi.runJob(row.id)
     message.success('执行成功')
-    // 刷新列表
     await getList()
   } catch {}
 }
 
-/** 查看操作 */
+/**
+ * 查看操作。
+ *
+ * @since 1.0.0
+ */
 const detailRef = ref()
+/**
+ * 打开所选记录的详情面板。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const openDetail = (id: number) => {
   detailRef.value.open(id)
 }
 
-/** 跳转执行日志 */
+/**
+ * 跳转执行日志。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const handleJobLog = (id?: number) => {
   if (id && id > 0) {
     push('/job/job-log?id=' + id)

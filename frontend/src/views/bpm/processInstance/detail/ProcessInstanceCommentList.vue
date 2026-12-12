@@ -74,7 +74,17 @@ defineOptions({ name: 'BpmProcessInstanceCommentList' })
 
 const props = withDefaults(
   defineProps<{
+    /**
+     * 记录编号。
+     *
+     * @since 1.0.0
+     */
     id?: string
+    /**
+     * 是否正在加载。
+     *
+     * @since 1.0.0
+     */
     loading?: boolean
   }>(),
   {
@@ -82,8 +92,18 @@ const props = withDefaults(
   }
 )
 
-const commentLoading = ref(false) // 评论列表的加载中
-const comments = ref<CommentApi.CommentVO[]>([]) // 评论列表
+/**
+ * 评论列表的加载中。
+ *
+ * @since 1.0.0
+ */
+const commentLoading = ref(false)
+/**
+ * 评论列表。
+ *
+ * @since 1.0.0
+ */
+const comments = ref<CommentApi.CommentVO[]>([])
 
 const commentColorMap: Record<string, string> = {
   primary: 'var(--el-color-primary)',
@@ -93,12 +113,24 @@ const commentColorMap: Record<string, string> = {
   info: 'var(--el-color-info)'
 } // 评论类型颜色映射
 
-/** 获得评论类型简称 */
+/**
+ * 获得评论类型简称。
+ *
+ * @param type - 类型标识
+ * @returns 评论类型简称
+ * @since 1.0.0
+ */
 const getCommentText = (type: string) => {
   return (getDictObj(DICT_TYPE.BPM_COMMENT_TYPE, type)?.label || '评论').substring(0, 1)
 }
 
-/** 获得评论类型颜色 */
+/**
+ * 获得评论类型颜色。
+ *
+ * @param type - 类型标识
+ * @returns 评论类型颜色
+ * @since 1.0.0
+ */
 const getCommentColor = (type: string) => {
   const dict = getDictObj(DICT_TYPE.BPM_COMMENT_TYPE, type)
   return (
@@ -108,7 +140,11 @@ const getCommentColor = (type: string) => {
   )
 }
 
-/** 查询评论列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   if (!props.id) {
     comments.value = []

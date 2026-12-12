@@ -11,10 +11,12 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
 /**
- * 短信渠道 DO
+ * 短信渠道持久化对象，映射表 {@code system_sms_channel}。
  *
- * @author zzf
- * @since 2021-01-25
+ * 上游版本记录为 2021-01-25。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @TableName(value = "system_sms_channel", autoResultMap = true)
 @KeySequence("system_sms_channel_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -25,39 +27,55 @@ import lombok.ToString;
 public class SmsChannelDO extends BaseDO {
 
     /**
-     * 渠道编号
+     * 渠道编号。
+     *
+     * @since 1.0.0
      */
     private Long id;
     /**
-     * 短信签名
+     * 短信签名。
+     *
+     * @since 1.0.0
      */
     private String signature;
     /**
-     * 渠道编码
+     * 渠道编码。
      *
      * 枚举 {@link SmsChannelEnum}
+     *
+     * @since 1.0.0
      */
     private String code;
     /**
-     * 启用状态
+     * 启用状态。
      *
      * 枚举 {@link CommonStatusEnum}
+     *
+     * @since 1.0.0
      */
     private Integer status;
     /**
-     * 备注
+     * 备注。
+     *
+     * @since 1.0.0
      */
     private String remark;
     /**
-     * 短信 API 的账号
+     * 短信 API 的账号。
+     *
+     * @since 1.0.0
      */
     private String apiKey;
     /**
-     * 短信 API 的密钥
+     * 短信 API 的密钥。
+     *
+     * @since 1.0.0
      */
     private String apiSecret;
     /**
-     * 短信发送回调 URL
+     * 短信发送回调 URL。
+     *
+     * @since 1.0.0
      */
     private String callbackUrl;
 

@@ -1,9 +1,19 @@
 <script setup lang="ts">
 const { label } = defineProps({
+  /**
+   * 界面显示的标签。
+   *
+   * @since 1.0.0
+   */
   label: {
     type: String,
     required: true
   },
+  /**
+   * 图标标识。
+   *
+   * @since 1.0.0
+   */
   icon: {
     type: String,
     required: false

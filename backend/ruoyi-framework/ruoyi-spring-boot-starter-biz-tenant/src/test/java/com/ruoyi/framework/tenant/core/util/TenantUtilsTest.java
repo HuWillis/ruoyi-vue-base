@@ -8,8 +8,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.times;
 
+/**
+ * 验证 TenantUtils 的处理结果与边界条件。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 class TenantUtilsTest {
 
+    /**
+     * 验证 isTenantEnable 的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     void shouldReadTenantEnableOnlyOnce() {
         // 准备多租户开关

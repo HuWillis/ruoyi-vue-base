@@ -10,12 +10,18 @@ import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 
 /**
- * 多租户的 RocketMQ 初始化器
+ * 多租户的 RocketMQ 初始化器。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class TenantRocketMQInitializer implements BeanPostProcessor {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @SuppressWarnings("PatternVariableCanBeUsed")
     public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
@@ -29,6 +35,12 @@ public class TenantRocketMQInitializer implements BeanPostProcessor {
         return bean;
     }
 
+    /**
+     * 初始化租户生产者。
+     *
+     * @param producer 生产者
+     * @since 1.0.0
+     */
     private void initTenantProducer(DefaultMQProducer producer) {
         if (producer == null) {
             return;
@@ -40,6 +52,12 @@ public class TenantRocketMQInitializer implements BeanPostProcessor {
         producerImpl.registerSendMessageHook(new TenantRocketMQSendMessageHook());
     }
 
+    /**
+     * 初始化租户消费者。
+     *
+     * @param consumer 消费函数
+     * @since 1.0.0
+     */
     private void initTenantConsumer(DefaultMQPushConsumer consumer) {
         if (consumer == null) {
             return;

@@ -4,6 +4,11 @@ defineComponent({
 })
 
 defineProps({
+  /**
+   * 显示标题。
+   *
+   * @since 1.0.0
+   */
   title: {
     type: String,
     required: true

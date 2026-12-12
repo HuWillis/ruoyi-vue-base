@@ -29,22 +29,51 @@ defineOptions({ name: 'SystemUserAssignRoleForm' })
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 加载或提交表单时阻止重复操作。
+ *
+ * @since 1.0.0
+ */
+const formLoading = ref(false)
+/**
+ * 当前编辑的表单数据。
+ *
+ * @since 1.0.0
+ */
 const formData = ref({
   id: -1,
   nickname: '',
   username: '',
   roleIds: []
 })
-const formRef = ref() // 表单 Ref
-const roleList = ref([] as RoleApi.RoleVO[]) // 角色的列表
+/**
+ * 表单实例，用于校验和重置字段。
+ *
+ * @since 1.0.0
+ */
+const formRef = ref()
+/**
+ * 角色的列表。
+ *
+ * @since 1.0.0
+ */
+const roleList = ref([] as RoleApi.RoleVO[])
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const open = async (row: UserApi.UserVO) => {
   dialogVisible.value = true
   resetForm()
-  // 设置数据
   formData.value.id = row.id
   formData.value.username = row.username
   formData.value.nickname = row.nickname
@@ -60,8 +89,17 @@ const open = async (row: UserApi.UserVO) => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-/** 提交表单 */
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+/**
+ * 校验并提交表单。
+ *
+ * @since 1.0.0
+ */
 const submitForm = async () => {
   // 校验表单
   if (!formRef) return
@@ -83,7 +121,11 @@ const submitForm = async () => {
   }
 }
 
-/** 重置表单 */
+/**
+ * 恢复表单初始值并清除校验提示。
+ *
+ * @since 1.0.0
+ */
 const resetForm = () => {
   formData.value = {
     id: -1,

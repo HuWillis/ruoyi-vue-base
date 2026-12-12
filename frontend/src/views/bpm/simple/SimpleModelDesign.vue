@@ -18,16 +18,51 @@ defineOptions({
 })
 
 defineProps<{
+  /**
+   * 模型名称。
+   *
+   * @since 1.0.0
+   */
   modelName?: string
+  /**
+   * 模型表单编号。
+   *
+   * @since 1.0.0
+   */
   modelFormId?: number
+  /**
+   * 模型表单类型。
+   *
+   * @since 1.0.0
+   */
   modelFormType?: number
+  /**
+   * 可发起用户编号数组。
+   *
+   * @since 1.0.0
+   */
   startUserIds?: number[]
+  /**
+   * 可发起部门编号数组。
+   *
+   * @since 1.0.0
+   */
   startDeptIds?: number[]
 }>()
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['success'])
 
-// 修改成功回调
+/**
+ * 处理操作成功后的页面更新。
+ *
+ * @param data - 当前数据项
+ * @since 1.0.0
+ */
 const handleSuccess = (data?: any) => {
   console.info('handleSuccess', data)
   if (data) {

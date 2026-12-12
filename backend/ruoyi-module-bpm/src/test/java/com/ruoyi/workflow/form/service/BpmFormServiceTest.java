@@ -29,33 +29,50 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link BpmFormServiceImpl} 的单元测试类
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Import(BpmFormServiceImpl.class)
 public class BpmFormServiceTest extends BaseDbUnitTest {
 
+    /**
+     * 表单服务。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmFormServiceImpl formService;
+    /**
+     * 动态表单数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private BpmFormMapper formMapper;
 
+    /**
+     * 验证 createForm 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateForm_success() {
-        // 准备参数
         BpmFormSaveReqVO reqVO = randomPojo(BpmFormSaveReqVO.class, o -> {
             o.setConf("{}");
             o.setFields(randomFields());
         });
 
-        // 调用
         Long formId = formService.createForm(reqVO);
-        // 断言
         assertNotNull(formId);
-        // 校验记录的属性是否正确
         BpmFormDO form = formMapper.selectById(formId);
         assertPojoEquals(reqVO, form);
     }
 
+    /**
+     * 核对 createForm 在 fieldRepeat 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateForm_fieldRepeat() {
         // 调用，并断言异常：顶层字段重复
@@ -77,6 +94,11 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
         assertEquals(0L, formMapper.selectCount());
     }
 
+    /**
+     * 逐项核对 createForm 在 fieldScope 场景下处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateForm_fieldScope() {
         // 准备参数：布局组件没有 field
@@ -87,14 +109,17 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
                 "{\"type\":\"tableForm\",\"field\":\"t\",\"props\":{\"columns\":[{\"rule\":[{\"field\":\"a\"}]}]}}",
                 "{\"type\":\"group\",\"field\":\"g\",\"props\":{\"rule\":[{\"field\":\"a\"}]}}");
 
-        // 调用
         Long layoutFormId = formService.createForm(layoutReqVO);
         Long subFormId = formService.createForm(subFormReqVO);
-        // 断言
         assertPojoEquals(layoutReqVO, formMapper.selectById(layoutFormId));
         assertPojoEquals(subFormReqVO, formMapper.selectById(subFormId));
     }
 
+    /**
+     * 核对 createForm 在 controlFieldRepeat 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateForm_controlFieldRepeat() {
         // 调用，并断言异常：联动规则新增的字段，与顶层字段重复
@@ -112,6 +137,11 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
         assertEquals(0L, formMapper.selectCount());
     }
 
+    /**
+     * 逐项核对 createForm 在 controlFieldScope 场景下处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testCreateForm_controlFieldScope() {
         // 准备参数：联动规则为字符串时，是已有字段的引用
@@ -122,94 +152,104 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
                 "{\"field\":\"s\",\"control\":[{\"value\":1,\"rule\":[{\"field\":\"b\"}]}]}",
                 "{\"type\":\"tableForm\",\"field\":\"t\",\"props\":{\"columns\":[{\"rule\":[{\"field\":\"b\"}]}]}}");
 
-        // 调用
         Long refFormId = formService.createForm(refReqVO);
         Long subFormId = formService.createForm(subFormReqVO);
-        // 断言
         assertPojoEquals(refReqVO, formMapper.selectById(refFormId));
         assertPojoEquals(subFormReqVO, formMapper.selectById(subFormId));
     }
 
+    /**
+     * 验证 updateForm 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateForm_success() {
-        // mock 数据
         BpmFormDO dbForm = randomPojo(BpmFormDO.class, o -> {
             o.setConf("{}");
             o.setFields(randomFields());
         });
         formMapper.insert(dbForm);// @Sql: 先插入出一条存在的数据
-        // 准备参数
         BpmFormSaveReqVO reqVO = randomPojo(BpmFormSaveReqVO.class, o -> {
             o.setId(dbForm.getId()); // 设置更新的 ID
             o.setConf("{'ruoyi': 'yuanma'}");
             o.setFields(randomFields());
         });
 
-        // 调用
         formService.updateForm(reqVO);
-        // 校验是否更新正确
         BpmFormDO form = formMapper.selectById(reqVO.getId()); // 获取最新的
         assertPojoEquals(reqVO, form);
     }
 
+    /**
+     * 验证 updateForm 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testUpdateForm_notExists() {
-        // 准备参数
         BpmFormSaveReqVO reqVO = randomPojo(BpmFormSaveReqVO.class, o -> {
             o.setConf("{'ruoyi': 'yuanma'}");
             o.setFields(randomFields());
         });
 
-        // 调用, 并断言异常
         assertServiceException(() -> formService.updateForm(reqVO), FORM_NOT_EXISTS);
     }
 
+    /**
+     * 验证 deleteForm 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteForm_success() {
-        // mock 数据
         BpmFormDO dbForm = randomPojo(BpmFormDO.class);
         formMapper.insert(dbForm);// @Sql: 先插入出一条存在的数据
-        // 准备参数
         Long id = dbForm.getId();
 
-        // 调用
         formService.deleteForm(id);
-        // 校验数据不存在了
         assertNull(formMapper.selectById(id));
     }
 
+    /**
+     * 验证 deleteForm 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testDeleteForm_notExists() {
-        // 准备参数
         Long id = randomLongId();
 
-        // 调用, 并断言异常
         assertServiceException(() -> formService.deleteForm(id), FORM_NOT_EXISTS);
     }
 
+    /**
+     * 逐项核对 getFormPage 处理后的对象属性。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetFormPage() {
-        // mock 数据
         BpmFormDO dbForm = randomPojo(BpmFormDO.class, o -> { // 等会查询到
             o.setName("芋道源码");
         });
         formMapper.insert(dbForm);
         // 测试 name 不匹配
         formMapper.insert(cloneIgnoreId(dbForm, o -> o.setName("源码")));
-        // 准备参数
         BpmFormPageReqVO reqVO = new BpmFormPageReqVO();
         reqVO.setName("芋道");
 
-        // 调用
         PageResult<BpmFormDO> pageResult = formService.getFormPage(reqVO);
-        // 断言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbForm, pageResult.getList().get(0));
     }
 
     /**
-     * 随机 form-create 的表单项，field 不重复
+     * 随机 form-create 的表单项，field 不重复。
+     *
+     * @return 匹配记录列表
+     * @since 1.0.0
      */
     private List<String> randomFields() {
         int size = RandomUtil.randomInt(1, 3);
@@ -219,6 +259,13 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 构建表单保存请求参数。
+     *
+     * @param fields 字段列表
+     * @return 表单保存请求参数
+     * @since 1.0.0
+     */
     private static BpmFormSaveReqVO buildFormSaveReqVO(String... fields) {
         BpmFormSaveReqVO reqVO = randomPojo(BpmFormSaveReqVO.class, o -> o.setConf("{}"));
         reqVO.setFields(List.of(fields));

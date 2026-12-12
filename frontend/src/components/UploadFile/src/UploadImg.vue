@@ -55,6 +55,12 @@ import { useUpload } from '@/components/UploadFile/src/useUpload'
 
 defineOptions({ name: 'UploadImg' })
 
+/**
+ * 允许处理的文件类型。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 type FileTypes =
   | 'image/apng'
   | 'image/bmp'
@@ -67,19 +73,87 @@ type FileTypes =
   | 'image/webp'
   | 'image/x-icon'
 
-// 接受父组件参数
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 双向绑定的当前值。
+   *
+   * @since 1.0.0
+   */
   modelValue: { type: String, default: '' },
-  drag: { type: Boolean, default: true }, // 是否支持拖拽上传 ==> 非必传（默认为 true）
-  disabled: { type: Boolean, default: false }, // 是否禁用上传组件 ==> 非必传（默认为 false）
-  fileSize: { type: Number, default: 5 }, // 图片大小限制 ==> 非必传（默认为 5M）
-  fileType: { type: Array, default: () => ['image/jpeg', 'image/png', 'image/gif'] }, // 图片类型限制 ==> 非必传（默认为 ["image/jpeg", "image/png", "image/gif"]）
-  height: { type: String, default: '150px' }, // 组件高度 ==> 非必传（默认为 150px）
-  width: { type: String, default: '150px' }, // 组件宽度 ==> 非必传（默认为 150px）
-  borderradius: { type: String, default: '8px' }, // 组件边框圆角 ==> 非必传（默认为 8px）
-  showDelete: { type: Boolean, default: true }, // 是否显示删除按钮
-  showBtnText: { type: Boolean, default: true }, // 是否显示按钮文字
-  directory: { type: String } // 上传目录 ==> 非必传（默认为 undefined）
+  /**
+   * 是否支持拖拽上传，可选（默认为 true）
+   *
+   * @since 1.0.0
+   */
+  drag: { type: Boolean, default: true },
+  /**
+   * 是否禁用上传组件，可选（默认为 false）
+   *
+   * @since 1.0.0
+   */
+  disabled: { type: Boolean, default: false },
+  /**
+   * 图片大小限制，可选（默认为 5M）
+   *
+   * @since 1.0.0
+   */
+  fileSize: { type: Number, default: 5 },
+  /**
+   * 图片类型限制，可选（默认为 ["image/jpeg", "image/png", "image/gif"]）
+   *
+   * @since 1.0.0
+   */
+  fileType: {
+    type: Array,
+    /**
+     * 为 fileType 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 fileType 时使用的值
+     * @since 1.0.0
+     */
+    default: () => ['image/jpeg', 'image/png', 'image/gif']
+  },
+  /**
+   * 组件高度，可选（默认为 150px）
+   *
+   * @since 1.0.0
+   */
+  height: { type: String, default: '150px' },
+  /**
+   * 组件宽度，可选（默认为 150px）
+   *
+   * @since 1.0.0
+   */
+  width: { type: String, default: '150px' },
+  /**
+   * 组件边框圆角，可选（默认为 8px）
+   *
+   * @since 1.0.0
+   */
+  borderradius: { type: String, default: '8px' },
+  /**
+   * 是否显示删除按钮。
+   *
+   * @since 1.0.0
+   */
+  showDelete: { type: Boolean, default: true },
+  /**
+   * 是否显示按钮文字。
+   *
+   * @since 1.0.0
+   */
+  showBtnText: { type: Boolean, default: true },
+  /**
+   * 上传目录，可选（默认为 undefined）
+   *
+   * @since 1.0.0
+   */
+  directory: { type: String }
 })
 
 const uploadStyle = computed(() => ({
@@ -90,9 +164,18 @@ const uploadStyle = computed(() => ({
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
-// 生成组件唯一id
+/**
+ * 为组件生成唯一标识。
+ *
+ * @since 1.0.0
+ */
 const uuid = ref('id-' + generateUUID())
-// 查看图片
+/**
+ * 打开图片预览。
+ *
+ * @param imgUrl - img地址
+ * @since 1.0.0
+ */
 const imagePreview = (imgUrl: string) => {
   createImageViewer({
     zIndex: 9999999,
@@ -100,19 +183,41 @@ const imagePreview = (imgUrl: string) => {
   })
 }
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['update:modelValue'])
 
+/**
+ * 向父组件发送 update:modelValue 事件。
+ *
+ * @since 1.0.0
+ */
 const deleteImg = () => {
   emit('update:modelValue', '')
 }
 
 const { uploadUrl, httpRequest } = useUpload(props.directory)
 
+/**
+ * 编辑当前图片。
+ *
+ * @since 1.0.0
+ */
 const editImg = () => {
   const dom = document.querySelector(`#${uuid.value} .el-upload__input`)
   dom && dom.dispatchEvent(new MouseEvent('click'))
 }
 
+/**
+ * 执行前准备文件上传设置。
+ *
+ * @param rawFile - raw文件
+ * @returns 执行前准备文件上传设置的结果
+ * @since 1.0.0
+ */
 const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
   const imgSize = rawFile.size / 1024 / 1024 < props.fileSize
   const imgType = props.fileType
@@ -122,13 +227,22 @@ const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
   return imgType.includes(rawFile.type as FileTypes) && imgSize
 }
 
-// 图片上传成功提示
+/**
+ * 图片上传成功提示。
+ *
+ * @param res - 返回的数据
+ * @since 1.0.0
+ */
 const uploadSuccess: UploadProps['onSuccess'] = (res: any): void => {
   message.success('上传成功')
   emit('update:modelValue', res.data)
 }
 
-// 图片上传错误提示
+/**
+ * 图片上传错误提示。
+ *
+ * @since 1.0.0
+ */
 const uploadError = () => {
   message.notifyError('图片上传失败，请您重新上传！')
 }

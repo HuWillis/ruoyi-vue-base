@@ -1,7 +1,7 @@
 package com.ruoyi.common.exception.enums;
 
 /**
- * 业务异常的错误码区间，解决：解决各模块错误码定义，避免重复，在此只声明不做实际使用
+ * 业务异常的错误码区间，解决：解决各模块错误码定义，避免重复，在此只声明不做实际使用。
  *
  * 一共 10 位，分成四段
  *
@@ -25,7 +25,8 @@ package com.ruoyi.common.exception.enums;
  *       不限制规则。
  *       一般建议，每个模块自增。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class ServiceErrorCodeRange {
 

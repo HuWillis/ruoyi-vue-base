@@ -2,7 +2,7 @@
   "name": "ruoyi-vue-base-ui",
   "version": "1.0.0",
   "description": "RuoYi Vue Base 管理前端",
-  "author": "xingyu",
+  "author": "HuWillis",
   "private": true,
   "scripts": {
     "i": "pnpm install",

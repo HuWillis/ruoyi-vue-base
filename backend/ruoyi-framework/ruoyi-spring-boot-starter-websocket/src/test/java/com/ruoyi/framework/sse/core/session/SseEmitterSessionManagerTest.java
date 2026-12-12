@@ -23,32 +23,55 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link SseEmitterSessionManager} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class SseEmitterSessionManagerTest {
 
+    /**
+     * 维护已建立的会话及其用户关联。
+     *
+     * @since 1.0.0
+     */
     private SseEmitterSessionManager sessionManager;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         sessionManager = new SseEmitterSessionManager(1000L);
     }
 
+    /**
+     * 创建连接实例。
+     *
+     * @param tenantId 租户编号
+     * @param userType 用户类型
+     * @param userId 用户编号
+     * @param clientId 客户端标识
+     * @return SSE 连接
+     * @since 1.0.0
+     */
     public static SseConnection newConnection(Long tenantId, Integer userType, Long userId, String clientId) {
         return new SseConnection(new RecordingSseEmitter(), tenantId, userType, userId, clientId, null);
     }
 
+    /**
+     * 验证 getConnectionList 的成立条件。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetConnectionList() {
-        // 准备参数
         SseConnection c1 = newConnection(1L, 2, 100L, null);
         SseConnection c2 = newConnection(1L, 2, 100L, null);
         SseConnection c3 = newConnection(2L, 2, 100L, null); // 其它租户的同编号用户
         SseConnection c4 = newConnection(1L, 1, 200L, null); // 其它用户类型
 
-        // 调用
         List.of(c1, c2, c3, c4).forEach(c -> assertTrue(sessionManager.register(c)));
-        // 断言
         assertTrue(c1.getConnectionId().startsWith(SseConnection.CONNECTION_ID_PREFIX));
         assertSame(c1, sessionManager.getConnection(c1.getConnectionId()));
         assertEquals(2, sessionManager.getConnectionList(1L, 2, 100L).size());
@@ -60,29 +83,34 @@ public class SseEmitterSessionManagerTest {
         assertEquals(4, sessionManager.getConnectionCount());
     }
 
+    /**
+     * 验证 remove 在 idempotent 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRemove_idempotent() {
-        // 准备参数
         SseConnection connection = newConnection(1L, 2, 100L, null);
         sessionManager.register(connection);
 
-        // 调用
         sessionManager.remove(connection.getConnectionId());
         sessionManager.remove(connection.getConnectionId());
         sessionManager.remove((String) null);
-        // 断言
         assertNull(sessionManager.getConnection(connection.getConnectionId()));
         assertTrue(sessionManager.getConnectionList(1L, 2, 100L).isEmpty());
         assertEquals(0, sessionManager.getConnectionCount());
     }
 
+    /**
+     * 验证 register 在 sameClientId 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRegister_sameClientId() {
-        // 准备参数
         SseConnection old = newConnection(1L, 2, 100L, "tab-1");
         SseConnection newer = newConnection(1L, 2, 100L, "tab-1");
 
-        // 调用
         sessionManager.register(old);
         sessionManager.register(newer);
         // 断言：旧连接收到 REPLACED 关闭事件后被移除
@@ -94,6 +122,11 @@ public class SseEmitterSessionManagerTest {
         assertEquals(1, sessionManager.getConnectionList(1L, 2, 100L).size());
     }
 
+    /**
+     * 验证 register 在 closed 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testRegister_closed() {
         // 准备参数：客户端立即断开，onCompletion 回调先于 register 执行
@@ -101,7 +134,6 @@ public class SseEmitterSessionManagerTest {
         connection.markClosed();
         sessionManager.remove(connection.getConnectionId());
 
-        // 调用
         assertFalse(sessionManager.register(connection));
         // 断言：注册被回滚，两个索引都没有残留
         assertNull(sessionManager.getConnection(connection.getConnectionId()));
@@ -109,13 +141,17 @@ public class SseEmitterSessionManagerTest {
         assertTrue(((Map<?, ?>) ReflectionTestUtils.getField(sessionManager, "userConnectionIds")).isEmpty());
     }
 
+    /**
+     * 验证 register 在 concurrent 场景下的成立条件。
+     *
+     * @throws InterruptedException 等待期间线程被中断时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testRegister_concurrent() throws InterruptedException {
-        // 准备参数
         ExecutorService executor = Executors.newFixedThreadPool(8);
         CountDownLatch latch = new CountDownLatch(400);
 
-        // 调用
         for (int i = 0; i < 400; i++) {
             long userId = i % 5;
             executor.execute(() -> {
@@ -131,16 +167,20 @@ public class SseEmitterSessionManagerTest {
         }
         assertTrue(latch.await(10, TimeUnit.SECONDS));
         executor.shutdown();
-        // 断言
         assertEquals(0, sessionManager.getConnectionCount());
         for (long userId = 0; userId < 5; userId++) {
             assertTrue(sessionManager.getConnectionList(1L, 2, userId).isEmpty());
         }
     }
 
+    /**
+     * 验证 register 在 concurrentSameUser 场景下的成立条件。
+     *
+     * @throws InterruptedException 等待期间线程被中断时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testRegister_concurrentSameUser() throws InterruptedException {
-        // 准备参数
         int count = 2000;
         ExecutorService executor = Executors.newFixedThreadPool(16);
         CountDownLatch latch = new CountDownLatch(count);
@@ -175,9 +215,13 @@ public class SseEmitterSessionManagerTest {
         assertEquals(kept.size(), sessionManager.getConnectionList(1L, 2, 100L).size());
     }
 
+    /**
+     * 验证 close 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testClose_success() {
-        // 准备参数
         SseConnection connection = newConnection(1L, 2, 100L, null);
         sessionManager.register(connection);
 
@@ -194,9 +238,14 @@ public class SseEmitterSessionManagerTest {
         assertEquals(0, sessionManager.getConnectionCount());
     }
 
+    /**
+     * 验证 close 在 waitSending 场景下的成立条件。
+     *
+     * @throws Exception 测试执行或环境初始化失败时抛出
+     * @since 1.0.0
+     */
     @Test
     public void testClose_waitSending() throws Exception {
-        // 准备参数
         SseConnection connection = newConnection(1L, 2, 100L, null);
         sessionManager.register(connection);
         RecordingSseEmitter emitter = (RecordingSseEmitter) connection.getEmitter();
@@ -230,28 +279,33 @@ public class SseEmitterSessionManagerTest {
         assertEquals(2, emitter.frames.size());
     }
 
+    /**
+     * 验证 close 在 sendFailed 场景下的空值结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testClose_sendFailed() {
-        // 准备参数
         SseConnection connection = newConnection(1L, 2, 100L, null);
         ((RecordingSseEmitter) connection.getEmitter()).failure = new IOException("broken pipe");
         sessionManager.register(connection);
 
-        // 调用
         sessionManager.close(connection, SseCloseReasonEnum.TOKEN_INVALID);
-        // 断言
         assertNull(sessionManager.getConnection(connection.getConnectionId()));
         assertEquals(0, sessionManager.getConnectionCount());
     }
 
+    /**
+     * 验证 abort 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testAbort_success() {
-        // 准备参数
         SseConnection connection = newConnection(1L, 2, 100L, null);
         sessionManager.register(connection);
         IllegalStateException ex = new IllegalStateException("test");
 
-        // 调用
         sessionManager.abort(connection, ex);
         sessionManager.abort(connection, ex);
         // 断言：异常结束，不发送 close 事件
@@ -261,15 +315,18 @@ public class SseEmitterSessionManagerTest {
         assertNull(sessionManager.getConnection(connection.getConnectionId()));
     }
 
+    /**
+     * 验证 shutdown 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testShutdown_success() {
-        // 准备参数
         SseConnection c1 = newConnection(1L, 2, 100L, null);
         SseConnection c2 = newConnection(2L, 2, 200L, null);
         sessionManager.register(c1);
         sessionManager.register(c2);
 
-        // 调用
         sessionManager.shutdown();
         // 断言：所有连接收到 SHUTDOWN 事件，停机后拒绝新连接
         for (SseConnection connection : List.of(c1, c2)) {
@@ -283,6 +340,13 @@ public class SseEmitterSessionManagerTest {
         assertFalse(sessionManager.register(newConnection(1L, 2, 300L, null)));
     }
 
+    /**
+     * 等待条件成立或达到超时时间。
+     *
+     * @param condition 生效条件
+     * @throws InterruptedException 等待期间线程被中断时抛出
+     * @since 1.0.0
+     */
     private static void waitUntil(BooleanSupplier condition) throws InterruptedException {
         long deadline = System.currentTimeMillis() + 5000L;
         while (!condition.getAsBoolean()) {

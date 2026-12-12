@@ -19,18 +19,23 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Sftp 文件客户端
+ * Sftp 文件客户端。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
 
     /**
-     * 连接超时时间，单位：毫秒
+     * 连接超时时间，单位：毫秒。
+     *
+     * @since 1.0.0
      */
     private static final Long CONNECTION_TIMEOUT = 3000L;
     /**
-     * 读写超时时间，单位：毫秒
+     * 读写超时时间，单位：毫秒。
+     *
+     * @since 1.0.0
      */
     private static final Long SO_TIMEOUT = 10000L;
 
@@ -39,12 +44,29 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
         JSch.setConfig("server_host_key", JSch.getConfig("server_host_key") + ",ssh-dss");
     }
 
+    /**
+     * SFTP客户端。
+     *
+     * @since 1.0.0
+     */
     private Sftp sftp;
 
+    /**
+     * 创建 SftpFileClient 实例并初始化编号、配置项。
+     *
+     * @param id 编号
+     * @param config 配置项
+     * @since 1.0.0
+     */
     public SftpFileClient(Long id, SftpFileClientConfig config) {
         super(id, config);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     protected void doInit() {
         // 初始化 Sftp 对象
@@ -55,6 +77,11 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
         this.sftp = new Sftp(ftpConfig);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String upload(byte[] content, String path, String type) {
         // 执行写入
@@ -71,6 +98,11 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
         return super.formatFileUrl(config.getDomain(), path);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String upload(InputStream content, long size, String path, String type) {
         // 执行写入：使用独立通道边读边写，完成后断开通道
@@ -88,6 +120,11 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
         return super.formatFileUrl(config.getDomain(), path);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void delete(String path) {
         String filePath = getFilePath(path);
@@ -95,6 +132,11 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
         sftp.delFile(filePath);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public byte[] getContent(String path) {
         String filePath = getFilePath(path);
@@ -104,6 +146,11 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
         return output.toByteArray();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public InputStream getStream(String path) {
         // 读取流期间会占用通道，使用同一会话下的独立通道；关闭流时断开通道
@@ -112,6 +159,11 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
             InputStream input = streamSftp.getClient().get(getFilePath(path));
             return new FilterInputStream(input) {
 
+                /**
+                 * {@inheritDoc}
+                 *
+                 * @since 1.0.0
+                 */
                 @Override
                 public void close() throws IOException {
                     try {
@@ -132,9 +184,10 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
     }
 
     /**
-     * 打开文件流读写使用的独立通道：ChannelSftp 不是线程安全的，传输期间不占用共享通道
+     * 打开文件流读写使用的独立通道：ChannelSftp 不是线程安全的，传输期间不占用共享通道。
      *
      * @return 基于独立通道的 Sftp，使用完成后关闭
+     * @since 1.0.0
      */
     synchronized Sftp openStreamSftp() {
         reconnectIfTimeout();
@@ -147,11 +200,23 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
         }
     }
 
+    /**
+     * 获取文件在存储中的路径。
+     *
+     * @param path 路径
+     * @return 文件在存储中的路径
+     * @since 1.0.0
+     */
     private String getFilePath(String path) {
         // 远程路径固定使用 /，不随服务端操作系统变化（Windows 的 \ 会被 JSch 当作转义符）
         return config.getBasePath() + StrUtil.SLASH + path;
     }
 
+    /**
+     * 连接超时后重新建立文件传输连接。
+     *
+     * @since 1.0.0
+     */
     private synchronized void reconnectIfTimeout() {
         sftp.reconnectIfTimeout();
     }

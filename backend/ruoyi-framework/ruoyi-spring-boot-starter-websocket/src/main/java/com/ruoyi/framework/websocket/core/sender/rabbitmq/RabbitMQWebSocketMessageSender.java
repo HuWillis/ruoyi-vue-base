@@ -10,17 +10,36 @@ import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 /**
- * 基于 RabbitMQ 的 {@link WebSocketMessageSender} 实现类
+ * 基于 RabbitMQ 的 {@link WebSocketMessageSender} 实现类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class RabbitMQWebSocketMessageSender extends AbstractWebSocketMessageSender {
 
+    /**
+     * RabbitMQ消息发送模板。
+     *
+     * @since 1.0.0
+     */
     private final RabbitTemplate rabbitTemplate;
 
+    /**
+     * 主题交换机。
+     *
+     * @since 1.0.0
+     */
     private final TopicExchange topicExchange;
 
+    /**
+     * 创建 RabbitMQWebSocketMessageSender 实例并初始化会话管理器、RabbitMQ消息发送模板。
+     *
+     * @param sessionManager 会话管理器
+     * @param rabbitTemplate RabbitMQ消息发送模板
+     * @param topicExchange 主题交换机
+     * @since 1.0.0
+     */
     public RabbitMQWebSocketMessageSender(WebSocketSessionManager sessionManager,
                                           RabbitTemplate rabbitTemplate,
                                           TopicExchange topicExchange) {
@@ -30,9 +49,10 @@ public class RabbitMQWebSocketMessageSender extends AbstractWebSocketMessageSend
     }
 
     /**
-     * 通过 RabbitMQ 广播消息
+     * 通过 RabbitMQ 广播消息。
      *
      * @param message 消息
+     * @since 1.0.0
      */
     @Override
     protected void doPublish(WebSocketPushMessage message) {

@@ -40,18 +40,51 @@ import * as FormApi from '@/api/bpm/form'
 defineOptions({ name: 'BpmModelEditor' })
 
 defineProps<{
+  /**
+   * 模型编号。
+   *
+   * @since 1.0.0
+   */
   modelId?: string
+  /**
+   * 模型键。
+   *
+   * @since 1.0.0
+   */
   modelKey: string
+  /**
+   * 模型名称。
+   *
+   * @since 1.0.0
+   */
   modelName: string
+  /**
+   * 当前取值。
+   *
+   * @since 1.0.0
+   */
   value?: string
 }>()
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits(['success', 'init-finished'])
 const message = useMessage() // 国际化
 
-// 表单信息
+/**
+ * 表单信息。
+ *
+ * @since 1.0.0
+ */
 const formFields = ref<string[]>([])
-// 表单类型，暂仅限流程表单
+/**
+ * 当前表单的操作类型。
+ *
+ * @since 1.0.0
+ */
 const formType = ref(BpmModelFormType.NORMAL)
 provide('formFields', formFields)
 provide('formType', formType)
@@ -61,7 +94,12 @@ const xmlString = inject('processData') as Ref
 // 注入模型数据
 const modelData = inject('modelData') as Ref
 
-const modeler = shallowRef() // BPMN Modeler
+/**
+ * modeler 的响应式状态。
+ *
+ * @since 1.0.0
+ */
+const modeler = shallowRef()
 const controlForm = ref({
   simulation: true,
   labelEditing: false,
@@ -70,16 +108,31 @@ const controlForm = ref({
   headerButtonSize: 'mini',
   additionalModel: [CustomContentPadProvider, CustomPaletteProvider]
 })
-const model = ref<ModelApi.ModelVO>() // 流程模型的信息
+/**
+ * 流程模型的信息。
+ *
+ * @since 1.0.0
+ */
+const model = ref<ModelApi.ModelVO>()
 
-/** 初始化 modeler */
+/**
+ * 初始化 modeler。
+ *
+ * @param item - 当前数据项
+ * @since 1.0.0
+ */
 const initModeler = async (item: any) => {
   // 先初始化模型数据
   model.value = modelData.value
   modeler.value = item
 }
 
-/** 添加/修改模型 */
+/**
+ * 添加/修改模型。
+ *
+ * @param bpmnXml - BPMN流程定义文本
+ * @since 1.0.0
+ */
 const save = async (bpmnXml: string) => {
   try {
     xmlString.value = bpmnXml

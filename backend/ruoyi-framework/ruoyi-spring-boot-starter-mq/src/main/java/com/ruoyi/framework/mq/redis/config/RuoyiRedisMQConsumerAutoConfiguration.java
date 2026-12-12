@@ -31,9 +31,10 @@ import java.util.List;
 import java.util.Properties;
 
 /**
- * Redis 消息队列 Consumer 配置类
+ * Redis 消息队列 Consumer 配置类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @EnableScheduling // 启用定时任务，用于 RedisPendingMessageResendJob 重发消息
@@ -41,7 +42,12 @@ import java.util.Properties;
 public class RuoyiRedisMQConsumerAutoConfiguration {
 
     /**
-     * 创建 Redis Pub/Sub 广播消费的容器
+     * 创建 Redis Pub/Sub 广播消费的容器。
+     *
+     * @param redisMQTemplate Redis MQ 操作模板类
+     * @param listeners 事件监听器列表
+     * @return 交由 Spring 管理的 RedisMessageListenerContainer 实例
+     * @since 1.0.0
      */
     @Bean
     @ConditionalOnBean(AbstractRedisChannelMessageListener.class) // 只有 AbstractChannelMessageListener 存在的时候，才需要注册 Redis pubsub 监听
@@ -62,7 +68,13 @@ public class RuoyiRedisMQConsumerAutoConfiguration {
     }
 
     /**
-     * 创建 Redis Stream 重新消费的任务
+     * 创建 Redis Stream 重新消费的任务。
+     *
+     * @param listeners 事件监听器列表
+     * @param redisTemplate Redis操作模板
+     * @param redissonClient Redisson客户端
+     * @return 交由 Spring 管理的 RedisPendingMessageResendJob 实例
+     * @since 1.0.0
      */
     @Bean
     @ConditionalOnBean(AbstractRedisStreamMessageListener.class) // 只有 AbstractStreamMessageListener 存在的时候，才需要注册 Redis pubsub 监听
@@ -74,7 +86,13 @@ public class RuoyiRedisMQConsumerAutoConfiguration {
     }
 
     /**
-     * 创建 Redis Stream 消息清理任务
+     * 创建 Redis Stream 消息清理任务。
+     *
+     * @param listeners 事件监听器列表
+     * @param redisTemplate Redis操作模板
+     * @param redissonClient Redisson客户端
+     * @return 交由 Spring 管理的 RedisStreamMessageCleanupJob 实例
+     * @since 1.0.0
      */
     @Bean
     @ConditionalOnBean(AbstractRedisStreamMessageListener.class)
@@ -86,9 +104,14 @@ public class RuoyiRedisMQConsumerAutoConfiguration {
     }
 
     /**
-     * 创建 Redis Stream 集群消费的容器
+     * 创建 Redis Stream 集群消费的容器。
      *
      * 基础知识：<a href="https://www.geek-book.com/src/docs/redis/redis/redis.io/commands/xreadgroup.html">Redis Stream 的 xreadgroup 命令</a>
+     *
+     * @param redisMQTemplate Redis MQ 操作模板类
+     * @param listeners 事件监听器列表
+     * @return 交由 Spring 管理的 StreamMessageListenerContainer 实例
+     * @since 1.0.0
      */
     @Bean(initMethod = "start", destroyMethod = "stop")
     @ConditionalOnBean(AbstractRedisStreamMessageListener.class) // 只有 AbstractStreamMessageListener 存在的时候，才需要注册 Redis pubsub 监听
@@ -137,9 +160,11 @@ public class RuoyiRedisMQConsumerAutoConfiguration {
 
     /**
      * 构建消费者名字，使用本地 IP + 进程编号的方式。
+     *
      * 参考自 RocketMQ clientId 的实现
      *
      * @return 消费者名字
+     * @since 1.0.0
      */
     public static String buildConsumerName() {
         return String.format("%s@%d", SystemUtil.getHostInfo().getAddress(), SystemUtil.getCurrentPID());
@@ -147,6 +172,9 @@ public class RuoyiRedisMQConsumerAutoConfiguration {
 
     /**
      * 校验 Redis 版本号，是否满足最低的版本号要求！
+     *
+     * @param redisTemplate Redis操作模板
+     * @since 1.0.0
      */
     public static void checkRedisVersion(RedisTemplate<String, ?> redisTemplate) {
         // 获得 Redis 版本

@@ -26,11 +26,41 @@ defineOptions({ name: 'DeptSelect' })
 
 withDefaults(
   defineProps<{
+    /**
+     * 双向绑定的当前值。
+     *
+     * @since 1.0.0
+     */
     modelValue?: number | number[]
+    /**
+     * 多个。
+     *
+     * @since 1.0.0
+     */
     multiple?: boolean
+    /**
+     * 是否禁用交互。
+     *
+     * @since 1.0.0
+     */
     disabled?: boolean
+    /**
+     * 是否允许清空已选值。
+     *
+     * @since 1.0.0
+     */
     clearable?: boolean
+    /**
+     * 是否启用 filterable。
+     *
+     * @since 1.0.0
+     */
     filterable?: boolean
+    /**
+     * 未填写时的输入提示。
+     *
+     * @since 1.0.0
+     */
     placeholder?: string
   }>(),
   {
@@ -42,14 +72,39 @@ withDefaults(
   }
 )
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
+  /**
+   * 更新 modelValue 绑定值时传递的新值。
+   *
+   * @since 1.0.0
+   */
   'update:modelValue': [value: number | number[] | undefined]
 }>()
 
-const deptTree = ref<Tree[]>([]) // 部门树
-const loading = ref(false) // 部门树的加载中
+/**
+ * 部门树。
+ *
+ * @since 1.0.0
+ */
+const deptTree = ref<Tree[]>([])
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(false)
 
-/** 选中变化 */
+/**
+ * 同步用户修改后的值。
+ *
+ * @param value - 当前取值
+ * @since 1.0.0
+ */
 const handleChange = (value: unknown) => {
   if (Array.isArray(value)) {
     emit('update:modelValue', value.map(parseId).filter(isIdType))
@@ -58,7 +113,11 @@ const handleChange = (value: unknown) => {
   emit('update:modelValue', parseId(value))
 }
 
-/** 获得部门树 */
+/**
+ * 获得部门树。
+ *
+ * @since 1.0.0
+ */
 const getDeptTree = async () => {
   loading.value = true
   try {

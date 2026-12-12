@@ -22,20 +22,32 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 基于钉钉 WebHook 实现的调试的短信客户端实现类
+ * 基于钉钉 WebHook 实现的调试的短信客户端实现类。
  *
  * 考虑到省钱，我们使用钉钉 WebHook 模拟发送短信，方便调试。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class DebugDingTalkSmsClient extends AbstractSmsClient {
 
+    /**
+     * 创建 DebugDingTalkSmsClient 实例并初始化配置属性。
+     *
+     * @param properties 短信渠道配置类
+     * @since 1.0.0
+     */
     public DebugDingTalkSmsClient(SmsChannelProperties properties) {
         super(properties);
         Assert.notEmpty(properties.getApiKey(), "apiKey 不能为空");
         Assert.notEmpty(properties.getApiSecret(), "apiSecret 不能为空");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SmsSendRespDTO sendSms(Long sendLogId, String mobile,
                                   String apiTemplateId, List<KeyValue<String, Object>> templateParams) throws Throwable {
@@ -56,12 +68,13 @@ public class DebugDingTalkSmsClient extends AbstractSmsClient {
     }
 
     /**
-     * 构建请求地址
+     * 构建请求地址。
      *
      * 参见 <a href="https://developers.dingtalk.com/document/app/custom-robot-access/title-nfv-794-g71">文档</a>
      *
      * @param path 请求路径
      * @return 请求地址
+     * @since 1.0.0
      */
     @SuppressWarnings("SameParameterValue")
     private String buildUrl(String path) {
@@ -77,11 +90,21 @@ public class DebugDingTalkSmsClient extends AbstractSmsClient {
                 path, properties.getApiKey(), timestamp, sign);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<SmsReceiveRespDTO> parseSmsReceiveStatus(String text) {
         throw new UnsupportedOperationException("模拟短信客户端，暂时无需解析回调");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SmsTemplateRespDTO getSmsTemplate(String apiTemplateId) {
         return new SmsTemplateRespDTO().setId(apiTemplateId).setContent("")

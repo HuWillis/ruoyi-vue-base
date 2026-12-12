@@ -22,7 +22,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 /**
- * 微信公众号、小程序（weixin-java）的配置类
+ * 微信公众号、小程序（weixin-java）的配置类。
  *
  * weixin-java 4.8.x 的 {@code AbstractWxMpConfigStorageConfiguration} / {@code AbstractWxMaConfigStorageConfiguration}
  * 在初始化 config storage 时，会无条件调用 {@code DefaultApacheHttpClientBuilder.get()}，后者在类加载时引用
@@ -32,12 +32,21 @@ import org.springframework.data.redis.core.StringRedisTemplate;
  * 本配置类自行创建 {@link WxMpConfigStorage} / {@link WxMaConfig} bean，绕过官方的初始化逻辑，
  * 配合 {@code http-client-type: HttpComponents} 配置，只依赖 Apache HttpClient 5.x。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Configuration(proxyBeanMethods = false)
 @Slf4j
 public class RuoyiWxClientConfiguration {
 
+    /**
+     * 提供微信公众号客户端配置。
+     *
+     * @param properties 配置属性
+     * @param applicationContext Spring应用上下文
+     * @return 交由 Spring 管理的 WxMpConfigStorage 实例
+     * @since 1.0.0
+     */
     @Bean
     @ConditionalOnProperty(prefix = WxMpProperties.PREFIX + ".config-storage", name = "type", havingValue = "redistemplate")
     @ConditionalOnClass(StringRedisTemplate.class)
@@ -50,6 +59,14 @@ public class RuoyiWxClientConfiguration {
         return config;
     }
 
+    /**
+     * 提供微信小程序客户端配置。
+     *
+     * @param properties 配置属性
+     * @param applicationContext Spring应用上下文
+     * @return 交由 Spring 管理的 WxMaConfig 实例
+     * @since 1.0.0
+     */
     @Bean
     @ConditionalOnProperty(prefix = WxMaProperties.PREFIX + ".config-storage", name = "type", havingValue = "redistemplate")
     @ConditionalOnClass(StringRedisTemplate.class)
@@ -62,6 +79,13 @@ public class RuoyiWxClientConfiguration {
         return config;
     }
 
+    /**
+     * 应用微信公众号配置。
+     *
+     * @param config 配置项
+     * @param properties 配置属性
+     * @since 1.0.0
+     */
     private void applyWxMpConfig(WxMpDefaultConfigImpl config, WxMpProperties properties) {
         config.setAppId(properties.getAppId());
         config.setSecret(properties.getSecret());
@@ -86,6 +110,13 @@ public class RuoyiWxClientConfiguration {
         }
     }
 
+    /**
+     * 应用微信小程序配置。
+     *
+     * @param config 配置项
+     * @param properties 配置属性
+     * @since 1.0.0
+     */
     private void applyWxMaConfig(WxMaDefaultConfigImpl config, WxMaProperties properties) {
         WxMaProperties.ConfigStorage storage = properties.getConfigStorage();
         config.setAppid(StringUtils.trimToNull(properties.getAppid()));

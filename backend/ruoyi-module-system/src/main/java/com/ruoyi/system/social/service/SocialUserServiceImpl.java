@@ -29,23 +29,44 @@ import static com.ruoyi.common.util.json.JsonUtils.toJsonString;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.SOCIAL_USER_NOT_FOUND;
 
 /**
- * 社交用户 Service 实现类
+ * 社交用户服务实现。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Service
 @Validated
 @Slf4j
 public class SocialUserServiceImpl implements SocialUserService {
 
+    /**
+     * 第三方用户绑定数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SocialUserBindMapper socialUserBindMapper;
+    /**
+     * 第三方用户数据访问接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SocialUserMapper socialUserMapper;
 
+    /**
+     * 社交应用服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SocialClientService socialClientService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<SocialUserDO> getSocialUserList(Long userId, Integer userType) {
         // 获得绑定
@@ -57,6 +78,11 @@ public class SocialUserServiceImpl implements SocialUserService {
         return socialUserMapper.selectByIds(convertSet(socialUserBinds, SocialUserBindDO::getSocialUserId));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String bindSocialUser(SocialUserBindReqDTO reqDTO) {
@@ -80,6 +106,11 @@ public class SocialUserServiceImpl implements SocialUserService {
         return socialUser.getOpenid();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public void unbindSocialUser(Long userId, Integer userType, Integer socialType, String openid) {
         // 获得 openid 对应的 SocialUserDO 社交用户
@@ -92,6 +123,11 @@ public class SocialUserServiceImpl implements SocialUserService {
         socialUserBindMapper.deleteByUserTypeAndUserIdAndSocialType(userType, userId, socialUser.getType());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SocialUserRespDTO getSocialUserByUserId(Integer userType, Long userId, Integer socialType) {
         // 获得绑定用户
@@ -106,6 +142,11 @@ public class SocialUserServiceImpl implements SocialUserService {
                 socialUserBind.getUserId());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SocialUserRespDTO getSocialUserByCode(Integer userType, Integer socialType, String code, String state, String redirectUri) {
         // 获得社交用户
@@ -120,15 +161,17 @@ public class SocialUserServiceImpl implements SocialUserService {
     }
 
     /**
-     * 授权获得对应的社交用户
+     * 授权获取对应的社交用户。
+     *
      * 如果授权失败，则会抛出 {@link ServiceException} 异常
      *
      * @param socialType 社交平台的类型 {@link SocialTypeEnum}
      * @param userType 用户类型
-     * @param code     授权码
-     * @param state    state
+     * @param code 授权码
+     * @param state 状态
      * @param redirectUri 发起授权时的回调地址，换取令牌时需与其一致；为空时使用配置中的回调地址
      * @return 授权用户
+     * @since 1.0.0
      */
     @NotNull
     public SocialUserDO authSocialUser(Integer socialType, Integer userType, String code, String state, String redirectUri) {
@@ -162,11 +205,21 @@ public class SocialUserServiceImpl implements SocialUserService {
 
     // ==================== 社交用户 CRUD ====================
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SocialUserDO getSocialUser(Long id) {
         return socialUserMapper.selectById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public PageResult<SocialUserDO> getSocialUserPage(SocialUserPageReqVO pageReqVO) {
         return socialUserMapper.selectPage(pageReqVO);

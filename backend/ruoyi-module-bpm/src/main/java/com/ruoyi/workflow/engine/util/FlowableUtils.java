@@ -43,22 +43,43 @@ import java.util.stream.Stream;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
- * Flowable 相关的工具方法
+ * Flowable 相关的工具方法。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class FlowableUtils {
 
     // ========== User 相关的工具方法 ==========
 
+    /**
+     * 将用户编号写入流程引擎的认证上下文。
+     *
+     * @param userId 用户编号
+     * @since 1.0.0
+     */
     public static void setAuthenticatedUserId(Long userId) {
         Authentication.setAuthenticatedUserId(String.valueOf(userId));
     }
 
+    /**
+     * 清除流程引擎当前线程的认证身份。
+     *
+     * @since 1.0.0
+     */
     public static void clearAuthenticatedUserId() {
         Authentication.setAuthenticatedUserId(null);
     }
 
+    /**
+     * 以指定流程用户身份执行回调。
+     *
+     * @param <V> 值的类型
+     * @param userId 用户编号
+     * @param callable 回调函数
+     * @return 指定用户身份下的回调结果
+     * @since 1.0.0
+     */
     public static <V> V executeAuthenticatedUserId(Long userId, Callable<V> callable) {
         setAuthenticatedUserId(userId);
         try {
@@ -70,11 +91,24 @@ public class FlowableUtils {
         }
     }
 
+    /**
+     * 获取租户编号。
+     *
+     * @return 租户编号
+     * @since 1.0.0
+     */
     public static String getTenantId() {
         Long tenantId = TenantContextHolder.getTenantId();
         return tenantId != null ? String.valueOf(tenantId) : ProcessEngineConfiguration.NO_TENANT_ID;
     }
 
+    /**
+     * 执行当前任务。
+     *
+     * @param tenantIdStr 租户编号字符串
+     * @param runnable 待执行任务
+     * @since 1.0.0
+     */
     public static void execute(String tenantIdStr, Runnable runnable) {
         if (ObjectUtil.isEmpty(tenantIdStr)
                 || Objects.equals(tenantIdStr, ProcessEngineConfiguration.NO_TENANT_ID)) {
@@ -85,6 +119,15 @@ public class FlowableUtils {
         }
     }
 
+    /**
+     * 执行当前任务。
+     *
+     * @param <V> 值的类型
+     * @param tenantIdStr 租户编号字符串
+     * @param callable 回调函数
+     * @return 回调的返回值
+     * @since 1.0.0
+     */
     @SneakyThrows
     public static <V> V execute(String tenantIdStr, Callable<V> callable) {
         if (ObjectUtil.isEmpty(tenantIdStr)
@@ -103,6 +146,7 @@ public class FlowableUtils {
      *
      * @param activityId 活动编号
      * @return collectionVariable 变量
+     * @since 1.0.0
      */
     public static String formatExecutionCollectionVariable(String activityId) {
         return activityId + "_assignees";
@@ -113,21 +157,24 @@ public class FlowableUtils {
      *
      * @param activityId 活动编号
      * @return collectionElementVariable 变量
+     * @since 1.0.0
      */
     public static String formatExecutionCollectionElementVariable(String activityId) {
         return activityId + "_assignee";
     }
 
     /**
-     * 判断是否为工作流的保留变量：它们由工作流维护，修改后会影响流程的状态、审批人、退回等逻辑
+     * 判断是否为工作流的保留变量：它们由工作流维护，修改后会影响流程的状态、审批人、退回等逻辑。
+     *
      * <p>
      * 1. {@link BpmnVariableConstants} 的流程实例、任务变量：PROCESS_、TASK_、RETURN_FLAG_ 前缀，以及 NEED_SIMULATE_TASK_IDS
-     * 2. Flowable 内置的变量：_FLOWABLE_ 前缀，例如说 {@link BpmnVariableConstants#PROCESS_INSTANCE_SKIP_EXPRESSION_ENABLED}
+     * 2. Flowable 内置的变量：_FLOWABLE_ 前缀，例如 {@link BpmnVariableConstants#PROCESS_INSTANCE_SKIP_EXPRESSION_ENABLED}
      * 3. 多实例的审批人变量：{节点编号}_assignees、{节点编号}_assignee，见 {@link #formatExecutionCollectionVariable(String)}
      *
-     * @param name      变量名
+     * @param name 变量名
      * @param bpmnModel 流程模型
      * @return 是否
+     * @since 1.0.0
      */
     public static boolean isReservedVariable(String name, BpmnModel bpmnModel) {
         if (StrUtil.startWithAny(name, "PROCESS_", "TASK_", "_FLOWABLE_",
@@ -142,29 +189,45 @@ public class FlowableUtils {
 
     // ========== ProcessInstance 相关的工具方法 ==========
 
+    /**
+     * 读取流程实例状态。
+     *
+     * @param processInstance 流程实例
+     * @return 流程实例状态
+     * @since 1.0.0
+     */
     public static Integer getProcessInstanceStatus(ProcessInstance processInstance) {
         return getProcessInstanceStatus(processInstance.getProcessVariables());
     }
 
+    /**
+     * 读取流程实例状态。
+     *
+     * @param processInstance 流程实例
+     * @return 流程实例状态
+     * @since 1.0.0
+     */
     public static Integer getProcessInstanceStatus(HistoricProcessInstance processInstance) {
         return getProcessInstanceStatus(processInstance.getProcessVariables());
     }
 
     /**
-     * 获得流程实例的状态
+     * 获取流程实例的状态。
      *
      * @param processVariables 流程实例的 variables
      * @return 状态
+     * @since 1.0.0
      */
     private static Integer getProcessInstanceStatus(Map<String, Object> processVariables) {
         return (Integer) processVariables.get(BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS);
     }
 
     /**
-     * 获得流程实例的发起用户 ID
+     * 获取流程实例的发起用户编号。
      *
      * @param processVariables 流程实例的 variables
      * @return 发起用户 ID
+     * @since 1.0.0
      */
     public static Long getProcessInstanceStartUserId(Map<String, Object> processVariables) {
         return processVariables == null ? null : Convert.toLong(
@@ -172,20 +235,22 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的审批原因
+     * 获取流程实例的审批原因。
      *
      * @param processInstance 流程实例
      * @return 审批原因
+     * @since 1.0.0
      */
     public static String getProcessInstanceReason(HistoricProcessInstance processInstance) {
         return (String) processInstance.getProcessVariables().get(BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_REASON);
     }
 
     /**
-     * 获得流程实例的表单
+     * 获取流程实例的表单。
      *
      * @param processInstance 流程实例
      * @return 表单
+     * @since 1.0.0
      */
     public static Map<String, Object> getProcessInstanceFormVariable(ProcessInstance processInstance) {
         Map<String, Object> processVariables = new HashMap<>(processInstance.getProcessVariables());
@@ -193,10 +258,11 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的表单
+     * 获取流程实例的表单。
      *
      * @param processInstance 流程实例
      * @return 表单
+     * @since 1.0.0
      */
     public static Map<String, Object> getProcessInstanceFormVariable(HistoricProcessInstance processInstance) {
         Map<String, Object> processVariables = new HashMap<>(processInstance.getProcessVariables());
@@ -204,12 +270,13 @@ public class FlowableUtils {
     }
 
     /**
-     * 过滤流程实例的表单
+     * 过滤流程实例的表单。
      *
      * 为什么要过滤？目前使用 processVariables 存储所有流程实例的拓展字段，需要过滤掉一部分的系统字段，从而实现表单的展示
      *
      * @param processVariables 流程实例的 variables
      * @return 过滤后的表单
+     * @since 1.0.0
      */
     public static Map<String, Object> filterProcessInstanceFormVariable(Map<String, Object> processVariables) {
         processVariables.remove(BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS);
@@ -217,20 +284,22 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的发起用户选择的审批人 Map
+     * 获取流程实例的发起用户选择的审批人 Map。
      *
      * @param processInstance 流程实例
      * @return 发起用户选择的审批人 Map
+     * @since 1.0.0
      */
     public static Map<String, List<Long>> getStartUserSelectAssignees(ProcessInstance processInstance) {
         return processInstance != null ? getStartUserSelectAssignees(processInstance.getProcessVariables()) : null;
     }
 
     /**
-     * 获得流程实例的发起用户选择的审批人 Map
+     * 获取流程实例的发起用户选择的审批人 Map。
      *
      * @param processVariables 流程变量
      * @return 发起用户选择的审批人 Map
+     * @since 1.0.0
      */
     @SuppressWarnings("unchecked")
     public static Map<String, List<Long>> getStartUserSelectAssignees(Map<String, Object> processVariables) {
@@ -242,20 +311,22 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的审批用户选择的下一个节点的审批人 Map
+     * 获取流程实例的审批用户选择的下一个节点的审批人 Map。
      *
      * @param processInstance 流程实例
      * @return 审批用户选择的下一个节点的审批人Map
+     * @since 1.0.0
      */
     public static Map<String, List<Long>> getApproveUserSelectAssignees(ProcessInstance processInstance) {
         return processInstance != null ? getApproveUserSelectAssignees(processInstance.getProcessVariables()) : null;
     }
 
     /**
-     * 获得流程实例的审批用户选择的下一个节点的审批人 Map
+     * 获取流程实例的审批用户选择的下一个节点的审批人 Map。
      *
      * @param processVariables 流程变量
      * @return 审批用户选择的下一个节点的审批人Map Map
+     * @since 1.0.0
      */
     @SuppressWarnings("unchecked")
     public static Map<String, List<Long>> getApproveUserSelectAssignees(Map<String, Object> processVariables) {
@@ -267,14 +338,15 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的摘要
+     * 获取流程实例的摘要。
      *
      * 仅有 {@link BpmModelFormTypeEnum#getType()} 表单，才有摘要。
      * 原因是，只有它才有表单项的配置，从而可以根据配置，展示摘要。
      *
      * @param processDefinitionInfo 流程定义
-     * @param processVariables      流程实例的 variables
+     * @param processVariables 流程实例的 variables
      * @return 摘要
+     * @since 1.0.0
      */
     public static List<KeyValue<String, String>> getSummary(BpmProcessDefinitionInfoDO processDefinitionInfo,
                                                             Map<String, Object> processVariables) {
@@ -313,7 +385,11 @@ public class FlowableUtils {
     }
 
     /**
-     * 递归解析表单字段
+     * 递归解析表单字段。
+     *
+     * @param formFieldNode 表单字段节点
+     * @param formFieldsMap 表单字段映射表
+     * @since 1.0.0
      */
     private static void parseFormField(JsonNode formFieldNode, Map<String, BpmFormFieldVO> formFieldsMap) {
         if (formFieldNode == null || !formFieldNode.isObject()) {
@@ -347,22 +423,25 @@ public class FlowableUtils {
     }
 
     /**
-     * 递归解析表单的字段规则，与 ruoyi-ui-admin-vue3 的 parseFormFields 一致：组件有 field 即为字段，并继续解析 children
+     * 递归解析表单的字段规则，与 ruoyi-ui-admin-vue3 的 parseFormFields 一致：组件有 field 即为字段，并继续解析 children。
+     *
      * <p>
      * 子表单（表格表单、子表单）的子字段在 props 中，属于子表单的值，不是流程变量，所以不解析，见 {@link #getSubFormFieldRules(JsonNode)}
      *
-     * @param rule       组件的生成规则
+     * @param rule 组件的生成规则
      * @param fieldRules 字段规则，key 为字段名
+     * @since 1.0.0
      */
     public static void parseFormFieldRules(JsonNode rule, Map<String, JsonNode> fieldRules) {
         parseFormFieldRules(rule, fieldRules::put);
     }
 
     /**
-     * 递归解析表单的字段规则，解析方式与 {@link #parseFormFieldRules(JsonNode, Map)} 相同，按组件顺序回调每个字段
+     * 递归解析表单的字段规则，解析方式与 {@link #parseFormFieldRules(JsonNode, Map)} 相同，按组件顺序回调每个字段。
      *
-     * @param rule     组件的生成规则
+     * @param rule 组件的生成规则
      * @param consumer 字段回调，参数为字段名、组件规则
+     * @since 1.0.0
      */
     public static void parseFormFieldRules(JsonNode rule, BiConsumer<String, JsonNode> consumer) {
         if (rule == null || !rule.isObject()) {
@@ -379,10 +458,11 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得子表单的子字段规则，与 ruoyi-ui-admin-vue3 的 parseSubFormFields 一致：表格表单在 props.columns[].rule，子表单在 props.rule
+     * 获取子表单的子字段规则，与 ruoyi-ui-admin-vue3 的 parseSubFormFields 一致：表格表单在 props.columns[].rule，子表单在 props.rule。
      *
      * @param rule 组件的生成规则
      * @return 子字段规则；不是子表单时，返回 null
+     * @since 1.0.0
      */
     public static List<JsonNode> getSubFormFieldRules(JsonNode rule) {
         String type = JsonUtils.getText(rule, "type");
@@ -402,7 +482,11 @@ public class FlowableUtils {
     }
 
     /**
-     * 收集组件规则中的字段：递归布局组件，不进入字段组件内部
+     * 收集组件规则中的字段：递归布局组件，不进入字段组件内部。
+     *
+     * @param rules 规则
+     * @param fieldRules 字段规则
+     * @since 1.0.0
      */
     private static void collectFieldRules(JsonNode rules, List<JsonNode> fieldRules) {
         if (rules == null || !rules.isArray()) {
@@ -423,40 +507,44 @@ public class FlowableUtils {
     // ========== Task 相关的工具方法 ==========
 
     /**
-     * 获得任务的状态
+     * 获取任务的状态。
      *
      * @param task 任务
      * @return 状态
+     * @since 1.0.0
      */
     public static Integer getTaskStatus(TaskInfo task) {
         return (Integer) task.getTaskLocalVariables().get(BpmnVariableConstants.TASK_VARIABLE_STATUS);
     }
 
     /**
-     * 获得任务的审批原因
+     * 获取任务的审批原因。
      *
      * @param task 任务
      * @return 审批原因
+     * @since 1.0.0
      */
     public static String getTaskReason(TaskInfo task) {
         return (String) task.getTaskLocalVariables().get(BpmnVariableConstants.TASK_VARIABLE_REASON);
     }
 
     /**
-     * 获得任务的签名图片 URL
+     * 获取任务的签名图片 URL。
      *
      * @param task 任务
      * @return 签名图片 URL
+     * @since 1.0.0
      */
     public static String getTaskSignPicUrl(TaskInfo task) {
         return (String) task.getTaskLocalVariables().get(BpmnVariableConstants.TASK_SIGN_PIC_URL);
     }
 
     /**
-     * 获得任务的表单
+     * 获取任务的表单。
      *
      * @param task 任务
      * @return 表单
+     * @since 1.0.0
      */
     public static Map<String, Object> getTaskFormVariable(TaskInfo task) {
         Map<String, Object> formVariables = new HashMap<>(task.getTaskLocalVariables());
@@ -465,12 +553,13 @@ public class FlowableUtils {
     }
 
     /**
-     * 过滤任务的表单
+     * 过滤任务的表单。
      *
      * 为什么要过滤？目前使用 taskLocalVariables 存储所有任务的拓展字段，需要过滤掉一部分的系统字段，从而实现表单的展示
      *
      * @param taskLocalVariables 任务的 taskLocalVariables
      * @return 过滤后的表单
+     * @since 1.0.0
      */
     public static Map<String, Object> filterTaskFormVariable(Map<String, Object> taskLocalVariables) {
         taskLocalVariables.remove(BpmnVariableConstants.TASK_VARIABLE_STATUS);
@@ -485,6 +574,15 @@ public class FlowableUtils {
 
     // ========== Expression 相关的工具方法 ==========
 
+    /**
+     * 在指定上下文中计算表达式的值。
+     *
+     * @param variableContainer 变量容器
+     * @param expressionString 表达式字符串
+     * @param processEngineConfiguration 流程引擎配置
+     * @return 表达式求值结果
+     * @since 1.0.0
+     */
     private static Object getExpressionValue(VariableContainer variableContainer, String expressionString,
                                              ProcessEngineConfigurationImpl processEngineConfiguration) {
         assert processEngineConfiguration != null;
@@ -494,6 +592,14 @@ public class FlowableUtils {
         return expression.getValue(variableContainer);
     }
 
+    /**
+     * 在指定上下文中计算表达式的值。
+     *
+     * @param variableContainer 变量容器
+     * @param expressionString 表达式字符串
+     * @return 表达式求值结果
+     * @since 1.0.0
+     */
     public static Object getExpressionValue(VariableContainer variableContainer, String expressionString) {
         ProcessEngineConfigurationImpl processEngineConfiguration = CommandContextUtil.getProcessEngineConfiguration();
         if (processEngineConfiguration != null) {
@@ -506,6 +612,14 @@ public class FlowableUtils {
                 getExpressionValue(variableContainer, expressionString, CommandContextUtil.getProcessEngineConfiguration()));
     }
 
+    /**
+     * 在指定上下文中计算表达式的值。
+     *
+     * @param variable 变量
+     * @param expressionString 表达式字符串
+     * @return 表达式求值结果
+     * @since 1.0.0
+     */
     public static Object getExpressionValue(Map<String, Object> variable, String expressionString) {
         VariableContainer variableContainer = new MapDelegateVariableContainer(variable, VariableContainer.empty());
         return getExpressionValue(variableContainer, expressionString);

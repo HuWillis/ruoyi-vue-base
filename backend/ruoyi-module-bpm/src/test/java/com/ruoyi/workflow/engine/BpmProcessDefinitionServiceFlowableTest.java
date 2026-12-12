@@ -16,17 +16,38 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * <p>基类将 BpmProcessDefinitionService 声明为 Mock，这里直接构造真实实现，并注入真实的 {@link RepositoryService}。</p>
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class BpmProcessDefinitionServiceFlowableTest extends BaseFlowableUnitTest {
 
+    /**
+     * 管理流程模型、流程定义与部署记录。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private RepositoryService repositoryService;
 
+    /**
+     * 流程定义服务实现。
+     *
+     * @since 1.0.0
+     */
     private final BpmProcessDefinitionServiceImpl processDefinitionServiceImpl = new BpmProcessDefinitionServiceImpl();
 
+    /**
+     * 部署编号。
+     *
+     * @since 1.0.0
+     */
     private String deploymentId;
 
+    /**
+     * 在测试前初始化当前用例所需的环境。
+     *
+     * @since 1.0.0
+     */
     @BeforeEach
     public void setUp() {
         ReflectionTestUtils.setField(processDefinitionServiceImpl, "repositoryService", repositoryService);
@@ -35,22 +56,34 @@ public class BpmProcessDefinitionServiceFlowableTest extends BaseFlowableUnitTes
                 .deploy().getId();
     }
 
+    /**
+     * 在测试结束后释放资源并清理共享状态。
+     *
+     * @since 1.0.0
+     */
     @AfterEach
     public void tearDown() {
         repositoryService.deleteDeployment(deploymentId, true);
     }
 
+    /**
+     * 验证 getProcessDefinition 正常输入时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetProcessDefinition_success() {
-        // 准备参数
         String id = repositoryService.createProcessDefinitionQuery().deploymentId(deploymentId).singleResult().getId();
 
-        // 调用
         ProcessDefinition processDefinition = processDefinitionServiceImpl.getProcessDefinition(id);
-        // 断言
         assertEquals("simpleApprove", processDefinition.getKey());
     }
 
+    /**
+     * 验证 getProcessDefinition 目标不存在时的处理结果。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testGetProcessDefinition_notExists() {
         // 调用，并断言：不存在时返回 null，而不是抛出 Flowable 异常，调用方据此提示“流程定义不存在”

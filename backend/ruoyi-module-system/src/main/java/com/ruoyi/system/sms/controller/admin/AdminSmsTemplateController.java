@@ -30,16 +30,39 @@ import java.util.List;
 import static com.ruoyi.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端短信模板接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 短信模板")
 @RestController("smsTemplateController")
 @RequestMapping("/system/sms-template")
 public class AdminSmsTemplateController {
 
+    /**
+     * 短信模板服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsTemplateService smsTemplateService;
+    /**
+     * 短信发送服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private SmsSendService smsSendService;
 
+    /**
+     * 创建短信模板。
+     *
+     * @param createReqVO 管理端短信模板创建/修改
+     * @return 包含新记录编号的成功响应
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建短信模板")
     @PreAuthorize("@ss.hasPermission('system:sms-template:create')")
@@ -47,6 +70,13 @@ public class AdminSmsTemplateController {
         return success(smsTemplateService.createSmsTemplate(createReqVO));
     }
 
+    /**
+     * 更新短信模板。
+     *
+     * @param updateReqVO 管理端短信模板创建/修改
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "更新短信模板")
     @PreAuthorize("@ss.hasPermission('system:sms-template:update')")
@@ -55,6 +85,13 @@ public class AdminSmsTemplateController {
         return success(true);
     }
 
+    /**
+     * 删除短信模板。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除短信模板")
     @Parameter(name = "id", description = "编号", required = true)
@@ -64,6 +101,13 @@ public class AdminSmsTemplateController {
         return success(true);
     }
 
+    /**
+     * 批量删除短信模板。
+     *
+     * @param ids 编号列表
+     * @return 操作完成时返回包含 true 的成功响应
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete-list")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @Operation(summary = "批量删除短信模板")
@@ -73,6 +117,13 @@ public class AdminSmsTemplateController {
         return success(true);
     }
 
+    /**
+     * 获取短信模板。
+     *
+     * @param id 编号
+     * @return 短信模板
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得短信模板")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -82,6 +133,13 @@ public class AdminSmsTemplateController {
         return success(BeanUtils.toBean(template, SmsTemplateRespVO.class));
     }
 
+    /**
+     * 获取短信模板分页。
+     *
+     * @param pageVO 管理端短信模板分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得短信模板分页")
     @PreAuthorize("@ss.hasPermission('system:sms-template:query')")
@@ -90,6 +148,12 @@ public class AdminSmsTemplateController {
         return success(BeanUtils.toBean(pageResult, SmsTemplateRespVO.class));
     }
 
+    /**
+     * 获取短信模板精简列表。
+     *
+     * @return 管理端短信模板的精简列表
+     * @since 1.0.0
+     */
     @GetMapping({"/list-all-simple", "/simple-list"})
     @Operation(summary = "获得短信模板精简列表", description = "只包含被开启的短信模板，主要用于前端的下拉选项")
     public CommonResult<List<SmsTemplateSimpleRespVO>> getSimpleSmsTemplateList() {
@@ -98,6 +162,14 @@ public class AdminSmsTemplateController {
         return success(BeanUtils.toBean(list, SmsTemplateSimpleRespVO.class));
     }
 
+    /**
+     * 导出短信模板 Excel。
+     *
+     * @param exportReqVO 管理端短信模板分页
+     * @param response 用于写入响应头和响应内容的 HTTP 响应
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/export-excel")
     @Operation(summary = "导出短信模板 Excel")
     @PreAuthorize("@ss.hasPermission('system:sms-template:export')")
@@ -111,6 +183,13 @@ public class AdminSmsTemplateController {
                 BeanUtils.toBean(list, SmsTemplateRespVO.class));
     }
 
+    /**
+     * 发送短信。
+     *
+     * @param sendReqVO 管理端短信模板的发送
+     * @return 封装处理结果的统一响应
+     * @since 1.0.0
+     */
     @PostMapping("/send-sms")
     @Operation(summary = "发送短信")
     @PreAuthorize("@ss.hasPermission('system:sms-template:send-sms')")

@@ -10,13 +10,23 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import java.util.Optional;
 
 /**
- * 定时任务 Configuration
+ * 定时任务 Configuration。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AutoConfiguration
 @EnableScheduling // 开启 Spring 自带的定时任务
 @Slf4j
 public class RuoyiQuartzAutoConfiguration {
 
+    /**
+     * 向应用提供Quartz任务的注册和调度操作。
+     *
+     * @param scheduler 调度器
+     * @return 交由 Spring 管理的 SchedulerManager 实例
+     * @since 1.0.0
+     */
     @Bean
     public SchedulerManager schedulerManager(Optional<Scheduler> scheduler) {
         if (!scheduler.isPresent()) {

@@ -28,26 +28,59 @@ import java.util.stream.Collectors;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 阿里短信客户端的实现类
+ * 阿里短信客户端的实现类。
  *
- * @author zzf
- * @since 2021/1/25 14:17
+ * 上游版本记录为 2021/1/25 14:17。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 public class AliyunSmsClient extends AbstractSmsClient {
 
+    /**
+     * 地址。
+     *
+     * @since 1.0.0
+     */
     private static final String URL = "https://dysmsapi.aliyuncs.com";
+    /**
+     * 集成测试连接的服务主机。
+     *
+     * @since 1.0.0
+     */
     private static final String HOST = "dysmsapi.aliyuncs.com";
+    /**
+     * 版本。
+     *
+     * @since 1.0.0
+     */
     private static final String VERSION = "2017-05-25";
 
+    /**
+     * 响应编码成功。
+     *
+     * @since 1.0.0
+     */
     private static final String RESPONSE_CODE_SUCCESS = "OK";
 
+    /**
+     * 创建 AliyunSmsClient 实例并初始化配置属性。
+     *
+     * @param properties 短信渠道配置类
+     * @since 1.0.0
+     */
     public AliyunSmsClient(SmsChannelProperties properties) {
         super(properties);
         Assert.notEmpty(properties.getApiKey(), "apiKey 不能为空");
         Assert.notEmpty(properties.getApiSecret(), "apiSecret 不能为空");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SmsSendRespDTO sendSms(Long sendLogId, String mobile, String apiTemplateId,
                                   List<KeyValue<String, Object>> templateParams) throws Throwable {
@@ -71,6 +104,11 @@ public class AliyunSmsClient extends AbstractSmsClient {
                 .setApiMsg(response.getStr("Message"));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public List<SmsReceiveRespDTO> parseSmsReceiveStatus(String text) {
         JSONArray statuses = JSONUtil.parseArray(text);
@@ -88,6 +126,11 @@ public class AliyunSmsClient extends AbstractSmsClient {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public SmsTemplateRespDTO getSmsTemplate(String apiTemplateId) throws Throwable {
         // 1. 执行请求
@@ -110,6 +153,13 @@ public class AliyunSmsClient extends AbstractSmsClient {
                 .setAuditReason(response.getStr("Reason"));
     }
 
+    /**
+     * 将供应商模板审核结果转换为系统状态。
+     *
+     * @param templateStatus 模板状态
+     * @return 转换后的目标对象
+     * @since 1.0.0
+     */
     @VisibleForTesting
     @SuppressWarnings("EnhancedSwitchMigration")
     Integer convertSmsTemplateAuditStatus(Integer templateStatus) {
@@ -122,12 +172,13 @@ public class AliyunSmsClient extends AbstractSmsClient {
     }
 
     /**
-     * 请求阿里云短信
+     * 请求阿里云短信。
      *
-     * @see <a href="https://help.aliyun.com/zh/sdk/product-overview/v3-request-structure-and-signature">V3 版本请求体&签名机制</>
      * @param apiName 请求的 API 名称
      * @param queryParams 请求参数
      * @return 请求结果
+     * @see <a href="https://help.aliyun.com/zh/sdk/product-overview/v3-request-structure-and-signature">V3 版本请求体&签名机制</>
+     * @since 1.0.0
      */
     private JSONObject request(String apiName, TreeMap<String, Object> queryParams) {
         // 1. 请求参数
@@ -180,10 +231,11 @@ public class AliyunSmsClient extends AbstractSmsClient {
     }
 
     /**
-     * 对指定的字符串进行 URL 编码，并对特定的字符进行替换，以符合URL编码规范
+     * 对指定的字符串进行 URL 编码，并对特定的字符进行替换，以符合URL编码规范。
      *
      * @param str 需要进行 URL 编码的字符串
      * @return 编码后的字符串
+     * @since 1.0.0
      */
     @SneakyThrows
     private static String percentCode(String str) {

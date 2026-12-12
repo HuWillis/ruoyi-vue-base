@@ -7,22 +7,53 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * BPM 模型的类型的枚举
+ * BPM 模型的类型的枚举。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Getter
 @AllArgsConstructor
 public enum BpmModelTypeEnum implements ArrayValuable<Integer> {
 
+    /**
+     * BPMN 设计器。
+     *
+     * @since 1.0.0
+     */
     BPMN(10, "BPMN 设计器"), // https://bpmn.io/toolkit/bpmn-js/
-    SIMPLE(20, "SIMPLE 设计器"); // 参考钉钉、飞书工作流的设计器
+    /**
+     * 参考钉钉、飞书工作流的设计器。
+     *
+     * @since 1.0.0
+     */
+    SIMPLE(20, "SIMPLE 设计器");
 
+    /**
+     * 供枚举校验器使用的可选值数组。
+     *
+     * @since 1.0.0
+     */
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(BpmModelTypeEnum::getType).toArray(Integer[]::new);
 
+    /**
+     * 类型。
+     *
+     * @since 1.0.0
+     */
     private final Integer type;
+    /**
+     * 名称。
+     *
+     * @since 1.0.0
+     */
     private final String name;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public Integer[] array() {
         return ARRAYS;

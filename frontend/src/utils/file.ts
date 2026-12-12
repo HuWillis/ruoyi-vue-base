@@ -1,4 +1,10 @@
-/** 从 URL 中提取文件名 */
+/**
+ * 从 URL 中提取文件名。
+ *
+ * @param url - 访问地址
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 export const getFileNameFromUrl = (url: string): string => {
   try {
     const urlObj = new URL(url)
@@ -18,19 +24,37 @@ export const getFileNameFromUrl = (url: string): string => {
   }
 }
 
-/** 获取文件扩展名 */
+/**
+ * 获取文件扩展名。
+ *
+ * @param filename - 文件名
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 export const getFileExtension = (filename: string): string => {
   const cleanName = filename.split(/[?#]/)[0]
   return cleanName.split('.').pop()?.toLowerCase() || ''
 }
 
-/** 判断是否为图片 */
+/**
+ * 判断是否为图片。
+ *
+ * @param filename - 文件名
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 export const isImage = (filename: string): boolean => {
   const ext = getFileExtension(filename)
   return ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'].includes(ext)
 }
 
-/** 格式化文件大小 */
+/**
+ * 格式化文件大小。
+ *
+ * @param bytes - 字节数组
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 export const formatFileSize = (bytes: number): string => {
   if (bytes === 0) return '0 B'
   const k = 1024
@@ -39,7 +63,13 @@ export const formatFileSize = (bytes: number): string => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
-/** 获取文件图标 */
+/**
+ * 获取文件图标。
+ *
+ * @param filename - 文件名
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 export const getFileIcon = (filename: string): string => {
   const ext = getFileExtension(filename)
   if (isImage(ext)) {
@@ -48,7 +78,13 @@ export const getFileIcon = (filename: string): string => {
   return 'ep:document'
 }
 
-/** 规范化为以 / 开头的 Web 文件路径 */
+/**
+ * 规范化为以 / 开头的 Web 文件路径。
+ *
+ * @param path - 访问路径
+ * @returns 处理后的文本
+ * @since 1.0.0
+ */
 export const normalizeFilePath = (path?: string): string => {
   let normalizedPath = (path || '/').trim().replaceAll('\\', '/')
   if (!normalizedPath.startsWith('/')) {
@@ -67,10 +103,14 @@ const ACCEPT_EXTENSION_REGEX = /^\.[^./\\]+(\.[^./\\]+)*$/ // accept 扩展名�
 const ACCEPT_MIME_REGEX = /^[\w.+-]+\/(\*|[\w.+-]+)$/ // accept MIME 项，如 image/png、image/*
 
 /**
- * 判断文件是否符合 accept 配置
- *
+ * 判断文件是否符合 accept 配置。
  * 支持扩展名（.pdf）、MIME（image/png）、MIME 通配（image/*）和逗号分隔的多项，任一项匹配即通过，均不区分大小写；
  * 与浏览器 accept 一致，忽略无效项，为空、全部无效或包含 *\/* 时不限制
+ *
+ * @param file - 文件对象
+ * @param accept - 接收条件
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
  */
 export const isAcceptedFile = (file: File, accept?: string): boolean => {
   const items = (accept || '').split(',').map((item) => item.trim().toLowerCase())

@@ -17,37 +17,76 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 文件存储器枚举
+ * 文件存储器枚举。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AllArgsConstructor
 @Getter
 public enum FileStorageEnum {
 
+    /**
+     * 数据库。
+     *
+     * @since 1.0.0
+     */
     DB(1, DBFileClientConfig.class, DBFileClient.class),
 
+    /**
+     * 本地。
+     *
+     * @since 1.0.0
+     */
     LOCAL(10, LocalFileClientConfig.class, LocalFileClient.class),
+    /**
+     * 通过FTP读写远程文件。
+     *
+     * @since 1.0.0
+     */
     FTP(11, FtpFileClientConfig.class, FtpFileClient.class),
+    /**
+     * 通过SFTP读写远程文件。
+     *
+     * @since 1.0.0
+     */
     SFTP(12, SftpFileClientConfig.class, SftpFileClient.class),
 
+    /**
+     * 兼容S3协议的对象存储。
+     *
+     * @since 1.0.0
+     */
     S3(20, S3FileClientConfig.class, S3FileClient.class),
     ;
 
     /**
-     * 存储器
+     * 存储器。
+     *
+     * @since 1.0.0
      */
     private final Integer storage;
 
     /**
-     * 配置类
+     * 配置类。
+     *
+     * @since 1.0.0
      */
     private final Class<? extends FileClientConfig> configClass;
     /**
-     * 客户端类
+     * 客户端类。
+     *
+     * @since 1.0.0
      */
     private final Class<? extends FileClient> clientClass;
 
+    /**
+     * 根据存储类型查找对应的配置。
+     *
+     * @param storage 存储器
+     * @return 与存储类型匹配的配置
+     * @since 1.0.0
+     */
     public static FileStorageEnum getByStorage(Integer storage) {
         return ArrayUtil.firstMatch(o -> o.getStorage().equals(storage), values());
     }

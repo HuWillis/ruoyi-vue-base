@@ -97,18 +97,55 @@ import { useWatchNode } from './node'
 defineOptions({
   name: 'ProcessNodeTree'
 })
+/**
+ * 父组件传入的属性。
+ *
+ * @since 1.0.0
+ */
 const props = defineProps({
+  /**
+   * 父级节点。
+   *
+   * @since 1.0.0
+   */
   parentNode: {
     type: Object as () => SimpleFlowNode,
+    /**
+     * 为 parentNode 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 parentNode 时使用的值
+     * @since 1.0.0
+     */
     default: () => null
   },
+  /**
+   * 当前编辑的流程节点。
+   *
+   * @since 1.0.0
+   */
   flowNode: {
     type: Object as () => SimpleFlowNode,
+    /**
+     * 为 flowNode 提供未传入属性时的默认值。
+     *
+     * @returns 未指定 flowNode 时使用的值
+     * @since 1.0.0
+     */
     default: () => null
   }
 })
 const emits = defineEmits<{
+  /**
+   * 更新 flowNode 绑定值时传递的新值。
+   *
+   * @since 1.0.0
+   */
   'update:flowNode': [node: SimpleFlowNode | undefined]
+  /**
+   * 递归查找上级节点时传递的条件。
+   *
+   * @since 1.0.0
+   */
   'find:recursiveFindParentNode': [
     nodeList: SimpleFlowNode[],
     curentNode: SimpleFlowNode,
@@ -118,16 +155,35 @@ const emits = defineEmits<{
 
 const currentNode = useWatchNode(props)
 
-// 用于删除节点
+/**
+ * 用于删除节点。
+ *
+ * @param updateValue - 更新值
+ * @since 1.0.0
+ */
 const handleModelValueUpdate = (updateValue) => {
   emits('update:flowNode', updateValue)
 }
 
+/**
+ * 向父组件发送 find:recursiveFindParentNode 事件。
+ *
+ * @param nodeList - 节点列表
+ * @param nodeType - 流程节点类型
+ * @since 1.0.0
+ */
 const findFromParentNode = (nodeList: SimpleFlowNode[], nodeType: number) => {
   emits('find:recursiveFindParentNode', nodeList, props.parentNode, nodeType)
 }
 
-// 递归从父节点中查询匹配的节点
+/**
+ * 递归从父节点中查询匹配的节点。
+ *
+ * @param nodeList - 节点列表
+ * @param findNode - 目标节点的匹配函数
+ * @param nodeType - 流程节点类型
+ * @since 1.0.0
+ */
 const recursiveFindParentNode = (
   nodeList: SimpleFlowNode[],
   findNode: SimpleFlowNode,

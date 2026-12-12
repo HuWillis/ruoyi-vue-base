@@ -21,26 +21,56 @@ const permissionStore = usePermissionStore()
 
 const pageLoading = computed(() => appStore.getPageLoading)
 
-// 标签页
+/**
+ * 标签页。
+ *
+ * @since 1.0.0
+ */
 const tagsView = computed(() => appStore.getTagsView)
 
-// 菜单折叠
+/**
+ * 菜单折叠。
+ *
+ * @since 1.0.0
+ */
 const collapse = computed(() => appStore.getCollapse)
 
-// logo
+/**
+ * 应用图标。
+ *
+ * @since 1.0.0
+ */
 const logo = computed(() => appStore.logo)
 
-// 固定头部
+/**
+ * 固定头部。
+ *
+ * @since 1.0.0
+ */
 const fixedHeader = computed(() => appStore.getFixedHeader)
 
-// 是否是移动端
+/**
+ * 是否是移动端。
+ *
+ * @since 1.0.0
+ */
 const mobile = computed(() => appStore.getMobile)
 
-// 固定菜单
+/**
+ * 固定菜单。
+ *
+ * @since 1.0.0
+ */
 const fixedMenu = computed(() => appStore.getFixedMenu)
 
 const layout = computed(() => appStore.getLayout)
 
+/**
+ * 提供 RenderLayout 的状态与操作。
+ *
+ * @returns 供组件使用的状态和操作方法
+ * @since 1.0.0
+ */
 export const useRenderLayout = () => {
   const renderClassic = () => {
     return (

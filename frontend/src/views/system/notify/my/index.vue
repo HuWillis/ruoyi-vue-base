@@ -125,20 +125,59 @@ defineOptions({ name: 'SystemMyNotify' })
 
 const message = useMessage() // 消息
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<NotifyMessageApi.NotifyMessageVO[]>([]) // 列表的数据
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
+/**
+ * 符合筛选条件的记录总数。
+ *
+ * @since 1.0.0
+ */
+const total = ref(0)
+/**
+ * 当前页展示的数据列表。
+ *
+ * @since 1.0.0
+ */
+const list = ref<NotifyMessageApi.NotifyMessageVO[]>([])
+/**
+ * 列表查询使用的筛选和分页条件。
+ *
+ * @since 1.0.0
+ */
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   readStatus: undefined,
   createTime: []
 })
-const queryFormRef = ref() // 搜索的表单
-const tableRef = ref() // 表格的 Ref
-const selectedIds = ref<number[]>([]) // 表格的选中 ID 数组
+/**
+ * 查询表单实例，用于重置筛选条件。
+ *
+ * @since 1.0.0
+ */
+const queryFormRef = ref()
+/**
+ * 表格实例，用于读取或更新选中状态。
+ *
+ * @since 1.0.0
+ */
+const tableRef = ref()
+/**
+ * 当前选中记录的编号集合。
+ *
+ * @since 1.0.0
+ */
+const selectedIds = ref<number[]>([])
 
-/** 查询列表 */
+/**
+ * 按当前条件加载列表数据。
+ *
+ * @since 1.0.0
+ */
 const getList = async () => {
   loading.value = true
   try {
@@ -150,21 +189,39 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/**
+ * 按当前筛选条件重新查询列表。
+ *
+ * @since 1.0.0
+ */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
+/**
+ * 清空筛选条件并重新查询。
+ *
+ * @since 1.0.0
+ */
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   tableRef.value.clearSelection()
   handleQuery()
 }
 
-/** 详情操作 */
+/**
+ * 详情操作。
+ *
+ * @since 1.0.0
+ */
 const detailRef = ref()
+/**
+ * 打开所选记录的详情面板。
+ *
+ * @param data - 当前数据项
+ * @since 1.0.0
+ */
 const openDetail = (data: NotifyMessageApi.NotifyMessageVO) => {
   if (!data.readStatus) {
     handleReadOne(data.id)
@@ -172,13 +229,22 @@ const openDetail = (data: NotifyMessageApi.NotifyMessageVO) => {
   detailRef.value.open(data)
 }
 
-/** 标记一条站内信已读 */
+/**
+ * 标记一条站内信已读。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const handleReadOne = async (id) => {
   await NotifyMessageApi.updateNotifyMessageRead(id)
   await getList()
 }
 
-/** 标记全部站内信已读 **/
+/**
+ * 标记全部站内信已读 *。
+ *
+ * @since 1.0.0
+ */
 const handleUpdateAll = async () => {
   await NotifyMessageApi.updateAllNotifyMessageRead()
   message.success('全部已读成功！')
@@ -186,7 +252,11 @@ const handleUpdateAll = async () => {
   await getList()
 }
 
-/** 标记一些站内信已读 **/
+/**
+ * 标记一些站内信已读 *。
+ *
+ * @since 1.0.0
+ */
 const handleUpdateList = async () => {
   if (selectedIds.value.length === 0) {
     return
@@ -197,12 +267,23 @@ const handleUpdateList = async () => {
   await getList()
 }
 
-/** 某一行，是否允许选中 */
+/**
+ * 某一行，是否允许选中。
+ *
+ * @param row - 当前数据行
+ * @returns 某一行，是否允许选中的结果
+ * @since 1.0.0
+ */
 const selectable = (row) => {
   return !row.readStatus
 }
 
-/** 当表格选择项发生变化时会触发该事件  */
+/**
+ * 当表格选择项发生变化时会触发该事件。
+ *
+ * @param array - 数组
+ * @since 1.0.0
+ */
 const handleSelectionChange = (array: NotifyMessageApi.NotifyMessageVO[]) => {
   selectedIds.value = []
   if (!array) {

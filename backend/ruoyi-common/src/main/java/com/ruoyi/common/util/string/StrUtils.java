@@ -13,23 +13,36 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 字符串工具类
+ * 字符串工具类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class StrUtils {
 
+    /**
+     * 限制文本的最大长度。
+     *
+     * @param str 字符串
+     * @param maxLength 最大长度
+     * @return 处理后的字符串
+     * @since 1.0.0
+     */
     public static String maxLength(CharSequence str, int maxLength) {
         return StrUtil.maxLength(str, maxLength - 3); // -3 的原因，是该方法会补充 ... 恰好
     }
 
     /**
-     * 给定字符串是否以任何一个字符串开始
+     * 给定字符串是否以任何一个字符串开始。
+     *
      * 给定字符串和数组为空都返回 false
      *
-     * @param str      给定字符串
+     * 上游版本记录为 3.0.6。
+     *
+     * @param str 给定字符串
      * @param prefixes 需要检测的开始字符串
-     * @since 3.0.6
+     * @return 满足判断条件时为 true，否则为 false
+     * @since 1.0.0
      */
     public static boolean startWithAny(String str, Collection<String> prefixes) {
         if (StrUtil.isEmpty(str) || ArrayUtil.isEmpty(prefixes)) {
@@ -44,31 +57,63 @@ public class StrUtils {
         return false;
     }
 
+    /**
+     * 拆分字符串并转换为长整型数值。
+     *
+     * @param value 值
+     * @param separator 分隔符
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     public static List<Long> splitToLong(String value, CharSequence separator) {
         long[] longs = StrUtil.splitToLong(value, separator);
         return Arrays.stream(longs).boxed().collect(Collectors.toList());
     }
 
+    /**
+     * 拆分文本并转换为不重复的长整型数值。
+     *
+     * @param value 值
+     * @return 匹配记录集合
+     * @since 1.0.0
+     */
     public static Set<Long> splitToLongSet(String value) {
         return splitToLongSet(value, StrPool.COMMA);
     }
 
+    /**
+     * 拆分文本并转换为不重复的长整型数值。
+     *
+     * @param value 值
+     * @param separator 分隔符
+     * @return 匹配记录集合
+     * @since 1.0.0
+     */
     public static Set<Long> splitToLongSet(String value, CharSequence separator) {
         long[] longs = StrUtil.splitToLong(value, separator);
         return Arrays.stream(longs).boxed().collect(Collectors.toSet());
     }
 
+    /**
+     * 拆分字符串并转换为整数。
+     *
+     * @param value 值
+     * @param separator 分隔符
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     public static List<Integer> splitToInteger(String value, CharSequence separator) {
         int[] integers = StrUtil.splitToInt(value, separator);
         return Arrays.stream(integers).boxed().collect(Collectors.toList());
     }
 
     /**
-     * 移除字符串中，包含指定字符串的行
+     * 移除字符串中，包含指定字符串的行。
      *
      * @param content 字符串
      * @param sequence 包含的字符串
      * @return 移除后的字符串
+     * @since 1.0.0
      */
     public static String removeLineContains(String content, String sequence) {
         if (StrUtil.isEmpty(content) || StrUtil.isEmpty(sequence)) {
@@ -80,12 +125,13 @@ public class StrUtils {
     }
 
     /**
-     * 姓名脱敏：去除首尾空白后保留首字，其余每个字替换为 *；单字姓名为首字加 *
+     * 姓名脱敏：去除首尾空白后保留首字，其余每个字替换为 *；单字姓名为首字加 *。
      *
      * 例：「张三」→ "张*"、「欧阳娜娜」→ "欧***"、「张」→ "张*"
      *
      * @param name 姓名
      * @return 脱敏后的姓名；为空时返回空字符串
+     * @since 1.0.0
      */
     public static String maskName(String name) {
         String value = StrUtil.trim(name);
@@ -99,7 +145,7 @@ public class StrUtils {
     }
 
     /**
-     * 转小写拼音，字之间以空格分隔，便于调用方按需拼接 / 取首字母 / 拼音搜索
+     * 转小写拼音，字之间以空格分隔，便于调用方按需拼接 / 取首字母 / 拼音搜索。
      *
      * 例：「老张」→ "lao zhang"、「ZhangSan」→ "zhangsan"
      * 英文 / 数字 / 符号原样返回，空值返回 null
@@ -109,6 +155,7 @@ public class StrUtils {
      *
      * @param str 字符串
      * @return 拼音串（保留空格分隔）
+     * @since 1.0.0
      */
     public static String toPinyin(String str) {
         if (StrUtil.isBlank(str)) {
@@ -118,12 +165,13 @@ public class StrUtils {
     }
 
     /**
-     * 拼接方法的参数
+     * 拼接方法的参数。
      *
      * 特殊：排除一些无法序列化的参数，如 ServletRequest、ServletResponse、MultipartFile
      *
      * @param joinPoint 连接点
      * @return 拼接后的参数
+     * @since 1.0.0
      */
     public static String joinMethodArgs(JoinPoint joinPoint) {
         Object[] args = joinPoint.getArgs();

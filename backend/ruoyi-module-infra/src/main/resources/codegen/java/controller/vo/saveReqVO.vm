@@ -24,6 +24,12 @@ import java.time.LocalDateTime;
 import ${basePackage}.${javaModuleName}.${table.businessName}.model.entity.${subTable.className}DO;
 #end
 
+/**
+ * ${sceneEnum.name} - ${table.classComment}新增/修改请求参数。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Schema(description = "${sceneEnum.name} - ${table.classComment}新增/修改 Request VO")
 @Data
 public class ${sceneEnum.prefixClass}${table.className}SaveReqVO {
@@ -32,6 +38,11 @@ public class ${sceneEnum.prefixClass}${table.className}SaveReqVO {
 #foreach ($column in $columns)
 #if (${column.createOperation} || ${column.updateOperation})
 ## 1. 处理 Swagger 注解
+    /**
+     * ${column.columnComment}。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "${column.columnComment}"#if (!${column.nullable}), requiredMode = Schema.RequiredMode.REQUIRED#end#if ("$!column.example" != ""), example = "${column.example}"#end)
 ## 2. 处理 Validator 参数校验
 #if (!${column.nullable} && !${column.primaryKey})
@@ -51,10 +62,20 @@ public class ${sceneEnum.prefixClass}${table.className}SaveReqVO {
 #foreach ($subTable in $subTables)
 #set ($index = $foreach.count - 1)
     #if ( $subTable.subJoinMany)
+    /**
+     * ${subTable.classComment}列表。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "${subTable.classComment}列表")
     private List<${subTable.className}DO> ${subClassNameVars.get($index)}s;
 
     #else
+    /**
+     * ${subTable.classComment}。
+     *
+     * @since 1.0.0
+     */
     @Schema(description = "${subTable.classComment}")
     private ${subTable.className}DO ${subClassNameVars.get($index)};
 

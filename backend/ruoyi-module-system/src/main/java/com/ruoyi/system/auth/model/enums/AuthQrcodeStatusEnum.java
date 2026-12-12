@@ -4,17 +4,33 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 扫码登录状态
+ * 扫码登录状态。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Getter
 @AllArgsConstructor
 public enum AuthQrcodeStatusEnum {
 
-    WAITING(0), // 等待手机确认
-    CONFIRMED(1); // 手机已确认，等待电脑领取
+    /**
+     * 等待手机确认。
+     *
+     * @since 1.0.0
+     */
+    WAITING(0),
+    /**
+     * 手机已确认，等待电脑领取。
+     *
+     * @since 1.0.0
+     */
+    CONFIRMED(1);
 
+    /**
+     * 状态。
+     *
+     * @since 1.0.0
+     */
     private final int status;
 
 }

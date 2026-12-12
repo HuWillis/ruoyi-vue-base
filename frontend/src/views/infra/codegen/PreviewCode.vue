@@ -72,15 +72,31 @@ defineOptions({ name: 'InfraCodegenPreviewCode' })
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const loading = ref(false) // 加载中的状态
+/**
+ * 控制对话框的显示和隐藏。
+ *
+ * @since 1.0.0
+ */
+const dialogVisible = ref(false)
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(false)
 const preview = reactive({
   fileTree: [], // 文件树
   activeName: '' // 激活的文件名
 })
 const previewCodegen = ref<CodegenApi.CodegenPreviewVO[]>()
 
-/** 点击文件 */
+/**
+ * 点击文件。
+ *
+ * @param data - 当前数据项
+ * @param node - 当前节点
+ * @since 1.0.0
+ */
 const handleNodeClick = async (data, node) => {
   if (node && !node.isLeaf) {
     return false
@@ -88,14 +104,39 @@ const handleNodeClick = async (data, node) => {
   preview.activeName = data.id
 }
 
-/** 生成 files 目录 **/
+/**
+ * 生成 files 目录 *。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 interface filesType {
+  /**
+   * 记录编号。
+   *
+   * @since 1.0.0
+   */
   id: string
+  /**
+   * 界面显示的标签。
+   *
+   * @since 1.0.0
+   */
   label: string
+  /**
+   * 上级节点编号。
+   *
+   * @since 1.0.0
+   */
   parentId: string
 }
 
-/** 打开弹窗 */
+/**
+ * 打开当前面板并准备展示数据。
+ *
+ * @param id - 记录编号
+ * @since 1.0.0
+ */
 const open = async (id: number) => {
   dialogVisible.value = true
   try {
@@ -114,7 +155,13 @@ const open = async (id: number) => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-/** 处理文件 */
+/**
+ * 处理文件。
+ *
+ * @param datas - 待处理的数据集合
+ * @returns 处理文件的结果
+ * @since 1.0.0
+ */
 const handleFiles = (datas: CodegenApi.CodegenPreviewVO[]) => {
   let exists = {} // key：file 的 id；value：true
   let files: filesType[] = []
@@ -178,7 +225,12 @@ const handleFiles = (datas: CodegenApi.CodegenPreviewVO[]) => {
   return files
 }
 
-/** 复制 **/
+/**
+ * 复制 *。
+ *
+ * @param text - 显示文本
+ * @since 1.0.0
+ */
 const copy = async (text: string) => {
   const { copy, copied, isSupported } = useClipboard({ legacy: true, source: text })
   if (!isSupported) {
@@ -192,7 +244,11 @@ const copy = async (text: string) => {
 }
 
 /**
- * 代码高亮
+ * 代码高亮。
+ *
+ * @param item - 当前数据项
+ * @returns 代码高亮的结果
+ * @since 1.0.0
  */
 const highlightedCode = (item) => {
   const language = item.filePath.substring(item.filePath.lastIndexOf('.') + 1)

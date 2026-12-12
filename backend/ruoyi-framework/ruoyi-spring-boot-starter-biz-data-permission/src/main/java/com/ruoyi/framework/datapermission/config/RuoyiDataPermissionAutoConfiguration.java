@@ -14,18 +14,34 @@ import org.springframework.context.annotation.Bean;
 import java.util.List;
 
 /**
- * 数据权限的自动配置类
+ * 数据权限的自动配置类。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @AutoConfiguration
 public class RuoyiDataPermissionAutoConfiguration {
 
+    /**
+     * 汇集已注册的数据权限规则，供SQL拦截器按表选择。
+     *
+     * @param rules 规则
+     * @return 交由 Spring 管理的 DataPermissionRuleFactory 实例
+     * @since 1.0.0
+     */
     @Bean
     public DataPermissionRuleFactory dataPermissionRuleFactory(List<DataPermissionRule> rules) {
         return new DataPermissionRuleFactoryImpl(rules);
     }
 
+    /**
+     * 将匹配的数据权限规则转换为查询条件。
+     *
+     * @param interceptor 拦截器
+     * @param ruleFactory 规则工厂
+     * @return 交由 Spring 管理的 DataPermissionRuleHandler 实例
+     * @since 1.0.0
+     */
     @Bean
     public DataPermissionRuleHandler dataPermissionRuleHandler(MybatisPlusInterceptor interceptor,
                                                                DataPermissionRuleFactory ruleFactory) {
@@ -38,6 +54,12 @@ public class RuoyiDataPermissionAutoConfiguration {
         return handler;
     }
 
+    /**
+     * 拦截带数据权限注解的调用并维护规则上下文。
+     *
+     * @return 交由 Spring 管理的 DataPermissionAnnotationAdvisor 实例
+     * @since 1.0.0
+     */
     @Bean
     public DataPermissionAnnotationAdvisor dataPermissionAnnotationAdvisor() {
         return new DataPermissionAnnotationAdvisor();

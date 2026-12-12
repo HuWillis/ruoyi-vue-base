@@ -32,15 +32,34 @@ import java.util.List;
 import static com.ruoyi.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.ruoyi.common.model.CommonResult.success;
 
+/**
+ * 管理端定时任务接口。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 @Tag(name = "管理后台 - 定时任务")
 @RestController("jobController")
 @RequestMapping("/infra/job")
 @Validated
 public class AdminJobController {
 
+    /**
+     * 定时任务服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private JobService jobService;
 
+    /**
+     * 创建定时任务。
+     *
+     * @param createReqVO 管理端定时任务创建/修改
+     * @return 包含新记录编号的成功响应
+     * @throws SchedulerException 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @PostMapping("/create")
     @Operation(summary = "创建定时任务")
     @PreAuthorize("@ss.hasPermission('infra:job:create')")
@@ -49,6 +68,14 @@ public class AdminJobController {
         return success(jobService.createJob(createReqVO));
     }
 
+    /**
+     * 更新定时任务。
+     *
+     * @param updateReqVO 管理端定时任务创建/修改
+     * @return 操作完成时返回包含 true 的成功响应
+     * @throws SchedulerException 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @PutMapping("/update")
     @Operation(summary = "更新定时任务")
     @PreAuthorize("@ss.hasPermission('infra:job:update')")
@@ -58,6 +85,15 @@ public class AdminJobController {
         return success(true);
     }
 
+    /**
+     * 更新定时任务的状态。
+     *
+     * @param id 编号
+     * @param status 状态
+     * @return 操作完成时返回包含 true 的成功响应
+     * @throws SchedulerException 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @PutMapping("/update-status")
     @Operation(summary = "更新定时任务的状态")
     @Parameters({
@@ -71,6 +107,14 @@ public class AdminJobController {
         return success(true);
     }
 
+    /**
+     * 删除定时任务。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @throws SchedulerException 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除定时任务")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -81,6 +125,14 @@ public class AdminJobController {
         return success(true);
     }
 
+    /**
+     * 批量删除定时任务。
+     *
+     * @param ids 编号列表
+     * @return 操作完成时返回包含 true 的成功响应
+     * @throws SchedulerException 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除定时任务")
     @Parameter(name = "ids", description = "编号列表", required = true)
@@ -91,6 +143,14 @@ public class AdminJobController {
         return success(true);
     }
 
+    /**
+     * 触发定时任务。
+     *
+     * @param id 编号
+     * @return 操作完成时返回包含 true 的成功响应
+     * @throws SchedulerException 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @PutMapping("/trigger")
     @Operation(summary = "触发定时任务")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -100,6 +160,13 @@ public class AdminJobController {
         return success(true);
     }
 
+    /**
+     * 同步定时任务。
+     *
+     * @return 操作完成时返回包含 true 的成功响应
+     * @throws SchedulerException 底层操作失败时抛出
+     * @since 1.0.0
+     */
     @PostMapping("/sync")
     @Operation(summary = "同步定时任务")
     @PreAuthorize("@ss.hasPermission('infra:job:create')")
@@ -108,6 +175,13 @@ public class AdminJobController {
         return success(true);
     }
 
+    /**
+     * 获取定时任务。
+     *
+     * @param id 编号
+     * @return 定时任务
+     * @since 1.0.0
+     */
     @GetMapping("/get")
     @Operation(summary = "获得定时任务")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -117,6 +191,13 @@ public class AdminJobController {
         return success(BeanUtils.toBean(job, JobRespVO.class));
     }
 
+    /**
+     * 获取定时任务分页。
+     *
+     * @param pageVO 管理端定时任务分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     @GetMapping("/page")
     @Operation(summary = "获得定时任务分页")
     @PreAuthorize("@ss.hasPermission('infra:job:query')")
@@ -125,6 +206,14 @@ public class AdminJobController {
         return success(BeanUtils.toBean(pageResult, JobRespVO.class));
     }
 
+    /**
+     * 导出定时任务 Excel。
+     *
+     * @param exportReqVO 管理端定时任务分页
+     * @param response 用于写入响应头和响应内容的 HTTP 响应
+     * @throws IOException 读写数据失败时抛出
+     * @since 1.0.0
+     */
     @GetMapping("/export-excel")
     @Operation(summary = "导出定时任务 Excel")
     @PreAuthorize("@ss.hasPermission('infra:job:export')")
@@ -138,6 +227,14 @@ public class AdminJobController {
                 BeanUtils.toBean(list, JobRespVO.class));
     }
 
+    /**
+     * 获取定时任务的下 n 次执行时间。
+     *
+     * @param id 编号
+     * @param count 数量
+     * @return 匹配记录列表
+     * @since 1.0.0
+     */
     @GetMapping("/get_next_times")
     @Operation(summary = "获得定时任务的下 n 次执行时间")
     @Parameters({

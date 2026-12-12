@@ -13,8 +13,17 @@ defineOptions({ name: 'LayoutSwitcher', inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
+    /**
+     * 显示颜色。
+     *
+     * @since 1.0.0
+     */
     color?: string
-    // 所在工具栏是否有空间显示本入口；由 ToolHeader 的宽度检测传入，空间不足时入口被隐藏
+    /**
+     * 所在工具栏是否有空间显示本入口；由 ToolHeader 的宽度检测传入，空间不足时入口被隐藏。
+     *
+     * @since 1.0.0
+     */
     available?: boolean
   }>(),
   { color: '', available: true }
@@ -46,16 +55,32 @@ const triggerRef = ref<HTMLButtonElement>()
 
 const panelRef = ref<HTMLElement>()
 
-// 弹层打开后焦点移到当前布局选项，键盘可直接 Tab 选择
+/**
+ * 弹层打开后焦点移到当前布局选项，键盘可直接 Tab 选择。
+ *
+ * @since 1.0.0
+ */
 const focusActiveOption = () => {
   panelRef.value?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus()
 }
 
+/**
+ * 关闭当前面板。
+ *
+ * @since 1.0.0
+ */
 const close = () => {
   visible.value = false
   triggerRef.value?.focus()
 }
 
+/**
+ * 判断是否为是否可见。
+ *
+ * @param el - 目标页面元素
+ * @returns 满足条件时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const isVisible = (el: HTMLElement | null): el is HTMLElement =>
   !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
 
@@ -67,6 +92,11 @@ const isVisible = (el: HTMLElement | null): el is HTMLElement =>
 //   已恢复后触发器仍可见而焦点回到 body，视为用户主动移开，停止；
 // - 到期时触发器不可见且焦点丢失（或仍停在已隐藏的触发器上），回到工具栏中可见的项目配置按钮
 const RESTORE_FOCUS_MAX_FRAMES = 30
+/**
+ * 布局切换后将焦点移回原交互元素。
+ *
+ * @since 1.0.0
+ */
 const restoreFocusAfterLayoutChange = () => {
   const toolHeader = `#${variables.namespace}-tool-header`
   const triggerSelector = `${toolHeader} .${prefixCls}__trigger`
@@ -102,7 +132,12 @@ const restoreFocusAfterLayoutChange = () => {
   requestAnimationFrame(check)
 }
 
-// 点击任一布局选项（含当前布局）后关闭弹层
+/**
+ * 点击任一布局选项（含当前布局）后关闭弹层。
+ *
+ * @param event - 触发操作的事件
+ * @since 1.0.0
+ */
 const onPanelClick = (event: MouseEvent) => {
   if ((event.target as HTMLElement | null)?.closest('button')) {
     close()

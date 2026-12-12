@@ -10,7 +10,12 @@ import * as ConfigApi from '@/api/infra/config'
 
 defineOptions({ name: 'InfraAdminServer' })
 
-const loading = ref(true) // 是否加载中
+/**
+ * 等待请求完成时显示加载状态。
+ *
+ * @since 1.0.0
+ */
+const loading = ref(true)
 const src = ref(import.meta.env.VITE_BASE_URL + '/admin/applications')
 
 /** 初始化 */

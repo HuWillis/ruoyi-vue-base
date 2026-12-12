@@ -10,13 +10,21 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * 用户组 Mapper
+ * 用户组数据访问接口。
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Mapper
 public interface BpmUserGroupMapper extends BaseMapperX<BpmUserGroupDO> {
 
+    /**
+     * 按查询条件分页读取记录。
+     *
+     * @param reqVO 管理端用户组分页
+     * @return 当前页记录及满足条件的总记录数
+     * @since 1.0.0
+     */
     default PageResult<BpmUserGroupDO> selectPage(BpmUserGroupPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<BpmUserGroupDO>()
                 .likeIfPresent(BpmUserGroupDO::getName, reqVO.getName())
@@ -25,6 +33,13 @@ public interface BpmUserGroupMapper extends BaseMapperX<BpmUserGroupDO> {
                 .orderByDesc(BpmUserGroupDO::getId));
     }
 
+    /**
+     * 按状态查询记录列表。
+     *
+     * @param status 状态
+     * @return BPM 用户组列表
+     * @since 1.0.0
+     */
     default List<BpmUserGroupDO> selectListByStatus(Integer status) {
         return selectList(BpmUserGroupDO::getStatus, status);
     }

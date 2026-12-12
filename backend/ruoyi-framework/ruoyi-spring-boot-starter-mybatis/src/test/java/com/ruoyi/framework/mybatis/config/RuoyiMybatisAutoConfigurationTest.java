@@ -11,14 +11,20 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-// TODO @AI：这种单测可以去掉吧。
+// 这种单测可以去掉吧。
 /**
  * {@link RuoyiMybatisAutoConfiguration} 的单元测试
  *
- * @author 芋道源码
+ * @author HuWillis
+ * @since 1.0.0
  */
 public class RuoyiMybatisAutoConfigurationTest {
 
+    /**
+     * 核对 mybatisPlusInterceptor 在 order 场景下的返回值。
+     *
+     * @since 1.0.0
+     */
     @Test
     public void testMybatisPlusInterceptor_order() {
         List<InnerInterceptor> inners = new RuoyiMybatisAutoConfiguration().mybatisPlusInterceptor().getInterceptors();

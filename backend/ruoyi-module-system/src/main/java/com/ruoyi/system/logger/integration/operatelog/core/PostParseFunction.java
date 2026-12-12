@@ -10,24 +10,45 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * 岗位名字的 {@link IParseFunction} 实现类
+ * 岗位名字的 {@link IParseFunction} 实现类。
  *
- * @author HUIHUI
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Slf4j
 @Component
 public class PostParseFunction implements IParseFunction {
 
+    /**
+     * 名称。
+     *
+     * @since 1.0.0
+     */
     public static final String NAME = "getPostById";
 
+    /**
+     * 岗位服务接口。
+     *
+     * @since 1.0.0
+     */
     @Resource
     private PostService postService;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String functionName() {
         return NAME;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     @Override
     public String apply(Object value) {
         if (StrUtil.isEmptyIfStr(value)) {

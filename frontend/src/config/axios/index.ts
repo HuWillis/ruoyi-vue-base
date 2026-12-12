@@ -10,6 +10,13 @@ import {
 
 const { default_headers } = config
 
+/**
+ * 根据客户端配置发送请求。
+ *
+ * @param option - 当前选项
+ * @returns 根据客户端配置发送请求的结果
+ * @since 1.0.0
+ */
 const request = (option: any) => {
   // requestKey 只用于取消登记，不传给 axios
   const { headersType, headers, requestKey, ...otherOption } = option
@@ -29,30 +36,85 @@ const request = (option: any) => {
     : runCancellableRequest(requestKey ?? option.url, send)
 }
 export default {
+  /**
+   * 读取当前值。
+   *
+   * @typeParam T - 输入数据的类型
+   * @param option - 当前选项
+   * @returns 当前值
+   * @since 1.0.0
+   */
   get: async <T = any>(option: any) => {
     const res = await request({ method: 'GET', ...option })
     return res.data as unknown as T
   },
+  /**
+   * 发送HTTP提交请求。
+   *
+   * @typeParam T - 输入数据的类型
+   * @param option - 当前选项
+   * @returns 异步操作完成后的结果
+   * @since 1.0.0
+   */
   post: async <T = any>(option: any) => {
     const res = await request({ method: 'POST', ...option })
     return res.data as unknown as T
   },
+  /**
+   * 提交原始。
+   *
+   * @param option - 当前选项
+   * @returns 异步操作完成后的结果
+   * @since 1.0.0
+   */
   postOriginal: async (option: any) => {
     const res = await request({ method: 'POST', ...option })
     return res
   },
+  /**
+   * 发送HTTP删除请求。
+   *
+   * @typeParam T - 输入数据的类型
+   * @param option - 当前选项
+   * @returns 异步操作完成后的结果
+   * @since 1.0.0
+   */
   delete: async <T = any>(option: any) => {
     const res = await request({ method: 'DELETE', ...option })
     return res.data as unknown as T
   },
+  /**
+   * 发送HTTP更新请求。
+   *
+   * @typeParam T - 输入数据的类型
+   * @param option - 当前选项
+   * @returns 异步操作完成后的结果
+   * @since 1.0.0
+   */
   put: async <T = any>(option: any) => {
     const res = await request({ method: 'PUT', ...option })
     return res.data as unknown as T
   },
+  /**
+   * 下载目标文件。
+   *
+   * @typeParam T - 输入数据的类型
+   * @param option - 当前选项
+   * @returns 异步操作完成后的结果
+   * @since 1.0.0
+   */
   download: async <T = any>(option: any) => {
     const res = await request({ method: 'GET', responseType: 'blob', ...option })
     return res as unknown as Promise<T>
   },
+  /**
+   * 上传所选文件。
+   *
+   * @typeParam T - 输入数据的类型
+   * @param option - 当前选项
+   * @returns 异步操作完成后的结果
+   * @since 1.0.0
+   */
   upload: async <T = any>(option: any) => {
     option.headersType = 'multipart/form-data'
     const res = await request({ method: 'POST', ...option })

@@ -6,21 +6,33 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * BPM 发送流程实例被通过 Request DTO
+ * BPM 发送流程实例被通过 Request DTO。
+ *
+ * @author HuWillis
+ * @since 1.0.0
  */
 @Data
 public class BpmMessageSendWhenProcessInstanceApproveReqDTO {
 
     /**
-     * 流程实例的编号
+     * 流程实例的编号。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "流程实例的编号不能为空")
     private String processInstanceId;
     /**
-     * 流程实例的名字
+     * 流程实例的名字。
+     *
+     * @since 1.0.0
      */
     @NotEmpty(message = "流程实例的名字不能为空")
     private String processInstanceName;
+    /**
+     * 发起人编号。
+     *
+     * @since 1.0.0
+     */
     @NotNull(message = "发起人的用户编号")
     private Long startUserId;
 

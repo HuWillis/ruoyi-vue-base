@@ -41,29 +41,70 @@ defineOptions({ name: 'DeptTreeSelect' })
 
 withDefaults(
   defineProps<{
-    filterPlaceholder?: string // 搜索输入框占位文字
+    /**
+     * 搜索输入框占位文字。
+     *
+     * @since 1.0.0
+     */
+    filterPlaceholder?: string
   }>(),
   {
     filterPlaceholder: '请输入部门名称'
   }
 )
 
+/**
+ * 向父组件发送状态变更和操作结果。
+ *
+ * @since 1.0.0
+ */
 const emit = defineEmits<{
+  /**
+   * 节点点击。
+   *
+   * @since 1.0.0
+   */
   'node-click': [deptId: number | undefined]
 }>()
 
-const filterText = ref('') // 过滤关键字
-const deptList = ref<Tree[]>([]) // 部门树数据
-const treeRef = ref<InstanceType<typeof ElTree>>() // 树 Ref
+/**
+ * 过滤关键字。
+ *
+ * @since 1.0.0
+ */
+const filterText = ref('')
+/**
+ * 可选部门列表。
+ *
+ * @since 1.0.0
+ */
+const deptList = ref<Tree[]>([])
+/**
+ * 树 Ref。
+ *
+ * @since 1.0.0
+ */
+const treeRef = ref<InstanceType<typeof ElTree>>()
 let currentNodeId: number | null = null // 当前选中的节点 ID
 
-/** 加载部门树 */
+/**
+ * 加载部门树。
+ *
+ * @since 1.0.0
+ */
 const loadTree = async () => {
   const res = await DeptApi.getSimpleDeptList()
   deptList.value = handleTree(res)
 }
 
-/** 基于名字过滤 */
+/**
+ * 基于名字过滤。
+ *
+ * @param name - 名称
+ * @param data - 当前数据项
+ * @returns 条件满足时返回 true，否则返回 false
+ * @since 1.0.0
+ */
 const filterNode = (name: string, data: Tree) => {
   if (!name) return true
   return data.name.includes(name)
@@ -74,7 +115,12 @@ watch(filterText, (val) => {
   treeRef.value?.filter(val)
 })
 
-/** 处理节点点击：支持点击同一节点取消选中 */
+/**
+ * 处理节点点击：支持点击同一节点取消选中。
+ *
+ * @param row - 当前数据行
+ * @since 1.0.0
+ */
 const handleNodeClick = (row: { [key: string]: any }) => {
   if (currentNodeId === row.id) {
     // 再次点击同一节点 → 取消选中
@@ -88,13 +134,23 @@ const handleNodeClick = (row: { [key: string]: any }) => {
   }
 }
 
-/** 清空选中状态（供外部重置按钮调用） */
+/**
+ * 清空选中状态（供外部重置按钮调用）
+ *
+ * @since 1.0.0
+ */
 const reset = () => {
   currentNodeId = null
   filterText.value = ''
   treeRef.value?.setCurrentKey(undefined)
 }
 
+/**
+ * 设置当前选中项。
+ *
+ * @param deptId - 所属部门编号
+ * @since 1.0.0
+ */
 const setCurrent = (deptId: number) => {
   treeRef.value?.setCurrentKey(deptId)
 }

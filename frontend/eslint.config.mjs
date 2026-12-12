@@ -1,3 +1,9 @@
+/**
+ * 按文件类型应用 Vue、TypeScript 和 UnoCSS 规则，自动导入的标识来自工程生成清单。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
 import pluginVue from 'eslint-plugin-vue'
 import tseslint from 'typescript-eslint'
 import unocss from '@unocss/eslint-config/flat'
