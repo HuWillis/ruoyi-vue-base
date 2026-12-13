@@ -1,10 +1,10 @@
-# 启动本地 MySQL 与 Redis，环境变量由本地初始化脚本准备。
+# 默认启动 MySQL 与 Redis。Docker 初始化会在 .env 中启用 app，加入前后端。
 # @since 1.0.0
 name: ruoyi-vue-base
 services:
   # 提供本地业务库，首次初始化使用挂载目录中的 SQL。
   mysql:
-    image: mysql:8.0
+    image: ${MYSQL_IMAGE:-mysql:8.0}
     environment:
       MYSQL_DATABASE: ${DB_NAME:?Run scripts/init-local.py first}
       MYSQL_USER: ${DB_USERNAME:?Run scripts/init-local.py first}
@@ -16,7 +16,7 @@ services:
     # 分开挂载持久化数据和初始化脚本。已有数据卷不会重新执行初始化脚本。
     volumes:
       - mysql-data:/var/lib/mysql
-      - ./.local/mysql-init:/docker-entrypoint-initdb.d:ro
+      - ${MYSQL_INIT_DIR:-./.local/mysql-init}:/docker-entrypoint-initdb.d:ro
     command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
     # 通过容器内的数据库客户端确认服务已可响应。
     healthcheck:
@@ -41,6 +41,60 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # 应用在容器内使用服务名和内部端口，宿主机仍通过回环地址访问。
+  backend:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 48080
+      TZ: Asia/Shanghai
+      DB_URL: "jdbc:mysql://mysql:3306/${DB_NAME}?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai"
+      DB_NAME: ${DB_NAME}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      CAPTCHA_ENABLE: ${CAPTCHA_ENABLE:-false}
+      ADMIN_UI_URL: ${ADMIN_UI_URL:-http://localhost:15173}
+    ports:
+      - '127.0.0.1:48080:48080'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:48080/actuator/health']
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 6
+
+  # Nginx 提供静态页面和同源代理。只把公开的验证码开关传给 Vite。
+  frontend:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      args:
+        VITE_APP_CAPTCHA_ENABLE: ${CAPTCHA_ENABLE:-false}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:15173:80'
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/']
+      interval: 10s
+      timeout: 4s
+      retries: 6
+
 # 持久化本地服务数据，重建容器时复用已有卷。
 volumes:
   mysql-data:

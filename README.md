@@ -15,11 +15,28 @@
 
 ## 本地启动
 
-需要 JDK 17 或 21、Maven、Node.js 24、pnpm 11.25、Docker Compose、Python 3，以及 `htpasswd`（macOS 自带；Debian/Ubuntu 包名 `apache2-utils`）。首次初始化请使用空数据库。
+### 方式一　Docker 运行全部服务
+
+在仓库根目录执行。新电脑仅需支持 Linux 容器的 Docker、Compose 和 BuildKit。首次部署请确认没有同名项目或遗留数据卷。
+
+```sh
+# 仅首次执行，生成本机密码、初始化 SQL 并启用 app
+docker compose -f compose.init.yaml run --rm --build init
+
+# 首次部署和每次更新前后端代码后都执行
+docker compose up -d --build --wait
+docker compose ps
+```
+
+四个服务健康后，打开 [管理端](http://localhost:15173)。租户为 `RuoYi`，账号为 `admin`，初始密码见根目录 `.env` 中的 `ADMIN_PASSWORD`。已有环境请保留凭据和数据卷，直接按 [Docker 部署指南](docs/DOCKER.md) 更新。部署实测见 [验证记录](docs/VALIDATION.md)。
+
+### 方式二　Docker 运行数据库和缓存，宿主机运行前后端
+
+需要 JDK 17 或 21、Maven、Node.js 24、pnpm 11.25、Docker Compose、Python 3 和 `htpasswd`。首次初始化请使用空数据库。已用方式一初始化的项目先执行 `docker compose stop frontend backend` 释放端口，跳过下方的初始化步骤。
 
 ```sh
 python3 scripts/init-local.py
-docker compose up -d
+docker compose up -d --wait mysql redis
 mvn -B -ntp -f backend/pom.xml verify
 python3 scripts/run-backend.py
 ```
@@ -32,7 +49,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-访问 `http://localhost:15173`。租户为 `RuoYi`，账号为 `admin`；随机初始化密码位于本机忽略跟踪的 `.env` 中的 `ADMIN_PASSWORD`，不会输出到初始化日志。
+访问地址和登录方式与第一种方式相同。
 
 MySQL 使用本机端口 `13326`，Redis 使用 `16389`，后端使用 `48080`。Compose 仅绑定本机回环地址；使用独立数据卷，不复用其他项目数据库。`.env`、`.local/`、日志和构建产物均不提交。
 
@@ -68,6 +85,7 @@ backend/
   ruoyi-server/           应用入口
 frontend/                Vue 3 管理前端
 database/mysql/          全新安装的表结构和最小种子模板
+docker/                  前后端镜像构建文件与本地 Nginx 配置
 scripts/                 本地初始化与启动
 docs/                    范围、来源、验证与维护说明
 ```

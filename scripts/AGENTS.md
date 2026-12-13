@@ -26,7 +26,7 @@
 python3 scripts/check-architecture.py
 ```
 
-- `init-local.py` 需要 `htpasswd`，拒绝覆盖已有 `.env` 或 `.local/mysql-init`；不可通过删除这些路径强行重复初始化。
+- `init-local.py` 需要 `htpasswd`，拒绝覆盖已有 `.env` 或 `.local/mysql-init`。全容器部署通过 [初始化服务](../compose.init.yaml) 提供依赖并传入 `--docker`，启用 `app` 和独立的 SQL 挂载子目录。不可通过删除这些路径强行重复初始化。
 - `run-backend.py` 读取本地 `.env`，已有进程环境优先；运行前先构建与当前源码一致的 `backend/ruoyi-server/target/ruoyi-server.jar`，确认 JDK 与端口。
 - `smoke-local.py` 当前调用本机 48080 的 admin API，使用本地环境信息；它会写数据，不能用于生产，也不能只因名称含 smoke 就当作只读探测。
 - 缓存迁移默认试运行，应用前遵循停旧服务、备份、审查统计等迁移步骤；不能直接默认加 `--apply`。

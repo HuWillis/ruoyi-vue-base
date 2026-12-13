@@ -1,6 +1,21 @@
 # 验证记录
 
-日期：2026-12-11。范围为本次首次导入的最终代码，不代表生产环境认证或所有上游功能均已完成端到端验证。
+各节按日期记录本地验证环境、执行结果和未覆盖的范围。日常安装和更新步骤见 [Docker 部署指南](DOCKER.md)。
+
+## Docker 四容器部署（2026-12-13）
+
+在 Windows、Rancher Desktop 1.25.0、Docker Engine 29.9.2 和 Compose 5.7.0 上验证。应用源码基线为 `main` 的 `d7f4524`。项目 `ruoyi-vue-base` 使用独立网络和两个持久化卷，宿主机四个映射端口均只监听 `127.0.0.1`。
+
+| 检查 | 实际结果 |
+| --- | --- |
+| 首次部署 | 先用本机覆盖配置启动 MySQL 8.0.44、Redis 7.4.7、Spring Boot 和 Nginx。Maven 使用 JDK 17 打包成功，Node.js 24 和 pnpm 11.25.0 按锁文件安装并构建成功。浏览器显示管理端登录页 |
+| 迁入仓库配置 | 移除本机 `COMPOSE_FILE` 设置，保留原镜像版本并启用 `COMPOSE_PROFILES=app`。在根目录执行 `docker compose up -d --build --wait` 后四个服务均为 `healthy`，MySQL 和 Redis 容器 ID 保持不变，原管理员密码仍有效 |
+| 新电脑安装模拟 | 从 Git 暂存区导出无本地配置的副本。执行 `docker compose -f compose.init.yaml run --rm --build init` 成功，重复执行被拒绝。采用独立项目名、临时端口和空卷执行构建与启动，四个服务全部健康。MySQL 导入三份 SQL，Flowable 初始化后共 106 张表 |
+| 分别更新前后端 | 在隔离副本中分别对 `frontend` 和 `backend` 执行 `docker compose up -d --build --wait --no-deps <服务名>`，两次均通过，数据服务容器未重建 |
+| 真实 HTTP | 本机与隔离副本的健康端点均返回 `UP`。前端首页、登录路由和脚本资源可访问。通过 Nginx 验证租户查询、匿名访问拦截、管理员登录、权限菜单、工作流表单列表和退出登录 |
+| 原有开发模式 | 在临时目录运行不带 `--docker` 的初始化脚本，保留已有前端开发配置和原 SQL 目录，Compose 默认只列出 MySQL、Redis。Linux 容器内验证了非 root 文件所有者、凭据访问限制和不同 UID 对挂载目录中 SQL 的读取权限 |
+
+初始化镜像第一次下载 Alpine 软件包时连接失败，重试后成功。安装模拟复用了本机镜像和构建缓存，未在另一台物理机或其他宿主系统上实测。本轮跳过后端单元测试，未重跑完整工作流审批、前端类型检查和 lint，未部署到生产环境。
 
 ## 包结构调整复验（2026-12-11）
 

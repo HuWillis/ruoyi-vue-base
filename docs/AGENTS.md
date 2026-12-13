@@ -7,6 +7,7 @@
 | 文档 | 主责 |
 | --- | --- |
 | [SCOPE.md](SCOPE.md) | 底座保留和排除的能力 |
+| [DOCKER.md](DOCKER.md) | 本地四容器部署、更新、开发模式切换与数据保留 |
 | [UPSTREAM.md](UPSTREAM.md) | 上游来源、版本及差异处理 |
 | [VALIDATION.md](VALIDATION.md) | 已执行验证及限制，不代表永久验收 |
 | [PACKAGES.md](architecture/PACKAGES.md) | Java 包、命名和依赖约定主本 |

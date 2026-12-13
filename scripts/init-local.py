@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""初始化本地环境文件和首次安装所需的 SQL，避免在终端显示凭据。
+"""首次生成本地凭据、SQL 和开发配置，已有初始化时拒绝覆盖。
+
+--docker 供一次性初始化容器使用，启用前后端容器并准备可挂载的 SQL。
 
 @author HuWillis
 @since 1.0.0
 """
 from pathlib import Path
+import argparse
 import os
 import secrets
 import shutil
@@ -17,7 +20,11 @@ def main():
 
     @since 1.0.0
     """
-    if (ROOT / '.env').exists() or (ROOT / '.local/mysql-init').exists():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--docker', action='store_true', help='启用本地四容器部署')
+    args = parser.parse_args()
+    init = ROOT / '.local/mysql-init'
+    if (ROOT / '.env').exists() or init.exists():
         raise SystemExit('Local initialization already exists; refusing to overwrite credentials or SQL.')
     htpasswd = shutil.which('htpasswd')
     if not htpasswd:
@@ -42,14 +49,28 @@ def main():
     password_hash = result.stdout.strip().split(':', 1)[1]
     if not password_hash.startswith(('$2y$', '$2b$', '$2a$')):
         raise SystemExit('Unexpected password hash format.')
-    init = ROOT / '.local/mysql-init'
     init.mkdir(parents=True, mode=0o700)
+    if args.docker:
+        # 宿主机保留私有父目录。只挂载子目录，供容器内不同 UID 的 mysql 账号读取。
+        init = init / 'sql'
+        init.mkdir()
+        init.chmod(0o755)
+        credentials.update({
+            'COMPOSE_PROFILES': 'app',
+            'MYSQL_IMAGE': 'mysql:8.0.44',
+            'REDIS_IMAGE': 'redis:7.4.7-alpine',
+            'MYSQL_INIT_DIR': './' + init.relative_to(ROOT).as_posix(),
+        })
     for source in sorted((ROOT / 'database/mysql').glob('*.sql')):
         shutil.copyfile(source, init / source.name)
-    seed = (ROOT / 'database/mysql/03-seed.sql.in').read_text()
+    seed = (ROOT / 'database/mysql/03-seed.sql.in').read_text(encoding='utf-8')
     seed = seed.replace('__ADMIN_BCRYPT__', password_hash).replace('__OAUTH_SECRET__', credentials['OAUTH_SECRET'])
-    (init / '03-seed.sql').write_text(seed)
-    os.chmod(init / '03-seed.sql', 0o600)
+    (init / '03-seed.sql').write_text(seed, encoding='utf-8')
+    if args.docker:
+        for sql in init.glob('*.sql'):
+            sql.chmod(0o644)
+    else:
+        (init / '03-seed.sql').chmod(0o600)
     fd = os.open(ROOT / '.env', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, 'w') as file:
         file.write('# Local development only. Do not commit this file.\n')

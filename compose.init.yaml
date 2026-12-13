@@ -1,0 +1,19 @@
+# 首次安装时单独运行，此时主 Compose 所需的 .env 尚不存在。
+# @since 1.0.0
+name: ruoyi-vue-base-init
+services:
+  init:
+    build:
+      context: ./docker
+      dockerfile_inline: |
+        FROM python:3.12-alpine
+        RUN apk add --no-cache apache2-utils su-exec
+    network_mode: none
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    # 使用仓库目录所有者写入本地凭据，避免 Linux 宿主机生成 root 专属文件。
+    command:
+      - sh
+      - -ec
+      - exec su-exec "$$(stat -c '%u:%g' .)" python scripts/init-local.py --docker

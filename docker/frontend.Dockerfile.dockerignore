@@ -1,0 +1,12 @@
+**
+!frontend/
+!frontend/**
+frontend/node_modules
+frontend/.pnpm-store
+frontend/dist
+frontend/.idea
+frontend/.local
+frontend/.env*
+!frontend/.env
+!frontend/.env.production
+!docker/nginx.conf
