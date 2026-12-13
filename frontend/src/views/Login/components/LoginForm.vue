@@ -9,136 +9,83 @@
     label-width="120px"
     size="large"
   >
-    <el-row class="mx-[-10px]">
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
-          <LoginFormTitle class="w-full" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item v-if="loginData.tenantEnable === 'true'" prop="tenantName">
-          <el-input
-            v-model="loginData.loginForm.tenantName"
-            :placeholder="t('login.tenantNamePlaceholder')"
-            :prefix-icon="iconHouse"
-            link
-            type="primary"
-          />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item prop="username">
-          <el-input
-            v-model="loginData.loginForm.username"
-            :placeholder="t('login.usernamePlaceholder')"
-            autocomplete="username"
-            :prefix-icon="iconAvatar"
-          />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item prop="password">
-          <el-input
-            v-model="loginData.loginForm.password"
-            :placeholder="t('login.passwordPlaceholder')"
-            autocomplete="current-password"
-            :prefix-icon="iconLock"
-            show-password
-            type="password"
-            @keyup.enter.stop="getCode()"
-          />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px mt-[-20px] mb-[-20px]">
-        <el-form-item>
-          <el-row justify="space-between" style="width: 100%">
-            <el-col :span="6">
-              <el-checkbox v-model="loginData.loginForm.rememberMe">
-                {{ t('login.remember') }}
-              </el-checkbox>
-            </el-col>
-            <el-col :offset="6" :span="12">
-              <el-link
-                class="float-right"
-                type="primary"
-                @click="setLoginState(LoginStateEnum.RESET_PASSWORD)"
-              >
-                {{ t('login.forgetPassword') }}
-              </el-link>
-            </el-col>
-          </el-row>
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
-          <el-button :loading="loginLoading" class="w-full" type="primary" @click="getCode()">
-            {{ t('login.login') }}
-          </el-button>
-        </el-form-item>
-      </el-col>
-      <Verify
-        v-if="loginData.captchaEnable === 'true'"
-        ref="verify"
-        :captchaType="captchaType"
-        :imgSize="{ width: '400px', height: '200px' }"
-        mode="pop"
-        @success="handleLogin"
+    <LoginFormTitle class="login-heading" />
+    <el-form-item v-if="loginData.tenantEnable === 'true'" prop="tenantName">
+      <el-input
+        v-model="loginData.loginForm.tenantName"
+        :aria-label="t('login.tenantname')"
+        :placeholder="t('login.tenantNamePlaceholder')"
+        :prefix-icon="iconHouse"
       />
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
-          <el-row :gutter="5" justify="space-between" style="width: 100%">
-            <el-col :span="8">
-              <el-button class="w-full" @click="setLoginState(LoginStateEnum.MOBILE)">
-                {{ t('login.btnMobile') }}
-              </el-button>
-            </el-col>
-            <el-col :span="8">
-              <el-button class="w-full" @click="handleQrcodeLogin">
-                {{ t('login.btnQRCode') }}
-              </el-button>
-            </el-col>
-            <el-col :span="8">
-              <el-button class="w-full" @click="setLoginState(LoginStateEnum.REGISTER)">
-                {{ t('login.btnRegister') }}
-              </el-button>
-            </el-col>
-          </el-row>
-        </el-form-item>
-      </el-col>
-      <el-divider content-position="center">{{ t('login.otherLogin') }}</el-divider>
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
-          <div class="w-full flex justify-between">
-            <Icon
-              v-for="(item, key) in socialList"
-              :key="key"
-              :icon="item.icon"
-              :size="30"
-              class="anticon cursor-pointer"
-              color="#999"
-              @click="doSocialLogin(item.type)"
-            />
-          </div>
-        </el-form-item>
-      </el-col>
-      <el-divider content-position="center">萌新必读</el-divider>
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
-          <div class="w-full flex justify-between">
-            <el-link href="https://doc.iocoder.cn/" target="_blank">📚开发指南</el-link>
-            <el-link href="https://doc.iocoder.cn/video/" target="_blank">🔥视频教程</el-link>
-            <el-link href="https://www.iocoder.cn/Interview/good-collection/" target="_blank">
-              ⚡面试手册
-            </el-link>
-            <el-link href="http://static.yudao.iocoder.cn/mp/Aix9975.jpeg" target="_blank">
-              🤝外包咨询
-            </el-link>
-          </div>
-        </el-form-item>
-      </el-col>
-    </el-row>
+    </el-form-item>
+    <el-form-item prop="username">
+      <el-input
+        v-model="loginData.loginForm.username"
+        :aria-label="t('login.username')"
+        :placeholder="t('login.usernamePlaceholder')"
+        autocomplete="username"
+        :prefix-icon="iconAvatar"
+      />
+    </el-form-item>
+    <el-form-item prop="password">
+      <el-input
+        v-model="loginData.loginForm.password"
+        :aria-label="t('login.password')"
+        :placeholder="t('login.passwordPlaceholder')"
+        autocomplete="current-password"
+        :prefix-icon="iconLock"
+        show-password
+        type="password"
+        @keyup.enter.stop="getCode()"
+      />
+    </el-form-item>
+    <div class="login-options">
+      <el-checkbox v-model="loginData.loginForm.rememberMe">
+        {{ t('login.remember') }}
+      </el-checkbox>
+      <el-button link type="primary" @click="setLoginState(LoginStateEnum.RESET_PASSWORD)">
+        {{ t('login.forgetPassword') }}
+      </el-button>
+    </div>
+    <el-button :loading="loginLoading" class="w-full" type="primary" @click="getCode()">
+      {{ t('login.login') }}
+    </el-button>
+    <Verify
+      v-if="loginData.captchaEnable === 'true'"
+      ref="verify"
+      :captchaType="captchaType"
+      :imgSize="{ width: '400px', height: '200px' }"
+      mode="pop"
+      @success="handleLogin"
+    />
+    <div class="login-actions">
+      <el-button @click="setLoginState(LoginStateEnum.MOBILE)">
+        {{ t('login.btnMobile') }}
+      </el-button>
+      <el-button @click="handleQrcodeLogin">
+        {{ t('login.btnQRCode') }}
+      </el-button>
+      <el-button @click="setLoginState(LoginStateEnum.REGISTER)">
+        {{ t('login.btnRegister') }}
+      </el-button>
+    </div>
+    <el-divider>{{ t('login.otherLogin') }}</el-divider>
+    <div class="social-options">
+      <button
+        v-for="item in socialList"
+        :key="item.icon"
+        type="button"
+        :style="{ color: item.color }"
+        :aria-label="t(item.label)"
+        :title="t(item.label)"
+        @click="doSocialLogin(item.type)"
+      >
+        <Icon :icon="item.icon" :size="30" aria-hidden="true" />
+      </button>
+    </div>
   </el-form>
 </template>
+
 <script lang="ts" setup>
 import { ElLoading } from 'element-plus'
 import LoginFormTitle from './LoginFormTitle.vue'
@@ -193,10 +140,20 @@ const loginData = reactive({
 })
 
 const socialList = [
-  { icon: 'ant-design:wechat-filled', type: 30 },
-  { icon: 'ant-design:dingtalk-circle-filled', type: 20 },
-  { icon: 'ant-design:github-filled', type: 0 },
-  { icon: 'ant-design:alipay-circle-filled', type: 0 }
+  { icon: 'ant-design:wechat-filled', label: 'login.wechatLogin', color: '#07c160', type: 30 },
+  {
+    icon: 'ant-design:dingtalk-circle-filled',
+    label: 'login.dingTalkLogin',
+    color: '#0089ff',
+    type: 20
+  },
+  {
+    icon: 'ant-design:github-filled',
+    label: 'login.githubLogin',
+    color: 'var(--github-color)',
+    type: 0
+  },
+  { icon: 'ant-design:alipay-circle-filled', label: 'login.alipayLogin', color: '#1677ff', type: 0 }
 ]
 
 // 登录进行中的同步锁：Enter 与点击、验证码 success 重复回调只触发一次登录；
@@ -396,23 +353,90 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-:deep(.anticon) {
-  &:hover {
-    color: var(--el-color-primary) !important;
+.login-heading {
+  margin: 0 0 clamp(25px, 2.62vw, 34px);
+  font-size: clamp(26px, 2.76vw, 32px);
+  line-height: 1.3;
+}
+
+.login-options {
+  display: flex;
+  margin: -8px 0 7px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  .el-checkbox {
+    margin-right: 0;
+  }
+
+  .el-button {
+    padding-inline: 0;
+    font-size: 14px;
   }
 }
 
-.login-code {
-  float: right;
-  width: 100%;
-  height: 38px;
+.login-actions {
+  display: grid;
+  margin-top: var(--login-gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 0.7vw, 9px);
 
-  img {
-    width: 100%;
+  .el-button {
     height: auto;
-    max-width: 100px;
-    vertical-align: middle;
+    padding: 7px 3px;
+    margin: 0;
+    font-size: clamp(13px, 1.3vw, 15px);
+    line-height: 1.3;
+    white-space: normal;
+    text-wrap: balance;
+
+    &:not(:hover, :focus-visible) {
+      color: var(--login-muted);
+      background: var(--login-card);
+      border-color: var(--login-line);
+    }
+  }
+}
+
+.el-divider {
+  margin: clamp(35px, 4vw, 48px) 0 16px;
+  border-color: var(--login-line);
+}
+
+.social-options {
+  --github-color: #000;
+
+  display: flex;
+  justify-content: space-between;
+
+  .dark & {
+    --github-color: #fff;
+  }
+
+  button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    padding: 0;
     cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    place-items: center;
+
+    &:hover,
+    &:focus-visible {
+      background: color-mix(in srgb, currentcolor 10%, transparent);
+    }
+  }
+}
+
+@media (width <= 390px) {
+  .login-actions .el-button,
+  .login-options .el-button,
+  .login-options :deep(.el-checkbox__label) {
+    font-size: 12px;
   }
 }
 </style>

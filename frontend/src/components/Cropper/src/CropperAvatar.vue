@@ -1,7 +1,6 @@
 <template>
   <div class="user-info-head" @click="open()">
-    <el-avatar v-if="sourceValue" :src="sourceValue" alt="avatar" class="img-circle img-lg" />
-    <el-avatar v-if="!sourceValue" :src="avatar" alt="avatar" class="img-circle img-lg" />
+    <NameAvatar :src="sourceValue" :name="name" :size="120" />
     <el-button v-if="showBtn" :class="`${prefixCls}-upload-btn`" @click="open()">
       {{ btnText ? btnText : t('cropper.selectImage') }}
     </el-button>
@@ -17,7 +16,6 @@ import { useDesign } from '@/hooks/web/useDesign'
 
 import { useI18n } from 'vue-i18n'
 import CopperModal from './CopperModal.vue'
-import avatar from '@/assets/imgs/avatar.gif'
 
 defineOptions({ name: 'CropperAvatar' })
 
@@ -39,6 +37,12 @@ const props = defineProps({
    * @since 1.0.0
    */
   value: { type: String, default: '' },
+  /**
+   * 未设置头像时用于生成默认头像的昵称。
+   *
+   * @since 1.0.0
+   */
+  name: { type: String, default: '' },
   /**
    * 是否显示操作按钮。
    *
@@ -158,15 +162,6 @@ $prefix-cls: #{$namespace}--cropper-avatar;
 .user-info-head {
   position: relative;
   display: inline-block;
-}
-
-.img-circle {
-  border-radius: 50%;
-}
-
-.img-lg {
-  width: 120px;
-  height: 120px;
 }
 
 .user-info-head:hover::after {

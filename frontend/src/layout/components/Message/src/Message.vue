@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
           <el-scrollbar class="message-list">
             <template v-for="item in list" :key="item.id">
               <div class="message-item">
-                <img alt="" class="message-icon" src="@/assets/imgs/avatar.gif" />
+                <NameAvatar class="message-icon" :name="item.templateNickname" :size="40" />
                 <div class="message-content">
                   <span class="message-title">
                     {{ item.templateNickname }}：{{ item.templateContent }}
@@ -186,8 +186,6 @@ onBeforeUnmount(() => {
     }
 
     .message-icon {
-      width: 40px;
-      height: 40px;
       margin: 0 20px 0 5px;
     }
 

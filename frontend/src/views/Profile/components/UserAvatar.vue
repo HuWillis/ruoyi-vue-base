@@ -4,6 +4,7 @@
       ref="cropperRef"
       :btnProps="{ preIcon: 'ant-design:cloud-upload-outlined' }"
       :showBtn="false"
+      :name="userStore.user.nickname"
       :value="img"
       width="120px"
       @change="handelUpload"

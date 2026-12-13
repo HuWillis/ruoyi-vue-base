@@ -85,10 +85,7 @@
           :key="user.id"
           class="bg-gray-100 h-35px rounded-3xl flex items-center pr-8px dark:color-gray-600 position-relative"
         >
-          <el-avatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
-          <el-avatar class="!m-5px" :size="28" v-else>
-            {{ user.nickname.substring(0, 1) }}
-          </el-avatar>
+          <NameAvatar class="!m-5px" :size="28" :src="user.avatar" :name="user.nickname" />
           {{ user.nickname }}
           <Icon
             icon="ep:close"
@@ -126,10 +123,7 @@
           :key="user.id"
           class="bg-gray-100 h-35px rounded-3xl flex items-center pr-8px dark:color-gray-600 position-relative"
         >
-          <el-avatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
-          <el-avatar class="!m-5px" :size="28" v-else>
-            {{ user.nickname.substring(0, 1) }}
-          </el-avatar>
+          <NameAvatar class="!m-5px" :size="28" :src="user.avatar" :name="user.nickname" />
           {{ user.nickname }}
           <Icon
             icon="ep:close"

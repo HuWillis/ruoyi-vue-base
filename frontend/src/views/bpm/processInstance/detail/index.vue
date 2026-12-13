@@ -26,14 +26,12 @@
           <div
             class="bg-gray-100 h-35px rounded-3xl flex items-center p-8px gap-2 dark:color-gray-600"
           >
-            <el-avatar
+            <NameAvatar
+              v-if="processInstance?.startUser?.avatar || processInstance?.startUser?.nickname"
               :size="28"
-              v-if="processInstance?.startUser?.avatar"
               :src="processInstance?.startUser?.avatar"
+              :name="processInstance?.startUser?.nickname"
             />
-            <el-avatar :size="28" v-else-if="processInstance?.startUser?.nickname">
-              {{ processInstance?.startUser?.nickname.substring(0, 1) }}
-            </el-avatar>
             {{ processInstance?.startUser?.nickname }}
           </div>
           <div class="text-#878c93"> {{ formatDate(processInstance.startTime) }} 提交 </div>

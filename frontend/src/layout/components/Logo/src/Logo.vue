@@ -50,12 +50,13 @@ const show = computed(
       :class="[
         prefixCls,
         getLayoutRenderMode(layout) !== 'classic' ? `${prefixCls}--header` : '',
-        'flex !h-[var(--logo-height)] min-w-0 items-center cursor-pointer px-10px relative decoration-none overflow-hidden'
+        'flex !h-[var(--logo-height)] min-w-0 items-center cursor-pointer px-10px relative decoration-none overflow-hidden',
+        { 'justify-center': !show }
       ]"
       to="/"
     >
       <!-- 图片 38px、左右内距 10px；标题空间不足时省略，顶栏让位给菜单“更多”入口 -->
-      <img class="h-38px w-38px flex-none" src="@/assets/imgs/logo.png" />
+      <img class="h-38px w-38px flex-none box-border p-2px" src="/favicon.svg" alt="" />
       <div
         v-if="show"
         :class="[

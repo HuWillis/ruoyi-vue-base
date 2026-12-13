@@ -75,10 +75,7 @@
             :key="idx1"
             class="bg-gray-100 h-35px rounded-3xl flex items-center pr-8px dark:color-gray-600 position-relative"
           >
-            <el-avatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
-            <el-avatar class="!m-5px" :size="28" v-else>
-              {{ user.nickname.substring(0, 1) }}
-            </el-avatar>
+            <NameAvatar class="!m-5px" :size="28" :src="user.avatar" :name="user.nickname" />
             {{ user.nickname }}
           </div>
         </div>
@@ -94,27 +91,21 @@
                 class="bg-gray-100 h-35px rounded-3xl flex items-center pr-8px dark:color-gray-600 position-relative"
               >
                 <template v-if="task.assigneeUser?.avatar || task.assigneeUser?.nickname">
-                  <el-avatar
+                  <NameAvatar
                     class="!m-5px"
                     :size="28"
-                    v-if="task.assigneeUser?.avatar"
                     :src="task.assigneeUser?.avatar"
+                    :name="task.assigneeUser?.nickname"
                   />
-                  <el-avatar class="!m-5px" :size="28" v-else>
-                    {{ task.assigneeUser?.nickname.substring(0, 1) }}
-                  </el-avatar>
                   {{ task.assigneeUser?.nickname }}
                 </template>
                 <template v-else-if="task.ownerUser?.avatar || task.ownerUser?.nickname">
-                  <el-avatar
+                  <NameAvatar
                     class="!m-5px"
                     :size="28"
-                    v-if="task.ownerUser?.avatar"
                     :src="task.ownerUser?.avatar"
+                    :name="task.ownerUser?.nickname"
                   />
-                  <el-avatar class="!m-5px" :size="28" v-else>
-                    {{ task.ownerUser?.nickname.substring(0, 1) }}
-                  </el-avatar>
                   {{ task.ownerUser?.nickname }}
                 </template>
                 <!-- 信息：任务 ICON -->
@@ -164,10 +155,7 @@
             :key="idx1"
             class="bg-gray-100 h-35px rounded-3xl flex items-center pr-8px dark:color-gray-600 position-relative"
           >
-            <el-avatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
-            <el-avatar class="!m-5px" :size="28" v-else>
-              {{ user.nickname.substring(0, 1) }}
-            </el-avatar>
+            <NameAvatar class="!m-5px" :size="28" :src="user.avatar" :name="user.nickname" />
             {{ user.nickname }}
 
             <!-- 信息：任务 ICON -->

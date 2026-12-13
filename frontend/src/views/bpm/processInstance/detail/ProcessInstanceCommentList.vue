@@ -29,10 +29,11 @@
             <div
               class="flex items-center gap-8px shrink-0 font-bold text-[var(--el-text-color-primary)]"
             >
-              <el-avatar v-if="comment.user?.avatar" :size="28" :src="comment.user.avatar" />
-              <el-avatar v-else :size="28">
-                {{ comment.user?.nickname?.substring(0, 1) || '?' }}
-              </el-avatar>
+              <NameAvatar
+                :size="28"
+                :src="comment.user?.avatar"
+                :name="comment.user?.nickname || '系统'"
+              />
               <span>{{ comment.user?.nickname || '系统' }}</span>
             </div>
             <dict-tag class="shrink-0" :type="DICT_TYPE.BPM_COMMENT_TYPE" :value="comment.type" />

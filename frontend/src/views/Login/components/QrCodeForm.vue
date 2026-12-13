@@ -8,7 +8,6 @@
         <Qrcode
           v-if="qrcode"
           :text="qrcode.qrContent"
-          :logo="logoImg"
           :disabled="!!error"
           disabled-text="请刷新二维码"
         />
@@ -25,7 +24,6 @@
   </el-row>
 </template>
 <script lang="ts" setup>
-import logoImg from '@/assets/imgs/logo.png'
 import * as LoginApi from '@/api/login'
 import { AuthQrcodeStatusEnum } from '@/api/login'
 import type { AuthQrcodeCreateRespVO } from '@/api/login'

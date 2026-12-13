@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="keywords"
@@ -16,105 +17,131 @@
   </head>
   <body>
     <div id="app">
+      <!-- Vue 挂载时直接替换整个首屏，样式和图形都可在主包下载前显示。 -->
       <style>
         .app-loading {
-          display: flex;
-          width: 100%;
-          height: 100%;
-          justify-content: center;
-          align-items: center;
-          flex-direction: column;
-          background: #f0f2f5;
+          --center: #fff;
+          --paper: #f7faff;
+          --ice: #e4f2ff;
+          --outer: #1879ef;
+          --inner: #4fafff;
+          position: fixed;
+          inset: 0;
+          z-index: 11000;
+          display: grid;
+          place-items: center;
+          background:
+            radial-gradient(circle at 50% 49%, var(--center) 12%, transparent 66%),
+            linear-gradient(120deg, var(--paper), var(--ice));
         }
 
-        .app-loading .app-loading-wrap {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          display: flex;
-          transform: translate3d(-50%, -50%, 0);
-          justify-content: center;
-          align-items: center;
-          flex-direction: column;
+        .app-loading[data-theme='dark'] {
+          --center: #102443;
+          --paper: #0a1529;
+          --ice: #0d2249;
+          --outer: #409dff;
+          --inner: #79cfff;
         }
 
-        .app-loading .app-loading-title {
-          margin-bottom: 30px;
-          font-size: 20px;
-          font-weight: bold;
-          text-align: center;
+        .app-loading-mark {
+          display: grid;
+          place-items: center;
         }
 
-        .app-loading .app-loading-logo {
-          width: 100px;
-          margin: 0 auto 15px;
-        }
-
-        .app-loading .app-loading-item {
+        .app-loading-mark i {
+          --diameter: 60px;
           position: relative;
-          display: inline-block;
-          width: 60px;
-          height: 60px;
-          vertical-align: middle;
-          border-radius: 50%;
+          grid-area: 1 / 1;
+          width: var(--diameter);
+          height: var(--diameter);
+          color: var(--outer);
+          animation: loading-spin 1.18s linear -0.4s infinite;
         }
 
-        .app-loading .app-loading-outter {
+        .app-loading-mark i + i {
+          --diameter: 40px;
+          color: var(--inner);
+          animation: loading-spin 1.62s linear -0.22s infinite reverse;
+        }
+
+        /* 半圆弧和两端的圆点一起旋转，保持 3px 线宽。 */
+        .app-loading-mark i::before {
+          --ring: radial-gradient(
+            closest-side,
+            transparent calc(100% - 3.45px),
+            #000 calc(100% - 2.7px) calc(100% - 0.4px),
+            transparent
+          );
           position: absolute;
-          width: 100%;
-          height: 100%;
-          border: 4px solid #2d8cf0;
-          border-bottom: 0;
-          border-left-color: transparent;
-          border-radius: 50%;
-          animation: loader-outter 1s cubic-bezier(0.42, 0.61, 0.58, 0.41) infinite;
+          inset: 0;
+          content: '';
+          background: conic-gradient(currentColor 0deg 180deg, transparent 180deg);
+          -webkit-mask: var(--ring);
+          mask: var(--ring);
         }
 
-        .app-loading .app-loading-inner {
+        .app-loading-mark i::after {
           position: absolute;
-          top: calc(50% - 20px);
-          left: calc(50% - 20px);
-          width: 40px;
-          height: 40px;
-          border: 4px solid #87bdff;
-          border-right: 0;
-          border-top-color: transparent;
+          top: 0;
+          left: calc(50% - 1.5px);
+          width: 3px;
+          height: 3px;
+          content: '';
+          background: currentColor;
           border-radius: 50%;
-          animation: loader-inner 1s cubic-bezier(0.42, 0.61, 0.58, 0.41) infinite;
+          box-shadow: 0 calc(var(--diameter) - 3px) currentColor;
         }
 
-        @keyframes loader-outter {
-          0% {
-            transform: rotate(0deg);
-          }
-
-          100% {
-            transform: rotate(360deg);
+        @keyframes loading-spin {
+          to {
+            transform: rotate(1turn);
           }
         }
 
-        @keyframes loader-inner {
-          0% {
-            transform: rotate(0deg);
+        @media (prefers-reduced-motion: reduce) {
+          .app-loading-mark i {
+            animation: none;
           }
 
-          100% {
-            transform: rotate(-360deg);
+          .app-loading-mark i + i {
+            animation: none;
+            transform: rotate(180deg);
           }
         }
       </style>
-      <div class="app-loading">
-        <div class="app-loading-wrap">
-          <div class="app-loading-title">
-            <img src="/logo.gif" class="app-loading-logo" alt="Logo" />
-            <div class="app-loading-title">%VITE_APP_TITLE%</div>
-          </div>
-          <div class="app-loading-item">
-            <div class="app-loading-outter"></div>
-            <div class="app-loading-inner"></div>
-          </div>
+      <div
+        class="app-loading"
+        id="app-loading"
+        role="progressbar"
+        aria-label="正在加载"
+        lang="zh-CN"
+      >
+        <div class="app-loading-mark" aria-hidden="true">
+          <i></i>
+          <i></i>
         </div>
       </div>
+      <script>
+        // 与 App.vue 保持一致，优先使用 web-storage-cache 中有效的偏好，避免深色模式闪白。
+        ;(() => {
+          const loader = document.getElementById('app-loading')
+          const readPreference = (key) => {
+            try {
+              const item = JSON.parse(localStorage.getItem(key))
+              if (item && item.e > Date.now()) return JSON.parse(item.v)
+            } catch {
+              // 浏览器禁用存储或旧缓存不可读时，沿用默认值。
+            }
+          }
+          const dark =
+            readPreference('isDark') ?? window.matchMedia('(prefers-color-scheme: dark)').matches
+          loader.dataset.theme = dark ? 'dark' : 'light'
+          if (readPreference('lang') === 'en') {
+            loader.lang = 'en'
+            loader.setAttribute('aria-label', 'Loading')
+          }
+        })()
+      </script>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
