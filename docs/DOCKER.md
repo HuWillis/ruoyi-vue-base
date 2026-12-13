@@ -36,9 +36,29 @@ docker compose ps
 | mysql | 13326 | 3306 | MySQL，使用 `ruoyi-vue-base_mysql-data` 持久化 |
 | redis | 16389 | 6379 | Redis，使用 `ruoyi-vue-base_redis-data` 持久化 |
 
+## 日常开发
+
+首次部署完成后保留四个容器。前端在本机使用 Node.js 24 和 pnpm 11.25.0 启动 Vite，保存文件即可预览。以下命令从仓库根目录开始执行。
+
+```sh
+cd frontend
+pnpm install --frozen-lockfile
+pnpm dev --port 5173 --strictPort
+```
+
+依赖已安装且锁文件未变时可跳过安装。打开 [开发登录页](http://127.0.0.1:5173/login)，Vite 将 `/admin-api` 请求转发给本机 `48080` 端口上的 Docker 后端。[已部署的前端](http://localhost:15173/login) 仍可访问，两者共用后端和数据。停止 Vite 只需在当前终端按 Ctrl+C。
+
+后端也有改动时，保持 MySQL 和 Redis 运行，在仓库根目录单独更新后端。等待健康检查通过再联调。两个前端都会访问更新后的后端。
+
+```sh
+docker compose up -d --build --wait --no-deps backend
+```
+
 ## 已有环境更新
 
-需要同步远程代码时先执行 `git pull --ff-only`，如有冲突或分叉先处理。部署当前工作目录里的代码时直接运行下列命令。
+前端按迭代更新。完成本机验证、推送 GitHub 并核对远端提交后，确认本机待构建的源码与该提交一致，再按下表更新前端。后端已用同一份代码联调通过时无需重复构建。仅修改文档时跳过部署。
+
+其他电脑在仓库根目录执行 `git pull --ff-only` 同步代码，有冲突或分叉时先处理。需要更新整套环境时执行以下命令，确认四个服务都显示 `healthy`。
 
 ```sh
 docker compose up -d --build --wait

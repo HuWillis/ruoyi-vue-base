@@ -13,6 +13,7 @@
 - [POM](pom.xml)
 - [RuoyiTenantAutoConfiguration](src/main/java/com/ruoyi/framework/tenant/config/RuoyiTenantAutoConfiguration.java)
 - [TenantContextHolder](src/main/java/com/ruoyi/framework/tenant/core/context/TenantContextHolder.java)
+- [InvocableHandlerMethod](src/main/java/org/springframework/messaging/handler/invocation/InvocableHandlerMethod.java)（消息处理时传递租户上下文，保留 Spring 原包名）
 - [src/main/java/com/ruoyi/framework/tenant](src/main/java/com/ruoyi/framework/tenant)
 - [自动配置注册清单](src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports)
 - [现有测试与测试资源](src/test)

@@ -39,7 +39,7 @@ mvn -B -ntp -f backend/pom.xml -pl ruoyi-framework/ruoyi-spring-boot-starter-web
 ## 5. 本工程关键事实
 
 - infra 提供对外推送 API/入口，Starter 承载连接与投递机制；实际启用看配置，不以类存在推断服务已开放。
-- 包含保留外部包名的 Spring InvocableHandlerMethod 兼容代码，不能按 Java 根包规则机械改名。
+- 消息消费时传递租户上下文的 Spring 兼容类 `InvocableHandlerMethod` 位于[多租户 Starter](../ruoyi-spring-boot-starter-biz-tenant/AGENTS.md)，须保留原包名。
 
 ## 6. 开发规范与交付检查
 

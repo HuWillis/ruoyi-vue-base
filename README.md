@@ -15,6 +15,8 @@
 
 ## 本地启动
 
+日常开发用[本机 Vite 前端](http://127.0.0.1:5173)连接 Docker 后端，保留 [Docker 前端](http://localhost:15173) 查看已部署版本。首次部署用方式一，后续按[日常开发与更新步骤](docs/DOCKER.md#日常开发)操作。
+
 ### 方式一　Docker 运行全部服务
 
 在仓库根目录执行。新电脑仅需支持 Linux 容器的 Docker、Compose 和 BuildKit。首次部署请确认没有同名项目或遗留数据卷。
@@ -23,14 +25,14 @@
 # 仅首次执行，生成本机密码、初始化 SQL 并启用 app
 docker compose -f compose.init.yaml run --rm --build init
 
-# 首次部署和每次更新前后端代码后都执行
+# 首次启动四个服务
 docker compose up -d --build --wait
 docker compose ps
 ```
 
 四个服务健康后，打开 [管理端](http://localhost:15173)。租户为 `RuoYi`，账号为 `admin`，初始密码见根目录 `.env` 中的 `ADMIN_PASSWORD`。已有环境请保留凭据和数据卷，直接按 [Docker 部署指南](docs/DOCKER.md) 更新。部署实测见 [验证记录](docs/VALIDATION.md)。
 
-### 方式二　Docker 运行数据库和缓存，宿主机运行前后端
+### 方式二　仅在需要宿主机调试 Java 时使用
 
 需要 JDK 17 或 21、Maven、Node.js 24、pnpm 11.25、Docker Compose、Python 3 和 `htpasswd`。首次初始化请使用空数据库。已用方式一初始化的项目先执行 `docker compose stop frontend backend` 释放端口，跳过下方的初始化步骤。
 
@@ -72,25 +74,30 @@ pnpm lint
 
 前端构建会生成自动导入的类型声明，因此全新检出时应先 build，再执行类型检查。后端测试中的外部 FTP/SFTP/S3 集成测试沿用上游跳过策略；运行这些测试需另行配置真实服务，不能据此宣称外部存储链路已验证。
 
-## 目录
+## 项目结构与包说明
 
 ```text
-backend/
-  ruoyi-dependencies/     Maven BOM
-  ruoyi-common/           全项目通用类型与工具
-  ruoyi-framework/        技术机制、自动配置和测试支持
-  ruoyi-module-system/    系统管理
-  ruoyi-module-infra/     基础设施
-  ruoyi-module-bpm/       Flowable 工作流
-  ruoyi-server/           应用入口
-frontend/                Vue 3 管理前端
-database/mysql/          全新安装的表结构和最小种子模板
-docker/                  前后端镜像构建文件与本地 Nginx 配置
-scripts/                 本地初始化与启动
-docs/                    范围、来源、验证与维护说明
+ruoyi-vue-base
+├─ backend（Java 后端）
+│  ├─ ruoyi-server（Spring Boot 启动入口，打包为可执行 JAR）
+│  ├─ ruoyi-module-system（系统管理，含用户、权限、租户和通知）
+│  ├─ ruoyi-module-infra（基础设施，含文件、任务和代码生成）
+│  ├─ ruoyi-module-bpm（Flowable 工作流，Java 包名为 workflow）
+│  ├─ ruoyi-framework（15 个 Spring Boot Starter）
+│  ├─ ruoyi-common（公共模型、异常、工具和参数校验）
+│  ├─ ruoyi-dependencies（Maven BOM，统一管理依赖版本）
+│  └─ pom.xml（聚合后端模块，配置编译、测试和构建插件）
+├─ frontend（Vue 3 管理端，含页面、路由和接口请求）
+├─ database/mysql（建表脚本、种子模板和增量迁移）
+├─ docker（前后端镜像构建文件和 Nginx 配置）
+├─ compose.init.yaml（首次生成本地配置和初始化 SQL）
+├─ compose.yaml（编排 MySQL、Redis、后端和前端）
+├─ scripts（本地初始化、启动、检查和迁移脚本）
+├─ docs（功能范围、包说明、部署指南和验证记录）
+└─ .github/workflows（持续集成）
 ```
 
-Java 包按功能组织，例如 `system.user.api`、`system.user.controller.admin`、`system.user.service`。多端划分、公共代码归属和依赖规则见 [包结构约定](docs/architecture/PACKAGES.md)；已有安装升级前请阅读 [包名迁移](docs/architecture/PACKAGE-MIGRATION.md)。
+[完整包说明](docs/architecture/PACKAGES.md) 展开各模块的源码目录，说明 Controller、Service、Mapper 和数据对象的分工，并以用户分页查询为例串联前后端。已有安装升级前请阅读 [包名迁移](docs/architecture/PACKAGE-MIGRATION.md)。
 
 ## 部署与维护
 

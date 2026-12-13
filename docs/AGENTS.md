@@ -13,7 +13,6 @@
 | [PACKAGES.md](architecture/PACKAGES.md) | Java 包、命名和依赖约定主本 |
 | [PACKAGE-MIGRATION.md](architecture/PACKAGE-MIGRATION.md) | 旧安装包名、持久化类型和缓存迁移 |
 | [package-class-map.json](architecture/package-class-map.json) | 类型迁移映射，包含被迁移工具消费的数据 |
-| [upstream-notes](upstream-notes) | 保留的上游技术说明，使用前核对当前适用性 |
 
 根目录 [README](../README.md)负责启动与使用入口，[CONTRIBUTING](../CONTRIBUTING.md)负责开发入口，[AGENTS](../AGENTS.md)及子工程规范负责代理操作约束。
 

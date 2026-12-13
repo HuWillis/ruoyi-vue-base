@@ -54,7 +54,7 @@ mvn -B -ntp -f backend/pom.xml verify
 - 字典扩展在 Excel Starter，操作日志在 Security Starter，API 日志在 Web Starter，SSE 在 WebSocket Starter；不要只凭 artifactId 猜测源码归属。
 - 具体短信供应商、文件存储、社交登录和 Flowable 适配属于功能模块；是否使用第三方库不是迁入 framework 的依据。
 - 自动配置的 classpath/属性条件、顺序和回退行为属于公开契约。新增或改名配置类同步检查 Spring Boot 注册清单和消费配置。
-- WebSocket Starter 中保留外部包名的 Spring 兼容类是已知例外，不批量迁移到 com.ruoyi。
+- 多租户 Starter 中的 [InvocableHandlerMethod](ruoyi-spring-boot-starter-biz-tenant/src/main/java/org/springframework/messaging/handler/invocation/InvocableHandlerMethod.java) 是 Spring 消息处理兼容类，保留原包名，不迁移到 `com.ruoyi`。
 
 ## 6. 开发规范与交付检查
 
