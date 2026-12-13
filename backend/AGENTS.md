@@ -23,7 +23,7 @@
 1. 仓库规范、本文件、目标模块规范及[包结构主本](../docs/architecture/PACKAGES.md)。
 2. 实际 Controller → Service → API/Mapper → 依赖实现；同步查看 DTO/VO、实体和相关测试。
 3. 需要时读取前端调用、生成模板、SQL、运行配置及框架自动配置，不能仅依据 Java 文件判断装配和数据兼容。
-4. 涉及旧安装升级时先读[包迁移说明](../docs/architecture/PACKAGE-MIGRATION.md)；涉及上游差异时读[上游来源](../docs/UPSTREAM.md)。
+4. 涉及旧安装升级时先读[包迁移说明](../docs/1.0.md#旧版迁移)；涉及上游差异时读[上游来源](../docs/1.0.md#上游来源)。
 
 ## 3. 包结构与依赖边界
 

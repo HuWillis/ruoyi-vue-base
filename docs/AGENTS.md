@@ -6,15 +6,12 @@
 
 | 文档 | 主责 |
 | --- | --- |
-| [SCOPE.md](SCOPE.md) | 底座保留和排除的能力 |
+| [1.0.md](1.0.md) | 功能范围、旧版迁移、验证记录、上游版本与署名 |
 | [DOCKER.md](DOCKER.md) | 本地四容器部署、更新、开发模式切换与数据保留 |
-| [UPSTREAM.md](UPSTREAM.md) | 上游来源、版本及差异处理 |
-| [VALIDATION.md](VALIDATION.md) | 已执行验证及限制，不代表永久验收 |
 | [PACKAGES.md](architecture/PACKAGES.md) | Java 包、命名和依赖约定主本 |
-| [PACKAGE-MIGRATION.md](architecture/PACKAGE-MIGRATION.md) | 旧安装包名、持久化类型和缓存迁移 |
 | [package-class-map.json](architecture/package-class-map.json) | 类型迁移映射，包含被迁移工具消费的数据 |
 
-根目录 [README](../README.md)负责启动与使用入口，[CONTRIBUTING](../CONTRIBUTING.md)负责开发入口，[AGENTS](../AGENTS.md)及子工程规范负责代理操作约束。
+根目录 [README](../README.md)提供启动和检查入口，[AGENTS.md](../AGENTS.md)集中维护开发约定。1.0 期间的版本信息更新到 [1.0.md](1.0.md) 对应章节，避免为同一版本拆分多份说明。
 
 ## 2. AI 读取与编辑顺序
 

@@ -336,15 +336,12 @@ ruoyi-vue-base
 │  ├─ smoke-local.py（验证真实登录和审批，会写入测试记录）
 │  └─ migrate-package-cache.py（检查和迁移 Redis 中的旧 Java 类型名）
 ├─ docs
-│  ├─ architecture（包说明、迁移步骤和类型映射）
-│  ├─ DOCKER.md（Docker 部署与更新）
-│  ├─ SCOPE.md（功能边界）
-│  ├─ UPSTREAM.md（上游来源和同步方式）
-│  └─ VALIDATION.md（验证记录）
+│  ├─ architecture（包说明与迁移工具使用的类型映射）
+│  ├─ 1.0.md（功能范围、旧版迁移、验证记录与上游来源）
+│  └─ DOCKER.md（Docker 部署与更新）
 ├─ .github/workflows/ci.yml（持续集成）
 ├─ .gitignore（本地配置和构建产物等忽略规则）
-├─ AGENTS.md（仓库协作规范）
-├─ CONTRIBUTING.md（开发约定）
+├─ AGENTS.md（仓库协作规范与开发约定）
 ├─ LICENSE（开源许可）
 └─ README.md（项目介绍和启动入口）
 ```
@@ -384,4 +381,4 @@ ruoyi-vue-base
 3. [MyBatis 自动配置](../../backend/ruoyi-framework/ruoyi-spring-boot-starter-mybatis/src/main/java/com/ruoyi/framework/mybatis/config/RuoyiMybatisAutoConfiguration.java) 在根包下扫描带 `@Mapper` 的接口。实体别名按 `**.model.entity` 扫描。
 4. 代码生成器沿用上述分层，模块常量放在 `common.constants`。工作流生成目标的 Maven 目录为 `ruoyi-module-bpm`，Java 包使用 `workflow`。修改模板时核对 [生成器测试](../../backend/ruoyi-module-infra/src/test/java/com/ruoyi/infra/codegen/service/inner) 中的快照、主子表引用和动态编译结果。
 
-在仓库根目录执行 `python3 scripts/check-architecture.py`，检查包声明、目录、Controller 命名、VO 分包和依赖边界。脚本只分析 Java 源文件声明与 import。反射、运行时扫描、间接依赖和已持久化的类型名需要另行核对。旧项目升级见 [包名迁移](PACKAGE-MIGRATION.md) 和 [类型映射](package-class-map.json)。
+在仓库根目录执行 `python3 scripts/check-architecture.py`，检查包声明、目录、Controller 命名、VO 分包和依赖边界。脚本只分析 Java 源文件声明与 import。反射、运行时扫描、间接依赖和已持久化的类型名需要另行核对。旧项目升级见 [包名迁移](../1.0.md#旧版迁移) 和 [类型映射](package-class-map.json)。

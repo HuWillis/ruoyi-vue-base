@@ -30,7 +30,7 @@ docker compose up -d --build --wait
 docker compose ps
 ```
 
-四个服务健康后，打开 [管理端](http://localhost:15173)。租户为 `RuoYi`，账号为 `admin`，初始密码见根目录 `.env` 中的 `ADMIN_PASSWORD`。已有环境请保留凭据和数据卷，直接按 [Docker 部署指南](docs/DOCKER.md) 更新。部署实测见 [验证记录](docs/VALIDATION.md)。
+四个服务健康后，打开 [管理端](http://localhost:15173)。租户为 `RuoYi`，账号为 `admin`，初始密码见根目录 `.env` 中的 `ADMIN_PASSWORD`。已有环境请保留凭据和数据卷，直接按 [Docker 部署指南](docs/DOCKER.md) 更新。部署实测见 [1.0 验证记录](docs/1.0.md#验证记录)。
 
 ### 方式二　仅在需要宿主机调试 Java 时使用
 
@@ -93,11 +93,11 @@ ruoyi-vue-base
 ├─ compose.init.yaml（首次生成本地配置和初始化 SQL）
 ├─ compose.yaml（编排 MySQL、Redis、后端和前端）
 ├─ scripts（本地初始化、启动、检查和迁移脚本）
-├─ docs（功能范围、包说明、部署指南和验证记录）
+├─ docs（版本说明、Docker 部署指南与包说明）
 └─ .github/workflows（持续集成）
 ```
 
-[完整包说明](docs/architecture/PACKAGES.md) 展开各模块的源码目录，说明 Controller、Service、Mapper 和数据对象的分工，并以用户分页查询为例串联前后端。已有安装升级前请阅读 [包名迁移](docs/architecture/PACKAGE-MIGRATION.md)。
+[完整包说明](docs/architecture/PACKAGES.md) 展开各模块的源码目录，说明 Controller、Service、Mapper 和数据对象的分工，并以用户分页查询为例串联前后端。使用旧包名的环境升级前请阅读 [1.0 迁移步骤](docs/1.0.md#旧版迁移)。
 
 ## 部署与维护
 
@@ -107,4 +107,4 @@ ruoyi-vue-base
 
 文件默认存储在数据库，文件配置中的访问域名需随部署地址更新；可以通过文件配置切换到对象存储。短信、邮件和第三方登录保留通用接入能力，需要自行配置供应商凭据。
 
-上游基线、改造清单和后续同步方法见 [UPSTREAM](docs/UPSTREAM.md)。具体检查结果见 [验证记录](docs/VALIDATION.md)。本项目保留上游 MIT 许可证和作者署名。
+[1.0 版本说明](docs/1.0.md)汇总功能范围、升级步骤、验证记录和上游署名。开发与提交请参阅[仓库协作规范](AGENTS.md)。

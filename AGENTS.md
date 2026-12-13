@@ -33,7 +33,13 @@
 | 架构、上游来源和验证记录 | [文档规范](docs/AGENTS.md) |
 | GitHub Actions | [CI 规范](.github/AGENTS.md) |
 
-开发入口见 [README](README.md)和[开发约定](CONTRIBUTING.md)。包结构主本为[包结构约定](docs/architecture/PACKAGES.md)，能力范围主本为[功能边界](docs/SCOPE.md)。修改某一 Starter 时继续读取它自己的 `AGENTS.md`，不必一次加载全部工程规范。
+启动与检查命令见 [README](README.md)，功能范围、旧版迁移、验证记录与上游来源见 [1.0 版本说明](docs/1.0.md)。修改 Starter 时继续读取对应目录的 `AGENTS.md`。
+
+## 开发约定
+
+- 新业务放在独立模块中。system 提供组织、身份和通知能力，infra 提供技术基础设施，bpm 通过模块 API 访问公共能力。
+- Java 按功能组织，API 放在所属功能下，Controller 按 admin、app 等实际端划分。遵循[包结构约定](docs/architecture/PACKAGES.md)，修改后在仓库根目录运行 `python3 scripts/check-architecture.py`。
+- 接口或数据结构变化时，同步核对 SQL、配置、前端、代码生成模板及调用方。
 
 ## 实现与验证
 
