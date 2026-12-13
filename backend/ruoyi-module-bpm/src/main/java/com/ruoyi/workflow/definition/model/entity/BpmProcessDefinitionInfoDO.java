@@ -26,7 +26,7 @@ import java.util.List;
 
 /**
  * BPM 流程定义的扩展信息，映射表 {@code bpm_process_definition_info}。
- *
+ * <p>
  * 主要解决 Flowable {@link org.flowable.engine.repository.ProcessDefinition} 不支持拓展字段，所以新建该表
  *
  * @author HuWillis
@@ -49,7 +49,7 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
     private Long id;
     /**
      * 流程定义的编号。
-     *
+     * <p>
      * 关联 {@link ProcessDefinition#getId()} 属性
      *
      * @since 1.0.0
@@ -57,7 +57,7 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
     private String processDefinitionId;
     /**
      * 流程模型的编号。
-     *
+     * <p>
      * 关联 {@link Model#getId()} 属性
      *
      * @since 1.0.0
@@ -65,7 +65,7 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
     private String modelId;
     /**
      * 流程模型的类型。
-     *
+     * <p>
      * 枚举 {@link BpmModelTypeEnum}
      *
      * @since 1.0.0
@@ -74,9 +74,9 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
 
     /**
      * 流程分类的编码。
-     *
+     * <p>
      * 关联 {@link BpmCategoryDO#getCode()}
-     *
+     * <p>
      * 为什么要存储？原因是，{@link ProcessDefinition#getCategory()} 无法设置
      *
      * @since 1.0.0
@@ -97,7 +97,7 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
 
     /**
      * 表单类型。
-     *
+     * <p>
      * 枚举 {@link BpmModelFormTypeEnum}
      *
      * @since 1.0.0
@@ -105,9 +105,9 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
     private Integer formType;
     /**
      * 动态表单编号。
-     *
+     * <p>
      * 在表单类型为 {@link BpmModelFormTypeEnum#NORMAL} 时
-     *
+     * <p>
      * 关联 {@link BpmFormDO#getId()}
      *
      * @since 1.0.0
@@ -115,9 +115,9 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
     private Long formId;
     /**
      * 表单的配置。
-     *
+     * <p>
      * 在表单类型为 {@link BpmModelFormTypeEnum#NORMAL} 时
-     *
+     * <p>
      * 冗余 {@link BpmFormDO#getConf()}
      *
      * @since 1.0.0
@@ -125,9 +125,9 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
     private String formConf;
     /**
      * 表单项的数组。
-     *
+     * <p>
      * 在表单类型为 {@link BpmModelFormTypeEnum#NORMAL} 时
-     *
+     * <p>
      * 冗余 {@link BpmFormDO#getFields()}
      *
      * @since 1.0.0
@@ -136,7 +136,7 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
     private List<String> formFields;
     /**
      * 自定义表单的提交路径，使用 Vue 的路由地址。
-     *
+     * <p>
      * 在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时
      *
      * @since 1.0.0
@@ -144,7 +144,7 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
     private String formCustomCreatePath;
     /**
      * 自定义表单的查看路径，使用 Vue 的路由地址。
-     *
+     * <p>
      * 在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时
      *
      * @since 1.0.0
@@ -153,7 +153,7 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
 
     /**
      * SIMPLE 设计器模型数据 json 格式。
-     *
+     * <p>
      * 目的：当使用仿钉钉设计器时。流程模型发布的时候，需要保存流程模型设计器的快照数据。
      *
      * @since 1.0.0
@@ -161,7 +161,7 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
     private String simpleModel;
     /**
      * 是否可见。
-     *
+     * <p>
      * 目的：如果 false 不可见，则不展示在“发起流程”的列表里
      *
      * @since 1.0.0
@@ -176,11 +176,11 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
 
     /**
      * 可发起用户编号数组。
-     *
+     * <p>
      * 关联 {@link AdminUserRespDTO#getId()} 字段的数组
-     *
+     * <p>
      * 如果为空，则表示“全部可以发起”！
-     *
+     * <p>
      * 它和 {@link #visible} 的区别在于：
      * 1. {@link #visible} 只是决定是否可见。即使不可见，还是可以发起
      * 2. startUserIds 决定某个用户是否可以发起。如果该用户不可发起，则他也是不可见的
@@ -192,7 +192,7 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
 
     /**
      * 可发起部门编号数组。
-     *
+     * <p>
      * 关联 {@link AdminUserRespDTO#getDeptId()} 字段的数组
      *
      * @since 1.0.0
@@ -202,7 +202,7 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
 
     /**
      * 可管理用户编号数组。
-     *
+     * <p>
      * 关联 {@link AdminUserRespDTO#getId()} 字段的数组
      *
      * @since 1.0.0
@@ -234,7 +234,7 @@ public class BpmProcessDefinitionInfoDO extends BaseDO {
 
     /**
      * 自动去重类型。
-     *
+     * <p>
      * 枚举 {@link BpmAutoApproveTypeEnum}
      *
      * @since 1.0.0

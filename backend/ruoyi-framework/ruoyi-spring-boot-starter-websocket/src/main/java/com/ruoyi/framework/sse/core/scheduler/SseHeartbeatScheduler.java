@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * SSE 心跳调度器。
- *
+ * <p>
  * 1. 心跳：独立的单线程调度器，按周期向全部连接发送注释帧 : ping
  * 2. 令牌过期：访问令牌过期的连接，发送 close: TOKEN_INVALID 后断开
  * 3. 兜底扫描：超过 3 个心跳周期没有发送成功的连接，视为僵尸连接并清理

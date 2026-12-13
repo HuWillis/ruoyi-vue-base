@@ -41,7 +41,7 @@ public class SseProperties {
 
     /**
      * 消息发送器的类型。
-     *
+     * <p>
      * 可选值：local、redis、rocketmq、kafka、rabbitmq。与 ruoyi.websocket.sender-type 一致使用配置字符串，
      * 便于 @ConditionalOnProperty 直接匹配，两套配置各自独立
      *

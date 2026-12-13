@@ -42,7 +42,7 @@ public class TenantPackageDO extends BaseDO {
     private String name;
     /**
      * 租户套餐状态。
-     *
+     * <p>
      * 枚举 {@link CommonStatusEnum}
      *
      * @since 1.0.0

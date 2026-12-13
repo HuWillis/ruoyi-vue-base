@@ -48,7 +48,7 @@ public class ApiErrorLogDO extends BaseDO {
     private Long userId;
     /**
      * 链路追踪编号。
-     *
+     * <p>
      * 一般来说，通过链路追踪编号，可以将访问日志，错误日志，链路追踪日志，logger 打印日志等，结合在一起，从而进行排错。
      *
      * @since 1.0.0
@@ -56,7 +56,7 @@ public class ApiErrorLogDO extends BaseDO {
     private String traceId;
     /**
      * 用户类型。
-     *
+     * <p>
      * 枚举 {@link UserTypeEnum}
      *
      * @since 1.0.0
@@ -64,7 +64,7 @@ public class ApiErrorLogDO extends BaseDO {
     private Integer userType;
     /**
      * 应用名。
-     *
+     * <p>
      * 目前读取 spring.application.name
      *
      * @since 1.0.0
@@ -87,7 +87,7 @@ public class ApiErrorLogDO extends BaseDO {
     private String requestUrl;
     /**
      * 请求参数。
-     *
+     * <p>
      * query: Query String
      * body: Quest Body
      *
@@ -117,7 +117,7 @@ public class ApiErrorLogDO extends BaseDO {
     private LocalDateTime exceptionTime;
     /**
      * 异常名。
-     *
+     * <p>
      * {@link Throwable#getClass()} 的类全名
      *
      * @since 1.0.0
@@ -125,7 +125,7 @@ public class ApiErrorLogDO extends BaseDO {
     private String exceptionName;
     /**
      * 异常导致的消息。
-     *
+     * <p>
      * {@link cn.hutool.core.exceptions.ExceptionUtil#getMessage(Throwable)}
      *
      * @since 1.0.0
@@ -133,7 +133,7 @@ public class ApiErrorLogDO extends BaseDO {
     private String exceptionMessage;
     /**
      * 异常导致的根消息。
-     *
+     * <p>
      * {@link cn.hutool.core.exceptions.ExceptionUtil#getRootCauseMessage(Throwable)}
      *
      * @since 1.0.0
@@ -141,7 +141,7 @@ public class ApiErrorLogDO extends BaseDO {
     private String exceptionRootCauseMessage;
     /**
      * 异常的栈轨迹。
-     *
+     * <p>
      * {@link org.apache.commons.lang3.exception.ExceptionUtils#getStackTrace(Throwable)}
      *
      * @since 1.0.0
@@ -149,7 +149,7 @@ public class ApiErrorLogDO extends BaseDO {
     private String exceptionStackTrace;
     /**
      * 异常发生的类全名。
-     *
+     * <p>
      * {@link StackTraceElement#getClassName()}
      *
      * @since 1.0.0
@@ -157,7 +157,7 @@ public class ApiErrorLogDO extends BaseDO {
     private String exceptionClassName;
     /**
      * 异常发生的类文件。
-     *
+     * <p>
      * {@link StackTraceElement#getFileName()}
      *
      * @since 1.0.0
@@ -165,7 +165,7 @@ public class ApiErrorLogDO extends BaseDO {
     private String exceptionFileName;
     /**
      * 异常发生的方法名。
-     *
+     * <p>
      * {@link StackTraceElement#getMethodName()}
      *
      * @since 1.0.0
@@ -173,7 +173,7 @@ public class ApiErrorLogDO extends BaseDO {
     private String exceptionMethodName;
     /**
      * 异常发生的方法所在行。
-     *
+     * <p>
      * {@link StackTraceElement#getLineNumber()}
      *
      * @since 1.0.0
@@ -184,7 +184,7 @@ public class ApiErrorLogDO extends BaseDO {
 
     /**
      * 处理状态。
-     *
+     * <p>
      * 枚举 {@link ApiErrorLogProcessStatusEnum}
      *
      * @since 1.0.0
@@ -198,7 +198,7 @@ public class ApiErrorLogDO extends BaseDO {
     private LocalDateTime processTime;
     /**
      * 处理用户编号。
-     *
+     * <p>
      * 关联 com.ruoyi.adminserver.modules.system.dal.dataobject.user.SysUserDO.SysUserDO#getId()
      *
      * @since 1.0.0

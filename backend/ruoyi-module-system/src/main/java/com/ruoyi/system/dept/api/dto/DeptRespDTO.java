@@ -38,7 +38,7 @@ public class DeptRespDTO {
     private Long leaderUserId;
     /**
      * 部门状态。
-     *
+     * <p>
      * 枚举 {@link CommonStatusEnum}
      *
      * @since 1.0.0

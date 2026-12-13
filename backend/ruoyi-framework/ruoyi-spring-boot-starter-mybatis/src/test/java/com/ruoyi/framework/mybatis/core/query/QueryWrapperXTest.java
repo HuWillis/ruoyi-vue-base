@@ -21,7 +21,7 @@ public class QueryWrapperXTest {
     @Test
     public void testBetweenIfPresent_array() {
         // 调用，并断言：空范围不追加条件
-        assertEquals("", new QueryWrapperX<>().betweenIfPresent("create_time", (Object[]) null).getSqlSegment());
+        assertEquals("", new QueryWrapperX<>().betweenIfPresent("create_time", null).getSqlSegment());
         assertEquals("", new QueryWrapperX<>().betweenIfPresent("create_time", new Object[0]).getSqlSegment());
 
         // 调用，并断言：单边范围安全降级为大于等于或小于等于

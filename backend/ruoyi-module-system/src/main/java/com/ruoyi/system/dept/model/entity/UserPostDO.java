@@ -29,7 +29,7 @@ public class UserPostDO extends BaseDO {
     private Long id;
     /**
      * 用户编号。
-     *
+     * <p>
      * 关联 {@link AdminUserDO#getId()}
      *
      * @since 1.0.0
@@ -37,7 +37,7 @@ public class UserPostDO extends BaseDO {
     private Long userId;
     /**
      * 角色 ID。
-     *
+     * <p>
      * 关联 {@link PostDO#getId()}
      *
      * @since 1.0.0

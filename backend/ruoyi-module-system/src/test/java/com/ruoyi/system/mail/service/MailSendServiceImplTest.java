@@ -43,7 +43,6 @@ import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceExcept
 import static com.ruoyi.framework.test.core.util.RandomUtils.*;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
@@ -460,7 +459,8 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
             // 断言：等待问候语读取超时，失败结果写入发送日志
             ArgumentCaptor<Exception> exceptionCaptor = ArgumentCaptor.forClass(Exception.class);
             verify(mailLogService).updateMailSendResult(eq(message.getLogId()), isNull(), exceptionCaptor.capture());
-            assertTrue(ExceptionUtil.isCausedBy(exceptionCaptor.getValue(), SocketTimeoutException.class));
+            assertTrue(ExceptionUtil.getThrowableList(exceptionCaptor.getValue()).stream()
+                    .anyMatch(SocketTimeoutException.class::isInstance));
             assertTrue(elapsedMillis >= 400 && elapsedMillis < 5000, "实际耗时：" + elapsedMillis + " 毫秒");
         } finally {
             closeLocalSmtpServer(server, accepted);
@@ -496,7 +496,8 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
             // 断言：因连接断开而失败，不是读取超时
             ArgumentCaptor<Exception> exceptionCaptor = ArgumentCaptor.forClass(Exception.class);
             verify(mailLogService).updateMailSendResult(eq(message.getLogId()), isNull(), exceptionCaptor.capture());
-            assertFalse(ExceptionUtil.isCausedBy(exceptionCaptor.getValue(), SocketTimeoutException.class));
+            assertFalse(ExceptionUtil.getThrowableList(exceptionCaptor.getValue()).stream()
+                    .anyMatch(SocketTimeoutException.class::isInstance));
         } finally {
             closeLocalSmtpServer(server, accepted);
             executor.shutdownNow();

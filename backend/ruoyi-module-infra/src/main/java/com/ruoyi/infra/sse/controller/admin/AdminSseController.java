@@ -28,8 +28,8 @@ import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getL
 
 /**
  * 管理端SSE接口。
- *
- * 与 starter 中的 {@link com.ruoyi.framework.sse.core.controller.AdminSseController} 职责不同：
+ * <p>
+ * 与 starter 中的 {@link com.ruoyi.framework.sse.core.controller.SseController} 职责不同：
  * 1. starter 的 AdminSseController：裸路径 /infra/sse/connect、/infra/sse/close，负责建立和关闭连接，管理端与用户端共用
  * 2. 本类：/admin-api/infra/sse/get-config、/admin-api/infra/sse/send-demo，提供前端配置与演示消息发送
  *

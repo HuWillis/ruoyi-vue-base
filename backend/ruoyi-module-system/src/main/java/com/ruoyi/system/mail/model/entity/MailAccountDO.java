@@ -10,9 +10,9 @@ import lombok.EqualsAndHashCode;
 
 /**
  * 邮箱账号持久化对象，映射表 {@code system_mail_account}。
- *
+ * <p>
  * 用途：配置发送邮箱的账号
- *
+ * <p>
  * 上游版本记录为 2022-03-21。
  *
  * @author HuWillis
@@ -77,7 +77,7 @@ public class MailAccountDO extends BaseDO {
     private Boolean starttlsEnable;
     /**
      * SMTP 读取超时，单位：毫秒。
-     *
+     * <p>
      * 0 表示不限制
      *
      * @since 1.0.0

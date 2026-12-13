@@ -39,7 +39,7 @@ public class CodegenProperties {
 
     /**
      * 代码生成的前端类型（默认）
-     *
+     * <p>
      * 枚举 {@link CodegenFrontTypeEnum#getType()}
      *
      * @since 1.0.0
@@ -49,7 +49,7 @@ public class CodegenProperties {
 
     /**
      * 代码生成的 VO 类型。
-     *
+     * <p>
      * 枚举 {@link CodegenVOTypeEnum#getType()}
      *
      * @since 1.0.0

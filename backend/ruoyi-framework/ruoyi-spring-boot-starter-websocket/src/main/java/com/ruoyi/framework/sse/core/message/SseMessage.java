@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * SSE 的消息。
- *
+ * <p>
  * 本节点投递，以及 RocketMQ、Kafka、RabbitMQ 广播时使用；Redis 广播时包装为 RedisSseMessage
  *
  * @author HuWillis

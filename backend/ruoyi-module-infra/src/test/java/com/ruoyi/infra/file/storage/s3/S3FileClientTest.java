@@ -8,7 +8,6 @@ import com.ruoyi.common.util.http.HttpUtils;
 import com.ruoyi.common.util.validation.ValidationUtils;
 import com.ruoyi.infra.file.storage.client.s3.S3FileClient;
 import com.ruoyi.infra.file.storage.client.s3.S3FileClientConfig;
-import jakarta.validation.Validation;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -16,6 +15,7 @@ import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -31,7 +31,6 @@ import static org.mockito.Mockito.verify;
  * @author HuWillis
  * @since 1.0.0
  */
-@SuppressWarnings("resource")
 public class S3FileClientTest {
 
     /**
@@ -248,12 +247,11 @@ public class S3FileClientTest {
     /**
      * 验证 minIO 的处理行为。
      *
-     * @throws Exception 测试执行或环境初始化失败时抛出
      * @since 1.0.0
      */
     @Test
     @Disabled // MinIO，如果要集成测试，可以注释本行
-    public void testMinIO() throws Exception {
+    public void testMinIO() {
         S3FileClientConfig config = new S3FileClientConfig();
         // 配置成你自己的
         config.setAccessKey(System.getenv("FILE_TEST_ACCESS_KEY"));
@@ -270,12 +268,11 @@ public class S3FileClientTest {
     /**
      * 验证 aliyun 的处理行为。
      *
-     * @throws Exception 测试执行或环境初始化失败时抛出
      * @since 1.0.0
      */
     @Test
     @Disabled // 阿里云 OSS，如果要集成测试，可以注释本行
-    public void testAliyun() throws Exception {
+    public void testAliyun() {
         S3FileClientConfig config = new S3FileClientConfig();
         // 配置成你自己的
         config.setAccessKey(System.getenv("ALIYUN_ACCESS_KEY"));
@@ -292,12 +289,11 @@ public class S3FileClientTest {
     /**
      * 验证 qCloud 的处理行为。
      *
-     * @throws Exception 测试执行或环境初始化失败时抛出
      * @since 1.0.0
      */
     @Test
     @Disabled // 腾讯云 COS，如果要集成测试，可以注释本行
-    public void testQCloud() throws Exception {
+    public void testQCloud() {
         S3FileClientConfig config = new S3FileClientConfig();
         // 配置成你自己的
         config.setAccessKey(System.getenv("QCLOUD_ACCESS_KEY"));
@@ -314,12 +310,11 @@ public class S3FileClientTest {
     /**
      * 验证 qiniu 的处理行为。
      *
-     * @throws Exception 测试执行或环境初始化失败时抛出
      * @since 1.0.0
      */
     @Test
     @Disabled // 七牛云存储，如果要集成测试，可以注释本行
-    public void testQiniu() throws Exception {
+    public void testQiniu() {
         S3FileClientConfig config = new S3FileClientConfig();
         // 配置成你自己的
         config.setAccessKey(System.getenv("FILE_TEST_ACCESS_KEY"));
@@ -353,7 +348,7 @@ public class S3FileClientTest {
         config.setEndpoint("s3-cn-south-1.qiniucs.com");
 
         // 校验配置
-        ValidationUtils.validate(Validation.buildDefaultValidatorFactory().getValidator(), config);
+        ValidationUtils.validate(config);
         // 创建 Client
         S3FileClient client = new S3FileClient(0L, config);
         client.init();
@@ -366,12 +361,11 @@ public class S3FileClientTest {
     /**
      * 验证 huaweiCloud 的处理行为。
      *
-     * @throws Exception 测试执行或环境初始化失败时抛出
      * @since 1.0.0
      */
     @Test
     @Disabled // 华为云存储，如果要集成测试，可以注释本行
-    public void testHuaweiCloud() throws Exception {
+    public void testHuaweiCloud() {
         S3FileClientConfig config = new S3FileClientConfig();
         // 配置成你自己的
         config.setBucket("ruoyi");
@@ -391,7 +385,7 @@ public class S3FileClientTest {
      */
     private void testExecuteUpload(S3FileClientConfig config) {
         // 校验配置
-        ValidationUtils.validate(Validation.buildDefaultValidatorFactory().getValidator(), config);
+        ValidationUtils.validate(config);
         // 创建 Client
         S3FileClient client = new S3FileClient(0L, config);
         client.init();
@@ -401,14 +395,8 @@ public class S3FileClientTest {
         String fullPath = client.upload(content, path, "image/jpeg");
         System.out.println("访问地址：" + fullPath);
         // 读取文件
-        if (true) {
-            byte[] bytes = client.getContent(path);
-            System.out.println("文件内容：" + bytes.length);
-        }
+        assertArrayEquals(content, client.getContent(path));
         // 删除文件
-        if (false) {
-            client.delete(path);
-        }
     }
 
 }

@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 
 /**
  * Bean 工具类。
- *
+ * <p>
  * 1. 默认使用 {@link cn.hutool.core.bean.BeanUtil} 执行默认的属性复制。
  * 2. 针对复杂的对象转换，可以搜参考 AuthConvert 实现，通过 mapstruct + default 配合实现
  *

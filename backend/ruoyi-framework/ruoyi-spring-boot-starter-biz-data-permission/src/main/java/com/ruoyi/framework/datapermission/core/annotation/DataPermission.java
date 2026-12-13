@@ -6,7 +6,7 @@ import java.lang.annotation.*;
 
 /**
  * 数据权限注解。
- *
+ * <p>
  * 可声明在类或者方法上，标识使用的数据权限规则
  *
  * @author HuWillis
@@ -19,7 +19,7 @@ public @interface DataPermission {
 
     /**
      * 当前类或方法是否开启数据权限。
-     *
+     * <p>
      * 即使不添加 @DataPermission 注解，默认是开启状态
      * 可通过设置 enable 为 false 禁用
      *

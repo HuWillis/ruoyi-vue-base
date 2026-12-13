@@ -2,7 +2,6 @@ package com.ruoyi.system.notify.model.entity;
 
 import com.ruoyi.common.enums.UserTypeEnum;
 import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
-import com.ruoyi.system.mail.model.entity.MailTemplateDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -11,7 +10,6 @@ import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.Map;
 
 /**
@@ -39,7 +37,7 @@ public class NotifyMessageDO extends BaseDO {
     private Long id;
     /**
      * 用户编号。
-     *
+     * <p>
      * 关联 MemberUserDO 的 id 字段、或者 AdminUserDO 的 id 字段
      *
      * @since 1.0.0
@@ -47,7 +45,7 @@ public class NotifyMessageDO extends BaseDO {
     private Long userId;
     /**
      * 用户类型。
-     *
+     * <p>
      * 枚举 {@link UserTypeEnum}
      *
      * @since 1.0.0
@@ -58,7 +56,7 @@ public class NotifyMessageDO extends BaseDO {
 
     /**
      * 模版编号。
-     *
+     * <p>
      * 关联 {@link NotifyTemplateDO#getId()}
      *
      * @since 1.0.0
@@ -66,7 +64,7 @@ public class NotifyMessageDO extends BaseDO {
     private Long templateId;
     /**
      * 模版编码。
-     *
+     * <p>
      * 关联 {@link NotifyTemplateDO#getCode()}
      *
      * @since 1.0.0
@@ -74,7 +72,7 @@ public class NotifyMessageDO extends BaseDO {
     private String templateCode;
     /**
      * 模版类型。
-     *
+     * <p>
      * 冗余 {@link NotifyTemplateDO#getType()}
      *
      * @since 1.0.0
@@ -82,7 +80,7 @@ public class NotifyMessageDO extends BaseDO {
     private Integer templateType;
     /**
      * 模版发送人名称。
-     *
+     * <p>
      * 冗余 {@link NotifyTemplateDO#getNickname()}
      *
      * @since 1.0.0
@@ -90,7 +88,7 @@ public class NotifyMessageDO extends BaseDO {
     private String templateNickname;
     /**
      * 模版内容。
-     *
+     * <p>
      * 基于 {@link NotifyTemplateDO#getContent()} 格式化后的内容
      *
      * @since 1.0.0
@@ -98,7 +96,7 @@ public class NotifyMessageDO extends BaseDO {
     private String templateContent;
     /**
      * 模版参数。
-     *
+     * <p>
      * 基于 {@link NotifyTemplateDO#getParams()} 输入后的参数
      *
      * @since 1.0.0

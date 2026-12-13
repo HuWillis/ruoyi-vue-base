@@ -13,7 +13,7 @@ public interface NotifySendService {
 
     /**
      * 发送单条站内信给管理后台的用户。
-     *
+     * <p>
      * 在 mobile 为空时，使用 userId 加载对应管理员的手机号
      *
      * @param userId 用户编号
@@ -26,7 +26,7 @@ public interface NotifySendService {
                                  String templateCode, Map<String, Object> templateParams);
     /**
      * 发送单条站内信给用户 APP 的用户。
-     *
+     * <p>
      * 在 mobile 为空时，使用 userId 加载对应会员的手机号
      *
      * @param userId 用户编号

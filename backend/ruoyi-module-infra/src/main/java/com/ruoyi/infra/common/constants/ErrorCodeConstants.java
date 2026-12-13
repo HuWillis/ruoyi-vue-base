@@ -4,7 +4,7 @@ import com.ruoyi.common.exception.ErrorCode;
 
 /**
  * Infra 错误码枚举类。
- *
+ * <p>
  * infra 系统，使用 1-001-000-000 段
  *
  * @author HuWillis

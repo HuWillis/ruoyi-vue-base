@@ -3,8 +3,6 @@ package com.ruoyi.workflow.form.model.vo;
 import com.ruoyi.common.model.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.ToString;
 
 /**
  * 管理端动态表单分页。

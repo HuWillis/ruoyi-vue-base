@@ -20,7 +20,7 @@ public class OAuth2Utils {
 
     /**
      * 构建授权码模式下，重定向的 URI。
-     *
+     * <p>
      * copy from Spring Security OAuth2 的 AuthorizationEndpoint 类的 getSuccessfulRedirect 方法
      *
      * @param redirectUri 重定向 URI
@@ -40,7 +40,7 @@ public class OAuth2Utils {
 
     /**
      * 构建简化模式下，重定向的 URI。
-     *
+     * <p>
      * copy from Spring Security OAuth2 的 AuthorizationEndpoint 类的 appendAccessToken 方法
      *
      * @param redirectUri 重定向 URI
@@ -54,8 +54,8 @@ public class OAuth2Utils {
      */
     public static String buildImplicitRedirectUri(String redirectUri, String accessToken, String state, LocalDateTime expireTime,
                                                   Collection<String> scopes, Map<String, Object> additionalInformation) {
-        Map<String, Object> vars = new LinkedHashMap<String, Object>();
-        Map<String, String> keys = new HashMap<String, String>();
+        Map<String, Object> vars = new LinkedHashMap<>();
+        Map<String, String> keys = new HashMap<>();
         vars.put("access_token", accessToken);
         vars.put("token_type", SecurityFrameworkUtils.AUTHORIZATION_BEARER.toLowerCase());
         if (state != null) {
@@ -93,7 +93,7 @@ public class OAuth2Utils {
      */
     public static String buildUnsuccessfulRedirect(String redirectUri, String responseType, String state,
                                                    String error, String description) {
-        Map<String, String> query = new LinkedHashMap<String, String>();
+        Map<String, String> query = new LinkedHashMap<>();
         query.put("error", error);
         query.put("error_description", description);
         if (state != null) {

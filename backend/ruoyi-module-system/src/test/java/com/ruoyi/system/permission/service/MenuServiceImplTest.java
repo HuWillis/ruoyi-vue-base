@@ -37,8 +37,6 @@ import static com.ruoyi.framework.test.core.util.RandomUtils.*;
 import static com.ruoyi.system.permission.model.entity.MenuDO.ID_ROOT;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyCollection;
-import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 /**
@@ -379,7 +377,7 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testGetMenuList_idsEmpty() {
         assertTrue(menuService.getMenuList((Collection<Long>) null).isEmpty());
-        assertTrue(menuService.getMenuList(Collections.<Long>emptyList()).isEmpty());
+        assertTrue(menuService.getMenuList(Collections.emptyList()).isEmpty());
         // 断言：不查询数据库
         verify(menuMapper, never()).selectByIds(anyCollection());
     }
@@ -413,7 +411,7 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
         assertEquals(1001, list.size());
         assertEquals(menuIds, convertSet(list, MenuDO::getId));
         // 断言：每批 IN 不超过 1000 个（Oracle 限制）
-        ArgumentCaptor<Collection<Long>> batchIdsCaptor = ArgumentCaptor.forClass(Collection.class);
+        ArgumentCaptor<Collection<Long>> batchIdsCaptor = ArgumentCaptor.captor();
         verify(menuMapper, atLeastOnce()).selectByIds(batchIdsCaptor.capture());
         for (Collection<Long> batchIds : batchIdsCaptor.getAllValues()) {
             assertTrue(batchIds.size() <= 1000);

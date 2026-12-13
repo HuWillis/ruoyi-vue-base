@@ -24,7 +24,7 @@ public class AssertUtils {
 
     /**
      * 比对两个对象的属性是否一致。
-     *
+     * <p>
      * 注意，如果 expected 存在的属性，actual 不存在的时候，会进行忽略
      *
      * @param expected 期望对象
@@ -59,7 +59,7 @@ public class AssertUtils {
 
     /**
      * 比对两个对象的属性是否一致。
-     *
+     * <p>
      * 注意，如果 expected 存在的属性，actual 不存在的时候，会进行忽略
      *
      * @param expected 期望对象
@@ -103,7 +103,7 @@ public class AssertUtils {
 
     /**
      * 执行方法，校验抛出的 Service 异常的错误码；只校验错误码，不校验错误提示。
-     *
+     * <p>
      * 适用于错误提示带运行时信息（例如，数据库驱动、脚本引擎的报错）的场景，可通过返回的异常继续断言提示中的片段
      *
      * @param executable 业务异常

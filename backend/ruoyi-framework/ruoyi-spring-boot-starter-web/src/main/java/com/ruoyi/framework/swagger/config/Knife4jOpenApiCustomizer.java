@@ -26,11 +26,11 @@ import java.util.stream.Collectors;
 
 /**
  * 增强扩展属性支持。
- *
+ * <p>
  * 参考 <a href="https://github.com/xiaoymin/knife4j/issues/913">Spring Boot 3.4 以上版本 /v3/api-docs 解决接口报错，依赖修复</a>
- *
+ * <p>
  * 上游版本记录为 4.1.0。
- *
+ * <p>
  * 2022/12/11 22:40
  * @author HuWillis
  * @since 1.0.0

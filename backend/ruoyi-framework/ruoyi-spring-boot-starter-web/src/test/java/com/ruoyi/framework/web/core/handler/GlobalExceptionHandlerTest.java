@@ -32,7 +32,7 @@ import static org.mockito.Mockito.mock;
 
 /**
  * {@link GlobalExceptionHandler} 的单元测试
- *
+ * <p>
  * 重点验证“表不存在”的识别：按 SQLState / 错误码识别多种数据库，其它 SQL 异常不会被当作表不存在；
  * 以及请求体读取失败时，客户端参数结构错误返回 BAD_REQUEST，其它错误仍按系统异常处理
  *

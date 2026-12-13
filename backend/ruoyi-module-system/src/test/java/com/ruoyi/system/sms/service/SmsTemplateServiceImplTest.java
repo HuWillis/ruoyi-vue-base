@@ -111,7 +111,6 @@ public class SmsTemplateServiceImplTest extends BaseDbUnitTest {
      * @since 1.0.0
      */
     @Test
-    @SuppressWarnings("unchecked")
     public void testCreateSmsTemplate_success() throws Throwable {
         SmsTemplateSaveReqVO reqVO = randomPojo(SmsTemplateSaveReqVO.class, o -> {
             o.setContent("正在进行登录操作{operation}，您的验证码是{code}");
@@ -144,7 +143,6 @@ public class SmsTemplateServiceImplTest extends BaseDbUnitTest {
      * @since 1.0.0
      */
     @Test
-    @SuppressWarnings("unchecked")
     public void testUpdateSmsTemplate_success() throws Throwable {
         SmsTemplateDO dbSmsTemplate = randomSmsTemplateDO();
         smsTemplateMapper.insert(dbSmsTemplate);// @Sql: 先插入出一条存在的数据

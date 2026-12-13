@@ -49,7 +49,7 @@ public @interface FixedPhoneDesensitize {
 
     /**
      * 是否禁用脱敏。
-     *
+     * <p>
      * 支持 Spring EL 表达式，如果返回 true 则跳过脱敏
      *
      * @return 处理后的字符串

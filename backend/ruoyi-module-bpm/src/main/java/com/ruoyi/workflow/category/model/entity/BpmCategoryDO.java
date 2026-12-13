@@ -50,7 +50,7 @@ public class BpmCategoryDO extends BaseDO {
     private String description;
     /**
      * 分类状态。
-     *
+     * <p>
      * 枚举 {@link com.ruoyi.common.enums.CommonStatusEnum}
      *
      * @since 1.0.0

@@ -84,7 +84,7 @@ public enum BpmCommentTypeEnum {
 
     /**
      * 操作类型。
-     *
+     * <p>
      * 由于 BPM Comment 类型为 String，所以这里就不使用 Integer
      *
      * @since 1.0.0

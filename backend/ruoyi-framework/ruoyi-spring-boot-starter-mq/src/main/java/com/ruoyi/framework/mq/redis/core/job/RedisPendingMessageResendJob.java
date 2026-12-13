@@ -42,7 +42,7 @@ public class RedisPendingMessageResendJob {
 
     /**
      * 消息超时时间，默认 5 分钟。
-     *
+     * <p>
      * 1. 超时的消息才会被重新投递
      * 2. 由于定时任务 1 分钟一次，消息超时后不会被立即重投，极端情况下消息 5 分钟过期后，再等 1 分钟才会被扫瞄到
      *
@@ -52,7 +52,7 @@ public class RedisPendingMessageResendJob {
 
     /**
      * 每个消费者每轮最多扫描的 pending 消息数量。
-     *
+     * <p>
      * 避免 pending 堆积时，单次 XPENDING 返回过多数据而长时间占用 Redis；未扫描到的消息，由后续轮次继续处理
      *
      * @since 1.0.0

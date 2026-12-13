@@ -39,7 +39,7 @@ public class HttpUtils {
 
     /**
      * 解码 URL 参数（query parameter）
-     *
+     * <p>
      * 注意：此方法会将 + 解码为空格，适用于 query parameter，不适用于 URL path
      *
      * @param value 参数
@@ -53,7 +53,7 @@ public class HttpUtils {
 
     /**
      * 解码 URL 路径。
-     *
+     * <p>
      * 与 {@link #decodeUtf8(String)} 不同，此方法不会将 + 解码为空格，保持 + 为字面字符
      * 适用于 URL path 部分的解码
      *
@@ -163,7 +163,7 @@ public class HttpUtils {
 
     /**
      * 拼接 URL。
-     *
+     * <p>
      * copy from Spring Security OAuth2 的 AuthorizationEndpoint 类的 append 方法
      *
      * @param base 基础 URL
@@ -194,7 +194,7 @@ public class HttpUtils {
                 values.append(append);
             }
             for (String key : query.keySet()) {
-                if (values.length() > 0) {
+                if (!values.isEmpty()) {
                     values.append("&");
                 }
                 String name = key;
@@ -203,7 +203,7 @@ public class HttpUtils {
                 }
                 values.append(name).append("={").append(key).append("}");
             }
-            if (values.length() > 0) {
+            if (!values.isEmpty()) {
                 template.fragment(values.toString());
             }
             UriComponents encoded = template.build().expand(query).encode();
@@ -255,7 +255,7 @@ public class HttpUtils {
 
     /**
      * HTTP post 请求，基于 {@link cn.hutool.http.HttpUtil} 实现。
-     *
+     * <p>
      * 为什么要封装该方法，因为 HttpUtil 默认封装的方法，没有允许传递 headers 参数
      *
      * @param url 访问地址
@@ -275,7 +275,7 @@ public class HttpUtils {
 
     /**
      * HTTP get 请求，基于 {@link cn.hutool.http.HttpUtil} 实现。
-     *
+     * <p>
      * 为什么要封装该方法，因为 HttpUtil 默认封装的方法，没有允许传递 headers 参数
      *
      * @param url 访问地址

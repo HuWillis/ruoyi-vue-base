@@ -12,7 +12,7 @@ import lombok.ToString;
 
 /**
  * 登录日志表，映射表 {@code system_login_log}。
- *
+ * <p>
  * 注意，包括登录和登出两种行为
  *
  * @author HuWillis
@@ -33,7 +33,7 @@ public class LoginLogDO extends BaseDO {
     private Long id;
     /**
      * 日志类型。
-     *
+     * <p>
      * 枚举 {@link LoginLogTypeEnum}
      *
      * @since 1.0.0
@@ -53,7 +53,7 @@ public class LoginLogDO extends BaseDO {
     private Long userId;
     /**
      * 用户类型。
-     *
+     * <p>
      * 枚举 {@link UserTypeEnum}
      *
      * @since 1.0.0
@@ -61,7 +61,7 @@ public class LoginLogDO extends BaseDO {
     private Integer userType;
     /**
      * 用户账号。
-     *
+     * <p>
      * 冗余，因为账号可以变更
      *
      * @since 1.0.0
@@ -69,7 +69,7 @@ public class LoginLogDO extends BaseDO {
     private String username;
     /**
      * 登录结果。
-     *
+     * <p>
      * 枚举 {@link LoginResultEnum}
      *
      * @since 1.0.0

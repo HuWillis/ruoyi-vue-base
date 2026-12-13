@@ -38,7 +38,6 @@ import org.flowable.engine.task.Attachment;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.history.HistoricTaskInstance;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.factory.Mappers;
 
@@ -157,8 +156,9 @@ public interface BpmProcessInstanceConvert {
      * @param to 管理端流程定义
      * @since 1.0.0
      */
-    @Mapping(source = "from.id", target = "to.id", ignore = true)
-    void copyTo(BpmProcessDefinitionInfoDO from, @MappingTarget BpmProcessDefinitionRespVO to);
+    default void copyTo(BpmProcessDefinitionInfoDO from, @MappingTarget BpmProcessDefinitionRespVO to) {
+        BpmProcessDefinitionConvert.INSTANCE.copyTo(from, to);
+    }
 
     /**
      * 构建流程实例状态事件。

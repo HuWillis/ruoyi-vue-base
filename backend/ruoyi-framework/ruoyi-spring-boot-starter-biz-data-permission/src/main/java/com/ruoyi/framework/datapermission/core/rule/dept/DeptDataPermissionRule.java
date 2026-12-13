@@ -32,9 +32,9 @@ import java.util.Set;
 
 /**
  * 基于部门的 {@link DataPermissionRule} 数据权限规则实现。
- *
+ * <p>
  * 注意，使用 DeptDataPermissionRule 时，需要保证表中有 dept_id 部门编号的字段，可自定义。
- *
+ * <p>
  * 实际业务场景下，会存在一个经典的问题？当用户修改部门时，冗余的 dept_id 是否需要修改？
  * 1. 一般情况下，dept_id 不进行修改，则会导致用户看不到之前的数据。【ruoyi-server 采用该方案】
  * 2. 部分情况下，希望该用户还是能看到之前的数据，则有两种方式解决：【需要你改造该 DeptDataPermissionRule 的实现代码】
@@ -81,9 +81,9 @@ public class DeptDataPermissionRule implements DataPermissionRule {
 
     /**
      * 基于部门的表字段配置。
-     *
+     * <p>
      * 一般情况下，每个表的部门编号字段是 dept_id，通过该配置自定义。
-     *
+     * <p>
      * key：表名
      * value：字段名
      *
@@ -92,9 +92,9 @@ public class DeptDataPermissionRule implements DataPermissionRule {
     private final Map<String, String> deptColumns = new HashMap<>();
     /**
      * 基于用户的表字段配置。
-     *
+     * <p>
      * 一般情况下，每个表的部门编号字段是 dept_id，通过该配置自定义。
-     *
+     * <p>
      * key：表名
      * value：字段名
      *
@@ -176,7 +176,7 @@ public class DeptDataPermissionRule implements DataPermissionRule {
             return deptExpression;
         }
         // 目前，如果有指定部门 + 可查看自己，采用 OR 条件。即，WHERE (dept_id IN ? OR user_id = ?)
-        return new ParenthesedExpressionList(new OrExpression(deptExpression, userExpression));
+        return new ParenthesedExpressionList<>(new OrExpression(deptExpression, userExpression));
     }
 
     /**
@@ -201,7 +201,7 @@ public class DeptDataPermissionRule implements DataPermissionRule {
         // 拼接条件
         return new InExpression(MyBatisUtils.buildColumn(tableName, tableAlias, columnName),
                 // Parenthesis 的目的，是提供 (1,2,3) 的 () 左右括号
-                new ParenthesedExpressionList(new ExpressionList<LongValue>(CollectionUtils.convertList(deptIds, LongValue::new))));
+                new ParenthesedExpressionList<>(new ExpressionList<>(CollectionUtils.convertList(deptIds, LongValue::new))));
     }
 
     /**

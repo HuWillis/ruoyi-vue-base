@@ -15,7 +15,7 @@ public class JdbcExceptionUtils {
 
     /**
      * 表示“表不存在”的 SQLState。
-     *
+     * <p>
      * 1. 42S02：ANSI / ODBC 标准，MySQL（1146）、MariaDB、H2、SQL Server（jTDS）等使用
      * 2. S0002：X/Open 旧标准，SQL Server（208，mssql-jdbc）使用
      * 3. 42P01：PostgreSQL 的 undefined_table，openGauss、KingbaseES 等 PostgreSQL 兼容数据库同样使用
@@ -46,7 +46,7 @@ public class JdbcExceptionUtils {
 
     /**
      * 判断异常是否为“表不存在”。
-     *
+     * <p>
      * 沿 cause 链、{@link SQLException#getNextException()} 链查找，优先识别 SQLState、错误码。
      * 仅在整条链都没有有效 SQLState 时兜底匹配异常文案，避免外层包装信息覆盖明确的数据库错误。
      * 列不存在、权限不足、语法错误等其它异常，都返回 false，由调用方原样抛出。

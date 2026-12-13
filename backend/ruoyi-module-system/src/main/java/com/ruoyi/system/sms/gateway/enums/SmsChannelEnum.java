@@ -6,7 +6,7 @@ import lombok.Getter;
 
 /**
  * 短信渠道枚举。
- *
+ * <p>
  * 上游版本记录为 2021/1/25 10:56。
  *
  * @author HuWillis

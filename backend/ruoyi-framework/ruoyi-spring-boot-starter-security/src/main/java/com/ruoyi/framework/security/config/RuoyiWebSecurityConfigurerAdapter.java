@@ -105,7 +105,7 @@ public class RuoyiWebSecurityConfigurerAdapter {
 
     /**
      * 由于 Spring Security 创建 AuthenticationManager 对象时，没声明 @Bean 注解，导致无法被注入。
-     *
+     * <p>
      * 通过覆写父类的该方法，添加 @Bean 注解，解决该问题
      *
      * @param authenticationConfiguration 认证配置
@@ -120,7 +120,7 @@ public class RuoyiWebSecurityConfigurerAdapter {
 
     /**
      * 配置 URL 的安全配置。
-     *
+     * <p>
      * anyRequest          |   匹配所有请求路径
      * access              |   SpringEl表达式结果为true时可以访问
      * anonymous           |   匿名可以访问

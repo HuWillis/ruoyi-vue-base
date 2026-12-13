@@ -770,7 +770,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * H2 片段的匹配语义：H2 的 REGEXP_LIKE 使用 Java 正则，H2 专用的正则在长数组上不能栈溢出。
-     *
+     * <p>
      * 注意：仅校验正则与匹配规则，不代替 H2 实库验收
      *
      * @since 1.0.0
@@ -811,7 +811,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * H2 片段在 H2 内存库中实际执行：INSTR 的参数顺序、null 元素、大 Long、非法数组整体不匹配。
-     *
+     * <p>
      * 列值为内联的 CLOB，编号按 JDBC 参数绑定，不建表；分别在默认模式与单元测试使用的 MySQL 模式下执行
      *
      * @throws SQLException 执行数据库操作失败时抛出
@@ -917,7 +917,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * 兼容 PostgreSQL 的数据库：普通片段均按 PostgreSQL 处理；JSON 片段只有已验收 jsonb 写法的瀚高原生驱动、人大金仓，。
-     *
+     * <p>
      * 以及 openGauss、GaussDB（含 MogDB，见 {@link #testResolveJsonDialect_openGauss()}）使用 jsonb 写法，其它保持原有片段
      *
      * @throws SQLException 执行数据库操作失败时抛出
@@ -961,7 +961,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * openGauss、GaussDB（含 MogDB）：JSON 片段与普通片段均按 PostgreSQL 处理。
-     *
+     * <p>
      * 项目要求使用 PG 兼容模式，原有 JSON_CONTAINS 不存在或匹配不精确，所以 JSON 片段按 PostgreSQL 处理；
      * 普通片段按兼容 PostgreSQL 的数据库处理，见 {@link #testResolveJsonDialect_postgreSQLVariant()}
      *
@@ -1085,7 +1085,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * openGauss、GaussDB 路由到 PostgreSQL 的 JSON 片段：超出 2^53 的相邻编号仍各自作为参数绑定，按 BIGINT 比较。
-     *
+     * <p>
      * 这里只验证片段与参数结构，数据库中的实际匹配结果需在实库验收
      *
      * @throws Exception 测试执行或环境初始化失败时抛出
@@ -1254,7 +1254,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * MyBatis Plus 租户、数据权限插件会使用 JSqlParser 解析最终 SQL，所有方言的语句均需可被解析。
-     *
+     * <p>
      * 注意：JSqlParser 5.2 不支持 DELETE TOP (?)，因此 SQL Server 使用主键子查询
      *
      * @throws Exception 测试执行或环境初始化失败时抛出
@@ -1343,7 +1343,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * 按当前路由到的数据源生成：SQL Server 2012+ 使用 OPENJSON 片段，兼容 PostgreSQL 的数据库传 'g'；
-     *
+     * <p>
      * 关键词只通过参数绑定，不拼接到 SQL 中
      *
      * @throws Exception 测试执行或环境初始化失败时抛出
@@ -1696,7 +1696,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * 神通：没有 TIMESTAMPDIFF，INTERVAL 不支持 EXTRACT，TIMESTAMP 最大精度为 6；按日期差、日内整秒差求整秒，再按六位微秒文本向零修正。
-     *
+     * <p>
      * 显式保留 NULL。指数按 FLOAT8 计算（宽 NUMERIC 的除法只保留约 9 位小数，1 秒的得分与 MySQL 相差约 5E-11）；
      * 权重、衰减系数、乘积按 NUMERIC(1000, 500) 计算（FLOAT8 的 POWER 下溢报错，NUMBER 丢失 1E-300）；
      * 衰减部分按 MySQL DOUBLE 舍入为 0（不大于 2^-1075）时为 0；同 MySQL 先将衰减部分舍入为 Double，再乘以权重
@@ -1799,7 +1799,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * 神通日期衰减得分：Double.MIN_VALUE 等极小的权重、衰减系数只作为 Wrapper 的编号参数绑定，不拼接到 SQL 中；
-     *
+     * <p>
      * 参数保持 Double 类型，由 SQL 中的 CAST 决定按宽 NUMERIC 或 FLOAT8 计算
      *
      * @since 1.0.0
@@ -2027,7 +2027,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * SQL Server 2012 以下：原有的 DATE_FORMAT、LIMIT、FIND_IN_SET 等 MySQL 片段无法执行，普通片段不再按 MySQL 处理；
-     *
+     * <p>
      * JSON 片段不随之变化，仍为原有片段
      *
      * @throws SQLException 执行数据库操作失败时抛出
@@ -2484,7 +2484,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * MySQL、达梦等原有路径：与 TradeOrderStatisticsMapper 的按月统计、ImStatisticsManagerMapper 的按天统计相同，。
-     *
+     * <p>
      * 不再输出达梦无法解析的单参数 CONCAT 与 DATE 函数；仅校验生成的 SQL，达梦上的实际执行由原生验收覆盖
      *
      * @throws Exception 测试执行或环境初始化失败时抛出
@@ -2535,7 +2535,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * 达梦：普通片段只单独处理逗号分隔列表；神通：单独处理日期字符串、日期值、日部件与逗号分隔列表；
-     *
+     * <p>
      * SQL Server 2012 以下的普通片段抛出异常。JSON 数组匹配、JSON 字段值的识别结果不随之变化
      *
      * @since 1.0.0
@@ -2792,7 +2792,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * 达梦：没有中缀 REGEXP，JSON_UNQUOTE 的结果不能转为 DECIMAL，Long 参数不能 CAST(... AS JSON)；
-     *
+     * <p>
      * 文本、布尔、IN 与原有片段相同
      *
      * @since 1.0.0
@@ -3181,7 +3181,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * JSON 选项条件的参数：一个完整的 JSON 数组；数字保留为 JSON 数字（大 Long 不转为字符串），布尔严格校验，。
-     *
+     * <p>
      * 空集合为 []，不限制数量
      *
      * @since 1.0.0
@@ -3237,7 +3237,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * 排序表达式与 MyBatis Plus 分页的 count 优化：排序表达式不含 ?，autoCountSql 才会去掉 ORDER BY；
-     *
+     * <p>
      * 否则保留 ORDER BY 并将查询列替换为 COUNT(*)，PostgreSQL 报 GROUP BY 错误
      *
      * @since 1.0.0
@@ -3321,7 +3321,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * JSON 字段值按普通方言路由：openGauss 等兼容 PostgreSQL 的数据库使用 jsonb 写法（与 JSON 数组匹配分开识别），。
-     *
+     * <p>
      * 值均为绑定参数，生成的 SQL 可被 JSqlParser 解析（租户、数据权限插件）
      *
      * @throws Exception 测试执行或环境初始化失败时抛出
@@ -3493,7 +3493,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * SQL Server 数字文本转 DECIMAL(38, 10) 的期望片段：十进制文本直接 TRY_CAST；科学计数法校验尾数、指数格式后，。
-     *
+     * <p>
      * 按指数移动小数点、补零展开为十进制文本再 TRY_CAST，不经过 FLOAT
      *
      * @param text 文本
@@ -3521,7 +3521,7 @@ public class SqlDialectUtilsTest {
 
     /**
      * 在 Java 中复现神通日期衰减得分的舍入顺序：对数积按 FLOAT8 已知时，衰减部分先舍入为 Double（次正规区按 2^-1074 的整数倍。
-     *
+     * <p>
      * 就近舍入、平分取偶），再与权重按宽 NUMERIC 精确相乘，读取为 Double 时舍入一次
      *
      * @param boost 权重

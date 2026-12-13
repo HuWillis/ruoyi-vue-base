@@ -6,7 +6,6 @@ import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
 import com.ruoyi.common.exception.util.ServiceExceptionUtil;
 import com.ruoyi.common.model.PageParam;
 import com.ruoyi.common.model.PageResult;
-import com.ruoyi.common.util.object.PageUtils;
 import com.ruoyi.common.model.SortablePageParam;
 import com.ruoyi.common.model.SortingField;
 import com.ruoyi.common.util.object.ObjectUtils;
@@ -41,7 +40,7 @@ import java.util.Objects;
 
 /**
  * 在 MyBatis Plus 的 BaseMapper 的基础上拓展，提供更多的能力。
- *
+ * <p>
  * 1. {@link BaseMapper} 为 MyBatis Plus 的基础接口，提供基础的 CRUD 能力
  * 2. {@link MPJBaseMapper} 为 MyBatis Plus Join 的基础接口，提供连表 Join 能力
  *
@@ -53,7 +52,7 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
 
     /**
      * Wrapper 的 set(column, null, mapping) 使用：显式声明 VARCHAR 类型。
-     *
+     * <p>
      * 原因：未指定 jdbcType 时，null 值按 MyBatis 的 jdbcTypeForNull（默认 OTHER）传入，Oracle、达梦等数据库可能报错
      *
      * @since 1.0.0
@@ -61,7 +60,7 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
     String JDBC_TYPE_VARCHAR = "jdbcType=VARCHAR";
     /**
      * Wrapper 的 set(column, null, mapping) 使用：显式声明 INTEGER 类型，用于整数字段。
-     *
+     * <p>
      * 原因：同 {@link #JDBC_TYPE_VARCHAR}；整数字段不能用 VARCHAR，否则 PostgreSQL 等强类型数据库会报类型不匹配
      *
      * @since 1.0.0
@@ -69,7 +68,7 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
     String JDBC_TYPE_INTEGER = "jdbcType=INTEGER";
     /**
      * Wrapper 的 set(column, null, mapping) 使用：显式声明 DOUBLE 类型，用于浮点数字段。
-     *
+     * <p>
      * 原因：同 {@link #JDBC_TYPE_INTEGER}
      *
      * @since 1.0.0
@@ -295,7 +294,7 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
 
     /**
      * 获取满足条件的一条记录，并使用 FOR UPDATE 锁定。
-     *
+     * <p>
      * 注意：需要在事务中调用，否则锁会立即释放；多于 1 条时抛出 {@link TooManyResultsException}（已锁定的记录在事务结束时释放）
      *
      * @param queryWrapper 查询条件
@@ -355,7 +354,7 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
 
     /**
      * 获取满足条件的全部记录，并使用 FOR UPDATE 锁定。
-     *
+     * <p>
      * 注意：需要在事务中调用，否则锁会立即释放；返回顺序为 queryWrapper 的排序，未设置时不排序
      *
      * @param queryWrapper 查询条件
@@ -395,9 +394,9 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
 
     /**
      * 获得满足条件的第 1 条记录，并使用 FOR UPDATE 锁定。
-     *
+     * <p>
      * 注意：需要在事务中调用，否则锁会立即释放；queryWrapper 未设置排序时，为任意一条满足条件的记录（只适合判断是否存在）
-     *
+     * <p>
      * Oracle 不支持 LIMIT 1 FOR UPDATE（Oracle 的 FOR UPDATE 也不能与行数限制一起使用），改为多次查询：
      * 1. 按原条件、原排序查询首行主键（候选），不加锁；不存在时返回 null
      * 2. 按原条件、且主键等于候选主键加锁查询，不限制行数；候选已不满足条件时重试
@@ -405,18 +404,11 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
      *    5 次后抛出 {@link GlobalErrorCodeConstants#LOCKED}
      * 要求实际执行的连接隔离级别为 READ COMMITTED，否则锁定后无法读到其它事务已提交的记录，
      * 由 {@link com.ruoyi.framework.mybatis.core.interceptor.ForUpdateInnerInterceptor} 校验
-     *
+     * <p>
      * 其它数据库为单条 LIMIT 1 FOR UPDATE（SQL Server 改写为 TOP (1) 与 WITH (UPDLOCK, ROWLOCK)）
      *
      * @param queryWrapper 查询条件
-     * @return 实体
-     */
-    // DONE @AI：方法内注释噢；（处理：已按“情况一 非 Oracle 单条锁定、情况二 Oracle 2.1～2.3 候选、加锁、重读”补充步骤注释）
-    /**
-     * 查询首条匹配记录并为更新加锁。
-     *
-     * @param queryWrapper 查询条件
-     * @return 加锁后的首条匹配记录，未找到时为null，无结果时为 null
+     * @return 加锁后的首条匹配记录，未找到时返回 {@code null}
      * @since 1.0.0
      */
     default T selectFirstOneForUpdate(LambdaQueryWrapper<T> queryWrapper) {
@@ -508,7 +500,7 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
 
     /**
      * 获取满足条件的第 1 条记录。
-     *
+     * <p>
      * 目的：解决并发场景下，插入多条记录后，使用 selectOne 会报错的问题
      *
      * @param field 字段名
@@ -592,10 +584,10 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
 
     /**
      * 获取满足条件的前 limit 条记录。
-     *
+     * <p>
      * 使用 MyBatis Plus 分页插件，按执行时连接的数据库类型生成 LIMIT、ROWNUM、OFFSET FETCH 等语句，并且不执行 COUNT 查询；
      * 保留 queryWrapper 的排序与 select 投影，不能再通过 last 追加行数限制
-     *
+     * <p>
      * 注意：SQL Server 的分页语句要求有 ORDER BY，queryWrapper 需要设置排序
      *
      * @param queryWrapper 查询条件
@@ -611,7 +603,7 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
         if (limit == 0) {
             return CollUtil.newArrayList();
         }
-        return selectPage(MyBatisUtils.<T>buildPage(0, limit, false), queryWrapper).getRecords();
+        return selectPage(MyBatisUtils.buildPage(0, limit, false), queryWrapper).getRecords();
     }
 
     /**

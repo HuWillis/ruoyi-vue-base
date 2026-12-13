@@ -832,11 +832,11 @@ public class SimpleModelUtils {
     private static class ParallelBranchNodeConvert implements NodeConvert {
 
         /**
-         * 并行分支使用包容网关。需要设置所有出口条件表达式的值为 true 。原因是，解决 https://t.zsxq.com/m6GXh 反馈问题。
+         * 并行分支使用包容网关。需要设置所有出口条件表达式的值为 true 。原因是，解决 <a href="https://t.zsxq.com/m6GXh">讨论记录</a> 反馈问题。
          *
          * @param node 管理端仿钉钉流程设计模型节点
          * @return 匹配记录列表
-         * @see {@link ConditionNodeConvert#buildSequenceFlow}
+         * @see ConditionNodeConvert#buildSequenceFlow
          * @since 1.0.0
          */
         @Override
@@ -1046,7 +1046,7 @@ public class SimpleModelUtils {
 
             // 2. 添加接收任务的 Timer Boundary Event
             if (node.getDelaySetting() != null) {
-                BoundaryEvent boundaryEvent = null;
+                BoundaryEvent boundaryEvent;
                 if (node.getDelaySetting().getDelayType().equals(BpmDelayTimerTypeEnum.FIXED_DATE_TIME.getType())) {
                     boundaryEvent = buildTimeoutBoundaryEvent(receiveTask, BpmBoundaryEventTypeEnum.DELAY_TIMER_TIMEOUT.getType(),
                             null, null, node.getDelaySetting().getDelayTime());

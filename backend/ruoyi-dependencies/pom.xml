@@ -67,31 +67,26 @@
         <pdfbox.version>3.0.8</pdfbox.version>
         <ip2region.version>2.7.0</ip2region.version>
         <bizlog-sdk.version>3.0.6</bizlog-sdk.version>
-        <netty.version>4.2.21.Final</netty.version>
-        <mqtt.version>1.2.5</mqtt.version>
-        <vertx.version>4.5.36</vertx.version>
+        <netty.version>4.2.22.Final</netty.version>
+        <jackson.version>2.21.10</jackson.version>
+        <jackson3.version>3.0.4</jackson3.version>
+        <tomcat.version>10.1.63</tomcat.version>
+        <logback.version>1.5.38</logback.version>
+        <hibernate-validator.version>8.0.6.Final</hibernate-validator.version>
+        <thymeleaf.version>3.1.7.RELEASE</thymeleaf.version>
+        <postgresql.version>42.7.15</postgresql.version>
+        <javassist.version>3.30.2-GA</javassist.version>
+        <protobuf.version>3.20.3</protobuf.version>
+        <snappy.version>1.1.10.12</snappy.version>
+        <lz4-java.version>1.10.4</lz4-java.version>
         <okhttp.version>5.5.1</okhttp.version>
         <okio.version>3.18.1</okio.version>
-        <californium.version>3.14.0</californium.version>
-        <j2mod.version>3.4.0</j2mod.version>
-        <rhino.version>1.9.2</rhino.version>
-        <nashorn.version>15.6</nashorn.version>
         <awssdk.version>2.59.4</awssdk.version>
         <justauth.version>1.16.7</justauth.version>
         <justauth-starter.version>1.4.0</justauth-starter.version>
-        <jimureport.version>2.5.6.1</jimureport.version>
-        <jimubi.version>2.5.6.1</jimubi.version>
-        <ureport2.version>3.0.1</ureport2.version>
         <weixin-java.version>4.8.6-20261108.214338</weixin-java.version>
         <bouncycastle.version>1.87</bouncycastle.version>
-        <alipay-sdk-java.version>4.40.1067.ALL</alipay-sdk-java.version>
-        <spring-ai.version>2.1.0-jdk17-preview-20261118</spring-ai.version>
-        <spring-ai-alibaba.version>1.1.2.2-jdk17-20261119</spring-ai-alibaba.version>
-        <tinyflow.version>1.2.6</tinyflow.version>
-        <volcengine-ark-runtime.version>2.0.34</volcengine-ark-runtime.version>
         <tencentcloud-sdk.version>3.1.1373</tencentcloud-sdk.version>
-        <volc-sdk.version>1.0.221</volc-sdk.version>
-        <dashscope-sdk.version>2.23.6</dashscope-sdk.version>
     </properties>
 
     <dependencyManagement>
@@ -135,6 +130,104 @@
                 <version>${okio.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <!-- 优先导入 Jackson 2 补丁版本，保持 Spring MVC 使用的序列化组件一致。 @since 1.0.0 -->
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- 仅对齐已有的 Jackson 3 传递依赖，保留应用使用的 Jackson 2。 @since 1.0.0 -->
+            <dependency>
+                <groupId>tools.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${jackson3.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tools.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson3.version}</version>
+            </dependency>
+            <!-- 嵌入式容器的核心、表达式语言和 WebSocket 组件使用同一补丁版本。 @since 1.0.0 -->
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-core</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-el</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-websocket</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+            <!-- 同步升级日志实现与核心库。 @since 1.0.0 -->
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-core</artifactId>
+                <version>${logback.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-classic</artifactId>
+                <version>${logback.version}</version>
+            </dependency>
+            <!-- 保持 Jakarta Validation 3 兼容的校验实现。 @since 1.0.0 -->
+            <dependency>
+                <groupId>org.hibernate.validator</groupId>
+                <artifactId>hibernate-validator</artifactId>
+                <version>${hibernate-validator.version}</version>
+            </dependency>
+            <!-- 模板引擎和 Spring 6 适配器保持同版。 @since 1.0.0 -->
+            <dependency>
+                <groupId>org.thymeleaf</groupId>
+                <artifactId>thymeleaf</artifactId>
+                <version>${thymeleaf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.thymeleaf</groupId>
+                <artifactId>thymeleaf-spring6</artifactId>
+                <version>${thymeleaf.version}</version>
+            </dependency>
+            <!-- 沿用现有 PostgreSQL JDBC 驱动系列。 @since 1.0.0 -->
+            <dependency>
+                <groupId>org.postgresql</groupId>
+                <artifactId>postgresql</artifactId>
+                <version>${postgresql.version}</version>
+            </dependency>
+            <!-- RocketMQ 经 Reflections 引入的 3.21.0-GA 在 JDK 17 下有旧版 POM 模型告警。 @since 1.0.0 -->
+            <dependency>
+                <groupId>org.javassist</groupId>
+                <artifactId>javassist</artifactId>
+                <version>${javassist.version}</version>
+            </dependency>
+            <!-- 同步管理消息序列化与工具包，保持现有线协议。 @since 1.0.0 -->
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-java</artifactId>
+                <version>${protobuf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-java-util</artifactId>
+                <version>${protobuf.version}</version>
+            </dependency>
+            <!-- 沿用消息客户端使用的 Snappy 版本系列。 @since 1.0.0 -->
+            <dependency>
+                <groupId>org.xerial.snappy</groupId>
+                <artifactId>snappy-java</artifactId>
+                <version>${snappy.version}</version>
+            </dependency>
+            <!-- 仅管理现有 at.yawk.lz4 坐标，避免替换其他客户端的压缩库。 @since 1.0.0 -->
+            <dependency>
+                <groupId>at.yawk.lz4</groupId>
+                <artifactId>lz4-java</artifactId>
+                <version>${lz4-java.version}</version>
             </dependency>
             <!-- 导入 BOM，对齐 Spring Boot 管理的基础依赖版本。 @since 1.0.0 -->
             <dependency>

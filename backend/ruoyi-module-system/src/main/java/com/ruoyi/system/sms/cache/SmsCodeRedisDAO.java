@@ -18,11 +18,11 @@ import static com.ruoyi.system.common.constants.RedisKeyConstants.SMS_CODE_VALID
 
 /**
  * 短信验证码的 RedisDAO。
- *
+ * <p>
  * 1. 校验次数：按验证码记录计数，每次校验先预占一次，校验正确时归还、错误时保留，达到上限后该验证码作废；
  *    重新发送会生成新的验证码记录，因此重新计数
  * 2. IP 发送数量：按自然日、自然小时跨手机号累计，达到任一上限后拒绝发送
- *
+ * <p>
  * 次数通过 Lua 脚本原子预占，并发请求不会超过上限。
  *
  * @author HuWillis

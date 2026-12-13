@@ -131,8 +131,8 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */
@@ -174,13 +174,14 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
         // formFields 是 JSON 数组，每个元素本身又是 JSON 字符串；两种表单设计器并存：
         // 字段标识可能是 field 或 key，必填标记可能是数组 ["required"] 或对象 {"required": true}
         for (String fieldStr : fieldStrs) {
-            Map<String, Object> field = JsonUtils.parseMap(fieldStr);
+            Map<String, Object> field = Objects.requireNonNull(
+                    JsonUtils.parseMap(fieldStr), "流程表单字段配置不能为空");
             boolean required = false;
             Object validate = field.get("validate");
-            if (validate instanceof List) {
-                required = ((List<?>) validate).contains("required");
-            } else if (validate instanceof Map) {
-                required = Boolean.TRUE.equals(((Map<?, ?>) validate).get("required"));
+            if (validate instanceof List<?> rules) {
+                required = rules.contains("required");
+            } else if (validate instanceof Map<?, ?> rules) {
+                required = Boolean.TRUE.equals(rules.get("required"));
             }
             if (!required) {
                 continue;
@@ -198,8 +199,8 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */
@@ -352,8 +353,8 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */
@@ -389,8 +390,8 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */

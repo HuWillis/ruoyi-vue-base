@@ -68,7 +68,7 @@ public class BpmTaskCandidateInvoker {
 
     /**
      * 校验流程模型的任务分配规则全部都配置了。
-     *
+     * <p>
      * 目的：如果有规则未配置，会导致流程任务找不到负责人，进而流程无法进行下去！
      *
      * @param bpmnBytes BPMN字节数组
@@ -104,7 +104,7 @@ public class BpmTaskCandidateInvoker {
 
     /**
      * 计算任务的候选人。
-     *
+     * <p>
      * 忽略数据权限，避免因为过滤，导致找不到候选人。
      *
      * @param execution 执行任务
@@ -150,7 +150,7 @@ public class BpmTaskCandidateInvoker {
 
     /**
      * 根据流程活动的配置计算候选用户。
-     *
+     * <p>
      * 忽略数据权限，避免因为过滤，导致找不到候选人。
      *
      * @param bpmnModel BPMN模型
@@ -217,7 +217,7 @@ public class BpmTaskCandidateInvoker {
 
     /**
      * 如果“审批人与发起人相同时”，配置了 SKIP 跳过，则移除发起人。
-     *
+     * <p>
      * 注意：如果只有一个候选人，则不处理，避免无法审批
      *
      * @param assigneeUserIds 当前分配的候选人

@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * 自定义 SQL 注入器。
- *
+ * <p>
  * 在 MyBatis Plus Join 的 {@link MPJSqlInjector} 基础上，将 selectMaps 的结果行替换为 {@link CaseInsensitiveResultMap}，
  * 解决 PostgreSQL、Oracle 等数据库列标签大小写折叠，导致按固定 key 取不到值的问题；
  * 并增加锁定读使用的内置查询 {@link SelectForUpdateMethod}
@@ -40,7 +40,7 @@ public class RuoyiSqlInjector extends MPJSqlInjector {
 
     /**
      * 结果行为 {@link CaseInsensitiveResultMap} 的 selectMaps。
-     *
+     * <p>
      * 仅修改结果类型，SQL 仍由 MyBatis Plus Join 的 {@link SelectMaps} 生成，兼容 MPJ 的 Wrapper
      *
      * @author HuWillis

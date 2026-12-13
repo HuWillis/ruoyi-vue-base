@@ -24,7 +24,7 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
 
     /**
      * id 与 WebSocketSession 映射。
-     *
+     * <p>
      * key：Session 编号
      *
      * @since 1.0.0
@@ -33,7 +33,7 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
 
     /**
      * user 与 WebSocketSession 映射。
-     *
+     * <p>
      * key1：用户类型
      * key2：用户编号
      *

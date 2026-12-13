@@ -19,7 +19,7 @@ public class SocialWxaSubscribeMessageSendReqDTO {
 
     /**
      * 用户编号。
-     *
+     * <p>
      * 关联 MemberUserDO 的 id 编号
      * 关联 AdminUserDO 的 id 编号
      *
@@ -29,7 +29,7 @@ public class SocialWxaSubscribeMessageSendReqDTO {
     private Long userId;
     /**
      * 用户类型。
-     *
+     * <p>
      * 关联 {@link UserTypeEnum}
      *
      * @since 1.0.0
@@ -47,7 +47,7 @@ public class SocialWxaSubscribeMessageSendReqDTO {
 
     /**
      * 点击模板卡片后的跳转页面，仅限本小程序内的页面。
-     *
+     * <p>
      * 支持带参数，（示例 index?foo=bar ）。该字段不填则模板无跳转。
      *
      * @since 1.0.0

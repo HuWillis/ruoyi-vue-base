@@ -16,7 +16,7 @@ public class DataPermissionContextHolder {
 
     /**
      * 使用 List 的原因，可能存在方法的嵌套调用。
-     *
+     * <p>
      * 1. 直接创建子线程时，不继承，使用空 List。避免线程池中懒创建的线程，永久保留创建时的 DataPermission
      * 2. TtlRunnable、TtlCallable 传递时，复制一份 List。避免父子线程共享同一个 List，导致子线程的入栈、出栈影响父线程
      *
@@ -73,7 +73,7 @@ public class DataPermissionContextHolder {
 
     /**
      * 清空上下文。
-     *
+     * <p>
      * 目前仅仅用于单测
      *
      * @since 1.0.0

@@ -27,6 +27,7 @@ import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.MethodParameter;
 import org.springframework.core.ParameterNameDiscoverer;
 import org.springframework.core.ResolvableType;
+import org.springframework.lang.NonNull;
 import org.springframework.lang.Nullable;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.handler.HandlerMethod;
@@ -36,13 +37,13 @@ import static com.ruoyi.framework.web.core.util.WebFrameworkUtils.HEADER_TENANT_
 
 /**
  * 可解析参数并调用目标控制器的处理方法。
- *
+ * <p>
  * argument values resolved from the current HTTP request through a list of
  * {@link HandlerMethodArgumentResolver}.
- *
+ * <p>
  * 针对 rabbitmq-spring 和 kafka-spring，不存在合适的拓展点，可以实现 Consumer 消费前，读取 Header 中的 tenant-id 设置到 {@link TenantContextHolder} 中
  * TODO 芋艿：持续跟进，看看有没新的拓展点
- *
+ * <p>
  * 上游版本记录为 4.0。
  *
  * @author HuWillis
@@ -122,7 +123,7 @@ public class InvocableHandlerMethod extends HandlerMethod {
 
     /**
      * 设置参数名称解析器。
-     *
+     * <p>
      * (e.g. default request attribute name).
      * <p>Default is a {@link org.springframework.core.DefaultParameterNameDiscoverer}.
      *
@@ -197,10 +198,10 @@ public class InvocableHandlerMethod extends HandlerMethod {
 
     /**
      * 获取 MethodArgumentValues 的值。
-     *
+     * <p>
      * argument values and falling back to the configured argument resolvers.
      * <p>The resulting array will be passed into {@link #doInvoke}.
-     *
+     * <p>
      * 上游版本记录为 5.1.2。
      *
      * @param message 消息内容
@@ -346,6 +347,7 @@ public class InvocableHandlerMethod extends HandlerMethod {
          * @since 1.0.0
          */
         @Override
+        @NonNull
         public Class<?> getParameterType() {
             if (this.returnValue != null) {
                 return this.returnValue.getClass();
@@ -362,6 +364,7 @@ public class InvocableHandlerMethod extends HandlerMethod {
          * @since 1.0.0
          */
         @Override
+        @NonNull
         public Type getGenericParameterType() {
             return this.returnType.getType();
         }
@@ -372,6 +375,7 @@ public class InvocableHandlerMethod extends HandlerMethod {
          * @since 1.0.0
          */
         @Override
+        @NonNull
         public AsyncResultMethodParameter clone() {
             return new AsyncResultMethodParameter(this);
         }

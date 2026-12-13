@@ -23,7 +23,7 @@ import java.util.Objects;
 
 /**
  * WebSocketMessageSender 实现类。
- *
+ * <p>
  * local 直接本节点投递；Redis、RocketMQ、Kafka、RabbitMQ 先广播，各节点消费后调用 {@link #send(WebSocketPushMessage)} 投递
  *
  * @author HuWillis
@@ -120,7 +120,7 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
 
     /**
      * 发送消息到本节点的连接。
-     *
+     * <p>
      * local 直接调用；Redis、RocketMQ、Kafka、RabbitMQ 的 Consumer 消费广播消息后调用
      *
      * @param message 消息

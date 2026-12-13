@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 手机验证码持久化对象，映射表 {@code system_sms_code}。
- *
+ * <p>
  * idx_mobile 索引：基于 {@link #mobile} 字段
  *
  * @author HuWillis
@@ -48,7 +48,7 @@ public class SmsCodeDO extends BaseDO {
     private String code;
     /**
      * 发送场景。
-     *
+     * <p>
      * 枚举 {@link SmsCodeDO}
      *
      * @since 1.0.0

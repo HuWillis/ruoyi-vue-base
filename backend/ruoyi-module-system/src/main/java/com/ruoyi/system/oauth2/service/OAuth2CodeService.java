@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * OAuth2.0 授权码服务接口。
- *
+ * <p>
  * 从功能上，和 Spring Security OAuth 的 JdbcAuthorizationCodeServices 的功能，提供授权码的操作
  *
  * @author HuWillis
@@ -16,7 +16,7 @@ public interface OAuth2CodeService {
 
     /**
      * 创建授权码。
-     *
+     * <p>
      * 参考 JdbcAuthorizationCodeServices 的 createAuthorizationCode 方法
      *
      * @param userId 用户编号

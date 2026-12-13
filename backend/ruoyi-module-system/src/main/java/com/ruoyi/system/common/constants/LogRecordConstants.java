@@ -2,7 +2,7 @@ package com.ruoyi.system.common.constants;
 
 /**
  * System 操作日志枚举。
- *
+ * <p>
  * 目的：统一管理，也减少 Service 里各种“复杂”字符串
  *
  * @author HuWillis

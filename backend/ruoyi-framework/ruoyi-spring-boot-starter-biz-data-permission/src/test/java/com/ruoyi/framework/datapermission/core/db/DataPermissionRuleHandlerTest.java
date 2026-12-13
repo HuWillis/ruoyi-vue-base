@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * {@link DataPermissionRuleHandler} 的单元测试
- *
+ * <p>
  * 主要复用了 MyBatis Plus 的 TenantLineInnerInterceptorTest 的单元测试
  * 不过它的单元测试不是很规范，考虑到是复用的，所以暂时不进行修改~
  *
@@ -133,7 +133,7 @@ public class DataPermissionRuleHandlerTest extends BaseMockitoUnitTest {
                 Column column = MyBatisUtils.buildColumn(tableName, tableAlias, COLUMN);
                 ExpressionList<LongValue> values = new ExpressionList<>(new LongValue(10L),
                         new LongValue(20L));
-                return new InExpression(column, new ParenthesedExpressionList((values)));
+                return new InExpression(column, new ParenthesedExpressionList<>(values));
             }
 
         };

@@ -5,9 +5,12 @@ import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.lang.NonNull;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.core.task.SimpleAsyncTaskExecutor;
+
+import java.util.Objects;
 
 /**
  * 异步任务 Configuration。
@@ -35,19 +38,16 @@ public class RuoyiAsyncAutoConfiguration {
              * @since 1.0.0
              */
             @Override
-            @SuppressWarnings("PatternVariableCanBeUsed")
-            public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {
+            public Object postProcessBeforeInitialization(@NonNull Object bean, @NonNull String beanName) throws BeansException {
                 // 处理 ThreadPoolTaskExecutor
-                if (bean instanceof ThreadPoolTaskExecutor) {
-                    ThreadPoolTaskExecutor executor = (ThreadPoolTaskExecutor) bean;
-                    executor.setTaskDecorator(TtlRunnable::get);
+                if (bean instanceof ThreadPoolTaskExecutor executor) {
+                    executor.setTaskDecorator(task -> Objects.requireNonNull(TtlRunnable.get(task)));
                     return executor;
                 }
                 // 处理 SimpleAsyncTaskExecutor
                 // 参考 https://t.zsxq.com/CBoks 增加
-                if (bean instanceof SimpleAsyncTaskExecutor) {
-                    SimpleAsyncTaskExecutor executor = (SimpleAsyncTaskExecutor) bean;
-                    executor.setTaskDecorator(TtlRunnable::get);
+                if (bean instanceof SimpleAsyncTaskExecutor executor) {
+                    executor.setTaskDecorator(task -> Objects.requireNonNull(TtlRunnable.get(task)));
                     return executor;
                 }
                 return bean;

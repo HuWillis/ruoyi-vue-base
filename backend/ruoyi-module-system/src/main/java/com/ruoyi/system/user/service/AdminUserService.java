@@ -188,7 +188,7 @@ public interface AdminUserService {
 
     /**
      * 校验用户列表是否有效。如下情况，视为无效：
-     *
+     * <p>
      * 1. 用户编号不存在
      * 2. 用户被禁用
      *

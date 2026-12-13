@@ -62,7 +62,7 @@ public interface SocialUserService {
 
     /**
      * 获取社交用户。
-     *
+     * <p>
      * 在认证信息不正确的情况下，也会抛出 {@link ServiceException} 业务异常
      *
      * @param userType 用户类型

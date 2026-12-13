@@ -8,7 +8,7 @@ import jakarta.validation.Valid;
 
 /**
  * BPM 消息服务接口。
- *
+ * <p>
  * TODO 芋艿：未来支持消息的可配置；不同的流程，在什么场景下，需要发送什么消息，消息的内容是什么；（这个 todo 还是留着）
  *
  * @author HuWillis

@@ -10,7 +10,7 @@ import lombok.*;
 
 /**
  * 文件内容表，映射表 {@code infra_file_content}。
- *
+ * <p>
  * 专门用于存储 {@link DBFileClient} 的文件内容
  *
  * @author HuWillis
@@ -36,7 +36,7 @@ public class FileContentDO extends BaseDO {
     private Long id;
     /**
      * 配置编号。
-     *
+     * <p>
      * 关联 {@link FileConfigDO#getId()}
      *
      * @since 1.0.0

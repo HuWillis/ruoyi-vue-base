@@ -142,8 +142,8 @@ public class TenantServiceImpl implements TenantService {
 
     /**
      * {@inheritDoc}
-     *
-     * 参见 https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1154 说明。
+     * <p>
+     * 参见 <a href="https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1154">zhijiantianya/ruoyi-vue-pro #1154</a> 说明。
      *
      * @since 1.0.0
      */

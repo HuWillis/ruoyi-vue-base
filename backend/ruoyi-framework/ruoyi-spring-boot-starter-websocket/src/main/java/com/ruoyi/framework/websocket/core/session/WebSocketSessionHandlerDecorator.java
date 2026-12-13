@@ -3,6 +3,7 @@ package com.ruoyi.framework.websocket.core.session;
 import com.ruoyi.framework.security.core.LoginUser;
 import com.ruoyi.framework.websocket.core.util.WebSocketFrameworkUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.lang.NonNull;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.WebSocketSession;
@@ -14,7 +15,7 @@ import java.util.Objects;
 
 /**
  * {@link WebSocketHandler} 的装饰类，实现了以下功能：
- *
+ * <p>
  * 1. {@link WebSocketSession} 连接或关闭时，使用 {@link #sessionManager} 进行管理
  * 2. 封装 {@link WebSocketSession} 支持并发操作
  * 3. 同一用户、同一 clientId 重新连接时，关闭旧连接
@@ -71,7 +72,7 @@ public class WebSocketSessionHandlerDecorator extends WebSocketHandlerDecorator 
      * @since 1.0.0
      */
     @Override
-    public void afterConnectionEstablished(WebSocketSession session) {
+    public void afterConnectionEstablished(@NonNull WebSocketSession session) {
         // 实现 session 支持并发，可参考 https://blog.csdn.net/abu935009066/article/details/131218149
         session = new ConcurrentWebSocketSessionDecorator(session, SEND_TIME_LIMIT, BUFFER_SIZE_LIMIT);
         // 同一 clientId 的旧连接，关闭替换
@@ -86,7 +87,7 @@ public class WebSocketSessionHandlerDecorator extends WebSocketHandlerDecorator 
      * @since 1.0.0
      */
     @Override
-    public void afterConnectionClosed(WebSocketSession session, CloseStatus closeStatus) {
+    public void afterConnectionClosed(@NonNull WebSocketSession session, @NonNull CloseStatus closeStatus) {
         sessionManager.removeSession(session);
     }
 

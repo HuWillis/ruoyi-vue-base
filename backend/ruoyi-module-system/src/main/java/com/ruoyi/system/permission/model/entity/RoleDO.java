@@ -41,7 +41,7 @@ public class RoleDO extends TenantBaseDO {
     private String name;
     /**
      * 角色标识。
-     *
+     * <p>
      * 枚举
      *
      * @since 1.0.0
@@ -55,7 +55,7 @@ public class RoleDO extends TenantBaseDO {
     private Integer sort;
     /**
      * 角色状态。
-     *
+     * <p>
      * 枚举 {@link CommonStatusEnum}
      *
      * @since 1.0.0
@@ -63,7 +63,7 @@ public class RoleDO extends TenantBaseDO {
     private Integer status;
     /**
      * 角色类型。
-     *
+     * <p>
      * 枚举 {@link RoleTypeEnum}
      *
      * @since 1.0.0
@@ -78,7 +78,7 @@ public class RoleDO extends TenantBaseDO {
 
     /**
      * 数据范围。
-     *
+     * <p>
      * 枚举 {@link DataScopeEnum}
      *
      * @since 1.0.0
@@ -86,7 +86,7 @@ public class RoleDO extends TenantBaseDO {
     private Integer dataScope;
     /**
      * 数据范围(指定部门数组)。
-     *
+     * <p>
      * 适用于 {@link #dataScope} 的值为 {@link DataScopeEnum#DEPT_CUSTOM} 时
      *
      * @since 1.0.0

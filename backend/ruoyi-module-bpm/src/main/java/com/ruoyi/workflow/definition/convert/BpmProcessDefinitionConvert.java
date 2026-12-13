@@ -140,7 +140,17 @@ public interface BpmProcessDefinitionConvert {
      * @param to 管理端流程定义
      * @since 1.0.0
      */
-    @Mapping(source = "from.id", target = "to.id", ignore = true)
+    // 扩展表只补充定义配置，保留引擎、部署信息、分类及表单提供的字段。
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "type", ignore = true)
+    @Mapping(target = "version", ignore = true)
+    @Mapping(target = "name", ignore = true)
+    @Mapping(target = "key", ignore = true)
+    @Mapping(target = "categoryName", ignore = true)
+    @Mapping(target = "formName", ignore = true)
+    @Mapping(target = "suspensionState", ignore = true)
+    @Mapping(target = "deploymentTime", ignore = true)
+    @Mapping(target = "bpmnXml", ignore = true)
     void copyTo(BpmProcessDefinitionInfoDO from, @MappingTarget BpmProcessDefinitionRespVO to);
 
 }

@@ -29,7 +29,7 @@ public class SecurityProperties {
     private String tokenHeader = "Authorization";
     /**
      * HTTP 请求时，访问令牌的请求参数。
-     *
+     * <p>
      * 初始目的：解决 WebSocket 无法通过 header 传参，只能通过 token 参数拼接
      *
      * @since 1.0.0
@@ -46,7 +46,7 @@ public class SecurityProperties {
     private Boolean mockEnable = false;
     /**
      * mock 模式的密钥。
-     *
+     * <p>
      * 一定要配置密钥，保证安全性
      *
      * @since 1.0.0

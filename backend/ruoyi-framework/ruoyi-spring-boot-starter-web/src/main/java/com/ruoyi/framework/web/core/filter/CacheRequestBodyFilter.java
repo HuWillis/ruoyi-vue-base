@@ -2,6 +2,7 @@ package com.ruoyi.framework.web.core.filter;
 
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.framework.web.core.util.ServletUtils;
+import org.springframework.lang.NonNull;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;
@@ -20,7 +21,7 @@ public class CacheRequestBodyFilter extends OncePerRequestFilter {
 
     /**
      * 需要排除的 URI。
-     *
+     * <p>
      * 1. 排除 Spring Boot Admin 相关请求，避免客户端连接中断导致的异常。
      *    例如说：<a href="https://github.com/YunaiV/ruoyi-vue-pro/issues/795">795 ISSUE</a>
      *
@@ -34,7 +35,9 @@ public class CacheRequestBodyFilter extends OncePerRequestFilter {
      * @since 1.0.0
      */
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+    protected void doFilterInternal(@NonNull HttpServletRequest request,
+                                    @NonNull HttpServletResponse response,
+                                    @NonNull FilterChain filterChain)
             throws IOException, ServletException {
         filterChain.doFilter(new CacheRequestBodyWrapper(request), response);
     }

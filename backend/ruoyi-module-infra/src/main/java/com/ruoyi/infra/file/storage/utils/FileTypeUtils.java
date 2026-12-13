@@ -35,7 +35,7 @@ public class FileTypeUtils {
 
     /**
      * 通过文件流探测类型时，最多读取的文件头部字节数。
-     *
+     * <p>
      * 目的：探测只缓冲有限的头部，避免大文件整体读入内存
      *
      * @since 1.0.0
@@ -110,7 +110,7 @@ public class FileTypeUtils {
 
     /**
      * 按内容和文件名识别，失败时只按文件名识别。
-     *
+     * <p>
      * 例如说：Tika 4 的 Detector 接口与 classpath 上旧的 {@code org.gagravarr.tika.OggDetector} 不兼容，
      * 识别时抛出 AbstractMethodError（LinkageError），会把正常的文件上传、下载打成 500
      *
@@ -146,7 +146,7 @@ public class FileTypeUtils {
 
     /**
      * 根据 mineType 获取文件后缀。
-     *
+     * <p>
      * 注意：如果获取不到，或者发生异常，都返回 null
      *
      * @param mineType 类型
@@ -204,7 +204,7 @@ public class FileTypeUtils {
 
     /**
      * 返回附件，边读边写，不把整个文件读入内存。
-     *
+     * <p>
      * 注意：流式输出不设置 Content-Length 和 Accept-Ranges：真实长度未知时不能凭空声明，且不支持 Range 分段请求，
      * 带 Range 的请求仍返回完整内容
      *
@@ -291,7 +291,7 @@ public class FileTypeUtils {
 
     /**
      * 判断是否是可携带脚本的类型，例如 SVG、HTML、XHTML、XML，同源直接打开时会执行其中的脚本。
-     *
+     * <p>
      * 注意：Office 的 openxmlformats 类型以 document、sheet 等结尾，不属于此类
      *
      * @param mineType 类型

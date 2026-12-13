@@ -172,7 +172,7 @@ public class AdminAuthController {
 
     /**
      * 获取登录用户的权限信息。
-     *
+     * <p>
      * 忽略数据权限，避免因为过滤，导致无法查询用户。
      *
      * @return 登录用户的权限信息

@@ -200,7 +200,7 @@ public class JsonUtils {
 
     /**
      * 将字符串解析成指定类型的对象。
-     *
+     * <p>
      * 使用 {@link #parseObject(String, Class)} 时，在@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS) 的场景下，
      * 如果 text 没有 class 属性，则会报错。此时，使用这个方法，可以解决。
      *
@@ -285,7 +285,7 @@ public class JsonUtils {
             return null;
         }
         try {
-            return objectMapper.readValue(text, new TypeReference<Map<String, Object>>() {});
+            return objectMapper.readValue(text, new TypeReference<>() {});
         } catch (JacksonException e) {
             return null;
         }

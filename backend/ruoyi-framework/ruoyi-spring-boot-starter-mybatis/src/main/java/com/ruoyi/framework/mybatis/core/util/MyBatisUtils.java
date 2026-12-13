@@ -114,7 +114,7 @@ public class MyBatisUtils {
      * @since 1.0.0
      */
     public static <T> Page<T> buildPage(long offset, long size, boolean searchCount) {
-        return new Page<T>(1, size, searchCount) {
+        return new Page<>(1, size, searchCount) {
 
             /**
              * {@inheritDoc}
@@ -229,7 +229,7 @@ public class MyBatisUtils {
 
     /**
      * 将拦截器添加到链中。
-     *
+     * <p>
      * 由于 MybatisPlusInterceptor 不支持添加拦截器，所以只能全量设置
      *
      * @param interceptor 链
@@ -302,7 +302,7 @@ public class MyBatisUtils {
 
     /**
      * 跨数据库的 find_in_set 实现，适用于同一字段匹配多个参数的场景。
-     *
+     * <p>
      * 每个参数生成一个 find_in_set 条件，并使用 OR 连接。
      *
      * @param columnName 字段名称
@@ -379,7 +379,7 @@ public class MyBatisUtils {
 
     /**
      * 将驼峰命名转换为下划线命名。
-     *
+     * <p>
      * 使用场景：
      * 1. <a href="https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1357/files">fix:修复"商品统计聚合函数的别名与排序字段不符"导致的 SQL 异常</a>
      *

@@ -40,7 +40,7 @@ public class JobDO extends BaseDO {
     private String name;
     /**
      * 任务状态。
-     *
+     * <p>
      * 枚举 {@link JobStatusEnum}
      *
      * @since 1.0.0
@@ -68,7 +68,7 @@ public class JobDO extends BaseDO {
     // ========== 重试相关字段 ==========
     /**
      * 重试次数。
-     *
+     * <p>
      * 如果不重试，则设置为 0
      *
      * @since 1.0.0
@@ -76,7 +76,7 @@ public class JobDO extends BaseDO {
     private Integer retryCount;
     /**
      * 重试间隔，单位：毫秒。
-     *
+     * <p>
      * 如果没有间隔，则设置为 0
      *
      * @since 1.0.0
@@ -86,9 +86,9 @@ public class JobDO extends BaseDO {
     // ========== 监控相关字段 ==========
     /**
      * 监控超时时间，单位：毫秒。
-     *
+     * <p>
      * 为空时，表示不监控
-     *
+     * <p>
      * 注意，这里的超时的目的，不是进行任务的取消，而是告警任务的执行时间过长
      *
      * @since 1.0.0

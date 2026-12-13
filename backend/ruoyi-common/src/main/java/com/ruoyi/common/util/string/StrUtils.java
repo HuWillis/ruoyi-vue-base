@@ -34,9 +34,9 @@ public class StrUtils {
 
     /**
      * 给定字符串是否以任何一个字符串开始。
-     *
+     * <p>
      * 给定字符串和数组为空都返回 false
-     *
+     * <p>
      * 上游版本记录为 3.0.6。
      *
      * @param str 给定字符串
@@ -126,7 +126,7 @@ public class StrUtils {
 
     /**
      * 姓名脱敏：去除首尾空白后保留首字，其余每个字替换为 *；单字姓名为首字加 *。
-     *
+     * <p>
      * 例：「张三」→ "张*"、「欧阳娜娜」→ "欧***"、「张」→ "张*"
      *
      * @param name 姓名
@@ -146,10 +146,10 @@ public class StrUtils {
 
     /**
      * 转小写拼音，字之间以空格分隔，便于调用方按需拼接 / 取首字母 / 拼音搜索。
-     *
+     * <p>
      * 例：「老张」→ "lao zhang"、「ZhangSan」→ "zhangsan"
      * 英文 / 数字 / 符号原样返回，空值返回 null
-     *
+     * <p>
      * 注意：底层依赖 hutool-extra 的 {@link PinyinUtil}，需要业务模块自行引入拼音引擎依赖
      * （pinyin4j / TinyPinyin / Bopomofo4j 任选其一），否则运行时会抛 NoClassDefFoundError
      *
@@ -166,7 +166,7 @@ public class StrUtils {
 
     /**
      * 拼接方法的参数。
-     *
+     * <p>
      * 特殊：排除一些无法序列化的参数，如 ServletRequest、ServletResponse、MultipartFile
      *
      * @param joinPoint 连接点

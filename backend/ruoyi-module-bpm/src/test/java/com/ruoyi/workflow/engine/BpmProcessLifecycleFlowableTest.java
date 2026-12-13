@@ -37,7 +37,6 @@ import java.util.Set;
 
 import static com.ruoyi.workflow.engine.enums.BpmnModelConstants.START_USER_NODE_ID;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
@@ -377,7 +376,7 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
         // 断言：BPMN 中的 DELEGATE_EXPRESSION，与组件扫描的默认 Bean 名称一致，不受包路径影响
         String beanName = AnnotationBeanNameGenerator.INSTANCE.generateBeanName(
                 new AnnotatedGenericBeanDefinition(BpmCallActivityListener.class), new SimpleBeanDefinitionRegistry());
-        assertEquals("${" + beanName + "}", BpmCallActivityListener.DELEGATE_EXPRESSION);
+        assertEquals(BpmCallActivityListener.DELEGATE_EXPRESSION, "${" + beanName + "}");
     }
 
 }

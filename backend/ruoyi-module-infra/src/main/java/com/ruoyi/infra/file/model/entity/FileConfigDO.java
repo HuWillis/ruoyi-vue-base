@@ -52,7 +52,7 @@ public class FileConfigDO extends BaseDO {
     private String name;
     /**
      * 存储器。
-     *
+     * <p>
      * 枚举 {@link FileStorageEnum}
      *
      * @since 1.0.0
@@ -66,7 +66,7 @@ public class FileConfigDO extends BaseDO {
     private String remark;
     /**
      * 是否为主配置。
-     *
+     * <p>
      * 由于我们可以配置多个文件配置，默认情况下，使用主配置进行文件的上传
      *
      * @since 1.0.0
@@ -124,7 +124,7 @@ public class FileConfigDO extends BaseDO {
             }
 
             // 兼容老版本的包路径
-            Map<String, Object> values = JsonUtils.parseObjectQuietly(json, new TypeReference<Map<String, Object>>() {});
+            Map<String, Object> values = JsonUtils.parseObjectQuietly(json, new TypeReference<>() {});
             Object type = values != null ? values.get("@class") : null;
             if (!(type instanceof String)) {
                 throw new IllegalArgumentException("缺少 FileClientConfig 类型");

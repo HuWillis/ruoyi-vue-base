@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * OAuth2 批准持久化对象，映射表 {@code system_oauth2_approve}。
- *
+ * <p>
  * 用户在 sso.vue 界面时，记录接受的 scope 列表
  *
  * @author HuWillis
@@ -39,7 +39,7 @@ public class OAuth2ApproveDO extends BaseDO {
     private Long userId;
     /**
      * 用户类型。
-     *
+     * <p>
      * 枚举 {@link UserTypeEnum}
      *
      * @since 1.0.0
@@ -47,7 +47,7 @@ public class OAuth2ApproveDO extends BaseDO {
     private Integer userType;
     /**
      * 客户端编号。
-     *
+     * <p>
      * 关联 {@link OAuth2ClientDO#getId()}
      *
      * @since 1.0.0
@@ -61,7 +61,7 @@ public class OAuth2ApproveDO extends BaseDO {
     private String scope;
     /**
      * 是否接受。
-     *
+     * <p>
      * true - 接受
      * false - 拒绝
      *

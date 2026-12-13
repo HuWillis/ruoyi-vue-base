@@ -68,12 +68,12 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
     private S3Presigner presigner;
     // DONE @AI：presigner、presignDomain 可以融合么？（presignDomain 在创建 presigner 时一起算出，去掉单独的常量、方法）
     /**
-     * 预签名 URL 的 Domain，例如 https://bucket.oss-cn-beijing.aliyuncs.com。
-     *
+     * 预签名 URL 的 Domain，例如 {@code https://bucket.oss-cn-beijing.aliyuncs.com}。
+     * <p>
      * 为什么需要：阿里云 OSS、七牛云配置自定义域名后，domain 是自定义域名，但 presigner 只能用服务商的 endpoint 签名，
      * 所以私有访问返回的预签名 URL 是服务商的域名，与 domain 不同。业务把这个 URL 入库后，再调用 {@link #presignGetUrl(String, Integer)}
      * 重新签名时，要靠它识别出 URL 并还原对象名；否则会把整个 URL 当作对象名，签出一个不存在的文件
-     *
+     * <p>
      * 怎么得到：创建 presigner 时，对任意对象名本地签名一次（不访问存储），去掉对象名、签名参数，剩下的就是 Domain。
      * 这样与 SDK 实际生成的 URL 完全一致，不用自己按虚拟主机、路径风格拼接
      *
@@ -343,7 +343,7 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
 
     /**
      * 解析 AWS 区域。
-     *
+     * <p>
      * 优先级：配置的 region > 从 endpoint 解析的 region > 默认值 us-east-1
      *
      * @return 区域字符串

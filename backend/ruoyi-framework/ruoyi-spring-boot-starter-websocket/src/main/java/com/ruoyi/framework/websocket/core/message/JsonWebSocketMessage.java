@@ -16,7 +16,7 @@ public class JsonWebSocketMessage implements Serializable {
 
     /**
      * 消息类型。
-     *
+     * <p>
      * 目的：用于分发到对应的 {@link WebSocketMessageListener} 实现类
      *
      * @since 1.0.0
@@ -24,7 +24,7 @@ public class JsonWebSocketMessage implements Serializable {
     private String type;
     /**
      * 消息内容。
-     *
+     * <p>
      * 要求 JSON 对象
      *
      * @since 1.0.0

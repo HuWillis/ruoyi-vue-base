@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * SSE 事件帧编码器。
- *
+ * <p>
  * 1. 业务事件：id: {eventId}、event: {messageType}、data: {type, content, eventId, timestamp}，data 与 WebSocket 的 {type, content} 兼容
  * 2. 连接事件：retry: {retryInterval}、event: connected、data: {connectionId, heartbeatInterval, serverTime}
  * 3. 关闭事件：event: close、data: {reason, reconnect, message}

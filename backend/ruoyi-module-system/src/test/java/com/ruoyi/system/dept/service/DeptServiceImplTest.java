@@ -31,8 +31,6 @@ import static com.ruoyi.framework.test.core.util.RandomUtils.*;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static java.util.Collections.singletonList;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
@@ -460,7 +458,7 @@ public class DeptServiceImplTest extends BaseDbUnitTest {
         Long id = dept1.getParentId();
 
         List<DeptDO> result = deptService.getChildDeptList(id);
-        assertEquals(result.size(), 2);
+        assertEquals(2, result.size());
         assertPojoEquals(dept1, result.get(0));
         assertPojoEquals(dept1a, result.get(1));
     }
@@ -485,7 +483,7 @@ public class DeptServiceImplTest extends BaseDbUnitTest {
         Long id = dept1.getParentId();
 
         Set<Long> result = deptService.getChildDeptIdListFromCache(id);
-        assertEquals(result.size(), 2);
+        assertEquals(2, result.size());
         assertTrue(result.contains(dept1.getId()));
         assertTrue(result.contains(dept1a.getId()));
     }

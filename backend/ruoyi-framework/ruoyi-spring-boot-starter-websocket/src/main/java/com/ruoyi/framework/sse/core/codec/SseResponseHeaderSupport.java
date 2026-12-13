@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * SSE 响应头，避免代理（例如 Nginx）缓冲或压缩事件流。
- *
+ * <p>
  * 1. Content-Type: text/event-stream;charset=UTF-8
  * 2. Cache-Control: no-cache, no-transform
  * 3. X-Accel-Buffering: no

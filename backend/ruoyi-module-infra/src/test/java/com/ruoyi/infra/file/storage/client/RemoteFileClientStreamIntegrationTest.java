@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 远程文件客户端文件流读写的集成测试。
- *
+ * <p>
  * 通过 {@code -Dinfra.file.integration=true} 开启，复用以下 FTP、SFTP 和 S3 测试服务
  *
  * <pre>{@code

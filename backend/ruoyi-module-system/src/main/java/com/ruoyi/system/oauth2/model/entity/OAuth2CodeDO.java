@@ -44,7 +44,7 @@ public class OAuth2CodeDO extends BaseDO {
     private Long userId;
     /**
      * 用户类型。
-     *
+     * <p>
      * 枚举 {@link UserTypeEnum}
      *
      * @since 1.0.0
@@ -52,7 +52,7 @@ public class OAuth2CodeDO extends BaseDO {
     private Integer userType;
     /**
      * 客户端编号。
-     *
+     * <p>
      * 关联 {@link OAuth2ClientDO#getClientId()}
      *
      * @since 1.0.0

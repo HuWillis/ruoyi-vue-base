@@ -48,7 +48,7 @@ public class SmsCodeProperties {
     private Integer sendMaximumQuantityPerIpPerDay = 20;
     /**
      * 每个 IP 每小时发送最大数量，跨手机号累计，按自然小时计算，默认值为 10。
-     *
+     * <p>
      * 默认为每日数量的一半，避免短时间内耗尽当日额度
      *
      * @since 1.0.0

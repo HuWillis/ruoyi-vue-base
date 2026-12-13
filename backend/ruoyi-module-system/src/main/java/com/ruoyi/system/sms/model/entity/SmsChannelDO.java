@@ -12,7 +12,7 @@ import lombok.ToString;
 
 /**
  * 短信渠道持久化对象，映射表 {@code system_sms_channel}。
- *
+ * <p>
  * 上游版本记录为 2021-01-25。
  *
  * @author HuWillis
@@ -40,7 +40,7 @@ public class SmsChannelDO extends BaseDO {
     private String signature;
     /**
      * 渠道编码。
-     *
+     * <p>
      * 枚举 {@link SmsChannelEnum}
      *
      * @since 1.0.0
@@ -48,7 +48,7 @@ public class SmsChannelDO extends BaseDO {
     private String code;
     /**
      * 启用状态。
-     *
+     * <p>
      * 枚举 {@link CommonStatusEnum}
      *
      * @since 1.0.0

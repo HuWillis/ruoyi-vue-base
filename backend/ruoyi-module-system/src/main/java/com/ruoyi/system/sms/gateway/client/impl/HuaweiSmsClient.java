@@ -29,7 +29,7 @@ import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
  * 华为短信客户端的实现类。
- *
+ * <p>
  * 上游版本记录为 2024/6/02 11:55。
  *
  * @author HuWillis
@@ -79,9 +79,9 @@ public class HuaweiSmsClient extends AbstractSmsClient {
 
     /**
      * 参数校验华为云的 sender 通道号。
-     *
+     * <p>
      * 原因是：验华为云发放短信的时候，需要额外的参数 sender
-     *
+     * <p>
      * 解决方案：考虑到不破坏原有的 apiKey + apiSecret 的结构，所以将 secretId 拼接到 apiKey 字段中，格式为 "secretId sdkAppId"。
      *
      * @param properties 配置
@@ -150,7 +150,7 @@ public class HuaweiSmsClient extends AbstractSmsClient {
      * @param method 请求 Method
      * @param requestBody 请求 Body
      * @return 请求结果
-     * @see <a href="认证鉴权">https://support.huaweicloud.com/api-msgsms/sms_05_0046.html</a>
+     * @see <a href="https://support.huaweicloud.com/api-msgsms/sms_05_0046.html">认证鉴权</a>
      * @since 1.0.0
      */
     private JSONObject request(String uri, String method, String requestBody) {

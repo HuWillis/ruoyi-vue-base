@@ -2,7 +2,6 @@ package com.ruoyi.workflow.task.service;
 
 import com.ruoyi.workflow.instance.service.BpmProcessInstanceCopyService;
 import com.ruoyi.workflow.instance.service.BpmProcessInstanceQueryService;
-import com.ruoyi.workflow.instance.service.BpmProcessInstanceQueryServiceImpl;
 import com.ruoyi.workflow.instance.service.BpmProcessInstanceUpdateService;
 
 import cn.hutool.core.collection.CollUtil;
@@ -231,8 +230,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */
@@ -615,8 +614,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */
@@ -778,8 +777,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */
@@ -916,8 +915,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */
@@ -1256,8 +1255,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */
@@ -1303,8 +1302,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */
@@ -1341,8 +1340,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */
@@ -1387,8 +1386,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */
@@ -1509,8 +1508,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */
@@ -1562,8 +1561,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * {@inheritDoc}
-     *
-     * 关闭数据权限，避免查询不到用户数据。相关案例：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA。
+     * <p>
+     * 关闭数据权限，避免查询不到用户数据。相关案例：<a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ID1UYA">zhijiantianya/yudao-cloud #ID1UYA</a>。
      *
      * @since 1.0.0
      */
@@ -1811,7 +1810,7 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
             /**
              * 特殊情况：部分情况下，TransactionSynchronizationManager 注册 afterCommit 监听时，不会被调用，但是 afterCompletion 可以。
-             *
+             * <p>
              * 例如说：第一个 task 就是配置【自动通过】或者【自动拒绝】时
              * 参见 <a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/IB7V7Q">issue</a> 反馈
              *
@@ -1888,7 +1887,7 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * 忽略数据权限，避免因为过滤，导致找不到候选人。
      *
      * @since 1.0.0
@@ -1901,7 +1900,7 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
             /**
              * 特殊情况：部分情况下，TransactionSynchronizationManager 注册 afterCommit 监听时，不会被调用，但是 afterCompletion 可以。
-             *
+             * <p>
              * 例如说：第一个 task 就是配置【自动通过】或者【自动拒绝】时
              * 参见 <a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/IB7V7Q">issue</a> 反馈
              *

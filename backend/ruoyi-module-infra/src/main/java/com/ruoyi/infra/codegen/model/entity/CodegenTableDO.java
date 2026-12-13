@@ -34,7 +34,7 @@ public class CodegenTableDO extends BaseDO {
 
     /**
      * 数据源编号。
-     *
+     * <p>
      * 关联 {@link DataSourceConfigDO#getId()}
      *
      * @since 1.0.0
@@ -42,7 +42,7 @@ public class CodegenTableDO extends BaseDO {
     private Long dataSourceConfigId;
     /**
      * 生成场景。
-     *
+     * <p>
      * 枚举 {@link CodegenSceneEnum}
      *
      * @since 1.0.0
@@ -53,7 +53,7 @@ public class CodegenTableDO extends BaseDO {
 
     /**
      * 表名称。
-     *
+     * <p>
      * 关联 {@link TableInfo#getName()}
      *
      * @since 1.0.0
@@ -61,7 +61,7 @@ public class CodegenTableDO extends BaseDO {
     private String tableName;
     /**
      * 表描述。
-     *
+     * <p>
      * 关联 {@link TableInfo#getComment()}
      *
      * @since 1.0.0
@@ -78,7 +78,7 @@ public class CodegenTableDO extends BaseDO {
 
     /**
      * 模块名，即一级目录。
-     *
+     * <p>
      * 例如，system、infra、tool 等等
      *
      * @since 1.0.0
@@ -86,7 +86,7 @@ public class CodegenTableDO extends BaseDO {
     private String moduleName;
     /**
      * 业务名，即二级目录。
-     *
+     * <p>
      * 例如，user、permission、dict 等等
      *
      * @since 1.0.0
@@ -94,7 +94,7 @@ public class CodegenTableDO extends BaseDO {
     private String businessName;
     /**
      * 类名称（首字母大写）
-     *
+     * <p>
      * 例如，SysUser、SysMenu、SysDictData 等等
      *
      * @since 1.0.0
@@ -117,7 +117,7 @@ public class CodegenTableDO extends BaseDO {
 
     /**
      * 模板类型。
-     *
+     * <p>
      * 枚举 {@link CodegenTemplateTypeEnum}
      *
      * @since 1.0.0
@@ -125,7 +125,7 @@ public class CodegenTableDO extends BaseDO {
     private Integer templateType;
     /**
      * 代码生成的前端类型。
-     *
+     * <p>
      * 枚举 {@link CodegenFrontTypeEnum}
      *
      * @since 1.0.0
@@ -136,7 +136,7 @@ public class CodegenTableDO extends BaseDO {
 
     /**
      * 父菜单编号。
-     *
+     * <p>
      * 关联 MenuDO 的 id 属性
      *
      * @since 1.0.0
@@ -147,7 +147,7 @@ public class CodegenTableDO extends BaseDO {
 
     /**
      * 主表的编号。
-     *
+     * <p>
      * 关联 {@link CodegenTableDO#getId()}
      *
      * @since 1.0.0
@@ -155,7 +155,7 @@ public class CodegenTableDO extends BaseDO {
     private Long masterTableId;
     /**
      * 【自己】子表关联主表的字段编号。
-     *
+     * <p>
      * 关联 {@link CodegenColumnDO#getId()}
      *
      * @since 1.0.0
@@ -163,7 +163,7 @@ public class CodegenTableDO extends BaseDO {
     private Long subJoinColumnId;
     /**
      * 主表与子表是否一对多。
-     *
+     * <p>
      * true：一对多
      * false：一对一
      *
@@ -175,7 +175,7 @@ public class CodegenTableDO extends BaseDO {
 
     /**
      * 树表的父字段编号。
-     *
+     * <p>
      * 关联 {@link CodegenColumnDO#getId()}
      *
      * @since 1.0.0
@@ -183,9 +183,9 @@ public class CodegenTableDO extends BaseDO {
     private Long treeParentColumnId;
     /**
      * 树表的名字字段编号。
-     *
+     * <p>
      * 名字的用途：新增或修改时，select 框展示的字段
-     *
+     * <p>
      * 关联 {@link CodegenColumnDO#getId()}
      *
      * @since 1.0.0

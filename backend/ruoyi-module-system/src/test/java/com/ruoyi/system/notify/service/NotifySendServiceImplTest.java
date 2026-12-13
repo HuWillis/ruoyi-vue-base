@@ -21,7 +21,6 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.NOTIFY_SEND_T
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.NOTIFY_TEMPLATE_NOT_EXISTS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**

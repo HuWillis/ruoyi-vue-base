@@ -129,7 +129,7 @@ public interface ${table.className}Mapper extends BaseMapperX<${table.className}
 #if ($codegenHelper.hasCollectionListCondition($columns))
     /**
      * 构建集合字段“包含该元素”的查询条件
-     *
+     * <p>
      * 集合字段通过 JacksonTypeHandler 存储为 JSON 数组字符串，例如说 ["a","b"]、[1,2]，所以按照元素的边界匹配
      *
      * @since 1.0.0

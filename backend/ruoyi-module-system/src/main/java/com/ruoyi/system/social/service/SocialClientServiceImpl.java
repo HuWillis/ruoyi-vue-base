@@ -55,6 +55,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -81,7 +82,7 @@ public class SocialClientServiceImpl implements SocialClientService {
 
     /**
      * 小程序码要打开的小程序版本。
-     *
+     * <p>
      * 1. release：正式版
      * 2. trial：体验版
      * 3. developer：开发版
@@ -92,7 +93,7 @@ public class SocialClientServiceImpl implements SocialClientService {
     public String envVersion;
     /**
      * 订阅消息跳转小程序类型。
-     *
+     * <p>
      * 1. developer：开发版
      * 2. trial：体验版
      * 3. formal：正式版
@@ -135,17 +136,17 @@ public class SocialClientServiceImpl implements SocialClientService {
     private StringRedisTemplate stringRedisTemplate; // WxMpService 需要使用到，所以在 Service 注入了它
     /**
      * 缓存 WxMpService 对象。
-     *
+     * <p>
      * key：使用微信公众号的 appId + secret 拼接，即 {@link SocialClientDO} 的 clientId 和 clientSecret 属性。
      * 为什么 key 使用这种格式？因为 {@link SocialClientDO} 在管理后台可以变更，通过这个 key 存储它的单例。
-     *
+     * <p>
      * 为什么要做 WxMpService 缓存？因为 WxMpService 构建成本比较大，所以尽量保证它是单例。
      *
      * @since 1.0.0
      */
     private final LoadingCache<String, WxMpService> wxMpServiceCache = CacheUtils.buildAsyncReloadingCache(
             Duration.ofSeconds(10L),
-            new CacheLoader<String, WxMpService>() {
+            new CacheLoader<>() {
 
                 /**
                  * {@inheritDoc}
@@ -153,7 +154,8 @@ public class SocialClientServiceImpl implements SocialClientService {
                  * @since 1.0.0
                  */
                 @Override
-                public WxMpService load(String key) {
+                @NonNull
+                public WxMpService load(@NonNull String key) {
                     String[] keys = key.split(":");
                     return buildWxMpService(keys[0], keys[1]);
                 }
@@ -176,14 +178,14 @@ public class SocialClientServiceImpl implements SocialClientService {
     private WxMaProperties wxMaProperties;
     /**
      * 缓存 WxMaService 对象。
-     *
+     * <p>
      * 说明同 {@link #wxMpServiceCache} 变量
      *
      * @since 1.0.0
      */
     private final LoadingCache<String, WxMaService> wxMaServiceCache = CacheUtils.buildAsyncReloadingCache(
             Duration.ofSeconds(10L),
-            new CacheLoader<String, WxMaService>() {
+            new CacheLoader<>() {
 
                 /**
                  * {@inheritDoc}
@@ -191,7 +193,8 @@ public class SocialClientServiceImpl implements SocialClientService {
                  * @since 1.0.0
                  */
                 @Override
-                public WxMaService load(String key) {
+                @NonNull
+                public WxMaService load(@NonNull String key) {
                     String[] keys = key.split(":");
                     return buildWxMaService(keys[0], keys[1]);
                 }
@@ -288,7 +291,7 @@ public class SocialClientServiceImpl implements SocialClientService {
 
     /**
      * 合并社交平台的有效授权配置。
-     *
+     * <p>
      * 以配置文件中的全局配置为基础并复制一份，不修改共享的全局配置；
      * 社交应用启用时，覆盖 clientId、clientSecret，以及非空的 agentId；未启用时使用全局配置
      *
@@ -353,7 +356,7 @@ public class SocialClientServiceImpl implements SocialClientService {
 
     /**
      * 构建 AuthRequest 对象，支持多租户配置。
-     *
+     * <p>
      * 先合并全局配置和启用的社交应用配置，再构造 AuthRequest：构造时即校验凭据和回调地址
      *
      * @param socialType 社交类型
@@ -667,8 +670,8 @@ public class SocialClientServiceImpl implements SocialClientService {
 
     /**
      * 校验社交应用是否重复，需要保证 userType + socialType 唯一。
-     *
-     * 原因是，不同端（userType）选择某个社交登录（socialType）时，需要通过 {@link #buildAuthRequest(Integer, Integer)} 构建对应的请求
+     * <p>
+     * 原因是，不同端（userType）选择某个社交登录（socialType）时，需要通过 {@link #buildAuthRequest(Integer, Integer, String)} 构建对应的请求
      *
      * @param id 编号
      * @param userType 用户类型

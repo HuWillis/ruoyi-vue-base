@@ -75,7 +75,7 @@ public class FileServiceImpl implements FileService {
 
     /**
      * 允许上传的二进制文件后缀，例如 IoT OTA 固件的 .bin。
-     *
+     * <p>
      * 为什么不直接放行 application/octet-stream？它也是所有未知后缀、未知内容的识别结果，放行后等于不限制类型。
      * 所以只放行这里的后缀，并且上传内容也必须识别为 application/octet-stream（不能是可执行文件、脚本、HTML 等）
      *
@@ -85,7 +85,7 @@ public class FileServiceImpl implements FileService {
 
     /**
      * 上传文件的前缀，是否包含日期（yyyyMMdd）
-     *
+     * <p>
      * 目的：按照日期，进行分目录
      *
      * @since 1.0.0
@@ -93,7 +93,7 @@ public class FileServiceImpl implements FileService {
     static boolean PATH_PREFIX_DATE_ENABLE = true;
     /**
      * 上传文件的后缀，是否启用。
-     *
+     * <p>
      * 算法：当前时间戳（毫秒）+ 5 位随机数；目的是保证文件的唯一性，避免覆盖
      * 定制：可按需调整成 UUID、或者其他方式
      *
@@ -102,7 +102,7 @@ public class FileServiceImpl implements FileService {
     static boolean PATH_SUFFIX_TIMESTAMP_ENABLE = false;
     /**
      * 后缀是否作为上级目录。
-     *
+     * <p>
      * true：{@code yyyyMMdd/<后缀>/原文件名.ext}；保留原文件名
      * false：{@code yyyyMMdd/原文件名_<后缀>.ext}；后缀拼到文件名
      *

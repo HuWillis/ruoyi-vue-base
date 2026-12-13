@@ -62,7 +62,7 @@ public class FtpFileClientConfig implements FileClientConfig {
     private String password;
     /**
      * 连接模式。
-     *
+     * <p>
      * 使用 {@link  cn.hutool.extra.ftp.FtpMode} 对应的字符串
      *
      * @since 1.0.0

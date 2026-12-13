@@ -11,6 +11,7 @@ import com.ruoyi.infra.codegen.model.entity.CodegenTableDO;
 import com.baomidou.mybatisplus.generator.config.po.TableField;
 import com.baomidou.mybatisplus.generator.config.po.TableInfo;
 import org.apache.ibatis.type.JdbcType;
+import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
@@ -39,12 +40,13 @@ public interface CodegenConvert {
     // ========== TableInfo 相关 ==========
 
     /**
-     * 转换源对象并映射目标字段。
+     * 只读取数据库元数据中的表名和表注释，生成选项由业务层初始化。
      *
      * @param bean 目标实例
      * @return 代码生成 table 表定义
      * @since 1.0.0
      */
+    @BeanMapping(ignoreByDefault = true)
     @Mappings({
             @Mapping(source = "name", target = "tableName"),
             @Mapping(source = "comment", target = "tableComment"),
@@ -61,12 +63,13 @@ public interface CodegenConvert {
     List<CodegenColumnDO> convertList(List<TableField> list);
 
     /**
-     * 转换源对象并映射目标字段。
+     * 只映射列元数据，保留生成器对控件和查询条件的默认设置。
      *
      * @param bean 目标实例
      * @return 代码生成 column 字段定义
      * @since 1.0.0
      */
+    @BeanMapping(ignoreByDefault = true)
     @Mappings({
             @Mapping(source = "name", target = "columnName"),
             @Mapping(source = "metaInfo.jdbcType", target = "dataType", qualifiedByName = "getDataType"),

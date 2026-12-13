@@ -49,8 +49,9 @@ import java.util.stream.Collectors;
  * <p>
  * AuthRequest工厂类
  * </p>
+ * <p>
+ * 创建时间为 2019-07-22 14:21。
  *
- * @date Created in 2019-07-22 14:21
  * @author HuWillis
  * @since 1.0.0
  */
@@ -159,7 +160,7 @@ public class AuthRequestFactory {
 
             if (requestClass != null) {
                 // 反射获取 Request 对象，所以必须实现 2 个参数的构造方法
-                return ReflectUtil.newInstance(requestClass, (AuthConfig) extendRequestConfig, authStateCache);
+                return ReflectUtil.newInstance(requestClass, extendRequestConfig, authStateCache);
             }
         }
 

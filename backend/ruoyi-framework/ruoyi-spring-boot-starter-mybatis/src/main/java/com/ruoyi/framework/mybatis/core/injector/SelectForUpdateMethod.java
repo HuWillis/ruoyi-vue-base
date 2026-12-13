@@ -14,16 +14,16 @@ import org.apache.ibatis.mapping.StatementType;
 
 /**
  * 锁定读使用的内置查询，见 BaseMapperX 的 selectOneForUpdate、selectListForUpdate、selectFirstOneForUpdate 方法。
- *
+ * <p>
  * 按 {@link Kind} 分为三类，均不在 Mapper 接口上声明，由 BaseMapperX 通过 SqlSession 调用：
  * 1. {@link Kind#LOCK}：按原条件（可选再加主键）加锁查询，末尾为 FOR UPDATE
  * 2. {@link Kind#LOCK_FIRST}：按原条件、原排序加锁查询首行，末尾为 LIMIT 1 FOR UPDATE
  * 3. {@link Kind#FIRST_IDS}：按原条件、原排序（未设置时按主键）查询首行主键，行数限制由分页插件生成，不加锁；
  *    仅用于 Oracle 的首行锁定（Oracle 的 FOR UPDATE 不能与 ROWNUM、FETCH FIRST 一起使用）
- *
+ * <p>
  * SQL Server 不支持 FOR UPDATE、LIMIT，由 {@link com.ruoyi.framework.mybatis.core.interceptor.ForUpdateInnerInterceptor}
  * 在所有解析 SQL 的插件之后改写；该拦截器只处理 SqlSource 为 {@link LockSqlSource} 的内置查询
- *
+ * <p>
  * 1. 条件：Wrapper 的实体条件、普通条件（整体加括号，OR 条件也均受主键限制）、逻辑删除，与 MyBatis Plus 的 selectList 一致；
  *    不使用 Wrapper 的 last、groupBy、having，由调用方校验
  * 2. 列与结果：加锁查询沿用 selectList 的查询列（含 Wrapper 的 select）、resultMap；主键查询的结果为主键类型
@@ -108,7 +108,7 @@ public class SelectForUpdateMethod extends AbstractMethod {
     // DONE @AI：方法内 注释；（处理：已按主键查询、加锁查询两种情况补充注释）
     /**
      * 排序与锁定：
-     *
+     * <p>
      * 1. 加锁查询：Wrapper 的排序（未设置时不排序，避免改变数据库的加锁范围） + FOR UPDATE；首行再加 LIMIT 1
      * 2. 主键查询：Wrapper 的排序；未设置时按主键排序，保证锁定前后读取的首行一致
      *
@@ -192,7 +192,7 @@ public class SelectForUpdateMethod extends AbstractMethod {
 
     /**
      * 内置查询的 SqlSource：标记 MappedStatement 为锁定读的内置查询，SQL 由原 SqlSource 生成。
-     *
+     * <p>
      * MyBatis Plus Join 等插件复制 MappedStatement 时保留同一个 SqlSource，标记仍然有效
      *
      * @author HuWillis

@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * 数据权限规则接口。
- *
+ * <p>
  * 通过实现接口，自定义数据规则。例如，
  *
  * @author HuWillis
@@ -18,9 +18,9 @@ public interface DataPermissionRule {
 
     /**
      * 返回需要生效的表名数组。
-     *
+     * <p>
      * 为什么需要该方法？Data Permission 数组基于 SQL 重写，通过 Where 返回只有权限的数据
-     *
+     * <p>
      * 如果需要基于实体名获得表名，可调用 {@link TableInfoHelper#getTableInfo(Class)} 获得
      *
      * @return 表名数组

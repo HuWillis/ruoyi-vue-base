@@ -22,7 +22,6 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 /**
@@ -184,7 +183,7 @@ public class BpmProcessDefinitionServiceImplTest extends BaseMockitoUnitTest {
         Deployment deployment = mock(Deployment.class);
         when(repositoryService.createDeploymentQuery()).thenReturn(deploymentQuery);
         when(deploymentQuery.deploymentId(anyString())).thenReturn(deploymentQuery);
-        when(deploymentQuery.singleResult()).thenReturn(deployment, null);
+        when(deploymentQuery.singleResult()).thenReturn(deployment).thenReturn(null);
 
         assertEquals(Collections.singletonList(deployment),
                 processDefinitionService.getDeploymentList(Set.of("deployment-1", "deployment-2")));

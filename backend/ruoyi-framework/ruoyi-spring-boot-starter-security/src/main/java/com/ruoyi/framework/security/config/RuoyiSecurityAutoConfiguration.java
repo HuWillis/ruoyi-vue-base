@@ -24,9 +24,9 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 
 /**
  * Spring Security 自动配置类，主要用于相关组件的配置。
- *
+ * <p>
  * 注意，不能和 {@link RuoyiWebSecurityConfigurerAdapter} 用一个，原因是会导致初始化报错。
- * 参见 https://stackoverflow.com/questions/53847050/spring-boot-delegatebuilder-cannot-be-null-on-autowiring-authenticationmanager 文档。
+ * 参见 <a href="https://stackoverflow.com/questions/53847050/spring-boot-delegatebuilder-cannot-be-null-on-autowiring-authenticationmanager">Stack Overflow</a> 文档。
  *
  * @author HuWillis
  * @since 1.0.0
@@ -68,7 +68,7 @@ public class RuoyiSecurityAutoConfiguration {
 
     /**
      * Spring Security 加密器。
-     *
+     * <p>
      * 考虑到安全性，这里采用 BCryptPasswordEncoder 加密器
      *
      * @return 交由 Spring 管理的 PasswordEncoder 实例
@@ -124,7 +124,7 @@ public class RuoyiSecurityAutoConfiguration {
 
     /**
      * 声明调用 {@link SecurityContextHolder#setStrategyName(String)} 方法，。
-     *
+     * <p>
      * 设置使用 {@link TransmittableThreadLocalSecurityContextHolderStrategy} 作为 Security 的上下文策略
      *
      * @return 交由 Spring 管理的 MethodInvokingFactoryBean 实例

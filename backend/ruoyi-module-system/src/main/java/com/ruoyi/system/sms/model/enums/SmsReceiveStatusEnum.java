@@ -5,8 +5,9 @@ import lombok.Getter;
 
 /**
  * 短信的接收状态枚举。
+ * <p>
+ * 创建时间为 2021/2/1 13:39。
  *
- * @date 2021/2/1 13:39
  * @author HuWillis
  * @since 1.0.0
  */

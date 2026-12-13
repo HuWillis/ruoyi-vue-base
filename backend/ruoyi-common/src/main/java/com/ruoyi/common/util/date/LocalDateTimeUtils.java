@@ -54,7 +54,7 @@ public class LocalDateTimeUtils {
 
     /**
      * 按经过的时长计算天数，以 24 小时为一天，结果向上取整。
-     *
+     * <p>
      * 与 {@link #getDaysBetweenInclusive(LocalDateTime, LocalDateTime)} 不同，本方法不按自然日期计数。
      * 例如跨午夜的 2 小时为 1 天，恰好 24 小时为 1 天，相同时刻为 0 天。
      *
@@ -109,7 +109,7 @@ public class LocalDateTimeUtils {
 
     /**
      * 解析时间。
-     *
+     * <p>
      * 相比 {@link LocalDateTimeUtil#parse(CharSequence)} 方法来说，会尽量去解析，直到成功
      *
      * @param time 时间
@@ -378,7 +378,7 @@ public class LocalDateTimeUtils {
 
     /**
      * 计算从起点开始经过指定工作日后的时间，保留起点的时分秒。
-     *
+     * <p>
      * 起点当天不计入；例如周五 10:00 加 1 个工作日为下周一 10:00，周六加 1 个工作日同样为下周一。
      * 工作日只排除周六、周日，不排除法定节假日与调休
      *
@@ -407,7 +407,7 @@ public class LocalDateTimeUtils {
 
     /**
      * 统计两个时间之间经过的工作日数，按日期计算，起点当天不计入。
-     *
+     * <p>
      * 工作日只排除周六、周日，不排除法定节假日与调休
      *
      * @param start 起点
@@ -540,7 +540,7 @@ public class LocalDateTimeUtils {
 
     /**
      * 构建日期范围内每天对应的时间范围。
-     *
+     * <p>
      * 当结束时刻早于或等于开始时刻时，按跨天时间范围处理。
      *
      * @param beginDate 开始日期
@@ -570,7 +570,7 @@ public class LocalDateTimeUtils {
 
     /**
      * 查找包含指定时刻的每日时间范围。
-     *
+     * <p>
      * 每日时间范围允许跨天，因此会同时检查基准日期的前一天、当天和后一天。
      * 范围匹配使用左右闭区间。
      *
@@ -800,7 +800,7 @@ public class LocalDateTimeUtils {
 
     /**
      * 获取指定日期所在的月份的开始时间。
-     *
+     * <p>
      * 例如：2023-09-30 00:00:00,000
      *
      * @param date 日期
@@ -824,7 +824,7 @@ public class LocalDateTimeUtils {
 
     /**
      * 获取指定日期所在的月份的最后时间。
-     *
+     * <p>
      * 例如：2023-09-30 23:59:59,999
      *
      * @param date 日期

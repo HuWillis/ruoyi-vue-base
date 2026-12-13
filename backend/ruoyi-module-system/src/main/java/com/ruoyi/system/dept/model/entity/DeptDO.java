@@ -43,7 +43,7 @@ public class DeptDO extends TenantBaseDO {
     private String name;
     /**
      * 父部门ID。
-     *
+     * <p>
      * 关联 {@link #id}
      *
      * @since 1.0.0
@@ -57,7 +57,7 @@ public class DeptDO extends TenantBaseDO {
     private Integer sort;
     /**
      * 负责人。
-     *
+     * <p>
      * 关联 {@link AdminUserDO#getId()}
      *
      * @since 1.0.0
@@ -77,7 +77,7 @@ public class DeptDO extends TenantBaseDO {
     private String email;
     /**
      * 部门状态。
-     *
+     * <p>
      * 枚举 {@link CommonStatusEnum}
      *
      * @since 1.0.0

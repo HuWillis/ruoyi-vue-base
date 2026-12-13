@@ -67,7 +67,7 @@ public class NumberUtils {
 
     /**
      * 获取数字去掉末尾 0 后的十进制文本（{@link BigDecimal#toPlainString()}）的长度，含负号与小数点。
-     *
+     * <p>
      * 按 precision、scale 计算，不实际展开文本：例如 1E+999999999 展开后约 1GB，这里只返回长度；
      * 长度使用 long，scale 为 int 的上下界时也不会溢出
      *
@@ -120,8 +120,8 @@ public class NumberUtils {
 
     /**
      * 通过经纬度获取地球上两点之间的距离。
-     *
-     * 参考 <<a href="https://gitee.com/dromara/hutool/blob/1caabb586b1f95aec66a21d039c5695df5e0f4c1/hutool-core/src/main/java/cn/hutool/core/util/DistanceUtil.java">DistanceUtil</a>> 实现，目前它已经被 hutool 删除
+     * <p>
+     * 参考 <a href="https://gitee.com/dromara/hutool/blob/1caabb586b1f95aec66a21d039c5695df5e0f4c1/hutool-core/src/main/java/cn/hutool/core/util/DistanceUtil.java">DistanceUtil</a> 的实现。
      *
      * @param lat1 经度1
      * @param lng1 纬度1
@@ -145,7 +145,7 @@ public class NumberUtils {
 
     /**
      * 提供精确的乘法运算。
-     *
+     * <p>
      * 和 hutool {@link NumberUtil#mul(BigDecimal...)} 的差别是，如果存在 null，则返回 null
      *
      * @param values 多个被乘值
@@ -180,12 +180,12 @@ public class NumberUtils {
 
     /**
      * 获取整数类型 [minValue, maxValue] 范围内的边界：超出范围时，钳制到范围内。
-     *
-     * 例如，int 类型下边界 >= 3000000000 时，没有满足的值，返回 null；上边界 <= 3000000000 时，钳制为 <= Integer.MAX_VALUE
+     * <p>
+     * 例如，整数类型为 {@code int} 时，下界为 3000000000 则没有可用值，上界为 3000000000 则取 {@link Integer#MAX_VALUE}。
      *
      * @param value 边界值，需已取整（下边界向上取整、上边界向下取整）
-     * @param lower 是否为下边界（>=），否则为上边界（<=）
-     * @param minValue 类型的最小值，需 minValue <= maxValue
+     * @param lower 为 true 时计算下界（大于等于），否则计算上界（小于等于）
+     * @param minValue 类型的最小值，需满足 {@code minValue <= maxValue}
      * @param maxValue 类型的最大值
      * @return 边界；下边界大于 maxValue、上边界小于 minValue 时，该类型没有满足的值，返回 null
      * @since 1.0.0

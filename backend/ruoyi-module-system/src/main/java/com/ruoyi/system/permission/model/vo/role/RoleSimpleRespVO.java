@@ -1,9 +1,7 @@
 package com.ruoyi.system.permission.model.vo.role;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 /**
  * 管理端角色精简信息。

@@ -14,7 +14,7 @@ public interface MailSendApi {
 
     /**
      * 发送单条邮箱给 后台用户。
-     *
+     * <p>
      * 在 mail 为空时，使用 userId 加载对应 Admin 的邮箱
      *
      * @param reqDTO 发送请求

@@ -44,7 +44,7 @@ public class BpmProcessInstanceStatusEvent extends ApplicationEvent {
 
     /**
      * 流程实例对应的业务标识。
-     *
+     * <p>
      * 例如，请假
      *
      * @since 1.0.0

@@ -12,7 +12,7 @@ import me.zhyd.oauth.config.AuthConfig;
 
 /**
  * 社交客户端持久化对象，映射表 {@code system_social_client}。
- *
+ * <p>
  * 对应 {@link AuthConfig} 配置，满足不同租户，有自己的客户端配置，实现社交（三方）登录
  *
  * @author HuWillis
@@ -42,7 +42,7 @@ public class SocialClientDO extends TenantBaseDO {
     private String name;
     /**
      * 社交类型。
-     *
+     * <p>
      * 枚举 {@link SocialTypeEnum}
      *
      * @since 1.0.0
@@ -50,9 +50,9 @@ public class SocialClientDO extends TenantBaseDO {
     private Integer socialType;
     /**
      * 用户类型。
-     *
+     * <p>
      * 目的：不同用户类型，对应不同的小程序，需要自己的配置
-     *
+     * <p>
      * 枚举 {@link UserTypeEnum}
      *
      * @since 1.0.0
@@ -60,7 +60,7 @@ public class SocialClientDO extends TenantBaseDO {
     private Integer userType;
     /**
      * 状态。
-     *
+     * <p>
      * 枚举 {@link CommonStatusEnum}
      *
      * @since 1.0.0
@@ -82,7 +82,7 @@ public class SocialClientDO extends TenantBaseDO {
 
     /**
      * 代理编号。
-     *
+     * <p>
      * 目前只有部分“社交类型”在使用：
      * 1. 企业微信：对应授权方的网页应用 ID
      *
@@ -92,7 +92,7 @@ public class SocialClientDO extends TenantBaseDO {
 
     /**
      * publicKey 公钥。
-     *
+     * <p>
      * 目前只有部分“社交类型”在使用：
      * 1. 支付宝：支付宝公钥
      *

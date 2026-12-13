@@ -24,9 +24,6 @@ import org.springframework.web.socket.WebSocketSession;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 /**
@@ -157,7 +154,7 @@ public class MQWebSocketMessageSenderTest {
 
         sender.send("ws-1", "t", "c");
         ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
-        verify(template).convertAndSend(eq("exchange"), (String) isNull(), captor.capture());
+        verify(template).convertAndSend(eq("exchange"), isNull(), captor.capture());
         RabbitMQWebSocketMessage mqMessage = (RabbitMQWebSocketMessage) captor.getValue();
         assertEquals("ws-1", mqMessage.getSessionId());
         assertNotNull(mqMessage.getEventId());

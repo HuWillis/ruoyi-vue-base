@@ -31,7 +31,7 @@ public class SocialUserDO extends BaseDO {
     private Long id;
     /**
      * 社交平台的类型。
-     *
+     * <p>
      * 枚举 {@link SocialTypeEnum}
      *
      * @since 1.0.0

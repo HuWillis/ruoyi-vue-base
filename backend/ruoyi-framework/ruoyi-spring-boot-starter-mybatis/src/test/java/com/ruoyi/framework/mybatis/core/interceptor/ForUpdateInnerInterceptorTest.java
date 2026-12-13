@@ -31,7 +31,7 @@ import static org.mockito.Mockito.*;
 
 /**
  * {@link ForUpdateInnerInterceptor} 的单元测试
- *
+ * <p>
  * 使用 {@link SelectForUpdateMethod} 实际注入的 MappedStatement 生成 BoundSql，连接为桩对象
  *
  * @author HuWillis
@@ -253,11 +253,10 @@ public class ForUpdateInnerInterceptorTest {
     /**
      * 验证 beforePrepare 在异常分支抛出 IllegalStateException。
      *
-     * @throws SQLException 执行数据库操作失败时抛出
      * @since 1.0.0
      */
     @Test
-    public void testBeforePrepare_autoCommit() throws SQLException {
+    public void testBeforePrepare_autoCommit() {
         LambdaQueryWrapper<LockDO> wrapper = new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a");
         for (SelectForUpdateMethod.Kind kind : SelectForUpdateMethod.Kind.values()) {
             IllegalStateException ex = assertThrows(IllegalStateException.class, () -> beforePrepare(kind, wrapper, null,

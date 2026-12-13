@@ -37,7 +37,6 @@ import static com.ruoyi.framework.test.core.util.RandomUtils.randomPojo;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.FILE_CONFIG_DELETE_FAIL_MASTER;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.FILE_CONFIG_NOT_EXISTS;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**

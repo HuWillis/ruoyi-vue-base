@@ -34,7 +34,7 @@ public class NoticeDO extends BaseDO {
     private String title;
     /**
      * 公告类型。
-     *
+     * <p>
      * 枚举 {@link NoticeTypeEnum}
      *
      * @since 1.0.0
@@ -48,7 +48,7 @@ public class NoticeDO extends BaseDO {
     private String content;
     /**
      * 公告状态。
-     *
+     * <p>
      * 枚举 {@link CommonStatusEnum}
      *
      * @since 1.0.0

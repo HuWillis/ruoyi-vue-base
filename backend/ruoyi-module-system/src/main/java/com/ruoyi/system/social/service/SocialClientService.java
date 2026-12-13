@@ -49,7 +49,7 @@ public interface SocialClientService {
 
     /**
      * 获取指定用户类型下，已具备授权配置的社交平台类型列表。
-     *
+     * <p>
      * 启用的社交应用覆盖配置文件中的全局配置，未启用时使用全局配置；只判断配置完整，不请求社交平台校验凭据
      *
      * @param userType 用户类型
@@ -93,7 +93,7 @@ public interface SocialClientService {
 
     /**
      * 获取微信小程订阅模板。
-     *
+     * <p>
      * 缓存的目的：考虑到微信小程序订阅消息选择好模版后几乎不会变动，缓存增加查询效率
      *
      * @param userType 用户类型

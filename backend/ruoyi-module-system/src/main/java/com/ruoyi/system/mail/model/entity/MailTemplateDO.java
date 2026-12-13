@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 邮件模版持久化对象，映射表 {@code system_mail_template}。
- *
+ * <p>
  * 上游版本记录为 2022-03-21。
  *
  * @author HuWillis
@@ -47,7 +47,7 @@ public class MailTemplateDO extends BaseDO {
     private String code;
     /**
      * 发送的邮箱账号编号。
-     *
+     * <p>
      * 关联 {@link MailAccountDO#getId()}
      *
      * @since 1.0.0
@@ -81,7 +81,7 @@ public class MailTemplateDO extends BaseDO {
     private List<String> params;
     /**
      * 状态。
-     *
+     * <p>
      * 枚举 {@link CommonStatusEnum}
      *
      * @since 1.0.0

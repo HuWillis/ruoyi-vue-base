@@ -36,7 +36,7 @@ public class FilePresignedUrlRespVO {
 
     /**
      * 为什么要返回 url 字段？
-     *
+     * <p>
      * 前端上传完文件后，需要使用该 URL 进行访问
      *
      * @since 1.0.0
@@ -47,7 +47,7 @@ public class FilePresignedUrlRespVO {
 
     /**
      * 为什么要返回 path 字段？
-     *
+     * <p>
      * 前端上传完文件后，需要调用 createFile 记录下 path 路径
      *
      * @since 1.0.0

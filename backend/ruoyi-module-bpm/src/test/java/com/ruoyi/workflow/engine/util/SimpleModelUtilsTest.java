@@ -141,6 +141,7 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         // 断言：与部署后一致，从 XML 解析的模型中，可以通过审批节点解析出跳转的目标节点
         BpmnModel parsedModel = BpmnModelUtils.getBpmnModel(
                 BpmnModelUtils.getBpmnXml(bpmnModel).getBytes(StandardCharsets.UTF_8));
+        assertNotNull(parsedModel);
         assertEquals("target", BpmnModelUtils.parseTimeoutJumpNodeId(parsedModel.getFlowElement("approve")));
         assertNull(BpmnModelUtils.parseTimeoutJumpNodeId(parsedModel.getFlowElement("target")));
     }

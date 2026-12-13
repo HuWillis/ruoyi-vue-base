@@ -2,10 +2,8 @@ package com.ruoyi.system.logger.api.dto;
 
 import lombok.Data;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 
 /**
  * 登录日志创建 Request DTO。
@@ -45,7 +43,7 @@ public class LoginLogCreateReqDTO {
     private Integer userType;
     /**
      * 用户账号。
-     *
+     * <p>
      * 不再强制校验 username 非空，因为 Member 社交登录时，此时暂时没有 username(mobile）！
      *
      * @since 1.0.0
@@ -69,7 +67,7 @@ public class LoginLogCreateReqDTO {
     private String userIp;
     /**
      * 浏览器 UserAgent。
-     *
+     * <p>
      * 允许空，原因：Job 过期登出时，是无法传递 UserAgent 的
      *
      * @since 1.0.0

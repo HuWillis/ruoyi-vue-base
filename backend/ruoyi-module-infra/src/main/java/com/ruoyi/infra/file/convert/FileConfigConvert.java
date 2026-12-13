@@ -29,6 +29,8 @@ public interface FileConfigConvert {
      * @return 文件配置表
      * @since 1.0.0
      */
+    // 服务层按存储类型解析配置，主配置只允许通过专用操作切换。
+    @Mapping(target = "master", ignore = true)
     @Mapping(target = "config", ignore = true)
     FileConfigDO convert(FileConfigSaveReqVO bean);
 

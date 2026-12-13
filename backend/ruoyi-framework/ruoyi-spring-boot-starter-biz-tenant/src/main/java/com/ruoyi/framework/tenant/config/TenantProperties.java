@@ -33,7 +33,7 @@ public class TenantProperties {
 
     /**
      * 需要忽略多租户的请求。
-     *
+     * <p>
      * 默认情况下，每个请求需要带上 tenant-id 的请求头。但是，部分请求是无需带上的，例如说短信回调、支付回调等 Open API！
      *
      * @since 1.0.0
@@ -42,7 +42,7 @@ public class TenantProperties {
 
     /**
      * 需要忽略跨（切换）租户访问的请求。
-     *
+     * <p>
      * 原因是：某些接口，访问的是个人信息，在跨租户是获取不到的！
      *
      * @since 1.0.0
@@ -51,7 +51,7 @@ public class TenantProperties {
 
     /**
      * 需要忽略多租户的表。
-     *
+     * <p>
      * 即默认所有表都开启多租户的功能，所以记得添加对应的 tenant_id 字段哟
      *
      * @since 1.0.0
@@ -60,7 +60,7 @@ public class TenantProperties {
 
     /**
      * 需要忽略多租户的 Spring Cache 缓存。
-     *
+     * <p>
      * 即默认所有缓存都开启多租户的功能，所以记得添加对应的 tenant_id 字段哟
      *
      * @since 1.0.0

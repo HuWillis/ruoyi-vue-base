@@ -61,7 +61,7 @@ public class SocialUserBindReqDTO {
     private String state;
     /**
      * 发起授权时的回调地址。
-     *
+     * <p>
      * 网页授权换取令牌时需与发起授权时一致；小程序等直接使用 code 的平台为空
      *
      * @since 1.0.0

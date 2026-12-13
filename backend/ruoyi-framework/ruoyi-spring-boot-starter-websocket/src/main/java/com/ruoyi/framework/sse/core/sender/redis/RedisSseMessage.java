@@ -6,7 +6,7 @@ import lombok.Data;
 
 /**
  * Redis 广播 SSE 的消息。
- *
+ * <p>
  * Channel 默认使用类名，与 WebSocket 的 RedisWebSocketMessage 天然隔离
  *
  * @author HuWillis

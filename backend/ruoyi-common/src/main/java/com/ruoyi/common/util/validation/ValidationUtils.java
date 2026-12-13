@@ -1,13 +1,13 @@
 package com.ruoyi.common.util.validation;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.lang.Assert;
 import org.springframework.util.StringUtils;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -38,7 +38,7 @@ public class ValidationUtils {
      *
      * @since 1.0.0
      */
-    private static final Pattern PATTERN_XML_NCNAME = Pattern.compile("[a-zA-Z_][\\-_.0-9_a-zA-Z$]*");
+    private static final Pattern PATTERN_XML_NCNAME = Pattern.compile("[a-zA-Z_][\\-_.0-9a-zA-Z$]*");
 
     /**
      * 判断是否为手机号码。
@@ -84,9 +84,9 @@ public class ValidationUtils {
      * @since 1.0.0
      */
     public static void validate(Object object, Class<?>... groups) {
-        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-        Assert.notNull(validator);
-        validate(validator, object, groups);
+        try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
+            validate(factory.getValidator(), object, groups);
+        }
     }
 
     /**

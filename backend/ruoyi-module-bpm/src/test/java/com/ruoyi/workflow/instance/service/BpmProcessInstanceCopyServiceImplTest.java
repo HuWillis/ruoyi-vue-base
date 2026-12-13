@@ -105,7 +105,7 @@ public class BpmProcessInstanceCopyServiceImplTest extends BaseMockitoUnitTest {
         prepareProcessInstance();
 
         copyService.createProcessInstanceCopy(List.of(2L, 3L), "请知悉", "task-1");
-        ArgumentCaptor<List<BpmProcessInstanceCopyDO>> captor = ArgumentCaptor.forClass(List.class);
+        ArgumentCaptor<List<BpmProcessInstanceCopyDO>> captor = ArgumentCaptor.captor();
         verify(copyMapper).insertBatch(captor.capture());
         assertEquals(List.of(2L, 3L), captor.getValue().stream().map(BpmProcessInstanceCopyDO::getUserId).toList());
         assertEquals("process-instance-1", captor.getValue().get(0).getProcessInstanceId());

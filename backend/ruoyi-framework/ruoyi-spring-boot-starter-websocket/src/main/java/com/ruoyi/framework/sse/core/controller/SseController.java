@@ -29,7 +29,7 @@ import static com.ruoyi.common.model.CommonResult.success;
 
 /**
  * SSE 连接的 Controller。
- *
+ * <p>
  * 1. 路径与 WebSocket 的 /infra/ws 一样不带 /admin-api、/app-api 前缀，管理端和用户端共用；需要登录，由 TokenAuthenticationFilter 认证，
  *    token 优先从 Authorization 请求头读取，兼容 ?token= 参数（原生 EventSource 无法设置请求头）
  * 2. userType、tenantId 只取自 LoginUser，忽略请求参数和 tenant-id 请求头，防止跨租户订阅
@@ -137,7 +137,7 @@ public class SseController {
 
     /**
      * 主动关闭 SSE 连接。
-     *
+     * <p>
      * 只能关闭当前登录用户自己的连接。集群部署时，请求可能落到其它节点，此时返回 false，前端仍需在本地中止连接
      *
      * @param connectionId 连接编号

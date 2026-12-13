@@ -17,7 +17,7 @@ import java.util.concurrent.CopyOnWriteArraySet;
 
 /**
  * SSE 连接管理器。
- *
+ * <p>
  * 1. 双索引：connectionId → 连接；tenantId:userType:userId → connectionId 集合；变更在同一把锁内完成，查询无锁
  * 2. 同一用户、同一 clientId 重新连接时，替换旧连接
  * 3. 清理：{@link #remove(String)} 幂等，SseEmitter 回调、发送异常、心跳兜底扫描、停机统一调用
@@ -43,7 +43,7 @@ public class SseEmitterSessionManager {
     private final ConcurrentMap<String, SseConnection> connections = new ConcurrentHashMap<>();
     /**
      * 用户与 connectionId 的映射。
-     *
+     * <p>
      * key：tenantId:userType:userId
      * value：connectionId 集合；单用户连接数很少，使用 CopyOnWriteArraySet 支持无锁查询
      *

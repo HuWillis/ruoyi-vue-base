@@ -9,12 +9,13 @@ import org.springframework.cache.Cache;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.cache.RedisCacheWriter;
+import org.springframework.lang.NonNull;
 
 import java.util.Set;
 
 /**
  * 多租户的 {@link RedisCacheManager} 实现类。
- *
+ * <p>
  * 操作指定 name 的 {@link Cache} 时，自动拼接租户后缀，格式为 name + ":" + tenantId + 后缀
  *
  * @author HuWillis
@@ -58,7 +59,7 @@ public class TenantRedisCacheManager extends TimeoutRedisCacheManager {
      * @since 1.0.0
      */
     @Override
-    public Cache getCache(String name) {
+    public Cache getCache(@NonNull String name) {
         String[] names = StrUtil.splitToArray(name, SPLIT);
         // 如果开启多租户，则 name 拼接租户后缀
         if (!TenantContextHolder.isIgnore()

@@ -15,7 +15,7 @@ public interface SmsSendService {
 
     /**
      * 发送单条短信给管理后台的用户。
-     *
+     * <p>
      * 在 mobile 为空时，使用 userId 加载对应管理员的手机号
      *
      * @param mobile 手机号
@@ -59,7 +59,7 @@ public interface SmsSendService {
 
     /**
      * 执行真正的短信发送。
-     *
+     * <p>
      * 注意，该方法仅仅提供给 MQ Consumer 使用
      *
      * @param message 短信

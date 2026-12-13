@@ -56,12 +56,12 @@ public class JdbcUtils {
 
     /**
      * 获取 URL 对应的 DB 类型。
-     *
+     * <p>
      * 特殊：以下原生驱动连接的数据库兼容 PostgreSQL，按 PostgreSQL 处理，复用其序列主键、Quartz、代码生成等适配：
      * 1. 瀚高 HighGo（jdbc:highgo:）
      * 2. openGauss、MogDB（jdbc:opengauss:），需要使用 PG 兼容模式（DBCOMPATIBILITY = 'PG'）创建的数据库
      * 3. 华为 GaussDB（jdbc:gaussdb:），需要使用 PG 兼容模式（DBCOMPATIBILITY = 'PG'）创建的数据库
-     *
+     * <p>
      * 注意：MyBatis Plus 的分页仍按原生 URL 识别，例如 GaussDB 使用 GaussDBDialect
      *
      * @param url 访问地址
@@ -76,7 +76,7 @@ public class JdbcUtils {
 
     /**
      * 获取当前执行时路由到的数据源。
-     *
+     * <p>
      * 存在动态数据源时，按 {@link DynamicRoutingDataSource#determineDataSource()} 获取当前线程路由到的数据源；否则使用唯一的数据源
      *
      * @return 数据源
@@ -104,7 +104,7 @@ public class JdbcUtils {
 
     /**
      * 获取当前数据源上 Spring 事务已绑定的连接，不借出新连接，也不转移连接的关闭责任。
-     *
+     * <p>
      * 动态数据源的事务资源绑定在路由数据源上；事务内再次切换路由键，不会改变已绑定的执行连接。
      *
      * @return 当前数据源上 Spring 事务已绑定的连接，不借出新连接，也不转移连接的关闭责任
@@ -117,7 +117,7 @@ public class JdbcUtils {
 
     /**
      * 通过当前数据库连接获取对应的 DB 类型。
-     *
+     * <p>
      * 事务内复用已绑定连接；其它情况按当前路由到的数据源实例缓存，命中缓存时不再获取连接
      *
      * @return DB 类型
@@ -257,7 +257,7 @@ public class JdbcUtils {
 
     /**
      * 存在实际事务时，重新抛出数据访问异常，交给事务回滚。
-     *
+     * <p>
      * 数据访问异常指 Spring 的 {@link DataAccessException}，包括 JDBC、Redis 等数据访问的失败。
      * 不在实际事务中，或者不是数据访问异常时，不做处理，由调用方按原逻辑处理（例如说记录日志）
      *

@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * WebSocket 本节点投递的消息。
- *
+ * <p>
  * 字段与 Redis、RocketMQ、Kafka、RabbitMQ 广播消息保持一致，便于相互转换
  *
  * @author HuWillis
@@ -47,7 +47,7 @@ public class WebSocketPushMessage {
 
     /**
      * 事件编号，发送端生成一次，集群各节点共用，用于日志排查、前端识别。
-     *
+     * <p>
      * 为空时（旧版本消息），消费端补一个本地编号
      *
      * @since 1.0.0
@@ -55,7 +55,7 @@ public class WebSocketPushMessage {
     private String eventId;
     /**
      * 租户编号。
-     *
+     * <p>
      * 为空表示系统级消息，不按租户过滤
      *
      * @since 1.0.0

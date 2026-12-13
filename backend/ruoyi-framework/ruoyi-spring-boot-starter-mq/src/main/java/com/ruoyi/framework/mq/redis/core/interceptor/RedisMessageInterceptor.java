@@ -4,7 +4,7 @@ import com.ruoyi.framework.mq.redis.core.message.AbstractRedisMessage;
 
 /**
  * {@link AbstractRedisMessage} 消息拦截器
- *
+ * <p>
  * 通过拦截器，作为插件机制，实现拓展。
  * 例如，多租户场景下的 MQ 消息处理
  *

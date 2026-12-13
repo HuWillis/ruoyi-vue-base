@@ -42,7 +42,7 @@ public class SocialWxaSubscribeTemplateRespDTO {
 
     /**
      * 模版类型。
-     *
+     * <p>
      * 2：为一次性订阅
      * 3：为长期订阅
      *

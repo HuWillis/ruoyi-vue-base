@@ -34,6 +34,7 @@ import com.anji.captcha.service.CaptchaService;
 import jakarta.annotation.Resource;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +48,6 @@ import static com.ruoyi.framework.test.core.util.RandomUtils.randomPojo;
 import static com.ruoyi.framework.test.core.util.RandomUtils.randomString;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
@@ -124,6 +124,8 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     @MockitoBean
     private Validator validator;
 
+    private ValidatorFactory validatorFactory;
+
     /**
      * 在测试前初始化当前用例所需的环境。
      *
@@ -133,8 +135,8 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     public void setUp() {
         authService.setCaptchaEnable(true);
         // 注入一个 Validator 对象
-        ReflectUtil.setFieldValue(authService, "validator",
-                Validation.buildDefaultValidatorFactory().getValidator());
+        validatorFactory = Validation.buildDefaultValidatorFactory();
+        ReflectUtil.setFieldValue(authService, "validator", validatorFactory.getValidator());
     }
 
     /**
@@ -145,6 +147,10 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     @AfterEach
     public void tearDown() {
         TenantContextHolder.clear();
+        if (validatorFactory != null) {
+            ReflectUtil.setFieldValue(authService, "validator", validator);
+            validatorFactory.close();
+        }
     }
 
     /**

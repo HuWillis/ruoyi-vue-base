@@ -162,7 +162,7 @@ public class SocialUserServiceImpl implements SocialUserService {
 
     /**
      * 授权获取对应的社交用户。
-     *
+     * <p>
      * 如果授权失败，则会抛出 {@link ServiceException} 异常
      *
      * @param socialType 社交平台的类型 {@link SocialTypeEnum}

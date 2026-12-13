@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotNull;
 
 /**
  * 短信渠道配置类。
- *
+ * <p>
  * 上游版本记录为 2021/1/25 17:01。
  *
  * @author HuWillis
@@ -35,7 +35,7 @@ public class SmsChannelProperties {
     private String signature;
     /**
      * 渠道编码。
-     *
+     * <p>
      * 枚举 {@link SmsChannelEnum}
      *
      * @since 1.0.0

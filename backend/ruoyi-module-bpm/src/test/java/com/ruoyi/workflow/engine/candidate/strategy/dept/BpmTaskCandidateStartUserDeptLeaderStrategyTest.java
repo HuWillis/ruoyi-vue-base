@@ -73,12 +73,12 @@ public class BpmTaskCandidateStartUserDeptLeaderStrategyTest extends BaseMockito
     public void testCalculateUsersByTask() {
         String param = "2";
         // mock 方法（获得流程发起人）
-        Long startUserId = 1L;
+        long startUserId = 1L;
         Long processVariableStartUserId = 2L;
         ProcessInstance processInstance = mock(ProcessInstance.class);
         DelegateExecution execution = mock(DelegateExecution.class);
         when(processInstanceQueryService.getProcessInstance(eq(execution.getProcessInstanceId()))).thenReturn(processInstance);
-        when(processInstance.getStartUserId()).thenReturn(startUserId.toString());
+        when(processInstance.getStartUserId()).thenReturn(Long.toString(startUserId));
         Map<String, Object> processVariables = new HashMap<>();
         processVariables.put(BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_START_USER_ID, processVariableStartUserId);
         when(processInstance.getProcessVariables()).thenReturn(processVariables);
@@ -97,7 +97,7 @@ public class BpmTaskCandidateStartUserDeptLeaderStrategyTest extends BaseMockito
     @Test
     public void testGetStartUserDeptLeader() {
         String param = "2";
-        Long startUserId = 1L;
+        long startUserId = 1L;
         Long processVariableStartUserId = 2L;
         Map<String, Object> processVariables = new HashMap<>();
         processVariables.put(BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_START_USER_ID, processVariableStartUserId);

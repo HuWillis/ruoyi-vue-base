@@ -18,9 +18,9 @@ import java.util.Map;
 
 /**
  * 邮箱日志持久化对象，映射表 {@code system_mail_log}。
- *
+ * <p>
  * 记录每一次邮件的发送
- *
+ * <p>
  * 上游版本记录为 2022-03-21。
  *
  * @author HuWillis
@@ -52,7 +52,7 @@ public class MailLogDO extends BaseDO implements Serializable {
     private Long userId;
     /**
      * 用户类型。
-     *
+     * <p>
      * 枚举 {@link UserTypeEnum}
      *
      * @since 1.0.0
@@ -83,7 +83,7 @@ public class MailLogDO extends BaseDO implements Serializable {
 
     /**
      * 邮箱账号编号。
-     *
+     * <p>
      * 关联 {@link MailAccountDO#getId()}
      *
      * @since 1.0.0
@@ -91,7 +91,7 @@ public class MailLogDO extends BaseDO implements Serializable {
     private Long accountId;
     /**
      * 发送邮箱地址。
-     *
+     * <p>
      * 冗余 {@link MailAccountDO#getMail()}
      *
      * @since 1.0.0
@@ -101,7 +101,7 @@ public class MailLogDO extends BaseDO implements Serializable {
     // ========= 模板相关字段 =========
     /**
      * 模版编号。
-     *
+     * <p>
      * 关联 {@link MailTemplateDO#getId()}
      *
      * @since 1.0.0
@@ -109,7 +109,7 @@ public class MailLogDO extends BaseDO implements Serializable {
     private Long templateId;
     /**
      * 模版编码。
-     *
+     * <p>
      * 冗余 {@link MailTemplateDO#getCode()}
      *
      * @since 1.0.0
@@ -117,7 +117,7 @@ public class MailLogDO extends BaseDO implements Serializable {
     private String templateCode;
     /**
      * 模版发送人名称。
-     *
+     * <p>
      * 冗余 {@link MailTemplateDO#getNickname()}
      *
      * @since 1.0.0
@@ -131,7 +131,7 @@ public class MailLogDO extends BaseDO implements Serializable {
     private String templateTitle;
     /**
      * 模版内容。
-     *
+     * <p>
      * 基于 {@link MailTemplateDO#getContent()} 格式化后的内容
      *
      * @since 1.0.0
@@ -139,7 +139,7 @@ public class MailLogDO extends BaseDO implements Serializable {
     private String templateContent;
     /**
      * 模版参数。
-     *
+     * <p>
      * 基于 {@link MailTemplateDO#getParams()} 输入后的参数
      *
      * @since 1.0.0
@@ -150,7 +150,7 @@ public class MailLogDO extends BaseDO implements Serializable {
     // ========= 发送相关字段 =========
     /**
      * 发送状态。
-     *
+     * <p>
      * 枚举 {@link MailSendStatusEnum}
      *
      * @since 1.0.0

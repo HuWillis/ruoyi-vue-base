@@ -1,6 +1,6 @@
 /**
  * 多租户，支持如下层面：
- *
+ * <p>
  * 1. DB：基于 MyBatis Plus 多租户的功能实现。
  * 2. Redis：通过在 Redis Key 上拼接租户编号的方式，进行隔离。
  * 3. Web：请求 HTTP API 时，解析 Header 的 tenant-id 租户编号，添加到租户上下文。

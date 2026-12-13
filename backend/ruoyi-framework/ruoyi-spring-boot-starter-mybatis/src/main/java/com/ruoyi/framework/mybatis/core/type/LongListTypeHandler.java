@@ -14,7 +14,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * List<Long> 的类型转换器实现类，对应数据库的 varchar 类型。
+ * {@code List<Long>} 的类型转换器实现类，对应数据库的 varchar 类型。
  *
  * @author HuWillis
  * @since 1.0.0

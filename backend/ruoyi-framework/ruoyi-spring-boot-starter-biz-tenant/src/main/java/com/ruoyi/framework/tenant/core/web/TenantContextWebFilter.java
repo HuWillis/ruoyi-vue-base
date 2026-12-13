@@ -2,6 +2,7 @@ package com.ruoyi.framework.tenant.core.web;
 
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import com.ruoyi.framework.web.core.util.WebFrameworkUtils;
+import org.springframework.lang.NonNull;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;
@@ -12,7 +13,7 @@ import java.io.IOException;
 
 /**
  * 多租户 Context Web 过滤器。
- *
+ * <p>
  * 将请求 Header 中的 tenant-id 解析出来，添加到 {@link TenantContextHolder} 中，这样后续的 DB 等操作，可以获得到租户编号。
  *
  * @author HuWillis
@@ -26,7 +27,9 @@ public class TenantContextWebFilter extends OncePerRequestFilter {
      * @since 1.0.0
      */
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+    protected void doFilterInternal(@NonNull HttpServletRequest request,
+                                    @NonNull HttpServletResponse response,
+                                    @NonNull FilterChain chain)
             throws ServletException, IOException {
         // 设置
         Long tenantId = WebFrameworkUtils.getTenantId(request);

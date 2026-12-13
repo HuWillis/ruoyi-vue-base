@@ -18,6 +18,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
+import org.springframework.lang.NonNull;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import javax.imageio.ImageIO;
@@ -40,7 +41,6 @@ import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceExcept
 import static com.ruoyi.framework.test.core.util.RandomUtils.*;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.*;
 
 /**
@@ -396,7 +396,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
             FileDO file = fileMapper.selectOne(FileDO::getUrl, url);
             assertEquals(name, file.getName());
             assertEquals("application/octet-stream", file.getType());
-            assertEquals((long) content.length, file.getSize());
+            assertEquals(content.length, file.getSize());
         }
     }
 
@@ -1003,7 +1003,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
              * @since 1.0.0
              */
             @Override
-            public int read(byte[] b, int off, int len) throws IOException {
+            public int read(@NonNull byte[] b, int off, int len) throws IOException {
                 int n = super.read(b, off, len);
                 readCount.addAndGet(Math.max(n, 0));
                 return n;

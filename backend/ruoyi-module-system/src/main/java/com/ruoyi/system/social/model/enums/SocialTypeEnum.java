@@ -26,8 +26,8 @@ public enum SocialTypeEnum implements ArrayValuable<Integer> {
     GITEE(10, "GITEE"),
     /**
      * 钉钉。
-     *
-     * 使用新版登录，对应 JustAuth 的 DINGTALK_V2，相关反馈：https://t.zsxq.com/QY7xI
+     * <p>
+     * 使用新版登录，对应 JustAuth 的 DINGTALK_V2，相关反馈：<a href="https://t.zsxq.com/QY7xI">讨论记录</a>
      *
      * @see <a href="https://open.dingtalk.com/document/app/obtain-identity-credentials">接入文档</a>
      * @since 1.0.0
@@ -51,7 +51,7 @@ public enum SocialTypeEnum implements ArrayValuable<Integer> {
     /**
      * 微信开放平台 - 网站应用 PC 端扫码授权登录。
      *
-     * @see <a href="https://justauth.wiki/guide/oauth/wechat_open/#_2-申请开发者资质认证">接入文档</a>
+     * @see <a href="https://justauth.wiki/guide/oauth/wechat_open/#_2-%E7%94%B3%E8%AF%B7%E5%BC%80%E5%8F%91%E8%80%85%E8%B5%84%E8%B4%A8%E8%AE%A4%E8%AF%81">接入文档</a>
      * @since 1.0.0
      */
     WECHAT_OPEN(32, "WECHAT_OPEN"),
@@ -73,14 +73,14 @@ public enum SocialTypeEnum implements ArrayValuable<Integer> {
     /**
      * QQ 互联 - 网站应用授权登录。
      *
-     * @see <a href="https://wiki.connect.qq.com/准备工作_oauth2-0">接入文档</a>
+     * @see <a href="https://wiki.connect.qq.com/%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C_oauth2-0">接入文档</a>
      * @since 1.0.0
      */
     QQ(50, "QQ"),
     /**
      * 微博 - 网站应用授权登录。
      *
-     * @see <a href="https://open.weibo.com/wiki/授权机制说明">接入文档</a>
+     * @see <a href="https://open.weibo.com/wiki/%E6%8E%88%E6%9D%83%E6%9C%BA%E5%88%B6%E8%AF%B4%E6%98%8E">接入文档</a>
      * @since 1.0.0
      */
     WEIBO(60, "WEIBO"),

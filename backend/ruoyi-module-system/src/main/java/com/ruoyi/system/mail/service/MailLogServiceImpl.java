@@ -19,7 +19,7 @@ import static cn.hutool.core.exceptions.ExceptionUtil.getRootCauseMessage;
 
 /**
  * 邮件日志服务实现。
- *
+ * <p>
  * 上游版本记录为 2022-03-21。
  *
  * @author HuWillis

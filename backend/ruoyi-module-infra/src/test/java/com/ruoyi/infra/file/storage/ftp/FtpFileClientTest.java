@@ -50,13 +50,6 @@ public class FtpFileClientTest {
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
         String fullPath = client.upload(content, path, "image/jpeg");
         System.out.println("访问地址：" + fullPath);
-        if (false) {
-            byte[] bytes = client.getContent(path);
-            System.out.println("文件内容：" + bytes);
-        }
-        if (false) {
-            client.delete(path);
-        }
     }
 
 }

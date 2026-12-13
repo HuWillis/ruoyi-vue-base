@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * BPM 工作流的表单定义，映射表 {@code bpm_form}。
- *
+ * <p>
  * 用于工作流的申请表单，需要动态配置的场景
  *
  * @author HuWillis
@@ -56,9 +56,9 @@ public class BpmFormDO extends BaseDO {
     private String conf;
     /**
      * 表单项的数组。
-     *
-     * 目前直接将 https://github.com/JakHuang/form-generator 生成的 JSON 串，直接保存
-     * 定义：https://github.com/JakHuang/form-generator/issues/46
+     * <p>
+     * 目前直接将 <a href="https://github.com/JakHuang/form-generator">JakHuang/form-generator</a> 生成的 JSON 串，直接保存
+     * 定义：<a href="https://github.com/JakHuang/form-generator/issues/46">JakHuang/form-generator #46</a>
      *
      * @since 1.0.0
      */

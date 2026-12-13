@@ -22,7 +22,7 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.MAIL_ACCOUNT_
 
 /**
  * 邮箱账号服务实现。
- *
+ * <p>
  * 上游版本记录为 2022-03-21。
  *
  * @author HuWillis

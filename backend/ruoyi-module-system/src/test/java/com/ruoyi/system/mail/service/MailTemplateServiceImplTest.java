@@ -377,7 +377,7 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         // 断言结果是完整的 HTML 文档，head 内容被保留
         assertTrue(StrUtil.startWithIgnoreCase(result, "<!doctype html>"));
         Document document = Jsoup.parse(result);
-        assertEquals("en", document.selectFirst("html").attr("lang"));
+        assertEquals("en", document.expectFirst("html").attr("lang"));
         assertEquals("Title", document.title());
         assertEquals(2, document.select("head > meta").size());
     }
@@ -402,9 +402,9 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertTrue(result.contains("<style>.code > span { color: #f00; }</style>"));
         assertTrue(result.contains("<body><p>你好</p><div><code>x</code></div></body>"));
         Document document = Jsoup.parse(result);
-        assertEquals("zh", document.selectFirst("html").attr("lang"));
+        assertEquals("zh", document.expectFirst("html").attr("lang"));
         assertEquals("通知", document.title());
-        assertEquals("UTF-8", document.selectFirst("head > meta").attr("charset"));
+        assertEquals("UTF-8", document.expectFirst("head > meta").attr("charset"));
     }
 
     /**
@@ -544,8 +544,8 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         Document document = Jsoup.parseBodyFragment(formattedContent);
         assertEquals("font-family: Arial, sans-serif; color: #333;", document.body().child(0).attr("style"));
         assertTrue(formattedContent.contains("<h1>Welcome, testuser!</h1>"));
-        assertEquals("https://example.com/activate?code=12345", document.selectFirst("a").attr("href"));
-        assertEquals("here", document.selectFirst("a").text());
+        assertEquals("https://example.com/activate?code=12345", document.expectFirst("a").attr("href"));
+        assertEquals("here", document.expectFirst("a").text());
         assertTrue(formattedContent.contains("<div><code>public class WelcomeMessage {"));
         assertTrue(formattedContent.contains("</code></div>"));
         // 断言：所有参数都被正确替换
@@ -570,7 +570,7 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         // 调用，并断言内容原样保留
         String result = mailTemplateService.formatMailTemplateContent(content, params);
         assertTrue(result.contains("<div><code>"));
-        assertEquals("echo $HOME && ls \\root", Jsoup.parseBodyFragment(result).selectFirst("div > code").wholeText());
+        assertEquals("echo $HOME && ls \\root", Jsoup.parseBodyFragment(result).expectFirst("div > code").wholeText());
     }
 
     /**
@@ -652,8 +652,8 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertEquals(2, document.select("div > code").size());
         Element code = document.select("div > code").get(0);
         assertEquals(0, code.attributesSize());
-        assertEquals("</pre>", code.selectFirst("span.hljs-tag").attr("title"));
-        assertEquals("</pre>", code.selectFirst("span.hljs-tag").text());
+        assertEquals("</pre>", code.expectFirst("span.hljs-tag").attr("title"));
+        assertEquals("</pre>", code.expectFirst("span.hljs-tag").text());
         assertEquals("second", document.select("div > code").get(1).text());
     }
 
@@ -713,11 +713,11 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         assertEquals("&lt;pre&gt;second&lt;/pre&gt;", document.body().text());
         // 断言字面的 pre 仍替换为 div，字面的 code 按实际结构处理
         document = Jsoup.parseBodyFragment(mailTemplateService.formatMailTemplateContent(mixed01, params));
-        assertEquals("<code class=\"java\">x</code>", document.selectFirst("body > div").wholeText());
+        assertEquals("<code class=\"java\">x</code>", document.expectFirst("body > div").wholeText());
         assertTrue(document.select("code").isEmpty());
         document = Jsoup.parseBodyFragment(mailTemplateService.formatMailTemplateContent(mixed02, params));
         assertEquals("<pre>x</pre>", document.body().text());
-        assertEquals("java", document.selectFirst("body > code").attr("class"));
+        assertEquals("java", document.expectFirst("body > code").attr("class"));
     }
 
     /**

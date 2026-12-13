@@ -83,13 +83,9 @@ import static org.flowable.bpmn.constants.BpmnXMLConstants.*;
  * 流程实例【读】Service 实现类。
  *
  * <p>
- * ProcessDefinition & ProcessInstance & Execution & Task 的关系：
- * 1. <a href="https://blog.csdn.net/bobozai86/article/details/105210414" />
+ * <a href="https://blog.csdn.net/bobozai86/article/details/105210414">流程定义、实例、执行与任务的关系</a>。
  * <p>
- * HistoricProcessInstance & ProcessInstance 的关系：
- * 1. <a href=" https://my.oschina.net/843294669/blog/71902" />
- * <p>
- * 简单来说，前者 = 历史 + 运行中的流程实例，后者仅是运行中的流程实例
+ * <a href="https://my.oschina.net/843294669/blog/71902">历史实例与运行中实例的关系</a>：历史实例涵盖已结束和运行中的流程，运行时查询只返回尚未结束的实例。
  *
  * @author HuWillis
  * @since 1.0.0
@@ -396,7 +392,7 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
         List<ActivityNode> endActivityNodes = null; // 已结束的审批信息
         List<ActivityNode> runActivityNodes = null; // 进行中的审批信息
         List<HistoricActivityInstance> activities = null; // 流程实例列表
-        if (reqVO.getProcessInstanceId() != null) {
+        if (historicProcessInstance != null) {
             activities = taskQueryService.getActivityListByProcessInstanceId(reqVO.getProcessInstanceId());
             List<HistoricTaskInstance> tasks = taskQueryService.getTaskListByProcessInstanceId(reqVO.getProcessInstanceId(),
                     true);

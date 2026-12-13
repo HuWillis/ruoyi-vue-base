@@ -80,7 +80,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link CodegenEngine} 的集合（多选 checkbox）字段测试
- *
+ * <p>
  * 集合字段使用 JSON 数组存储：javaType 保留元素类型，生成 List&lt;T&gt;，通过 JacksonTypeHandler 转换。包括：
  * 1. 后端、前端：断言生成的代码
  * 2. 运行时：将真实生成的 DO、Mapper、VO 代码动态编译，基于 H2 + MyBatis Plus 验证 JSON 数组的保存、读取、更新、查询，
@@ -555,6 +555,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     private static void assertSaveReqVOJson(Class<?> saveReqVOClass) throws Exception {
         Object reqVO = JsonUtils.parseObject("{\"name\":\"a\",\"tags\":[\"1\"],\"levels\":[1,2],\"refIds\":[\""
                 + BIG_LONG + "\",3]}", saveReqVOClass);
+        assertNotNull(reqVO);
         assertEquals(List.of("1"), get(reqVO, "tags"));
         assertEquals(List.of(1, 2), get(reqVO, "levels"));
         assertEquals(List.of(BIG_LONG, 3L), get(reqVO, "refIds"));
@@ -563,7 +564,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     /**
      * 断言：Excel 导入、导出。
-     *
+     * <p>
      * 1. 设置字典：MultiDictConvert，Excel 中为“、”分隔的字典标签，导入后元素的值、类型不变
      * 2. 未设置字典：JsonConvert 导出 JSON 数组
      *
@@ -629,7 +630,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     /**
      * 运行时的字段：
-     *
+     * <p>
      * 1. tags：String + 字典，必填，“=” 查询
      * 2. levels：Integer + 字典，非必填，“=” 查询
      * 3. refIds：Long + 字典，非必填，“!=” 查询
@@ -747,7 +748,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                     "-d", classesDir.toString());
             Boolean success = compiler.getTask(null, fileManager, diagnostics, options, null,
                     fileManager.getJavaFileObjectsFromFiles(files)).call();
-            assertTrue(Boolean.TRUE.equals(success), () -> "生成代码编译失败：\n" + diagnostics.getDiagnostics().stream()
+            assertEquals(Boolean.TRUE, success, () -> "生成代码编译失败：\n" + diagnostics.getDiagnostics().stream()
                     .filter(diagnostic -> diagnostic.getKind() == Diagnostic.Kind.ERROR)
                     .map(Object::toString).collect(Collectors.joining("\n")));
         }
@@ -756,7 +757,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     /**
      * 解析单测的 classpath。
-     *
+     * <p>
      * Maven Surefire 可能使用 manifest-only jar 启动，所以需要展开 jar 中 Manifest 的 Class-Path
      *
      * @return 处理后的字符串
@@ -808,7 +809,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     /**
      * 使用编译后的类执行回调：模拟 RuoyiJacksonAutoConfiguration + RuoyiMybatisAutoConfiguration，。
-     *
+     * <p>
      * Long 超过安全范围时序列化为字符串；执行结束后，还原 JsonUtils、JacksonTypeHandler 的 ObjectMapper
      *
      * @param classesDir 编译产物目录
@@ -1073,7 +1074,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     /**
      * 生成主子表：主表（学生）无集合字段；子表（联系人，一对多）、子表（班主任，一对一）有集合字段。
-     *
+     * <p>
      * 1. 联系人 tags：String + 字典，必填，“!=” 查询
      * 2. 联系人 refIds：Long + 字典，非必填，“=” 查询
      * 3. 班主任 levels：Integer + 字典，必填
@@ -1105,7 +1106,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     /**
      * 构建包含集合字段的字段列表：
-     *
+     * <p>
      * 1. tags：String + 字典，必填，“=” 查询
      * 2. levels：Integer + 字典，非必填，“=” 查询
      * 3. refIds：Long + 字典，非必填，“!=” 查询
@@ -1151,7 +1152,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     /**
      * 【调试 / 验收使用】导出真实生成结果。
-     *
+     * <p>
      * 命令行加 {@code -Dcodegen.collectionOutput=/path/to/dir} 启用，供前端项目的类型检查等真实验证使用
      *
      * @param result 生成结果

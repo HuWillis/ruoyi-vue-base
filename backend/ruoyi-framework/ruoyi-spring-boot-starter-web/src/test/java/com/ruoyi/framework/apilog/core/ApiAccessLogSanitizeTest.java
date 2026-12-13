@@ -133,6 +133,7 @@ class ApiAccessLogSanitizeTest {
         String result = ApiAccessLogFilter.sanitizeJson(BODY, null);
 
         // 未注解时只移除默认敏感字段
+        assertNotNull(result);
         assertFalse(result.contains("FAKE_PASSWORD"));
         assertFalse(result.contains("FAKE_TOKEN"));
         assertFalse(result.contains("FAKE_ACCESS_KEY"));
@@ -156,6 +157,7 @@ class ApiAccessLogSanitizeTest {
 
         String result = ApiAccessLogFilter.sanitizeJson(body, null);
 
+        assertNotNull(result);
         assertTrue(result.contains("keep"));
         for (String value : new String[]{"FAKE_OLD_PASSWORD", "FAKE_NEW_PASSWORD", "FAKE_API_KEY", "FAKE_API_SECRET",
                 "FAKE_SECRET", "FAKE_CLIENT_SECRET", "FAKE_ACCESS_KEY", "FAKE_ACCESS_SECRET", "FAKE_FTP_PASSWORD",
@@ -200,6 +202,7 @@ class ApiAccessLogSanitizeTest {
         query.put("customKey", "FAKE_CUSTOM_KEY");
 
         String result = ApiAccessLogFilter.sanitizeMap(query, new String[]{"customKey"});
+        assertNotNull(result);
 
         assertFalse(result.contains("FAKE_PASSWORD"));
         assertFalse(result.contains("FAKE_CLIENT_SECRET"));

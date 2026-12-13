@@ -4,7 +4,7 @@ import com.ruoyi.common.exception.ErrorCode;
 
 /**
  * System 错误码枚举类。
- *
+ * <p>
  * system 系统，使用 1-002-000-000 段
  *
  * @author HuWillis

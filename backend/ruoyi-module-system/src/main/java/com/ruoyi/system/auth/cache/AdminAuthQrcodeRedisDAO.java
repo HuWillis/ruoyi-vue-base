@@ -37,7 +37,7 @@ public class AdminAuthQrcodeRedisDAO {
 
     /**
      * 创建等待确认的二维码，并原子设置过期时间；已有编号不覆盖。
-     *
+     * <p>
      * KEYS[1] 为二维码 key；ARGV 依次为等待状态、凭证摘要、有效秒数。
      *
      * @since 1.0.0
@@ -51,7 +51,7 @@ public class AdminAuthQrcodeRedisDAO {
 
     /**
      * 等待确认时绑定用户；同一用户重复确认直接返回，其他用户不能覆盖。
-     *
+     * <p>
      * KEYS[1] 为二维码 key；ARGV 依次为用户编号、等待状态、确认状态；不刷新 TTL。
      *
      * @since 1.0.0
@@ -67,7 +67,7 @@ public class AdminAuthQrcodeRedisDAO {
 
     /**
      * 校验领取凭证，返回状态和用户；已确认时原子删除，保证只能领取一次。
-     *
+     * <p>
      * KEYS[1] 为二维码 key；ARGV 依次为凭证摘要、等待状态、确认状态。
      *
      * @since 1.0.0

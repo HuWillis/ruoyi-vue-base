@@ -43,7 +43,7 @@ public class CodegenColumnDO extends BaseDO {
 
     /**
      * 字段名。
-     *
+     * <p>
      * 关联 {@link TableField#getName()}
      *
      * @since 1.0.0
@@ -51,7 +51,7 @@ public class CodegenColumnDO extends BaseDO {
     private String columnName;
     /**
      * 数据库字段类型。
-     *
+     * <p>
      * 关联 {@link TableField.MetaInfo#getJdbcType()}
      *
      * @since 1.0.0
@@ -59,7 +59,7 @@ public class CodegenColumnDO extends BaseDO {
     private String dataType;
     /**
      * 字段描述。
-     *
+     * <p>
      * 关联 {@link TableField#getComment()}
      *
      * @since 1.0.0
@@ -67,7 +67,7 @@ public class CodegenColumnDO extends BaseDO {
     private String columnComment;
     /**
      * 是否允许为空。
-     *
+     * <p>
      * 关联 {@link TableField.MetaInfo#isNullable()}
      *
      * @since 1.0.0
@@ -75,7 +75,7 @@ public class CodegenColumnDO extends BaseDO {
     private Boolean nullable;
     /**
      * 是否主键。
-     *
+     * <p>
      * 关联 {@link TableField#isKeyFlag()}
      *
      * @since 1.0.0
@@ -92,9 +92,9 @@ public class CodegenColumnDO extends BaseDO {
 
     /**
      * Java 属性类型。
-     *
+     * <p>
      * 例如 String、Boolean 等等
-     *
+     * <p>
      * 关联 {@link TableField#getColumnType()}
      *
      * @since 1.0.0
@@ -102,7 +102,7 @@ public class CodegenColumnDO extends BaseDO {
     private String javaType;
     /**
      * Java 属性名。
-     *
+     * <p>
      * 关联 {@link TableField#getPropertyName()}
      *
      * @since 1.0.0

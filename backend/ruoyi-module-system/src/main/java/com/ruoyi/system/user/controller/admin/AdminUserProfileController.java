@@ -80,7 +80,7 @@ public class AdminUserProfileController {
 
     /**
      * 获取登录用户信息。
-     *
+     * <p>
      * 关闭数据权限，避免只查看自己时，查询不到部门。
      *
      * @return 登录用户信息

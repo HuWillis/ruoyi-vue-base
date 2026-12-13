@@ -29,7 +29,7 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
  * 邮箱发送服务实现。
- *
+ * <p>
  * 上游版本记录为 2022-03-21。
  *
  * @author HuWillis
@@ -132,8 +132,8 @@ public class MailSendServiceImpl implements MailSendService {
 
     /**
      * 格式化邮件标题。
-     *
-     * 标题是纯文本，不按 HTML 正文解析（避免 < > 等字符被当作标签）：
+     * <p>
+     * 标题是纯文本，不按 HTML 正文解析（避免 {@code <} 和 {@code >} 等字符被当作标签）：
      * 只替换参数，并按原有的替换链反转义 HTML 实体（先替换一次 &amp;amp;，&amp;nbsp; 替换为空格）
      *
      * @param title 标题模板

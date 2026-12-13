@@ -25,7 +25,7 @@ import static cn.hutool.core.util.RandomUtil.randomInt;
 
 /**
  * 代码生成器的 Builder，负责：
- *
+ * <p>
  * 1. 将数据库的表 {@link TableInfo} 定义，构建成 {@link CodegenTableDO}
  * 2. 将数据库的列 {@link TableField} 构定义，建成 {@link CodegenColumnDO}
  *
@@ -37,7 +37,7 @@ public class CodegenBuilder {
 
     /**
      * 字段名与 {@link CodegenColumnListConditionEnum} 的默认映射。
-     *
+     * <p>
      * 注意，字段的匹配以后缀的方式
      *
      * @since 1.0.0
@@ -51,7 +51,7 @@ public class CodegenBuilder {
 
     /**
      * 字段名与 {@link CodegenColumnHtmlTypeEnum} 的默认映射。
-     *
+     * <p>
      * 注意，字段的匹配以后缀的方式
      *
      * @since 1.0.0

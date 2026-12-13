@@ -9,6 +9,7 @@ import com.ruoyi.system.mail.mapper.MailAccountMapper;
 import jakarta.annotation.Resource;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -117,16 +118,18 @@ public class MailAccountServiceImplTest extends BaseDbUnitTest {
      */
     @Test
     public void testMailAccountSaveReqVO_timeoutConstraints() {
-        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-        MailAccountSaveReqVO reqVO = randomPojo(MailAccountSaveReqVO.class, o -> o.setMail(randomEmail()));
+        try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
+            Validator validator = factory.getValidator();
+            MailAccountSaveReqVO reqVO = randomPojo(MailAccountSaveReqVO.class, o -> o.setMail(randomEmail()));
 
-        // 断言：0 与 65535 为有效边界
-        assertTrue(validator.validateProperty(reqVO.setTimeout(0), "timeout").isEmpty());
-        assertTrue(validator.validateProperty(reqVO.setTimeout(65535), "timeout").isEmpty());
-        // 断言：为空、小于 0、大于 65535 均不通过
-        assertFalse(validator.validateProperty(reqVO.setTimeout(null), "timeout").isEmpty());
-        assertFalse(validator.validateProperty(reqVO.setTimeout(-1), "timeout").isEmpty());
-        assertFalse(validator.validateProperty(reqVO.setTimeout(65536), "timeout").isEmpty());
+            // 断言：0 与 65535 为有效边界
+            assertTrue(validator.validateProperty(reqVO.setTimeout(0), "timeout").isEmpty());
+            assertTrue(validator.validateProperty(reqVO.setTimeout(65535), "timeout").isEmpty());
+            // 断言：为空、小于 0、大于 65535 均不通过
+            assertFalse(validator.validateProperty(reqVO.setTimeout(null), "timeout").isEmpty());
+            assertFalse(validator.validateProperty(reqVO.setTimeout(-1), "timeout").isEmpty());
+            assertFalse(validator.validateProperty(reqVO.setTimeout(65536), "timeout").isEmpty());
+        }
     }
 
     /**

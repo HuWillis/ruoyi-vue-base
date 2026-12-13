@@ -271,7 +271,7 @@ public class FlowableUtils {
 
     /**
      * 过滤流程实例的表单。
-     *
+     * <p>
      * 为什么要过滤？目前使用 processVariables 存储所有流程实例的拓展字段，需要过滤掉一部分的系统字段，从而实现表单的展示
      *
      * @param processVariables 流程实例的 variables
@@ -339,7 +339,7 @@ public class FlowableUtils {
 
     /**
      * 获取流程实例的摘要。
-     *
+     * <p>
      * 仅有 {@link BpmModelFormTypeEnum#getType()} 表单，才有摘要。
      * 原因是，只有它才有表单项的配置，从而可以根据配置，展示摘要。
      *
@@ -369,7 +369,7 @@ public class FlowableUtils {
             return convertList(processDefinitionInfo.getSummarySetting().getSummary(), item -> {
                 BpmFormFieldVO formField = formFieldsMap.get(item);
                 if (formField != null) {
-                    return new KeyValue<String, String>(formField.getTitle(),
+                    return new KeyValue<>(formField.getTitle(),
                             processVariables.getOrDefault(item, "").toString());
                 }
                 return null;
@@ -398,7 +398,7 @@ public class FlowableUtils {
 
         // 如果 children 里存在对象节点，说明是布局组件；字符串节点是分割线、标签、文字等展示组件内容，直接跳过。
         JsonNode children = formFieldNode.get("children");
-        if (children != null && children.isArray() && children.size() > 0) {
+        if (children != null && children.isArray() && !children.isEmpty()) {
             boolean hasObjectChild = false;
             for (JsonNode child : children) {
                 if (!child.isObject()) {
@@ -554,7 +554,7 @@ public class FlowableUtils {
 
     /**
      * 过滤任务的表单。
-     *
+     * <p>
      * 为什么要过滤？目前使用 taskLocalVariables 存储所有任务的拓展字段，需要过滤掉一部分的系统字段，从而实现表单的展示
      *
      * @param taskLocalVariables 任务的 taskLocalVariables

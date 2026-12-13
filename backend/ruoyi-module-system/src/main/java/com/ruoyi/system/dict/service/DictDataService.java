@@ -89,7 +89,7 @@ public interface DictDataService {
 
     /**
      * 校验字典数据们是否有效。如下情况，视为无效：
-     *
+     * <p>
      * 1. 字典数据不存在
      * 2. 字典数据被禁用
      *

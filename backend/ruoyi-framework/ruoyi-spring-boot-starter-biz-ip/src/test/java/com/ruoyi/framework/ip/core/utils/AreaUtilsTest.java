@@ -29,11 +29,11 @@ public class AreaUtilsTest {
     public void testGetArea() {
         // 调用：北京
         Area area = AreaUtils.getArea(110100);
-        assertEquals(area.getId(), 110100);
-        assertEquals(area.getName(), "北京市");
+        assertEquals(110100, area.getId());
+        assertEquals("北京市", area.getName());
         assertEquals(area.getType(), AreaTypeEnum.CITY.getType());
-        assertEquals(area.getParent().getId(), 110000);
-        assertEquals(area.getChildren().size(), 16);
+        assertEquals(110000, area.getParent().getId());
+        assertEquals(16, area.getChildren().size());
     }
 
     /**
@@ -43,13 +43,13 @@ public class AreaUtilsTest {
      */
     @Test
     public void testFormat() {
-        assertEquals(AreaUtils.format(110105), "北京市 北京市 朝阳区");
-        assertEquals(AreaUtils.format(1), "中国");
-        assertEquals(AreaUtils.format(2), "蒙古");
+        assertEquals("北京市 北京市 朝阳区", AreaUtils.format(110105));
+        assertEquals("中国", AreaUtils.format(1));
+        assertEquals("蒙古", AreaUtils.format(2));
         // 中国台湾省：省/市/区三级
-        assertEquals(AreaUtils.format(710101), "台湾省 台北市 中正区");
+        assertEquals("台湾省 台北市 中正区", AreaUtils.format(710101));
         // 自定义分隔符
-        assertEquals(AreaUtils.format(110105, "/"), "北京市/北京市/朝阳区");
+        assertEquals("北京市/北京市/朝阳区", AreaUtils.format(110105, "/"));
         // 不存在的编号
         assertNull(AreaUtils.format(-1));
     }
@@ -64,7 +64,7 @@ public class AreaUtilsTest {
         // 调用：通过路径解析得到地区
         Area area = AreaUtils.parseArea("北京市/北京市/朝阳区");
         assertNotNull(area);
-        assertEquals(area.getId(), 110105);
+        assertEquals(110105, area.getId());
         // 路径不存在时返回 null
         assertNull(AreaUtils.parseArea("不存在/路径"));
     }
@@ -78,9 +78,9 @@ public class AreaUtilsTest {
     public void testGetParentIdByType() {
         // 调用：朝阳区向上找省
         Integer provinceId = AreaUtils.getParentIdByType(110105, AreaTypeEnum.PROVINCE);
-        assertEquals(provinceId, 110000);
+        assertEquals(110000, provinceId);
         // 自身就是目标类型
-        assertEquals(AreaUtils.getParentIdByType(110000, AreaTypeEnum.PROVINCE), 110000);
+        assertEquals(110000, AreaUtils.getParentIdByType(110000, AreaTypeEnum.PROVINCE));
         // 不存在的编号返回 null
         assertNull(AreaUtils.getParentIdByType(-1, AreaTypeEnum.PROVINCE));
     }

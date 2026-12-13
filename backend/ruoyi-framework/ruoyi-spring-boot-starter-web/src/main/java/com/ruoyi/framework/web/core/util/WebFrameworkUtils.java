@@ -79,7 +79,7 @@ public class WebFrameworkUtils {
 
     /**
      * 获取租户编号，从 header 中。
-     *
+     * <p>
      * 考虑到其它 framework 组件也会使用到租户编号，所以不得不放在 WebFrameworkUtils 统一提供
      *
      * @param request 请求
@@ -93,7 +93,7 @@ public class WebFrameworkUtils {
 
     /**
      * 获取访问的租户编号，从 header 中。
-     *
+     * <p>
      * 考虑到其它 framework 组件也会使用到租户编号，所以不得不放在 WebFrameworkUtils 统一提供
      *
      * @param request 请求
@@ -129,7 +129,7 @@ public class WebFrameworkUtils {
 
     /**
      * 获取当前用户的编号，从请求中。
-     *
+     * <p>
      * 注意：该方法仅限于 framework 框架使用！！！
      *
      * @param request 请求
@@ -145,7 +145,7 @@ public class WebFrameworkUtils {
 
     /**
      * 获取当前用户的类型。
-     *
+     * <p>
      * 注意：该方法仅限于 web 相关的 framework 组件使用！！！
      *
      * @param request 请求

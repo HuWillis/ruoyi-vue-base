@@ -4,7 +4,7 @@ import com.ruoyi.common.util.json.JsonUtils;
 
 /**
  * SSE 发送器的跨模块接口。
- *
+ * <p>
  * 对 SseMessageSender 进行封装，提供给其它模块使用
  *
  * @author HuWillis

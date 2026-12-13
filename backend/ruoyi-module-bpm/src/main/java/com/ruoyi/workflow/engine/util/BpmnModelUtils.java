@@ -40,7 +40,7 @@ import static org.flowable.bpmn.constants.BpmnXMLConstants.FLOWABLE_EXTENSIONS_P
 
 /**
  * BPMN Model 操作工具类。目前分成三部分：
- *
+ * <p>
  * 1. BPMN 修改 + 解析元素相关的方法
  * 2. BPMN 简单查找相关的方法
  * 3. BPMN 复杂遍历相关的方法
@@ -627,7 +627,7 @@ public class BpmnModelUtils {
 
     /**
      * 根据节点，递归获取上游 source 为 UserTask 的入口连线。
-     *
+     * <p>
      * 1. 如果当前节点的直接入口连线 source 就是 UserTask，则直接返回该连线
      * 2. 如果当前节点的直接入口连线 source 不是 UserTask，则继续向上递归查找
      * 3. 如果递归过程中遇到 StartEvent 或 SubProcess，则停止该分支继续向上查找
@@ -909,7 +909,7 @@ public class BpmnModelUtils {
 
     /**
      * 迭代从后向前扫描，判断目标节点相对于当前节点是否是串行。
-     *
+     * <p>
      * 不存在直接退回到子流程中的情况，但存在从子流程出去到父流程情况
      *
      * @param source 起始节点
@@ -1153,8 +1153,7 @@ public class BpmnModelUtils {
                     flow -> simulateNextFlowElements(flow.getTargetFlowElement(), variables, resultElements, visitElements));
         }
         // 情况：ParallelGateway 并行，都满足，都走
-        else if (currentElement instanceof ParallelGateway) {
-            Gateway gateway = (Gateway) currentElement;
+        else if (currentElement instanceof ParallelGateway gateway) {
             // 遍历子节点
             gateway.getOutgoingFlows().forEach(
                     nextElement -> simulateNextFlowElements(nextElement.getTargetFlowElement(), variables, resultElements, visitElements));

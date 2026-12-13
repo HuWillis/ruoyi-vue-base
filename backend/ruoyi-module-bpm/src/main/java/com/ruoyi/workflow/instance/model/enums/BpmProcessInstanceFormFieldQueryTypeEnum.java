@@ -6,7 +6,7 @@ import lombok.Getter;
 
 /**
  * 流程实例的表单字段查询方式枚举。
- *
+ * <p>
  * 用于流程实例分页的 formFieldsParams 参数，值为 {op, value} 格式；值为标量时，按全等匹配，不使用该枚举
  *
  * @author HuWillis

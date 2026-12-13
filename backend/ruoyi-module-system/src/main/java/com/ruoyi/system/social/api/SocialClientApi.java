@@ -31,7 +31,7 @@ public interface SocialClientApi {
 
     /**
      * 获取指定用户类型下，已具备授权配置的社交平台类型列表。
-     *
+     * <p>
      * 只返回平台类型，不包含任何凭据；只判断配置完整，不请求社交平台校验凭据
      *
      * @param userType 用户类型

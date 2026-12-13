@@ -37,7 +37,7 @@ public enum DbTypeEnum {
 
     /**
      * MariaDB。
-     *
+     * <p>
      * MariaDB Connector/J 3.x（jdbc:mariadb:）使用的 ProductName 为 MariaDB；使用 MySQL 驱动连接时为 MySQL，按 {@link #MY_SQL} 处理
      *
      * @since 1.0.0
@@ -53,7 +53,7 @@ public enum DbTypeEnum {
 
     /**
      * PostgreSQL。
-     *
+     * <p>
      * 华为 openGauss（PostgreSQL JDBC 驱动）、MogDB（io.mogdb 的 openGauss JDBC 驱动）使用 ProductName 与 PostgreSQL 相同
      *
      * @since 1.0.0
@@ -96,7 +96,7 @@ public enum DbTypeEnum {
 
     /**
      * 华为 GaussDB。
-     *
+     * <p>
      * 原生驱动（jdbc:gaussdb:）使用的 ProductName 为 GaussDB，需要使用 PG 兼容模式（DBCOMPATIBILITY = 'PG'）创建的数据库
      *
      * @since 1.0.0
@@ -105,7 +105,7 @@ public enum DbTypeEnum {
 
     /**
      * openGauss。
-     *
+     * <p>
      * org.opengauss 的 openGauss JDBC 驱动（jdbc:opengauss:）使用的 ProductName 为 openGauss，连接 MogDB 时也是如此；
      * 需要使用 PG 兼容模式（DBCOMPATIBILITY = 'PG'）创建的数据库
      *
@@ -115,7 +115,7 @@ public enum DbTypeEnum {
 
     /**
      * 神通。
-     *
+     * <p>
      * 没有 FIND_IN_SET 函数；CAST(... AS VARCHAR) 不指定长度时为 VARCHAR(1)，所以不使用 CAST
      *
      * @since 1.0.0

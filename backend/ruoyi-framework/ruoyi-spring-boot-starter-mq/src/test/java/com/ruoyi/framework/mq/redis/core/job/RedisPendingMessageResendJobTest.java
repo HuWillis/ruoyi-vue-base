@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.redisson.api.RLock;
@@ -26,7 +27,6 @@ import java.util.Map;
 import static java.util.Collections.singletonList;
 import static java.util.Collections.singletonMap;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
@@ -106,7 +106,6 @@ public class RedisPendingMessageResendJobTest {
      * @since 1.0.0
      */
     @BeforeEach
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public void setUp() {
         AbstractRedisStreamMessageListener<?> listener = new AbstractRedisStreamMessageListener<>(STREAM_KEY, GROUP) {
 
@@ -127,8 +126,8 @@ public class RedisPendingMessageResendJobTest {
         when(lock.tryLock()).thenReturn(true);
         when(lock.isHeldByCurrentThread()).thenReturn(true);
         // mock Redis Stream 操作
-        when(redisMQTemplate.getRedisTemplate()).thenReturn((RedisTemplate) redisTemplate);
-        when(redisTemplate.opsForStream()).thenReturn((StreamOperations) streamOperations);
+        doReturn(redisTemplate).when(redisMQTemplate).getRedisTemplate();
+        when(redisTemplate.opsForStream()).thenReturn(streamOperations);
     }
 
     /**
@@ -137,7 +136,6 @@ public class RedisPendingMessageResendJobTest {
      * @since 1.0.0
      */
     @Test
-    @SuppressWarnings("unchecked")
     public void testMessageResend_success() {
         // mock 数据：一条超时消息，一条未超时消息
         RecordId expiredId = RecordId.of("1-0");
@@ -150,7 +148,7 @@ public class RedisPendingMessageResendJobTest {
 
         resendJob.messageResend();
         // 断言：超时消息重新投递完整消息体，并 ack 原 pending 消息
-        ArgumentCaptor<Record<String, ?>> recordCaptor = ArgumentCaptor.forClass(Record.class);
+        ArgumentCaptor<Record<String, ?>> recordCaptor = ArgumentCaptor.captor();
         verify(streamOperations).add(recordCaptor.capture());
         assertEquals(STREAM_KEY, recordCaptor.getValue().getStream());
         assertEquals(body, recordCaptor.getValue().getValue());
@@ -175,7 +173,7 @@ public class RedisPendingMessageResendJobTest {
         resendJob.messageResend();
         // 断言：无法重新投递，直接 ack 清理 pending
         verify(streamOperations).acknowledge(eq(STREAM_KEY), eq(GROUP), eq(recordId));
-        verify(streamOperations, never()).add(any(Record.class));
+        verify(streamOperations, never()).add(ArgumentMatchers.<Record<String, ?>>notNull());
     }
 
     /**
@@ -226,8 +224,8 @@ public class RedisPendingMessageResendJobTest {
         resendJob.messageResend();
         // 断言：保留 pending，不 ack 也不重新投递，等待下一轮重试
         verify(streamOperations, never()).acknowledge(anyString(), anyString(), any(RecordId[].class));
-        verify(streamOperations, never()).acknowledge(anyString(), any(Record.class));
-        verify(streamOperations, never()).add(any(Record.class));
+        verify(streamOperations, never()).acknowledge(anyString(), notNull());
+        verify(streamOperations, never()).add(ArgumentMatchers.<Record<String, ?>>notNull());
         verify(lock).unlock();
     }
 

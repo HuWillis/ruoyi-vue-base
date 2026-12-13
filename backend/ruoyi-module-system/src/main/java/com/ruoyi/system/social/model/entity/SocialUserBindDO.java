@@ -9,7 +9,7 @@ import lombok.*;
 
 /**
  * 社交用户的绑定，映射表 {@code system_social_user_bind}。
- *
+ * <p>
  * 即 {@link SocialUserDO} 与 UserDO 的关联表
  *
  * @author HuWillis
@@ -33,7 +33,7 @@ public class SocialUserBindDO extends BaseDO {
     private Long id;
     /**
      * 关联的用户编号。
-     *
+     * <p>
      * 关联 UserDO 的编号
      *
      * @since 1.0.0
@@ -41,7 +41,7 @@ public class SocialUserBindDO extends BaseDO {
     private Long userId;
     /**
      * 用户类型。
-     *
+     * <p>
      * 枚举 {@link UserTypeEnum}
      *
      * @since 1.0.0
@@ -50,7 +50,7 @@ public class SocialUserBindDO extends BaseDO {
 
     /**
      * 社交平台的用户编号。
-     *
+     * <p>
      * 关联 {@link SocialUserDO#getId()}
      *
      * @since 1.0.0
@@ -58,7 +58,7 @@ public class SocialUserBindDO extends BaseDO {
     private Long socialUserId;
     /**
      * 社交平台的类型。
-     *
+     * <p>
      * 冗余 {@link SocialUserDO#getType()}
      *
      * @since 1.0.0

@@ -110,7 +110,7 @@ public interface DeptService {
 
     /**
      * 获取指定部门的所有父部门。
-     *
+     * <p>
      * 按直属父部门到根部门的顺序返回，不包含指定部门自身。
      *
      * @param id 部门编号
@@ -139,7 +139,7 @@ public interface DeptService {
 
     /**
      * 校验部门们是否有效。如下情况，视为无效：
-     *
+     * <p>
      * 1. 部门编号不存在
      * 2. 部门被禁用
      *

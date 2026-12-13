@@ -16,7 +16,7 @@ import java.util.Map;
 
 /**
  * 短信日志持久化对象，映射表 {@code system_sms_log}。
- *
+ * <p>
  * 上游版本记录为 2021-01-25。
  *
  * @author HuWillis
@@ -44,7 +44,7 @@ public class SmsLogDO extends BaseDO {
 
     /**
      * 短信渠道编号。
-     *
+     * <p>
      * 关联 {@link SmsChannelDO#getId()}
      *
      * @since 1.0.0
@@ -52,7 +52,7 @@ public class SmsLogDO extends BaseDO {
     private Long channelId;
     /**
      * 短信渠道编码。
-     *
+     * <p>
      * 冗余 {@link SmsChannelDO#getCode()}
      *
      * @since 1.0.0
@@ -63,7 +63,7 @@ public class SmsLogDO extends BaseDO {
 
     /**
      * 模板编号。
-     *
+     * <p>
      * 关联 {@link SmsTemplateDO#getId()}
      *
      * @since 1.0.0
@@ -71,7 +71,7 @@ public class SmsLogDO extends BaseDO {
     private Long templateId;
     /**
      * 模板编码。
-     *
+     * <p>
      * 冗余 {@link SmsTemplateDO#getCode()}
      *
      * @since 1.0.0
@@ -79,7 +79,7 @@ public class SmsLogDO extends BaseDO {
     private String templateCode;
     /**
      * 短信类型。
-     *
+     * <p>
      * 冗余 {@link SmsTemplateDO#getType()}
      *
      * @since 1.0.0
@@ -100,7 +100,7 @@ public class SmsLogDO extends BaseDO {
     private Map<String, Object> templateParams;
     /**
      * 短信 API 的模板编号。
-     *
+     * <p>
      * 冗余 {@link SmsTemplateDO#getApiTemplateId()}
      *
      * @since 1.0.0
@@ -123,7 +123,7 @@ public class SmsLogDO extends BaseDO {
     private Long userId;
     /**
      * 用户类型。
-     *
+     * <p>
      * 枚举 {@link UserTypeEnum}
      *
      * @since 1.0.0
@@ -134,7 +134,7 @@ public class SmsLogDO extends BaseDO {
 
     /**
      * 发送状态。
-     *
+     * <p>
      * 枚举 {@link SmsSendStatusEnum}
      *
      * @since 1.0.0
@@ -148,7 +148,7 @@ public class SmsLogDO extends BaseDO {
     private LocalDateTime sendTime;
     /**
      * 短信 API 发送结果的编码。
-     *
+     * <p>
      * 由于第三方的错误码可能是字符串，所以使用 String 类型
      *
      * @since 1.0.0
@@ -162,7 +162,7 @@ public class SmsLogDO extends BaseDO {
     private String apiSendMsg;
     /**
      * 短信 API 发送返回的唯一请求 ID。
-     *
+     * <p>
      * 用于和短信 API 进行定位于排错
      *
      * @since 1.0.0
@@ -170,7 +170,7 @@ public class SmsLogDO extends BaseDO {
     private String apiRequestId;
     /**
      * 短信 API 发送返回的序号。
-     *
+     * <p>
      * 用于和短信 API 平台的发送记录关联
      *
      * @since 1.0.0
@@ -181,7 +181,7 @@ public class SmsLogDO extends BaseDO {
 
     /**
      * 接收状态。
-     *
+     * <p>
      * 枚举 {@link SmsReceiveStatusEnum}
      *
      * @since 1.0.0

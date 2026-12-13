@@ -29,9 +29,6 @@ import java.util.concurrent.CompletableFuture;
 
 import static com.ruoyi.framework.sse.core.session.SseEmitterSessionManagerTest.newConnection;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 /**
@@ -192,7 +189,7 @@ public class MQSseMessageSenderTest {
 
         sender.send(connection.getConnectionId(), "t", "c");
         ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
-        verify(template).convertAndSend(eq("exchange"), (String) isNull(), captor.capture());
+        verify(template).convertAndSend(eq("exchange"), isNull(), captor.capture());
         SseMessage message = (SseMessage) captor.getValue();
         assertEquals(connection.getConnectionId(), message.getConnectionId());
 

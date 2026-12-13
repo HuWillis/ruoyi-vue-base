@@ -15,6 +15,7 @@ import com.ruoyi.system.permission.model.entity.RoleDO;
 import com.ruoyi.system.user.model.entity.AdminUserDO;
 import com.ruoyi.system.permission.model.enums.MenuTypeEnum;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 import org.slf4j.LoggerFactory;
 
@@ -106,9 +107,11 @@ public interface AuthConvert {
      * @param userId 用户编号
      * @param userType 用户类型
      * @param reqVO 请求参数
-     * @return 取消绑定社交用户 Request DTO
+     * @return 社交账号绑定请求
      * @since 1.0.0
      */
+    @Mapping(source = "reqVO.type", target = "socialType")
+    @Mapping(target = "redirectUri", ignore = true)
     SocialUserBindReqDTO convert(Long userId, Integer userType, AuthSocialLoginReqVO reqVO);
 
     /**
@@ -118,6 +121,8 @@ public interface AuthConvert {
      * @return 短信验证码的发送 Request DTO
      * @since 1.0.0
      */
+    // 发送方 IP 由调用方从当前请求获取。
+    @Mapping(target = "createIp", ignore = true)
     SmsCodeSendReqDTO convert(AuthSmsSendReqVO reqVO);
 
     /**

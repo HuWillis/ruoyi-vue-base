@@ -24,7 +24,7 @@ import java.io.IOException;
 
 /**
  * Token 过滤器，验证 token 的有效性。
- *
+ * <p>
  * 验证通过后，获得 {@link LoginUser} 信息，并加入到 Spring Security 上下文
  *
  * @author HuWillis
@@ -124,7 +124,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
 
     /**
      * 模拟登录用户，方便日常开发调试。
-     *
+     * <p>
      * 注意，在线上环境下，一定要关闭该功能！！！
      *
      * @param request 请求

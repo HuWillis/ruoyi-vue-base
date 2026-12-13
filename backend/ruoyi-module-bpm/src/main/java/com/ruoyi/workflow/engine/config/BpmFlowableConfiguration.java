@@ -64,7 +64,7 @@ public class BpmFlowableConfiguration {
 
     /**
      * BPM 模块的 ProcessEngineConfigurationConfigurer 实现类：
-     *
+     * <p>
      * 1. 设置各种监听器
      * 2. 设置自定义的 ActivityBehaviorFactory 实现
      * 3. 设置华为 GaussDB、openGauss（含 MogDB）、神通的数据库类型
@@ -94,11 +94,11 @@ public class BpmFlowableConfiguration {
 
     /**
      * 以下原生驱动返回的 ProductName，Flowable 无法识别，启动时会报错：
-     *
+     * <p>
      * 1. 华为 GaussDB 的原生驱动（jdbc:gaussdb:），返回 GaussDB
      * 2. org.opengauss 的 openGauss JDBC 驱动（jdbc:opengauss:），返回 openGauss，连接 MogDB 时也是如此
      * 3. 神通的 JDBC 驱动（jdbc:oscar:），返回 OSCAR
-     *
+     * <p>
      * 因此，在未显式设置 databaseType 时：GaussDB、openGauss 按 PostgreSQL 处理（需要使用 PG 兼容模式创建的数据库）；
      * 神通按 Oracle 处理，使用 BLOB、CLOB 字段及大写的表名。
      * 只读取 Flowable 自身数据源的元数据，其它数据库不做处理，仍由 Flowable 自动识别

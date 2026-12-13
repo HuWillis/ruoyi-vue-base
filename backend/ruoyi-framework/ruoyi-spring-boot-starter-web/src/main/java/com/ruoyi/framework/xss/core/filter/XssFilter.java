@@ -3,6 +3,7 @@ package com.ruoyi.framework.xss.core.filter;
 import com.ruoyi.framework.xss.config.XssProperties;
 import com.ruoyi.framework.xss.core.clean.XssCleaner;
 import lombok.AllArgsConstructor;
+import org.springframework.lang.NonNull;
 import org.springframework.util.PathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -47,7 +48,9 @@ public class XssFilter extends OncePerRequestFilter {
      * @since 1.0.0
      */
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+    protected void doFilterInternal(@NonNull HttpServletRequest request,
+                                    @NonNull HttpServletResponse response,
+                                    @NonNull FilterChain filterChain)
             throws IOException, ServletException {
         filterChain.doFilter(new XssRequestWrapper(request, xssCleaner), response);
     }
@@ -58,7 +61,7 @@ public class XssFilter extends OncePerRequestFilter {
      * @since 1.0.0
      */
     @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
+    protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
         // 如果关闭，则不过滤
         if (!properties.isEnable()) {
             return true;

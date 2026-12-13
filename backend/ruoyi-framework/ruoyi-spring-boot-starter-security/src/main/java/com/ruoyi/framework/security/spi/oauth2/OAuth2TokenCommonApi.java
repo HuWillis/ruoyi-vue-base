@@ -43,7 +43,7 @@ public interface OAuth2TokenCommonApi {
 
     /**
      * 移除用户的所有访问令牌。
-     *
+     * <p>
      * 注意：该流程中，会移除相关的刷新令牌
      *
      * @param userId 用户编号

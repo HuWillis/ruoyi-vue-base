@@ -37,7 +37,7 @@ public class BpmProcessExpressionDO extends BaseDO {
     private String name;
     /**
      * 表达式状态。
-     *
+     * <p>
      * 枚举 {@link com.ruoyi.common.enums.CommonStatusEnum}
      *
      * @since 1.0.0

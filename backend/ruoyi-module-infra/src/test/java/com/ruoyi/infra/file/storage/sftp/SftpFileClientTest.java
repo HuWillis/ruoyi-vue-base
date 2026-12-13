@@ -15,7 +15,6 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
@@ -54,13 +53,6 @@ public class SftpFileClientTest {
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
         String fullPath = client.upload(content, path, "image/jpeg");
         System.out.println("访问地址：" + fullPath);
-        if (false) {
-            byte[] bytes = client.getContent(path);
-            System.out.println("文件内容：" + bytes);
-        }
-        if (false) {
-            client.delete(path);
-        }
     }
 
     /**

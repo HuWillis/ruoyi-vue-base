@@ -23,7 +23,6 @@ import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceExcept
 import static com.ruoyi.framework.web.core.util.WebFrameworkUtils.HEADER_TENANT_ID;
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.PROCESS_INSTANCE_HTTP_CALL_ERROR;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
@@ -95,7 +94,7 @@ public class BpmHttpRequestUtilsTest extends BaseMockitoUnitTest {
             BpmHttpRequestUtils.executeBpmHttpRequest(event, "http://callback");
         }
         // 断言：请求头使用流程实例租户，而不是已清空的上下文租户
-        ArgumentCaptor<HttpEntity<Object>> requestCaptor = ArgumentCaptor.forClass(HttpEntity.class);
+        ArgumentCaptor<HttpEntity<Object>> requestCaptor = ArgumentCaptor.captor();
         verify(restTemplate).exchange(eq("http://callback"), any(), requestCaptor.capture(), eq(String.class));
         assertEquals("tenant-1", requestCaptor.getValue().getHeaders().getFirst(HEADER_TENANT_ID));
     }

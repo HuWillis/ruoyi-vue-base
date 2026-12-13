@@ -235,7 +235,7 @@ public class BpmHttpRequestUtils {
 
     /**
      * 校验流程模型配置的请求地址，是否满足 {@link BpmHttpRequestProperties} 的域名 / IP 黑白名单。
-     *
+     * <p>
      * 1. 未开启时，不做任何校验
      * 2. 开启时，只允许 http、https；黑名单优先，命中则拒绝；白名单非空时，必须命中
      * 3. 只校验 URL 中填写的域名或 IP（忽略大小写，精确匹配），不解析 DNS，不能防御 DNS 重绑定、代理、重定向等场景

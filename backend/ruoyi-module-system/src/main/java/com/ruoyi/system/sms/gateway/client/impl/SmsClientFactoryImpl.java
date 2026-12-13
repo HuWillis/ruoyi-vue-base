@@ -24,7 +24,7 @@ public class SmsClientFactoryImpl implements SmsClientFactory {
 
     /**
      * 短信客户端 Map。
-     *
+     * <p>
      * key：渠道编号，使用 {@link SmsChannelProperties#getId()}
      *
      * @since 1.0.0
@@ -33,9 +33,9 @@ public class SmsClientFactoryImpl implements SmsClientFactory {
 
     /**
      * 短信客户端 Map。
-     *
+     * <p>
      * key：渠道编码，使用 {@link SmsChannelProperties#getCode()} ()}
-     *
+     * <p>
      * 注意，一些场景下，需要获得某个渠道类型的客户端，所以需要使用它。
      * 例如，解析短信接收结果，是相对通用的，不需要使用某个渠道编号的 {@link #channelIdClients}
      *

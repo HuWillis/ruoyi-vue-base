@@ -5,7 +5,7 @@ import lombok.Getter;
 
 /**
  * 邮件的发送状态枚举。
- *
+ * <p>
  * 上游版本记录为 2022/4/10 13:39。
  *
  * @author HuWillis

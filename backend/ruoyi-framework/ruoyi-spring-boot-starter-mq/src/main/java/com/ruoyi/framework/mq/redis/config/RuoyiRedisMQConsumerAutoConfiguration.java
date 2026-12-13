@@ -105,7 +105,7 @@ public class RuoyiRedisMQConsumerAutoConfiguration {
 
     /**
      * 创建 Redis Stream 集群消费的容器。
-     *
+     * <p>
      * 基础知识：<a href="https://www.geek-book.com/src/docs/redis/redis/redis.io/commands/xreadgroup.html">Redis Stream 的 xreadgroup 命令</a>
      *
      * @param redisMQTemplate Redis MQ 操作模板类
@@ -160,7 +160,7 @@ public class RuoyiRedisMQConsumerAutoConfiguration {
 
     /**
      * 构建消费者名字，使用本地 IP + 进程编号的方式。
-     *
+     * <p>
      * 参考自 RocketMQ clientId 的实现
      *
      * @return 消费者名字

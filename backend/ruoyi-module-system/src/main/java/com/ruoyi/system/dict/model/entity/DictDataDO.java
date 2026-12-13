@@ -47,7 +47,7 @@ public class DictDataDO extends BaseDO {
     private String value;
     /**
      * 字典类型。
-     *
+     * <p>
      * 冗余 {@link DictDataDO#getDictType()}
      *
      * @since 1.0.0
@@ -55,7 +55,7 @@ public class DictDataDO extends BaseDO {
     private String dictType;
     /**
      * 状态。
-     *
+     * <p>
      * 枚举 {@link CommonStatusEnum}
      *
      * @since 1.0.0
@@ -63,7 +63,7 @@ public class DictDataDO extends BaseDO {
     private Integer status;
     /**
      * 颜色类型。
-     *
+     * <p>
      * 对应到 element-ui 为 default、primary、success、info、warning、danger
      *
      * @since 1.0.0

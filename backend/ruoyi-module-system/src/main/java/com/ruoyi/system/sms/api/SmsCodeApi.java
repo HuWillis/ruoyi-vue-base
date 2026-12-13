@@ -25,7 +25,7 @@ public interface SmsCodeApi {
 
     /**
      * 验证短信验证码，并进行使用。
-     *
+     * <p>
      * 如果正确，则将验证码标记成已使用
      * 如果错误，则抛出 {@link ServiceException} 异常
      *

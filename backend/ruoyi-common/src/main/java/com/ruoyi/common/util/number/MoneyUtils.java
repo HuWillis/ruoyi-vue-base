@@ -97,7 +97,7 @@ public class MoneyUtils {
 
     /**
      * 分转元（字符串）
-     *
+     * <p>
      * 例如 fen 为 1 时，则结果为 0.01
      *
      * @param fen 分
@@ -110,7 +110,7 @@ public class MoneyUtils {
 
     /**
      * 格式化金额，默认进行四舍五入。
-     *
+     * <p>
      * 位数：{@link #PRICE_SCALE}。金额为空时，按 0 处理。
      *
      * @param price 金额
@@ -123,7 +123,7 @@ public class MoneyUtils {
 
     /**
      * 金额相加，默认进行四舍五入。
-     *
+     * <p>
      * 位数：{@link #PRICE_SCALE}。忽略空金额，没有有效金额时返回 0。
      *
      * @param prices 金额数组
@@ -145,7 +145,7 @@ public class MoneyUtils {
 
     /**
      * 金额相乘，默认进行四舍五入。
-     *
+     * <p>
      * 位数：{@link #PRICE_SCALE}
      *
      * @param price 金额
@@ -162,7 +162,7 @@ public class MoneyUtils {
 
     /**
      * 金额相乘（百分比），默认进行四舍五入。
-     *
+     * <p>
      * 位数：{@link #PRICE_SCALE}
      *
      * @param price 金额

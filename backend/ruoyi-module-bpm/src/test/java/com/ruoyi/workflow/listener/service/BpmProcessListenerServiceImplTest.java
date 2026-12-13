@@ -5,7 +5,6 @@ import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
 import com.ruoyi.framework.test.core.util.AssertUtils;
 import com.ruoyi.framework.test.core.util.RandomUtils;
 import com.ruoyi.workflow.listener.model.vo.BpmProcessListenerSaveReqVO;
-import com.ruoyi.workflow.listener.model.entity.BpmProcessListenerDO;
 import com.ruoyi.workflow.listener.mapper.BpmProcessListenerMapper;
 import com.ruoyi.workflow.listener.model.enums.BpmProcessListenerTypeEnum;
 import com.ruoyi.workflow.listener.model.enums.BpmProcessListenerValueTypeEnum;

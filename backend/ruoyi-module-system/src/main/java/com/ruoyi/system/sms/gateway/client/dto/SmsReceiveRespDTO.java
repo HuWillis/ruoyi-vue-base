@@ -53,7 +53,7 @@ public class SmsReceiveRespDTO {
     private String serialNo;
     /**
      * 短信日志编号。
-     *
+     * <p>
      * 对应 SysSmsLogDO 的编号
      *
      * @since 1.0.0

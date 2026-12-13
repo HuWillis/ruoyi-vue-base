@@ -18,7 +18,7 @@ import java.util.Properties;
 
 /**
  * 图片文字验证码。
- *
+ * <p>
  * 上游版本记录为 2025/7/23 20:44。
  *
  * @author HuWillis

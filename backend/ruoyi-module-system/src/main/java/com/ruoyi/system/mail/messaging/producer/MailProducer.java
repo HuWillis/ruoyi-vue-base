@@ -11,7 +11,7 @@ import java.util.Collection;
 
 /**
  * Mail 邮件相关消息的 Producer。
- *
+ * <p>
  * 上游版本记录为 2021/4/19 13:33。
  *
  * @author HuWillis

@@ -22,6 +22,7 @@ import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.Order;
+import org.springframework.lang.NonNull;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
@@ -142,7 +143,7 @@ public class RuoyiWebAutoConfiguration {
              * @since 1.0.0
              */
             @Override
-            public void extendHandlerExceptionResolvers(List<HandlerExceptionResolver> resolvers) {
+            public void extendHandlerExceptionResolvers(@NonNull List<HandlerExceptionResolver> resolvers) {
                 // 放在最前面，保证在 GlobalExceptionHandler 处理异常前，预设 JSON 的 Content-Type
                 resolvers.add(0, new GlobalExceptionContentTypeResolver());
             }

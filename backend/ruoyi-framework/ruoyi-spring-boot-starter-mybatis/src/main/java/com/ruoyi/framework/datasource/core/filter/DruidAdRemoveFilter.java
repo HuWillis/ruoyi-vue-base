@@ -1,6 +1,7 @@
 package com.ruoyi.framework.datasource.core.filter;
 
 import com.alibaba.druid.util.Utils;
+import org.springframework.lang.NonNull;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;
@@ -30,7 +31,9 @@ public class DruidAdRemoveFilter extends OncePerRequestFilter {
      * @since 1.0.0
      */
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+    protected void doFilterInternal(@NonNull HttpServletRequest request,
+                                    @NonNull HttpServletResponse response,
+                                    @NonNull FilterChain chain)
             throws ServletException, IOException {
         chain.doFilter(request, response);
         // 重置缓冲区，响应头不会被重置

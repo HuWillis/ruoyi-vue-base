@@ -10,6 +10,7 @@ import lombok.SneakyThrows;
 
 import java.time.Duration;
 import java.util.List;
+import org.springframework.lang.NonNull;
 
 /**
  * Tenant 框架服务实现。
@@ -41,7 +42,7 @@ public class TenantFrameworkServiceImpl implements TenantFrameworkService {
      */
     private final LoadingCache<Object, List<Long>> getTenantIdsCache = CacheUtils.buildAsyncReloadingCache(
             Duration.ofMinutes(1L), // 过期时间 1 分钟
-            new CacheLoader<Object, List<Long>>() {
+            new CacheLoader<>() {
 
                 /**
                  * {@inheritDoc}
@@ -49,7 +50,8 @@ public class TenantFrameworkServiceImpl implements TenantFrameworkService {
                  * @since 1.0.0
                  */
                 @Override
-                public List<Long> load(Object key) {
+                @NonNull
+                public List<Long> load(@NonNull Object key) {
                     return tenantApi.getTenantIdList();
                 }
 
@@ -62,7 +64,7 @@ public class TenantFrameworkServiceImpl implements TenantFrameworkService {
      */
     private final LoadingCache<Long, ServiceException> validTenantCache = CacheUtils.buildAsyncReloadingCache(
             Duration.ofMinutes(1L), // 过期时间 1 分钟
-            new CacheLoader<Long, ServiceException>() {
+            new CacheLoader<>() {
 
                 /**
                  * {@inheritDoc}
@@ -70,7 +72,8 @@ public class TenantFrameworkServiceImpl implements TenantFrameworkService {
                  * @since 1.0.0
                  */
                 @Override
-                public ServiceException load(Long id) {
+                @NonNull
+                public ServiceException load(@NonNull Long id) {
                     try {
                         tenantApi.validateTenant(id);
                         return SERVICE_EXCEPTION_NULL;

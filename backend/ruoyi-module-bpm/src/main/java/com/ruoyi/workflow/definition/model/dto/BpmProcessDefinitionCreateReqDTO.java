@@ -71,7 +71,7 @@ public class BpmProcessDefinitionCreateReqDTO {
     private Integer formType;
     /**
      * 动态表单编号。
-     *
+     * <p>
      * 在表单类型为 {@link BpmModelFormTypeEnum#NORMAL} 时
      *
      * @since 1.0.0
@@ -79,7 +79,7 @@ public class BpmProcessDefinitionCreateReqDTO {
     private Long formId;
     /**
      * 表单的配置。
-     *
+     * <p>
      * 在表单类型为 {@link BpmModelFormTypeEnum#NORMAL} 时
      *
      * @since 1.0.0
@@ -87,7 +87,7 @@ public class BpmProcessDefinitionCreateReqDTO {
     private String formConf;
     /**
      * 表单项的数组。
-     *
+     * <p>
      * 在表单类型为 {@link BpmModelFormTypeEnum#NORMAL} 时
      *
      * @since 1.0.0
@@ -95,7 +95,7 @@ public class BpmProcessDefinitionCreateReqDTO {
     private List<String> formFields;
     /**
      * 自定义表单的提交路径，使用 Vue 的路由地址。
-     *
+     * <p>
      * 在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时
      *
      * @since 1.0.0
@@ -103,7 +103,7 @@ public class BpmProcessDefinitionCreateReqDTO {
     private String formCustomCreatePath;
     /**
      * 自定义表单的查看路径，使用 Vue 的路由地址。
-     *
+     * <p>
      * 在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时
      *
      * @since 1.0.0

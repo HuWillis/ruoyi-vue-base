@@ -17,9 +17,9 @@ import java.util.List;
 
 /**
  * BPM 流程 MetaInfo Response DTO。
- *
+ * <p>
  * 主要用于 { Model#setMetaInfo(String)} 的存储
- *
+ * <p>
  * 最终，它的字段和
  * {@link com.ruoyi.workflow.definition.model.entity.BpmProcessDefinitionInfoDO}
  * 是一致的

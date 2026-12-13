@@ -39,7 +39,7 @@ public class SocialWxQrcodeReqDTO {
     public static final Boolean CHECK_PATH = true;
     /**
      * 是否需要透明底色。
-     *
+     * <p>
      * hyaline 为 true 时，生成透明底色的小程序码
      *
      * @since 1.0.0

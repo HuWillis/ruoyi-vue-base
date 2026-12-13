@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * 按 JSqlParser 的 token 位置修改原 SQL 的工具类。
- *
+ * <p>
  * 只替换识别出的 token，不使用 JSqlParser 重新生成整条 SQL，保留原有的字符串、注释、提示与格式
  *
  * @author HuWillis
@@ -26,7 +26,7 @@ class SqlTokenUtils {
 
     /**
      * 解析 SQL，保留 token 位置。
-     *
+     * <p>
      * 注意：不使用 {@link JsqlParserGlobal#parse(String)}，其缓存返回反序列化后的语句，不包含 token 位置，也不能被修改
      *
      * @param sql SQL语句

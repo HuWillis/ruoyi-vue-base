@@ -21,7 +21,6 @@ import java.util.List;
 
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
@@ -103,7 +102,7 @@ public class BpmUserTaskListenerTest extends BaseMockitoUnitTest {
         // 断言：BPMN 中的 DELEGATE_EXPRESSION，与组件扫描的默认 Bean 名称一致，不受包路径影响
         String beanName = AnnotationBeanNameGenerator.INSTANCE.generateBeanName(
                 new AnnotatedGenericBeanDefinition(BpmUserTaskListener.class), new SimpleBeanDefinitionRegistry());
-        assertEquals("${" + beanName + "}", BpmUserTaskListener.DELEGATE_EXPRESSION);
+        assertEquals(BpmUserTaskListener.DELEGATE_EXPRESSION, "${" + beanName + "}");
     }
 
 }

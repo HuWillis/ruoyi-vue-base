@@ -47,7 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * {@link GlobalExceptionContentTypeResolver} 的单元测试
- *
+ * <p>
  * 重点验证：SSE 接口（Accept 为 text/event-stream）发生异常时，仍由 {@link GlobalExceptionHandler} 返回 JSON 格式的 CommonResult；
  * 而正常 JSON 请求（含 application/*+json 等 Jackson 支持的类型）、其它格式的 Accept、成功的 SSE 推送、已提交的响应，保持原有的内容协商
  *

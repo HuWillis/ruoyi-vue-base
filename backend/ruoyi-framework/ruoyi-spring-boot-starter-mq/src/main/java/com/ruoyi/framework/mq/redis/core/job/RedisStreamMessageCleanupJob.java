@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * Redis Stream 消息清理任务。
- *
+ * <p>
  * 用于定期清理已消费的消息，防止内存占用过大
  *
  * @see <a href="https://www.cnblogs.com/nanxiang/p/16179519.html">记一次 redis stream 数据类型内存不释放问题</a>
@@ -33,7 +33,7 @@ public class RedisStreamMessageCleanupJob {
 
     /**
      * IoT Redis 总线清理任务使用的分布式锁（须与 {@link #DEFAULT_CLEANUP_LOCK_KEY} 区分，否则会共抢一把锁，。
-     *
+     * <p>
      * 同一时刻只有一侧能执行 XTRIM，另一侧 Stream 可能无限积压）
      *
      * @since 1.0.0

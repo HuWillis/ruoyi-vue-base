@@ -56,7 +56,7 @@ public class InfraStudentContactDO extends BaseDO {
     private LocalDateTime birthday;
     /**
      * 性别
-     *
+     * <p>
      * 字典类型为 {@code system_user_sex}。
      *
      * @since 1.0.0
@@ -64,7 +64,7 @@ public class InfraStudentContactDO extends BaseDO {
     private Integer sex;
     /**
      * 是否有效
-     *
+     * <p>
      * 字典类型为 {@code infra_boolean_string}。
      *
      * @since 1.0.0

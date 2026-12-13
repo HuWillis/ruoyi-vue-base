@@ -71,7 +71,6 @@ import java.util.Set;
 import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceException;
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
@@ -219,7 +218,7 @@ public class BpmTaskUpdateServiceImplTest extends BaseMockitoUnitTest {
     @BeforeEach
     public void setUp() {
         springUtilMockedStatic = mockStatic(SpringUtil.class);
-        springUtilMockedStatic.when(() -> SpringUtil.getBean(any(Class.class))).thenReturn(selfService);
+        springUtilMockedStatic.when(() -> SpringUtil.getBean(BpmTaskUpdateServiceImpl.class)).thenReturn(selfService);
     }
 
     /**

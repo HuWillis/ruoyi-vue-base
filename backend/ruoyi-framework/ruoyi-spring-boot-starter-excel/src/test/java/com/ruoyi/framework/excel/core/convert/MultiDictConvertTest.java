@@ -23,6 +23,7 @@ import java.util.Set;
 import static com.ruoyi.framework.test.core.util.RandomUtils.randomPojo;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.eq;
@@ -221,8 +222,7 @@ public class MultiDictConvertTest extends BaseMockitoUnitTest {
     public void testConvertToJavaData_blankList() throws NoSuchFieldException {
         Object result = convert.convertToJavaData(mockReadCellData(""),
                 mockContentProperty("listValues"), null);
-        assertTrue(result instanceof List);
-        assertTrue(((List<?>) result).isEmpty());
+        assertTrue(assertInstanceOf(List.class, result).isEmpty());
     }
 
     /**
@@ -235,8 +235,7 @@ public class MultiDictConvertTest extends BaseMockitoUnitTest {
     public void testConvertToJavaData_blankSet() throws NoSuchFieldException {
         Object result = convert.convertToJavaData(mockReadCellData(""),
                 mockContentProperty("setValues"), null);
-        assertTrue(result instanceof LinkedHashSet);
-        assertTrue(((Set<?>) result).isEmpty());
+        assertTrue(assertInstanceOf(LinkedHashSet.class, result).isEmpty());
     }
 
     /**
@@ -259,13 +258,12 @@ public class MultiDictConvertTest extends BaseMockitoUnitTest {
      * @since 1.0.0
      */
     @Test
-    @SuppressWarnings("unchecked")
     public void testConvertToJavaData_list() throws NoSuchFieldException {
         mockDictDatas();
 
         Object result = convert.convertToJavaData(mockReadCellData("男、女"),
                 mockContentProperty("listValues"), null);
-        assertEquals(ListUtil.of(1, 2), (List<Integer>) result);
+        assertEquals(ListUtil.of(1, 2), result);
     }
 
     /**
@@ -275,13 +273,12 @@ public class MultiDictConvertTest extends BaseMockitoUnitTest {
      * @since 1.0.0
      */
     @Test
-    @SuppressWarnings("unchecked")
     public void testConvertToJavaData_set() throws NoSuchFieldException {
         mockDictDatas();
 
         Object result = convert.convertToJavaData(mockReadCellData("男，女"),
                 mockContentProperty("setValues"), null);
-        assertEquals(new LinkedHashSet<>(Arrays.asList(1L, 2L)), (Set<Long>) result);
+        assertEquals(new LinkedHashSet<>(Arrays.asList(1L, 2L)), result);
     }
 
     /**

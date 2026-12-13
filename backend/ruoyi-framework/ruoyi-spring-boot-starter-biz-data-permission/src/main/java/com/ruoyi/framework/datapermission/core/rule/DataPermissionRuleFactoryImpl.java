@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 /**
  * 默认的 DataPermissionRuleFactoryImpl 实现类。
- *
+ * <p>
  * 支持通过 {@link DataPermissionContextHolder} 过滤数据权限
  *
  * @author HuWillis
@@ -80,7 +80,7 @@ public class DataPermissionRuleFactoryImpl implements DataPermissionRuleFactory 
 
     /**
      * 判断是否为数据翻译 {@link org.dromara.core.trans.anno.Trans} 的调用。
-     *
+     * <p>
      * 目前暂时只有这个办法，已经和 easy-trans 做过沟通
      *
      * @return 是否

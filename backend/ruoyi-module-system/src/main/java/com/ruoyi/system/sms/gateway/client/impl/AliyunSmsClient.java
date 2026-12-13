@@ -29,7 +29,7 @@ import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
  * 阿里短信客户端的实现类。
- *
+ * <p>
  * 上游版本记录为 2021/1/25 14:17。
  *
  * @author HuWillis
@@ -177,7 +177,7 @@ public class AliyunSmsClient extends AbstractSmsClient {
      * @param apiName 请求的 API 名称
      * @param queryParams 请求参数
      * @return 请求结果
-     * @see <a href="https://help.aliyun.com/zh/sdk/product-overview/v3-request-structure-and-signature">V3 版本请求体&签名机制</>
+     * @see <a href="https://help.aliyun.com/zh/sdk/product-overview/v3-request-structure-and-signature">V3 版本请求体与签名机制</a>
      * @since 1.0.0
      */
     private JSONObject request(String apiName, TreeMap<String, Object> queryParams) {

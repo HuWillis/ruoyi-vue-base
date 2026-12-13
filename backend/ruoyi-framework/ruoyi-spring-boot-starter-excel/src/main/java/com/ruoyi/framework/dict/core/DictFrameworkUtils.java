@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 
+import org.springframework.lang.NonNull;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
@@ -38,7 +39,7 @@ public class DictFrameworkUtils {
      */
     private static final LoadingCache<String, List<DictDataRespDTO>> GET_DICT_DATA_CACHE = CacheUtils.buildAsyncReloadingCache(
             Duration.ofMinutes(1L), // 过期时间 1 分钟
-            new CacheLoader<String, List<DictDataRespDTO>>() {
+            new CacheLoader<>() {
 
                 /**
                  * {@inheritDoc}
@@ -46,7 +47,8 @@ public class DictFrameworkUtils {
                  * @since 1.0.0
                  */
                 @Override
-                public List<DictDataRespDTO> load(String dictType) {
+                @NonNull
+                public List<DictDataRespDTO> load(@NonNull String dictType) {
                     return dictDataApi.getDictDataList(dictType);
                 }
 

@@ -28,7 +28,7 @@ import java.util.List;
 
 /**
  * 锁定读的拦截器，需要位于拦截器链的末尾：在 prepare 阶段处理，此时租户、数据权限、分页等插件已完成 SQL 改写。
- *
+ * <p>
  * 只处理 SqlSource 为 {@link SelectForUpdateMethod.LockSqlSource} 的内置查询，其它 SQL 不做任何处理：
  * 1. 在实际执行的连接上校验事务：要求非自动提交；Oracle 首行锁定的主键查询（{@link SelectForUpdateMethod.Kind#FIRST_IDS}）
  *    还要求隔离级别为 READ COMMITTED，其它隔离级别下，锁定后的重新读取可能读不到其它事务已提交的记录
@@ -140,10 +140,9 @@ public class ForUpdateInnerInterceptor implements InnerInterceptor {
             throw new IllegalStateException("解析行锁 SQL 失败：" + sql, e);
         }
         // 校验：仅支持单表、无修饰的 FOR UPDATE
-        if (!(statement instanceof PlainSelect)) {
+        if (!(statement instanceof PlainSelect plainSelect)) {
             throw unsupported("仅支持单个 SELECT", sql);
         }
-        PlainSelect plainSelect = (PlainSelect) statement;
         if (plainSelect.getForMode() != ForMode.UPDATE || plainSelect.getForUpdateTable() != null
                 || plainSelect.getWait() != null || plainSelect.isNoWait() || plainSelect.isSkipLocked()) {
             throw unsupported("仅支持 FOR UPDATE，不支持 OF、WAIT、NOWAIT、SKIP LOCKED 等", sql);
@@ -151,10 +150,9 @@ public class ForUpdateInnerInterceptor implements InnerInterceptor {
         if (CollUtil.isNotEmpty(plainSelect.getWithItemsList())) {
             throw unsupported("不支持 WITH", sql);
         }
-        if (!(plainSelect.getFromItem() instanceof Table) || CollUtil.isNotEmpty(plainSelect.getJoins())) {
+        if (!(plainSelect.getFromItem() instanceof Table table) || CollUtil.isNotEmpty(plainSelect.getJoins())) {
             throw unsupported("仅支持单表", sql);
         }
-        Table table = (Table) plainSelect.getFromItem();
         if (table.getSqlServerHints() != null || table.getIndexHint() != null || table.getSampleClause() != null
                 || table.getPivot() != null || table.getUnPivot() != null) {
             throw unsupported("表已有提示等修饰", sql);

@@ -71,7 +71,7 @@ public class ${table.className}DO extends BaseDO {
     /**
      * ${column.columnComment}
     #if ("$!column.dictType" != "")##处理枚举值
-     *
+     * <p>
      * 字典类型为 {@code ${column.dictType}}。
     #end
      *

@@ -26,7 +26,7 @@ import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
  * 七牛云短信客户端的实现类。
- *
+ * <p>
  * 上游版本记录为 2024/08/26 15:35。
  *
  * @author HuWillis
@@ -95,7 +95,7 @@ public class QiniuSmsClient extends AbstractSmsClient {
      * @param body http请求消息体
      * @param path 路径
      * @return 请求结果
-     * @see <a href="https://developer.qiniu.com/sms/5842/sms-api-authentication"</>
+     * @see <a href="https://developer.qiniu.com/sms/5842/sms-api-authentication">短信 API 鉴权</a>
      * @since 1.0.0
      */
     private JSONObject request(String httpMethod, LinkedHashMap<String, Object> body, String path) {
@@ -151,7 +151,7 @@ public class QiniuSmsClient extends AbstractSmsClient {
     public List<SmsReceiveRespDTO> parseSmsReceiveStatus(String text) {
         JSONObject status = JSONUtil.parseObj(text);
         // 字段参考 https://developer.qiniu.com/sms/5910/message-push
-        return convertList(status.getJSONArray("items"), new Function<Object, SmsReceiveRespDTO>() {
+        return convertList(status.getJSONArray("items"), new Function<>() {
 
             /**
              * {@inheritDoc}

@@ -94,7 +94,7 @@ public class CollectionUtilsTest {
     @Test
     public void testSum() {
         assertEquals(6L, CollectionUtils.sum(Arrays.asList(1L, 2L, 3L), Long::longValue));
-        assertEquals(0L, CollectionUtils.sum(Collections.<Long>emptyList(), Long::longValue));
+        assertEquals(0L, CollectionUtils.sum(Collections.emptyList(), Long::longValue));
     }
 
     /**
@@ -163,16 +163,16 @@ public class CollectionUtilsTest {
         };
 
         List<List<Dog>> result = CollectionUtils.diffList(oldList, newList, sameFunc);
-        assertEquals(result.size(), 3);
+        assertEquals(3, result.size());
         // 断言 create
-        assertEquals(result.get(0).size(), 1);
-        assertEquals(result.get(0).get(0), new Dog(null, "小白", "xb"));
+        assertEquals(1, result.get(0).size());
+        assertEquals(new Dog(null, "小白", "xb"), result.get(0).get(0));
         // 断言 update
-        assertEquals(result.get(1).size(), 1);
-        assertEquals(result.get(1).get(0), new Dog(1, "花花2", "hh"));
+        assertEquals(1, result.get(1).size());
+        assertEquals(new Dog(1, "花花2", "hh"), result.get(1).get(0));
         // 断言 delete
-        assertEquals(result.get(2).size(), 1);
-        assertEquals(result.get(2).get(0), new Dog(2, "旺财", "wc"));
+        assertEquals(1, result.get(2).size());
+        assertEquals(new Dog(2, "旺财", "wc"), result.get(2).get(0));
     }
 
 }

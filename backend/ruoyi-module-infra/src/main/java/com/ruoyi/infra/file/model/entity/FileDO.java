@@ -8,7 +8,7 @@ import lombok.*;
 
 /**
  * 文件表，映射表 {@code infra_file}。
- *
+ * <p>
  * 每次文件上传，都会记录一条记录到该表中
  *
  * @author HuWillis
@@ -33,7 +33,7 @@ public class FileDO extends BaseDO {
     private Long id;
     /**
      * 配置编号。
-     *
+     * <p>
      * 关联 {@link FileConfigDO#getId()}
      *
      * @since 1.0.0

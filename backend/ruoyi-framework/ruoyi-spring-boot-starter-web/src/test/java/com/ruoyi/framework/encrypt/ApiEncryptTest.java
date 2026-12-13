@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 各种 API 加解密的测试类：校验密钥生成的配对关系，以及与 ApiEncryptFilter 一致的加解密方式。
- *
+ * <p>
  * 不输出任何密钥、密文；如需生成密钥，可参考 {@link #testGenerateAsymmetric()} 的生成方式自行获取。
  *
  * @author HuWillis

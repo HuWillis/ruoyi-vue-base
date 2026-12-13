@@ -18,7 +18,6 @@ import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
@@ -75,7 +74,9 @@ public class S3FileClientStreamTest {
             RequestBody body = invocation.getArgument(1);
             requestRef.set(invocation.getArgument(0));
             // SDK 计算签名或校验和、发送时会多次读取请求体，每次都要得到完整内容
-            body.contentStreamProvider().newStream().readAllBytes();
+            try (InputStream signingInput = body.contentStreamProvider().newStream()) {
+                assertArrayEquals(content, signingInput.readAllBytes());
+            }
             try (InputStream input = body.contentStreamProvider().newStream()) {
                 uploaded.set(input.readAllBytes());
             }

@@ -1,5 +1,6 @@
 package com.ruoyi.framework.sse.core.session;
 
+import org.springframework.lang.NonNull;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -82,7 +83,7 @@ public class RecordingSseEmitter extends SseEmitter {
      * @since 1.0.0
      */
     @Override
-    public void send(SseEventBuilder builder) throws IOException {
+    public void send(@NonNull SseEventBuilder builder) throws IOException {
         if (concurrentSends.incrementAndGet() > 1) {
             overlapped = true;
         }
@@ -91,8 +92,8 @@ public class RecordingSseEmitter extends SseEmitter {
                 throw failure;
             }
             CountDownLatch blocker = sendBlocker;
-            if (blocker != null) {
-                blocker.await(5, TimeUnit.SECONDS);
+            if (blocker != null && !blocker.await(5, TimeUnit.SECONDS)) {
+                throw new AssertionError("等待测试释放 SSE 发送线程超时");
             }
             if (sendDelayMillis > 0) {
                 Thread.sleep(sendDelayMillis);
@@ -122,7 +123,7 @@ public class RecordingSseEmitter extends SseEmitter {
      * @since 1.0.0
      */
     @Override
-    public synchronized void completeWithError(Throwable ex) {
+    public synchronized void completeWithError(@NonNull Throwable ex) {
         completed = true;
         error = ex;
         super.completeWithError(ex);

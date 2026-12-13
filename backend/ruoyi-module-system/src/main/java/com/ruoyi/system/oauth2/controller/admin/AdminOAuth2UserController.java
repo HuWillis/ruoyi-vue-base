@@ -28,7 +28,7 @@ import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getL
 
 /**
  * 管理端OAuth2.0 用户接口。
- *
+ * <p>
  * 1. 在 getUserInfo 方法上，添加 @PreAuthorize("@ss.hasScope('user.read')") 注解，声明需要满足 scope = user.read
  * 2. 在 updateUserInfo 方法上，添加 @PreAuthorize("@ss.hasScope('user.write')") 注解，声明需要满足 scope = user.write
  *

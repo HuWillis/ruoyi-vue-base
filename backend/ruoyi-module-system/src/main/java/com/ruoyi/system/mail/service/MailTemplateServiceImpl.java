@@ -33,7 +33,7 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.MAIL_TEMPLATE
 
 /**
  * 邮箱模版服务实现。
- *
+ * <p>
  * 上游版本记录为 2022-03-21。
  *
  * @author HuWillis

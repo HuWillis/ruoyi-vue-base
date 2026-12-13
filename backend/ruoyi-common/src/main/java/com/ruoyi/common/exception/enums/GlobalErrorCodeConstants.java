@@ -4,10 +4,10 @@ import com.ruoyi.common.exception.ErrorCode;
 
 /**
  * 全局错误码枚举。
- *
+ * <p>
  * 0-999 系统异常编码保留
- *
- * 一般情况下，使用 HTTP 响应状态码 https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Status
+ * <p>
+ * 一般情况下，使用 HTTP 响应状态码 <a href="https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Status">MDN 状态码参考</a>
  * 系统异常沿用 HTTP 状态码的语义，业务异常使用模块错误码。
  * 比较特殊的是，因为之前一直使用 0 作为成功，就不使用 200 啦。
  *

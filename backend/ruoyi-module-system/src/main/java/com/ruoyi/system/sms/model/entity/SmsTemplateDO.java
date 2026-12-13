@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * 短信模板持久化对象，映射表 {@code system_sms_template}。
- *
+ * <p>
  * 上游版本记录为 2021-01-25。
  *
  * @author HuWillis
@@ -41,7 +41,7 @@ public class SmsTemplateDO extends BaseDO {
 
     /**
      * 短信类型。
-     *
+     * <p>
      * 枚举 {@link SmsTemplateTypeEnum}
      *
      * @since 1.0.0
@@ -49,7 +49,7 @@ public class SmsTemplateDO extends BaseDO {
     private Integer type;
     /**
      * 启用状态。
-     *
+     * <p>
      * 枚举 {@link CommonStatusEnum}
      *
      * @since 1.0.0
@@ -69,7 +69,7 @@ public class SmsTemplateDO extends BaseDO {
     private String name;
     /**
      * 模板内容。
-     *
+     * <p>
      * 内容的参数，使用 {} 包括，例如 {name}
      *
      * @since 1.0.0
@@ -99,7 +99,7 @@ public class SmsTemplateDO extends BaseDO {
 
     /**
      * 短信渠道编号。
-     *
+     * <p>
      * 关联 {@link SmsChannelDO#getId()}
      *
      * @since 1.0.0
@@ -107,7 +107,7 @@ public class SmsTemplateDO extends BaseDO {
     private Long channelId;
     /**
      * 短信渠道编码。
-     *
+     * <p>
      * 冗余 {@link SmsChannelDO#getCode()}
      *
      * @since 1.0.0

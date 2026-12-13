@@ -5,8 +5,8 @@ import lombok.Data;
 
 /**
  * Bpm 表单的 Field 表单项 Response DTO。
- *
- * 字段的定义，可见 https://github.com/JakHuang/form-generator/issues/46 文档
+ * <p>
+ * 字段的定义，可见 <a href="https://github.com/JakHuang/form-generator/issues/46">JakHuang/form-generator #46</a> 文档
  *
  * @author HuWillis
  * @since 1.0.0

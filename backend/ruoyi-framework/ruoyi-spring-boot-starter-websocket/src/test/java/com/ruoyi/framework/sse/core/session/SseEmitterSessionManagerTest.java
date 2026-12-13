@@ -138,7 +138,8 @@ public class SseEmitterSessionManagerTest {
         // 断言：注册被回滚，两个索引都没有残留
         assertNull(sessionManager.getConnection(connection.getConnectionId()));
         assertEquals(0, sessionManager.getConnectionCount());
-        assertTrue(((Map<?, ?>) ReflectionTestUtils.getField(sessionManager, "userConnectionIds")).isEmpty());
+        Object index = ReflectionTestUtils.getField(sessionManager, "userConnectionIds");
+        assertTrue(assertInstanceOf(Map.class, index).isEmpty());
     }
 
     /**

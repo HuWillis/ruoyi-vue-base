@@ -33,6 +33,7 @@ public class SseEventEncoderTest {
         assertTrue(frame.startsWith("event:notify-message-receive\nid:E1\ndata:"), frame);
         assertTrue(frame.endsWith("\n\n"));
         Map<String, Object> json = JsonUtils.parseMap(frame.substring(frame.indexOf("data:") + 5, frame.length() - 2));
+        assertNotNull(json);
         assertEquals("notify-message-receive", json.get("type"));
         assertEquals("{\"id\":1024,\"title\":\"审批通过\"}", json.get("content"));
         assertEquals("E1", json.get("eventId"));
@@ -70,6 +71,7 @@ public class SseEventEncoderTest {
         // 断言：JSON 序列化后换行被转义，只有一行 data
         assertEquals(1, frame.lines().filter(line -> line.startsWith("data:")).count(), frame);
         Map<String, Object> json = JsonUtils.parseMap(frame.substring(frame.indexOf("data:") + 5).trim());
+        assertNotNull(json);
         assertEquals("第一行\n第二行 <script>\"'&", json.get("content"));
     }
 
@@ -96,6 +98,7 @@ public class SseEventEncoderTest {
         String frame = RecordingSseEmitter.render(SseEventEncoder.encodeConnected("sse:abc", 25000L, 5000L));
         assertTrue(frame.startsWith("retry:5000\nevent:connected\ndata:"), frame);
         Map<String, Object> json = JsonUtils.parseMap(frame.substring(frame.indexOf("data:") + 5).trim());
+        assertNotNull(json);
         assertEquals("sse:abc", json.get("connectionId"));
         assertEquals(25000, ((Number) json.get("heartbeatInterval")).intValue());
         assertNotNull(json.get("serverTime"));
@@ -112,6 +115,7 @@ public class SseEventEncoderTest {
             String frame = RecordingSseEmitter.render(SseEventEncoder.encodeClose(reason));
             assertTrue(frame.startsWith("event:close\ndata:"), frame);
             Map<String, Object> json = JsonUtils.parseMap(frame.substring(frame.indexOf("data:") + 5).trim());
+            assertNotNull(json);
             assertEquals(reason.name(), json.get("reason"));
             assertEquals(reason.isReconnect(), json.get("reconnect"));
         }

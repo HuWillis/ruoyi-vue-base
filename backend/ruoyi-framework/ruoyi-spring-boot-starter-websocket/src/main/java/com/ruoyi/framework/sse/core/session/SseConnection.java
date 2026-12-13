@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 
 /**
  * SSE 连接。
- *
+ * <p>
  * 封装 {@link SseEmitter}、登录用户信息、发送锁
  *
  * @author HuWillis
@@ -229,7 +229,7 @@ public class SseConnection {
 
     /**
      * 发送最后一个事件（例如 close 事件）并结束 emitter，调用前需先 {@link #markClosed()}。
-     *
+     * <p>
      * 与 {@link #send(SseEmitter.SseEventBuilder, long)} 共用发送锁，保证最后一个事件之后不会再发送其他事件；
      * 等待发送锁超时时，不再发送最后一个事件，直接结束 emitter
      *

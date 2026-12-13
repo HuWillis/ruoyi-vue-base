@@ -189,7 +189,7 @@ public class SocialClientServiceImplTest extends BaseDbUnitTest {
 
             String authorizeUrl = socialClientService.getAuthorizeUrl(socialType.getType(), userType, REDIRECT_URI);
             AuthRequest authRequest = socialClientService.buildAuthRequest(socialType.getType(), userType, REDIRECT_URI);
-            String accessTokenUrl = (String) ReflectUtil.invoke(authRequest, "accessTokenUrl", "C1");
+            String accessTokenUrl = ReflectUtil.invoke(authRequest, "accessTokenUrl", "C1");
 
             // 断言：授权地址和换取令牌地址的 redirect_uri 都是本次回调地址，凭据来自社交应用
             assertEquals(REDIRECT_URI, getQueryParam(authorizeUrl, "redirect_uri"), socialType.name());

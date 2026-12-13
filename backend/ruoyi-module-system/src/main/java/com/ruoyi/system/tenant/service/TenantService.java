@@ -127,7 +127,7 @@ public interface TenantService {
 
     /**
      * 进行租户的信息处理逻辑。
-     *
+     * <p>
      * 其中，租户编号从 {@link TenantContextHolder} 上下文中获取
      *
      * @param handler 处理器
@@ -137,7 +137,7 @@ public interface TenantService {
 
     /**
      * 进行租户的菜单处理逻辑。
-     *
+     * <p>
      * 其中，租户编号从 {@link TenantContextHolder} 上下文中获取
      *
      * @param handler 处理器

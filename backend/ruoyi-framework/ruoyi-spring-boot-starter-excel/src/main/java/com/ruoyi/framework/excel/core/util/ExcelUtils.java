@@ -29,9 +29,9 @@ public class ExcelUtils {
 
     /**
      * Long 转 String 的转换器，避免 Long 类型丢失精度。
-     *
-     * 参考 https://t.zsxq.com/a0w1V 帖子：Fesod 写入 xlsx 时，按 supportExcelTypeKey 为 null 查找全局转换器，
-     * 所以需要返回 null，否则 registerConverter 的 LongStringConverter 不生效。关联 https://github.com/apache/fesod/issues/648
+     * <p>
+     * 参考 <a href="https://t.zsxq.com/a0w1V">讨论记录</a> 帖子：Fesod 写入 xlsx 时，按 supportExcelTypeKey 为 null 查找全局转换器，
+     * 所以需要返回 null，否则 registerConverter 的 LongStringConverter 不生效。关联 <a href="https://github.com/apache/fesod/issues/648">apache/fesod #648</a>
      *
      * @since 1.0.0
      */

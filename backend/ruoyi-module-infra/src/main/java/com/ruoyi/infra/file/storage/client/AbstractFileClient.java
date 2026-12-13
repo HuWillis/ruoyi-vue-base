@@ -28,10 +28,10 @@ public abstract class AbstractFileClient<Config extends FileClientConfig> implem
     protected Config config;
     /**
      * 原始的文件配置。
-     *
+     * <p>
      * 原因：{@link #config} 可能被子类所修改，无法用于判断配置是否变更
      *
-     * @link <a href="https://t.zsxq.com/29wkW">相关案例</a>
+     * @see <a href="https://t.zsxq.com/29wkW">相关案例</a>
      * @since 1.0.0
      */
     private Config originalConfig;
@@ -95,7 +95,7 @@ public abstract class AbstractFileClient<Config extends FileClientConfig> implem
 
     /**
      * 格式化文件的 URL 访问地址。
-     *
+     * <p>
      * 使用场景：local、ftp、db，通过 FileController 的 getFile 来获取文件内容
      *
      * @param domain 自定义域名

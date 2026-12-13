@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -154,7 +153,7 @@ class DataPermissionContextHolderTest {
             // 断言：父线程不受子任务出栈影响
             assertEquals(singletonList(ENABLE), DataPermissionContextHolder.getAll());
             // 断言：线程池的线程，执行完后恢复为原上下文
-            assertNull(executor.submit((Callable<DataPermission>) DataPermissionContextHolder::get)
+            assertNull(executor.submit(DataPermissionContextHolder::get)
                     .get(TIMEOUT_SECONDS, TimeUnit.SECONDS));
         } finally {
             release.countDown();
@@ -247,13 +246,13 @@ class DataPermissionContextHolderTest {
         try {
             // 准备参数：在 enable = false 的作用域内，懒创建线程池的线程，且任务没有使用 TtlRunnable 包装
             DataPermissionContextHolder.add(DISABLE);
-            assertNull(executor.submit((Callable<DataPermission>) DataPermissionContextHolder::get)
+            assertNull(executor.submit(DataPermissionContextHolder::get)
                     .get(TIMEOUT_SECONDS, TimeUnit.SECONDS));
             // 调用：父线程退出作用域
             assertSame(DISABLE, DataPermissionContextHolder.remove());
 
             // 断言：线程池的线程，没有永久保留创建时的 enable = false，仍为默认开启数据权限
-            assertNull(executor.submit((Callable<DataPermission>) DataPermissionContextHolder::get)
+            assertNull(executor.submit(DataPermissionContextHolder::get)
                     .get(TIMEOUT_SECONDS, TimeUnit.SECONDS));
         } finally {
             executor.shutdownNow();

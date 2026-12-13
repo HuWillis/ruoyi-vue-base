@@ -8,6 +8,7 @@ import com.ruoyi.framework.websocket.core.listener.WebSocketMessageListener;
 import com.ruoyi.framework.websocket.core.message.JsonWebSocketMessage;
 import com.ruoyi.framework.websocket.core.util.WebSocketFrameworkUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.lang.NonNull;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.WebSocketSession;
@@ -22,7 +23,7 @@ import java.util.function.Consumer;
 
 /**
  * JSON 格式 {@link WebSocketHandler} 实现类。
- *
+ * <p>
  * 基于 {@link JsonWebSocketMessage#getType()} 消息类型，调度到对应的 {@link WebSocketMessageListener} 监听器。
  *
  * @author HuWillis
@@ -56,7 +57,7 @@ public class JsonWebSocketMessageHandler extends TextWebSocketHandler {
      * @since 1.0.0
      */
     @Override
-    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
+    protected void handleTextMessage(@NonNull WebSocketSession session, @NonNull TextMessage message) throws Exception {
         // 1.1 空消息，跳过
         if (message.getPayloadLength() == 0) {
             return;

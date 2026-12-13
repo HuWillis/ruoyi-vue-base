@@ -46,7 +46,7 @@ public interface BpmTaskCandidateStrategy {
 
     /**
      * 基于候选人参数，获取任务的候选用户列表。
-     *
+     * <p>
      * 注意：实现 calculateUsers 系列方法时，有两种选择：
      * 1. 只重写 calculateUsers 默认方法
      * 2. 都重写 calculateUsersByTask 和 calculateUsersByActivity 两个方法

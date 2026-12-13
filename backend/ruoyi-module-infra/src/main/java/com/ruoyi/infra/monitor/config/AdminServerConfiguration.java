@@ -20,7 +20,7 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 
 /**
  * Spring Boot Admin Server 配置。
- *
+ * <p>
  * 包含 Admin Server 的启用配置和安全配置
  * 安全配置独立于 {@link com.ruoyi.framework.security.config.RuoyiWebSecurityConfigurerAdapter}，
  * 使用 HTTP Basic 认证保护 Admin Server 端点，不影响现有的 Token 认证机制
@@ -67,7 +67,7 @@ public class AdminServerConfiguration {
 
     /**
      * Spring Boot Admin 专用的 InMemoryUserDetailsManager。
-     *
+     * <p>
      * 使用内存存储，与系统用户隔离
      *
      * @param passwordEncoder 密码编码器
@@ -86,7 +86,7 @@ public class AdminServerConfiguration {
 
     /**
      * Spring Boot Admin Server 的 SecurityFilterChain。
-     *
+     * <p>
      * 使用 @Order(1) 确保优先于默认的 SecurityFilterChain 匹配
      *
      * @param httpSecurity HTTP安全

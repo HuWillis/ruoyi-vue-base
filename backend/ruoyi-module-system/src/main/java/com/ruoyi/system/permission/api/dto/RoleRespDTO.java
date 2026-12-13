@@ -38,7 +38,7 @@ public class RoleRespDTO {
     private Integer sort;
     /**
      * 角色状态。
-     *
+     * <p>
      * 枚举 {@link CommonStatusEnum}
      *
      * @since 1.0.0

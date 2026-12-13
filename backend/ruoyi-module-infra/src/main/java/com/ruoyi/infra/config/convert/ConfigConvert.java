@@ -61,7 +61,15 @@ public interface ConfigConvert {
      * @return 参数配置表
      * @since 1.0.0
      */
+    // 审计字段由持久层填充，配置类型由服务端决定。
     @Mapping(source = "key", target = "configKey")
+    @Mapping(target = "type", ignore = true)
+    @Mapping(target = "createTime", ignore = true)
+    @Mapping(target = "updateTime", ignore = true)
+    @Mapping(target = "creator", ignore = true)
+    @Mapping(target = "updater", ignore = true)
+    @Mapping(target = "deleted", ignore = true)
+    @Mapping(target = "transMap", ignore = true)
     ConfigDO convert(ConfigSaveReqVO bean);
 
 }

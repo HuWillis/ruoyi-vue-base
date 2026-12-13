@@ -17,7 +17,7 @@ import java.util.Objects;
 
 /**
  * SSE 消息的发送器，只在 ruoyi.sse.enable=true 时存在。
- *
+ * <p>
  * 1. 发送：补全 eventId、租户、时间后，调用 {@link #doPublish(SseMessage)}；
  *    local 直接本节点投递，Redis、RocketMQ、Kafka、RabbitMQ 先广播，各节点消费后调用 {@link #deliver(SseMessage)}
  * 2. 本节点投递：只投递到 {@link SseEmitterSessionManager} 的连接
@@ -172,7 +172,7 @@ public abstract class SseMessageSender {
 
     /**
      * 投递消息到本节点的 SSE 连接。
-     *
+     * <p>
      * local 直接调用；Redis、RocketMQ、Kafka、RabbitMQ 的 Consumer 消费广播消息后调用
      *
      * @param message 消息

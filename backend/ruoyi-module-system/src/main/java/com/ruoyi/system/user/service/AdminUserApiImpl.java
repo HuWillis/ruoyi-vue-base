@@ -48,7 +48,7 @@ public class AdminUserApiImpl implements AdminUserApi {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * 忽略数据权限，避免因为过滤，导致无法查询用户。
      *
      * @since 1.0.0
@@ -62,7 +62,7 @@ public class AdminUserApiImpl implements AdminUserApi {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * 忽略数据权限，指定手机号的 API 查询用于跨模块数据拼接。
      *
      * @since 1.0.0

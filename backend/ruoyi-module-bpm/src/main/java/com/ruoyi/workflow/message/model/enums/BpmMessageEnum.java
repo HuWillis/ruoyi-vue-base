@@ -40,7 +40,7 @@ public enum BpmMessageEnum {
 
     /**
      * 站内信模板的标识。
-     *
+     * <p>
      * 关联 NotifyTemplateDO 的 code 属性
      *
      * @since 1.0.0

@@ -4,6 +4,7 @@ import cn.hutool.core.util.StrUtil;
 import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.framework.web.core.util.ServletUtils;
 import com.ruoyi.framework.web.core.util.WebFrameworkUtils;
+import org.springframework.lang.NonNull;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;
@@ -38,7 +39,9 @@ public class DemoFilter extends OncePerRequestFilter {
      * @since 1.0.0
      */
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) {
+    protected void doFilterInternal(@NonNull HttpServletRequest request,
+                                    @NonNull HttpServletResponse response,
+                                    @NonNull FilterChain chain) {
         // 直接返回 DEMO_DENY 的结果。即，请求不继续
         ServletUtils.writeJSON(response, CommonResult.error(DEMO_DENY));
     }

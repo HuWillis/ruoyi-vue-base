@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * 审批人自选 {@link BpmTaskCandidateUserStrategy} 实现类。
- *
+ * <p>
  * 审批人在审批时选择下一个节点的审批人
  *
  * @author HuWillis

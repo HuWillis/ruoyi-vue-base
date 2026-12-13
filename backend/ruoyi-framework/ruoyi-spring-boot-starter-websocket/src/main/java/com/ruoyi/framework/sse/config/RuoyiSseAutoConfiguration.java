@@ -28,7 +28,7 @@ import org.springframework.util.Assert;
 
 /**
  * SSE 自动配置，默认关闭，通过 ruoyi.sse.enable=true 开启。
- *
+ * <p>
  * 1. 消息发送器按 ruoyi.sse.sender-type 创建，MQ 使用 ruoyi.sse.sender-xxx 配置，与 WebSocket 的发送器、消息、Consumer 相互独立
  * 2. Bean 名称统一使用 ruoyiSse 前缀，与 AI 等模块自有的 SSE 生成流隔离
  *

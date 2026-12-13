@@ -20,10 +20,10 @@ import static com.ruoyi.common.util.collection.CollectionUtils.filterList;
 
 /**
  * 代码生成的模板 Helper。
- *
+ * <p>
  * 由 {@link CodegenEngine} 创建实例，绑定到 vm 模板的 codegenHelper 变量，用于承载模板中的通用判断逻辑，
  * 避免各个 vm 模板分别判断，导致后端、前端生成的代码不一致。
- *
+ * <p>
  * 目前包含：
  * 一、【集合（多选）字段】的逻辑，规则如下：
  *   1. htmlType 为 checkbox 复选框，javaType 为 String、Integer、Long
@@ -65,7 +65,7 @@ public class CodegenHelper {
 
     /**
      * 判断字段是否为 Long 元素的集合字段。
-     *
+     * <p>
      * 前端使用字符串表示 Long 元素（字典选项、表单回显），避免超过 JavaScript 安全整数（2^53 - 1）后精度丢失；
      * 后端 Jackson 反序列化时，会将字符串转换为 Long，序列化时也会将超过安全范围的 Long 输出为字符串
      *
@@ -79,7 +79,7 @@ public class CodegenHelper {
 
     /**
      * 判断字段数组中，是否存在集合字段。
-     *
+     * <p>
      * 用于 DO 判断是否开启 autoResultMap 等
      *
      * @param columns 字段数组
@@ -103,7 +103,7 @@ public class CodegenHelper {
 
     /**
      * 判断字段数组中，是否存在使用字典、并且在列表中展示的集合字段。
-     *
+     * <p>
      * 用于前端判断是否需要引入 getDictLabel 等
      *
      * @param columns 字段数组
@@ -130,7 +130,7 @@ public class CodegenHelper {
 
     /**
      * 获取表单（新增或修改）中的集合字段。
-     *
+     * <p>
      * 用于前端表单回显时，将历史数据的 null 归一化为空数组等
      *
      * @param columns 字段数组
@@ -178,7 +178,7 @@ public class CodegenHelper {
 
     /**
      * 获取字段在 DO、Save/Resp/Import VO 中的 Java 类型。
-     *
+     * <p>
      * 集合字段返回 List&lt;元素类型&gt;，其它字段返回 javaType 本身
      *
      * @param column 字段
@@ -191,7 +191,7 @@ public class CodegenHelper {
 
     /**
      * 获取集合字段在 TypeScript 中的类型。
-     *
+     * <p>
      * 注意：Long 元素在前端使用字符串表示，但是接口返回的未超过安全范围的 Long 仍然是 number，所以使用 (number | string)[]，
      * 参见 {@link #isLongCollection(CodegenColumnDO)} 方法
      *
@@ -210,7 +210,7 @@ public class CodegenHelper {
 
     /**
      * 获取集合字段的 Excel 转换器类名（简单类名）
-     *
+     * <p>
      * 1. 设置数据字典：{@link MultiDictConvert}，Excel 中使用“、”分隔的字典标签，支持导入、导出
      * 2. 未设置数据字典：{@link JsonConvert}，Excel 中使用 JSON 数组，仅支持导出
      *
@@ -274,7 +274,7 @@ public class CodegenHelper {
 
     /**
      * 判断表单（新增或修改）中，是否存在指定 htmlType 的字段。
-     *
+     * <p>
      * 用于前端按需 import 表单组件，避免生成未使用的 import，导致 TypeScript noUnusedLocals 校验失败。
      * 注意：主键不会渲染为 input 文本框，所以不计入
      *
@@ -290,7 +290,7 @@ public class CodegenHelper {
 
     /**
      * 判断表单（新增或修改）中，是否存在使用数据字典的 select、radio、checkbox 字段。
-     *
+     * <p>
      * 用于前端按需 import DICT_TYPE、getDictOptions
      *
      * @param columns 字段数组
@@ -305,7 +305,7 @@ public class CodegenHelper {
 
     /**
      * 判断表单（新增或修改）中，是否存在必填（非空）的字段。注意：主键不计入。
-     *
+     * <p>
      * 用于前端按需生成必填校验，以及对应的 import
      *
      * @param columns 字段数组
@@ -319,7 +319,7 @@ public class CodegenHelper {
 
     /**
      * 判断表单（新增或修改）中，是否存在日期字段（javaType 为 Date、LocalDate、LocalDateTime）
-     *
+     * <p>
      * 用于 Vben 前端的 API 按需 import Dayjs 类型
      *
      * @param columns 字段数组
@@ -344,7 +344,7 @@ public class CodegenHelper {
 
     /**
      * 获取排除指定字段后的字段数组。
-     *
+     * <p>
      * 用于主子表的子表表单：子表的 join 字段由主表关联，不会渲染为表单组件，所以需要排除后再判断
      *
      * @param columns 字段数组

@@ -30,7 +30,6 @@ import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceExcept
 import static com.ruoyi.framework.test.core.util.RandomUtils.*;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
@@ -262,7 +261,6 @@ public class SmsSendServiceImplTest extends BaseMockitoUnitTest {
      * @since 1.0.0
      */
     @Test
-    @SuppressWarnings("unchecked")
     public void testDoSendSms() throws Throwable {
         SmsSendMessage message = randomPojo(SmsSendMessage.class);
         // mock SmsClientFactory 的方法

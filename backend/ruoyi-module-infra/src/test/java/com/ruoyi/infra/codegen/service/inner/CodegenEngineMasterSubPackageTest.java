@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link CodegenEngine} 的主子表包名测试
- *
+ * <p>
  * 子表的 DO、Mapper 统一生成在主表的 module/businessName 下，所以子表的 package、以及其它类对它们的 import，
  * 也需要基于主表，即使子表配置了不同的 moduleName、businessName
  *

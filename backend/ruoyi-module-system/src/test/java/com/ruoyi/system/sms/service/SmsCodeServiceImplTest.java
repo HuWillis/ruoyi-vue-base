@@ -41,9 +41,6 @@ import static com.ruoyi.system.common.constants.RedisKeyConstants.SMS_CODE_SEND_
 import static com.ruoyi.system.common.constants.RedisKeyConstants.SMS_CODE_VALIDATE_COUNT;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 /**

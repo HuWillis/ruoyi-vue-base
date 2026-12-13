@@ -81,18 +81,18 @@ public class BpmProcessDefinitionRespVO extends BpmModelMetaInfoVO {
     private String modelId;
 
     /**
-     * 表单的配置-JSON 字符串。在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时，必须非空。
+     * 使用流程表单时，由流程定义保存的表单配置的 JSON 字符串。
      *
      * @since 1.0.0
      */
-    @Schema(description = "表单的配置-JSON 字符串。在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时，必须非空", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "使用流程表单时，由流程定义保存的表单配置的 JSON 字符串", requiredMode = Schema.RequiredMode.REQUIRED)
     private String formConf;
     /**
-     * 表单项的数组-JSON 字符串的数组。在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时，必须非空。
+     * 使用流程表单时，由流程定义保存的各表单项的 JSON 字符串列表。
      *
      * @since 1.0.0
      */
-    @Schema(description = "表单项的数组-JSON 字符串的数组。在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时，必须非空", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "使用流程表单时，由流程定义保存的各表单项的 JSON 字符串列表", requiredMode = Schema.RequiredMode.REQUIRED)
     private List<String> formFields;
     /**
      * 表单名字。

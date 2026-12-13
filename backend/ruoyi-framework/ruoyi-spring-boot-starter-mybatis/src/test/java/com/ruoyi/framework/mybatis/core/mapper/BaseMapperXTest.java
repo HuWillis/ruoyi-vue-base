@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link BaseMapperX} 限量查询的单元测试
- *
+ * <p>
  * 不连接数据库：通过 JDK 动态代理执行 default 方法，记录传给 MyBatis Plus 的分页参数
  *
  * @author HuWillis
@@ -120,7 +120,7 @@ public class BaseMapperXTest {
 
     /**
      * 分页插件按执行连接识别的数据库类型生成的分页语句（第 1 页的 offset 为 0），均可被 JSqlParser 解析。
-     *
+     * <p>
      * 注意：SQL Server 的 OFFSET FETCH 要求原语句有 ORDER BY，因此调用方必须设置排序
      *
      * @throws Exception 测试执行或环境初始化失败时抛出

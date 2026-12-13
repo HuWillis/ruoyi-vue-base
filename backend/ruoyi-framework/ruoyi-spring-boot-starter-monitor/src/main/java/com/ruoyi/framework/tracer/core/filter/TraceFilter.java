@@ -1,6 +1,7 @@
 package com.ruoyi.framework.tracer.core.filter;
 
 import com.ruoyi.common.util.monitor.TracerUtils;
+import org.springframework.lang.NonNull;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;
@@ -30,7 +31,9 @@ public class TraceFilter extends OncePerRequestFilter {
      * @since 1.0.0
      */
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+    protected void doFilterInternal(@NonNull HttpServletRequest request,
+                                    @NonNull HttpServletResponse response,
+                                    @NonNull FilterChain chain)
             throws IOException, ServletException {
         // 设置响应 traceId
         response.addHeader(HEADER_NAME_TRACE_ID, TracerUtils.getTraceId());

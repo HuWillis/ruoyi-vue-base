@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * 邮件发送服务接口。
- *
+ * <p>
  * 上游版本记录为 2022-03-21。
  *
  * @author HuWillis
@@ -59,7 +59,7 @@ public interface MailSendService {
 
     /**
      * 执行真正的邮件发送。
-     *
+     * <p>
      * 注意，该方法仅仅提供给 MQ Consumer 使用
      *
      * @param message 邮件

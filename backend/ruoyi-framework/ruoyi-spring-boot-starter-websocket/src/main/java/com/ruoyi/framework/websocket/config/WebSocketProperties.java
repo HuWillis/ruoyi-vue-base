@@ -29,7 +29,7 @@ public class WebSocketProperties {
 
     /**
      * 消息发送器的类型。
-     *
+     * <p>
      * 可选值：local、redis、rocketmq、kafka、rabbitmq。与原版一致使用配置字符串，
      * 便于 @ConditionalOnProperty 直接匹配，与 ruoyi.sse.sender-type 各自独立
      *

@@ -371,7 +371,7 @@ public class PermissionServiceImpl implements PermissionService {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * 关闭数据权限，不然就会出现递归获取数据权限的问题。
      *
      * @since 1.0.0

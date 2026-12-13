@@ -253,7 +253,9 @@ public class FileTypeUtilsTest {
 
         // 断言：流式输出完整正文；长度未知且不支持 Range，不声明 Content-Length / Accept-Ranges
         assertEquals("video/mp4", response.getContentType());
-        assertTrue(response.getHeader("Content-Disposition").startsWith("attachment;"));
+        String disposition = response.getHeader("Content-Disposition");
+        assertNotNull(disposition);
+        assertTrue(disposition.startsWith("attachment;"));
         assertNull(response.getHeader("Content-Length"));
         assertNull(response.getHeader("Accept-Ranges"));
         assertArrayEquals(content, response.getContentAsByteArray());
@@ -467,7 +469,7 @@ public class FileTypeUtilsTest {
 
     /**
      * 模拟旧的 {@code org.gagravarr.tika.OggDetector}：检测器调用时抛出 AbstractMethodError，。
-     *
+     * <p>
      * 验证文件类型识别失败后按文件名兜底。
      *
      * @author HuWillis

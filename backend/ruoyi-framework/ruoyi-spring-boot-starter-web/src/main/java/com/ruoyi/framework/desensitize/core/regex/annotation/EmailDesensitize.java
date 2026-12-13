@@ -33,7 +33,7 @@ public @interface EmailDesensitize {
 
     /**
      * 替换规则，邮箱;
-     *
+     * <p>
      * 比如：example@gmail.com 脱敏之后为 e****@gmail.com
      *
      * @return 处理后的字符串
@@ -43,7 +43,7 @@ public @interface EmailDesensitize {
 
     /**
      * 是否禁用脱敏。
-     *
+     * <p>
      * 支持 Spring EL 表达式，如果返回 true 则跳过脱敏
      *
      * @return 处理后的字符串

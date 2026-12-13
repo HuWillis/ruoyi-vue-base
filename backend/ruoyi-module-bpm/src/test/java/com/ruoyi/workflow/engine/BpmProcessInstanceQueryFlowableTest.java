@@ -555,7 +555,7 @@ public class BpmProcessInstanceQueryFlowableTest extends BaseFlowableUnitTest {
         assertPageIds(List.of(approvedId), processInstanceQueryService.getProcessInstancePage(1L, new BpmProcessInstancePageReqVO()));
         // 调用 + 断言：【管理流程】按 startUserId 过滤
         assertPageIds(List.of(runningId), processInstanceQueryService.getProcessInstancePage(null,
-                (BpmProcessInstancePageReqVO) new BpmProcessInstancePageReqVO().setStartUserId(2L)));
+                new BpmProcessInstancePageReqVO().setStartUserId(2L)));
         // 调用 + 断言：名称、流程标识、发起时间，按发起时间倒序
         BpmProcessInstancePageReqVO reqVO = new BpmProcessInstancePageReqVO();
         reqVO.setName("两级").setProcessDefinitionKey("twoStepApprove")
