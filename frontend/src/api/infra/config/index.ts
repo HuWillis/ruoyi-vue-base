@@ -12,7 +12,7 @@ export interface ConfigVO {
    *
    * @since 1.0.0
    */
-  id: number | undefined
+  id: EntityId | undefined
   /**
    * 分类。
    *
@@ -81,7 +81,7 @@ export const getConfigPage = (params: PageParam) => {
  * @returns 请求成功后返回参数详情
  * @since 1.0.0
  */
-export const getConfig = (id: number) => {
+export const getConfig = (id: EntityId) => {
   return request.get({ url: '/infra/config/get?id=' + id })
 }
 
@@ -125,7 +125,7 @@ export const updateConfig = (data: ConfigVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteConfig = (id: number) => {
+export const deleteConfig = (id: EntityId) => {
   return request.delete({ url: '/infra/config/delete?id=' + id })
 }
 
@@ -136,7 +136,7 @@ export const deleteConfig = (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteConfigList = (ids: number[]) => {
+export const deleteConfigList = (ids: EntityId[]) => {
   return request.delete({ url: '/infra/config/delete-list', params: { ids: ids.join(',') } })
 }
 

@@ -29,7 +29,7 @@ public interface BpmProcessInstanceCopyMapper extends BaseMapperX<BpmProcessInst
                 .eqIfPresent(BpmProcessInstanceCopyDO::getUserId, loginUserId)
                 .likeIfPresent(BpmProcessInstanceCopyDO::getProcessInstanceName, reqVO.getProcessInstanceName())
                 .betweenIfPresent(BpmProcessInstanceCopyDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(BpmProcessInstanceCopyDO::getId));
+                .orderByDesc(BpmProcessInstanceCopyDO::getProcessInstanceCopyId));
     }
 
     /**

@@ -12,7 +12,7 @@ export interface ProfileVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 用户账号。
    *
@@ -36,7 +36,7 @@ export interface ProfileVO {
      *
      * @since 1.0.0
      */
-    id: number
+    id: EntityId
     /**
      * 名称。
      *
@@ -55,7 +55,7 @@ export interface ProfileVO {
      *
      * @since 1.0.0
      */
-    id: number
+    id: EntityId
     /**
      * 名称。
      *
@@ -74,7 +74,7 @@ export interface ProfileVO {
      *
      * @since 1.0.0
      */
-    id: number
+    id: EntityId
     /**
      * 名称。
      *

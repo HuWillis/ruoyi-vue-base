@@ -143,7 +143,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
             throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
         }
         if (!userService.isPasswordMatch(password, user.getPassword())) {
-            createLoginLog(user.getId(), username, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
+            createLoginLog(user.getUserId(), username, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
             throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
         }
         // 校验是否禁用
@@ -167,7 +167,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
 
         // 如果 socialType 非空，说明需要绑定社交用户
         if (reqVO.getSocialType() != null) {
-            socialUserService.bindSocialUser(new SocialUserBindReqDTO(user.getId(), getUserType().getValue(),
+            socialUserService.bindSocialUser(new SocialUserBindReqDTO(user.getUserId(), getUserType().getValue(),
                     reqVO.getSocialType(), reqVO.getSocialCode(), reqVO.getSocialState(), null));
         }
         // 创建 Token 令牌，记录登录日志
@@ -340,9 +340,9 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         validateUserStatus(user, username, logType);
 
         // 插入登陆日志
-        createLoginLog(user.getId(), username, logType, LoginResultEnum.SUCCESS);
+        createLoginLog(user.getUserId(), username, logType, LoginResultEnum.SUCCESS);
         // 创建访问令牌
-        OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.createAccessToken(user.getId(), getUserType().getValue(),
+        OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.createAccessToken(user.getUserId(), getUserType().getValue(),
                 OAuth2ClientConstants.CLIENT_ID_DEFAULT, null);
         // 构建返回结果
         return BeanUtils.toBean(accessTokenDO, AuthLoginRespVO.class);
@@ -358,7 +358,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
      */
     private void validateUserStatus(AdminUserDO user, String username, LoginLogTypeEnum logType) {
         if (CommonStatusEnum.isDisable(user.getStatus())) {
-            createLoginLog(user.getId(), username, logType, LoginResultEnum.USER_DISABLED);
+            createLoginLog(user.getUserId(), username, logType, LoginResultEnum.USER_DISABLED);
             throw exception(AUTH_LOGIN_USER_DISABLED);
         }
     }
@@ -492,7 +492,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
                 .setUsedIp(getClientIP())
         );
 
-        userService.updateUserPassword(userByMobile.getId(), reqVO.getPassword());
+        userService.updateUserPassword(userByMobile.getUserId(), reqVO.getPassword());
     }
 
 }

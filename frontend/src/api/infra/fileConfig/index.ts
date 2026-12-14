@@ -105,7 +105,7 @@ export interface FileConfigVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -168,7 +168,7 @@ export const getFileConfigPage = (params: PageParam) => {
  * @returns 请求成功后返回文件配置详情
  * @since 1.0.0
  */
-export const getFileConfig = (id: number) => {
+export const getFileConfig = (id: EntityId) => {
   return request.get({ url: '/infra/file-config/get?id=' + id })
 }
 
@@ -179,7 +179,7 @@ export const getFileConfig = (id: number) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const updateFileConfigMaster = (id: number) => {
+export const updateFileConfigMaster = (id: EntityId) => {
   return request.put({ url: '/infra/file-config/update-master?id=' + id })
 }
 
@@ -212,7 +212,7 @@ export const updateFileConfig = (data: FileConfigVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteFileConfig = (id: number) => {
+export const deleteFileConfig = (id: EntityId) => {
   return request.delete({ url: '/infra/file-config/delete?id=' + id })
 }
 
@@ -223,7 +223,7 @@ export const deleteFileConfig = (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteFileConfigList = (ids: number[]) => {
+export const deleteFileConfigList = (ids: EntityId[]) => {
   return request.delete({ url: '/infra/file-config/delete-list', params: { ids: ids.join(',') } })
 }
 
@@ -234,6 +234,6 @@ export const deleteFileConfigList = (ids: number[]) => {
  * @returns 请求成功后返回接口响应数据
  * @since 1.0.0
  */
-export const testFileConfig = (id: number) => {
+export const testFileConfig = (id: EntityId) => {
   return request.get({ url: '/infra/file-config/test?id=' + id })
 }

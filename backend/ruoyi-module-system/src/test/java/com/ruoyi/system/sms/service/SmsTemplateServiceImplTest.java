@@ -119,10 +119,10 @@ public class SmsTemplateServiceImplTest extends BaseDbUnitTest {
         }).setId(null); // 防止 id 被赋值
         // mock Channel 的方法
         SmsChannelDO channelDO = randomPojo(SmsChannelDO.class, o -> {
-            o.setId(reqVO.getChannelId());
+            o.setSmsChannelId(reqVO.getChannelId());
             o.setStatus(CommonStatusEnum.ENABLE.getStatus()); // 保证 status 开启，创建必须处于这个状态
         });
-        when(smsChannelService.getSmsChannel(eq(channelDO.getId()))).thenReturn(channelDO);
+        when(smsChannelService.getSmsChannel(eq(channelDO.getSmsChannelId()))).thenReturn(channelDO);
         // mock 获得 API 短信模板成功
         when(smsChannelService.getSmsClient(eq(reqVO.getChannelId()))).thenReturn(smsClient);
         when(smsClient.getSmsTemplate(eq(reqVO.getApiTemplateId()))).thenReturn(
@@ -147,16 +147,16 @@ public class SmsTemplateServiceImplTest extends BaseDbUnitTest {
         SmsTemplateDO dbSmsTemplate = randomSmsTemplateDO();
         smsTemplateMapper.insert(dbSmsTemplate);// @Sql: 先插入出一条存在的数据
         SmsTemplateSaveReqVO reqVO = randomPojo(SmsTemplateSaveReqVO.class, o -> {
-            o.setId(dbSmsTemplate.getId()); // 设置更新的 ID
+            o.setId(dbSmsTemplate.getSmsTemplateId()); // 设置更新的 ID
             o.setContent("正在进行登录操作{operation}，您的验证码是{code}");
             o.setStatus(randomEle(CommonStatusEnum.values()).getStatus()); // 保证 status 的范围
             o.setType(randomEle(SmsTemplateTypeEnum.values()).getType()); // 保证 type 的 范围
         });
         SmsChannelDO channelDO = randomPojo(SmsChannelDO.class, o -> {
-            o.setId(reqVO.getChannelId());
+            o.setSmsChannelId(reqVO.getChannelId());
             o.setStatus(CommonStatusEnum.ENABLE.getStatus()); // 保证 status 开启，创建必须处于这个状态
         });
-        when(smsChannelService.getSmsChannel(eq(channelDO.getId()))).thenReturn(channelDO);
+        when(smsChannelService.getSmsChannel(eq(channelDO.getSmsChannelId()))).thenReturn(channelDO);
         // mock 获得 API 短信模板成功
         when(smsChannelService.getSmsClient(eq(reqVO.getChannelId()))).thenReturn(smsClient);
         when(smsClient.getSmsTemplate(eq(reqVO.getApiTemplateId()))).thenReturn(
@@ -190,7 +190,7 @@ public class SmsTemplateServiceImplTest extends BaseDbUnitTest {
     public void testDeleteSmsTemplate_success() {
         SmsTemplateDO dbSmsTemplate = randomSmsTemplateDO();
         smsTemplateMapper.insert(dbSmsTemplate);// @Sql: 先插入出一条存在的数据
-        Long id = dbSmsTemplate.getId();
+        Long id = dbSmsTemplate.getSmsTemplateId();
 
         smsTemplateService.deleteSmsTemplate(id);
         assertNull(smsTemplateMapper.selectById(id));
@@ -217,7 +217,7 @@ public class SmsTemplateServiceImplTest extends BaseDbUnitTest {
     public void testGetSmsTemplate() {
         SmsTemplateDO dbSmsTemplate = randomSmsTemplateDO();
         smsTemplateMapper.insert(dbSmsTemplate);// @Sql: 先插入出一条存在的数据
-        Long id = dbSmsTemplate.getId();
+        Long id = dbSmsTemplate.getSmsTemplateId();
 
         SmsTemplateDO smsTemplate = smsTemplateService.getSmsTemplate(id);
         assertPojoEquals(dbSmsTemplate, smsTemplate);
@@ -328,7 +328,7 @@ public class SmsTemplateServiceImplTest extends BaseDbUnitTest {
     public void testValidateSmsChannel_success() {
         Long channelId = randomLongId();
         SmsChannelDO channelDO = randomPojo(SmsChannelDO.class, o -> {
-            o.setId(channelId);
+            o.setSmsChannelId(channelId);
             o.setStatus(CommonStatusEnum.ENABLE.getStatus()); // 保证 status 开启，创建必须处于这个状态
         });
         when(smsChannelService.getSmsChannel(eq(channelId))).thenReturn(channelDO);
@@ -359,7 +359,7 @@ public class SmsTemplateServiceImplTest extends BaseDbUnitTest {
     public void testValidateSmsChannel_disable() {
         Long channelId = randomLongId();
         SmsChannelDO channelDO = randomPojo(SmsChannelDO.class, o -> {
-            o.setId(channelId);
+            o.setSmsChannelId(channelId);
             o.setStatus(CommonStatusEnum.DISABLE.getStatus()); // 保证 status 禁用，触发失败
         });
         when(smsChannelService.getSmsChannel(eq(channelId))).thenReturn(channelDO);

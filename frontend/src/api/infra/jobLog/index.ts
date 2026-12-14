@@ -12,13 +12,13 @@ export interface JobLogVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 任务编号。
    *
    * @since 1.0.0
    */
-  jobId: number
+  jobId: EntityId
   /**
    * 处理器的名字。
    *
@@ -99,7 +99,7 @@ export const getJobLogPage = (params: PageParam) => {
  * @returns 请求成功后返回接口响应数据
  * @since 1.0.0
  */
-export const getJobLog = (id: number) => {
+export const getJobLog = (id: EntityId) => {
   return request.get({ url: '/infra/job-log/get?id=' + id })
 }
 

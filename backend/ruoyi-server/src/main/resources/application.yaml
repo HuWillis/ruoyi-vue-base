@@ -124,7 +124,7 @@ mybatis-plus:
   global-config:
     # 指定主键生成方式及逻辑删除标记，需与建表脚本保持一致。
     db-config:
-      id-type: NONE
+      id-type: ASSIGN_ID
       logic-delete-value: 1
       logic-not-delete-value: 0
     banner: false

@@ -71,7 +71,7 @@ public class OAuth2CodeServiceImpl implements OAuth2CodeService {
         if (DateUtils.isExpired(codeDO.getExpiresTime())) {
             throw exception(OAUTH2_CODE_EXPIRE);
         }
-        oauth2CodeMapper.deleteById(codeDO.getId());
+        oauth2CodeMapper.deleteById(codeDO.getOauth2CodeId());
         return codeDO;
     }
 

@@ -2,7 +2,7 @@
 SET NAMES utf8mb4;
 
 CREATE TABLE `bpm_category` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
+  `category_id` bigint NOT NULL COMMENT '主键编号',
   `name` varchar(255) DEFAULT NULL,
   `code` varchar(255) DEFAULT NULL,
   `description` longtext DEFAULT NULL,
@@ -14,12 +14,12 @@ CREATE TABLE `bpm_category` (
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `deleted` bit(1) NOT NULL DEFAULT b'0',
   `tenant_id` bigint NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`category_id`),
   KEY `idx_tenant_deleted` (`tenant_id`, `deleted`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `bpm_form` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
+  `form_id` bigint NOT NULL COMMENT '主键编号',
   `name` varchar(255) DEFAULT NULL,
   `status` int DEFAULT NULL,
   `conf` longtext DEFAULT NULL,
@@ -31,12 +31,12 @@ CREATE TABLE `bpm_form` (
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `deleted` bit(1) NOT NULL DEFAULT b'0',
   `tenant_id` bigint NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`form_id`),
   KEY `idx_tenant_deleted` (`tenant_id`, `deleted`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `bpm_process_definition_info` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
+  `process_definition_info_id` bigint NOT NULL COMMENT '主键编号',
   `process_definition_id` varchar(255) DEFAULT NULL,
   `model_id` varchar(255) DEFAULT NULL,
   `model_type` int DEFAULT NULL,
@@ -72,13 +72,13 @@ CREATE TABLE `bpm_process_definition_info` (
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `deleted` bit(1) NOT NULL DEFAULT b'0',
   `tenant_id` bigint NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`process_definition_info_id`),
   KEY `idx_tenant_deleted` (`tenant_id`, `deleted`),
   KEY `idx_definition` (`process_definition_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `bpm_process_expression` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
+  `process_expression_id` bigint NOT NULL COMMENT '主键编号',
   `name` varchar(255) DEFAULT NULL,
   `status` int DEFAULT NULL,
   `expression` longtext DEFAULT NULL,
@@ -88,12 +88,12 @@ CREATE TABLE `bpm_process_expression` (
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `deleted` bit(1) NOT NULL DEFAULT b'0',
   `tenant_id` bigint NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`process_expression_id`),
   KEY `idx_tenant_deleted` (`tenant_id`, `deleted`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `bpm_process_listener` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
+  `process_listener_id` bigint NOT NULL COMMENT '主键编号',
   `name` varchar(255) DEFAULT NULL,
   `status` int DEFAULT NULL,
   `type` varchar(255) DEFAULT NULL,
@@ -106,12 +106,12 @@ CREATE TABLE `bpm_process_listener` (
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `deleted` bit(1) NOT NULL DEFAULT b'0',
   `tenant_id` bigint NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`process_listener_id`),
   KEY `idx_tenant_deleted` (`tenant_id`, `deleted`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `bpm_user_group` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
+  `user_group_id` bigint NOT NULL COMMENT '主键编号',
   `name` varchar(255) DEFAULT NULL,
   `description` longtext DEFAULT NULL,
   `status` int DEFAULT NULL,
@@ -122,12 +122,12 @@ CREATE TABLE `bpm_user_group` (
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `deleted` bit(1) NOT NULL DEFAULT b'0',
   `tenant_id` bigint NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`user_group_id`),
   KEY `idx_tenant_deleted` (`tenant_id`, `deleted`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `bpm_process_instance_copy` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
+  `process_instance_copy_id` bigint NOT NULL COMMENT '主键编号',
   `start_user_id` bigint DEFAULT NULL,
   `process_instance_name` varchar(255) DEFAULT NULL,
   `process_instance_id` varchar(255) DEFAULT NULL,
@@ -144,7 +144,7 @@ CREATE TABLE `bpm_process_instance_copy` (
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `deleted` bit(1) NOT NULL DEFAULT b'0',
   `tenant_id` bigint NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`process_instance_copy_id`),
   KEY `idx_tenant_deleted` (`tenant_id`, `deleted`),
   KEY `idx_recipient` (`tenant_id`, `user_id`, `deleted`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

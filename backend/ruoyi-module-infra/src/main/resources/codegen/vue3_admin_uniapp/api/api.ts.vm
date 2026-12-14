@@ -19,7 +19,7 @@ export interface ${subSimpleClassName} {
 #foreach ($column in $subColumns)
 #if ($column.primaryKey || $column.createOperation || $column.updateOperation || $column.listOperationResult)
 #set ($javaType = $column.javaType.toLowerCase())
-#set ($optional = $column.nullable || $column.primaryKey || ($table.templateType != 11 && $column.id == $subJoinColumn.id))
+#set ($optional = $column.nullable || $column.primaryKey || ($table.templateType != 11 && $column.codegenColumnId == $subJoinColumn.codegenColumnId))
 #if ($codegenHelper.isCollection($column))## 集合字段
   ${column.javaField}#if($optional)?#end: ${codegenHelper.getCollectionTsType($column)}
 #elseif(${javaType} == "long" || ${javaType} == "integer" || ${javaType} == "short" || ${javaType} == "float" || ${javaType} == "double" || ${javaType} == "bigdecimal" || ${javaType} == "byte")

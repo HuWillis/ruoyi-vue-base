@@ -34,7 +34,7 @@ public interface JobLogMapper extends BaseMapperX<JobLogDO> {
                 .geIfPresent(JobLogDO::getBeginTime, reqVO.getBeginTime())
                 .leIfPresent(JobLogDO::getEndTime, reqVO.getEndTime())
                 .eqIfPresent(JobLogDO::getStatus, reqVO.getStatus())
-                .orderByDesc(JobLogDO::getId) // ID 倒序
+                .orderByDesc(JobLogDO::getJobLogId) // ID 倒序
         );
     }
 
@@ -46,7 +46,7 @@ public interface JobLogMapper extends BaseMapperX<JobLogDO> {
      * @return 删除条数
      * @since 1.0.0
      */
-    @Delete("${@com.ruoyi.framework.mybatis.core.util.SqlDialectUtils@deleteBatchByLessThan('infra_job_log', 'create_time', 'createTime', 'limit')}")
+    @Delete("${@com.ruoyi.framework.mybatis.core.util.SqlDialectUtils@deleteBatchByLessThan('infra_job_log', 'job_log_id', 'create_time', 'createTime', 'limit')}")
     Integer deleteByCreateTimeLt(@Param("createTime") LocalDateTime createTime, @Param("limit") Integer limit);
 
 }

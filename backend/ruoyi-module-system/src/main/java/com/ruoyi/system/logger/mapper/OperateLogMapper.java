@@ -32,7 +32,7 @@ public interface OperateLogMapper extends BaseMapperX<OperateLogDO> {
                 .likeIfPresent(OperateLogDO::getSubType, pageReqDTO.getSubType())
                 .likeIfPresent(OperateLogDO::getAction, pageReqDTO.getAction())
                 .betweenIfPresent(OperateLogDO::getCreateTime, pageReqDTO.getCreateTime())
-                .orderByDesc(OperateLogDO::getId));
+                .orderByDesc(OperateLogDO::getOperateLogId));
     }
 
     /**
@@ -47,7 +47,7 @@ public interface OperateLogMapper extends BaseMapperX<OperateLogDO> {
                 .eqIfPresent(OperateLogDO::getType, pageReqDTO.getType())
                 .eqIfPresent(OperateLogDO::getBizId, pageReqDTO.getBizId())
                 .eqIfPresent(OperateLogDO::getUserId, pageReqDTO.getUserId())
-                .orderByDesc(OperateLogDO::getId));
+                .orderByDesc(OperateLogDO::getOperateLogId));
     }
 
 }

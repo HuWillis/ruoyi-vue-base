@@ -1,7 +1,9 @@
 package com.ruoyi.workflow.instance.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
-import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import org.flowable.bpmn.model.FlowNode;
@@ -21,7 +23,6 @@ import lombok.NoArgsConstructor;
  * @since 1.0.0
  */
 @TableName(value = "bpm_process_instance_copy", autoResultMap = true)
-@KeySequence("bpm_process_instance_copy_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Builder
@@ -34,8 +35,10 @@ public class BpmProcessInstanceCopyDO extends TenantBaseDO {
      *
      * @since 1.0.0
      */
-    @TableId
-    private Long id;
+    @TableId(value = "process_instance_copy_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long processInstanceCopyId;
 
     /**
      * 发起人 Id。

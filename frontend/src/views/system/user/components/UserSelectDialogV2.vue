@@ -10,7 +10,7 @@
   Events:
     selected(rows: UserVO[]) — 确认选择后触发，单选时数组长度为 1
   Expose:
-    open(selectedIds?: number[]) — 打开弹窗，可传入已选 ID 用于预选高亮
+    open(selectedIds?: EntityId[]) — 打开弹窗，可传入已选 ID 用于预选高亮
 -->
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="80%" align-center append-to-body>
@@ -193,7 +193,7 @@ const props = withDefaults(
      *
      * @since 1.0.0
      */
-    deptId?: number
+    deptId?: EntityId
   }>(),
   {
     title: '人员选择',
@@ -255,7 +255,7 @@ const deptTreeRef = ref() // 部门树 Ref
  * @param deptId - 所属部门编号
  * @since 1.0.0
  */
-const handleDeptNodeClick = (deptId: number | undefined) => {
+const handleDeptNodeClick = (deptId: EntityId | undefined) => {
   queryParams.deptId = deptId
   handleQuery()
 }
@@ -277,7 +277,7 @@ const selectedRows = ref<UserSelectRow[]>([])
  *
  * @since 1.0.0
  */
-const selectedRadioId = ref<number>()
+const selectedRadioId = ref<EntityId>()
 /**
  * 单选模式：选中行对象。
  *
@@ -289,13 +289,13 @@ const currentRadioRow = ref<UserSelectRow>()
  *
  * @since 1.0.0
  */
-const preSelectedIds = ref<number[]>([])
+const preSelectedIds = ref<EntityId[]>([])
 /**
  * 打开弹窗时传入的禁选 ID。
  *
  * @since 1.0.0
  */
-const preDisabledIds = ref<number[]>([])
+const preDisabledIds = ref<EntityId[]>([])
 
 /**
  * 多选：是否可以选中。
@@ -378,7 +378,7 @@ const queryParams = reactive({
   nickname: undefined as string | undefined, // 用户昵称
   mobile: undefined as string | undefined, // 手机号码
   status: CommonStatusEnum.ENABLE as number | undefined, // 状态：默认只查启用
-  deptId: undefined as number | undefined // 部门 ID（从左侧树选择）
+  deptId: undefined as EntityId | undefined // 部门 ID（从左侧树选择）
 })
 
 /**
@@ -487,7 +487,7 @@ const confirmSelect = () => {
  * @param _activityId - 活动编号
  * @since 1.0.0
  */
-const open = async (selectedIds?: number[], disabledIds?: number[], _activityId?: any) => {
+const open = async (selectedIds?: EntityId[], disabledIds?: EntityId[], _activityId?: any) => {
   preDisabledIds.value = disabledIds ?? []
   activityId.value = _activityId
   dialogVisible.value = true

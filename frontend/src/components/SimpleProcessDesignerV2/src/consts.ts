@@ -523,7 +523,7 @@ export type AssignEmptyHandler = {
    *
    * @since 1.0.0
    */
-  userIds?: number[]
+  userIds?: EntityId[]
 }
 
 /**

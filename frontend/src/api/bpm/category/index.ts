@@ -12,7 +12,7 @@ export interface CategoryVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 分类名。
    *
@@ -69,7 +69,7 @@ export const CategoryApi = {
    * @returns 请求成功后返回流程分类详情
    * @since 1.0.0
    */
-  getCategory: async (id: number) => {
+  getCategory: async (id: EntityId) => {
     return await request.get({ url: `/bpm/category/get?id=` + id })
   },
 
@@ -102,7 +102,7 @@ export const CategoryApi = {
    * @returns 请求成功后返回操作结果
    * @since 1.0.0
    */
-  updateCategorySortBatch: async (ids: number[]) => {
+  updateCategorySortBatch: async (ids: EntityId[]) => {
     return await request.put({
       url: `/bpm/category/update-sort-batch`,
       params: {
@@ -118,7 +118,7 @@ export const CategoryApi = {
    * @returns 请求成功后返回操作结果
    * @since 1.0.0
    */
-  deleteCategory: async (id: number) => {
+  deleteCategory: async (id: EntityId) => {
     return await request.delete({ url: `/bpm/category/delete?id=` + id })
   }
 }

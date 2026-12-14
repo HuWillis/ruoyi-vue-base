@@ -543,7 +543,7 @@ public class SocialClientServiceImplTest extends BaseDbUnitTest {
      * @since 1.0.0
      */
     private static SocialClientDO insertClient(Integer socialType, Integer userType, Integer status, boolean publicKey) {
-        return randomPojo(SocialClientDO.class, o -> o.setId(null).setSocialType(socialType).setUserType(userType)
+        return randomPojo(SocialClientDO.class, o -> o.setSocialClientId(null).setSocialType(socialType).setUserType(userType)
                 .setStatus(status).setClientId("db-id").setClientSecret("db-secret").setAgentId("1001")
                 .setPublicKey(publicKey ? "db-public-key" : ""));
     }
@@ -737,7 +737,7 @@ public class SocialClientServiceImplTest extends BaseDbUnitTest {
         SocialClientDO dbSocialClient = randomPojo(SocialClientDO.class);
         socialClientMapper.insert(dbSocialClient);// @Sql: 先插入出一条存在的数据
         SocialClientSaveReqVO reqVO = randomPojo(SocialClientSaveReqVO.class, o -> {
-            o.setId(dbSocialClient.getId()); // 设置更新的 ID
+            o.setId(dbSocialClient.getSocialClientId()); // 设置更新的 ID
             o.setSocialType(randomEle(SocialTypeEnum.values()).getType())
                     .setUserType(randomEle(UserTypeEnum.values()).getValue())
                     .setStatus(randomCommonStatus());
@@ -769,7 +769,7 @@ public class SocialClientServiceImplTest extends BaseDbUnitTest {
     public void testDeleteSocialClient_success() {
         SocialClientDO dbSocialClient = randomPojo(SocialClientDO.class);
         socialClientMapper.insert(dbSocialClient);// @Sql: 先插入出一条存在的数据
-        Long id = dbSocialClient.getId();
+        Long id = dbSocialClient.getSocialClientId();
 
         socialClientService.deleteSocialClient(id);
         assertNull(socialClientMapper.selectById(id));
@@ -796,7 +796,7 @@ public class SocialClientServiceImplTest extends BaseDbUnitTest {
     public void testGetSocialClient() {
         SocialClientDO dbSocialClient = randomPojo(SocialClientDO.class);
         socialClientMapper.insert(dbSocialClient);// @Sql: 先插入出一条存在的数据
-        Long id = dbSocialClient.getId();
+        Long id = dbSocialClient.getSocialClientId();
 
         SocialClientDO socialClient = socialClientService.getSocialClient(id);
         // 校验数据正确

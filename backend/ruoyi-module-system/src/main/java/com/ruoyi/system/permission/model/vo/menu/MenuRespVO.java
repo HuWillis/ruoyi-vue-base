@@ -27,6 +27,14 @@ public class MenuRespVO {
     private Long id;
 
     /**
+     * 是否为当前租户自建导航，由服务端根据来源表判定。
+     *
+     * @since 1.0.0
+     */
+    @Schema(description = "是否为租户自建导航")
+    private boolean tenantNavigation;
+
+    /**
      * 菜单名称。
      *
      * @since 1.0.0

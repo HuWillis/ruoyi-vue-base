@@ -143,7 +143,7 @@ public class OAuth2GrantServiceImplTest extends BaseMockitoUnitTest {
         when(adminAuthService.authenticate(eq(username), eq(password))).thenReturn(user);
         // mock 方法（访问令牌）
         OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class);
-        when(oauth2TokenService.createAccessToken(eq(user.getId()), eq(UserTypeEnum.ADMIN.getValue()),
+        when(oauth2TokenService.createAccessToken(eq(user.getUserId()), eq(UserTypeEnum.ADMIN.getValue()),
                 eq(clientId), eq(scopes))).thenReturn(accessTokenDO);
 
         assertPojoEquals(accessTokenDO, oauth2GrantService.grantPassword(

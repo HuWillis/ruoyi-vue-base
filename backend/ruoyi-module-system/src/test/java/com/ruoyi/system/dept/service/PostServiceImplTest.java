@@ -78,7 +78,7 @@ public class PostServiceImplTest extends BaseDbUnitTest {
         postMapper.insert(postDO);// @Sql: 先插入出一条存在的数据
         PostSaveReqVO reqVO = randomPojo(PostSaveReqVO.class, o -> {
             // 设置更新的 ID
-            o.setId(postDO.getId());
+            o.setId(postDO.getPostId());
             o.setStatus(randomEle(CommonStatusEnum.values()).getStatus());
         });
 
@@ -96,7 +96,7 @@ public class PostServiceImplTest extends BaseDbUnitTest {
     public void testDeletePost_success() {
         PostDO postDO = randomPostDO();
         postMapper.insert(postDO);
-        Long id = postDO.getId();
+        Long id = postDO.getPostId();
 
         postService.deletePost(id);
         assertNull(postMapper.selectById(id));
@@ -143,7 +143,7 @@ public class PostServiceImplTest extends BaseDbUnitTest {
         postMapper.insert(codePostDO);
         PostSaveReqVO reqVO = randomPojo(PostSaveReqVO.class, o -> {
             // 设置更新的 ID
-            o.setId(postDO.getId());
+            o.setId(postDO.getPostId());
             // 模拟 code 重复
             o.setCode(codePostDO.getCode());
         });
@@ -189,7 +189,7 @@ public class PostServiceImplTest extends BaseDbUnitTest {
         // 测试 id 不匹配
         PostDO postDO02 = randomPojo(PostDO.class);
         postMapper.insert(postDO02);
-        List<Long> ids = singletonList(postDO01.getId());
+        List<Long> ids = singletonList(postDO01.getPostId());
 
         List<PostDO> list = postService.getPostList(ids);
         assertEquals(1, list.size());
@@ -208,7 +208,7 @@ public class PostServiceImplTest extends BaseDbUnitTest {
         // 测试 status 不匹配
         PostDO postDO02 = randomPojo(PostDO.class, o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus()));
         postMapper.insert(postDO02);
-        List<Long> ids = Arrays.asList(postDO01.getId(), postDO02.getId());
+        List<Long> ids = Arrays.asList(postDO01.getPostId(), postDO02.getPostId());
 
         List<PostDO> list = postService.getPostList(ids, singletonList(CommonStatusEnum.ENABLE.getStatus()));
         assertEquals(1, list.size());
@@ -224,7 +224,7 @@ public class PostServiceImplTest extends BaseDbUnitTest {
     public void testGetPost() {
         PostDO dbPostDO = randomPostDO();
         postMapper.insert(dbPostDO);
-        Long id = dbPostDO.getId();
+        Long id = dbPostDO.getPostId();
         PostDO post = postService.getPost(id);
         assertNotNull(post);
         assertPojoEquals(dbPostDO, post);
@@ -239,7 +239,7 @@ public class PostServiceImplTest extends BaseDbUnitTest {
     public void testValidatePostList_success() {
         PostDO postDO = randomPostDO().setStatus(CommonStatusEnum.ENABLE.getStatus());
         postMapper.insert(postDO);
-        List<Long> ids = singletonList(postDO.getId());
+        List<Long> ids = singletonList(postDO.getPostId());
 
         // 调用，无需断言
         postService.validatePostList(ids);
@@ -266,7 +266,7 @@ public class PostServiceImplTest extends BaseDbUnitTest {
     public void testValidatePostList_notEnable() {
         PostDO postDO = randomPostDO().setStatus(CommonStatusEnum.DISABLE.getStatus());
         postMapper.insert(postDO);
-        List<Long> ids = singletonList(postDO.getId());
+        List<Long> ids = singletonList(postDO.getPostId());
 
         assertServiceException(() -> postService.validatePostList(ids), POST_NOT_ENABLE,
                 postDO.getName());

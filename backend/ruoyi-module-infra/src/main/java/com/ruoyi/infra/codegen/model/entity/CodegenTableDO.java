@@ -1,12 +1,14 @@
 package com.ruoyi.infra.codegen.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.EqualsAndHashCode;
 import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.infra.db.model.entity.DataSourceConfigDO;
 import com.ruoyi.infra.codegen.model.enums.CodegenFrontTypeEnum;
 import com.ruoyi.infra.codegen.model.enums.CodegenSceneEnum;
 import com.ruoyi.infra.codegen.model.enums.CodegenTemplateTypeEnum;
-import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.generator.config.po.TableInfo;
@@ -19,7 +21,6 @@ import lombok.Data;
  * @since 1.0.0
  */
 @TableName(value = "infra_codegen_table", autoResultMap = true)
-@KeySequence("infra_codegen_table_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class CodegenTableDO extends TenantBaseDO {
@@ -29,13 +30,15 @@ public class CodegenTableDO extends TenantBaseDO {
      *
      * @since 1.0.0
      */
-    @TableId
-    private Long id;
+    @TableId(value = "codegen_table_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long codegenTableId;
 
     /**
      * 数据源编号。
      * <p>
-     * 关联 {@link DataSourceConfigDO#getId()}
+     * 关联 {@link DataSourceConfigDO#getDataSourceConfigId()}
      *
      * @since 1.0.0
      */
@@ -148,7 +151,7 @@ public class CodegenTableDO extends TenantBaseDO {
     /**
      * 主表的编号。
      * <p>
-     * 关联 {@link CodegenTableDO#getId()}
+     * 关联 {@link CodegenTableDO#getCodegenTableId()}
      *
      * @since 1.0.0
      */
@@ -156,7 +159,7 @@ public class CodegenTableDO extends TenantBaseDO {
     /**
      * 【自己】子表关联主表的字段编号。
      * <p>
-     * 关联 {@link CodegenColumnDO#getId()}
+     * 关联 {@link CodegenColumnDO#getCodegenColumnId()}
      *
      * @since 1.0.0
      */
@@ -176,7 +179,7 @@ public class CodegenTableDO extends TenantBaseDO {
     /**
      * 树表的父字段编号。
      * <p>
-     * 关联 {@link CodegenColumnDO#getId()}
+     * 关联 {@link CodegenColumnDO#getCodegenColumnId()}
      *
      * @since 1.0.0
      */
@@ -186,7 +189,7 @@ public class CodegenTableDO extends TenantBaseDO {
      * <p>
      * 名字的用途：新增或修改时，select 框展示的字段
      * <p>
-     * 关联 {@link CodegenColumnDO#getId()}
+     * 关联 {@link CodegenColumnDO#getCodegenColumnId()}
      *
      * @since 1.0.0
      */

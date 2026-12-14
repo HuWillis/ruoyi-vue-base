@@ -597,12 +597,14 @@ public class CodegenEngine {
         bindingMap.put("table", table);
         // Maven 模块和接口仍使用 bpm，Java 包按功能命名为 workflow。
         bindingMap.put("javaModuleName", "bpm".equals(table.getModuleName()) ? "workflow" : table.getModuleName());
-        bindingMap.put("columns", columns);
+        bindingMap.put("columns", CodegenHelper.apiColumns(columns));
         boolean tenantScoped = columns.stream().anyMatch(column ->
-                CodegenBuilder.TENANT_ID_FIELD.equals(column.getJavaField()));
+                !Boolean.TRUE.equals(column.getPrimaryKey()) && CodegenBuilder.TENANT_ID_FIELD.equals(column.getJavaField()));
         bindingMap.put("entityBaseName", tenantScoped ? TenantBaseDO.class.getSimpleName() : BaseDO.class.getSimpleName());
         bindingMap.put("BaseDOClassName", tenantScoped ? TenantBaseDO.class.getName() : BaseDO.class.getName());
-        bindingMap.put("primaryColumn", CollectionUtils.findFirst(columns, CodegenColumnDO::getPrimaryKey)); // 主键字段
+        CodegenColumnDO primaryColumn = CollectionUtils.findFirst(columns, CodegenColumnDO::getPrimaryKey);
+        bindingMap.put("primaryColumn", primaryColumn);
+        bindingMap.put("idType", CodegenHelper.isSnowflakeKey(primaryColumn) ? "EntityId" : "number");
         CodegenSceneEnum scene = CodegenSceneEnum.valueOf(table.getScene());
         bindingMap.put("sceneEnum", scene);
         bindingMap.put("controllerPrefix", upperFirst(scene.getBasePackage()));
@@ -624,11 +626,11 @@ public class CodegenEngine {
         // 特殊：树表专属逻辑
         if (CodegenTemplateTypeEnum.isTree(table.getTemplateType())) {
             CodegenColumnDO treeParentColumn = CollUtil.findOne(columns,
-                    column -> Objects.equals(column.getId(), table.getTreeParentColumnId()));
+                    column -> Objects.equals(column.getCodegenColumnId(), table.getTreeParentColumnId()));
             bindingMap.put("treeParentColumn", treeParentColumn);
             bindingMap.put("treeParentColumn_javaField_underlineCase", toUnderlineCase(treeParentColumn.getJavaField()));
             CodegenColumnDO treeNameColumn = CollUtil.findOne(columns,
-                    column -> Objects.equals(column.getId(), table.getTreeNameColumnId()));
+                    column -> Objects.equals(column.getCodegenColumnId(), table.getTreeNameColumnId()));
             bindingMap.put("treeNameColumn", treeNameColumn);
             bindingMap.put("treeNameColumn_javaField_underlineCase", toUnderlineCase(treeNameColumn.getJavaField()));
         }
@@ -637,7 +639,7 @@ public class CodegenEngine {
         if (CollUtil.isNotEmpty(subTables)) {
             // 创建 bindingMap
             bindingMap.put("subTables", subTables);
-            bindingMap.put("subColumnsList", subColumnsList);
+            bindingMap.put("subColumnsList", subColumnsList.stream().map(CodegenHelper::apiColumns).toList());
             List<CodegenColumnDO> subPrimaryColumns = new ArrayList<>();
             List<CodegenColumnDO> subJoinColumns = new ArrayList<>();
             List<String> subJoinColumnStrikeCases = new ArrayList<>();
@@ -658,7 +660,7 @@ public class CodegenEngine {
                 List<CodegenColumnDO> subColumns = subColumnsList.get(i);
                 subPrimaryColumns.add(CollectionUtils.findFirst(subColumns, CodegenColumnDO::getPrimaryKey));
                 CodegenColumnDO subColumn = CollectionUtils.findFirst(subColumns, // 关联的字段
-                        column -> Objects.equals(column.getId(), subTable.getSubJoinColumnId()));
+                        column -> Objects.equals(column.getCodegenColumnId(), subTable.getSubJoinColumnId()));
                 subJoinColumns.add(subColumn);
                 subJoinColumnStrikeCases.add(toSymbolCase(subColumn.getJavaField(), '-')); // 将 DictType 转换成 dict-type
                 // className 相关

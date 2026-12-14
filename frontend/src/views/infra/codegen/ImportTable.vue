@@ -109,7 +109,7 @@ const dbTableList = ref<CodegenApi.DatabaseTableVO[]>([])
 const queryParams = reactive({
   name: undefined,
   comment: undefined,
-  dataSourceConfigId: 0
+  dataSourceConfigId: 0 as EntityId
 })
 /**
  * 数据源列表。
@@ -140,7 +140,7 @@ const getList = async () => {
 const resetQuery = async () => {
   queryParams.name = undefined
   queryParams.comment = undefined
-  queryParams.dataSourceConfigId = dataSourceConfigList.value[0].id as number
+  queryParams.dataSourceConfigId = dataSourceConfigList.value[0].id ?? 0
   await getList()
 }
 
@@ -156,7 +156,7 @@ const open = async () => {
     message.warning('当前租户没有可用的数据源，请先配置数据源')
     return
   }
-  queryParams.dataSourceConfigId = dataSourceConfigList.value[0].id as number
+  queryParams.dataSourceConfigId = dataSourceConfigList.value[0].id ?? 0
   dialogVisible.value = true
   // 加载表的列表
   await getList()

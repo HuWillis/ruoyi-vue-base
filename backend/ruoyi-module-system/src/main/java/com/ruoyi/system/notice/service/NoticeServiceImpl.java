@@ -40,8 +40,8 @@ public class NoticeServiceImpl implements NoticeService {
     @Override
     public Long createNotice(NoticeSaveReqVO createReqVO) {
         NoticeDO notice = BeanUtils.toBean(createReqVO, NoticeDO.class);
-        noticeMapper.insert(notice);
-        return notice.getId();
+        noticeMapper.insert(notice.setNoticeId(null));
+        return notice.getNoticeId();
     }
 
     /**

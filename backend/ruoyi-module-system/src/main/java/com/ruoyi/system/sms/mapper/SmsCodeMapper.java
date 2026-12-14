@@ -28,7 +28,7 @@ public interface SmsCodeMapper extends BaseMapperX<SmsCodeDO> {
                 .eq(SmsCodeDO::getMobile, mobile)
                 .eq(scene != null, SmsCodeDO::getScene, scene)
                 .eq(code != null, SmsCodeDO::getCode, code)
-                .orderByDesc(SmsCodeDO::getId));
+                .orderByDesc(SmsCodeDO::getSmsCodeId));
     }
 
     /**
@@ -42,7 +42,7 @@ public interface SmsCodeMapper extends BaseMapperX<SmsCodeDO> {
      */
     default int updateByIdAndUsed(Long id, Boolean whereUsed, SmsCodeDO updateObj) {
         return update(updateObj, new LambdaQueryWrapperX<SmsCodeDO>()
-                .eq(SmsCodeDO::getId, id)
+                .eq(SmsCodeDO::getSmsCodeId, id)
                 .eq(SmsCodeDO::getUsed, whereUsed));
     }
 

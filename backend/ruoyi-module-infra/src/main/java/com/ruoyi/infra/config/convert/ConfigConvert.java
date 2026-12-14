@@ -52,6 +52,7 @@ public interface ConfigConvert {
      * @since 1.0.0
      */
     @Mapping(source = "configKey", target = "key")
+    @Mapping(source = "configId", target = "id")
     ConfigRespVO convert(ConfigDO bean);
 
     /**
@@ -70,6 +71,8 @@ public interface ConfigConvert {
     @Mapping(target = "updater", ignore = true)
     @Mapping(target = "deleted", ignore = true)
     @Mapping(target = "transMap", ignore = true)
+    @Mapping(target = "tenantId", ignore = true)
+    @Mapping(source = "id", target = "configId")
     ConfigDO convert(ConfigSaveReqVO bean);
 
 }

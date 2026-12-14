@@ -10,6 +10,8 @@ import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.autoconfigure.ConfigurationCustomizer;
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
+import com.baomidou.mybatisplus.core.incrementer.DefaultIdentifierGenerator;
+import com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator;
 import com.baomidou.mybatisplus.core.incrementer.IKeyGenerator;
 import com.baomidou.mybatisplus.core.injector.ISqlInjector;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
@@ -26,6 +28,7 @@ import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
@@ -53,6 +56,21 @@ public class RuoyiMybatisAutoConfiguration {
         );
         // 特殊：JacksonTypeHandler 先使用 JsonUtils 的 ObjectMapper（支持 LocalDateTime），避免使用 MyBatis Plus 默认的 ObjectMapper
         JacksonTypeHandler.setObjectMapper(JsonUtils.getObjectMapper());
+    }
+
+    /**
+     * 所有应用表共享同一雪花序列。连接同一数据集的运行实例必须使用不同的节点组合。
+     *
+     * @param environment 节点配置，数据中心和工作节点的取值均为 0 到 31
+     * @return MyBatis-Plus 主键生成器
+     * @since 1.0.0
+     */
+    @Bean
+    @ConditionalOnMissingBean(IdentifierGenerator.class)
+    public IdentifierGenerator identifierGenerator(ConfigurableEnvironment environment) {
+        long worker = environment.getProperty("ruoyi.snowflake.worker-id", Long.class, 0L);
+        long datacenter = environment.getProperty("ruoyi.snowflake.datacenter-id", Long.class, 0L);
+        return new DefaultIdentifierGenerator(worker, datacenter);
     }
 
     /**

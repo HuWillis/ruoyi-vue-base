@@ -1,5 +1,7 @@
 package com.ruoyi.workflow.definition.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ruoyi.workflow.category.model.entity.BpmCategoryDO;
 import com.ruoyi.workflow.form.model.entity.BpmFormDO;
 
@@ -10,9 +12,9 @@ import com.ruoyi.workflow.model.enums.BpmAutoApproveTypeEnum;
 import com.ruoyi.workflow.model.enums.BpmModelFormTypeEnum;
 import com.ruoyi.workflow.model.enums.BpmModelTypeEnum;
 import com.ruoyi.system.user.api.dto.AdminUserRespDTO;
-import com.baomidou.mybatisplus.annotation.KeySequence;
-import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.AllArgsConstructor;
@@ -34,7 +36,6 @@ import java.util.List;
  * @since 1.0.0
  */
 @TableName(value = "bpm_process_definition_info", autoResultMap = true)
-@KeySequence("bpm_process_definition_info_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Builder
@@ -47,8 +48,10 @@ public class BpmProcessDefinitionInfoDO extends TenantBaseDO {
      *
      * @since 1.0.0
      */
-    @TableId
-    private Long id;
+    @TableId(value = "process_definition_info_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long processDefinitionInfoId;
     /**
      * 流程定义的编号。
      * <p>
@@ -110,7 +113,7 @@ public class BpmProcessDefinitionInfoDO extends TenantBaseDO {
      * <p>
      * 在表单类型为 {@link BpmModelFormTypeEnum#NORMAL} 时
      * <p>
-     * 关联 {@link BpmFormDO#getId()}
+     * 关联 {@link BpmFormDO#getFormId()}
      *
      * @since 1.0.0
      */

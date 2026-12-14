@@ -1,9 +1,12 @@
 package com.ruoyi.system.tenant.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
 import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
-import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
@@ -18,7 +21,6 @@ import java.util.Set;
  * @since 1.0.0
  */
 @TableName(value = "system_tenant_package", autoResultMap = true)
-@KeySequence("system_tenant_package_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -33,7 +35,10 @@ public class TenantPackageDO extends BaseDO {
      *
      * @since 1.0.0
      */
-    private Long id;
+    @TableId(value = "tenant_package_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long tenantPackageId;
     /**
      * 套餐名，唯一。
      *

@@ -134,7 +134,7 @@ const { formType, fieldsPermissionConfig, getNodeConfigFormFields, getFieldsPerm
  * @returns 处理后的文本
  * @since 1.0.0
  */
-const getUserNicknames = (userIds: number[]): string => {
+const getUserNicknames = (userIds: EntityId[]): string => {
   if (!userIds || userIds.length === 0) {
     return ''
   }
@@ -154,7 +154,7 @@ const getUserNicknames = (userIds: number[]): string => {
  * @returns 处理后的文本
  * @since 1.0.0
  */
-const getDeptNames = (deptIds: number[]): string => {
+const getDeptNames = (deptIds: EntityId[]): string => {
   if (!deptIds || deptIds.length === 0) {
     return ''
   }

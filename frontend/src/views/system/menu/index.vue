@@ -109,7 +109,7 @@ defineOptions({ name: 'SystemMenu' })
  * @since 1.0.0
  */
 const platform = ref(false)
-const canManageRoute = (id: number) => platform.value || id >= MenuApi.TENANT_MENU_START
+const canManageRoute = (menu: MenuVO) => platform.value || menu.tenantNavigation
 
 // 虚拟列表表格（Column<T> 的 T 为单元格数据 cellData 的类型，各列取自 MenuVO 不同字段）
 const columns: Column<MenuVO[keyof MenuVO]>[] = [
@@ -174,7 +174,7 @@ const columns: Column<MenuVO[keyof MenuVO]>[] = [
      */
     cellRenderer: ({ rowData }) => {
       // 检查权限
-      if (!canManageRoute(rowData.id) || !checkPermi(['system:menu:update'])) {
+      if (!canManageRoute(rowData) || !checkPermi(['system:menu:update'])) {
         return <DictTag type={DICT_TYPE.COMMON_STATUS} value={rowData.status} />
       }
 
@@ -230,7 +230,7 @@ const columns: Column<MenuVO[keyof MenuVO]>[] = [
           </ElButton>
         )
       }
-      if (canManageRoute(rowData.id) && checkPermi(['system:menu:delete'])) {
+      if (canManageRoute(rowData) && checkPermi(['system:menu:delete'])) {
         buttons.push(
           <ElButton key="delete" link type="danger" onClick={() => handleDelete(rowData.id)}>
             删除
@@ -290,7 +290,7 @@ const isExpandAll = ref(false)
  *
  * @since 1.0.0
  */
-const expandedRowKeys = ref<number[]>([])
+const expandedRowKeys = ref<EntityId[]>([])
 
 /**
  * 按当前条件加载列表数据。
@@ -340,7 +340,7 @@ const formRef = ref()
  * @param parentId - 上级节点编号
  * @since 1.0.0
  */
-const openForm = (type: string, id?: number, parentId?: number) => {
+const openForm = (type: string, id?: EntityId, parentId?: EntityId) => {
   formRef.value.open(type, id, parentId)
 }
 
@@ -382,7 +382,7 @@ const refreshMenu = async () => {
  * @param id - 记录编号
  * @since 1.0.0
  */
-const handleDelete = async (id: number) => {
+const handleDelete = async (id: EntityId) => {
   try {
     // 删除的二次确认
     await message.delConfirm()

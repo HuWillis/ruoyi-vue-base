@@ -47,8 +47,8 @@ public class BpmUserGroupServiceImpl implements BpmUserGroupService {
     @Override
     public Long createUserGroup(BpmUserGroupSaveReqVO createReqVO) {
         BpmUserGroupDO userGroup = BeanUtils.toBean(createReqVO, BpmUserGroupDO.class);
-        userGroupMapper.insert(userGroup);
-        return userGroup.getId();
+        userGroupMapper.insert(userGroup.setUserGroupId(null));
+        return userGroup.getUserGroupId();
     }
 
     /**
@@ -139,7 +139,7 @@ public class BpmUserGroupServiceImpl implements BpmUserGroupService {
         }
         // 获得用户组信息
         List<BpmUserGroupDO> userGroups = userGroupMapper.selectByIds(ids);
-        Map<Long, BpmUserGroupDO> userGroupMap = convertMap(userGroups, BpmUserGroupDO::getId);
+        Map<Long, BpmUserGroupDO> userGroupMap = convertMap(userGroups, BpmUserGroupDO::getUserGroupId);
         ids.forEach(id -> {
             BpmUserGroupDO userGroup = userGroupMap.get(id);
             if (userGroup == null) {

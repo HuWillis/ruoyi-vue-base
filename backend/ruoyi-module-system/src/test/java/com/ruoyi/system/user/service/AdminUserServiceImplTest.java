@@ -187,7 +187,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
             o.setSex(RandomUtil.randomEle(SexEnum.values()).getSex());
             o.setMobile(randomString());
             o.setPostIds(asSet(1L, 2L));
-        }).setId(null); // 避免 id 被赋值
+        }).setId(123L); // 客户端的编号不能覆盖服务端的雪花主键
         // mock 账户额度充足
         TenantDO tenant = randomPojo(TenantDO.class, o -> o.setAccountCount(1));
         doNothing().when(tenantService).handleTenantInfo(argThat(handler -> {
@@ -196,14 +196,14 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         }));
         // mock deptService 的方法
         DeptDO dept = randomPojo(DeptDO.class, o -> {
-            o.setId(reqVO.getDeptId());
+            o.setDeptId(reqVO.getDeptId());
             o.setStatus(CommonStatusEnum.ENABLE.getStatus());
         });
-        when(deptService.getDept(eq(dept.getId()))).thenReturn(dept);
+        when(deptService.getDept(eq(dept.getDeptId()))).thenReturn(dept);
         // mock postService 的方法
         List<PostDO> posts = CollectionUtils.convertList(reqVO.getPostIds(), postId ->
                 randomPojo(PostDO.class, o -> {
-                    o.setId(postId);
+                    o.setPostId(postId);
                     o.setStatus(CommonStatusEnum.ENABLE.getStatus());
                 }));
         when(postService.getPostList(eq(reqVO.getPostIds()), isNull())).thenReturn(posts);
@@ -211,12 +211,13 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         when(passwordEncoder.encode(eq(reqVO.getPassword()))).thenReturn("ruoyiyuanma");
 
         Long userId = userService.createUser(reqVO);
+        assertTrue(userId > 9_007_199_254_740_991L);
         AdminUserDO user = userMapper.selectById(userId);
         assertPojoEquals(reqVO, user, "password", "id");
         assertEquals("ruoyiyuanma", user.getPassword());
         assertEquals(CommonStatusEnum.ENABLE.getStatus(), user.getStatus());
         // 断言关联岗位
-        List<UserPostDO> userPosts = userPostMapper.selectListByUserId(user.getId());
+        List<UserPostDO> userPosts = userPostMapper.selectListByUserId(user.getUserId());
         assertEquals(1L, userPosts.get(0).getPostId());
         assertEquals(2L, userPosts.get(1).getPostId());
     }
@@ -248,24 +249,24 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testUpdateUser_success() {
         AdminUserDO dbUser = randomAdminUserDO(o -> o.setPostIds(asSet(1L, 2L)));
         userMapper.insert(dbUser);
-        userPostMapper.insert(new UserPostDO().setUserId(dbUser.getId()).setPostId(1L));
-        userPostMapper.insert(new UserPostDO().setUserId(dbUser.getId()).setPostId(2L));
+        userPostMapper.insert(new UserPostDO().setUserId(dbUser.getUserId()).setPostId(1L));
+        userPostMapper.insert(new UserPostDO().setUserId(dbUser.getUserId()).setPostId(2L));
         UserSaveReqVO reqVO = randomPojo(UserSaveReqVO.class, o -> {
-            o.setId(dbUser.getId());
+            o.setId(dbUser.getUserId());
             o.setSex(RandomUtil.randomEle(SexEnum.values()).getSex());
             o.setMobile(randomString());
             o.setPostIds(asSet(2L, 3L));
         });
         // mock deptService 的方法
         DeptDO dept = randomPojo(DeptDO.class, o -> {
-            o.setId(reqVO.getDeptId());
+            o.setDeptId(reqVO.getDeptId());
             o.setStatus(CommonStatusEnum.ENABLE.getStatus());
         });
-        when(deptService.getDept(eq(dept.getId()))).thenReturn(dept);
+        when(deptService.getDept(eq(dept.getDeptId()))).thenReturn(dept);
         // mock postService 的方法
         List<PostDO> posts = CollectionUtils.convertList(reqVO.getPostIds(), postId ->
                 randomPojo(PostDO.class, o -> {
-                    o.setId(postId);
+                    o.setPostId(postId);
                     o.setStatus(CommonStatusEnum.ENABLE.getStatus());
                 }));
         when(postService.getPostList(eq(reqVO.getPostIds()), isNull())).thenReturn(posts);
@@ -274,7 +275,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         AdminUserDO user = userMapper.selectById(reqVO.getId());
         assertPojoEquals(reqVO, user, "password");
         // 断言关联岗位
-        List<UserPostDO> userPosts = userPostMapper.selectListByUserId(user.getId());
+        List<UserPostDO> userPosts = userPostMapper.selectListByUserId(user.getUserId());
         assertEquals(2L, userPosts.get(0).getPostId());
         assertEquals(3L, userPosts.get(1).getPostId());
     }
@@ -288,7 +289,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testUpdateUserLogin() {
         AdminUserDO user = randomAdminUserDO(o -> o.setLoginDate(null));
         userMapper.insert(user);
-        Long id = user.getId();
+        Long id = user.getUserId();
         String loginIp = randomString();
 
         userService.updateUserLogin(id, loginIp);
@@ -306,7 +307,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testUpdateUserProfile_success() {
         AdminUserDO dbUser = randomAdminUserDO();
         userMapper.insert(dbUser);
-        Long userId = dbUser.getId();
+        Long userId = dbUser.getUserId();
         UserProfileUpdateReqVO reqVO = randomPojo(UserProfileUpdateReqVO.class, o -> {
             o.setMobile(randomString());
             o.setSex(RandomUtil.randomEle(SexEnum.values()).getSex());
@@ -327,7 +328,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testUpdateUserPassword_success() {
         AdminUserDO dbUser = randomAdminUserDO(o -> o.setPassword("encode:tudou"));
         userMapper.insert(dbUser);
-        Long userId = dbUser.getId();
+        Long userId = dbUser.getUserId();
         UserProfileUpdatePasswordReqVO reqVO = randomPojo(UserProfileUpdatePasswordReqVO.class, o -> {
             o.setOldPassword("tudou");
             o.setNewPassword("yuanma");
@@ -350,7 +351,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testUpdateUserPassword02_success() {
         AdminUserDO dbUser = randomAdminUserDO();
         userMapper.insert(dbUser);
-        Long userId = dbUser.getId();
+        Long userId = dbUser.getUserId();
         String password = "ruoyi";
         when(passwordEncoder.encode(anyString())).then(
                 (Answer<String>) invocationOnMock -> "encode:" + invocationOnMock.getArgument(0));
@@ -369,7 +370,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testUpdateUserStatus() {
         AdminUserDO dbUser = randomAdminUserDO();
         userMapper.insert(dbUser);
-        Long userId = dbUser.getId();
+        Long userId = dbUser.getUserId();
         Integer status = CommonStatusEnum.DISABLE.getStatus();
 
         userService.updateUserStatus(userId, status);
@@ -387,12 +388,12 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testUpdateUserStatus_tokenRemovalFails() {
         AdminUserDO dbUser = randomAdminUserDO(o -> o.setStatus(CommonStatusEnum.ENABLE.getStatus()));
         userMapper.insert(dbUser);
-        doThrow(new IllegalStateException()).when(oauth2TokenService).removeAdminUserTokens(List.of(dbUser.getId()));
+        doThrow(new IllegalStateException()).when(oauth2TokenService).removeAdminUserTokens(List.of(dbUser.getUserId()));
 
         // 调用，并断言账号状态回滚
         assertThrows(IllegalStateException.class,
-                () -> userService.updateUserStatus(dbUser.getId(), CommonStatusEnum.DISABLE.getStatus()));
-        assertEquals(CommonStatusEnum.ENABLE.getStatus(), userMapper.selectById(dbUser.getId()).getStatus());
+                () -> userService.updateUserStatus(dbUser.getUserId(), CommonStatusEnum.DISABLE.getStatus()));
+        assertEquals(CommonStatusEnum.ENABLE.getStatus(), userMapper.selectById(dbUser.getUserId()).getStatus());
     }
 
     /**
@@ -405,11 +406,11 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         for (RoleCodeEnum roleCode : new RoleCodeEnum[]{RoleCodeEnum.SUPER_ADMIN, RoleCodeEnum.TENANT_ADMIN}) {
             AdminUserDO dbUser = randomAdminUserDO(o -> o.setStatus(CommonStatusEnum.ENABLE.getStatus()));
             userMapper.insert(dbUser);
-            mockUserRole(dbUser.getId(), roleCode);
+            mockUserRole(dbUser.getUserId(), roleCode);
 
-            assertServiceException(() -> userService.updateUserStatus(dbUser.getId(), CommonStatusEnum.DISABLE.getStatus()),
+            assertServiceException(() -> userService.updateUserStatus(dbUser.getUserId(), CommonStatusEnum.DISABLE.getStatus()),
                     USER_ADMIN_NOT_ALLOW_DISABLE);
-            assertEquals(CommonStatusEnum.ENABLE.getStatus(), userMapper.selectById(dbUser.getId()).getStatus());
+            assertEquals(CommonStatusEnum.ENABLE.getStatus(), userMapper.selectById(dbUser.getUserId()).getStatus());
         }
         verify(oauth2TokenService, never()).removeAdminUserTokens(anyCollection());
     }
@@ -423,10 +424,10 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testUpdateUserStatus_adminCanEnable() {
         AdminUserDO dbUser = randomAdminUserDO(o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus()));
         userMapper.insert(dbUser);
-        mockUserRole(dbUser.getId(), RoleCodeEnum.TENANT_ADMIN);
+        mockUserRole(dbUser.getUserId(), RoleCodeEnum.TENANT_ADMIN);
 
-        userService.updateUserStatus(dbUser.getId(), CommonStatusEnum.ENABLE.getStatus());
-        assertEquals(CommonStatusEnum.ENABLE.getStatus(), userMapper.selectById(dbUser.getId()).getStatus());
+        userService.updateUserStatus(dbUser.getUserId(), CommonStatusEnum.ENABLE.getStatus());
+        assertEquals(CommonStatusEnum.ENABLE.getStatus(), userMapper.selectById(dbUser.getUserId()).getStatus());
     }
 
     /**
@@ -438,7 +439,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testDeleteUser_success(){
         AdminUserDO dbUser = randomAdminUserDO();
         userMapper.insert(dbUser);
-        Long userId = dbUser.getId();
+        Long userId = dbUser.getUserId();
 
         // 调用数据
         userService.deleteUser(userId);
@@ -459,10 +460,10 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         for (RoleCodeEnum roleCode : new RoleCodeEnum[]{RoleCodeEnum.SUPER_ADMIN, RoleCodeEnum.TENANT_ADMIN}) {
             AdminUserDO dbUser = randomAdminUserDO();
             userMapper.insert(dbUser);
-            mockUserRole(dbUser.getId(), roleCode);
+            mockUserRole(dbUser.getUserId(), roleCode);
 
-            assertServiceException(() -> userService.deleteUser(dbUser.getId()), USER_ADMIN_NOT_ALLOW_DELETE);
-            assertNotNull(userMapper.selectById(dbUser.getId()));
+            assertServiceException(() -> userService.deleteUser(dbUser.getUserId()), USER_ADMIN_NOT_ALLOW_DELETE);
+            assertNotNull(userMapper.selectById(dbUser.getUserId()));
         }
     }
 
@@ -477,13 +478,13 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         userMapper.insert(ordinaryUser);
         AdminUserDO adminUser = randomAdminUserDO();
         userMapper.insert(adminUser);
-        mockUserRole(adminUser.getId(), RoleCodeEnum.TENANT_ADMIN);
+        mockUserRole(adminUser.getUserId(), RoleCodeEnum.TENANT_ADMIN);
 
         // 调用，并断言整批未删除
-        assertServiceException(() -> userService.deleteUserList(List.of(ordinaryUser.getId(), adminUser.getId())),
+        assertServiceException(() -> userService.deleteUserList(List.of(ordinaryUser.getUserId(), adminUser.getUserId())),
                 USER_ADMIN_NOT_ALLOW_DELETE);
-        assertNotNull(userMapper.selectById(ordinaryUser.getId()));
-        assertNotNull(userMapper.selectById(adminUser.getId()));
+        assertNotNull(userMapper.selectById(ordinaryUser.getUserId()));
+        assertNotNull(userMapper.selectById(adminUser.getUserId()));
         verify(oauth2TokenService, never()).removeAdminUserTokens(anyCollection());
     }
 
@@ -498,9 +499,9 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         userMapper.insert(dbUser);
         Long missingUserId = randomLongId();
 
-        userService.deleteUserList(List.of(dbUser.getId(), missingUserId));
-        assertNull(userMapper.selectById(dbUser.getId()));
-        verify(oauth2TokenService).removeAdminUserTokens(List.of(dbUser.getId()));
+        userService.deleteUserList(List.of(dbUser.getUserId(), missingUserId));
+        assertNull(userMapper.selectById(dbUser.getUserId()));
+        verify(oauth2TokenService).removeAdminUserTokens(List.of(dbUser.getUserId()));
     }
 
     /**
@@ -561,7 +562,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         reqVO.setStatus(CommonStatusEnum.ENABLE.getStatus());
         reqVO.setCreateTime(buildBetweenTime(2020, 12, 1, 2020, 12, 24));
         reqVO.setDeptId(1L); // 其中，1L 是 2L 的父部门
-        List<DeptDO> deptList = newArrayList(randomPojo(DeptDO.class, o -> o.setId(2L)));
+        List<DeptDO> deptList = newArrayList(randomPojo(DeptDO.class, o -> o.setDeptId(2L)));
         when(deptService.getChildDeptList(eq(reqVO.getDeptId()))).thenReturn(deptList);
 
         PageResult<AdminUserDO> pageResult = userService.getUserPage(reqVO);
@@ -607,7 +608,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testGetUser() {
         AdminUserDO dbUser = randomAdminUserDO();
         userMapper.insert(dbUser);
-        Long userId = dbUser.getId();
+        Long userId = dbUser.getUserId();
 
         AdminUserDO user = userService.getUser(userId);
         assertPojoEquals(dbUser, user);
@@ -667,10 +668,10 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         });
         // mock deptService 的方法
         DeptDO dept = randomPojo(DeptDO.class, o -> {
-            o.setId(importUser.getDeptId());
+            o.setDeptId(importUser.getDeptId());
             o.setStatus(CommonStatusEnum.ENABLE.getStatus());
         });
-        when(deptService.getDept(eq(dept.getId()))).thenReturn(dept);
+        when(deptService.getDept(eq(dept.getDeptId()))).thenReturn(dept);
         // mock passwordEncoder 的方法
         when(passwordEncoder.encode(eq("ruoyiyuanma"))).thenReturn("java");
 
@@ -701,10 +702,10 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         });
         // mock deptService 的方法
         DeptDO dept = randomPojo(DeptDO.class, o -> {
-            o.setId(importUser.getDeptId());
+            o.setDeptId(importUser.getDeptId());
             o.setStatus(CommonStatusEnum.ENABLE.getStatus());
         });
-        when(deptService.getDept(eq(dept.getId()))).thenReturn(dept);
+        when(deptService.getDept(eq(dept.getDeptId()))).thenReturn(dept);
 
         UserImportRespVO respVO = userService.importUserList(newArrayList(importUser), false);
         assertEquals(0, respVO.getCreateUsernames().size());
@@ -731,10 +732,10 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         });
         // mock deptService 的方法
         DeptDO dept = randomPojo(DeptDO.class, o -> {
-            o.setId(importUser.getDeptId());
+            o.setDeptId(importUser.getDeptId());
             o.setStatus(CommonStatusEnum.ENABLE.getStatus());
         });
-        when(deptService.getDept(eq(dept.getId()))).thenReturn(dept);
+        when(deptService.getDept(eq(dept.getDeptId()))).thenReturn(dept);
 
         UserImportRespVO respVO = userService.importUserList(newArrayList(importUser), true);
         assertEquals(0, respVO.getCreateUsernames().size());
@@ -742,7 +743,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         AdminUserDO user = userMapper.selectByUsername(respVO.getUpdateUsernames().get(0));
         assertPojoEquals(importUser, user);
         assertEquals(0, respVO.getFailureUsernames().size());
-        verify(oauth2TokenService).removeAdminUserTokens(Set.of(dbUser.getId()));
+        verify(oauth2TokenService).removeAdminUserTokens(Set.of(dbUser.getUserId()));
     }
 
     /**
@@ -754,7 +755,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testImportUserList_adminCannotDisable() {
         AdminUserDO dbUser = randomAdminUserDO(o -> o.setStatus(CommonStatusEnum.ENABLE.getStatus()));
         userMapper.insert(dbUser);
-        mockUserRole(dbUser.getId(), RoleCodeEnum.TENANT_ADMIN);
+        mockUserRole(dbUser.getUserId(), RoleCodeEnum.TENANT_ADMIN);
         UserImportExcelVO importUser = randomPojo(UserImportExcelVO.class, o -> {
             o.setUsername(dbUser.getUsername());
             o.setStatus(CommonStatusEnum.DISABLE.getStatus());
@@ -766,7 +767,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         UserImportRespVO respVO = userService.importUserList(singletonList(importUser), true);
         assertEquals(USER_ADMIN_NOT_ALLOW_DISABLE.getMsg(), respVO.getFailureUsernames().get(importUser.getUsername()));
         assertTrue(respVO.getUpdateUsernames().isEmpty());
-        assertEquals(CommonStatusEnum.ENABLE.getStatus(), userMapper.selectById(dbUser.getId()).getStatus());
+        assertEquals(CommonStatusEnum.ENABLE.getStatus(), userMapper.selectById(dbUser.getUserId()).getStatus());
     }
 
     /**
@@ -886,7 +887,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testValidateOldPassword_passwordFailed() {
         AdminUserDO user = randomAdminUserDO();
         userMapper.insert(user);
-        Long id = user.getId();
+        Long id = user.getUserId();
         String oldPassword = user.getPassword();
 
         assertServiceException(() -> userService.validateOldPassword(id, oldPassword),
@@ -905,12 +906,12 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // mock user1 数据
         AdminUserDO user1 = randomAdminUserDO(o -> o.setPostIds(asSet(10L, 30L)));
         userMapper.insert(user1);
-        userPostMapper.insert(new UserPostDO().setUserId(user1.getId()).setPostId(10L));
-        userPostMapper.insert(new UserPostDO().setUserId(user1.getId()).setPostId(30L));
+        userPostMapper.insert(new UserPostDO().setUserId(user1.getUserId()).setPostId(10L));
+        userPostMapper.insert(new UserPostDO().setUserId(user1.getUserId()).setPostId(30L));
         // mock user2 数据
         AdminUserDO user2 = randomAdminUserDO(o -> o.setPostIds(singleton(100L)));
         userMapper.insert(user2);
-        userPostMapper.insert(new UserPostDO().setUserId(user2.getId()).setPostId(100L));
+        userPostMapper.insert(new UserPostDO().setUserId(user2.getUserId()).setPostId(100L));
 
         List<AdminUserDO> result = userService.getUserListByPostIds(postIds);
         assertEquals(1, result.size());
@@ -928,7 +929,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         userMapper.insert(user);
         // 测试 id 不匹配
         userMapper.insert(randomAdminUserDO());
-        Collection<Long> ids = singleton(user.getId());
+        Collection<Long> ids = singleton(user.getUserId());
 
         List<AdminUserDO> result = userService.getUserList(ids);
         assertEquals(1, result.size());
@@ -946,11 +947,11 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         userMapper.insert(user);
         // 测试 id 不匹配
         userMapper.insert(randomAdminUserDO());
-        Collection<Long> ids = singleton(user.getId());
+        Collection<Long> ids = singleton(user.getUserId());
 
         Map<Long, AdminUserDO> result = userService.getUserMap(ids);
         assertEquals(1, result.size());
-        assertEquals(user, result.get(user.getId()));
+        assertEquals(user, result.get(user.getUserId()));
     }
 
     /**
@@ -1018,7 +1019,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         AdminUserDO user = randomAdminUserDO().setStatus(CommonStatusEnum.ENABLE.getStatus());
         userMapper.insert(user);
 
-        AdminUserDO result = userService.validateUser(user.getId());
+        AdminUserDO result = userService.validateUser(user.getUserId());
 
         assertEquals(user, result);
     }
@@ -1043,7 +1044,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         AdminUserDO user = randomAdminUserDO().setStatus(CommonStatusEnum.DISABLE.getStatus());
         userMapper.insert(user);
 
-        assertServiceException(() -> userService.validateUser(user.getId()), USER_IS_DISABLE, user.getNickname());
+        assertServiceException(() -> userService.validateUser(user.getUserId()), USER_IS_DISABLE, user.getNickname());
     }
 
     /**
@@ -1055,7 +1056,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testValidateUserList_success() {
         AdminUserDO userDO = randomAdminUserDO().setStatus(CommonStatusEnum.ENABLE.getStatus());
         userMapper.insert(userDO);
-        List<Long> ids = singletonList(userDO.getId());
+        List<Long> ids = singletonList(userDO.getUserId());
 
         // 调用，无需断言
         userService.validateUserList(ids);
@@ -1082,7 +1083,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testValidateUserList_notEnable() {
         AdminUserDO userDO = randomAdminUserDO().setStatus(CommonStatusEnum.DISABLE.getStatus());
         userMapper.insert(userDO);
-        List<Long> ids = singletonList(userDO.getId());
+        List<Long> ids = singletonList(userDO.getUserId());
 
         assertServiceException(() -> userService.validateUserList(ids), USER_IS_DISABLE,
                 userDO.getNickname());

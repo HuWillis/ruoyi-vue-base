@@ -616,8 +616,8 @@ public class SocialClientServiceImpl implements SocialClientService {
         validateSocialClientUnique(null, createReqVO.getUserType(), createReqVO.getSocialType());
 
         SocialClientDO client = BeanUtils.toBean(createReqVO, SocialClientDO.class);
-        socialClientMapper.insert(client);
-        return client.getId();
+        socialClientMapper.insert(client.setSocialClientId(null));
+        return client.getSocialClientId();
     }
 
     /**
@@ -685,7 +685,7 @@ public class SocialClientServiceImpl implements SocialClientService {
             return;
         }
         if (id == null // 新增时，说明重复
-                || ObjUtil.notEqual(id, client.getId())) { // 更新时，如果 id 不一致，说明重复
+                || ObjUtil.notEqual(id, client.getSocialClientId())) { // 更新时，如果 id 不一致，说明重复
             throw exception(SOCIAL_CLIENT_UNIQUE);
         }
     }

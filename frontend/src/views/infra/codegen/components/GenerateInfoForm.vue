@@ -294,6 +294,7 @@
   </el-form>
 </template>
 <script lang="ts" setup>
+import { parseId } from '@/utils/id'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { handleTree } from '@/utils/tree'
 import * as CodegenApi from '@/api/infra/codegen'
@@ -388,7 +389,7 @@ watch(
     if (!table) return
     formData.value = table
     // 加载表列表
-    if (table.dataSourceConfigId >= 0) {
+    if (parseId(table.dataSourceConfigId) !== undefined) {
       tables.value = await CodegenApi.getCodegenTableList(formData.value.dataSourceConfigId)
     }
   },

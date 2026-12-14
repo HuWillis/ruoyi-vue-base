@@ -68,10 +68,10 @@ public class BpmProcessExpressionServiceImplTest extends BaseDbUnitTest {
         BpmProcessExpressionDO dbExpression = RandomUtils.randomPojo(BpmProcessExpressionDO.class);
         processExpressionMapper.insert(dbExpression);
         BpmProcessExpressionSaveReqVO reqVO = RandomUtils.randomPojo(BpmProcessExpressionSaveReqVO.class)
-                .setId(dbExpression.getId());
+                .setId(dbExpression.getProcessExpressionId());
 
         processExpressionService.updateProcessExpression(reqVO);
-        AssertUtils.assertPojoEquals(reqVO, processExpressionMapper.selectById(dbExpression.getId()));
+        AssertUtils.assertPojoEquals(reqVO, processExpressionMapper.selectById(dbExpression.getProcessExpressionId()));
     }
 
     /**
@@ -97,8 +97,8 @@ public class BpmProcessExpressionServiceImplTest extends BaseDbUnitTest {
         BpmProcessExpressionDO dbExpression = RandomUtils.randomPojo(BpmProcessExpressionDO.class);
         processExpressionMapper.insert(dbExpression);
 
-        processExpressionService.deleteProcessExpression(dbExpression.getId());
-        Assertions.assertNull(processExpressionMapper.selectById(dbExpression.getId()));
+        processExpressionService.deleteProcessExpression(dbExpression.getProcessExpressionId());
+        Assertions.assertNull(processExpressionMapper.selectById(dbExpression.getProcessExpressionId()));
     }
 
     /**

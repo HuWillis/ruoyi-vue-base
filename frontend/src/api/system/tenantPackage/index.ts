@@ -12,7 +12,7 @@ export interface TenantPackageVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -54,7 +54,7 @@ export interface TenantPackageVO {
    *
    * @since 1.0.0
    */
-  menuIds: number[]
+  menuIds: EntityId[]
   /**
    * 创建时间。
    *
@@ -81,7 +81,7 @@ export const getTenantPackagePage = (params: PageParam) => {
  * @returns 请求成功后返回租户
  * @since 1.0.0
  */
-export const getTenantPackage = (id: number) => {
+export const getTenantPackage = (id: EntityId) => {
   return request.get({ url: '/system/tenant-package/get?id=' + id })
 }
 
@@ -114,7 +114,7 @@ export const updateTenantPackage = (data: TenantPackageVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteTenantPackage = (id: number) => {
+export const deleteTenantPackage = (id: EntityId) => {
   return request.delete({ url: '/system/tenant-package/delete?id=' + id })
 }
 
@@ -125,7 +125,7 @@ export const deleteTenantPackage = (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteTenantPackageList = (ids: number[]) => {
+export const deleteTenantPackageList = (ids: EntityId[]) => {
   return request.delete({
     url: '/system/tenant-package/delete-list',
     params: { ids: ids.join(',') }

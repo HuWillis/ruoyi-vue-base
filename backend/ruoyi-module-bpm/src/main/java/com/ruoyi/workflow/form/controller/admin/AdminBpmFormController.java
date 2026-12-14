@@ -114,7 +114,7 @@ public class AdminBpmFormController {
     public CommonResult<List<BpmFormRespVO>> getFormSimpleList() {
         List<BpmFormDO> list = formService.getFormList();
         return success(convertList(list, formDO -> // 只返回 id、name 字段
-                new BpmFormRespVO().setId(formDO.getId()).setName(formDO.getName())));
+                new BpmFormRespVO().setId(formDO.getFormId()).setName(formDO.getName())));
     }
 
     /**

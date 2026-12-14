@@ -550,7 +550,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         // mock Master 文件客户端
         FileClient client = mock(FileClient.class);
         when(fileConfigService.getFileClient(eq(10L))).thenReturn(client);
-        Long id = dbFile.getId();
+        Long id = dbFile.getFileId();
 
         fileService.deleteFile(id);
         assertNull(fileMapper.selectById(id));
@@ -579,7 +579,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         FileDO dbFile = randomPojo(FileDO.class, o -> o.setConfigId(10L).setPath("../tudou.jpg"));
         fileMapper.insert(dbFile);
 
-        assertServiceException(() -> fileService.deleteFile(dbFile.getId()), FILE_PATH_INVALID);
+        assertServiceException(() -> fileService.deleteFile(dbFile.getFileId()), FILE_PATH_INVALID);
     }
 
     /**

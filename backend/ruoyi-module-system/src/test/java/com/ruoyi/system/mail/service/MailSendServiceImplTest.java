@@ -161,7 +161,7 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
                 argThat(toMailSet -> toMailSet.contains(user.getEmail()) && toMailSet.contains("admin@test.com")),
                 argThat(ccMailSet -> ccMailSet.contains("cc@test.com")),
                 argThat(bccMailSet -> bccMailSet.contains("bcc@test.com")),
-                eq(account.getId()), eq(template.getNickname()), eq("login 验证码"), eq(content), isNull());
+                eq(account.getMailAccountId()), eq(template.getNickname()), eq("login 验证码"), eq(content), isNull());
     }
 
     /**
@@ -207,7 +207,7 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
                 argThat(toMailSet -> toMailSet.contains(mail)),
                 argThat(Collection::isEmpty),
                 argThat(Collection::isEmpty),
-                eq(account.getId()), eq(template.getNickname()), eq("验证码通知"), eq(content), isNull());
+                eq(account.getMailAccountId()), eq(template.getNickname()), eq("验证码通知"), eq(content), isNull());
     }
 
     /**
@@ -246,7 +246,7 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
         String expectedTitle = "【芋道 <商城>】研发 & 运维 & 测试 <待发货> <急> &amp;";
         ArgumentCaptor<String> titleCaptor = ArgumentCaptor.forClass(String.class);
         verify(mailProducer).sendMailSendMessage(eq(mailLogId), any(), any(), any(),
-                eq(account.getId()), eq(template.getNickname()), titleCaptor.capture(), eq(content), isNull());
+                eq(account.getMailAccountId()), eq(template.getNickname()), titleCaptor.capture(), eq(content), isNull());
         assertEquals(expectedTitle, titleCaptor.getValue());
         // 断言：标题没有走 HTML 正文格式化
         verify(mailTemplateService, never()).formatMailTemplateContent(eq(template.getTitle()), any());

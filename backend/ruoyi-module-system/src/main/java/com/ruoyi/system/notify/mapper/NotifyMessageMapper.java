@@ -35,7 +35,7 @@ public interface NotifyMessageMapper extends BaseMapperX<NotifyMessageDO> {
                 .likeIfPresent(NotifyMessageDO::getTemplateCode, reqVO.getTemplateCode())
                 .eqIfPresent(NotifyMessageDO::getTemplateType, reqVO.getTemplateType())
                 .betweenIfPresent(NotifyMessageDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(NotifyMessageDO::getId));
+                .orderByDesc(NotifyMessageDO::getNotifyMessageId));
     }
 
     /**
@@ -53,7 +53,7 @@ public interface NotifyMessageMapper extends BaseMapperX<NotifyMessageDO> {
                 .betweenIfPresent(NotifyMessageDO::getCreateTime, reqVO.getCreateTime())
                 .eq(NotifyMessageDO::getUserId, userId)
                 .eq(NotifyMessageDO::getUserType, userType)
-                .orderByDesc(NotifyMessageDO::getId));
+                .orderByDesc(NotifyMessageDO::getNotifyMessageId));
     }
 
     /**
@@ -68,7 +68,7 @@ public interface NotifyMessageMapper extends BaseMapperX<NotifyMessageDO> {
     default int updateListRead(Collection<Long> ids, Long userId, Integer userType) {
         return update(new NotifyMessageDO().setReadStatus(true).setReadTime(LocalDateTime.now()),
                 new LambdaQueryWrapperX<NotifyMessageDO>()
-                        .in(NotifyMessageDO::getId, ids)
+                        .in(NotifyMessageDO::getNotifyMessageId, ids)
                         .eq(NotifyMessageDO::getUserId, userId)
                         .eq(NotifyMessageDO::getUserType, userType)
                         .eq(NotifyMessageDO::getReadStatus, false));
@@ -104,7 +104,7 @@ public interface NotifyMessageMapper extends BaseMapperX<NotifyMessageDO> {
                 .eq(NotifyMessageDO::getUserId, userId)
                 .eq(NotifyMessageDO::getUserType, userType)
                 .eq(NotifyMessageDO::getReadStatus, false)
-                .orderByDesc(NotifyMessageDO::getId), size);
+                .orderByDesc(NotifyMessageDO::getNotifyMessageId), size);
     }
 
     /**

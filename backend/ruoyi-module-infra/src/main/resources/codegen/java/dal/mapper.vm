@@ -78,7 +78,7 @@ public interface ${table.className}Mapper extends BaseMapperX<${table.className}
     default PageResult<${table.className}DO> selectPage(${sceneEnum.prefixClass}${table.className}PageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<${table.className}DO>()
 			#listCondition()
-                .orderByDesc(${table.className}DO::getId));## 大多数情况下，id 倒序
+                .orderByDesc(${table.className}DO::get${codegenHelper.keySuffix($primaryColumn)}));## 大多数情况下，id 倒序
 
     }
 #else
@@ -92,7 +92,7 @@ public interface ${table.className}Mapper extends BaseMapperX<${table.className}
     default List<${table.className}DO> selectList(${sceneEnum.prefixClass}${table.className}ListReqVO reqVO) {
         return selectList(new LambdaQueryWrapperX<${table.className}DO>()
 			#listCondition()
-                .orderByDesc(${table.className}DO::getId));## 大多数情况下，id 倒序
+                .orderByDesc(${table.className}DO::get${codegenHelper.keySuffix($primaryColumn)}));## 大多数情况下，id 倒序
 
     }
 #end

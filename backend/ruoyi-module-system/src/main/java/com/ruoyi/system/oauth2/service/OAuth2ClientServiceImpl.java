@@ -57,8 +57,8 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
     public Long createOAuth2Client(OAuth2ClientSaveReqVO createReqVO) {
         validateClientIdExists(null, createReqVO.getClientId());
         OAuth2ClientDO client = BeanUtils.toBean(createReqVO, OAuth2ClientDO.class);
-        oauth2ClientMapper.insert(client);
-        return client.getId();
+        oauth2ClientMapper.insert(client.setOauth2ClientId(null));
+        return client.getOauth2ClientId();
     }
 
     /**
@@ -135,7 +135,7 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
         if (id == null) {
             throw exception(OAUTH2_CLIENT_EXISTS);
         }
-        if (!client.getId().equals(id)) {
+        if (!client.getOauth2ClientId().equals(id)) {
             throw exception(OAUTH2_CLIENT_EXISTS);
         }
     }

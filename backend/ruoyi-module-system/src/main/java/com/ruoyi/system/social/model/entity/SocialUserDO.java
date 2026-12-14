@@ -1,8 +1,10 @@
 package com.ruoyi.system.social.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.system.social.model.enums.SocialTypeEnum;
-import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
@@ -14,7 +16,6 @@ import lombok.*;
  * @since 1.0.0
  */
 @TableName(value = "system_social_user", autoResultMap = true)
-@KeySequence("system_social_user_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Builder
@@ -27,8 +28,10 @@ public class SocialUserDO extends TenantBaseDO {
      *
      * @since 1.0.0
      */
-    @TableId
-    private Long id;
+    @TableId(value = "social_user_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long socialUserId;
     /**
      * 社交平台的类型。
      * <p>

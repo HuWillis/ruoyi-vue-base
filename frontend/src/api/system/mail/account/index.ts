@@ -12,7 +12,7 @@ export interface MailAccountVO {
    *
    * @since 1.0.0
    */
-  id?: number
+  id?: EntityId
   /**
    * 邮箱。
    *
@@ -81,7 +81,7 @@ export const getMailAccountPage = async (params: PageParam) => {
  * @returns 请求成功后返回邮箱账号详情
  * @since 1.0.0
  */
-export const getMailAccount = async (id: number) => {
+export const getMailAccount = async (id: EntityId) => {
   return await request.get({ url: '/system/mail-account/get?id=' + id })
 }
 
@@ -114,7 +114,7 @@ export const updateMailAccount = async (data: MailAccountVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteMailAccount = async (id: number) => {
+export const deleteMailAccount = async (id: EntityId) => {
   return await request.delete({ url: '/system/mail-account/delete?id=' + id })
 }
 
@@ -125,7 +125,7 @@ export const deleteMailAccount = async (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteMailAccountList = async (ids: number[]) => {
+export const deleteMailAccountList = async (ids: EntityId[]) => {
   return await request.delete({
     url: '/system/mail-account/delete-list',
     params: { ids: ids.join(',') }

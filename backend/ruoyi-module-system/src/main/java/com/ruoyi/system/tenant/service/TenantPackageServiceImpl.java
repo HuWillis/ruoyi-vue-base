@@ -71,8 +71,8 @@ public class TenantPackageServiceImpl implements TenantPackageService {
         // 校验套餐名是否重复
         validateTenantPackageNameUnique(null, createReqVO.getName());
         TenantPackageDO tenantPackage = BeanUtils.toBean(createReqVO, TenantPackageDO.class);
-        tenantPackageMapper.insert(tenantPackage);
-        return tenantPackage.getId();
+        tenantPackageMapper.insert(tenantPackage.setTenantPackageId(null));
+        return tenantPackage.getTenantPackageId();
     }
 
     /**
@@ -91,8 +91,8 @@ public class TenantPackageServiceImpl implements TenantPackageService {
         tenantPackageMapper.updateById(updateObj);
         // 如果菜单发生变化，则修改每个租户的菜单
         if (!CollUtil.isEqualList(tenantPackage.getMenuIds(), updateReqVO.getMenuIds())) {
-            List<TenantDO> tenants = tenantService.getTenantListByPackageId(tenantPackage.getId());
-            tenants.forEach(tenant -> tenantService.updateTenantRoleMenu(tenant.getId(), updateReqVO.getMenuIds()));
+            List<TenantDO> tenants = tenantService.getTenantListByPackageId(tenantPackage.getTenantPackageId());
+            tenants.forEach(tenant -> tenantService.updateTenantRoleMenu(tenant.getTenantId(), updateReqVO.getMenuIds()));
         }
     }
 
@@ -222,7 +222,7 @@ public class TenantPackageServiceImpl implements TenantPackageService {
         if (id == null) {
             throw exception(TENANT_PACKAGE_NAME_DUPLICATE);
         }
-        if (!tenantPackage.getId().equals(id)) {
+        if (!tenantPackage.getTenantPackageId().equals(id)) {
             throw exception(TENANT_PACKAGE_NAME_DUPLICATE);
         }
     }

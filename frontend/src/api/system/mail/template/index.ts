@@ -12,7 +12,7 @@ export interface MailTemplateVO {
    *
    * @since 1.0.0
    */
-  id?: number
+  id?: EntityId
   /**
    * 名称。
    *
@@ -30,7 +30,7 @@ export interface MailTemplateVO {
    *
    * @since 1.0.0
    */
-  accountId: number
+  accountId: EntityId
   /**
    * 用户昵称。
    *
@@ -108,7 +108,7 @@ export interface MailTemplateSimpleVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -150,7 +150,7 @@ export const getMailTemplatePage = async (params: PageParam) => {
  * @returns 请求成功后返回邮件模版详情
  * @since 1.0.0
  */
-export const getMailTemplate = async (id: number) => {
+export const getMailTemplate = async (id: EntityId) => {
   return await request.get({ url: '/system/mail-template/get?id=' + id })
 }
 
@@ -183,7 +183,7 @@ export const updateMailTemplate = async (data: MailTemplateVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteMailTemplate = async (id: number) => {
+export const deleteMailTemplate = async (id: EntityId) => {
   return await request.delete({ url: '/system/mail-template/delete?id=' + id })
 }
 
@@ -194,7 +194,7 @@ export const deleteMailTemplate = async (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteMailTemplateList = async (ids: number[]) => {
+export const deleteMailTemplateList = async (ids: EntityId[]) => {
   return await request.delete({
     url: '/system/mail-template/delete-list',
     params: { ids: ids.join(',') }

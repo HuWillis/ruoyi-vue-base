@@ -162,7 +162,7 @@ public class CodegenTableRespVO {
      * @since 1.0.0
      */
     @Schema(description = "主键编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    private Integer dataSourceConfigId;
+    private Long dataSourceConfigId;
 
     /**
      * 创建时间。

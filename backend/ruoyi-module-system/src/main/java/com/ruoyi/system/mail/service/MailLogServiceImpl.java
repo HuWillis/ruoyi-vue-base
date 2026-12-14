@@ -74,14 +74,14 @@ public class MailLogServiceImpl implements MailLogService {
                 // 用户信息
                 .userId(userId).userType(userType)
                 .toMails(ListUtil.toList(toMails)).ccMails(ListUtil.toList(ccMails)).bccMails(ListUtil.toList(bccMails))
-                .accountId(account.getId()).fromMail(account.getMail())
+                .accountId(account.getMailAccountId()).fromMail(account.getMail())
                 // 模板相关字段
-                .templateId(template.getId()).templateCode(template.getCode()).templateNickname(template.getNickname())
+                .templateId(template.getMailTemplateId()).templateCode(template.getCode()).templateNickname(template.getNickname())
                 .templateTitle(template.getTitle()).templateContent(templateContent).templateParams(templateParams);
 
         MailLogDO logDO = logDOBuilder.build();
         mailLogMapper.insert(logDO);
-        return logDO.getId();
+        return logDO.getMailLogId();
     }
 
     /**
@@ -93,12 +93,12 @@ public class MailLogServiceImpl implements MailLogService {
     public void updateMailSendResult(Long logId, String messageId, Exception exception) {
         // 1. 成功
         if (exception == null) {
-            mailLogMapper.updateById(new MailLogDO().setId(logId).setSendTime(LocalDateTime.now())
+            mailLogMapper.updateById(new MailLogDO().setMailLogId(logId).setSendTime(LocalDateTime.now())
                     .setSendStatus(MailSendStatusEnum.SUCCESS.getStatus()).setSendMessageId(messageId));
             return;
         }
         // 2. 失败
-        mailLogMapper.updateById(new MailLogDO().setId(logId).setSendTime(LocalDateTime.now())
+        mailLogMapper.updateById(new MailLogDO().setMailLogId(logId).setSendTime(LocalDateTime.now())
                 .setSendStatus(MailSendStatusEnum.FAILURE.getStatus()).setSendException(getRootCauseMessage(exception)));
 
     }

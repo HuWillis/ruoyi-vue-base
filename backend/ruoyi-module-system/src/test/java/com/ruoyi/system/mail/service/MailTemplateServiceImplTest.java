@@ -82,7 +82,7 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class);
         mailTemplateMapper.insert(dbMailTemplate);// @Sql: 先插入出一条存在的数据
         MailTemplateSaveReqVO reqVO = randomPojo(MailTemplateSaveReqVO.class, o -> {
-            o.setId(dbMailTemplate.getId()); // 设置更新的 ID
+            o.setId(dbMailTemplate.getMailTemplateId()); // 设置更新的 ID
         });
 
         mailTemplateService.updateMailTemplate(reqVO);
@@ -118,7 +118,7 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         MailTemplateDO otherMailTemplate = randomPojo(MailTemplateDO.class).setCode("other");
         mailTemplateMapper.insert(otherMailTemplate);
         MailTemplateSaveReqVO reqVO = randomPojo(MailTemplateSaveReqVO.class)
-                .setId(dbMailTemplate.getId()).setCode(otherMailTemplate.getCode());
+                .setId(dbMailTemplate.getMailTemplateId()).setCode(otherMailTemplate.getCode());
 
         assertServiceException(() -> mailTemplateService.updateMailTemplate(reqVO),
                 MAIL_TEMPLATE_CODE_EXISTS, otherMailTemplate.getCode());
@@ -134,7 +134,7 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class);
         mailTemplateMapper.insert(dbMailTemplate);
         MailTemplateSaveReqVO reqVO = randomPojo(MailTemplateSaveReqVO.class)
-                .setId(dbMailTemplate.getId()).setCode(dbMailTemplate.getCode());
+                .setId(dbMailTemplate.getMailTemplateId()).setCode(dbMailTemplate.getCode());
 
         mailTemplateService.updateMailTemplate(reqVO);
         assertPojoEquals(reqVO, mailTemplateMapper.selectById(reqVO.getId()));
@@ -161,7 +161,7 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
     public void testDeleteMailTemplate_success() {
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class);
         mailTemplateMapper.insert(dbMailTemplate);// @Sql: 先插入出一条存在的数据
-        Long id = dbMailTemplate.getId();
+        Long id = dbMailTemplate.getMailTemplateId();
 
         mailTemplateService.deleteMailTemplate(id);
         assertNull(mailTemplateMapper.selectById(id));
@@ -263,7 +263,7 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
     public void testGetMailTemplate() {
         MailTemplateDO dbMailTemplate = randomPojo(MailTemplateDO.class);
         mailTemplateMapper.insert(dbMailTemplate);
-        Long id = dbMailTemplate.getId();
+        Long id = dbMailTemplate.getMailTemplateId();
 
         MailTemplateDO mailTemplate = mailTemplateService.getMailTemplate(id);
         assertPojoEquals(dbMailTemplate, mailTemplate);

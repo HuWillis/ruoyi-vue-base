@@ -172,6 +172,7 @@
   <JobDetail ref="detailRef" />
 </template>
 <script lang="ts" setup>
+import { isPositiveId } from '@/utils/id'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
 import JobForm from './JobForm.vue'
@@ -321,7 +322,7 @@ const formRef = ref()
  * @param id - 记录编号
  * @since 1.0.0
  */
-const openForm = (type: string, id?: number) => {
+const openForm = (type: string, id?: EntityId) => {
   formRef.value.open(type, id)
 }
 
@@ -353,7 +354,7 @@ const handleChangeStatus = async (row: JobApi.JobVO) => {
  * @param id - 记录编号
  * @since 1.0.0
  */
-const handleDelete = async (id: number) => {
+const handleDelete = async (id: EntityId) => {
   try {
     // 删除的二次确认
     await message.delConfirm()
@@ -369,7 +370,7 @@ const handleDelete = async (id: number) => {
  *
  * @since 1.0.0
  */
-const checkedIds = ref<number[]>([])
+const checkedIds = ref<EntityId[]>([])
 /**
  * 根据表格勾选结果更新待操作的记录。
  *
@@ -449,7 +450,7 @@ const detailRef = ref()
  * @param id - 记录编号
  * @since 1.0.0
  */
-const openDetail = (id: number) => {
+const openDetail = (id: EntityId) => {
   detailRef.value.open(id)
 }
 
@@ -459,8 +460,8 @@ const openDetail = (id: number) => {
  * @param id - 记录编号
  * @since 1.0.0
  */
-const handleJobLog = (id?: number) => {
-  if (id && id > 0) {
+const handleJobLog = (id?: EntityId) => {
+  if (isPositiveId(id)) {
     push('/job/job-log?id=' + id)
   } else {
     push('/job/job-log')

@@ -1,6 +1,9 @@
 package com.ruoyi.system.permission.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -22,8 +25,10 @@ public class TenantMenuConfigDO extends TenantBaseDO {
      *
      * @since 1.0.0
      */
-    @TableId
-    private Long id;
+    @TableId(value = "tenant_menu_config_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long tenantMenuConfigId;
 
     /**
      * 显示名称。

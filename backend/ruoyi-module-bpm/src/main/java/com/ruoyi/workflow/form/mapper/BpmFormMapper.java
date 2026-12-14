@@ -27,7 +27,7 @@ public interface BpmFormMapper extends BaseMapperX<BpmFormDO> {
     default PageResult<BpmFormDO> selectPage(BpmFormPageReqVO reqVO) {
         return selectPage(reqVO, new QueryWrapperX<BpmFormDO>()
                 .likeIfPresent("name", reqVO.getName())
-                .orderByDesc("id"));
+                .orderByDesc("form_id"));
     }
 
 }

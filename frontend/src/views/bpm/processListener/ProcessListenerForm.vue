@@ -113,7 +113,7 @@ const formType = ref('')
  * @since 1.0.0
  */
 const formData = ref({
-  id: undefined as number | undefined,
+  id: undefined as EntityId | undefined,
   name: undefined as string | undefined,
   type: undefined as string | undefined,
   status: undefined as number | undefined,
@@ -154,7 +154,7 @@ const formRef = ref()
  * @param id - 记录编号
  * @since 1.0.0
  */
-const open = async (type: string, id?: number) => {
+const open = async (type: string, id?: EntityId) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type

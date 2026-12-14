@@ -12,7 +12,7 @@ export interface ApiErrorLogVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 调用链标识。
    *
@@ -24,7 +24,7 @@ export interface ApiErrorLogVO {
    *
    * @since 1.0.0
    */
-  userId: number
+  userId: EntityId
   /**
    * 用户类型。
    *
@@ -126,7 +126,7 @@ export interface ApiErrorLogVO {
    *
    * @since 1.0.0
    */
-  processUserId: number
+  processUserId: EntityId
   /**
    * 处理状态。
    *
@@ -172,7 +172,7 @@ export const getApiErrorLogPage = (params: PageParam) => {
  * @returns 请求成功后返回当前页的记录和总数
  * @since 1.0.0
  */
-export const updateApiErrorLogPage = (id: number, processStatus: number) => {
+export const updateApiErrorLogPage = (id: EntityId, processStatus: number) => {
   return request.put({
     url: '/infra/api-error-log/update-status?id=' + id + '&processStatus=' + processStatus
   })

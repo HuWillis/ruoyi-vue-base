@@ -82,9 +82,9 @@ public class MailLogServiceImplTest extends BaseDbUnitTest {
         assertTrue(log.getCcMails().containsAll(ccMails));
         assertEquals(bccMails.size(), log.getBccMails().size());
         assertTrue(log.getBccMails().containsAll(bccMails));
-        assertEquals(account.getId(), log.getAccountId());
+        assertEquals(account.getMailAccountId(), log.getAccountId());
         assertEquals(account.getMail(), log.getFromMail());
-        assertEquals(template.getId(), log.getTemplateId());
+        assertEquals(template.getMailTemplateId(), log.getTemplateId());
         assertEquals(template.getCode(), log.getTemplateCode());
         assertEquals(template.getNickname(), log.getTemplateNickname());
         assertEquals(template.getTitle(), log.getTemplateTitle());
@@ -105,7 +105,7 @@ public class MailLogServiceImplTest extends BaseDbUnitTest {
                     .setTemplateParams(randomTemplateParams());
         });
         mailLogMapper.insert(log);
-        Long logId = log.getId();
+        Long logId = log.getMailLogId();
         String messageId = randomString();
 
         mailLogService.updateMailSendResult(logId, messageId, null);
@@ -129,7 +129,7 @@ public class MailLogServiceImplTest extends BaseDbUnitTest {
                     .setTemplateParams(randomTemplateParams());
         });
         mailLogMapper.insert(log);
-        Long logId = log.getId();
+        Long logId = log.getMailLogId();
         Exception exception = new NullPointerException("测试异常");
 
         mailLogService.updateMailSendResult(logId, null, exception);
@@ -149,7 +149,7 @@ public class MailLogServiceImplTest extends BaseDbUnitTest {
     public void testGetMailLog() {
         MailLogDO dbMailLog = randomPojo(MailLogDO.class, o -> o.setTemplateParams(randomTemplateParams()));
         mailLogMapper.insert(dbMailLog);
-        Long id = dbMailLog.getId();
+        Long id = dbMailLog.getMailLogId();
 
         MailLogDO mailLog = mailLogService.getMailLog(id);
         assertPojoEquals(dbMailLog, mailLog);

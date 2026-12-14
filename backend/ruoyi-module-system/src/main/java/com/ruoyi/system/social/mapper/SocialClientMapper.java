@@ -56,7 +56,7 @@ public interface SocialClientMapper extends BaseMapperX<SocialClientDO> {
                 .eqIfPresent(SocialClientDO::getUserType, reqVO.getUserType())
                 .likeIfPresent(SocialClientDO::getClientId, reqVO.getClientId())
                 .eqIfPresent(SocialClientDO::getStatus, reqVO.getStatus())
-                .orderByDesc(SocialClientDO::getId));
+                .orderByDesc(SocialClientDO::getSocialClientId));
     }
 
 }

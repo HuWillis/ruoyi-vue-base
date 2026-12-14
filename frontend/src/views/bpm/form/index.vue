@@ -198,7 +198,7 @@ const resetQuery = () => {
  * @param id - 记录编号
  * @since 1.0.0
  */
-const openForm = (type: string, id?: number) => {
+const openForm = (type: string, id?: EntityId) => {
   const toRouter: {
     /**
      * 名称。
@@ -223,7 +223,7 @@ const openForm = (type: string, id?: number) => {
        *
        * @since 1.0.0
        */
-      id?: number
+      id?: EntityId
     }
   } = {
     name: 'BpmFormEditor',
@@ -245,7 +245,7 @@ const openForm = (type: string, id?: number) => {
  * @param id - 记录编号
  * @since 1.0.0
  */
-const handleDelete = async (id: number) => {
+const handleDelete = async (id: EntityId) => {
   try {
     // 删除的二次确认
     await message.delConfirm()
@@ -272,7 +272,7 @@ const detailData = ref({
  * @param rowId - 行编号
  * @since 1.0.0
  */
-const openDetail = async (rowId: number) => {
+const openDetail = async (rowId: EntityId) => {
   // 设置表单
   const data = await FormApi.getForm(rowId)
   setConfAndFields2(detailData, data.conf, data.fields)

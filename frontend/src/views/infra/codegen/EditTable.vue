@@ -24,6 +24,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
+import { parseId } from '@/utils/id'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { BasicInfoForm, ColumInfoForm, GenerateInfoForm } from './components'
 import * as CodegenApi from '@/api/infra/codegen'
@@ -66,7 +67,7 @@ const formData = ref<CodegenApi.CodegenUpdateReqVO>({
  * @since 1.0.0
  */
 const getDetail = async () => {
-  const id = query.id as unknown as number
+  const id = parseId(query.id)
   if (!id) {
     return
   }

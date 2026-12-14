@@ -143,7 +143,7 @@ public class AdminSmsChannelController {
     @Operation(summary = "获得短信渠道精简列表", description = "包含被禁用的短信渠道")
     public CommonResult<List<SmsChannelSimpleRespVO>> getSimpleSmsChannelList() {
         List<SmsChannelDO> list = smsChannelService.getSmsChannelList();
-        list.sort(Comparator.comparing(SmsChannelDO::getId));
+        list.sort(Comparator.comparing(SmsChannelDO::getSmsChannelId));
         return success(BeanUtils.toBean(list, SmsChannelSimpleRespVO.class));
     }
 

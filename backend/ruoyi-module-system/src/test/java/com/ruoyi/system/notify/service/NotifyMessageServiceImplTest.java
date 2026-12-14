@@ -70,7 +70,7 @@ public class NotifyMessageServiceImplTest extends BaseDbUnitTest {
         assertNotNull(message);
         assertEquals(userId, message.getUserId());
         assertEquals(userType, message.getUserType());
-        assertEquals(template.getId(), message.getTemplateId());
+        assertEquals(template.getNotifyTemplateId(), message.getTemplateId());
         assertEquals(template.getCode(), message.getTemplateCode());
         assertEquals(template.getType(), message.getTemplateType());
         assertEquals(template.getNickname(), message.getTemplateNickname());
@@ -129,7 +129,7 @@ public class NotifyMessageServiceImplTest extends BaseDbUnitTest {
         NotifyMessageDO dbNotifyMessage = randomPojo(NotifyMessageDO.class,
                 o -> o.setTemplateParams(randomTemplateParams()));
         notifyMessageMapper.insert(dbNotifyMessage);
-        Long id = dbNotifyMessage.getId();
+        Long id = dbNotifyMessage.getNotifyMessageId();
 
         NotifyMessageDO notifyMessage = notifyMessageService.getNotifyMessage(id);
         assertPojoEquals(dbNotifyMessage, notifyMessage);
@@ -246,14 +246,14 @@ public class NotifyMessageServiceImplTest extends BaseDbUnitTest {
         notifyMessageMapper.insert(cloneIgnoreId(dbNotifyMessage, o -> o.setUserType(UserTypeEnum.MEMBER.getValue())));
         // 测试 readStatus 不匹配
         notifyMessageMapper.insert(cloneIgnoreId(dbNotifyMessage, o -> o.setReadStatus(true)));
-        Collection<Long> ids = Arrays.asList(dbNotifyMessage.getId(), dbNotifyMessage.getId() + 1,
-                dbNotifyMessage.getId() + 2, dbNotifyMessage.getId() + 3);
+        Collection<Long> ids = Arrays.asList(dbNotifyMessage.getNotifyMessageId(), dbNotifyMessage.getNotifyMessageId() + 1,
+                dbNotifyMessage.getNotifyMessageId() + 2, dbNotifyMessage.getNotifyMessageId() + 3);
         Long userId = 1L;
         Integer userType = UserTypeEnum.ADMIN.getValue();
 
         int updateCount = notifyMessageService.updateNotifyMessageRead(ids, userId, userType);
         assertEquals(1, updateCount);
-        NotifyMessageDO notifyMessage = notifyMessageMapper.selectById(dbNotifyMessage.getId());
+        NotifyMessageDO notifyMessage = notifyMessageMapper.selectById(dbNotifyMessage.getNotifyMessageId());
         assertTrue(notifyMessage.getReadStatus());
         assertNotNull(notifyMessage.getReadTime());
     }
@@ -284,7 +284,7 @@ public class NotifyMessageServiceImplTest extends BaseDbUnitTest {
 
         int updateCount = notifyMessageService.updateAllNotifyMessageRead(userId, userType);
         assertEquals(1, updateCount);
-        NotifyMessageDO notifyMessage = notifyMessageMapper.selectById(dbNotifyMessage.getId());
+        NotifyMessageDO notifyMessage = notifyMessageMapper.selectById(dbNotifyMessage.getNotifyMessageId());
         assertTrue(notifyMessage.getReadStatus());
         assertNotNull(notifyMessage.getReadTime());
     }

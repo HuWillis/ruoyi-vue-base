@@ -1,11 +1,14 @@
 package com.ruoyi.system.tenant.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
 import com.ruoyi.framework.mybatis.core.type.StringListTypeHandler;
 import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
 import com.ruoyi.system.user.model.entity.AdminUserDO;
-import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
@@ -20,7 +23,6 @@ import java.util.List;
  * @since 1.0.0
  */
 @TableName(value = "system_tenant", autoResultMap = true)
-@KeySequence("system_tenant_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -42,7 +44,10 @@ public class TenantDO extends BaseDO {
      *
      * @since 1.0.0
      */
-    private Long id;
+    @TableId(value = "tenant_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long tenantId;
     /**
      * 租户名，唯一。
      *
@@ -52,7 +57,7 @@ public class TenantDO extends BaseDO {
     /**
      * 联系人的用户编号。
      * <p>
-     * 关联 {@link AdminUserDO#getId()}
+     * 关联 {@link AdminUserDO#getUserId()}
      *
      * @since 1.0.0
      */
@@ -90,7 +95,7 @@ public class TenantDO extends BaseDO {
     /**
      * 租户套餐编号。
      * <p>
-     * 关联 {@link TenantPackageDO#getId()}
+     * 关联 {@link TenantPackageDO#getTenantPackageId()}
      * 特殊逻辑：系统内置租户，不使用套餐，暂时使用 {@link #PACKAGE_ID_SYSTEM} 标识
      *
      * @since 1.0.0

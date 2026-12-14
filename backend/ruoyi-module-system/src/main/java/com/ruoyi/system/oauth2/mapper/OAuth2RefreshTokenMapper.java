@@ -55,7 +55,7 @@ public interface OAuth2RefreshTokenMapper extends BaseMapperX<OAuth2RefreshToken
      */
     default List<OAuth2RefreshTokenDO> selectListByUserIdsAndUserType(Collection<Long> userIds, Integer userType) {
         return selectList(new LambdaQueryWrapperX<OAuth2RefreshTokenDO>()
-                .select(OAuth2RefreshTokenDO::getId, OAuth2RefreshTokenDO::getRefreshToken)
+                .select(OAuth2RefreshTokenDO::getOauth2RefreshTokenId, OAuth2RefreshTokenDO::getRefreshToken)
                 .in(OAuth2RefreshTokenDO::getUserId, userIds)
                 .eq(OAuth2RefreshTokenDO::getUserType, userType));
     }
@@ -68,6 +68,6 @@ public interface OAuth2RefreshTokenMapper extends BaseMapperX<OAuth2RefreshToken
      * @return 删除条数
      * @since 1.0.0
      */
-    @Delete("${@com.ruoyi.framework.mybatis.core.util.SqlDialectUtils@deleteBatchByLessThan('system_oauth2_refresh_token', 'expires_time', 'expiresTime', 'limit')}")
+    @Delete("${@com.ruoyi.framework.mybatis.core.util.SqlDialectUtils@deleteBatchByLessThan('system_oauth2_refresh_token', 'oauth2_refresh_token_id', 'expires_time', 'expiresTime', 'limit')}")
     Integer deleteByExpiresTimeLt(@Param("expiresTime") LocalDateTime expiresTime, @Param("limit") Integer limit);
 }

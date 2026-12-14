@@ -12,7 +12,7 @@ export interface ApiAccessLogVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 调用链标识。
    *
@@ -24,7 +24,7 @@ export interface ApiAccessLogVO {
    *
    * @since 1.0.0
    */
-  userId: number
+  userId: EntityId
   /**
    * 用户类型。
    *

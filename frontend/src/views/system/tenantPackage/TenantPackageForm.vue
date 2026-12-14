@@ -158,7 +158,7 @@ const treeNodeAll = ref(false)
  * @param id - 记录编号
  * @since 1.0.0
  */
-const open = async (type: string, id?: number) => {
+const open = async (type: string, id?: EntityId) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
@@ -173,7 +173,7 @@ const open = async (type: string, id?: number) => {
       // 设置选中
       formData.value = res
       // 设置选中
-      res.menuIds.forEach((menuId: number) => {
+      res.menuIds.forEach((menuId: EntityId) => {
         treeRef.value!.setChecked(menuId, true, false)
       })
     } finally {
@@ -204,8 +204,8 @@ const submitForm = async () => {
   try {
     const data = formData.value as unknown as TenantPackageApi.TenantPackageVO
     data.menuIds = [
-      ...(treeRef.value!.getCheckedKeys(false) as unknown as Array<number>), // 获得当前选中节点
-      ...(treeRef.value!.getHalfCheckedKeys() as unknown as Array<number>) // 获得半选中的父节点
+      ...(treeRef.value!.getCheckedKeys(false) as unknown as Array<EntityId>), // 获得当前选中节点
+      ...(treeRef.value!.getHalfCheckedKeys() as unknown as Array<EntityId>) // 获得半选中的父节点
     ]
     if (formType.value === 'create') {
       await TenantPackageApi.createTenantPackage(data)

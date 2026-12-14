@@ -12,7 +12,7 @@ export interface DeptVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -24,7 +24,7 @@ export interface DeptVO {
    *
    * @since 1.0.0
    */
-  parentId: number
+  parentId: EntityId
   /**
    * 当前状态。
    *
@@ -42,7 +42,7 @@ export interface DeptVO {
    *
    * @since 1.0.0
    */
-  leaderUserId: number
+  leaderUserId: EntityId
   /**
    * 联系电话。
    *
@@ -108,7 +108,7 @@ export const getDeptPage = async (params: PageParam) => {
  * @returns 请求成功后返回部门详情
  * @since 1.0.0
  */
-export const getDept = (id: number) => {
+export const getDept = (id: EntityId) => {
   return request.get({ url: '/system/dept/get?id=' + id })
 }
 
@@ -141,7 +141,7 @@ export const updateDept = (data: DeptVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteDept = async (id: number) => {
+export const deleteDept = async (id: EntityId) => {
   return await request.delete({ url: '/system/dept/delete?id=' + id })
 }
 
@@ -152,6 +152,6 @@ export const deleteDept = async (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteDeptList = async (ids: number[]) => {
+export const deleteDeptList = async (ids: EntityId[]) => {
   return await request.delete({ url: '/system/dept/delete-list', params: { ids: ids.join(',') } })
 }

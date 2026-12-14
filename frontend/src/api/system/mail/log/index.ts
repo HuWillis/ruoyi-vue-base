@@ -12,13 +12,13 @@ export interface MailLogVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 用户编号。
    *
    * @since 1.0.0
    */
-  userId: number
+  userId: EntityId
   /**
    * 用户类型。
    *
@@ -48,7 +48,7 @@ export interface MailLogVO {
    *
    * @since 1.0.0
    */
-  accountId: number
+  accountId: EntityId
   /**
    * 发送邮箱地址。
    *
@@ -60,7 +60,7 @@ export interface MailLogVO {
    *
    * @since 1.0.0
    */
-  templateId: number
+  templateId: EntityId
   /**
    * 模板编码。
    *
@@ -141,6 +141,6 @@ export const getMailLogPage = async (params: PageParam) => {
  * @returns 请求成功后返回邮件日志详情
  * @since 1.0.0
  */
-export const getMailLog = async (id: number) => {
+export const getMailLog = async (id: EntityId) => {
   return await request.get({ url: '/system/mail-log/get?id=' + id })
 }

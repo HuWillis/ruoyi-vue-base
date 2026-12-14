@@ -161,7 +161,7 @@ const colorTypeOptions = readonly([
  * @param dictType - 字典类型
  * @since 1.0.0
  */
-const open = async (type: string, id?: number, dictType?: string) => {
+const open = async (type: string, id?: EntityId, dictType?: string) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type

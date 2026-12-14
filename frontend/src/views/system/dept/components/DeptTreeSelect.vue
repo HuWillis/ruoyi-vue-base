@@ -5,7 +5,7 @@
   Props:
     filterPlaceholder — 搜索输入框占位文字（默认 '请输入部门名称'）
   Events:
-    node-click(deptId: number | undefined) — 点击节点后触发，取消选中时传 undefined
+    node-click(deptId: EntityId | undefined) — 点击节点后触发，取消选中时传 undefined
   Expose:
     reset() — 清空选中状态（供外部重置按钮调用）
 -->
@@ -64,7 +64,7 @@ const emit = defineEmits<{
    *
    * @since 1.0.0
    */
-  'node-click': [deptId: number | undefined]
+  'node-click': [deptId: EntityId | undefined]
 }>()
 
 /**
@@ -151,7 +151,7 @@ const reset = () => {
  * @param deptId - 所属部门编号
  * @since 1.0.0
  */
-const setCurrent = (deptId: number) => {
+const setCurrent = (deptId: EntityId) => {
   treeRef.value?.setCurrentKey(deptId)
 }
 

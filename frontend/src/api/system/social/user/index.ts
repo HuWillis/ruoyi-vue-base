@@ -12,7 +12,7 @@ export interface SocialUserVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 类型标识。
    *
@@ -87,7 +87,7 @@ export const getSocialUserPage = async (params: any) => {
  * @returns 请求成功后返回社交用户详情
  * @since 1.0.0
  */
-export const getSocialUser = async (id: number) => {
+export const getSocialUser = async (id: EntityId) => {
   return await request.get({ url: `/system/social-user/get?id=` + id })
 }
 

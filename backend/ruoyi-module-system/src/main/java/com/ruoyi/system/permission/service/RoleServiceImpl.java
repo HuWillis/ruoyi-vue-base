@@ -69,7 +69,7 @@ public class RoleServiceImpl implements RoleService {
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @LogRecord(type = SYSTEM_ROLE_TYPE, subType = SYSTEM_ROLE_CREATE_SUB_TYPE, bizNo = "{{#role.id}}",
+    @LogRecord(type = SYSTEM_ROLE_TYPE, subType = SYSTEM_ROLE_CREATE_SUB_TYPE, bizNo = "{{#role.roleId}}",
             success = SYSTEM_ROLE_CREATE_SUCCESS)
     public Long createRole(RoleSaveReqVO createReqVO, Integer type) {
         // 1. 校验角色
@@ -80,11 +80,11 @@ public class RoleServiceImpl implements RoleService {
                 .setType(ObjectUtil.defaultIfNull(type, RoleTypeEnum.CUSTOM.getType()))
                 .setStatus(ObjUtil.defaultIfNull(createReqVO.getStatus(), CommonStatusEnum.ENABLE.getStatus()))
                 .setDataScope(DataScopeEnum.ALL.getScope()); // 默认可查看所有数据。原因是，可能一些项目不需要项目权限
-        roleMapper.insert(role);
+        roleMapper.insert(role.setRoleId(null));
 
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("role", role);
-        return role.getId();
+        return role.getRoleId();
     }
 
     /**
@@ -124,7 +124,7 @@ public class RoleServiceImpl implements RoleService {
 
         // 更新数据范围
         RoleDO updateObject = new RoleDO();
-        updateObject.setId(id);
+        updateObject.setRoleId(id);
         updateObject.setDataScope(dataScope);
         updateObject.setDataScopeDeptIds(dataScopeDeptIds);
         roleMapper.updateById(updateObject);
@@ -189,7 +189,7 @@ public class RoleServiceImpl implements RoleService {
         }
         // 1. 该 name 名字被其它角色所使用
         RoleDO role = roleMapper.selectByName(name);
-        if (role != null && !role.getId().equals(id)) {
+        if (role != null && !role.getRoleId().equals(id)) {
             throw exception(ROLE_NAME_DUPLICATE, name);
         }
         // 2. 是否存在相同编码的角色
@@ -198,7 +198,7 @@ public class RoleServiceImpl implements RoleService {
         }
         // 该 code 编码被其它角色所使用
         role = roleMapper.selectByCode(code);
-        if (role != null && !role.getId().equals(id)) {
+        if (role != null && !role.getRoleId().equals(id)) {
             throw exception(ROLE_CODE_DUPLICATE, code);
         }
     }
@@ -333,7 +333,7 @@ public class RoleServiceImpl implements RoleService {
         }
         // 获得角色信息
         List<RoleDO> roles = roleMapper.selectByIds(ids);
-        Map<Long, RoleDO> roleMap = convertMap(roles, RoleDO::getId);
+        Map<Long, RoleDO> roleMap = convertMap(roles, RoleDO::getRoleId);
         ids.forEach(id -> {
             RoleDO role = roleMap.get(id);
             if (role == null) {

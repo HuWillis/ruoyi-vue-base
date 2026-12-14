@@ -253,7 +253,7 @@ const props = defineProps({
 })
 const prefix = inject('prefix')
 
-const formKey = ref<number | undefined>()
+const formKey = ref<EntityId | undefined>()
 const bpmnELement = ref()
 const elExtensionElements = ref()
 /**
@@ -337,7 +337,7 @@ const formList = ref<
      *
      * @since 1.0.0
      */
-    id: number
+    id: EntityId
     /**
      * 名称。
      *

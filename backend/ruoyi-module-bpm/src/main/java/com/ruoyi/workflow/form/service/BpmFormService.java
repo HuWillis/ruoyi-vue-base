@@ -79,7 +79,7 @@ public interface BpmFormService {
      * @since 1.0.0
      */
     default Map<Long, BpmFormDO> getFormMap(Collection<Long> ids) {
-        return CollectionUtils.convertMap(this.getFormList(ids), BpmFormDO::getId);
+        return CollectionUtils.convertMap(this.getFormList(ids), BpmFormDO::getFormId);
     }
 
     /**

@@ -12,7 +12,7 @@ export interface FilePresignedUrlRespVO {
    *
    * @since 1.0.0
    */
-  configId: number
+  configId: EntityId
   /**
    * 文件上传 URL。
    *
@@ -51,7 +51,7 @@ export const getFilePage = (params: PageParam) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteFile = (id: number) => {
+export const deleteFile = (id: EntityId) => {
   return request.delete({ url: '/infra/file/delete?id=' + id })
 }
 
@@ -62,7 +62,7 @@ export const deleteFile = (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteFileList = (ids: number[]) => {
+export const deleteFileList = (ids: EntityId[]) => {
   return request.delete({ url: '/infra/file/delete-list', params: { ids: ids.join(',') } })
 }
 

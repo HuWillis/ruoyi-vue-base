@@ -12,7 +12,7 @@ export interface DataSourceConfigVO {
    *
    * @since 1.0.0
    */
-  id: number | undefined
+  id: EntityId | undefined
   /**
    * 名称。
    *
@@ -74,7 +74,7 @@ export const updateDataSourceConfig = (data: DataSourceConfigVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteDataSourceConfig = (id: number) => {
+export const deleteDataSourceConfig = (id: EntityId) => {
   return request.delete({ url: '/infra/data-source-config/delete?id=' + id })
 }
 
@@ -85,7 +85,7 @@ export const deleteDataSourceConfig = (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteDataSourceConfigList = (ids: number[]) => {
+export const deleteDataSourceConfigList = (ids: EntityId[]) => {
   return request.delete({
     url: '/infra/data-source-config/delete-list',
     params: { ids: ids.join(',') }
@@ -99,7 +99,7 @@ export const deleteDataSourceConfigList = (ids: number[]) => {
  * @returns 请求成功后返回数据源配置详情
  * @since 1.0.0
  */
-export const getDataSourceConfig = (id: number) => {
+export const getDataSourceConfig = (id: EntityId) => {
   return request.get({ url: '/infra/data-source-config/get?id=' + id })
 }
 

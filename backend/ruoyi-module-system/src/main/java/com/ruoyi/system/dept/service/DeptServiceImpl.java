@@ -76,8 +76,8 @@ public class DeptServiceImpl implements DeptService {
 
         // 插入部门
         DeptDO dept = BeanUtils.toBean(createReqVO, DeptDO.class);
-        deptMapper.insert(dept);
-        return dept.getId();
+        deptMapper.insert(dept.setDeptId(null));
+        return dept.getDeptId();
     }
 
     /**
@@ -258,7 +258,7 @@ public class DeptServiceImpl implements DeptService {
         if (id == null) {
             throw exception(DEPT_NAME_DUPLICATE);
         }
-        if (ObjectUtil.notEqual(dept.getId(), id)) {
+        if (ObjectUtil.notEqual(dept.getDeptId(), id)) {
             throw exception(DEPT_NAME_DUPLICATE);
         }
     }
@@ -317,7 +317,7 @@ public class DeptServiceImpl implements DeptService {
             }
             // 2. 如果有子部门，继续遍历
             children.addAll(depts);
-            parentIds = convertSet(depts, DeptDO::getId);
+            parentIds = convertSet(depts, DeptDO::getDeptId);
         }
         return children;
     }
@@ -372,7 +372,7 @@ public class DeptServiceImpl implements DeptService {
     @Cacheable(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST, key = "#id")
     public Set<Long> getChildDeptIdListFromCache(Long id) {
         List<DeptDO> children = getChildDeptList(id);
-        return convertSet(children, DeptDO::getId);
+        return convertSet(children, DeptDO::getDeptId);
     }
 
     /**

@@ -47,8 +47,8 @@ public class BpmFormServiceImpl implements BpmFormService {
     public Long createForm(BpmFormSaveReqVO createReqVO) {
         this.validateFields(createReqVO.getFields());
         BpmFormDO form = BeanUtils.toBean(createReqVO, BpmFormDO.class);
-        formMapper.insert(form);
-        return form.getId();
+        formMapper.insert(form.setFormId(null));
+        return form.getFormId();
     }
 
     /**

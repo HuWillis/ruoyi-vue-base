@@ -92,7 +92,7 @@ const deptTree = ref<Tree[]>([])
  *
  * @since 1.0.0
  */
-const selectedDeptIds = ref<number[]>([])
+const selectedDeptIds = ref<EntityId[]>([])
 /**
  * 控制对话框的显示和隐藏。
  *

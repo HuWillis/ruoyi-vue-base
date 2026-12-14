@@ -12,7 +12,7 @@ export interface NoticeVO {
    *
    * @since 1.0.0
    */
-  id: number | undefined
+  id: EntityId | undefined
   /**
    * 显示标题。
    *
@@ -75,7 +75,7 @@ export const getNoticePage = (params: PageParam) => {
  * @returns 请求成功后返回公告详情
  * @since 1.0.0
  */
-export const getNotice = (id: number) => {
+export const getNotice = (id: EntityId) => {
   return request.get({ url: '/system/notice/get?id=' + id })
 }
 
@@ -108,7 +108,7 @@ export const updateNotice = (data: NoticeVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteNotice = (id: number) => {
+export const deleteNotice = (id: EntityId) => {
   return request.delete({ url: '/system/notice/delete?id=' + id })
 }
 
@@ -119,7 +119,7 @@ export const deleteNotice = (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteNoticeList = (ids: number[]) => {
+export const deleteNoticeList = (ids: EntityId[]) => {
   return request.delete({ url: '/system/notice/delete-list', params: { ids: ids.join(',') } })
 }
 
@@ -131,6 +131,6 @@ export const deleteNoticeList = (ids: number[]) => {
  * @returns 请求成功后返回接口响应数据
  * @since 1.0.0
  */
-export const pushNotice = (id: number, transport: 'WEBSOCKET' | 'SSE' = 'WEBSOCKET') => {
+export const pushNotice = (id: EntityId, transport: 'WEBSOCKET' | 'SSE' = 'WEBSOCKET') => {
   return request.post({ url: '/system/notice/push?id=' + id + '&transport=' + transport })
 }

@@ -361,7 +361,7 @@ interface ModelInfo {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -397,7 +397,7 @@ interface ModelInfo {
    *
    * @since 1.0.0
    */
-  formId?: number
+  formId?: EntityId
   /**
    * 表单名字。
    *
@@ -415,7 +415,7 @@ interface ModelInfo {
    *
    * @since 1.0.0
    */
-  managerUserIds?: number[]
+  managerUserIds?: EntityId[]
   [key: string]: any
 }
 
@@ -431,7 +431,7 @@ interface CategoryInfoProps {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -886,7 +886,7 @@ const handleDeleteCategory = async () => {
  * @param id - 记录编号
  * @since 1.0.0
  */
-const openModelForm = async (type: string, id?: number) => {
+const openModelForm = async (type: string, id?: EntityId) => {
   if (type === 'create') {
     await push({ name: 'BpmModelCreate' })
   } else {

@@ -126,7 +126,7 @@ public class DictDataServiceImplTest extends BaseDbUnitTest {
     public void testGetDictData() {
         DictDataDO dbDictData = randomDictDataDO();
         dictDataMapper.insert(dbDictData);
-        Long id = dbDictData.getId();
+        Long id = dbDictData.getDictDataId();
 
         DictDataDO dictData = dictDataService.getDictData(id);
         assertPojoEquals(dbDictData, dictData);
@@ -160,7 +160,7 @@ public class DictDataServiceImplTest extends BaseDbUnitTest {
         DictDataDO dbDictData = randomDictDataDO();
         dictDataMapper.insert(dbDictData);// @Sql: 先插入出一条存在的数据
         DictDataSaveReqVO reqVO = randomPojo(DictDataSaveReqVO.class, o -> {
-            o.setId(dbDictData.getId()); // 设置更新的 ID
+            o.setId(dbDictData.getDictDataId()); // 设置更新的 ID
             o.setStatus(randomCommonStatus());
         });
         // mock 方法，字典类型
@@ -180,7 +180,7 @@ public class DictDataServiceImplTest extends BaseDbUnitTest {
     public void testDeleteDictData_success() {
         DictDataDO dbDictData = randomDictDataDO();
         dictDataMapper.insert(dbDictData);// @Sql: 先插入出一条存在的数据
-        Long id = dbDictData.getId();
+        Long id = dbDictData.getDictDataId();
 
         dictDataService.deleteDictData(id);
         assertNull(dictDataMapper.selectById(id));
@@ -197,7 +197,7 @@ public class DictDataServiceImplTest extends BaseDbUnitTest {
         dictDataMapper.insert(dbDictData);// @Sql: 先插入出一条存在的数据
 
         // 调用成功
-        dictDataService.validateDictDataExists(dbDictData.getId());
+        dictDataService.validateDictDataExists(dbDictData.getDictDataId());
     }
 
     /**

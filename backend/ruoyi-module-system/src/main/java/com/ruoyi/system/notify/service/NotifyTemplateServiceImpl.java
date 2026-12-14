@@ -63,8 +63,8 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
 
         NotifyTemplateDO notifyTemplate = BeanUtils.toBean(createReqVO, NotifyTemplateDO.class);
         notifyTemplate.setParams(parseTemplateContentParams(notifyTemplate.getContent()));
-        notifyTemplateMapper.insert(notifyTemplate);
-        return notifyTemplate.getId();
+        notifyTemplateMapper.insert(notifyTemplate.setNotifyTemplateId(null));
+        return notifyTemplate.getNotifyTemplateId();
     }
 
     /**
@@ -193,7 +193,7 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
         if (id == null) {
             throw exception(NOTIFY_TEMPLATE_CODE_DUPLICATE, code);
         }
-        if (!template.getId().equals(id)) {
+        if (!template.getNotifyTemplateId().equals(id)) {
             throw exception(NOTIFY_TEMPLATE_CODE_DUPLICATE, code);
         }
     }

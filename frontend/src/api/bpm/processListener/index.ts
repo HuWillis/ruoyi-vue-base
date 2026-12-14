@@ -12,7 +12,7 @@ export interface ProcessListenerVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 监听器名字。
    *
@@ -71,7 +71,7 @@ export const ProcessListenerApi = {
    * @returns 请求成功后返回符合条件的记录列表
    * @since 1.0.0
    */
-  getProcessListener: async (id: number) => {
+  getProcessListener: async (id: EntityId) => {
     return await request.get({ url: `/bpm/process-listener/get?id=` + id })
   },
 
@@ -104,7 +104,7 @@ export const ProcessListenerApi = {
    * @returns 请求成功后返回符合条件的记录列表
    * @since 1.0.0
    */
-  deleteProcessListener: async (id: number) => {
+  deleteProcessListener: async (id: EntityId) => {
     return await request.delete({ url: `/bpm/process-listener/delete?id=` + id })
   }
 }

@@ -100,8 +100,8 @@ public class FileConfigServiceImpl implements FileConfigService {
         FileConfigDO fileConfig = FileConfigConvert.INSTANCE.convert(createReqVO)
                 .setConfig(parseClientConfig(createReqVO.getStorage(), createReqVO.getConfig()))
                 .setMaster(false); // 默认非 master
-        fileConfigMapper.insert(fileConfig);
-        return fileConfig.getId();
+        fileConfigMapper.insert(fileConfig.setFileConfigId(null));
+        return fileConfig.getFileConfigId();
     }
 
     /**
@@ -117,7 +117,7 @@ public class FileConfigServiceImpl implements FileConfigService {
         fileConfigMapper.updateById(updateObj);
 
         // 清空缓存
-        clientCache.invalidate(config.getId());
+        clientCache.invalidate(config.getFileConfigId());
     }
 
     /**
@@ -131,7 +131,7 @@ public class FileConfigServiceImpl implements FileConfigService {
         validateFileConfigExists(id);
         // 更新其它为非 master
         fileConfigMapper.updateBatch(new FileConfigDO().setMaster(false));
-        fileConfigMapper.updateById(new FileConfigDO().setId(id).setMaster(true));
+        fileConfigMapper.updateById(new FileConfigDO().setFileConfigId(id).setMaster(true));
 
         // 清空缓存
         clientCache.invalidate(id);
@@ -291,18 +291,18 @@ public class FileConfigServiceImpl implements FileConfigService {
         Long tenantId = TenantContextHolder.getTenantId();
         if (config == null && tenantId != null && tenantId > 0) {
             config = TenantUtils.execute(TenantUtils.GLOBAL_TENANT_ID, fileConfigMapper::selectByMaster);
-            if (config != null && id != null && !id.equals(config.getId())) {
+            if (config != null && id != null && !id.equals(config.getFileConfigId())) {
                 throw exception(FILE_CONFIG_NOT_EXISTS);
             }
         }
         if (config == null) {
             throw exception(FILE_CONFIG_NOT_EXISTS);
         }
-        FileClient client = clientCache.getIfPresent(config.getId());
+        FileClient client = clientCache.getIfPresent(config.getFileConfigId());
         if (client == null) {
-            fileClientFactory.createOrUpdateFileClient(config.getId(), config.getStorage(), config.getConfig());
-            client = fileClientFactory.getFileClient(config.getId());
-            clientCache.put(config.getId(), client);
+            fileClientFactory.createOrUpdateFileClient(config.getFileConfigId(), config.getStorage(), config.getConfig());
+            client = fileClientFactory.getFileClient(config.getFileConfigId());
+            clientCache.put(config.getFileConfigId(), client);
         }
         return client;
     }

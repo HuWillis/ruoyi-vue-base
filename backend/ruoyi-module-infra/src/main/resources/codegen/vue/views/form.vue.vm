@@ -9,7 +9,7 @@
                   #set ($javaField = $column.javaField)
                   #set ($AttrName = $column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
                   #set ($comment = $column.columnComment)
-                  #if ( $table.templateType == 2 && $column.id == $treeParentColumn.id )
+                  #if ( $table.templateType == 2 && $column.codegenColumnId == $treeParentColumn.codegenColumnId )
                     <el-form-item label="${comment}" prop="${javaField}">
                       <TreeSelect
                         v-model="formData.${javaField}"

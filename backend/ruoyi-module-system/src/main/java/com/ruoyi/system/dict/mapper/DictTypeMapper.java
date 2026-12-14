@@ -33,7 +33,7 @@ public interface DictTypeMapper extends BaseMapperX<DictTypeDO> {
                 .likeIfPresent(DictTypeDO::getType, reqVO.getType())
                 .eqIfPresent(DictTypeDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(DictTypeDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(DictTypeDO::getId));
+                .orderByDesc(DictTypeDO::getDictTypeId));
     }
 
     /**
@@ -65,7 +65,7 @@ public interface DictTypeMapper extends BaseMapperX<DictTypeDO> {
      * @param deletedTime 删除时间
      * @since 1.0.0
      */
-    @Update("UPDATE system_dict_type SET deleted = 1, deleted_time = #{deletedTime} WHERE id = #{id}")
+    @Update("UPDATE system_dict_type SET deleted = 1, deleted_time = #{deletedTime} WHERE dict_type_id = #{id}")
     void updateToDelete(@Param("id") Long id, @Param("deletedTime") LocalDateTime deletedTime);
 
 }

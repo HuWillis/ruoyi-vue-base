@@ -1,3 +1,7 @@
+#set ($requestKey = "Id")
+#if ($voType == 20)
+#set ($requestKey = $codegenHelper.keySuffix($primaryColumn))
+#end
 package ${basePackage}.${javaModuleName}.${table.businessName}.service;
 
 import cn.hutool.core.collection.CollUtil;
@@ -94,9 +98,15 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
 
 #if ($voType == 10)
         ${table.className}DO ${classNameVar} = BeanUtils.toBean(createReqVO, ${table.className}DO.class);
+#if ($codegenHelper.isSnowflakeKey($primaryColumn))
+        ${classNameVar}.set${codegenHelper.keySuffix($primaryColumn)}(null);
+#end
         ${classNameVar}Mapper.insert(${classNameVar});
 #else
-        ${saveReqVOVar}.clean() // 清理掉创建、更新时间等相关属性值
+#if ($codegenHelper.isSnowflakeKey($primaryColumn))
+        ${saveReqVOVar}.set${codegenHelper.keySuffix($primaryColumn)}(null);
+#end
+        ${saveReqVOVar}.clean(); // 清理掉创建、更新时间等相关属性值
         ${classNameVar}Mapper.insert(${saveReqVOVar});
 #end
 
@@ -110,14 +120,14 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
 #set ($subJoinColumn = $subJoinColumns.get($index))##当前 join 字段
 #set ($SubJoinColumnName = $subJoinColumn.javaField.substring(0,1).toUpperCase() + ${subJoinColumn.javaField.substring(1)})##首字母大写
     #if ( $subTable.subJoinMany)
-        create${subSimpleClassName}List(${classNameVar}.getId(), ${saveReqVOVar}.get${subSimpleClassNames.get($index)}s());
+        create${subSimpleClassName}List(${classNameVar}.get${codegenHelper.keySuffix($primaryColumn)}(), ${saveReqVOVar}.get${subSimpleClassNames.get($index)}s());
     #else
-        create${subSimpleClassName}(${classNameVar}.getId(), ${saveReqVOVar}.get${subSimpleClassNames.get($index)}());
+        create${subSimpleClassName}(${classNameVar}.get${codegenHelper.keySuffix($primaryColumn)}(), ${saveReqVOVar}.get${subSimpleClassNames.get($index)}());
     #end
 #end
 #end
         // 返回
-        return ${classNameVar}.getId();
+        return ${classNameVar}.get${codegenHelper.keySuffix($primaryColumn)}();
     }
 #if ($importEnable)
 
@@ -163,15 +173,15 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
 #end
     public void update${simpleClassName}(${updateReqVOClass} ${updateReqVOVar}) {
 
-        validate${simpleClassName}Exists(${updateReqVOVar}.getId());
+        validate${simpleClassName}Exists(${updateReqVOVar}.get${requestKey}());
 ## 特殊：树表专属逻辑
 #if ( $table.templateType == 2 )
 #set ($TreeParentJavaField = $treeParentColumn.javaField.substring(0,1).toUpperCase() + ${treeParentColumn.javaField.substring(1)})##首字母大写
 #set ($TreeNameJavaField = $treeNameColumn.javaField.substring(0,1).toUpperCase() + ${treeNameColumn.javaField.substring(1)})##首字母大写
         // 校验${treeParentColumn.columnComment}的有效性
-        validateParent${simpleClassName}(${updateReqVOVar}.getId(), ${updateReqVOVar}.get${TreeParentJavaField}());
+        validateParent${simpleClassName}(${updateReqVOVar}.get${requestKey}(), ${updateReqVOVar}.get${TreeParentJavaField}());
         // 校验${treeNameColumn.columnComment}的唯一性
-        validate${simpleClassName}${TreeNameJavaField}Unique(${updateReqVOVar}.getId(), ${updateReqVOVar}.get${TreeParentJavaField}(), ${updateReqVOVar}.get${TreeNameJavaField}());
+        validate${simpleClassName}${TreeNameJavaField}Unique(${updateReqVOVar}.get${requestKey}(), ${updateReqVOVar}.get${TreeParentJavaField}(), ${updateReqVOVar}.get${TreeNameJavaField}());
 
 #end
 
@@ -179,7 +189,7 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
         ${table.className}DO updateObj = BeanUtils.toBean(updateReqVO, ${table.className}DO.class);
         ${classNameVar}Mapper.updateById(updateObj);
 #else
-        ${updateReqVOVar}.clean() // 清理掉创建、更新时间等相关属性值
+        ${updateReqVOVar}.clean(); // 清理掉创建、更新时间等相关属性值
         ${classNameVar}Mapper.updateById(${updateReqVOVar});
 #end
 ## 特殊：主子表专属逻辑（非 ERP 模式）
@@ -192,9 +202,9 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
 #set ($subJoinColumn = $subJoinColumns.get($index))##当前 join 字段
 #set ($SubJoinColumnName = $subJoinColumn.javaField.substring(0,1).toUpperCase() + ${subJoinColumn.javaField.substring(1)})##首字母大写
     #if ( $subTable.subJoinMany)
-        update${subSimpleClassName}List(${updateReqVOVar}.getId(), ${updateReqVOVar}.get${subSimpleClassNames.get($index)}s());
+        update${subSimpleClassName}List(${updateReqVOVar}.get${requestKey}(), ${updateReqVOVar}.get${subSimpleClassNames.get($index)}s());
     #else
-        update${subSimpleClassName}(${updateReqVOVar}.getId(), ${updateReqVOVar}.get${subSimpleClassNames.get($index)}());
+        update${subSimpleClassName}(${updateReqVOVar}.get${requestKey}(), ${updateReqVOVar}.get${subSimpleClassNames.get($index)}());
     #end
 #end
 #end
@@ -341,7 +351,7 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
         if (id == null) {
             throw exception(${simpleClassName_underlineCase.toUpperCase()}_${treeNameColumn_javaField_underlineCase.toUpperCase()}_DUPLICATE);
         }
-        if (!Objects.equals(${classNameVar}.getId(), id)) {
+        if (!Objects.equals(${classNameVar}.get${codegenHelper.keySuffix($primaryColumn)}(), id)) {
             throw exception(${simpleClassName_underlineCase.toUpperCase()}_${treeNameColumn_javaField_underlineCase.toUpperCase()}_DUPLICATE);
         }
     }
@@ -447,8 +457,11 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
 
 #end
         ${subClassNameVar}.clean(); // 清理掉创建、更新时间等相关属性值
+#if ($codegenHelper.isSnowflakeKey($subPrimaryColumn))
+        ${subClassNameVar}.set${codegenHelper.keySuffix($subPrimaryColumn)}(null);
+#end
         ${subClassNameVars.get($index)}Mapper.insert(${subClassNameVar});
-        return ${subClassNameVar}.getId();
+        return ${subClassNameVar}.get${codegenHelper.keySuffix($subPrimaryColumn)}();
     }
 
     /**
@@ -459,7 +472,7 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
     @Override
     public void update${subSimpleClassName}(${subTable.className}DO ${subClassNameVar}) {
 
-        validate${subSimpleClassName}Exists(${subClassNameVar}.getId());
+        validate${subSimpleClassName}Exists(${subClassNameVar}.get${codegenHelper.keySuffix($subPrimaryColumn)}());
 
         ${subClassNameVar}.clean(); // 解决更新情况下：updateTime 不更新
         ${subClassNameVars.get($index)}Mapper.updateById(${subClassNameVar});
@@ -540,9 +553,9 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
 	    list.forEach(o -> o.set${SubJoinColumnName}(${subJoinColumn.javaField}).clean());
 	    List<${subTable.className}DO> oldList = ${subClassNameVar}Mapper.selectListBy${SubJoinColumnName}(${subJoinColumn.javaField});
 	    List<List<${subTable.className}DO>> diffList = diffList(oldList, list, (oldVal, newVal) -> {
-            boolean same = ObjectUtil.equal(oldVal.getId(), newVal.getId());
+            boolean same = ObjectUtil.equal(oldVal.get${codegenHelper.keySuffix($subPrimaryColumn)}(), newVal.get${codegenHelper.keySuffix($subPrimaryColumn)}());
             if (same) {
-                newVal.setId(oldVal.getId()).clean(); // 解决更新情况下：updateTime 不更新
+                newVal.set${codegenHelper.keySuffix($subPrimaryColumn)}(oldVal.get${codegenHelper.keySuffix($subPrimaryColumn)}()).clean(); // 解决更新情况下：updateTime 不更新
             }
             return same;
 	    });
@@ -555,7 +568,7 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
 	        ${subClassNameVar}Mapper.updateBatch(diffList.get(1));
 	    }
 	    if (CollUtil.isNotEmpty(diffList.get(2))) {
-	        ${subClassNameVar}Mapper.deleteByIds(convertList(diffList.get(2), ${subTable.className}DO::getId));
+	        ${subClassNameVar}Mapper.deleteByIds(convertList(diffList.get(2), ${subTable.className}DO::get${codegenHelper.keySuffix($subPrimaryColumn)}));
 	    }
     }
 
@@ -572,6 +585,9 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
             return;
         }
         ${subClassNameVar}.set$SubJoinColumnName(${subJoinColumn.javaField});
+#if ($codegenHelper.isSnowflakeKey($subPrimaryColumn))
+        ${subClassNameVar}.set${codegenHelper.keySuffix($subPrimaryColumn)}(null);
+#end
         ${subClassNameVars.get($index)}Mapper.insert(${subClassNameVar});
     }
 

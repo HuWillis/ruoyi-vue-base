@@ -137,7 +137,7 @@ public class SmsCodeServiceImpl implements SmsCodeService {
         // 检测验证码是否有效
         SmsCodeDO lastSmsCode = validateSmsCode0(reqDTO.getMobile(), reqDTO.getCode(), reqDTO.getScene());
         // 使用验证码：按未使用条件原子认领，并发使用同一验证码时只有一个请求更新成功，其余按已使用处理
-        int updateCount = smsCodeMapper.updateByIdAndUsed(lastSmsCode.getId(), false, SmsCodeDO.builder()
+        int updateCount = smsCodeMapper.updateByIdAndUsed(lastSmsCode.getSmsCodeId(), false, SmsCodeDO.builder()
                 .used(true).usedTime(LocalDateTime.now()).usedIp(reqDTO.getUsedIp()).build());
         if (updateCount == 0) {
             throw exception(SMS_CODE_USED);
@@ -180,7 +180,7 @@ public class SmsCodeServiceImpl implements SmsCodeService {
             throw exception(SMS_CODE_USED);
         }
         // 预占一次校验次数，达到错误上限后验证码作废
-        if (!smsCodeRedisDAO.tryReserveValidateCount(lastSmsCode.getId(),
+        if (!smsCodeRedisDAO.tryReserveValidateCount(lastSmsCode.getSmsCodeId(),
                 smsCodeProperties.getValidateMaximumQuantity(), smsCodeProperties.getExpireTimes())) {
             throw exception(SMS_CODE_EXCEED_VALIDATE_MAXIMUM_QUANTITY);
         }
@@ -189,7 +189,7 @@ public class SmsCodeServiceImpl implements SmsCodeService {
         if (ObjUtil.notEqual(lastSmsCode.getCode(), code)) {
             throw exception(SMS_CODE_NOT_FOUND);
         }
-        smsCodeRedisDAO.releaseValidateCount(lastSmsCode.getId());
+        smsCodeRedisDAO.releaseValidateCount(lastSmsCode.getSmsCodeId());
         return lastSmsCode;
     }
 

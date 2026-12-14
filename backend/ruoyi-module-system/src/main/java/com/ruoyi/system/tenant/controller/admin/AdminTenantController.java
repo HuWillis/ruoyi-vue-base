@@ -69,7 +69,7 @@ public class AdminTenantController {
     @Parameter(name = "name", description = "租户名", required = true, example = "1024")
     public CommonResult<Long> getTenantIdByName(@RequestParam("name") String name) {
         TenantDO tenant = tenantService.getTenantByName(name);
-        return success(tenant != null ? tenant.getId() : null);
+        return success(tenant != null ? tenant.getTenantId() : null);
     }
 
     /**
@@ -85,7 +85,7 @@ public class AdminTenantController {
     public CommonResult<List<TenantRespVO>> getTenantSimpleList() {
         List<TenantDO> list = tenantService.getTenantListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(convertList(list, tenantDO ->
-                new TenantRespVO().setId(tenantDO.getId()).setName(tenantDO.getName())));
+                new TenantRespVO().setId(tenantDO.getTenantId()).setName(tenantDO.getName())));
     }
 
     /**
@@ -106,7 +106,7 @@ public class AdminTenantController {
         if (tenant == null || CommonStatusEnum.isDisable(tenant.getStatus())) {
             return success(null);
         }
-        return success(new TenantRespVO().setId(tenant.getId()).setName(tenant.getName()));
+        return success(new TenantRespVO().setId(tenant.getTenantId()).setName(tenant.getName()));
     }
 
     /**

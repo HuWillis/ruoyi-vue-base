@@ -97,7 +97,7 @@ public class SmsChannelServiceTest extends BaseDbUnitTest {
         SmsChannelDO dbSmsChannel = randomPojo(SmsChannelDO.class);
         smsChannelMapper.insert(dbSmsChannel);// @Sql: 先插入出一条存在的数据
         SmsChannelSaveReqVO reqVO = randomPojo(SmsChannelSaveReqVO.class, o -> {
-            o.setId(dbSmsChannel.getId()); // 设置更新的 ID
+            o.setId(dbSmsChannel.getSmsChannelId()); // 设置更新的 ID
             o.setStatus(randomCommonStatus());
             o.setCallbackUrl(randomString());
         });
@@ -128,7 +128,7 @@ public class SmsChannelServiceTest extends BaseDbUnitTest {
     public void testDeleteSmsChannel_success() {
         SmsChannelDO dbSmsChannel = randomPojo(SmsChannelDO.class);
         smsChannelMapper.insert(dbSmsChannel);// @Sql: 先插入出一条存在的数据
-        Long id = dbSmsChannel.getId();
+        Long id = dbSmsChannel.getSmsChannelId();
 
         smsChannelService.deleteSmsChannel(id);
         assertNull(smsChannelMapper.selectById(id));
@@ -155,7 +155,7 @@ public class SmsChannelServiceTest extends BaseDbUnitTest {
     public void testDeleteSmsChannel_hasChildren() {
         SmsChannelDO dbSmsChannel = randomPojo(SmsChannelDO.class);
         smsChannelMapper.insert(dbSmsChannel);// @Sql: 先插入出一条存在的数据
-        Long id = dbSmsChannel.getId();
+        Long id = dbSmsChannel.getSmsChannelId();
         when(smsTemplateService.getSmsTemplateCountByChannelId(eq(id))).thenReturn(10L);
 
         assertServiceException(() -> smsChannelService.deleteSmsChannel(id), SMS_CHANNEL_HAS_CHILDREN);
@@ -170,7 +170,7 @@ public class SmsChannelServiceTest extends BaseDbUnitTest {
     public void testGetSmsChannel() {
         SmsChannelDO dbSmsChannel = randomPojo(SmsChannelDO.class);
         smsChannelMapper.insert(dbSmsChannel); // @Sql: 先插入出一条存在的数据
-        Long id = dbSmsChannel.getId();
+        Long id = dbSmsChannel.getSmsChannelId();
 
         assertPojoEquals(dbSmsChannel, smsChannelService.getSmsChannel(id));
     }
@@ -232,7 +232,7 @@ public class SmsChannelServiceTest extends BaseDbUnitTest {
     public void testGetSmsClient_id() {
         SmsChannelDO channel = randomPojo(SmsChannelDO.class);
         smsChannelMapper.insert(channel);
-        Long id = channel.getId();
+        Long id = channel.getSmsChannelId();
         SmsClient mockClient = mock(SmsClient.class);
         SmsChannelProperties properties = BeanUtils.toBean(channel, SmsChannelProperties.class);
         when(smsClientFactory.createOrUpdateSmsClient(eq(properties))).thenReturn(mockClient);

@@ -82,7 +82,7 @@ public class BpmCategoryServiceImplTest extends BaseDbUnitTest {
         BpmCategoryDO dbCategory = randomPojo(BpmCategoryDO.class);
         categoryMapper.insert(dbCategory);// @Sql: 先插入出一条存在的数据
         BpmCategorySaveReqVO updateReqVO = randomPojo(BpmCategorySaveReqVO.class, o -> {
-            o.setId(dbCategory.getId()); // 设置更新的 ID
+            o.setId(dbCategory.getCategoryId()); // 设置更新的 ID
             o.setStatus(randomCommonStatus());
         });
 
@@ -112,7 +112,7 @@ public class BpmCategoryServiceImplTest extends BaseDbUnitTest {
     public void testDeleteCategory_success() {
         BpmCategoryDO dbCategory = randomPojo(BpmCategoryDO.class);
         categoryMapper.insert(dbCategory);// @Sql: 先插入出一条存在的数据
-        Long id = dbCategory.getId();
+        Long id = dbCategory.getCategoryId();
 
         categoryService.deleteCategory(id);
        assertNull(categoryMapper.selectById(id));

@@ -125,7 +125,7 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
                 .setConfig(new LocalFileClientConfig().setBasePath("/yunai").setDomain("https://www.iocoder.cn")));
         fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一条存在的数据
         FileConfigSaveReqVO reqVO = randomPojo(FileConfigSaveReqVO.class, o -> {
-            o.setId(dbFileConfig.getId()); // 设置更新的 ID
+            o.setId(dbFileConfig.getFileConfigId()); // 设置更新的 ID
             o.setStorage(FileStorageEnum.LOCAL.getStorage());
             Map<String, Object> config = MapUtil.<String, Object>builder().put("basePath", "/yunai2")
                     .put("domain", "https://doc.iocoder.cn").build();
@@ -138,7 +138,7 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
         assertEquals("/yunai2", ((LocalFileClientConfig) fileConfig.getConfig()).getBasePath());
         assertEquals("https://doc.iocoder.cn", ((LocalFileClientConfig) fileConfig.getConfig()).getDomain());
         // 验证 cache
-        assertNull(fileConfigService.getClientCache().getIfPresent(fileConfig.getId()));
+        assertNull(fileConfigService.getClientCache().getIfPresent(fileConfig.getFileConfigId()));
     }
 
     /**
@@ -165,10 +165,10 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
         FileConfigDO masterFileConfig = randomFileConfigDO().setMaster(true);
         fileConfigMapper.insert(masterFileConfig);// @Sql: 先插入出一条存在的数据
 
-        fileConfigService.updateFileConfigMaster(dbFileConfig.getId());
+        fileConfigService.updateFileConfigMaster(dbFileConfig.getFileConfigId());
         // 断言数据
-        assertTrue(fileConfigMapper.selectById(dbFileConfig.getId()).getMaster());
-        assertFalse(fileConfigMapper.selectById(masterFileConfig.getId()).getMaster());
+        assertTrue(fileConfigMapper.selectById(dbFileConfig.getFileConfigId()).getMaster());
+        assertFalse(fileConfigMapper.selectById(masterFileConfig.getFileConfigId()).getMaster());
         // 验证 cache
         assertNull(fileConfigService.getClientCache().getIfPresent(0L));
     }
@@ -192,7 +192,7 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
     public void testDeleteFileConfig_success() {
         FileConfigDO dbFileConfig = randomFileConfigDO().setMaster(false);
         fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一条存在的数据
-        Long id = dbFileConfig.getId();
+        Long id = dbFileConfig.getFileConfigId();
 
         fileConfigService.deleteFileConfig(id);
         assertNull(fileConfigMapper.selectById(id));
@@ -221,7 +221,7 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
     public void testDeleteFileConfig_master() {
         FileConfigDO dbFileConfig = randomFileConfigDO().setMaster(true);
         fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一条存在的数据
-        Long id = dbFileConfig.getId();
+        Long id = dbFileConfig.getFileConfigId();
 
         assertServiceException(() -> fileConfigService.deleteFileConfig(id), FILE_CONFIG_DELETE_FAIL_MASTER);
     }
@@ -238,11 +238,11 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
         dbFileConfig.setCreateTime(LocalDateTimeUtil.parse("2020-01-23", DatePattern.NORM_DATE_PATTERN));// 等会查询到
         fileConfigMapper.insert(dbFileConfig);
         // 测试 name 不匹配
-        fileConfigMapper.insert(BeanUtils.toBean(dbFileConfig, FileConfigDO.class, copy -> copy.setId(null).setName("源码")));
+        fileConfigMapper.insert(BeanUtils.toBean(dbFileConfig, FileConfigDO.class, copy -> copy.setFileConfigId(null).setName("源码")));
         // 测试 storage 不匹配
-        fileConfigMapper.insert(BeanUtils.toBean(dbFileConfig, FileConfigDO.class, copy -> copy.setId(null).setStorage(FileStorageEnum.DB.getStorage())));
+        fileConfigMapper.insert(BeanUtils.toBean(dbFileConfig, FileConfigDO.class, copy -> copy.setFileConfigId(null).setStorage(FileStorageEnum.DB.getStorage())));
         // 测试 createTime 不匹配
-        fileConfigMapper.insert(BeanUtils.toBean(dbFileConfig, FileConfigDO.class, copy -> copy.setId(null)
+        fileConfigMapper.insert(BeanUtils.toBean(dbFileConfig, FileConfigDO.class, copy -> copy.setFileConfigId(null)
                 .setCreateTime(LocalDateTimeUtil.parse("2020-11-23", DatePattern.NORM_DATE_PATTERN))));
         FileConfigPageReqVO reqVO = new FileConfigPageReqVO();
         reqVO.setName("芋道");
@@ -266,7 +266,7 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
     public void testFileConfig() throws Exception {
         FileConfigDO dbFileConfig = randomFileConfigDO().setMaster(false);
         fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一条存在的数据
-        Long id = dbFileConfig.getId();
+        Long id = dbFileConfig.getFileConfigId();
         // mock 获得 Client
         FileClient fileClient = mock(FileClient.class);
         when(fileClientFactory.getFileClient(eq(id))).thenReturn(fileClient);
@@ -289,7 +289,7 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
     public void testGetFileConfig() {
         FileConfigDO dbFileConfig = randomFileConfigDO().setMaster(false);
         fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一条存在的数据
-        Long id = dbFileConfig.getId();
+        Long id = dbFileConfig.getFileConfigId();
 
         assertPojoEquals(dbFileConfig, fileConfigService.getFileConfig(id));
     }
@@ -303,7 +303,7 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
     public void testGetFileClient() {
         FileConfigDO fileConfig = randomFileConfigDO().setMaster(false);
         fileConfigMapper.insert(fileConfig);
-        Long id = fileConfig.getId();
+        Long id = fileConfig.getFileConfigId();
         // mock 获得 Client
         FileClient fileClient = new LocalFileClient(id, new LocalFileClientConfig());
         when(fileClientFactory.getFileClient(eq(id))).thenReturn(fileClient);
@@ -323,14 +323,14 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
     public void testGetMasterFileClient() {
         FileConfigDO fileConfig = randomFileConfigDO().setMaster(true);
         fileConfigMapper.insert(fileConfig);
-        Long id = fileConfig.getId();
+        Long id = fileConfig.getFileConfigId();
         // mock 获得 Client
         FileClient fileClient = new LocalFileClient(id, new LocalFileClientConfig());
-        when(fileClientFactory.getFileClient(eq(fileConfig.getId()))).thenReturn(fileClient);
+        when(fileClientFactory.getFileClient(eq(fileConfig.getFileConfigId()))).thenReturn(fileClient);
 
         assertSame(fileClient, fileConfigService.getMasterFileClient());
         // 断言缓存
-        verify(fileClientFactory).createOrUpdateFileClient(eq(fileConfig.getId()), eq(fileConfig.getStorage()),
+        verify(fileClientFactory).createOrUpdateFileClient(eq(fileConfig.getFileConfigId()), eq(fileConfig.getStorage()),
                 eq(fileConfig.getConfig()));
     }
 

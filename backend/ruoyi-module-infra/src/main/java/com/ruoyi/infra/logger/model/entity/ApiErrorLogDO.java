@@ -1,9 +1,11 @@
 package com.ruoyi.infra.logger.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ruoyi.common.enums.UserTypeEnum;
 import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.infra.logger.model.enums.ApiErrorLogProcessStatusEnum;
-import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
@@ -23,7 +25,6 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@KeySequence(value = "infra_api_error_log_seq")
 public class ApiErrorLogDO extends TenantBaseDO {
 
     /**
@@ -38,8 +39,10 @@ public class ApiErrorLogDO extends TenantBaseDO {
      *
      * @since 1.0.0
      */
-    @TableId
-    private Long id;
+    @TableId(value = "api_error_log_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long apiErrorLogId;
     /**
      * 用户编号。
      *
@@ -199,7 +202,7 @@ public class ApiErrorLogDO extends TenantBaseDO {
     /**
      * 处理用户编号。
      * <p>
-     * 关联 com.ruoyi.adminserver.modules.system.dal.dataobject.user.SysUserDO.SysUserDO#getId()
+     * 关联管理员用户主键 user_id。
      *
      * @since 1.0.0
      */

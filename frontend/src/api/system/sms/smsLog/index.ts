@@ -12,13 +12,13 @@ export interface SmsLogVO {
    *
    * @since 1.0.0
    */
-  id: number | null
+  id: EntityId | null
   /**
    * 渠道编号。
    *
    * @since 1.0.0
    */
-  channelId: number | null
+  channelId: EntityId | null
   /**
    * 短信渠道编码。
    *
@@ -30,7 +30,7 @@ export interface SmsLogVO {
    *
    * @since 1.0.0
    */
-  templateId: number | null
+  templateId: EntityId | null
   /**
    * 模板编码。
    *
@@ -72,7 +72,7 @@ export interface SmsLogVO {
    *
    * @since 1.0.0
    */
-  userId: number | null
+  userId: EntityId | null
   /**
    * 用户类型。
    *

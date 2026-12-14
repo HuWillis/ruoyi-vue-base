@@ -12,7 +12,7 @@ export interface PostVO {
    *
    * @since 1.0.0
    */
-  id?: number
+  id?: EntityId
   /**
    * 名称。
    *
@@ -79,7 +79,7 @@ export const getSimplePostList = async (): Promise<PostVO[]> => {
  * @returns 请求成功后返回岗位详情
  * @since 1.0.0
  */
-export const getPost = async (id: number) => {
+export const getPost = async (id: EntityId) => {
   return await request.get({ url: '/system/post/get?id=' + id })
 }
 
@@ -112,7 +112,7 @@ export const updatePost = async (data: PostVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deletePost = async (id: number) => {
+export const deletePost = async (id: EntityId) => {
   return await request.delete({ url: '/system/post/delete?id=' + id })
 }
 
@@ -123,7 +123,7 @@ export const deletePost = async (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deletePostList = async (ids: number[]) => {
+export const deletePostList = async (ids: EntityId[]) => {
   return await request.delete({ url: '/system/post/delete-list', params: { ids: ids.join(',') } })
 }
 

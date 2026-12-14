@@ -85,7 +85,7 @@ public interface DeptService {
      */
     default Map<Long, DeptDO> getDeptMap(Collection<Long> ids) {
         List<DeptDO> list = getDeptList(ids);
-        return CollectionUtils.convertMap(list, DeptDO::getId);
+        return CollectionUtils.convertMap(list, DeptDO::getDeptId);
     }
 
     /**

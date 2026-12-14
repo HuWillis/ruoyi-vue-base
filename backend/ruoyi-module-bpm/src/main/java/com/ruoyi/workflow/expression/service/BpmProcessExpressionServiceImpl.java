@@ -41,8 +41,8 @@ public class BpmProcessExpressionServiceImpl implements BpmProcessExpressionServ
     @Override
     public Long createProcessExpression(BpmProcessExpressionSaveReqVO createReqVO) {
         BpmProcessExpressionDO processExpression = BeanUtils.toBean(createReqVO, BpmProcessExpressionDO.class);
-        processExpressionMapper.insert(processExpression);
-        return processExpression.getId();
+        processExpressionMapper.insert(processExpression.setProcessExpressionId(null));
+        return processExpression.getProcessExpressionId();
     }
 
     /**

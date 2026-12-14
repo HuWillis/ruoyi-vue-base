@@ -12,7 +12,13 @@ export interface MenuVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
+  /**
+   * 是否来自当前租户的自建导航。
+   *
+   * @since 1.0.0
+   */
+  tenantNavigation: boolean
   /**
    * 名称。
    *
@@ -42,7 +48,7 @@ export interface MenuVO {
    *
    * @since 1.0.0
    */
-  parentId: number
+  parentId: EntityId
   /**
    * 访问路径。
    *
@@ -127,7 +133,7 @@ export const getMenuList = (params) => {
  * @returns 请求成功后返回菜单详情
  * @since 1.0.0
  */
-export const getMenu = (id: number) => {
+export const getMenu = (id: EntityId) => {
   return request.get({ url: '/system/menu/get?id=' + id })
 }
 
@@ -160,13 +166,6 @@ export const updateMenu = (data: MenuVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteMenu = (id: number) => {
+export const deleteMenu = (id: EntityId) => {
   return request.delete({ url: '/system/menu/delete?id=' + id })
 }
-
-/**
- * 租户自建导航的编号下界，与后端 TenantNavigationService 的独立编号段一致。
- *
- * @since 1.0.0
- */
-export const TENANT_MENU_START = 1_000_000_000_000

@@ -306,7 +306,7 @@ const copyToClipboard = async (text: string) => {
  * @param id - 记录编号
  * @since 1.0.0
  */
-const handleDelete = async (id: number) => {
+const handleDelete = async (id: EntityId) => {
   try {
     // 删除的二次确认
     await message.delConfirm()
@@ -322,7 +322,7 @@ const handleDelete = async (id: number) => {
  *
  * @since 1.0.0
  */
-const checkedIds = ref<number[]>([])
+const checkedIds = ref<EntityId[]>([])
 /**
  * 根据表格勾选结果更新待操作的记录。
  *

@@ -77,7 +77,7 @@ public class OAuth2ClientServiceImplTest extends BaseDbUnitTest {
         OAuth2ClientDO dbOAuth2Client = randomPojo(OAuth2ClientDO.class);
         oauth2ClientMapper.insert(dbOAuth2Client);// @Sql: 先插入出一条存在的数据
         OAuth2ClientSaveReqVO reqVO = randomPojo(OAuth2ClientSaveReqVO.class, o -> {
-            o.setId(dbOAuth2Client.getId()); // 设置更新的 ID
+            o.setId(dbOAuth2Client.getOauth2ClientId()); // 设置更新的 ID
             o.setLogo(randomString());
         });
 
@@ -107,7 +107,7 @@ public class OAuth2ClientServiceImplTest extends BaseDbUnitTest {
     public void testDeleteOAuth2Client_success() {
         OAuth2ClientDO dbOAuth2Client = randomPojo(OAuth2ClientDO.class);
         oauth2ClientMapper.insert(dbOAuth2Client);// @Sql: 先插入出一条存在的数据
-        Long id = dbOAuth2Client.getId();
+        Long id = dbOAuth2Client.getOauth2ClientId();
 
         oauth2ClientService.deleteOAuth2Client(id);
         assertNull(oauth2ClientMapper.selectById(id));
@@ -165,7 +165,7 @@ public class OAuth2ClientServiceImplTest extends BaseDbUnitTest {
     public void testGetOAuth2Client() {
         OAuth2ClientDO clientDO = randomPojo(OAuth2ClientDO.class);
         oauth2ClientMapper.insert(clientDO);
-        Long id = clientDO.getId();
+        Long id = clientDO.getOauth2ClientId();
 
         OAuth2ClientDO dbClientDO = oauth2ClientService.getOAuth2Client(id);
         assertPojoEquals(clientDO, dbClientDO);

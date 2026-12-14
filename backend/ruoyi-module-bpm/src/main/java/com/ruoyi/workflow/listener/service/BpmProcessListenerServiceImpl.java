@@ -45,8 +45,8 @@ public class BpmProcessListenerServiceImpl implements BpmProcessListenerService 
     public Long createProcessListener(BpmProcessListenerSaveReqVO createReqVO) {
         validateCreateProcessListenerValue(createReqVO);
         BpmProcessListenerDO processListener = BeanUtils.toBean(createReqVO, BpmProcessListenerDO.class);
-        processListenerMapper.insert(processListener);
-        return processListener.getId();
+        processListenerMapper.insert(processListener.setProcessListenerId(null));
+        return processListener.getProcessListenerId();
     }
 
     /**

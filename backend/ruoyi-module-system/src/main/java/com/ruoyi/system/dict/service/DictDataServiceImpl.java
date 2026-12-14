@@ -104,8 +104,8 @@ public class DictDataServiceImpl implements DictDataService {
 
         // 插入字典类型
         DictDataDO dictData = BeanUtils.toBean(createReqVO, DictDataDO.class);
-        dictDataMapper.insert(dictData);
-        return dictData.getId();
+        dictDataMapper.insert(dictData.setDictDataId(null));
+        return dictData.getDictDataId();
     }
 
     /**
@@ -179,7 +179,7 @@ public class DictDataServiceImpl implements DictDataService {
         if (id == null) {
             throw exception(DICT_DATA_VALUE_DUPLICATE);
         }
-        if (!dictData.getId().equals(id)) {
+        if (!dictData.getDictDataId().equals(id)) {
             throw exception(DICT_DATA_VALUE_DUPLICATE);
         }
     }

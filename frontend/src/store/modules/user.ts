@@ -44,7 +44,7 @@ interface UserVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 头像地址。
    *
@@ -62,7 +62,7 @@ interface UserVO {
    *
    * @since 1.0.0
    */
-  deptId: number
+  deptId: EntityId
 }
 
 /**

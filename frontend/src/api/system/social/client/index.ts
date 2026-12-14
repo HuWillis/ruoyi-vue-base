@@ -12,7 +12,7 @@ export interface SocialClientVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -81,7 +81,7 @@ export const getSocialClientPage = async (params) => {
  * @returns 请求成功后返回社交客户端详情
  * @since 1.0.0
  */
-export const getSocialClient = async (id: number) => {
+export const getSocialClient = async (id: EntityId) => {
   return await request.get({ url: `/system/social-client/get?id=` + id })
 }
 
@@ -114,6 +114,6 @@ export const updateSocialClient = async (data: SocialClientVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteSocialClient = async (id: number) => {
+export const deleteSocialClient = async (id: EntityId) => {
   return await request.delete({ url: `/system/social-client/delete?id=` + id })
 }

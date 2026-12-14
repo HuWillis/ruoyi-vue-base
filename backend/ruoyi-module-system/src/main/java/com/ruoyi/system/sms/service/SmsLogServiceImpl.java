@@ -52,7 +52,7 @@ public class SmsLogServiceImpl implements SmsLogService {
         // 设置手机相关字段
         logBuilder.mobile(mobile).userId(userId).userType(userType);
         // 设置模板相关字段
-        logBuilder.templateId(template.getId()).templateCode(template.getCode()).templateType(template.getType());
+        logBuilder.templateId(template.getSmsTemplateId()).templateCode(template.getCode()).templateType(template.getType());
         logBuilder.templateContent(templateContent).templateParams(templateParams)
                 .apiTemplateId(template.getApiTemplateId());
         // 设置渠道相关字段
@@ -62,7 +62,7 @@ public class SmsLogServiceImpl implements SmsLogService {
 
         SmsLogDO logDO = logBuilder.build();
         smsLogMapper.insert(logDO);
-        return logDO.getId();
+        return logDO.getSmsLogId();
     }
 
     /**
@@ -75,7 +75,7 @@ public class SmsLogServiceImpl implements SmsLogService {
                                     String apiSendCode, String apiSendMsg,
                                     String apiRequestId, String apiSerialNo) {
         SmsSendStatusEnum sendStatus = success ? SmsSendStatusEnum.SUCCESS : SmsSendStatusEnum.FAILURE;
-        smsLogMapper.updateById(SmsLogDO.builder().id(id)
+        smsLogMapper.updateById(SmsLogDO.builder().smsLogId(id)
                 .sendStatus(sendStatus.getStatus()).sendTime(LocalDateTime.now())
                 .apiSendCode(apiSendCode).apiSendMsg(apiSendMsg)
                 .apiRequestId(apiRequestId).apiSerialNo(apiSerialNo).build());
@@ -97,17 +97,17 @@ public class SmsLogServiceImpl implements SmsLogService {
         }
         List<SmsLogDO> matches = TenantUtils.executeIgnore(() -> smsLogMapper.selectList(
                 new LambdaQueryWrapperX<SmsLogDO>()
-                        .select(SmsLogDO::getId, SmsLogDO::getTenantId, SmsLogDO::getChannelId)
+                        .select(SmsLogDO::getSmsLogId, SmsLogDO::getTenantId, SmsLogDO::getChannelId)
                         .eq(SmsLogDO::getChannelCode, channelCode)
                         .eq(SmsLogDO::getApiSerialNo, apiSerialNo)
-                        .eq(id != null && id > 0, SmsLogDO::getId, id)
+                        .eq(id != null && id > 0, SmsLogDO::getSmsLogId, id)
                         .gt(SmsLogDO::getTenantId, 0).last("LIMIT 2")));
         if (matches.size() != 1 || matches.get(0).getChannelId() == null) {
             return;
         }
         SmsLogDO target = matches.get(0);
         TenantUtils.execute(target.getTenantId(), () -> smsLogMapper.updateById(SmsLogDO.builder()
-                .id(target.getId()).receiveStatus(receiveStatus.getStatus())
+                .smsLogId(target.getSmsLogId()).receiveStatus(receiveStatus.getStatus())
                 .receiveTime(receiveTime).apiReceiveCode(apiReceiveCode).apiReceiveMsg(apiReceiveMsg).build()));
     }
 

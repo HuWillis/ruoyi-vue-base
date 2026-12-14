@@ -61,8 +61,8 @@ public class SmsChannelServiceImpl implements SmsChannelService {
     @Override
     public Long createSmsChannel(SmsChannelSaveReqVO createReqVO) {
         SmsChannelDO channel = BeanUtils.toBean(createReqVO, SmsChannelDO.class);
-        smsChannelMapper.insert(channel);
-        return channel.getId();
+        smsChannelMapper.insert(channel.setSmsChannelId(null));
+        return channel.getSmsChannelId();
     }
 
     /**

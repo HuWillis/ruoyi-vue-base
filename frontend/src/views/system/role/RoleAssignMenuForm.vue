@@ -73,7 +73,7 @@ const formLoading = ref(false)
  * @since 1.0.0
  */
 const formData = reactive({
-  id: undefined as number | undefined,
+  id: undefined as EntityId | undefined,
   name: '',
   code: '',
   menuIds: []
@@ -127,7 +127,7 @@ const open = async (row: RoleApi.RoleVO) => {
     menuOptions.value = handleTree(await MenuApi.getSimpleMenusList())
     formData.menuIds = await PermissionApi.getRoleMenuList(row.id)
     // 设置选中
-    formData.menuIds.forEach((menuId: number) => {
+    formData.menuIds.forEach((menuId: EntityId) => {
       treeRef.value.setChecked(menuId, true, false)
     })
   } finally {
@@ -158,8 +158,8 @@ const submitForm = async () => {
     const data = {
       roleId: formData.id!,
       menuIds: [
-        ...(treeRef.value.getCheckedKeys(false) as unknown as Array<number>), // 获得当前选中节点
-        ...(treeRef.value.getHalfCheckedKeys() as unknown as Array<number>) // 获得半选中的父节点
+        ...(treeRef.value.getCheckedKeys(false) as unknown as Array<EntityId>), // 获得当前选中节点
+        ...(treeRef.value.getHalfCheckedKeys() as unknown as Array<EntityId>) // 获得半选中的父节点
       ]
     }
     await PermissionApi.assignRoleMenu(data)

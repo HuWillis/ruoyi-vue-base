@@ -65,7 +65,9 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
         Long formId = formService.createForm(reqVO);
         assertNotNull(formId);
         BpmFormDO form = formMapper.selectById(formId);
-        assertPojoEquals(reqVO, form);
+        assertTrue(formId > 9_007_199_254_740_991L);
+        assertNotEquals(reqVO.getId(), formId);
+        assertPojoEquals(reqVO.setId(formId), form);
     }
 
     /**
@@ -111,8 +113,12 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
 
         Long layoutFormId = formService.createForm(layoutReqVO);
         Long subFormId = formService.createForm(subFormReqVO);
-        assertPojoEquals(layoutReqVO, formMapper.selectById(layoutFormId));
-        assertPojoEquals(subFormReqVO, formMapper.selectById(subFormId));
+        assertTrue(layoutFormId > 9_007_199_254_740_991L);
+        assertNotEquals(layoutReqVO.getId(), layoutFormId);
+        assertPojoEquals(layoutReqVO.setId(layoutFormId), formMapper.selectById(layoutFormId));
+        assertTrue(subFormId > 9_007_199_254_740_991L);
+        assertNotEquals(subFormReqVO.getId(), subFormId);
+        assertPojoEquals(subFormReqVO.setId(subFormId), formMapper.selectById(subFormId));
     }
 
     /**
@@ -154,8 +160,12 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
 
         Long refFormId = formService.createForm(refReqVO);
         Long subFormId = formService.createForm(subFormReqVO);
-        assertPojoEquals(refReqVO, formMapper.selectById(refFormId));
-        assertPojoEquals(subFormReqVO, formMapper.selectById(subFormId));
+        assertTrue(refFormId > 9_007_199_254_740_991L);
+        assertNotEquals(refReqVO.getId(), refFormId);
+        assertPojoEquals(refReqVO.setId(refFormId), formMapper.selectById(refFormId));
+        assertTrue(subFormId > 9_007_199_254_740_991L);
+        assertNotEquals(subFormReqVO.getId(), subFormId);
+        assertPojoEquals(subFormReqVO.setId(subFormId), formMapper.selectById(subFormId));
     }
 
     /**
@@ -171,7 +181,7 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
         });
         formMapper.insert(dbForm);// @Sql: 先插入出一条存在的数据
         BpmFormSaveReqVO reqVO = randomPojo(BpmFormSaveReqVO.class, o -> {
-            o.setId(dbForm.getId()); // 设置更新的 ID
+            o.setId(dbForm.getFormId()); // 设置更新的 ID
             o.setConf("{'ruoyi': 'yuanma'}");
             o.setFields(randomFields());
         });
@@ -205,7 +215,7 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
     public void testDeleteForm_success() {
         BpmFormDO dbForm = randomPojo(BpmFormDO.class);
         formMapper.insert(dbForm);// @Sql: 先插入出一条存在的数据
-        Long id = dbForm.getId();
+        Long id = dbForm.getFormId();
 
         formService.deleteForm(id);
         assertNull(formMapper.selectById(id));

@@ -22,6 +22,32 @@ import java.util.Map;
 public class CodegenEngineVue3Test extends CodegenEngineAbstractTest {
 
     /**
+     * 验证业务主键在实体、接口、前端和 H2 建表脚本中的映射。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testSnowflakePrimaryKey() {
+        CodegenTableDO table = getTable("student")
+                .setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
+                .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
+        List<CodegenColumnDO> columns = getColumnList("student");
+        CodegenColumnDO key = columns.stream().filter(CodegenColumnDO::getPrimaryKey).findFirst().orElseThrow();
+        key.setColumnName("student_id").setJavaField("studentId");
+        Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
+        String code = String.join("\n", result.values());
+        assertTrue(code.contains("@TableId(value = \"student_id\", type = IdType.ASSIGN_ID)"));
+        assertTrue(code.contains("private Long studentId;"));
+        assertTrue(code.contains("student.getStudentId()"));
+        assertTrue(code.contains("InfraStudentDO::getStudentId"));
+        assertTrue(code.contains("\"student_id\" bigint NOT NULL,"));
+        assertTrue(code.contains("id: EntityId"));
+        assertTrue(code.contains("menu_id, name, permission"));
+        assertFalse(code.contains("LAST_INSERT_ID"));
+        assertTrue("studentId".equals(key.getJavaField()));
+    }
+
+    /**
      * 验证 execute 在 vue3_one 场景下的处理行为。
      *
      * @since 1.0.0

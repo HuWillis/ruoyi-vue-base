@@ -115,7 +115,7 @@ public class ${table.className}ServiceImplTest extends BaseDbUnitTest {
         ${classNameVar}Mapper.insert(db${simpleClassName});// @Sql: 先插入出一条存在的数据
 
         ${sceneEnum.prefixClass}${table.className}SaveReqVO updateReqVO = randomPojo(${sceneEnum.prefixClass}${table.className}SaveReqVO.class, o -> {
-            o.setId(db${simpleClassName}.getId()); // 设置更新的 ID
+            o.setId(db${simpleClassName}.get${codegenHelper.keySuffix($primaryColumn)}()); // 设置更新的 ID
         });
 
 
@@ -150,7 +150,7 @@ public class ${table.className}ServiceImplTest extends BaseDbUnitTest {
         ${table.className}DO db${simpleClassName} = randomPojo(${table.className}DO.class);
         ${classNameVar}Mapper.insert(db${simpleClassName});// @Sql: 先插入出一条存在的数据
 
-        ${primaryColumn.javaType} id = db${simpleClassName}.getId();
+        ${primaryColumn.javaType} id = db${simpleClassName}.get${codegenHelper.keySuffix($primaryColumn)}();
 
 
         ${classNameVar}Service.delete${simpleClassName}(id);

@@ -202,7 +202,7 @@ const postList = ref([] as PostApi.PostVO[])
  * @param id - 记录编号
  * @since 1.0.0
  */
-const open = async (type: string, id?: number) => {
+const open = async (type: string, id?: EntityId) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type

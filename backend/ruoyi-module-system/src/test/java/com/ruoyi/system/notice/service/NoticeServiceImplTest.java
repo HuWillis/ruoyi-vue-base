@@ -84,7 +84,7 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
         NoticeDO dbNotice = randomPojo(NoticeDO.class);
         noticeMapper.insert(dbNotice);
 
-        NoticeDO notice = noticeService.getNotice(dbNotice.getId());
+        NoticeDO notice = noticeService.getNotice(dbNotice.getNoticeId());
 
         // 验证插入与读取对象是否一致
         assertNotNull(notice);
@@ -120,7 +120,7 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
         noticeMapper.insert(dbNoticeDO);
 
         // 准备更新参数
-        NoticeSaveReqVO reqVO = randomPojo(NoticeSaveReqVO.class, o -> o.setId(dbNoticeDO.getId()));
+        NoticeSaveReqVO reqVO = randomPojo(NoticeSaveReqVO.class, o -> o.setId(dbNoticeDO.getNoticeId()));
 
         noticeService.updateNotice(reqVO);
         // 检验是否更新成功
@@ -139,10 +139,10 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
         NoticeDO dbNotice = randomPojo(NoticeDO.class);
         noticeMapper.insert(dbNotice);
 
-        noticeService.deleteNotice(dbNotice.getId());
+        noticeService.deleteNotice(dbNotice.getNoticeId());
 
         // 检查是否删除成功
-        assertNull(noticeMapper.selectById(dbNotice.getId()));
+        assertNull(noticeMapper.selectById(dbNotice.getNoticeId()));
     }
 
     /**
@@ -157,7 +157,7 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
         noticeMapper.insert(dbNotice);
 
         // 成功调用
-        noticeService.validateNoticeExists(dbNotice.getId());
+        noticeService.validateNoticeExists(dbNotice.getNoticeId());
     }
 
     /**

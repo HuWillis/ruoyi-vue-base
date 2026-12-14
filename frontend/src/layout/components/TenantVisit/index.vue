@@ -43,7 +43,7 @@ const tenants = ref<any[]>([])
  * @param id - 代访租户编号，清空时返回本租户
  * @since 1.0.0
  */
-const handleChange = (id?: number) => {
+const handleChange = (id?: EntityId) => {
   setVisitTenantId(id)
   useDictStoreWithOut().clearDict()
   // 关闭其他标签页，只保留当前页

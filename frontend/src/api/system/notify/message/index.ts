@@ -13,13 +13,13 @@ export interface NotifyMessageVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 用户编号。
    *
    * @since 1.0.0
    */
-  userId: number
+  userId: EntityId
   /**
    * 用户类型。
    *
@@ -31,7 +31,7 @@ export interface NotifyMessageVO {
    *
    * @since 1.0.0
    */
-  templateId: number
+  templateId: EntityId
   /**
    * 模板编码。
    *

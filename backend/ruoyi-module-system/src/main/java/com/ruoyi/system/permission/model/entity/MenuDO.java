@@ -1,10 +1,13 @@
 package com.ruoyi.system.permission.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
 import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
 import com.ruoyi.system.permission.model.enums.MenuTypeEnum;
-import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -17,7 +20,6 @@ import lombok.EqualsAndHashCode;
  * @since 1.0.0
  */
 @TableName("system_menu")
-@KeySequence("system_menu_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TenantIgnore
@@ -35,8 +37,18 @@ public class MenuDO extends BaseDO {
      *
      * @since 1.0.0
      */
-    @TableId
-    private Long id;
+    @TableId(value = "menu_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long menuId;
+
+    /**
+     * 是否为当前租户自建导航，由服务端根据来源表判定。
+     *
+     * @since 1.0.0
+     */
+    @TableField(exist = false)
+    private boolean tenantNavigation;
     /**
      * 菜单名称。
      *

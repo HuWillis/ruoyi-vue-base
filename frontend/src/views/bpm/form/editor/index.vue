@@ -43,6 +43,7 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import { parseId } from '@/utils/id'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import * as FormApi from '@/api/bpm/form'
@@ -193,7 +194,7 @@ const close = () => {
 /** 初始化 **/
 onMounted(async () => {
   // 场景一：新增表单
-  const id = query.id as unknown as number
+  const id = parseId(query.id)
   if (!id) {
     return
   }

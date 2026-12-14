@@ -120,12 +120,12 @@ public class ApiErrorLogServiceImplTest extends BaseDbUnitTest {
         ApiErrorLogDO apiErrorLogDO = randomPojo(ApiErrorLogDO.class,
                 o -> o.setProcessStatus(ApiErrorLogProcessStatusEnum.INIT.getStatus()));
         apiErrorLogMapper.insert(apiErrorLogDO);
-        Long id = apiErrorLogDO.getId();
+        Long id = apiErrorLogDO.getApiErrorLogId();
         Integer processStatus = randomEle(ApiErrorLogProcessStatusEnum.values()).getStatus();
         Long processUserId = randomLongId();
 
         apiErrorLogService.updateApiErrorLogProcess(id, processStatus, processUserId);
-        ApiErrorLogDO dbApiErrorLogDO = apiErrorLogMapper.selectById(apiErrorLogDO.getId());
+        ApiErrorLogDO dbApiErrorLogDO = apiErrorLogMapper.selectById(apiErrorLogDO.getApiErrorLogId());
         assertEquals(processStatus, dbApiErrorLogDO.getProcessStatus());
         assertEquals(processUserId, dbApiErrorLogDO.getProcessUserId());
         assertNotNull(dbApiErrorLogDO.getProcessTime());
@@ -141,7 +141,7 @@ public class ApiErrorLogServiceImplTest extends BaseDbUnitTest {
         ApiErrorLogDO apiErrorLogDO = randomPojo(ApiErrorLogDO.class,
                 o -> o.setProcessStatus(ApiErrorLogProcessStatusEnum.DONE.getStatus()));
         apiErrorLogMapper.insert(apiErrorLogDO);
-        Long id = apiErrorLogDO.getId();
+        Long id = apiErrorLogDO.getApiErrorLogId();
         Integer processStatus = randomEle(ApiErrorLogProcessStatusEnum.values()).getStatus();
         Long processUserId = randomLongId();
 

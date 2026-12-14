@@ -52,8 +52,8 @@ public class ConfigServiceImpl implements ConfigService {
         // 插入参数配置
         ConfigDO config = ConfigConvert.INSTANCE.convert(createReqVO);
         config.setType(ConfigTypeEnum.CUSTOM.getType());
-        configMapper.insert(config);
-        return config.getId();
+        configMapper.insert(config.setConfigId(null));
+        return config.getConfigId();
     }
 
     /**
@@ -180,7 +180,7 @@ public class ConfigServiceImpl implements ConfigService {
         if (id == null) {
             throw exception(CONFIG_KEY_DUPLICATE);
         }
-        if (!config.getId().equals(id)) {
+        if (!config.getConfigId().equals(id)) {
             throw exception(CONFIG_KEY_DUPLICATE);
         }
     }

@@ -453,9 +453,9 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         // 调用，并断言事务提交前仅删除数据库记录
         new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
             oauth2TokenService.removeAdminUserTokens(List.of(userId));
-            assertNull(oauth2AccessTokenMapper.selectById(accessToken.getId()));
-            assertNull(oauth2RefreshTokenMapper.selectById(refreshToken.getId()));
-            assertNull(oauth2CodeMapper.selectById(code.getId()));
+            assertNull(oauth2AccessTokenMapper.selectById(accessToken.getOauth2AccessTokenId()));
+            assertNull(oauth2RefreshTokenMapper.selectById(refreshToken.getOauth2RefreshTokenId()));
+            assertNull(oauth2CodeMapper.selectById(code.getOauth2CodeId()));
             assertNotNull(oauth2AccessTokenRedisDAO.get(accessToken.getAccessToken()));
             assertNotNull(oauth2AccessTokenRedisDAO.get(refreshToken.getRefreshToken()));
         });
@@ -463,7 +463,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         verify(oauth2AccessTokenRedisDAO, times(2)).deleteList(anyCollection());
         assertNull(oauth2AccessTokenRedisDAO.get(accessToken.getAccessToken()));
         assertNull(oauth2AccessTokenRedisDAO.get(refreshToken.getRefreshToken()));
-        assertNotNull(oauth2AccessTokenMapper.selectById(memberToken.getId()));
+        assertNotNull(oauth2AccessTokenMapper.selectById(memberToken.getOauth2AccessTokenId()));
         assertNotNull(oauth2AccessTokenRedisDAO.get(memberToken.getAccessToken()));
         oauth2AccessTokenRedisDAO.delete(memberToken.getAccessToken());
     }
@@ -485,11 +485,11 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         // 调用，并回滚
         new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
             oauth2TokenService.removeAdminUserTokens(List.of(refreshToken.getUserId()));
-            assertNull(oauth2RefreshTokenMapper.selectById(refreshToken.getId()));
+            assertNull(oauth2RefreshTokenMapper.selectById(refreshToken.getOauth2RefreshTokenId()));
             status.setRollbackOnly();
         });
         // 断言数据库和缓存都保留原令牌
-        assertNotNull(oauth2RefreshTokenMapper.selectById(refreshToken.getId()));
+        assertNotNull(oauth2RefreshTokenMapper.selectById(refreshToken.getOauth2RefreshTokenId()));
         assertNotNull(oauth2AccessTokenRedisDAO.get(refreshToken.getRefreshToken()));
         oauth2AccessTokenRedisDAO.delete(refreshToken.getRefreshToken());
     }
@@ -525,7 +525,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
             });
         });
         assertTrue(otherCallbackCalled.get());
-        assertNull(oauth2RefreshTokenMapper.selectById(refreshToken.getId()));
+        assertNull(oauth2RefreshTokenMapper.selectById(refreshToken.getOauth2RefreshTokenId()));
         verify(oauth2AccessTokenRedisDAO, times(2)).deleteList(anyCollection());
     }
 
@@ -559,7 +559,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
                     });
                     oauth2TokenService.removeAdminUserTokens(List.of(refreshToken.getUserId()));
                 }));
-        assertNull(oauth2RefreshTokenMapper.selectById(refreshToken.getId()));
+        assertNull(oauth2RefreshTokenMapper.selectById(refreshToken.getOauth2RefreshTokenId()));
         assertNull(oauth2AccessTokenRedisDAO.get(refreshToken.getRefreshToken()));
     }
 
@@ -620,6 +620,6 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         TenantContextHolder.setTenantId(22L);
         assertServiceException(() -> oauth2TokenService.refreshAccessToken(saved.getRefreshToken(), saved.getClientId()),
                 new ErrorCode(400, "无效的刷新令牌"));
-        assertNotNull(oauth2RefreshTokenMapper.selectById(saved.getId()));
+        assertNotNull(oauth2RefreshTokenMapper.selectById(saved.getOauth2RefreshTokenId()));
     }
 }

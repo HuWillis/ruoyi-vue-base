@@ -12,7 +12,7 @@ export interface UserVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 用户账号。
    *
@@ -30,7 +30,7 @@ export interface UserVO {
    *
    * @since 1.0.0
    */
-  deptId: number
+  deptId: EntityId
   /**
    * 所属部门名称。
    *
@@ -152,7 +152,7 @@ export const getUserPage = (params: PageParam) => {
  * @returns 编号匹配的用户列表
  * @since 1.0.0
  */
-export const getUserList = (ids: number[]) => {
+export const getUserList = (ids: EntityId[]) => {
   return request.get({ url: '/system/user/list', params: { ids: ids.join(',') } })
 }
 
@@ -163,7 +163,7 @@ export const getUserList = (ids: number[]) => {
  * @returns 指定用户的详情
  * @since 1.0.0
  */
-export const getUser = (id: number) => {
+export const getUser = (id: EntityId) => {
   return request.get({ url: '/system/user/get?id=' + id })
 }
 
@@ -196,7 +196,7 @@ export const updateUser = (data: UserVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteUser = (id: number) => {
+export const deleteUser = (id: EntityId) => {
   return request.delete({ url: '/system/user/delete?id=' + id })
 }
 
@@ -207,7 +207,7 @@ export const deleteUser = (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteUserList = (ids: number[]) => {
+export const deleteUserList = (ids: EntityId[]) => {
   return request.delete({ url: '/system/user/delete-list', params: { ids: ids.join(',') } })
 }
 
@@ -240,7 +240,7 @@ export const importUserTemplate = () => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const resetUserPassword = (id: number, password: string) => {
+export const resetUserPassword = (id: EntityId, password: string) => {
   const data = {
     id,
     password
@@ -256,7 +256,7 @@ export const resetUserPassword = (id: number, password: string) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const updateUserStatus = (id: number, status: number) => {
+export const updateUserStatus = (id: EntityId, status: number) => {
   const data = {
     id,
     status

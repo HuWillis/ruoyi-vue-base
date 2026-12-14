@@ -79,7 +79,7 @@ export interface CommentVO {
      *
      * @since 1.0.0
      */
-    id: number
+    id: EntityId
     /**
      * 用户昵称。
      *

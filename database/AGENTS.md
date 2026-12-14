@@ -38,16 +38,20 @@
 
 | 字段 | 新表默认约定 |
 | --- | --- |
-| `id` | `BIGINT NOT NULL AUTO_INCREMENT` 主键，Java 使用 `Long`。关联列与被引用列的类型和有无符号保持一致。 |
+| `<业务名>_id` | `BIGINT NOT NULL` 单列主键，应用通过 MyBatis-Plus `ASSIGN_ID` 生成雪花 ID。关联列与主键保持类型和符号一致，禁止自增。 |
 | `tenant_id` | 按租户隔离的表使用 `BIGINT NOT NULL`，由服务端租户上下文确定。全局共享表无需占位租户。 |
 | 业务字段、`status`、`remark` | 按业务需要设置长度、精度、空值和默认值。状态与枚举一致，备注按需添加。 |
 | `creator`、`create_time`、`updater`、`update_time` | 操作人使用 `VARCHAR(64)` 存稳定标识，时间使用 `DATETIME`，对应 `LocalDateTime`。明确时区、创建和更新时间的填充方式。 |
 | `deleted` | 需要逻辑删除时使用 `BIT(1) NOT NULL DEFAULT b'0'`，对应 `Boolean`，0 有效，1 已删除。 |
 | `version` | 有并发覆盖风险且需要乐观锁时设置，约定初始值和更新条件。 |
 
+主键名去掉模块前缀，使用业务对象名。例如 `system_users.user_id` 对应 `AdminUserDO.userId`，`system_role.role_id` 对应 `RoleDO.roleId`，订单表用 `order_id`。订单号等业务标识另设 `order_no`，按业务范围设置唯一约束。关联表保留独立主键，例如 `system_user_role.user_role_id`，另设 `user_id`、`role_id` 关联两端。
+
+历史编号和初始化种子保持稳定。运行期创建时清空输入主键，由同一个雪花生成器分配。禁止根据编号大小推断记录来源、权限或创建时间。列表排序以业务时间为准，必要时用主键消除同一时间的歧义。
+
 ### 租户归属
 
-应用表默认按租户隔离。当前 52 张应用表中 49 张带 `tenant_id`，只有以下 3 张由平台统一维护。Flowable 和 Quartz 自管表不计入清单，禁止直接套用应用表基类或改变引擎 DDL。
+应用表默认按租户隔离。当前 52 张应用表中 49 张用 `tenant_id` 隔离，以下 3 张由平台统一维护。`system_tenant.tenant_id` 是租户自身的主键，不能作为隔离列。Flowable 和 Quartz 自管表不计入清单，禁止直接套用应用表基类或改变引擎 DDL。
 
 | 平台表 | 共享边界 |
 | --- | --- |
@@ -56,7 +60,7 @@
 
 - 正常租户编号必须为正，系统租户也有自己的正编号。系统租户的 `package_id = 0` 与内部基线 `tenant_id = 0` 含义不同。`-1` 仅用于隔离待确认的历史数据。缺失身份不得视作平台。
 - `system_role`、`system_user_role`、`system_role_menu` 均归租户。分配角色、菜单和部门范围前核验全部关联对象，不能只校验关系表上的租户编号。套餐调整只同步标准菜单，各角色原有的自建导航授权保持独立。套餐收缩后，旧授权和缓存不得继续赋权。
-- `system_tenant_menu_config` 仅保存标准菜单的名称、排序、图标和可见性覆盖。`system_tenant_menu` 保存租户自建目录和页面，编号从 `1000000000000` 起，与标准菜单分段。自建项可以分配给本租户角色，不能定义权限标识或加入平台套餐。隐藏导航不代表撤销接口权限。
+- `system_tenant_menu_config` 仅保存标准菜单的名称、排序、图标和可见性覆盖。`system_tenant_menu` 保存租户自建目录和页面，通过来源表和服务端 `tenantNavigation` 标记区分自建导航与标准菜单。自建项可以分配给本租户角色，不能定义权限标识或加入平台套餐。隐藏导航不代表撤销接口权限。
 - `system_dict_type`、`system_dict_data`、`system_notify_template` 开户时从基线复制。`infra_config` 按键、`infra_file_config` 按主存储优先取本租户，无值才由服务端读取基线。租户不得修改基线或列出平台密钥。
 - `system_oauth2_client` 按租户管理，只有内置登录客户端 `default` 从基线读取，禁止租户覆盖。授权码、授权记录和会话归租户。
 - `system_sms_channel` 和 `system_sms_template` 由各租户独立配置。回执依据渠道编码、供应商流水号和可用的本地日志编号定位发送记录，无法唯一确定时不得写入。
@@ -66,8 +70,10 @@
 #### 升级已有数据库
 
 1. 新库只执行项目初始化脚本，跳过增量迁移。已有库先在副本核验，再停写、停止调度并备份数据和 Quartz 映射。核查原字典、模板、存储配置及内置客户端的归属和脚本的冲突检查结果，有歧义时停止。
-2. 依次执行[租户隔离迁移](mysql/migrations/20261214-tenant-isolation.sql)和[配置归属迁移](mysql/migrations/20261214-tenant-ownership.sql)。已完成第一份的库只执行第二份。DDL 不可依赖事务回滚，回退时恢复同一时间点的数据库和应用。
+2. 依次执行[租户隔离迁移](mysql/migrations/20261214-tenant-isolation.sql)和[配置归属迁移](mysql/migrations/20261214-tenant-ownership.sql)。已完成的脚本跳过。DDL 不可依赖事务回滚，回退时恢复同一时间点的数据库和应用。
 3. 按关联组核实并迁移隔离区的记录及文件路径，保留审计和回退映射。不得将历史数据统一归给第一个租户。通过 Quartz API 移除旧处理器名调度，再按 `ruoyi-job-<id>` 同步已确认归属和执行范围的任务。未核实的任务保持隔离。
+4. 仍在使用自增 `id` 的已有库执行[业务主键迁移](mysql/migrations/20261214-snowflake-primary-keys.sql)。使用 MySQL 8.0.16 或以上版本，客户端遇错即停。脚本检查旧主键及菜单重号，不重排任何历史编号。变更前后按表核对行数及全部主键值，检查用户岗位、菜单授权、租户归属和审批表单关联。失败时停止升级，恢复备份及对应版本的应用。
+5. 升级外部 SQL、报表和 Java 扩展中的列名与访问器，同时更新前后端。新旧应用不能共享同一升级后的库。多实例启动前按 [Docker 部署指南](../docs/DOCKER.md#已有环境更新) 分配不同节点组合。
 
 ### 关系、索引与删除
 

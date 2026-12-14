@@ -12,7 +12,7 @@ export interface SmsTemplateVO {
    *
    * @since 1.0.0
    */
-  id?: number
+  id?: EntityId
   /**
    * 类型标识。
    *
@@ -60,7 +60,7 @@ export interface SmsTemplateVO {
    *
    * @since 1.0.0
    */
-  channelId?: number
+  channelId?: EntityId
   /**
    * 短信渠道编码。
    *
@@ -120,7 +120,7 @@ export interface SmsTemplateSimpleVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -162,7 +162,7 @@ export const getSmsTemplatePage = (params: PageParam) => {
  * @returns 请求成功后返回短信模板详情
  * @since 1.0.0
  */
-export const getSmsTemplate = (id: number) => {
+export const getSmsTemplate = (id: EntityId) => {
   return request.get({ url: '/system/sms-template/get?id=' + id })
 }
 
@@ -195,7 +195,7 @@ export const updateSmsTemplate = (data: SmsTemplateVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteSmsTemplate = (id: number) => {
+export const deleteSmsTemplate = (id: EntityId) => {
   return request.delete({ url: '/system/sms-template/delete?id=' + id })
 }
 
@@ -206,7 +206,7 @@ export const deleteSmsTemplate = (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteSmsTemplateList = (ids: number[]) => {
+export const deleteSmsTemplateList = (ids: EntityId[]) => {
   return request.delete({ url: '/system/sms-template/delete-list', params: { ids: ids.join(',') } })
 }
 

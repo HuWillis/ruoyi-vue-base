@@ -84,7 +84,7 @@ public class MailAccountServiceImplTest extends BaseDbUnitTest {
         MailAccountDO dbMailAccount = randomPojo(MailAccountDO.class);
         mailAccountMapper.insert(dbMailAccount);// @Sql: 先插入出一条存在的数据
         MailAccountSaveReqVO reqVO = randomPojo(MailAccountSaveReqVO.class, o -> {
-            o.setId(dbMailAccount.getId()); // 设置更新的 ID
+            o.setId(dbMailAccount.getMailAccountId()); // 设置更新的 ID
             o.setMail(randomEmail());
         });
 
@@ -153,7 +153,7 @@ public class MailAccountServiceImplTest extends BaseDbUnitTest {
     public void testDeleteMailAccount_success() {
         MailAccountDO dbMailAccount = randomPojo(MailAccountDO.class);
         mailAccountMapper.insert(dbMailAccount);// @Sql: 先插入出一条存在的数据
-        Long id = dbMailAccount.getId();
+        Long id = dbMailAccount.getMailAccountId();
         // mock 方法（无关联模版）
         when(mailTemplateService.getMailTemplateCountByAccountId(eq(id))).thenReturn(0L);
 
@@ -170,7 +170,7 @@ public class MailAccountServiceImplTest extends BaseDbUnitTest {
     public void testGetMailAccountFromCache() {
         MailAccountDO dbMailAccount = randomPojo(MailAccountDO.class);
         mailAccountMapper.insert(dbMailAccount);// @Sql: 先插入出一条存在的数据
-        Long id = dbMailAccount.getId();
+        Long id = dbMailAccount.getMailAccountId();
 
         MailAccountDO mailAccount = mailAccountService.getMailAccountFromCache(id);
         assertPojoEquals(dbMailAccount, mailAccount);
@@ -223,7 +223,7 @@ public class MailAccountServiceImplTest extends BaseDbUnitTest {
     public void testGetMailAccount() {
         MailAccountDO dbMailAccount = randomPojo(MailAccountDO.class);
         mailAccountMapper.insert(dbMailAccount);// @Sql: 先插入出一条存在的数据
-        Long id = dbMailAccount.getId();
+        Long id = dbMailAccount.getMailAccountId();
 
         MailAccountDO mailAccount = mailAccountService.getMailAccount(id);
         assertPojoEquals(dbMailAccount, mailAccount);

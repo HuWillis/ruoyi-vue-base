@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -160,6 +161,16 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
             String filePath = (String) assertMap.get("filePath");
             String expected = normalizeLineEndings(ResourceUtil.readUtf8Str("codegen/" + path + "/" + contentPath));
             String actual = result.get(filePath);
+            if (expected.contains("<snowflake>")) {
+                // 生成时分配真实主键。逐一核对位数与唯一性后，仅归一化动态值。
+                java.util.regex.Matcher ids = java.util.regex.Pattern.compile(
+                        "(?m)(?<=SET @parentId = |^    )[1-9][0-9]{17,18}(?=;|, ')").matcher(actual);
+                Set<Long> unique = new LinkedHashSet<>();
+                actual = ids.replaceAll(match -> {
+                    assertTrue(unique.add(Long.parseLong(match.group())), "菜单主键重复");
+                    return "<snowflake>";
+                });
+            }
             assertEquals(expected, normalizeLineEndings(actual), filePath + "：不匹配");
         });
     }

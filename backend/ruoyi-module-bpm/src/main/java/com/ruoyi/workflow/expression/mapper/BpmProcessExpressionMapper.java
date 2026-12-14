@@ -28,7 +28,7 @@ public interface BpmProcessExpressionMapper extends BaseMapperX<BpmProcessExpres
                 .likeIfPresent(BpmProcessExpressionDO::getName, reqVO.getName())
                 .eqIfPresent(BpmProcessExpressionDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(BpmProcessExpressionDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(BpmProcessExpressionDO::getId));
+                .orderByDesc(BpmProcessExpressionDO::getProcessExpressionId));
     }
 
 }

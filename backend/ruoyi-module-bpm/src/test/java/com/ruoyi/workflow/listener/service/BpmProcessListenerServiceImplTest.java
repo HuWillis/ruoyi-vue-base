@@ -56,7 +56,9 @@ public class BpmProcessListenerServiceImplTest extends BaseDbUnitTest {
 
         Long listenerId = processListenerService.createProcessListener(reqVO);
         Assertions.assertNotNull(listenerId);
-        AssertUtils.assertPojoEquals(reqVO, processListenerMapper.selectById(listenerId));
+        Assertions.assertTrue(listenerId > 9_007_199_254_740_991L);
+        Assertions.assertNotEquals(reqVO.getId(), listenerId);
+        AssertUtils.assertPojoEquals(reqVO.setId(listenerId), processListenerMapper.selectById(listenerId));
     }
 
     /**

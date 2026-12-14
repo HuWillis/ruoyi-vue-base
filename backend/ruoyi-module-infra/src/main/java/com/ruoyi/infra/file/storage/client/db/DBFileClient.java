@@ -95,7 +95,7 @@ public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
             return null;
         }
         // 排序后，拿 id 最大的，即最后上传的
-        list.sort(Comparator.comparing(FileContentDO::getId));
+        list.sort(Comparator.comparing(FileContentDO::getFileContentId));
         return CollUtil.getLast(list).getContent();
     }
 

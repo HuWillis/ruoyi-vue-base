@@ -1,8 +1,11 @@
 package com.ruoyi.system.mail.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
-import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
@@ -20,7 +23,6 @@ import java.util.List;
  * @since 1.0.0
  */
 @TableName(value = "system_mail_template", autoResultMap = true)
-@KeySequence("system_mail_template_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class MailTemplateDO extends TenantBaseDO {
@@ -30,7 +32,10 @@ public class MailTemplateDO extends TenantBaseDO {
      *
      * @since 1.0.0
      */
-    private Long id;
+    @TableId(value = "mail_template_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long mailTemplateId;
     /**
      * 模版名称。
      *
@@ -46,7 +51,7 @@ public class MailTemplateDO extends TenantBaseDO {
     /**
      * 发送的邮箱账号编号。
      * <p>
-     * 关联 {@link MailAccountDO#getId()}
+     * 关联 {@link MailAccountDO#getMailAccountId()}
      *
      * @since 1.0.0
      */

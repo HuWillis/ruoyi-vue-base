@@ -22,7 +22,7 @@
 #set ($hasDate = 0)
 #set ($hasDateTime = 0)
 #foreach ($column in $subColumns)
-#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.id != $subJoinColumn.id)
+#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.codegenColumnId != $subJoinColumn.codegenColumnId)
 #if (($column.htmlType == "select" || $column.htmlType == "radio") && $column.dictType && "" != $column.dictType)
 #set ($hasDict = 1)
 #if ($column.javaType == "Boolean")
@@ -54,7 +54,7 @@
     <wd-form ref="formRef" :model="formData" :schema="formSchema">
       <wd-cell-group border>
 #foreach ($column in $subColumns)
-#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.id != $subJoinColumn.id)
+#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.codegenColumnId != $subJoinColumn.codegenColumnId)
 #set ($javaType = $column.javaType.toLowerCase())
 #if (($column.htmlType == "select" || $column.htmlType == "radio") && $column.dictType && "" != $column.dictType)
         <yd-form-picker
@@ -220,7 +220,7 @@ const formData = ref<Partial<${subSimpleClassName}>>({
 #foreach ($column in $subColumns)
 #if ($column.primaryKey)
   ${column.javaField}: undefined,
-#elseif ($column.id == $subJoinColumn.id)
+#elseif ($column.codegenColumnId == $subJoinColumn.codegenColumnId)
   ${column.javaField}: props.${column.javaField},
 #elseif ($column.createOperation || $column.updateOperation)
 #set ($javaType = $column.javaType.toLowerCase())
@@ -235,7 +235,7 @@ const formData = ref<Partial<${subSimpleClassName}>>({
 #end
 }) // 表单数据
 #foreach ($column in $subColumns)
-#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.id != $subJoinColumn.id
+#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.codegenColumnId != $subJoinColumn.codegenColumnId
     && (${column.javaType.toLowerCase()} == "date" || ${column.javaType.toLowerCase()} == "localdate" || ${column.javaType.toLowerCase()} == "localdatetime"))
 const ${column.javaField}Visible = ref(false) // ${column.columnComment}选择器状态
 #end

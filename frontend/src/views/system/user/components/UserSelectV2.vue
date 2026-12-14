@@ -76,7 +76,7 @@ const props = withDefaults(
      *
      * @since 1.0.0
      */
-    modelValue?: number | number[]
+    modelValue?: EntityId | EntityId[]
     /**
      * 默认选中当前用户。
      *
@@ -100,7 +100,7 @@ const props = withDefaults(
      *
      * @since 1.0.0
      */
-    disabledIds?: number[]
+    disabledIds?: EntityId[]
     /**
      * 是否允许清空。
      *
@@ -118,7 +118,7 @@ const props = withDefaults(
      *
      * @since 1.0.0
      */
-    deptId?: number
+    deptId?: EntityId
   }>(),
   {
     defaultCurrentUser: false,
@@ -139,7 +139,7 @@ const emit = defineEmits<{
    *
    * @since 1.0.0
    */
-  'update:modelValue': [value: number | number[] | undefined]
+  'update:modelValue': [value: EntityId | EntityId[] | undefined]
   /**
    * 值发生变化时触发的事件。
    *
@@ -201,12 +201,12 @@ const suffixIcon = computed(() => {
  * @param id - 记录编号
  * @since 1.0.0
  */
-const resolveItemById = async (id: number | number[] | undefined) => {
+const resolveItemById = async (id: EntityId | EntityId[] | undefined) => {
   if (id === null || id === undefined) {
     selectedItems.value = []
     return
   }
-  const ids: number[] = Array.isArray(id) ? id : [id]
+  const ids: EntityId[] = Array.isArray(id) ? id : [id]
   if (
     selectedItems.value.length === ids.length &&
     selectedItems.value.every((item) => ids.includes(item.id))

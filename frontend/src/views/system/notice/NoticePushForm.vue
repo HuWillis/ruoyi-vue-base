@@ -120,7 +120,7 @@ const formLoading = ref(false)
  *
  * @since 1.0.0
  */
-const noticeId = ref<number>()
+const noticeId = ref<EntityId>()
 /**
  * 推送方式。
  *
@@ -134,7 +134,7 @@ const pushMode = ref<PushMode>('WEBSOCKET')
  * @param id - 记录编号
  * @since 1.0.0
  */
-const open = async (id: number) => {
+const open = async (id: EntityId) => {
   noticeId.value = id
   // 默认选中上次的推送方式；该方式未开启、另一种已开启时，改为选中另一种
   const lastMode = localStorage.getItem(PUSH_MODE_KEY) === 'SSE' ? 'SSE' : 'WEBSOCKET'

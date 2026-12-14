@@ -95,7 +95,7 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
         // mock 获得绑定
         socialUserBindMapper.insert(randomPojo(SocialUserBindDO.class) // 可被查询到
                 .setUserId(userId).setUserType(userType).setSocialType(SocialTypeEnum.GITEE.getType())
-                .setSocialUserId(socialUser.getId()));
+                .setSocialUserId(socialUser.getSocialUserId()));
         socialUserBindMapper.insert(randomPojo(SocialUserBindDO.class) // 不可被查询到
                 .setUserId(2L).setUserType(userType).setSocialType(SocialTypeEnum.DINGTALK.getType()));
 
@@ -123,7 +123,7 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
                 .setSocialType(SocialTypeEnum.GITEE.getType()).setSocialUserId(-1L));
         // mock 数据：社交用户可能之前绑定过别的用户
         socialUserBindMapper.insert(randomPojo(SocialUserBindDO.class).setUserType(UserTypeEnum.ADMIN.getValue())
-                .setSocialType(SocialTypeEnum.GITEE.getType()).setSocialUserId(socialUser.getId()));
+                .setSocialType(SocialTypeEnum.GITEE.getType()).setSocialUserId(socialUser.getSocialUserId()));
 
         String openid = socialUserService.bindSocialUser(reqDTO);
         List<SocialUserBindDO> socialUserBinds = socialUserBindMapper.selectList();
@@ -184,7 +184,7 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
         // mock 社交用户的绑定
         Long userId = randomLong();
         SocialUserBindDO socialUserBind = randomPojo(SocialUserBindDO.class).setUserType(userType).setUserId(userId)
-                .setSocialType(type).setSocialUserId(socialUserDO.getId());
+                .setSocialType(type).setSocialUserId(socialUserDO.getSocialUserId());
         socialUserBindMapper.insert(socialUserBind);
 
         SocialUserRespDTO socialUser = socialUserService.getSocialUserByCode(userType, type, code, state, null);
@@ -298,7 +298,7 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
         assertEquals(authUser.getUuid(), openid);
         verify(socialClientService, times(1)).getAuthUser(any(), any(), any(), any(), any());
         SocialUserDO dbSocialUser = socialUserMapper.selectByTypeAndOpenid(socialType, authUser.getUuid());
-        assertEquals(100L, socialUserBindMapper.selectByUserTypeAndSocialUserId(userType, dbSocialUser.getId()).getUserId());
+        assertEquals(100L, socialUserBindMapper.selectByUserTypeAndSocialUserId(userType, dbSocialUser.getSocialUserId()).getUserId());
     }
 
     /**
@@ -350,7 +350,7 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
         SocialUserDO socialUserDO = randomPojo(SocialUserDO.class);
         socialUserMapper.insert(socialUserDO);
         // 参数准备
-        Long id = socialUserDO.getId();
+        Long id = socialUserDO.getSocialUserId();
 
         SocialUserDO dbSocialUserDO = socialUserService.getSocialUser(id);
         assertPojoEquals(socialUserDO, dbSocialUserDO);

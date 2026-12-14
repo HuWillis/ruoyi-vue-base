@@ -63,7 +63,7 @@ const detailData = ref({} as JobLogApi.JobLogVO)
  * @param id - 记录编号
  * @since 1.0.0
  */
-const open = async (id: number) => {
+const open = async (id: EntityId) => {
   dialogVisible.value = true
   // 查看，设置数据
   if (id) {

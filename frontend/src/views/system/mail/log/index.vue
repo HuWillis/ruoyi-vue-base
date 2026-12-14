@@ -295,7 +295,7 @@ const openDetail = (data: MailLogApi.MailLogVO) => {
  * @returns 邮箱账号名称
  * @since 1.0.0
  */
-const getAccountMail = (accountId: number) => {
+const getAccountMail = (accountId: EntityId) => {
   const account = accountList.value.find((account) => account.id === accountId)
   return account?.mail || ''
 }

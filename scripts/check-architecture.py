@@ -35,12 +35,23 @@ def check_tenant_tables(errors):
             continue
         name = table[1]
         mapped.add(name)
+        # 表名前缀不参与主键命名，system_users 沿用单数业务名。
+        key = 'user_id' if name == 'system_users' else name.split('_', 1)[1] + '_id'
+        field = re.sub(r'_(\w)', lambda match: match[1].upper(), key)
+        body = tables[name]
+        if not re.search(rf'PRIMARY KEY\s*\(`{key}`\)', body, re.I) or not re.search(
+                rf'^\s*`{key}`\s+bigint(?:\(\d+\))?(?: unsigned)? NOT NULL\b', body, re.M | re.I
+        ) or 'AUTO_INCREMENT' in body.upper():
+            errors.append(f'{name}: expected non-identity BIGINT primary key {key}')
+        mapping = rf'@TableId\(value = "{key}", type = IdType\.ASSIGN_ID\)\s+(?:@[^\n]+\s+)*private Long {field};'
+        if not re.search(mapping, source):
+            errors.append(f'{path.name}: expected ASSIGN_ID mapping from {key} to {field}')
         platform = name in PLATFORM_TABLES
         parent = 'BaseDO' if platform else 'TenantBaseDO'
         if not re.search(rf'extends\s+{parent}\b', source) or ('@TenantIgnore' in source) != platform:
             errors.append(f'{name}: inconsistent entity superclass or tenant exemption')
         column = re.search(r'^\s*`tenant_id`\s+bigint(?:\(\d+\))?\s+NOT NULL\b', tables[name], re.M | re.I)
-        if (platform and '`tenant_id`' in tables[name]) or (not platform and not column):
+        if (platform and name != 'system_tenant' and '`tenant_id`' in tables[name]) or (not platform and not column):
             errors.append(f'{name}: invalid tenant column for table ownership')
     for name in (set(tables) | PLATFORM_TABLES) - mapped:
         errors.append(f'{name}: missing entity mapping')
@@ -108,7 +119,7 @@ def check():
         if len(errors) > 30:
             print(f' ... {len(errors) - 30} additional violations')
         return 1
-    print(f'Architecture check passed: {count} Java files; package paths, dependency boundaries and tenant table mappings are consistent.')
+    print(f'Architecture check passed: {count} Java files; package paths, dependency boundaries and Snowflake primary key and tenant mappings are consistent.')
     return 0
 
 

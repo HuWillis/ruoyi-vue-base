@@ -1,8 +1,10 @@
 package com.ruoyi.infra.file.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.infra.file.storage.client.db.DBFileClient;
-import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
@@ -16,7 +18,6 @@ import lombok.*;
  * @since 1.0.0
  */
 @TableName("infra_file_content")
-@KeySequence("infra_file_content_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -30,12 +31,14 @@ public class FileContentDO extends TenantBaseDO {
      *
      * @since 1.0.0
      */
-    @TableId
-    private Long id;
+    @TableId(value = "file_content_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long fileContentId;
     /**
      * 配置编号。
      * <p>
-     * 关联 {@link FileConfigDO#getId()}
+     * 关联 {@link FileConfigDO#getFileConfigId()}
      *
      * @since 1.0.0
      */

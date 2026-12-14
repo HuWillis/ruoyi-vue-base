@@ -74,14 +74,14 @@ public class JobLogServiceImplTest extends BaseDbUnitTest {
             o.setStatus(JobLogStatusEnum.RUNNING.getStatus());
         });
         jobLogMapper.insert(log);
-        Long logId = log.getId();
+        Long logId = log.getJobLogId();
         LocalDateTime endTime = randomLocalDateTime();
         Integer duration = randomInteger();
         boolean success = true;
         String result = randomString();
 
         jobLogService.updateJobLogResultAsync(logId, endTime, duration, success, result);
-        JobLogDO dbLog = jobLogMapper.selectById(log.getId());
+        JobLogDO dbLog = jobLogMapper.selectById(log.getJobLogId());
         assertEquals(endTime, dbLog.getEndTime());
         assertEquals(duration, dbLog.getDuration());
         assertEquals(JobLogStatusEnum.SUCCESS.getStatus(), dbLog.getStatus());
@@ -100,14 +100,14 @@ public class JobLogServiceImplTest extends BaseDbUnitTest {
             o.setStatus(JobLogStatusEnum.RUNNING.getStatus());
         });
         jobLogMapper.insert(log);
-        Long logId = log.getId();
+        Long logId = log.getJobLogId();
         LocalDateTime endTime = randomLocalDateTime();
         Integer duration = randomInteger();
         boolean success = false;
         String result = randomString();
 
         jobLogService.updateJobLogResultAsync(logId, endTime, duration, success, result);
-        JobLogDO dbLog = jobLogMapper.selectById(log.getId());
+        JobLogDO dbLog = jobLogMapper.selectById(log.getJobLogId());
         assertEquals(endTime, dbLog.getEndTime());
         assertEquals(duration, dbLog.getDuration());
         assertEquals(JobLogStatusEnum.FAILURE.getStatus(), dbLog.getStatus());
@@ -146,7 +146,7 @@ public class JobLogServiceImplTest extends BaseDbUnitTest {
     public void testGetJobLog() {
         JobLogDO dbJobLog = randomPojo(JobLogDO.class, o -> o.setExecuteIndex(1));
         jobLogMapper.insert(dbJobLog);
-        Long id = dbJobLog.getId();
+        Long id = dbJobLog.getJobLogId();
 
         JobLogDO jobLog = jobLogService.getJobLog(id);
         assertPojoEquals(dbJobLog, jobLog);

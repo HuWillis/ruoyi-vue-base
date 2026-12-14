@@ -165,7 +165,7 @@ const handleQuery = () => {
  * @param id - 记录编号
  * @since 1.0.0
  */
-const openForm = (type: string, id?: number) => {
+const openForm = (type: string, id?: EntityId) => {
   if (type === 'create') {
     push({ name: 'BpmModelCreate' })
   } else {

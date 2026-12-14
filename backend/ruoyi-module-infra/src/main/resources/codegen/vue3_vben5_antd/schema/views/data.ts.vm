@@ -76,7 +76,7 @@ export function useFormSchema(): VbenFormSchema[] {
 #end
 #foreach($column in $columns)
 #if ($column.createOperation || $column.updateOperation)
-#if (!$column.primaryKey && ($table.templateType != 2 || ($table.templateType == 2 && $column.id != $treeParentColumn.id)))## 树表中已经添加了父ID字段，这里排除
+#if (!$column.primaryKey && ($table.templateType != 2 || ($table.templateType == 2 && $column.codegenColumnId != $treeParentColumn.codegenColumnId)))## 树表中已经添加了父ID字段，这里排除
   #set ($dictType = $column.dictType)
   #set ($javaType = $column.javaType)
   #set ($javaField = $column.javaField)
@@ -264,7 +264,7 @@ export function useGridColumns(): VxeTableGridOptions<${apiName}.${simpleClassNa
         props: { type: DICT_TYPE.$dictType.toUpperCase() },
       },
   #end
-  #if (${table.templateType} == 2 && $column.id == $treeNameColumn.id)## 树表特有:标记树节点列
+  #if (${table.templateType} == 2 && $column.codegenColumnId == $treeNameColumn.codegenColumnId)## 树表特有:标记树节点列
       treeNode: true,
   #end
     },
@@ -303,7 +303,7 @@ export function use${subSimpleClassName}FormSchema(): VbenFormSchema[] {
         },
         #foreach($column in $subColumns)
             #if ($column.createOperation || $column.updateOperation)
-                #if (!$column.primaryKey && ($table.templateType != 2 || ($table.templateType == 2 && $column.id != $treeParentColumn.id)))## 树表中已经添加了父ID字段，这里排除
+                #if (!$column.primaryKey && ($table.templateType != 2 || ($table.templateType == 2 && $column.codegenColumnId != $treeParentColumn.codegenColumnId)))## 树表中已经添加了父ID字段，这里排除
                     #set ($dictType = $column.dictType)
                     #set ($javaType = $column.javaType)
                     #set ($javaField = $column.javaField)
@@ -317,7 +317,7 @@ export function use${subSimpleClassName}FormSchema(): VbenFormSchema[] {
                     #elseif ($javaType == "Boolean")
                         #set ($dictMethod = "boolean")
                     #end
-                    #if ( $column.id == $subJoinColumn.id) ## 特殊：忽略主子表的 join 字段，不用填写
+                    #if ( $column.codegenColumnId == $subJoinColumn.codegenColumnId) ## 特殊：忽略主子表的 join 字段，不用填写
                     #else
                         {
                             fieldName: '${javaField}',
@@ -495,7 +495,7 @@ export function use${subSimpleClassName}GridColumns(): VxeTableGridOptions<${api
         return [
             #foreach($column in $subColumns)
                 #if ($column.createOperation || $column.updateOperation)
-                    #if (!$column.primaryKey && $column.id != $subJoinColumn.id) ## 特殊：忽略主子表的 join 字段，不用填写；编辑列跟随新增、修改操作，与表格的编辑插槽一致
+                    #if (!$column.primaryKey && $column.codegenColumnId != $subJoinColumn.codegenColumnId) ## 特殊：忽略主子表的 join 字段，不用填写；编辑列跟随新增、修改操作，与表格的编辑插槽一致
                         #set ($dictType = $column.dictType)
                         #set ($javaType = $column.javaType)
                         #set ($javaField = $column.javaField)
@@ -552,7 +552,7 @@ export function use${subSimpleClassName}GridColumns(): VxeTableGridOptions<${api
             },
             #foreach($column in $subColumns)
                 #if ($column.createOperation || $column.updateOperation)
-                    #if (!$column.primaryKey && ($table.templateType != 2 || ($table.templateType == 2 && $column.id != $treeParentColumn.id)))## 树表中已经添加了父ID字段，这里排除
+                    #if (!$column.primaryKey && ($table.templateType != 2 || ($table.templateType == 2 && $column.codegenColumnId != $treeParentColumn.codegenColumnId)))## 树表中已经添加了父ID字段，这里排除
                         #set ($dictType = $column.dictType)
                         #set ($javaType = $column.javaType)
                         #set ($javaField = $column.javaField)
@@ -566,7 +566,7 @@ export function use${subSimpleClassName}GridColumns(): VxeTableGridOptions<${api
                         #elseif ($javaType == "Boolean")
                             #set ($dictMethod = "boolean")
                         #end
-                        #if ( $column.id == $subJoinColumn.id) ## 特殊：忽略主子表的 join 字段，不用填写
+                        #if ( $column.codegenColumnId == $subJoinColumn.codegenColumnId) ## 特殊：忽略主子表的 join 字段，不用填写
                         #else
                             {
                                 fieldName: '${javaField}',

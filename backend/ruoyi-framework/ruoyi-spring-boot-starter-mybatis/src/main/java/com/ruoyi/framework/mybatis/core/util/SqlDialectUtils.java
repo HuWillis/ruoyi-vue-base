@@ -2166,35 +2166,38 @@ public class SqlDialectUtils {
      * 3. SQL Server 2012+：按主键 id 的子查询 SELECT TOP (#{limitParam})。
      *    不使用 DELETE TOP (n)，因为 JSqlParser 无法解析，租户、数据权限插件解析 DELETE 时会失败
      * <p>
-     * 要求表的主键列为 id；表名、列名只能是代码中固定的常量，值均使用 #{} 绑定
+     * 显式传入主键列。表名、列名只能是代码中固定的常量，值均使用 #{} 绑定
      * <p>
-     * 在注解中使用：{@code ${@com.ruoyi.framework.mybatis.core.util.SqlDialectUtils@deleteBatchByLessThan('infra_job_log', 'create_time', 'createTime', 'limit')}}
+     * 在注解中使用：{@code ${@com.ruoyi.framework.mybatis.core.util.SqlDialectUtils@deleteBatchByLessThan('infra_job_log', 'job_log_id', 'create_time', 'createTime', 'limit')}}
      *
      * @param table 表名
+     * @param keyColumn 代码中固定的主键列名
      * @param column 比较的列名
      * @param valueParam 比较值的参数名
      * @param limitParam 每批行数的参数名
      * @return SQL 语句
      * @since 1.0.0
      */
-    public static String deleteBatchByLessThan(String table, String column, String valueParam, String limitParam) {
-        return deleteBatchByLessThan(getDialect(), table, column, valueParam, limitParam);
+    public static String deleteBatchByLessThan(String table, String keyColumn, String column, String valueParam, String limitParam) {
+        return deleteBatchByLessThan(getDialect(), table, keyColumn, column, valueParam, limitParam);
     }
 
     /**
-     * 按方言生成主键为 id 的分批物理删除；当前用于忽略租户的全局清理任务。
+     * 按方言生成分批物理删除；当前用于忽略租户的全局清理任务。
      *
      * @param dialect 已识别的数据库方言
      * @param table 代码中固定的表名
+     * @param keyColumn 代码中固定的主键列名
      * @param column 代码中固定的时间列名
      * @param valueParam 时间阈值参数名
      * @param limitParam 每批行数参数名
      * @return 参数绑定的 DELETE 语句
      * @since 1.0.0
      */
-    static String deleteBatchByLessThan(Dialect dialect, String table, String column,
+    static String deleteBatchByLessThan(Dialect dialect, String table, String keyColumn, String column,
                                         String valueParam, String limitParam) {
         checkColumn(table);
+        checkIdColumn(keyColumn);
         checkColumn(column);
         checkParam(valueParam);
         checkParam(limitParam);
@@ -2203,12 +2206,13 @@ public class SqlDialectUtils {
         switch (dialect) {
             case POSTGRESQL:
             case OSCAR:
-                return "DELETE FROM " + table + " WHERE id IN (SELECT id FROM " + table
+                return "DELETE FROM " + table + " WHERE " + keyColumn + " IN (SELECT " + keyColumn + " FROM " + table
                         + " WHERE " + condition + " LIMIT " + limit + ")";
             case ORACLE:
                 return "DELETE FROM " + table + " WHERE " + condition + " AND ROWNUM <= " + limit;
             case SQLSERVER:
-                return "DELETE FROM " + table + " WHERE id IN (SELECT TOP (" + limit + ") id FROM " + table
+                return "DELETE FROM " + table + " WHERE " + keyColumn + " IN (SELECT TOP (" + limit + ") "
+                        + keyColumn + " FROM " + table
                         + " WHERE " + condition + ")";
             default:
                 return "DELETE FROM " + table + " WHERE " + condition + " LIMIT " + limit;

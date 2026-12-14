@@ -256,7 +256,7 @@ const queryParams = reactive({
   username: undefined,
   mobile: undefined,
   status: undefined,
-  deptId: undefined as number | undefined,
+  deptId: undefined as EntityId | undefined,
   createTime: []
 })
 /**
@@ -308,7 +308,7 @@ const resetQuery = () => {
  * @param deptId - 所属部门编号
  * @since 1.0.0
  */
-const handleDeptNodeClick = async (deptId: number | undefined) => {
+const handleDeptNodeClick = async (deptId: EntityId | undefined) => {
   queryParams.deptId = deptId
   // 切换或清空部门后回到第一页，避免沿用旧页码查不到数据
   queryParams.pageNo = 1
@@ -328,7 +328,7 @@ const formRef = ref()
  * @param id - 记录编号
  * @since 1.0.0
  */
-const openForm = (type: string, id?: number) => {
+const openForm = (type: string, id?: EntityId) => {
   formRef.value.open(type, id)
 }
 
@@ -422,7 +422,7 @@ const handleCommand = (command: string, row: UserApi.UserVO) => {
  * @param id - 记录编号
  * @since 1.0.0
  */
-const handleDelete = async (id: number) => {
+const handleDelete = async (id: EntityId) => {
   try {
     // 删除的二次确认
     await message.delConfirm()
@@ -438,7 +438,7 @@ const handleDelete = async (id: number) => {
  *
  * @since 1.0.0
  */
-const checkedIds = ref<number[]>([])
+const checkedIds = ref<EntityId[]>([])
 /**
  * 根据表格勾选结果更新待操作的记录。
  *

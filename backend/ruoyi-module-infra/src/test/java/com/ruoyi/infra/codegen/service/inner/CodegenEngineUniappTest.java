@@ -135,7 +135,7 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
                 .setSubJoinColumnId(100L).setSubJoinMany(true);
         List<CodegenColumnDO> contactColumns = getColumnList("contact");
         contactColumns.stream().filter(CodegenColumnDO::getPrimaryKey).findFirst().orElseThrow().setJavaType("String");
-        contactColumns.stream().filter(column -> Objects.equals(column.getId(), 100L))
+        contactColumns.stream().filter(column -> Objects.equals(column.getCodegenColumnId(), 100L))
                 .findFirst().orElseThrow().setJavaType("String");
 
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns,

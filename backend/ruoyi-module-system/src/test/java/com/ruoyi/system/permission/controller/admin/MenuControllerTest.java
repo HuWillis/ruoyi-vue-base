@@ -52,8 +52,8 @@ public class MenuControllerTest extends BaseMockitoUnitTest {
     public void testGetMenuList_filterByTenant() {
         MenuListReqVO reqVO = new MenuListReqVO();
         // mock 方法：租户过滤后的菜单
-        MenuDO menu1 = randomPojo(MenuDO.class, o -> o.setId(1L).setSort(2));
-        MenuDO menu2 = randomPojo(MenuDO.class, o -> o.setId(2L).setSort(1));
+        MenuDO menu1 = randomPojo(MenuDO.class, o -> o.setMenuId(1L).setSort(2));
+        MenuDO menu2 = randomPojo(MenuDO.class, o -> o.setMenuId(2L).setSort(1));
         when(menuService.getMenuListByTenant(same(reqVO))).thenReturn(new ArrayList<>(Arrays.asList(menu1, menu2)));
 
         CommonResult<List<MenuRespVO>> result = menuController.getMenuList(reqVO);

@@ -39,7 +39,7 @@ interface Props {
    *
    * @since 1.0.0
    */
-  modelValue?: number | string | number[] | string[]
+  modelValue?: EntityId | EntityId[]
   /**
    * 多个。
    *
@@ -92,7 +92,7 @@ const props = withDefaults(defineProps<Props>(), {
  * @since 1.0.0
  */
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: number | string | number[] | string[] | undefined): void
+  (e: 'update:modelValue', value: EntityId | EntityId[] | undefined): void
 }>()
 
 // 树形选择器配置
@@ -119,7 +119,7 @@ const deptList = ref<DeptVO[]>([])
  *
  * @since 1.0.0
  */
-const selectedValue = ref<number | string | number[] | string[] | undefined>()
+const selectedValue = ref<EntityId | EntityId[] | undefined>()
 
 /**
  * 加载部门树形数据。
@@ -144,7 +144,7 @@ const loadDeptTree = async () => {
  * @returns 根据 ID 获取部门名称
  * @since 1.0.0
  */
-const getDeptNameById = (id?: number): string | undefined => {
+const getDeptNameById = (id?: EntityId): string | undefined => {
   const dept = deptList.value.find((item) => item.id === id)
   return dept?.name
 }
@@ -156,7 +156,7 @@ const getDeptNameById = (id?: number): string | undefined => {
  * @returns 根据名称获取部门 ID
  * @since 1.0.0
  */
-const getDeptIdByName = (name: string): number | undefined => {
+const getDeptIdByName = (name: string): EntityId | undefined => {
   const dept = deptList.value.find((item) => item.name === name)
   return dept?.id
 }
@@ -167,7 +167,7 @@ const getDeptIdByName = (name: string): number | undefined => {
  * @param value - 当前取值
  * @since 1.0.0
  */
-const handleChange = (value: number | number[] | undefined) => {
+const handleChange = (value: EntityId | EntityId[] | undefined) => {
   if (value === undefined || value === null) {
     emit('update:modelValue', props.multiple ? [] : undefined)
     return
@@ -214,14 +214,14 @@ watch(
       if (props.multiple && Array.isArray(newValue)) {
         const ids = (newValue as string[])
           .map((name) => getDeptIdByName(name))
-          .filter(Boolean) as number[]
+          .filter(Boolean) as EntityId[]
         selectedValue.value = ids
       } else if (!props.multiple && typeof newValue === 'string') {
         const id = getDeptIdByName(newValue)
         selectedValue.value = id
       }
     } else {
-      selectedValue.value = newValue as number | number[]
+      selectedValue.value = newValue as EntityId | EntityId[]
     }
   },
   { immediate: true }

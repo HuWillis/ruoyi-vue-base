@@ -366,7 +366,7 @@ public class CodegenEngineVben5AntdvNextTest extends CodegenEngineAbstractTest {
         List<CodegenColumnDO> subColumns = getColumnList(subTableName);
         // 稀疏场景：join 列是唯一的 select，避免其它 select 掩盖 join 列对导入判定的影响。
         subColumns.forEach(column -> {
-            if (subJoinColumnId.equals(column.getId())) {
+            if (subJoinColumnId.equals(column.getCodegenColumnId())) {
                 column.setHtmlType("select");
                 column.setDictType("");
             } else if ("select".equals(column.getHtmlType())) {

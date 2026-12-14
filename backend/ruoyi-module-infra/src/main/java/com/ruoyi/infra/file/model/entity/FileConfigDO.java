@@ -1,5 +1,7 @@
 package com.ruoyi.infra.file.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
@@ -10,7 +12,8 @@ import com.ruoyi.infra.file.storage.client.local.LocalFileClientConfig;
 import com.ruoyi.infra.file.storage.client.s3.S3FileClientConfig;
 import com.ruoyi.infra.file.storage.client.sftp.SftpFileClientConfig;
 import com.ruoyi.infra.file.storage.enums.FileStorageEnum;
-import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.AbstractJsonTypeHandler;
@@ -27,7 +30,6 @@ import java.util.Map;
  * @since 1.0.0
  */
 @TableName(value = "infra_file_config", autoResultMap = true)
-@KeySequence("infra_file_config_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -41,7 +43,10 @@ public class FileConfigDO extends TenantBaseDO {
      *
      * @since 1.0.0
      */
-    private Long id;
+    @TableId(value = "file_config_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long fileConfigId;
     /**
      * 配置名。
      *

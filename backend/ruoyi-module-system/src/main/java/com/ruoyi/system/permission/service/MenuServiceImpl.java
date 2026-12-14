@@ -104,7 +104,7 @@ public class MenuServiceImpl implements MenuService {
         MenuDO menu = BeanUtils.toBean(createReqVO, MenuDO.class);
         initMenuProperty(menu);
         menuMapper.insert(menu);
-        return menu.getId();
+        return menu.getMenuId();
     }
 
     /**
@@ -231,7 +231,7 @@ public class MenuServiceImpl implements MenuService {
     @Override
     public List<MenuDO> getMenuListByTenant(MenuListReqVO reqVO) {
         List<MenuDO> standard = getMenuList();
-        tenantService.handleTenantMenu(ids -> standard.removeIf(menu -> !ids.contains(menu.getId())));
+        tenantService.handleTenantMenu(ids -> standard.removeIf(menu -> !ids.contains(menu.getMenuId())));
         List<MenuDO> menus = usesTenantNavigation() ? navigation.merge(standard) : standard;
         menus.removeIf(menu -> (reqVO.getStatus() != null && !reqVO.getStatus().equals(menu.getStatus()))
                 || (StrUtil.isNotBlank(reqVO.getName()) && !StrUtil.containsIgnoreCase(menu.getName(), reqVO.getName())));
@@ -263,7 +263,7 @@ public class MenuServiceImpl implements MenuService {
         if (CollUtil.isEmpty(menuList)){
             return Collections.emptyList();
         }
-        Map<Long, MenuDO> menuMap = convertMap(menuList, MenuDO::getId);
+        Map<Long, MenuDO> menuMap = convertMap(menuList, MenuDO::getMenuId);
 
         // 遍历 menu 菜单，查找不是禁用的菜单，添加到 enabledMenus 结果
         List<MenuDO> enabledMenus = new ArrayList<>();
@@ -288,13 +288,13 @@ public class MenuServiceImpl implements MenuService {
      */
     private boolean isMenuDisabled(MenuDO node, Map<Long, MenuDO> menuMap, Set<Long> disabledMenuCache) {
         // 如果已经判定是禁用的节点，直接结束
-        if (disabledMenuCache.contains(node.getId())) {
+        if (disabledMenuCache.contains(node.getMenuId())) {
             return true;
         }
 
         // 1. 先判断自身是否禁用
         if (CommonStatusEnum.isDisable(node.getStatus())) {
-            disabledMenuCache.add(node.getId());
+            disabledMenuCache.add(node.getMenuId());
             return true;
         }
 
@@ -307,7 +307,7 @@ public class MenuServiceImpl implements MenuService {
         // 3. 继续遍历 parent 节点
         MenuDO parent = menuMap.get(parentId);
         if (parent == null || isMenuDisabled(parent, menuMap, disabledMenuCache)) {
-            disabledMenuCache.add(node.getId());
+            disabledMenuCache.add(node.getMenuId());
             return true;
         }
         return false;
@@ -332,7 +332,7 @@ public class MenuServiceImpl implements MenuService {
     @Cacheable(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, key = "#permission")
     public List<Long> getMenuIdListByPermissionFromCache(String permission) {
         List<MenuDO> menus = menuMapper.selectListByPermission(permission);
-        return convertList(menus, MenuDO::getId);
+        return convertList(menus, MenuDO::getMenuId);
     }
 
     /**
@@ -343,7 +343,7 @@ public class MenuServiceImpl implements MenuService {
     @Override
     public MenuDO getMenu(Long id) {
         if (usesTenantNavigation()) {
-            return getMenuListByTenant(new MenuListReqVO()).stream().filter(menu -> menu.getId().equals(id))
+            return getMenuListByTenant(new MenuListReqVO()).stream().filter(menu -> menu.getMenuId().equals(id))
                     .findFirst().orElse(null);
         }
         return menuMapper.selectById(id);
@@ -362,7 +362,7 @@ public class MenuServiceImpl implements MenuService {
         }
         if (usesTenantNavigation()) {
             Set<Long> selected = new HashSet<>(ids);
-            return getMenuListByTenant(new MenuListReqVO()).stream().filter(menu -> selected.contains(menu.getId()))
+            return getMenuListByTenant(new MenuListReqVO()).stream().filter(menu -> selected.contains(menu.getMenuId()))
                     .collect(java.util.stream.Collectors.toList());
         }
         // 分批查询，避免 Oracle 等数据库 IN 超过 1000 个时报错（ORA-01795），例如说超级管理员拥有全部菜单。相关案例：https://t.zsxq.com/tbf3q
@@ -426,7 +426,7 @@ public class MenuServiceImpl implements MenuService {
         if (id == null) {
             throw exception(MENU_NAME_DUPLICATE);
         }
-        if (!menu.getId().equals(id)) {
+        if (!menu.getMenuId().equals(id)) {
             throw exception(MENU_NAME_DUPLICATE);
         }
     }
@@ -451,7 +451,7 @@ public class MenuServiceImpl implements MenuService {
         if (id == null) {
             throw exception(MENU_COMPONENT_NAME_DUPLICATE);
         }
-        if (!menu.getId().equals(id)) {
+        if (!menu.getMenuId().equals(id)) {
             throw exception(MENU_COMPONENT_NAME_DUPLICATE);
         }
     }

@@ -57,8 +57,8 @@ public class MailAccountServiceImpl implements MailAccountService {
     @Override
     public Long createMailAccount(MailAccountSaveReqVO createReqVO) {
         MailAccountDO account = BeanUtils.toBean(createReqVO, MailAccountDO.class);
-        mailAccountMapper.insert(account);
-        return account.getId();
+        mailAccountMapper.insert(account.setMailAccountId(null));
+        return account.getMailAccountId();
     }
 
     /**

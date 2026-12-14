@@ -72,6 +72,9 @@ def main():
         'conf': json.dumps({'labelPosition': 'top'}),
         'fields': [json.dumps({'type': 'input', 'field': 'summary', 'title': 'Validation summary'})]
     })
+    assert isinstance(form, str) and form.isdecimal() and int(form) > 2**53 - 1, 'Snowflake must be a decimal string'
+    saved_form = request('/bpm/form/get?id=' + form)
+    assert saved_form['id'] == form, 'Form ID must round-trip without precision loss'
     xml = f'''<?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
  xmlns:flowable="http://flowable.org/bpmn" targetNamespace="http://ruoyi.example/validation">

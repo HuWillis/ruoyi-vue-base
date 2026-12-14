@@ -55,7 +55,7 @@ export type TokenType = {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 访问令牌。
    *
@@ -73,7 +73,7 @@ export type TokenType = {
    *
    * @since 1.0.0
    */
-  userId: number
+  userId: EntityId
   /**
    * 用户类型。
    *
@@ -106,7 +106,7 @@ export type UserVO = {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 用户账号。
    *
@@ -124,7 +124,7 @@ export type UserVO = {
    *
    * @since 1.0.0
    */
-  deptId: number
+  deptId: EntityId
   /**
    * 电子邮箱。
    *

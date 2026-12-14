@@ -445,8 +445,8 @@ public class FileServiceImpl implements FileService {
 
         // 2. 保存到数据库
         FileDO file = BeanUtils.toBean(createReqVO, FileDO.class);
-        fileMapper.insert(file);
-        return file.getId();
+        fileMapper.insert(file.setFileId(null));
+        return file.getFileId();
     }
 
     /**

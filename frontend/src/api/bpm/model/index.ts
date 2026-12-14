@@ -57,7 +57,7 @@ export type ModelVO = {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 表单名字。
    *
@@ -99,7 +99,7 @@ export type ModelVO = {
    *
    * @since 1.0.0
    */
-  formId: number
+  formId: EntityId
   /**
    * 表单自定义创建路径。
    *
@@ -184,7 +184,7 @@ export const updateModel = async (data: ModelVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const updateModelSortBatch = async (ids: number[]) => {
+export const updateModelSortBatch = async (ids: EntityId[]) => {
   return await request.put({
     url: `/bpm/model/update-sort-batch`,
     params: {
@@ -212,7 +212,7 @@ export const updateModelBpmn = async (data: ModelVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const updateModelState = async (id: number, state: number) => {
+export const updateModelState = async (id: EntityId, state: number) => {
   const data = {
     id: id,
     state: state
@@ -263,7 +263,7 @@ export const importModel = async (file: File, key?: string, name?: string) => {
  * @returns 请求成功后返回导出文件内容
  * @since 1.0.0
  */
-export const exportModel = async (id: number) => {
+export const exportModel = async (id: EntityId) => {
   return await request.get({ url: '/bpm/model/export?id=' + id })
 }
 
@@ -274,7 +274,7 @@ export const exportModel = async (id: number) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteModel = async (id: number) => {
+export const deleteModel = async (id: EntityId) => {
   return await request.delete({ url: '/bpm/model/delete?id=' + id })
 }
 
@@ -285,7 +285,7 @@ export const deleteModel = async (id: number) => {
  * @returns 请求成功后返回接口响应数据
  * @since 1.0.0
  */
-export const deployModel = async (id: number) => {
+export const deployModel = async (id: EntityId) => {
   return await request.post({ url: '/bpm/model/deploy?id=' + id })
 }
 
@@ -296,6 +296,6 @@ export const deployModel = async (id: number) => {
  * @returns 请求成功后返回接口响应数据
  * @since 1.0.0
  */
-export const cleanModel = async (id: number) => {
+export const cleanModel = async (id: EntityId) => {
   return await request.delete({ url: '/bpm/model/clean?id=' + id })
 }

@@ -49,7 +49,7 @@ class TenantJobDispatcherTest {
         TenantCommonApi tenants = mock(TenantCommonApi.class);
         TenantJobDispatcher dispatcher = new TenantJobDispatcher(jobs, tenants);
         ReflectionTestUtils.setField(dispatcher, "tenantEnabled", true);
-        JobDO job = JobDO.builder().id(7L).jobType(JobDO.EACH_TENANT).handlerName("demoJob").build();
+        JobDO job = JobDO.builder().jobId(7L).jobType(JobDO.EACH_TENANT).handlerName("demoJob").build();
         job.setTenantId(1L);
         when(jobs.selectById(7L)).thenReturn(job);
         when(tenants.isSystemTenant(1L)).thenReturn(true);

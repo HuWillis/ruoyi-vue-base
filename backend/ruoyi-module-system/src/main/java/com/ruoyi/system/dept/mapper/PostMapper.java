@@ -29,7 +29,7 @@ public interface PostMapper extends BaseMapperX<PostDO> {
      */
     default List<PostDO> selectList(Collection<Long> ids, Collection<Integer> statuses) {
         return selectList(new LambdaQueryWrapperX<PostDO>()
-                .inIfPresent(PostDO::getId, ids)
+                .inIfPresent(PostDO::getPostId, ids)
                 .inIfPresent(PostDO::getStatus, statuses));
     }
 
@@ -45,7 +45,7 @@ public interface PostMapper extends BaseMapperX<PostDO> {
                 .likeIfPresent(PostDO::getCode, reqVO.getCode())
                 .likeIfPresent(PostDO::getName, reqVO.getName())
                 .eqIfPresent(PostDO::getStatus, reqVO.getStatus())
-                .orderByDesc(PostDO::getId));
+                .orderByDesc(PostDO::getPostId));
     }
 
     /**

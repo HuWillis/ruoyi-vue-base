@@ -228,7 +228,7 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
         OAuth2ApproveDO approve = randomPojo(OAuth2ApproveDO.class).setUserId(userId)
                 .setUserType(userType).setClientId(clientId).setExpiresTime(LocalDateTimeUtil.offset(LocalDateTime.now(), 1L, ChronoUnit.DAYS).withNano(0));
         oauth2ApproveMapper.insert(approve); // 未过期
-        oauth2ApproveMapper.insert(ObjectUtil.clone(approve).setId(null)
+        oauth2ApproveMapper.insert(ObjectUtil.clone(approve).setOauth2ApproveId(null)
                 .setExpiresTime(LocalDateTimeUtil.offset(LocalDateTime.now(), -1L, ChronoUnit.DAYS))); // 已过期
 
         List<OAuth2ApproveDO> result = oauth2ApproveService.getApproveList(userId, userType, clientId);
@@ -282,7 +282,7 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
                 scope, approved, expireTime);
         List<OAuth2ApproveDO> result = oauth2ApproveMapper.selectList();
         assertEquals(1, result.size());
-        assertEquals(approve.getId(), result.get(0).getId());
+        assertEquals(approve.getOauth2ApproveId(), result.get(0).getOauth2ApproveId());
         assertEquals(userId, result.get(0).getUserId());
         assertEquals(userType, result.get(0).getUserType());
         assertEquals(clientId, result.get(0).getClientId());

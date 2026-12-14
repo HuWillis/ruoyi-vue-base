@@ -2,6 +2,13 @@ import type { RawAxiosRequestHeaders } from 'axios'
 export {}
 declare global {
   /**
+   * 历史编号可为安全整数，雪花 ID 按字符串原样传递。
+   *
+   * @since 1.0.0
+   */
+  type EntityId = number | string
+
+  /**
    * 支持传入参数和返回值的函数类型。
    *
    * @author HuWillis

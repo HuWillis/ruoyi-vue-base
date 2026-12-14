@@ -76,7 +76,7 @@ public class NotifyTemplateServiceImplTest extends BaseDbUnitTest {
         NotifyTemplateDO dbNotifyTemplate = randomPojo(NotifyTemplateDO.class);
         notifyTemplateMapper.insert(dbNotifyTemplate);// @Sql: 先插入出一条存在的数据
         NotifyTemplateSaveReqVO reqVO = randomPojo(NotifyTemplateSaveReqVO.class, o -> {
-            o.setId(dbNotifyTemplate.getId()); // 设置更新的 ID
+            o.setId(dbNotifyTemplate.getNotifyTemplateId()); // 设置更新的 ID
             o.setStatus(randomCommonStatus());
         });
 
@@ -106,7 +106,7 @@ public class NotifyTemplateServiceImplTest extends BaseDbUnitTest {
     public void testDeleteNotifyTemplate_success() {
         NotifyTemplateDO dbNotifyTemplate = randomPojo(NotifyTemplateDO.class);
         notifyTemplateMapper.insert(dbNotifyTemplate);// @Sql: 先插入出一条存在的数据
-        Long id = dbNotifyTemplate.getId();
+        Long id = dbNotifyTemplate.getNotifyTemplateId();
 
         notifyTemplateService.deleteNotifyTemplate(id);
         assertNull(notifyTemplateMapper.selectById(id));
@@ -186,7 +186,7 @@ public class NotifyTemplateServiceImplTest extends BaseDbUnitTest {
     public void testGetNotifyTemplate() {
         NotifyTemplateDO dbNotifyTemplate = randomPojo(NotifyTemplateDO.class);
         notifyTemplateMapper.insert(dbNotifyTemplate);
-        Long id = dbNotifyTemplate.getId();
+        Long id = dbNotifyTemplate.getNotifyTemplateId();
 
         NotifyTemplateDO notifyTemplate = notifyTemplateService.getNotifyTemplate(id);
         assertPojoEquals(dbNotifyTemplate, notifyTemplate);

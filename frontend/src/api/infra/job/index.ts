@@ -18,7 +18,7 @@ export interface JobVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -93,7 +93,7 @@ export const getJobPage = (params: PageParam) => {
  * @returns 请求成功后返回接口响应数据
  * @since 1.0.0
  */
-export const getJob = (id: number) => {
+export const getJob = (id: EntityId) => {
   return request.get({ url: '/infra/job/get?id=' + id })
 }
 
@@ -126,7 +126,7 @@ export const updateJob = (data: JobVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteJob = (id: number) => {
+export const deleteJob = (id: EntityId) => {
   return request.delete({ url: '/infra/job/delete?id=' + id })
 }
 
@@ -137,7 +137,7 @@ export const deleteJob = (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteJobList = (ids: number[]) => {
+export const deleteJobList = (ids: EntityId[]) => {
   return request.delete({ url: '/infra/job/delete-list', params: { ids: ids.join(',') } })
 }
 
@@ -160,7 +160,7 @@ export const exportJob = (params) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const updateJobStatus = (id: number, status: number) => {
+export const updateJobStatus = (id: EntityId, status: number) => {
   const params = {
     id,
     status
@@ -175,7 +175,7 @@ export const updateJobStatus = (id: number, status: number) => {
  * @returns 请求成功后返回接口响应数据
  * @since 1.0.0
  */
-export const runJob = (id: number) => {
+export const runJob = (id: EntityId) => {
   return request.put({ url: '/infra/job/trigger?id=' + id })
 }
 
@@ -186,7 +186,7 @@ export const runJob = (id: number) => {
  * @returns 请求成功后返回定时任务的下 n 次执行时间
  * @since 1.0.0
  */
-export const getJobNextTimes = (id: number) => {
+export const getJobNextTimes = (id: EntityId) => {
   return request.get({ url: '/infra/job/get_next_times?id=' + id })
 }
 

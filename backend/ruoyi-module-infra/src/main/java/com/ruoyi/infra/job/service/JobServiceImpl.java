@@ -84,18 +84,18 @@ public class JobServiceImpl implements JobService {
 
         // 2. 插入 JobDO
         JobDO job = BeanUtils.toBean(createReqVO, JobDO.class);
-        job.setId(null);
+        job.setJobId(null);
         job.setStatus(JobStatusEnum.INIT.getStatus());
         fillJobMonitorTimeoutEmpty(job);
         jobMapper.insert(job);
 
         // 3.1 添加 Job 到 Quartz 中
-        schedulerManager.addJob(job.getId(), job.getHandlerName(), job.getHandlerParam(), job.getCronExpression(),
+        schedulerManager.addJob(job.getJobId(), job.getHandlerName(), job.getHandlerParam(), job.getCronExpression(),
                 createReqVO.getRetryCount(), createReqVO.getRetryInterval());
         // 3.2 更新 JobDO
-        JobDO updateObj = JobDO.builder().id(job.getId()).status(JobStatusEnum.NORMAL.getStatus()).build();
+        JobDO updateObj = JobDO.builder().jobId(job.getJobId()).status(JobStatusEnum.NORMAL.getStatus()).build();
         jobMapper.updateById(updateObj);
-        return job.getId();
+        return job.getJobId();
     }
 
     /**
@@ -128,7 +128,7 @@ public class JobServiceImpl implements JobService {
         jobMapper.updateById(updateObj);
 
         // 3. 更新 Job 到 Quartz 中
-        schedulerManager.updateJob(SchedulerManager.scheduleKey(job.getId()), updateReqVO.getHandlerParam(), updateReqVO.getCronExpression(),
+        schedulerManager.updateJob(SchedulerManager.scheduleKey(job.getJobId()), updateReqVO.getHandlerParam(), updateReqVO.getCronExpression(),
                 updateReqVO.getRetryCount(), updateReqVO.getRetryInterval());
     }
 
@@ -168,14 +168,14 @@ public class JobServiceImpl implements JobService {
             throw exception(JOB_CHANGE_STATUS_EQUALS);
         }
         // 更新 Job 状态
-        JobDO updateObj = JobDO.builder().id(id).status(status).build();
+        JobDO updateObj = JobDO.builder().jobId(id).status(status).build();
         jobMapper.updateById(updateObj);
 
         // 更新状态 Job 到 Quartz 中
         if (JobStatusEnum.NORMAL.getStatus().equals(status)) { // 开启
-            schedulerManager.resumeJob(SchedulerManager.scheduleKey(job.getId()));
+            schedulerManager.resumeJob(SchedulerManager.scheduleKey(job.getJobId()));
         } else { // 暂停
-            schedulerManager.pauseJob(SchedulerManager.scheduleKey(job.getId()));
+            schedulerManager.pauseJob(SchedulerManager.scheduleKey(job.getJobId()));
         }
     }
 
@@ -190,7 +190,7 @@ public class JobServiceImpl implements JobService {
 
         // 触发 Quartz 中的 Job
         dispatcher.validate(job.getTenantId(), job.getJobType(), job.getHandlerName());
-        schedulerManager.triggerJob(job.getId(), job.getHandlerName(), job.getHandlerParam());
+        schedulerManager.triggerJob(job.getJobId(), job.getHandlerName(), job.getHandlerParam());
     }
 
     /**
@@ -207,14 +207,14 @@ public class JobServiceImpl implements JobService {
         // 2. 遍历处理
         for (JobDO job : jobList) {
             // 2.1 先删除，再创建
-            schedulerManager.deleteJob(SchedulerManager.scheduleKey(job.getId()));
-            schedulerManager.addJob(job.getId(), job.getHandlerName(), job.getHandlerParam(), job.getCronExpression(),
+            schedulerManager.deleteJob(SchedulerManager.scheduleKey(job.getJobId()));
+            schedulerManager.addJob(job.getJobId(), job.getHandlerName(), job.getHandlerParam(), job.getCronExpression(),
                     job.getRetryCount(), job.getRetryInterval());
             // 2.2 如果 status 为暂停，则需要暂停
             if (Objects.equals(job.getStatus(), JobStatusEnum.STOP.getStatus())) {
-                schedulerManager.pauseJob(SchedulerManager.scheduleKey(job.getId()));
+                schedulerManager.pauseJob(SchedulerManager.scheduleKey(job.getJobId()));
             }
-            log.info("[syncJob][id({}) handlerName({}) 同步完成]", job.getId(), job.getHandlerName());
+            log.info("[syncJob][id({}) handlerName({}) 同步完成]", job.getJobId(), job.getHandlerName());
         }
     }
 
@@ -230,7 +230,7 @@ public class JobServiceImpl implements JobService {
         jobMapper.deleteById(id);
 
         // 删除 Job 到 Quartz 中
-        schedulerManager.deleteJob(SchedulerManager.scheduleKey(job.getId()));
+        schedulerManager.deleteJob(SchedulerManager.scheduleKey(job.getJobId()));
     }
 
     /**
@@ -247,7 +247,7 @@ public class JobServiceImpl implements JobService {
 
         // 删除 Job 到 Quartz 中
         for (JobDO job : jobs) {
-            schedulerManager.deleteJob(SchedulerManager.scheduleKey(job.getId()));
+            schedulerManager.deleteJob(SchedulerManager.scheduleKey(job.getJobId()));
         }
     }
 

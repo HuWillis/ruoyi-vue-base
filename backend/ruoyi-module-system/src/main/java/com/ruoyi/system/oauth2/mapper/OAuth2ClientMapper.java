@@ -28,7 +28,7 @@ public interface OAuth2ClientMapper extends BaseMapperX<OAuth2ClientDO> {
         return selectPage(reqVO, new LambdaQueryWrapperX<OAuth2ClientDO>()
                 .likeIfPresent(OAuth2ClientDO::getName, reqVO.getName())
                 .eqIfPresent(OAuth2ClientDO::getStatus, reqVO.getStatus())
-                .orderByDesc(OAuth2ClientDO::getId));
+                .orderByDesc(OAuth2ClientDO::getOauth2ClientId));
     }
 
     /**

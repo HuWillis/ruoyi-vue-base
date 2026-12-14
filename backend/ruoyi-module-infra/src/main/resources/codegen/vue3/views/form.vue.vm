@@ -24,7 +24,7 @@
         #elseif ($javaType == "Boolean")
             #set ($dictMethod = "getBoolDictOptions")
         #end
-        #if ( $table.templateType == 2 && $column.id == $treeParentColumn.id )
+        #if ( $table.templateType == 2 && $column.codegenColumnId == $treeParentColumn.codegenColumnId )
       <el-form-item label="${comment}" prop="${javaField}">
         <el-tree-select
           v-model="formData.${javaField}"
@@ -208,7 +208,7 @@ const ${subClassNameVar}FormRef = ref()
 #end
 
 /** 打开弹窗 */
-const open = async (type: string, id?: number) => {
+const open = async (type: string, id?: ${idType}) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type

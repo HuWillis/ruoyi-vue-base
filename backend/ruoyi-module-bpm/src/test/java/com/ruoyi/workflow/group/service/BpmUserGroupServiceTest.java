@@ -57,7 +57,9 @@ public class BpmUserGroupServiceTest extends BaseDbUnitTest {
         Long userGroupId = userGroupService.createUserGroup(reqVO);
         Assertions.assertNotNull(userGroupId);
         BpmUserGroupDO userGroup = userGroupMapper.selectById(userGroupId);
-        AssertUtils.assertPojoEquals(reqVO, userGroup);
+        Assertions.assertTrue(userGroupId > 9_007_199_254_740_991L);
+        Assertions.assertNotEquals(reqVO.getId(), userGroupId);
+        AssertUtils.assertPojoEquals(reqVO.setId(userGroupId), userGroup);
     }
 
     /**
@@ -70,7 +72,7 @@ public class BpmUserGroupServiceTest extends BaseDbUnitTest {
         BpmUserGroupDO dbUserGroup = RandomUtils.randomPojo(BpmUserGroupDO.class);
         userGroupMapper.insert(dbUserGroup);// @Sql: 先插入出一条存在的数据
         BpmUserGroupSaveReqVO reqVO = RandomUtils.randomPojo(BpmUserGroupSaveReqVO.class, o -> {
-            o.setId(dbUserGroup.getId()); // 设置更新的 ID
+            o.setId(dbUserGroup.getUserGroupId()); // 设置更新的 ID
         });
 
         userGroupService.updateUserGroup(reqVO);
@@ -99,7 +101,7 @@ public class BpmUserGroupServiceTest extends BaseDbUnitTest {
     public void testDeleteUserGroup_success() {
         BpmUserGroupDO dbUserGroup = RandomUtils.randomPojo(BpmUserGroupDO.class);
         userGroupMapper.insert(dbUserGroup);// @Sql: 先插入出一条存在的数据
-        Long id = dbUserGroup.getId();
+        Long id = dbUserGroup.getUserGroupId();
 
         userGroupService.deleteUserGroup(id);
        Assertions.assertNull(userGroupMapper.selectById(id));

@@ -12,7 +12,7 @@ export interface DictTypeVO {
    *
    * @since 1.0.0
    */
-  id?: number
+  id?: EntityId
   /**
    * 名称。
    *
@@ -73,7 +73,7 @@ export const getDictTypePage = (params: PageParam) => {
  * @returns 请求成功后返回字典详情
  * @since 1.0.0
  */
-export const getDictType = (id: number) => {
+export const getDictType = (id: EntityId) => {
   return request.get({ url: '/system/dict-type/get?id=' + id })
 }
 
@@ -106,7 +106,7 @@ export const updateDictType = (data: DictTypeVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteDictType = (id: number) => {
+export const deleteDictType = (id: EntityId) => {
   return request.delete({ url: '/system/dict-type/delete?id=' + id })
 }
 
@@ -117,7 +117,7 @@ export const deleteDictType = (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteDictTypeList = (ids: number[]) => {
+export const deleteDictTypeList = (ids: EntityId[]) => {
   return request.delete({ url: '/system/dict-type/delete-list', params: { ids: ids.join(',') } })
 }
 

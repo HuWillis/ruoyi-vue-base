@@ -26,9 +26,9 @@ public class DataPermissionConfiguration {
         return rule -> {
             // dept
             rule.addDeptColumn(AdminUserDO.class);
-            rule.addDeptColumn(DeptDO.class, "id");
+            rule.addDeptColumn(DeptDO.class, "dept_id");
             // user
-            rule.addUserColumn(AdminUserDO.class, "id");
+            rule.addUserColumn(AdminUserDO.class, "user_id");
         };
     }
 

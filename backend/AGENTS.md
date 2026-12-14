@@ -73,7 +73,7 @@
 ### 持久化实体设计
 
 - 每个 `XxxDO` 对应一张应用表，放在功能的 `model.entity`。HTTP 入参和出参使用 `XxxReqVO`、`XxxRespVO`，跨模块传输使用 DTO。复杂业务计算或内部查询条件可按需引入 BO、Query，简单 CRUD 不要求逐层创建同构对象。
-- 对照[应用表设计](../database/AGENTS.md#应用表设计)核对表名、主键、列名、类型、长度、精度、可空性和默认值。普通自增主键用 `Long id`。枚举和集合明确存储格式、类型处理器与读写转换。数据库生成列不参与应用写入。
+- 对照[应用表设计](../database/AGENTS.md#应用表设计)核对表名、主键、列名、类型、长度、精度、可空性和默认值。应用实体的主键与业务列同名转驼峰，例如 `@TableId(value = "user_id", type = IdType.ASSIGN_ID)` 配合 `Long userId`。创建时忽略请求主键，更新时使用原值。接口保留 `id`，Hutool 和 Jackson 分别用 `@Alias("id")`、`@JsonProperty("id")`，MapStruct 显式映射。枚举和集合明确存储格式、类型处理器与读写转换。数据库生成列不参与应用写入。
 - [BaseDO](ruoyi-framework/ruoyi-spring-boot-starter-mybatis/src/main/java/com/ruoyi/framework/mybatis/core/dataobject/BaseDO.java) 已包含创建、更新审计字段和 `@TableLogic deleted`。[TenantBaseDO](ruoyi-framework/ruoyi-spring-boot-starter-biz-tenant/src/main/java/com/ruoyi/framework/tenant/core/db/TenantBaseDO.java) 另含 `Long tenantId`。子类不重复声明继承字段。审计人使用稳定的字符串标识，核对服务端自动填充与无登录用户场景，不从请求复制审计、删除或租户字段。
 - 常规租户实体继承 `TenantBaseDO`，禁止叠加 `@TenantIgnore`。平台实体继承 `BaseDO`，明确标记 `@TenantIgnore`，登记在[平台表清单](../database/AGENTS.md#租户归属)和架构检查中。租户字段禁止从 VO、DTO 复制或通过普通更新转移。
 - 登录后核对凭证租户与请求租户，拒绝不一致和保留编号。平台专用入口使用 `@PlatformOnly` 并保留功能权限。平台和普通租户共用入口时，服务层按当前身份限制可操作的资源和范围。切换租户要同时校验平台身份、访问权限和目标有效性，退出或抛错后还原上下文。租户内仍需校验部门、用户及资源权限。

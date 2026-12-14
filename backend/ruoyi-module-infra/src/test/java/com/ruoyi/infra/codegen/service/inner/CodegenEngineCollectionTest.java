@@ -455,7 +455,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     public void testExecute_runtime_h2(CodegenVOTypeEnum voType) throws Exception {
         codegenProperties.setVoType(voType.getType()).setImportEnable(true);
         codegenEngine.initGlobalBindingMap();
-        CodegenTableDO table = new CodegenTableDO().setId(1L).setScene(CodegenSceneEnum.ADMIN.getScene())
+        CodegenTableDO table = new CodegenTableDO().setCodegenTableId(1L).setScene(CodegenSceneEnum.ADMIN.getScene())
                 .setTableName("infra_codegen_collection").setTableComment("代码生成集合字段测试表")
                 .setModuleName("infra").setBusinessName("collectiontest")
                 .setClassName("InfraCodegenCollection").setClassComment("集合字段测试").setAuthor("芋道源码")

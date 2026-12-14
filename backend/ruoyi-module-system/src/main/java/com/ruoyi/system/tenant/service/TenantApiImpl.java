@@ -76,7 +76,7 @@ public class TenantApiImpl implements TenantCommonApi {
         if (tenants.size() != 1 || !TenantDO.PACKAGE_ID_SYSTEM.equals(tenants.get(0).getPackageId())) {
             throw new IllegalStateException("单租户模式要求数据库中仅有一个系统租户，请核对 ruoyi.tenant.enable");
         }
-        Long id = tenants.get(0).getId();
+        Long id = tenants.get(0).getTenantId();
         tenantService.validTenant(id);
         return id;
     }

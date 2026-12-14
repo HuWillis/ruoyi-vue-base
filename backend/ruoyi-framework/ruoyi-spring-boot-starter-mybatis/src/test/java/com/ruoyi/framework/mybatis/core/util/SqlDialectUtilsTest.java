@@ -1215,22 +1215,22 @@ public class SqlDialectUtilsTest {
     public void testDeleteBatchByLessThan() {
         // 原有语句保持不变
         assertEquals("DELETE FROM infra_job_log WHERE create_time < #{createTime} LIMIT #{limit}",
-                SqlDialectUtils.deleteBatchByLessThan(Dialect.ORIGINAL, "infra_job_log", "create_time", "createTime", "limit"));
-        assertEquals("DELETE FROM infra_job_log WHERE id IN (SELECT id FROM infra_job_log"
+                SqlDialectUtils.deleteBatchByLessThan(Dialect.ORIGINAL, "infra_job_log", "job_log_id", "create_time", "createTime", "limit"));
+        assertEquals("DELETE FROM infra_job_log WHERE job_log_id IN (SELECT job_log_id FROM infra_job_log"
                         + " WHERE create_time < #{createTime} LIMIT #{limit})",
-                SqlDialectUtils.deleteBatchByLessThan(Dialect.POSTGRESQL, "infra_job_log", "create_time", "createTime", "limit"));
+                SqlDialectUtils.deleteBatchByLessThan(Dialect.POSTGRESQL, "infra_job_log", "job_log_id", "create_time", "createTime", "limit"));
         assertEquals("DELETE FROM system_oauth2_access_token WHERE expires_time < #{expiresTime} AND ROWNUM <= #{limit}",
-                SqlDialectUtils.deleteBatchByLessThan(Dialect.ORACLE, "system_oauth2_access_token", "expires_time", "expiresTime", "limit"));
-        assertEquals("DELETE FROM system_oauth2_access_token WHERE id IN (SELECT TOP (#{limit}) id FROM system_oauth2_access_token"
+                SqlDialectUtils.deleteBatchByLessThan(Dialect.ORACLE, "system_oauth2_access_token", "oauth2_access_token_id", "expires_time", "expiresTime", "limit"));
+        assertEquals("DELETE FROM system_oauth2_access_token WHERE oauth2_access_token_id IN (SELECT TOP (#{limit}) oauth2_access_token_id FROM system_oauth2_access_token"
                         + " WHERE expires_time < #{expiresTime})",
-                SqlDialectUtils.deleteBatchByLessThan(Dialect.SQLSERVER, "system_oauth2_access_token", "expires_time", "expiresTime", "limit"));
+                SqlDialectUtils.deleteBatchByLessThan(Dialect.SQLSERVER, "system_oauth2_access_token", "oauth2_access_token_id", "expires_time", "expiresTime", "limit"));
         // 达梦：原有语句
         assertEquals("DELETE FROM infra_job_log WHERE create_time < #{createTime} LIMIT #{limit}",
-                SqlDialectUtils.deleteBatchByLessThan(Dialect.DM, "infra_job_log", "create_time", "createTime", "limit"));
+                SqlDialectUtils.deleteBatchByLessThan(Dialect.DM, "infra_job_log", "job_log_id", "create_time", "createTime", "limit"));
         // 神通：DELETE ... LIMIT 报语法错误，与 PostgreSQL 一致按主键 id 的子查询选出一批
-        assertEquals("DELETE FROM infra_job_log WHERE id IN (SELECT id FROM infra_job_log"
+        assertEquals("DELETE FROM infra_job_log WHERE job_log_id IN (SELECT job_log_id FROM infra_job_log"
                         + " WHERE create_time < #{createTime} LIMIT #{limit})",
-                SqlDialectUtils.deleteBatchByLessThan(Dialect.OSCAR, "infra_job_log", "create_time", "createTime", "limit"));
+                SqlDialectUtils.deleteBatchByLessThan(Dialect.OSCAR, "infra_job_log", "job_log_id", "create_time", "createTime", "limit"));
     }
 
     /**
@@ -1242,13 +1242,15 @@ public class SqlDialectUtilsTest {
     public void testDeleteBatchByLessThan_invalidName() {
         for (Dialect dialect : Dialect.values()) {
             assertThrows(IllegalArgumentException.class, () -> SqlDialectUtils.deleteBatchByLessThan(dialect,
-                    "infra_job_log; DROP TABLE t", "create_time", "createTime", "limit"));
+                    "infra_job_log", "tenant", "create_time", "createTime", "limit"));
             assertThrows(IllegalArgumentException.class, () -> SqlDialectUtils.deleteBatchByLessThan(dialect,
-                    "infra_job_log", "create_time) OR (1=1", "createTime", "limit"));
+                    "infra_job_log; DROP TABLE t", "job_log_id", "create_time", "createTime", "limit"));
             assertThrows(IllegalArgumentException.class, () -> SqlDialectUtils.deleteBatchByLessThan(dialect,
-                    "infra_job_log", "create_time", "createTime} OR 1=1 OR #{a", "limit"));
+                    "infra_job_log", "job_log_id", "create_time) OR (1=1", "createTime", "limit"));
             assertThrows(IllegalArgumentException.class, () -> SqlDialectUtils.deleteBatchByLessThan(dialect,
-                    "infra_job_log", "create_time", "createTime", null));
+                    "infra_job_log", "job_log_id", "create_time", "createTime} OR 1=1 OR #{a", "limit"));
+            assertThrows(IllegalArgumentException.class, () -> SqlDialectUtils.deleteBatchByLessThan(dialect,
+                    "infra_job_log", "job_log_id", "create_time", "createTime", null));
         }
     }
 
@@ -1263,7 +1265,7 @@ public class SqlDialectUtilsTest {
     @Test
     public void testLimitAndDelete_parsedByJSqlParser() throws Exception {
         for (Dialect dialect : Dialect.values()) {
-            String deleteSql = SqlDialectUtils.deleteBatchByLessThan(dialect, "infra_job_log", "create_time", "createTime", "limit");
+            String deleteSql = SqlDialectUtils.deleteBatchByLessThan(dialect, "infra_job_log", "job_log_id", "create_time", "createTime", "limit");
             assertNotNull(CCJSqlParserUtil.parse(bind(deleteSql)), dialect + " " + deleteSql);
 
             String orderedSql = "SELECT user_id AS userId, COUNT(*) AS messageCount FROM im_private_message"
@@ -2323,7 +2325,7 @@ public class SqlDialectUtilsTest {
                         SqlDialectUtils.customerDealCycle("customer.create_time", "contract.order_date"),
                         SqlDialectUtils.findInSetColumn("cc.id", "cfur.contact_ids"),
                         SqlDialectUtils.limitRows(10, true), SqlDialectUtils.limitParam("limit", false),
-                        SqlDialectUtils.deleteBatchByLessThan("infra_job_log", "create_time", "createTime", "limit"),
+                        SqlDialectUtils.deleteBatchByLessThan("infra_job_log", "job_log_id", "create_time", "createTime", "limit"),
                         SqlDialectUtils.fromDual());
                 List<String> expected = List.of(SqlDialectUtils.formatDate(Dialect.POSTGRESQL, "t.create_time"),
                         SqlDialectUtils.formatYearMonth(Dialect.POSTGRESQL, "t.create_time"),
@@ -2337,7 +2339,7 @@ public class SqlDialectUtilsTest {
                         SqlDialectUtils.customerDealCycle(Dialect.POSTGRESQL, "customer.create_time", "contract.order_date"),
                         SqlDialectUtils.findInSetColumn(Dialect.POSTGRESQL, "cc.id", "cfur.contact_ids"),
                         "LIMIT 10", "LIMIT #{limit}",
-                        SqlDialectUtils.deleteBatchByLessThan(Dialect.POSTGRESQL, "infra_job_log", "create_time", "createTime", "limit"),
+                        SqlDialectUtils.deleteBatchByLessThan(Dialect.POSTGRESQL, "infra_job_log", "job_log_id", "create_time", "createTime", "limit"),
                         "");
                 assertEquals(expected, fragments, name);
                 for (String fragment : fragments) {
@@ -2593,8 +2595,8 @@ public class SqlDialectUtilsTest {
                 assertFalse(oscarUnsupported.matcher(fragment).find(), fragment);
             }
             // DELETE 不支持 LIMIT：LIMIT 只出现在子查询中；SELECT 的 LIMIT 保持原有
-            assertEquals(SqlDialectUtils.deleteBatchByLessThan(Dialect.POSTGRESQL, "infra_job_log", "create_time", "createTime", "limit"),
-                    SqlDialectUtils.deleteBatchByLessThan("infra_job_log", "create_time", "createTime", "limit"));
+            assertEquals(SqlDialectUtils.deleteBatchByLessThan(Dialect.POSTGRESQL, "infra_job_log", "job_log_id", "create_time", "createTime", "limit"),
+                    SqlDialectUtils.deleteBatchByLessThan("infra_job_log", "job_log_id", "create_time", "createTime", "limit"));
             assertEquals("LIMIT #{limit}", SqlDialectUtils.limitParam("limit", true));
             assertEquals(SqlDialectUtils.dateDecayScore(DbType.OSCAR, "t.publish_time"), SqlDialectUtils.dateDecayScore("t.publish_time"));
             assertEquals(SqlDialectUtils.setMillisVersion(DbType.OSCAR, "live_update_time"),
@@ -2647,20 +2649,20 @@ public class SqlDialectUtilsTest {
         mockDynamicRoutingDataSource(Map.of("master", postgresql, "sqlserver", sqlServer, "mysql", mysql, "oracle", oracle));
         // 与 @Delete 注解相同
         SqlSource sqlSource = new XMLLanguageDriver().createSqlSource(new Configuration(),
-                P + "deleteBatchByLessThan('infra_job_log', 'create_time', 'createTime', 'limit')}", Map.class);
+                P + "deleteBatchByLessThan('infra_job_log', 'job_log_id', 'create_time', 'createTime', 'limit')}", Map.class);
         Map<String, Object> params = new HashMap<>();
         params.put("createTime", LocalDateTime.of(2026, 1, 1, 0, 0));
         params.put("limit", 100);
 
         // 主库：PostgreSQL
         BoundSql boundSql = sqlSource.getBoundSql(params);
-        assertEquals("DELETE FROM infra_job_log WHERE id IN (SELECT id FROM infra_job_log WHERE create_time < ? LIMIT ?)",
+        assertEquals("DELETE FROM infra_job_log WHERE job_log_id IN (SELECT job_log_id FROM infra_job_log WHERE create_time < ? LIMIT ?)",
                 normalize(boundSql.getSql()));
         assertParameters(boundSql, "createTime", "limit");
 
         DynamicDataSourceContextHolder.push("sqlserver");
         boundSql = sqlSource.getBoundSql(params);
-        assertEquals("DELETE FROM infra_job_log WHERE id IN (SELECT TOP (?) id FROM infra_job_log WHERE create_time < ?)",
+        assertEquals("DELETE FROM infra_job_log WHERE job_log_id IN (SELECT TOP (?) job_log_id FROM infra_job_log WHERE create_time < ?)",
                 normalize(boundSql.getSql()));
         assertParameters(boundSql, "limit", "createTime");
 

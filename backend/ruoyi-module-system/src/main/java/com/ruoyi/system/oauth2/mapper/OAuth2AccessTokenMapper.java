@@ -59,7 +59,7 @@ public interface OAuth2AccessTokenMapper extends BaseMapperX<OAuth2AccessTokenDO
                 .eqIfPresent(OAuth2AccessTokenDO::getUserType, reqVO.getUserType())
                 .likeIfPresent(OAuth2AccessTokenDO::getClientId, reqVO.getClientId())
                 .gt(OAuth2AccessTokenDO::getExpiresTime, LocalDateTime.now())
-                .orderByDesc(OAuth2AccessTokenDO::getId));
+                .orderByDesc(OAuth2AccessTokenDO::getOauth2AccessTokenId));
     }
 
     /**
@@ -85,7 +85,7 @@ public interface OAuth2AccessTokenMapper extends BaseMapperX<OAuth2AccessTokenDO
      */
     default List<OAuth2AccessTokenDO> selectListByUserIdsAndUserType(Collection<Long> userIds, Integer userType) {
         return selectList(new LambdaQueryWrapperX<OAuth2AccessTokenDO>()
-                .select(OAuth2AccessTokenDO::getId, OAuth2AccessTokenDO::getAccessToken, OAuth2AccessTokenDO::getRefreshToken)
+                .select(OAuth2AccessTokenDO::getOauth2AccessTokenId, OAuth2AccessTokenDO::getAccessToken, OAuth2AccessTokenDO::getRefreshToken)
                 .in(OAuth2AccessTokenDO::getUserId, userIds)
                 .eq(OAuth2AccessTokenDO::getUserType, userType));
     }
@@ -98,7 +98,7 @@ public interface OAuth2AccessTokenMapper extends BaseMapperX<OAuth2AccessTokenDO
      * @return 删除条数
      * @since 1.0.0
      */
-    @Delete("${@com.ruoyi.framework.mybatis.core.util.SqlDialectUtils@deleteBatchByLessThan('system_oauth2_access_token', 'expires_time', 'expiresTime', 'limit')}")
+    @Delete("${@com.ruoyi.framework.mybatis.core.util.SqlDialectUtils@deleteBatchByLessThan('system_oauth2_access_token', 'oauth2_access_token_id', 'expires_time', 'expiresTime', 'limit')}")
     Integer deleteByExpiresTimeLt(@Param("expiresTime") LocalDateTime expiresTime, @Param("limit") Integer limit);
 
 }

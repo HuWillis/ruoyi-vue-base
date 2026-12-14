@@ -35,7 +35,7 @@ public interface ${subTable.className}Mapper extends BaseMapperX<${subTable.clas
     default PageResult<${subTable.className}DO> selectPage(PageParam reqVO, ${subJoinColumn.javaType} ${subJoinColumn.javaField}) {
         return selectPage(reqVO, new LambdaQueryWrapperX<${subTable.className}DO>()
             .eq(${subTable.className}DO::get${SubJoinColumnName}, ${subJoinColumn.javaField})
-            .orderByDesc(${subTable.className}DO::getId));## 大多数情况下，id 倒序
+            .orderByDesc(${subTable.className}DO::get${codegenHelper.keySuffix($subPrimaryColumns.get($subIndex))}));## 大多数情况下，id 倒序
 
     }
 ## 主表与子表是一对一时 

@@ -125,7 +125,7 @@ public class MailSendServiceImpl implements MailSendService {
         // 发送 MQ 消息，异步执行发送短信
         if (isSend) {
             mailProducer.sendMailSendMessage(sendLogId, toMailSet, ccMailSet, bccMailSet,
-                    account.getId(), template.getNickname(), title, content, attachments);
+                    account.getMailAccountId(), template.getNickname(), title, content, attachments);
         }
         return sendLogId;
     }

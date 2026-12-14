@@ -275,7 +275,7 @@ const openDetail = (data: ApiErrorLogApi.ApiErrorLogVO) => {
  * @param processStatus - 处理状态
  * @since 1.0.0
  */
-const handleProcess = async (id: number, processStatus: number) => {
+const handleProcess = async (id: EntityId, processStatus: number) => {
   try {
     // 操作的二次确认
     const type = processStatus === InfraApiErrorLogProcessStatusEnum.DONE ? '已处理' : '已忽略'

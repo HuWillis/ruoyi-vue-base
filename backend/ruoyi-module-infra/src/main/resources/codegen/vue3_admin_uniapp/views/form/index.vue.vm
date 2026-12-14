@@ -28,7 +28,7 @@
 #set ($dictMethod = "getBoolDictOptions")
 #end
 ## 树表的父级选择
-#if ($table.templateType == 2 && $column.id == $treeParentColumn.id)
+#if ($table.templateType == 2 && $column.codegenColumnId == $treeParentColumn.codegenColumnId)
           <yd-tree-select
             v-model="formData.${javaField}"
             :data="treeData"
@@ -208,7 +208,7 @@
             </wd-button>
           </view>
 #foreach ($column in $subColumns)
-#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.id != $subJoinColumn.id)
+#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.codegenColumnId != $subJoinColumn.codegenColumnId)
 #set ($javaType = $column.javaType.toLowerCase())
 #set ($dictMethod = "getDictOptions")
 #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
@@ -338,7 +338,7 @@
         </view>
         <view v-else class="rounded-12rpx bg-white p-24rpx shadow-sm">
 #foreach ($column in $subColumns)
-#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.id != $subJoinColumn.id)
+#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.codegenColumnId != $subJoinColumn.codegenColumnId)
 #set ($javaType = $column.javaType.toLowerCase())
 #set ($dictMethod = "getDictOptions")
 #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
@@ -666,7 +666,7 @@ const formData = ref<Partial<${simpleClassName}>>({
 #set ($optional = $column.nullable || $column.primaryKey || $javaFieldLower == "createtime" || $javaFieldLower == "updatetime")
 #if ($column.primaryKey)
   ${column.javaField}: undefined,
-#elseif($table.templateType == 2 && $column.id == $treeParentColumn.id)
+#elseif($table.templateType == 2 && $column.codegenColumnId == $treeParentColumn.codegenColumnId)
   ${column.javaField}: props.${column.javaField} ?? 0,
 #elseif($codegenHelper.isCollection($column))
   ${column.javaField}: [],
@@ -739,7 +739,7 @@ const treeData = ref<${simpleClassName}[]>([]) // 父级树形选项
 function add${subClassNameVar.substring(0,1).toUpperCase()}${subClassNameVar.substring(1)}() {
   ${subClassNameVar}s.value.push({
 #foreach ($column in $subColumns)
-#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.id != $subJoinColumn.id)
+#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.codegenColumnId != $subJoinColumn.codegenColumnId)
 #set ($javaType = $column.javaType.toLowerCase())
 #if($codegenHelper.isCollection($column))
     ${column.javaField}: [],
@@ -763,7 +763,7 @@ function remove${subClassNameVar.substring(0,1).toUpperCase()}${subClassNameVar.
 function add${subClassNameVar.substring(0,1).toUpperCase()}${subClassNameVar.substring(1)}() {
   ${subClassNameVar}.value = {
 #foreach ($column in $subColumns)
-#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.id != $subJoinColumn.id)
+#if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.codegenColumnId != $subJoinColumn.codegenColumnId)
 #set ($javaType = $column.javaType.toLowerCase())
 #if($codegenHelper.isCollection($column))
     ${column.javaField}: [],
@@ -800,7 +800,7 @@ function validateSubTables() {
 #foreach ($column in $subColumns)
 #set ($javaFieldLower = $column.javaField.toLowerCase())
 #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !$column.primaryKey
-          && $column.id != $subJoinColumn.id && $javaFieldLower != "createtime" && $javaFieldLower != "updatetime")
+          && $column.codegenColumnId != $subJoinColumn.codegenColumnId && $javaFieldLower != "createtime" && $javaFieldLower != "updatetime")
     if (isEmptySubValue(item.${column.javaField})) {
       toast.warning(`${subTable.classComment}第#[[${]]#index + 1#[[}]]#项的${column.columnComment}不能为空`)
       return false
@@ -813,7 +813,7 @@ function validateSubTables() {
 #foreach ($column in $subColumns)
 #set ($javaFieldLower = $column.javaField.toLowerCase())
 #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !$column.primaryKey
-          && $column.id != $subJoinColumn.id && $javaFieldLower != "createtime" && $javaFieldLower != "updatetime")
+          && $column.codegenColumnId != $subJoinColumn.codegenColumnId && $javaFieldLower != "createtime" && $javaFieldLower != "updatetime")
     if (isEmptySubValue(${subClassNameVar}.value.${column.javaField})) {
       toast.warning('${subTable.classComment}的${column.columnComment}不能为空')
       return false

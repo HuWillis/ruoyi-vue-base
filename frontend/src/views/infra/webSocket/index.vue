@@ -425,7 +425,7 @@ const sendText = ref('') // 发送内容
  *
  * @since 1.0.0
  */
-const sendUserId = ref<number>()
+const sendUserId = ref<EntityId>()
 /**
  * 构造内嵌页面配置。
  *

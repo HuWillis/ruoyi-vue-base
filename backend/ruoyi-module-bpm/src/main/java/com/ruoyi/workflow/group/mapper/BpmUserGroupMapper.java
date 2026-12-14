@@ -30,7 +30,7 @@ public interface BpmUserGroupMapper extends BaseMapperX<BpmUserGroupDO> {
                 .likeIfPresent(BpmUserGroupDO::getName, reqVO.getName())
                 .eqIfPresent(BpmUserGroupDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(BpmUserGroupDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(BpmUserGroupDO::getId));
+                .orderByDesc(BpmUserGroupDO::getUserGroupId));
     }
 
     /**

@@ -12,7 +12,7 @@ export interface RoleVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -54,7 +54,7 @@ export interface RoleVO {
    *
    * @since 1.0.0
    */
-  dataScopeDeptIds: number[]
+  dataScopeDeptIds: EntityId[]
   /**
    * 创建时间。
    *
@@ -91,7 +91,7 @@ export const getSimpleRoleList = async (): Promise<RoleVO[]> => {
  * @returns 请求成功后返回角色详情
  * @since 1.0.0
  */
-export const getRole = async (id: number) => {
+export const getRole = async (id: EntityId) => {
   return await request.get({ url: '/system/role/get?id=' + id })
 }
 
@@ -124,7 +124,7 @@ export const updateRole = async (data: RoleVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteRole = async (id: number) => {
+export const deleteRole = async (id: EntityId) => {
   return await request.delete({ url: '/system/role/delete?id=' + id })
 }
 
@@ -135,7 +135,7 @@ export const deleteRole = async (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteRoleList = async (ids: number[]) => {
+export const deleteRoleList = async (ids: EntityId[]) => {
   return await request.delete({ url: '/system/role/delete-list', params: { ids: ids.join(',') } })
 }
 

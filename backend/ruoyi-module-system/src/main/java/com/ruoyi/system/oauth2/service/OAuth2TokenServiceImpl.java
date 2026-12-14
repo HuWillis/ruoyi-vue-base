@@ -150,7 +150,7 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         // 已过期的情况下，删除刷新令牌及其访问令牌
         if (DateUtils.isExpired(refreshTokenDO.getExpiresTime())) {
             removeAccessTokenListByRefreshToken(refreshToken, null);
-            oauth2RefreshTokenMapper.deleteById(refreshTokenDO.getId());
+            oauth2RefreshTokenMapper.deleteById(refreshTokenDO.getOauth2RefreshTokenId());
             throw exception0(GlobalErrorCodeConstants.UNAUTHORIZED.getCode(), "刷新令牌已过期");
         }
 
@@ -246,7 +246,7 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         }
         accessTokens.forEach(accessToken -> {
             // 删除访问令牌
-            oauth2AccessTokenMapper.deleteById(accessToken.getId());
+            oauth2AccessTokenMapper.deleteById(accessToken.getOauth2AccessTokenId());
             oauth2AccessTokenRedisDAO.delete(accessToken.getAccessToken());
             // 删除刷新令牌
             oauth2RefreshTokenMapper.deleteByRefreshToken(accessToken.getRefreshToken());
@@ -274,10 +274,10 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
             List<OAuth2RefreshTokenDO> refreshTokens = oauth2RefreshTokenMapper.selectListByUserIdsAndUserType(batchIds, userType);
             List<OAuth2AccessTokenDO> accessTokens = oauth2AccessTokenMapper.selectListByUserIdsAndUserType(batchIds, userType);
             // 1.2 按查到的主键删除，避免无索引的用户条件扩大写锁范围
-            CollUtil.split(convertList(codes, OAuth2CodeDO::getId), REMOVE_ADMIN_USER_TOKENS_BATCH_SIZE)
+            CollUtil.split(convertList(codes, OAuth2CodeDO::getOauth2CodeId), REMOVE_ADMIN_USER_TOKENS_BATCH_SIZE)
                     .forEach(oauth2CodeMapper::deleteByIds);
             deleteAccessTokens(accessTokens);
-            CollUtil.split(convertList(refreshTokens, OAuth2RefreshTokenDO::getId), REMOVE_ADMIN_USER_TOKENS_BATCH_SIZE)
+            CollUtil.split(convertList(refreshTokens, OAuth2RefreshTokenDO::getOauth2RefreshTokenId), REMOVE_ADMIN_USER_TOKENS_BATCH_SIZE)
                     .forEach(oauth2RefreshTokenMapper::deleteByIds);
             // 1.3 收集对应的 Redis key。刷新令牌也可能作为访问令牌被缓存
             tokens.addAll(convertSet(accessTokens, OAuth2AccessTokenDO::getAccessToken));
@@ -384,7 +384,7 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
      */
     private void removeAccessTokenListByRefreshToken(String refreshToken, OAuth2AccessTokenDO accessTokenDO) {
         List<OAuth2AccessTokenDO> accessTokenDOs = new ArrayList<>(oauth2AccessTokenMapper.selectListByRefreshToken(refreshToken));
-        if (accessTokenDO != null && accessTokenDOs.stream().noneMatch(token -> token.getId().equals(accessTokenDO.getId()))) {
+        if (accessTokenDO != null && accessTokenDOs.stream().noneMatch(token -> token.getOauth2AccessTokenId().equals(accessTokenDO.getOauth2AccessTokenId()))) {
             accessTokenDOs.add(accessTokenDO);
         }
         if (CollUtil.isEmpty(accessTokenDOs)) {
@@ -402,7 +402,7 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
      */
     private void deleteAccessTokens(List<OAuth2AccessTokenDO> accessTokens) {
         // 撤权、登出和过期刷新都先按主键顺序删除访问令牌，再删除刷新令牌
-        accessTokens.stream().map(OAuth2AccessTokenDO::getId).sorted().forEach(oauth2AccessTokenMapper::deleteById);
+        accessTokens.stream().map(OAuth2AccessTokenDO::getOauth2AccessTokenId).sorted().forEach(oauth2AccessTokenMapper::deleteById);
     }
 
     /**

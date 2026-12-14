@@ -29,7 +29,7 @@ defineProps<{
    *
    * @since 1.0.0
    */
-  modelFormId?: number
+  modelFormId?: EntityId
   /**
    * 模型表单类型。
    *
@@ -41,13 +41,13 @@ defineProps<{
    *
    * @since 1.0.0
    */
-  startUserIds?: number[]
+  startUserIds?: EntityId[]
   /**
    * 可发起部门编号数组。
    *
    * @since 1.0.0
    */
-  startDeptIds?: number[]
+  startDeptIds?: EntityId[]
 }>()
 
 /**

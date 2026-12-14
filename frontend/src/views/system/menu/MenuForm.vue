@@ -183,7 +183,7 @@ const formData = ref({
   permission: '',
   type: SystemMenuTypeEnum.DIR,
   sort: Number(undefined),
-  parentId: 0,
+  parentId: 0 as EntityId,
   path: '',
   icon: '',
   component: '',
@@ -220,12 +220,12 @@ const formRef = ref()
  * @param parentId - 上级节点编号
  * @since 1.0.0
  */
-const open = async (type: string, id?: number, parentId?: number) => {
+const open = async (type: string, id?: EntityId, parentId?: EntityId) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
-  presentationOnly.value = !props.platform && id !== undefined && id < MenuApi.TENANT_MENU_START
+  presentationOnly.value = !props.platform && id !== undefined
   if (parentId) {
     formData.value.parentId = parentId
   }
@@ -233,7 +233,9 @@ const open = async (type: string, id?: number, parentId?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await MenuApi.getMenu(id)
+      const menu = await MenuApi.getMenu(id)
+      presentationOnly.value = !props.platform && !menu.tenantNavigation
+      formData.value = menu
     } finally {
       formLoading.value = false
     }
@@ -326,7 +328,7 @@ const resetForm = () => {
     permission: '',
     type: SystemMenuTypeEnum.DIR,
     sort: Number(undefined),
-    parentId: 0,
+    parentId: 0 as EntityId,
     path: '',
     icon: '',
     component: '',

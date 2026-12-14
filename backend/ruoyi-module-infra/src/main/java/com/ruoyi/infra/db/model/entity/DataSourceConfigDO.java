@@ -1,9 +1,12 @@
 package com.ruoyi.infra.db.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.EqualsAndHashCode;
 import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.framework.mybatis.core.type.EncryptTypeHandler;
-import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -15,7 +18,6 @@ import lombok.Data;
  * @since 1.0.0
  */
 @TableName(value = "infra_data_source_config", autoResultMap = true)
-@KeySequence("infra_data_source_config_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class DataSourceConfigDO extends TenantBaseDO {
@@ -32,7 +34,10 @@ public class DataSourceConfigDO extends TenantBaseDO {
      *
      * @since 1.0.0
      */
-    private Long id;
+    @TableId(value = "data_source_config_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long dataSourceConfigId;
     /**
      * 连接名。
      *

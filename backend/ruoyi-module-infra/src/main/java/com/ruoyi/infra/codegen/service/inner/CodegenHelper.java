@@ -3,6 +3,8 @@ package com.ruoyi.infra.codegen.service.inner;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.ruoyi.common.util.object.BeanUtils;
 import com.ruoyi.framework.excel.core.convert.JsonConvert;
 import com.ruoyi.framework.excel.core.convert.MultiDictConvert;
 import com.ruoyi.infra.codegen.model.entity.CodegenColumnDO;
@@ -48,6 +50,62 @@ public class CodegenHelper {
      * @since 1.0.0
      */
     public static final String EXCEL_SCENE_IMPORT = "import";
+
+    /**
+     * 业务主键在实体中使用业务名，接口统一暴露为 id。
+     *
+     * @param column 生成字段
+     * @return 是否为业务命名的雪花主键
+     * @since 1.0.0
+     */
+    public static boolean isSnowflakeKey(CodegenColumnDO column) {
+        return column != null && Boolean.TRUE.equals(column.getPrimaryKey())
+                && "Long".equals(column.getJavaType()) && StrUtil.endWithIgnoreCase(column.getColumnName(), "_id");
+    }
+
+    /**
+     * 保留实体元数据，单独为接口和表单准备通用主键名。
+     *
+     * @param columns 原始列
+     * @return 使用接口字段名的列
+     * @since 1.0.0
+     */
+    static List<CodegenColumnDO> apiColumns(List<CodegenColumnDO> columns) {
+        return columns.stream().map(column -> isSnowflakeKey(column)
+                ? BeanUtils.toBean(column, CodegenColumnDO.class).setJavaField("id") : column).toList();
+    }
+
+    /**
+     * 获取持久化对象的主键访问器后缀。
+     *
+     * @param column 主键字段
+     * @return 首字母大写的属性名
+     * @since 1.0.0
+     */
+    public String keySuffix(CodegenColumnDO column) {
+        return StrUtil.upperFirst(keyField(column));
+    }
+
+    /**
+     * 获取实体的业务主键名。
+     *
+     * @param column 主键字段
+     * @return 实体属性名
+     * @since 1.0.0
+     */
+    public String keyField(CodegenColumnDO column) {
+        return isSnowflakeKey(column) ? StrUtil.toCamelCase(column.getColumnName()) : "id";
+    }
+
+    /**
+     * 为 MySQL 菜单安装脚本分配主键，与应用写入共用生成器。
+     *
+     * @return 新菜单编号
+     * @since 1.0.0
+     */
+    public long nextMenuId() {
+        return IdWorker.getId();
+    }
 
     // ==================== 集合字段：判断 ====================
 

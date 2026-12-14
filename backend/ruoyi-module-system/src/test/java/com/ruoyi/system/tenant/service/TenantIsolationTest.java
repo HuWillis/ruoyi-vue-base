@@ -101,20 +101,20 @@ class TenantIsolationTest extends BaseDbUnitTest {
         });
         TenantUtils.execute(12L, () -> posts.insert(other));
         TenantUtils.execute(11L, () -> {
-            assertEquals(11L, posts.selectById(first.getId()).getTenantId());
-            assertNull(posts.selectById(other.getId()));
-            assertEquals(1, posts.selectByIds(List.of(first.getId(), other.getId())).size());
-            assertEquals(0, posts.updateById(new UserPostDO().setId(other.getId()).setPostId(9L)));
-            UserPostDO change = new UserPostDO().setId(first.getId()).setPostId(10L);
+            assertEquals(11L, posts.selectById(first.getUserPostId()).getTenantId());
+            assertNull(posts.selectById(other.getUserPostId()));
+            assertEquals(1, posts.selectByIds(List.of(first.getUserPostId(), other.getUserPostId())).size());
+            assertEquals(0, posts.updateById(new UserPostDO().setUserPostId(other.getUserPostId()).setPostId(9L)));
+            UserPostDO change = new UserPostDO().setUserPostId(first.getUserPostId()).setPostId(10L);
             change.setTenantId(12L);
             assertEquals(1, posts.updateById(change));
-            assertEquals(11L, posts.selectById(first.getId()).getTenantId());
+            assertEquals(11L, posts.selectById(first.getUserPostId()).getTenantId());
             posts.deleteByUserId(7L);
             assertTrue(posts.selectListByUserId(7L).isEmpty());
         });
         TenantUtils.execute(12L, () -> {
             assertEquals(1, posts.selectListByUserId(7L).size());
-            assertEquals(8L, posts.selectById(other.getId()).getPostId());
+            assertEquals(8L, posts.selectById(other.getUserPostId()).getPostId());
         });
     }
 

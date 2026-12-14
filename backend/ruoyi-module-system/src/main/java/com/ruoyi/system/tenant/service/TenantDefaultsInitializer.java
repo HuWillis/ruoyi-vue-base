@@ -48,9 +48,9 @@ public class TenantDefaultsInitializer {
      * @since 1.0.0
      */
     public void initialize() {
-        copy(dictTypes, row -> row.setId(null));
-        copy(dictData, row -> row.setId(null));
-        copy(notifications, row -> row.setId(null));
+        copy(dictTypes, row -> row.setDictTypeId(null));
+        copy(dictData, row -> row.setDictDataId(null));
+        copy(notifications, row -> row.setNotifyTemplateId(null));
     }
 
     /**

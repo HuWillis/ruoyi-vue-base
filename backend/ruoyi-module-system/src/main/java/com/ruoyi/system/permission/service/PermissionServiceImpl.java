@@ -129,7 +129,7 @@ public class PermissionServiceImpl implements PermissionService {
         }
 
         // 情况二：如果是超管，也说明有权限
-        return roleService.hasAnySuperAdmin(convertSet(roles, RoleDO::getId));
+        return roleService.hasAnySuperAdmin(convertSet(roles, RoleDO::getRoleId));
     }
 
     /**
@@ -148,7 +148,7 @@ public class PermissionServiceImpl implements PermissionService {
         }
 
         // 判断是否有权限
-        Set<Long> roleIds = convertSet(roles, RoleDO::getId);
+        Set<Long> roleIds = convertSet(roles, RoleDO::getRoleId);
         for (Long menuId : menuIds) {
             // 获得拥有该菜单的角色编号集合
             Set<Long> menuRoleIds = getSelf().getMenuRoleIdListByMenuIdFromCache(menuId);
@@ -159,7 +159,7 @@ public class PermissionServiceImpl implements PermissionService {
                     return true;
                 }
                 List<MenuDO> allowed = menuService.filterDisableMenus(menuService.getMenuListByTenant(new MenuListReqVO()));
-                if (allowed.stream().anyMatch(menu -> menu.getId().equals(menuId)
+                if (allowed.stream().anyMatch(menu -> menu.getMenuId().equals(menuId)
                         && permission.equals(menu.getPermission()))) {
                     return true;
                 }
@@ -213,7 +213,7 @@ public class PermissionServiceImpl implements PermissionService {
         Set<Long> menuIdList = CollUtil.emptyIfNull(menuIds);
         Set<Long> dbMenuIds = convertSet(roleMenuMapper.selectListByRoleId(roleId), RoleMenuDO::getMenuId);
         if (!tenantEnabled || !menuIdList.isEmpty()) {
-            Set<Long> allowed = convertSet(menuService.getMenuListByTenant(new MenuListReqVO()), MenuDO::getId);
+            Set<Long> allowed = convertSet(menuService.getMenuListByTenant(new MenuListReqVO()), MenuDO::getMenuId);
             if (!allowed.containsAll(menuIdList)) {
                 throw exception(MENU_NOT_EXISTS);
             }
@@ -283,7 +283,7 @@ public class PermissionServiceImpl implements PermissionService {
 
         // 如果是管理员的情况下，获取全部菜单编号
         if (roleService.hasAnySuperAdmin(roleIds)) {
-            return convertSet(menuService.getMenuList(), MenuDO::getId);
+            return convertSet(menuService.getMenuList(), MenuDO::getMenuId);
         }
         // 如果是非管理员的情况下，获得拥有的菜单编号
         return convertSet(roleMenuMapper.selectListByRoleId(roleIds), RoleMenuDO::getMenuId);

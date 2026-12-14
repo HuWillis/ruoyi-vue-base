@@ -47,7 +47,7 @@ const formLoading = ref(false)
  * @since 1.0.0
  */
 const formData = ref({
-  id: -1,
+  id: -1 as EntityId,
   nickname: '',
   username: '',
   roleIds: []
@@ -128,7 +128,7 @@ const submitForm = async () => {
  */
 const resetForm = () => {
   formData.value = {
-    id: -1,
+    id: -1 as EntityId,
     nickname: '',
     username: '',
     roleIds: []

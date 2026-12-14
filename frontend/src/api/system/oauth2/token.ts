@@ -12,7 +12,7 @@ export interface OAuth2TokenVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 访问令牌。
    *
@@ -30,7 +30,7 @@ export interface OAuth2TokenVO {
    *
    * @since 1.0.0
    */
-  userId: number
+  userId: EntityId
   /**
    * 用户类型。
    *

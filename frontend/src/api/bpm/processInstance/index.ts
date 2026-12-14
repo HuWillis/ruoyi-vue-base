@@ -40,7 +40,7 @@ export type ProcessInstanceVO = {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -127,7 +127,7 @@ export type User = {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 用户昵称。
    *
@@ -154,7 +154,7 @@ export type ApprovalTaskInfo = {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 所有者用户。
    *
@@ -223,7 +223,7 @@ export type ApprovalNodeInfo = {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *

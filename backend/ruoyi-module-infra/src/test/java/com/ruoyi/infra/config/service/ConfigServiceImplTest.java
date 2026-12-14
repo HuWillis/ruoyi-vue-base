@@ -77,7 +77,7 @@ public class ConfigServiceImplTest extends BaseDbUnitTest {
         ConfigDO dbConfig = randomConfigDO();
         configMapper.insert(dbConfig);// @Sql: 先插入出一条存在的数据
         ConfigSaveReqVO reqVO = randomPojo(ConfigSaveReqVO.class, o -> {
-            o.setId(dbConfig.getId()); // 设置更新的 ID
+            o.setId(dbConfig.getConfigId()); // 设置更新的 ID
         });
 
         configService.updateConfig(reqVO);
@@ -96,7 +96,7 @@ public class ConfigServiceImplTest extends BaseDbUnitTest {
             o.setType(ConfigTypeEnum.CUSTOM.getType()); // 只能删除 CUSTOM 类型
         });
         configMapper.insert(dbConfig);// @Sql: 先插入出一条存在的数据
-        Long id = dbConfig.getId();
+        Long id = dbConfig.getConfigId();
 
         configService.deleteConfig(id);
         assertNull(configMapper.selectById(id));
@@ -113,7 +113,7 @@ public class ConfigServiceImplTest extends BaseDbUnitTest {
             o.setType(ConfigTypeEnum.SYSTEM.getType()); // SYSTEM 不允许删除
         });
         configMapper.insert(dbConfig);// @Sql: 先插入出一条存在的数据
-        Long id = dbConfig.getId();
+        Long id = dbConfig.getConfigId();
 
         assertServiceException(() -> configService.deleteConfig(id), CONFIG_CAN_NOT_DELETE_SYSTEM_TYPE);
     }
@@ -129,7 +129,7 @@ public class ConfigServiceImplTest extends BaseDbUnitTest {
         configMapper.insert(dbConfigDO);// @Sql: 先插入出一条存在的数据
 
         // 调用成功
-        configService.validateConfigExists(dbConfigDO.getId());
+        configService.validateConfigExists(dbConfigDO.getConfigId());
     }
 
     /**
@@ -225,7 +225,7 @@ public class ConfigServiceImplTest extends BaseDbUnitTest {
     public void testGetConfig() {
         ConfigDO dbConfig = randomConfigDO();
         configMapper.insert(dbConfig);// @Sql: 先插入出一条存在的数据
-        Long id = dbConfig.getId();
+        Long id = dbConfig.getConfigId();
 
         ConfigDO config = configService.getConfig(id);
         assertNotNull(config);

@@ -129,7 +129,7 @@ public class AdminBpmUserGroupController {
     @Operation(summary = "获取用户组精简信息列表", description = "只包含被开启的用户组，主要用于前端的下拉选项")
     public CommonResult<List<BpmUserGroupRespVO>> getUserGroupSimpleList() {
         List<BpmUserGroupDO> list = userGroupService.getUserGroupListByStatus(CommonStatusEnum.ENABLE.getStatus());
-        return success(convertList(list, group -> new BpmUserGroupRespVO().setId(group.getId()).setName(group.getName())));
+        return success(convertList(list, group -> new BpmUserGroupRespVO().setId(group.getUserGroupId()).setName(group.getName())));
     }
 
 }

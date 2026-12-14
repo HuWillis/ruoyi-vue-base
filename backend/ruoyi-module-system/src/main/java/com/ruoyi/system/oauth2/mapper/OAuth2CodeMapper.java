@@ -38,7 +38,7 @@ public interface OAuth2CodeMapper extends BaseMapperX<OAuth2CodeDO> {
      */
     default List<OAuth2CodeDO> selectListByUserIdsAndUserType(Collection<Long> userIds, Integer userType) {
         return selectList(new LambdaQueryWrapperX<OAuth2CodeDO>()
-                .select(OAuth2CodeDO::getId)
+                .select(OAuth2CodeDO::getOauth2CodeId)
                 .in(OAuth2CodeDO::getUserId, userIds)
                 .eq(OAuth2CodeDO::getUserType, userType));
     }

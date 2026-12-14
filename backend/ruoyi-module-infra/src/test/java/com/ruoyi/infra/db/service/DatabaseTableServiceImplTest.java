@@ -130,14 +130,14 @@ public class DatabaseTableServiceImplTest extends BaseDbUnitTest {
         assertFalse(tenant.getMetaInfo().isNullable());
         // id 字段
         TableField idField = tableInfo.getFields().get(0);
-        assertEquals("id", idField.getName());
+        assertEquals("config_id", idField.getName());
         assertEquals(JdbcType.BIGINT, idField.getMetaInfo().getJdbcType());
         assertEquals("编号", idField.getComment());
         assertFalse(idField.getMetaInfo().isNullable());
         assertTrue(idField.isKeyFlag());
-        assertTrue(idField.isKeyIdentityFlag());
+        assertFalse(idField.isKeyIdentityFlag());
         assertEquals(DbColumnType.LONG, idField.getColumnType());
-        assertEquals("id", idField.getPropertyName());
+        assertEquals("configId", idField.getPropertyName());
         // name 字段
         TableField nameField = tableInfo.getFields().get(3);
         assertEquals("name", nameField.getName());

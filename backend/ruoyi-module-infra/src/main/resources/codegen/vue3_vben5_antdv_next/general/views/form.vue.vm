@@ -235,7 +235,7 @@ const [Modal, modalApi] = useVbenModal({
           #elseif ($javaType == "Boolean")
             #set ($dictMethod = "boolean")
           #end
-          #if ( $table.templateType == 2 && $column.id == $treeParentColumn.id )
+          #if ( $table.templateType == 2 && $column.codegenColumnId == $treeParentColumn.codegenColumnId )
             <FormItem label="${comment}" name="${javaField}">
               <TreeSelect
                       v-model:value="formData.${javaField}"

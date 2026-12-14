@@ -267,7 +267,7 @@ const formRef = ref()
  * @param id - 记录编号
  * @since 1.0.0
  */
-const openForm = (type: string, id?: number) => {
+const openForm = (type: string, id?: EntityId) => {
   formRef.value.open(type, id)
 }
 
@@ -287,7 +287,7 @@ const handleFormSuccess = () => {
  * @param id - 记录编号
  * @since 1.0.0
  */
-const handleDelete = async (id: number) => {
+const handleDelete = async (id: EntityId) => {
   try {
     // 删除的二次确认
     await message.delConfirm()
@@ -304,7 +304,7 @@ const handleDelete = async (id: number) => {
  *
  * @since 1.0.0
  */
-const checkedIds = ref<number[]>([])
+const checkedIds = ref<EntityId[]>([])
 /**
  * 根据表格勾选结果更新待操作的记录。
  *

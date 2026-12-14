@@ -1,30 +1,30 @@
 /**
  * 解析数字 ID，超出安全范围时保留字符串。
- * 返回类型兼容现有 number 声明，大 ID 在运行时仍为 string；无效值返回 undefined
+ * 与后端 Long 序列化规则一致。无效值返回 undefined。
  *
  * @param value - 当前取值
  * @returns 转换后的值
  * @since 1.0.0
  */
-export function parseId(value: unknown): number | undefined {
+export function parseId(value: unknown): EntityId | undefined {
   const raw = Array.isArray(value) ? value[0] : value
   if (typeof raw === 'number') {
     if (!Number.isSafeInteger(raw) || raw < 0) return undefined
-    return (raw < Number.MAX_SAFE_INTEGER ? raw : String(raw)) as number
+    return raw < Number.MAX_SAFE_INTEGER ? raw : String(raw)
   }
   if (typeof raw !== 'string' || !/^(?:0|[1-9]\d*)$/.test(raw)) return undefined
   const id = Number(raw)
-  return (id < Number.MAX_SAFE_INTEGER ? id : raw) as number
+  return id < Number.MAX_SAFE_INTEGER ? id : raw
 }
 
 /**
- * 判断 ID 的值类型（number 或 string），不代替合法性校验；静态类型同 parseId 按 number 收窄。
+ * 判断 ID 的值类型（number 或 string），不代替合法性校验。
  *
  * @param value - 当前取值
  * @returns 满足条件时返回 true，否则返回 false
  * @since 1.0.0
  */
-export function isIdType(value: unknown): value is number {
+export function isIdType(value: unknown): value is EntityId {
   return typeof value === 'number' || typeof value === 'string'
 }
 
@@ -35,7 +35,7 @@ export function isIdType(value: unknown): value is number {
  * @returns 满足条件时返回 true，否则返回 false
  * @since 1.0.0
  */
-export function isPositiveId(value: unknown): value is number | string {
+export function isPositiveId(value: unknown): value is EntityId {
   if (!isIdType(value)) return false
   const id = parseId(value)
   return id !== undefined && id !== 0

@@ -12,7 +12,7 @@ export interface ProcessExpressionVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 表达式名字。
    *
@@ -53,7 +53,7 @@ export const ProcessExpressionApi = {
    * @returns 请求成功后返回BPM 流程表达式详情
    * @since 1.0.0
    */
-  getProcessExpression: async (id: number) => {
+  getProcessExpression: async (id: EntityId) => {
     return await request.get({ url: `/bpm/process-expression/get?id=` + id })
   },
 
@@ -86,7 +86,7 @@ export const ProcessExpressionApi = {
    * @returns 请求成功后返回操作结果
    * @since 1.0.0
    */
-  deleteProcessExpression: async (id: number) => {
+  deleteProcessExpression: async (id: EntityId) => {
     return await request.delete({ url: `/bpm/process-expression/delete?id=` + id })
   },
 

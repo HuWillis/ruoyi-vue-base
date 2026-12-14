@@ -79,8 +79,8 @@ public class MailTemplateServiceImpl implements MailTemplateService {
 
         MailTemplateDO template = BeanUtils.toBean(createReqVO, MailTemplateDO.class)
                 .setParams(parseTemplateTitleAndContentParams(createReqVO.getTitle(), createReqVO.getContent()));
-        mailTemplateMapper.insert(template);
-        return template.getId();
+        mailTemplateMapper.insert(template.setMailTemplateId(null));
+        return template.getMailTemplateId();
     }
 
     /**
@@ -117,7 +117,7 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         }
         // 存在 template 记录的情况下
         if (id == null // 新增时，说明重复
-                || ObjUtil.notEqual(id, template.getId())) { // 更新时，如果 id 不一致，说明重复
+                || ObjUtil.notEqual(id, template.getMailTemplateId())) { // 更新时，如果 id 不一致，说明重复
             throw exception(MAIL_TEMPLATE_CODE_EXISTS, code);
         }
     }

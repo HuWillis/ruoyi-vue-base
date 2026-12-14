@@ -211,7 +211,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         verify(loginLogService).createLoginLog(
                 argThat(o -> o.getLogType().equals(LoginLogTypeEnum.LOGIN_USERNAME.getType())
                         && o.getResult().equals(LoginResultEnum.BAD_CREDENTIALS.getResult())
-                        && o.getUserId().equals(user.getId()))
+                        && o.getUserId().equals(user.getUserId()))
         );
     }
 
@@ -236,7 +236,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         verify(loginLogService).createLoginLog(
                 argThat(o -> o.getLogType().equals(LoginLogTypeEnum.LOGIN_USERNAME.getType())
                         && o.getResult().equals(LoginResultEnum.USER_DISABLED.getResult())
-                        && o.getUserId().equals(user.getId()))
+                        && o.getUserId().equals(user.getUserId()))
         );
     }
 
@@ -254,7 +254,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         // mock 验证码正确
         authService.setCaptchaEnable(false);
         // mock user 数据
-        AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setId(1L).setUsername("test_username")
+        AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setUserId(1L).setUsername("test_username")
                 .setPassword("test_password").setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(userService.getUserByUsername(eq("test_username"))).thenReturn(user);
         // mock password 匹配
@@ -271,10 +271,10 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         verify(loginLogService).createLoginLog(
                 argThat(o -> o.getLogType().equals(LoginLogTypeEnum.LOGIN_USERNAME.getType())
                         && o.getResult().equals(LoginResultEnum.SUCCESS.getResult())
-                        && o.getUserId().equals(user.getId()))
+                        && o.getUserId().equals(user.getUserId()))
         );
         verify(socialUserService).bindSocialUser(eq(new SocialUserBindReqDTO(
-                user.getId(), UserTypeEnum.ADMIN.getValue(),
+                user.getUserId(), UserTypeEnum.ADMIN.getValue(),
                 reqVO.getSocialType(), reqVO.getSocialCode(), reqVO.getSocialState(), null)));
     }
 
@@ -318,7 +318,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
             return true;
         })));
         // mock 方法（用户信息）
-        AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setId(1L)
+        AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setUserId(1L)
                 .setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(userService.getUserByMobile(eq(mobile))).thenReturn(user);
         // mock 缓存登录用户到 Redis
@@ -332,7 +332,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         verify(loginLogService).createLoginLog(
                 argThat(o -> o.getLogType().equals(LoginLogTypeEnum.LOGIN_MOBILE.getType())
                         && o.getResult().equals(LoginResultEnum.SUCCESS.getResult())
-                        && o.getUserId().equals(user.getId()))
+                        && o.getUserId().equals(user.getUserId()))
         );
     }
 
@@ -349,7 +349,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         when(socialUserService.getSocialUserByCode(eq(UserTypeEnum.ADMIN.getValue()), eq(reqVO.getType()),
                 eq(reqVO.getCode()), eq(reqVO.getState()), isNull())).thenReturn(new SocialUserRespDTO(randomString(), randomString(), randomString(), userId));
         // mock（用户）
-        AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setId(userId)
+        AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setUserId(userId)
                 .setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(userService.getUser(eq(userId))).thenReturn(user);
         // mock 缓存登录用户到 Redis
@@ -363,7 +363,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         verify(loginLogService).createLoginLog(
                 argThat(o -> o.getLogType().equals(LoginLogTypeEnum.LOGIN_SOCIAL.getType())
                         && o.getResult().equals(LoginResultEnum.SUCCESS.getResult())
-                        && o.getUserId().equals(user.getId()))
+                        && o.getUserId().equals(user.getUserId()))
         );
     }
 
@@ -382,7 +382,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         verify(loginLogService).createLoginLog(argThat(o ->
                 o.getLogType().equals(LoginLogTypeEnum.LOGIN_MOBILE.getType())
                         && o.getResult().equals(LoginResultEnum.USER_DISABLED.getResult())
-                        && o.getUserId().equals(user.getId())));
+                        && o.getUserId().equals(user.getUserId())));
         verify(oauth2TokenService, never()).createAccessToken(anyLong(), anyInt(), anyString(), any());
     }
 
@@ -398,7 +398,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         when(socialUserService.getSocialUserByCode(eq(UserTypeEnum.ADMIN.getValue()), eq(reqVO.getType()),
                 eq(reqVO.getCode()), eq(reqVO.getState()), isNull()))
                 .thenReturn(new SocialUserRespDTO(randomString(), randomString(), randomString(), userId));
-        AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setId(userId)
+        AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setUserId(userId)
                 .setStatus(CommonStatusEnum.DISABLE.getStatus()));
         when(userService.getUser(eq(userId))).thenReturn(user);
 
@@ -406,7 +406,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         verify(loginLogService).createLoginLog(argThat(o ->
                 o.getLogType().equals(LoginLogTypeEnum.LOGIN_SOCIAL.getType())
                         && o.getResult().equals(LoginResultEnum.USER_DISABLED.getResult())
-                        && o.getUserId().equals(user.getId())));
+                        && o.getUserId().equals(user.getUserId())));
         verify(oauth2TokenService, never()).createAccessToken(anyLong(), anyInt(), anyString(), any());
     }
 
@@ -419,12 +419,12 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     public void testRegister_success() {
         AuthRegisterReqVO reqVO = randomPojo(AuthRegisterReqVO.class);
         authService.setCaptchaEnable(false);
-        AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setId(1L)
+        AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setUserId(1L)
                 .setUsername(reqVO.getUsername()).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(userService.registerUser(reqVO)).thenReturn(user);
-        OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class, o -> o.setUserId(user.getId())
+        OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class, o -> o.setUserId(user.getUserId())
                 .setUserType(UserTypeEnum.ADMIN.getValue()));
-        when(oauth2TokenService.createAccessToken(eq(user.getId()), eq(UserTypeEnum.ADMIN.getValue()),
+        when(oauth2TokenService.createAccessToken(eq(user.getUserId()), eq(UserTypeEnum.ADMIN.getValue()),
                 eq("default"), isNull())).thenReturn(accessTokenDO);
 
         AuthLoginRespVO loginRespVO = authService.register(reqVO);
@@ -643,7 +643,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
      * @since 1.0.0
      */
     private static AdminUserDO qrcodeUser() {
-        AdminUserDO user = new AdminUserDO().setId(1L).setUsername("qrcode-user")
+        AdminUserDO user = new AdminUserDO().setUserId(1L).setUsername("qrcode-user")
                 .setStatus(CommonStatusEnum.ENABLE.getStatus());
         user.setTenantId(7L);
         return user;

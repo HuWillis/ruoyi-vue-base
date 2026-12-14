@@ -66,6 +66,10 @@ docker compose up -d --build --wait --no-deps backend
 
 ## 已有环境更新
 
+若已有库仍使用自增 `id`，先按[数据库升级步骤](../database/AGENTS.md#升级已有数据库)在副本演练，停写备份后执行增量，前后端一起重建。已执行两份租户增量的旧库只需执行[雪花主键迁移](../database/mysql/migrations/20261214-snowflake-primary-keys.sql)。全新安装跳过增量。
+
+单实例默认使用节点 `(0, 0)`。多实例写入同一数据集时，在各自的 `.env` 设置不同的 `RUOYI_SNOWFLAKE_DATACENTER_ID` 和 `RUOYI_SNOWFLAKE_WORKER_ID` 组合，两项各取 0 到 31。不同实例也包括可能同时写入该库的开发服务。保持时钟同步，时钟回拨时先排查校时，避免重复使用同一节点和时间段。
+
 前端按迭代更新。完成本机验证、推送 GitHub 并核对远端提交后，确认本机待构建的源码与该提交一致，再按下表更新前端。后端已用同一份代码联调通过时无需重复构建。仅修改文档时跳过部署。
 
 其他电脑在仓库根目录执行 `git pull --ff-only` 同步代码，有冲突或分叉时先处理。需要更新整套环境时执行以下命令，确认四个服务都显示 `healthy`。

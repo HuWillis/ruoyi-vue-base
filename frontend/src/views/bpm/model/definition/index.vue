@@ -189,7 +189,7 @@ const handleFormDetail = async (row: any) => {
  * @param id - 记录编号
  * @since 1.0.0
  */
-const openModelForm = async (id?: number) => {
+const openModelForm = async (id?: EntityId) => {
   await push({
     name: 'BpmModelUpdate',
     params: { id, type: 'definition' }

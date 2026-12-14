@@ -61,8 +61,8 @@ public class BpmCategoryServiceImpl implements BpmCategoryService {
         validateCategoryNameUnique(createReqVO);
         validateCategoryCodeUnique(createReqVO);
         BpmCategoryDO category = BeanUtils.toBean(createReqVO, BpmCategoryDO.class);
-        bpmCategoryMapper.insert(category);
-        return category.getId();
+        bpmCategoryMapper.insert(category.setCategoryId(null));
+        return category.getCategoryId();
     }
 
     /**
@@ -88,7 +88,7 @@ public class BpmCategoryServiceImpl implements BpmCategoryService {
     private void validateCategoryNameUnique(BpmCategorySaveReqVO updateReqVO) {
         BpmCategoryDO category = bpmCategoryMapper.selectByName(updateReqVO.getName());
         if (category == null
-                || ObjUtil.equal(category.getId(), updateReqVO.getId())) {
+                || ObjUtil.equal(category.getCategoryId(), updateReqVO.getId())) {
             return;
         }
         throw exception(CATEGORY_NAME_DUPLICATE, updateReqVO.getName());
@@ -103,7 +103,7 @@ public class BpmCategoryServiceImpl implements BpmCategoryService {
     private void validateCategoryCodeUnique(BpmCategorySaveReqVO updateReqVO) {
         BpmCategoryDO category = bpmCategoryMapper.selectByCode(updateReqVO.getCode());
         if (category == null
-                || ObjUtil.equal(category.getId(), updateReqVO.getId())) {
+                || ObjUtil.equal(category.getCategoryId(), updateReqVO.getId())) {
             return;
         }
         throw exception(CATEGORY_CODE_DUPLICATE, updateReqVO.getCode());
@@ -199,7 +199,7 @@ public class BpmCategoryServiceImpl implements BpmCategoryService {
 
         // 批量更新排序
         List<BpmCategoryDO> updateList = IntStream.range(0, ids.size())
-                .mapToObj(index -> new BpmCategoryDO().setId(ids.get(index)).setSort(index))
+                .mapToObj(index -> new BpmCategoryDO().setCategoryId(ids.get(index)).setSort(index))
                 .collect(Collectors.toList());
         bpmCategoryMapper.updateBatch(updateList);
     }

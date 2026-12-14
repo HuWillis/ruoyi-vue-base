@@ -171,7 +171,7 @@ const tableRef = ref()
  *
  * @since 1.0.0
  */
-const selectedIds = ref<number[]>([])
+const selectedIds = ref<EntityId[]>([])
 
 /**
  * 按当前条件加载列表数据。

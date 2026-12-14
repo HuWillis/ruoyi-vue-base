@@ -67,7 +67,7 @@ export const formatToken = (token: string): string => {
  * @returns 当前登录用户编号
  * @since 1.0.0
  */
-export const getCurrentUserId = (): number => {
+export const getCurrentUserId = (): EntityId => {
   const user = wsCache.get(CACHE_KEY.USER)?.user
   return user?.id || 0
 }
@@ -195,7 +195,7 @@ export const getTenantId = () => {
  * @param tenantId - 租户编号
  * @since 1.0.0
  */
-export const setTenantId = (tenantId: number) => {
+export const setTenantId = (tenantId: EntityId) => {
   wsCache.set(CACHE_KEY.TenantId, tenantId)
 }
 
@@ -217,7 +217,7 @@ export const getVisitTenantId = () => {
  * @param visitTenantId - 访问的租户编号，清空时移除代访身份
  * @since 1.0.0
  */
-export const setVisitTenantId = (visitTenantId?: number) => {
+export const setVisitTenantId = (visitTenantId?: EntityId) => {
   if (visitTenantId == null) {
     wsCache.delete(CACHE_KEY.VisitTenantId)
   } else {

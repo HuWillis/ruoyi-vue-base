@@ -31,7 +31,7 @@ withDefaults(
      *
      * @since 1.0.0
      */
-    modelValue?: number | number[]
+    modelValue?: EntityId | EntityId[]
     /**
      * 多个。
      *
@@ -83,7 +83,7 @@ const emit = defineEmits<{
    *
    * @since 1.0.0
    */
-  'update:modelValue': [value: number | number[] | undefined]
+  'update:modelValue': [value: EntityId | EntityId[] | undefined]
 }>()
 
 /**

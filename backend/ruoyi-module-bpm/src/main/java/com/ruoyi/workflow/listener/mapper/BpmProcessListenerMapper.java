@@ -29,7 +29,7 @@ public interface BpmProcessListenerMapper extends BaseMapperX<BpmProcessListener
                 .eqIfPresent(BpmProcessListenerDO::getType, reqVO.getType())
                 .eqIfPresent(BpmProcessListenerDO::getEvent, reqVO.getEvent())
                 .eqIfPresent(BpmProcessListenerDO::getStatus, reqVO.getStatus())
-                .orderByDesc(BpmProcessListenerDO::getId));
+                .orderByDesc(BpmProcessListenerDO::getProcessListenerId));
     }
 
 }

@@ -103,7 +103,7 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
     public void testGetDictType_id() {
         DictTypeDO dbDictType = randomDictTypeDO();
         dictTypeMapper.insert(dbDictType);
-        Long id = dbDictType.getId();
+        Long id = dbDictType.getDictTypeId();
 
         DictTypeDO dictType = dictTypeService.getDictType(id);
         assertNotNull(dictType);
@@ -153,7 +153,7 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
         DictTypeDO dbDictType = randomDictTypeDO();
         dictTypeMapper.insert(dbDictType);// @Sql: 先插入出一条存在的数据
         DictTypeSaveReqVO reqVO = randomPojo(DictTypeSaveReqVO.class, o -> {
-            o.setId(dbDictType.getId()); // 设置更新的 ID
+            o.setId(dbDictType.getDictTypeId()); // 设置更新的 ID
             o.setStatus(randomEle(CommonStatusEnum.values()).getStatus());
         });
 
@@ -171,7 +171,7 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
     public void testDeleteDictType_success() {
         DictTypeDO dbDictType = randomDictTypeDO();
         dictTypeMapper.insert(dbDictType);// @Sql: 先插入出一条存在的数据
-        Long id = dbDictType.getId();
+        Long id = dbDictType.getDictTypeId();
 
         dictTypeService.deleteDictType(id);
         assertNull(dictTypeMapper.selectById(id));
@@ -186,7 +186,7 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
     public void testDeleteDictType_hasChildren() {
         DictTypeDO dbDictType = randomDictTypeDO();
         dictTypeMapper.insert(dbDictType);// @Sql: 先插入出一条存在的数据
-        Long id = dbDictType.getId();
+        Long id = dbDictType.getDictTypeId();
         when(dictDataService.getDictDataCountByDictType(eq(dbDictType.getType()))).thenReturn(1L);
 
         assertServiceException(() -> dictTypeService.deleteDictType(id), DICT_TYPE_HAS_CHILDREN);
@@ -221,7 +221,7 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
         dictTypeMapper.insert(dbDictType);// @Sql: 先插入出一条存在的数据
 
         // 调用成功
-        dictTypeService.validateDictTypeExists(dbDictType.getId());
+        dictTypeService.validateDictTypeExists(dbDictType.getDictTypeId());
     }
 
     /**

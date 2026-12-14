@@ -82,8 +82,8 @@ public class DataSourceConfigServiceImpl implements DataSourceConfigService {
         DataSourceConfigDO config = BeanUtils.toBean(createReqVO, DataSourceConfigDO.class);
         validateConnectionOK(config);
 
-        dataSourceConfigMapper.insert(config);
-        return config.getId();
+        dataSourceConfigMapper.insert(config.setDataSourceConfigId(null));
+        return config.getDataSourceConfigId();
     }
 
     /**
@@ -193,7 +193,7 @@ public class DataSourceConfigServiceImpl implements DataSourceConfigService {
     private DataSourceConfigDO buildMasterDataSourceConfig() {
         String primary = dynamicDataSourceProperties.getPrimary();
         DataSourceProperty dataSourceProperty = dynamicDataSourceProperties.getDatasource().get(primary);
-        return new DataSourceConfigDO().setId(DataSourceConfigDO.ID_MASTER).setName(primary)
+        return new DataSourceConfigDO().setDataSourceConfigId(DataSourceConfigDO.ID_MASTER).setName(primary)
                 .setUrl(dataSourceProperty.getUrl())
                 .setUsername(dataSourceProperty.getUsername())
                 .setPassword(dataSourceProperty.getPassword());

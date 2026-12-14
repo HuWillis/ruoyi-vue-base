@@ -12,13 +12,13 @@ export type CodegenTableVO = {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 表编号。
    *
    * @since 1.0.0
    */
-  tableId: number
+  tableId: EntityId
   /**
    * 判断上级菜单编号是否合法。
    *
@@ -30,7 +30,7 @@ export type CodegenTableVO = {
    *
    * @since 1.0.0
    */
-  dataSourceConfigId: number
+  dataSourceConfigId: EntityId
   /**
    * 使用场景。
    *
@@ -108,7 +108,7 @@ export type CodegenTableVO = {
    *
    * @since 1.0.0
    */
-  parentMenuId: number
+  parentMenuId: EntityId
 }
 
 /**
@@ -141,13 +141,13 @@ export type CodegenTableSaveReqVO = CodegenTableVO & {
    *
    * @since 1.0.0
    */
-  masterTableId?: number
+  masterTableId?: EntityId
   /**
    * 子表关联列编号。
    *
    * @since 1.0.0
    */
-  subJoinColumnId?: number
+  subJoinColumnId?: EntityId
   /**
    * 主表与子表是否一对多。
    *
@@ -159,13 +159,13 @@ export type CodegenTableSaveReqVO = CodegenTableVO & {
    *
    * @since 1.0.0
    */
-  treeParentColumnId?: number
+  treeParentColumnId?: EntityId
   /**
    * 树表的名字字段编号。
    *
    * @since 1.0.0
    */
-  treeNameColumnId?: number
+  treeNameColumnId?: EntityId
 }
 
 /**
@@ -214,13 +214,13 @@ export type CodegenColumnVO = {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 表编号。
    *
    * @since 1.0.0
    */
-  tableId: number
+  tableId: EntityId
   /**
    * 列名。
    *
@@ -389,7 +389,7 @@ export type CodegenUpdateReqVO = {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const getCodegenTableList = (dataSourceConfigId: number) => {
+export const getCodegenTableList = (dataSourceConfigId: EntityId) => {
   return request.get({ url: '/infra/codegen/table/list?dataSourceConfigId=' + dataSourceConfigId })
 }
 
@@ -411,7 +411,7 @@ export const getCodegenTablePage = (params: PageParam) => {
  * @returns 请求成功后返回详情代码生成表定义
  * @since 1.0.0
  */
-export const getCodegenTable = (id: number) => {
+export const getCodegenTable = (id: EntityId) => {
   return request.get<CodegenUpdateReqVO>({ url: '/infra/codegen/detail?tableId=' + id })
 }
 
@@ -433,7 +433,7 @@ export const updateCodegenTable = (data: CodegenUpdateReqVO) => {
  * @returns 请求成功后返回接口响应数据
  * @since 1.0.0
  */
-export const syncCodegenFromDB = (id: number) => {
+export const syncCodegenFromDB = (id: EntityId) => {
   return request.put({ url: '/infra/codegen/sync-from-db?tableId=' + id })
 }
 
@@ -444,7 +444,7 @@ export const syncCodegenFromDB = (id: number) => {
  * @returns 请求成功后返回接口响应数据
  * @since 1.0.0
  */
-export const previewCodegen = (id: number) => {
+export const previewCodegen = (id: EntityId) => {
   return request.get({ url: '/infra/codegen/preview?tableId=' + id })
 }
 
@@ -455,7 +455,7 @@ export const previewCodegen = (id: number) => {
  * @returns 可供浏览器保存的文件内容
  * @since 1.0.0
  */
-export const downloadCodegen = (id: number) => {
+export const downloadCodegen = (id: EntityId) => {
   return request.download({ url: '/infra/codegen/download?tableId=' + id })
 }
 
@@ -488,7 +488,7 @@ export const createCodegenList = (data) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteCodegenTable = (id: number) => {
+export const deleteCodegenTable = (id: EntityId) => {
   return request.delete({ url: '/infra/codegen/delete?tableId=' + id })
 }
 
@@ -499,6 +499,6 @@ export const deleteCodegenTable = (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteCodegenTableList = (ids: number[]) => {
+export const deleteCodegenTableList = (ids: EntityId[]) => {
   return request.delete({ url: '/infra/codegen/delete-list', params: { tableIds: ids.join(',') } })
 }

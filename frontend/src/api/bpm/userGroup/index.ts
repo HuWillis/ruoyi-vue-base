@@ -12,7 +12,7 @@ export type UserGroupVO = {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -30,7 +30,7 @@ export type UserGroupVO = {
    *
    * @since 1.0.0
    */
-  userIds: number[]
+  userIds: EntityId[]
   /**
    * 当前状态。
    *
@@ -86,7 +86,7 @@ export const updateUserGroup = async (data: UserGroupVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteUserGroup = async (id: number) => {
+export const deleteUserGroup = async (id: EntityId) => {
   return await request.delete({ url: '/bpm/user-group/delete?id=' + id })
 }
 
@@ -97,7 +97,7 @@ export const deleteUserGroup = async (id: number) => {
  * @returns 请求成功后返回用户组
  * @since 1.0.0
  */
-export const getUserGroup = async (id: number) => {
+export const getUserGroup = async (id: EntityId) => {
   return await request.get({ url: '/bpm/user-group/get?id=' + id })
 }
 

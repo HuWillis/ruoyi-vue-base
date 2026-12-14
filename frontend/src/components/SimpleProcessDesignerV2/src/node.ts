@@ -179,13 +179,13 @@ export type UserTaskFormType = {
    *
    * @since 1.0.0
    */
-  roleIds?: number[]
+  roleIds?: EntityId[]
   /**
    * 部门。
    *
    * @since 1.0.0
    */
-  deptIds?: number[]
+  deptIds?: EntityId[]
   /**
    * 部门层级。
    *
@@ -197,19 +197,19 @@ export type UserTaskFormType = {
    *
    * @since 1.0.0
    */
-  userIds?: number[]
+  userIds?: EntityId[]
   /**
    * 用户组。
    *
    * @since 1.0.0
    */
-  userGroups?: number[]
+  userGroups?: EntityId[]
   /**
    * 岗位。
    *
    * @since 1.0.0
    */
-  postIds?: number[]
+  postIds?: EntityId[]
   /**
    * 流程表达式。
    *
@@ -281,7 +281,7 @@ export type UserTaskFormType = {
    *
    * @since 1.0.0
    */
-  assignEmptyHandlerUserIds?: number[]
+  assignEmptyHandlerUserIds?: EntityId[]
   /**
    * 分配发起人处理器类型。
    *
@@ -437,13 +437,13 @@ export type CopyTaskFormType = {
    *
    * @since 1.0.0
    */
-  roleIds?: number[]
+  roleIds?: EntityId[]
   /**
    * 部门。
    *
    * @since 1.0.0
    */
-  deptIds?: number[]
+  deptIds?: EntityId[]
   /**
    * 部门层级。
    *
@@ -455,19 +455,19 @@ export type CopyTaskFormType = {
    *
    * @since 1.0.0
    */
-  userIds?: number[]
+  userIds?: EntityId[]
   /**
    * 用户组。
    *
    * @since 1.0.0
    */
-  userGroups?: number[]
+  userGroups?: EntityId[]
   /**
    * 岗位。
    *
    * @since 1.0.0
    */
-  postIds?: number[]
+  postIds?: EntityId[]
   /**
    * 表单内用户字段。
    *

@@ -48,20 +48,20 @@ class SingleTenantRoleMenuTest extends BaseDbUnitTest {
     @Test
     void preserveHiddenGrants(@Autowired PermissionService permissionService, @Autowired RoleService roles,
                               @Autowired MenuMapper menus, @Autowired RoleMenuMapper grants) {
-        when(roles.getRole(7L)).thenReturn(new RoleDO().setId(7L));
+        when(roles.getRole(7L)).thenReturn(new RoleDO().setRoleId(7L));
         MenuDO visit = new MenuDO().setName("代访").setType(MenuTypeEnum.BUTTON.getType()).setPermission("system:tenant:visit");
         MenuDO query = new MenuDO().setName("查询").setType(MenuTypeEnum.BUTTON.getType()).setPermission("system:user:query");
         MenuDO create = new MenuDO().setName("新增租户").setType(MenuTypeEnum.BUTTON.getType()).setPermission("system:tenant:create");
         menus.insert(visit);
         menus.insert(query);
         menus.insert(create);
-        grants.insert(new RoleMenuDO().setRoleId(7L).setMenuId(visit.getId()));
-        grants.insert(new RoleMenuDO().setRoleId(7L).setMenuId(query.getId()));
+        grants.insert(new RoleMenuDO().setRoleId(7L).setMenuId(visit.getMenuId()));
+        grants.insert(new RoleMenuDO().setRoleId(7L).setMenuId(query.getMenuId()));
 
         permissionService.assignRoleMenu(7L, Set.of());
-        assertEquals(Set.of(visit.getId()), convertSet(grants.selectListByRoleId(7L), RoleMenuDO::getMenuId));
-        assertServiceException(() -> permissionService.assignRoleMenu(7L, Set.of(create.getId())), MENU_NOT_EXISTS);
-        permissionService.assignRoleMenu(7L, Set.of(query.getId()));
-        assertEquals(Set.of(visit.getId(), query.getId()), convertSet(grants.selectListByRoleId(7L), RoleMenuDO::getMenuId));
+        assertEquals(Set.of(visit.getMenuId()), convertSet(grants.selectListByRoleId(7L), RoleMenuDO::getMenuId));
+        assertServiceException(() -> permissionService.assignRoleMenu(7L, Set.of(create.getMenuId())), MENU_NOT_EXISTS);
+        permissionService.assignRoleMenu(7L, Set.of(query.getMenuId()));
+        assertEquals(Set.of(visit.getMenuId(), query.getMenuId()), convertSet(grants.selectListByRoleId(7L), RoleMenuDO::getMenuId));
     }
 }

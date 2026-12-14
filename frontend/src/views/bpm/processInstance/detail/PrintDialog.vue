@@ -137,7 +137,7 @@ interface AreaNode {
    *
    * @since 1.0.0
    */
-  id?: number
+  id?: EntityId
   /**
    * 名称。
    *

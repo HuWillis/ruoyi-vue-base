@@ -172,7 +172,7 @@ public class AdminUserServiceImpl implements AdminUserService {
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_CREATE_SUB_TYPE, bizNo = "{{#user.id}}",
+    @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_CREATE_SUB_TYPE, bizNo = "{{#user.userId}}",
             success = SYSTEM_USER_CREATE_SUCCESS)
     public Long createUser(UserSaveReqVO createReqVO) {
         // 1.1 校验账户配合
@@ -189,16 +189,16 @@ public class AdminUserServiceImpl implements AdminUserService {
         AdminUserDO user = BeanUtils.toBean(createReqVO, AdminUserDO.class);
         user.setStatus(CommonStatusEnum.ENABLE.getStatus()); // 默认开启
         user.setPassword(encodePassword(createReqVO.getPassword())); // 加密密码
-        userMapper.insert(user);
+        userMapper.insert(user.setUserId(null));
         // 2.2 插入关联岗位
         if (CollectionUtil.isNotEmpty(user.getPostIds())) {
             userPostMapper.insertBatch(convertList(user.getPostIds(),
-                    postId -> new UserPostDO().setUserId(user.getId()).setPostId(postId)));
+                    postId -> new UserPostDO().setUserId(user.getUserId()).setPostId(postId)));
         }
 
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("user", user);
-        return user.getId();
+        return user.getUserId();
     }
 
     /**
@@ -289,7 +289,7 @@ public class AdminUserServiceImpl implements AdminUserService {
      */
     @Override
     public void updateUserLogin(Long id, String loginIp) {
-        userMapper.updateById(new AdminUserDO().setId(id).setLoginIp(loginIp).setLoginDate(LocalDateTime.now()));
+        userMapper.updateById(new AdminUserDO().setUserId(id).setLoginIp(loginIp).setLoginDate(LocalDateTime.now()));
     }
 
     /**
@@ -305,7 +305,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         validateMobileUnique(id, reqVO.getMobile());
 
         // 2. 执行更新
-        userMapper.updateById(BeanUtils.toBean(reqVO, AdminUserDO.class).setId(id));
+        userMapper.updateById(BeanUtils.toBean(reqVO, AdminUserDO.class).setUserId(id));
 
         // 3. 昵称 / 头像变化时，发送消息供下游订阅（如 IM 模块推 FRIEND_INFO_UPDATED）
         publishUserProfileUpdatedIfChanged(oldUser, reqVO.getNickname(), reqVO.getAvatar());
@@ -325,7 +325,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         if (!nicknameChanged && !avatarChanged) {
             return;
         }
-        adminUserProducer.sendUserProfileUpdateMessage(oldUser.getId(),
+        adminUserProducer.sendUserProfileUpdateMessage(oldUser.getUserId(),
                 nicknameChanged ? newNickname : null,
                 avatarChanged ? newAvatar : null);
     }
@@ -340,7 +340,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         // 校验旧密码密码
         validateOldPassword(id, reqVO.getOldPassword());
         // 执行更新
-        AdminUserDO updateObj = new AdminUserDO().setId(id);
+        AdminUserDO updateObj = new AdminUserDO().setUserId(id);
         updateObj.setPassword(encodePassword(reqVO.getNewPassword())); // 加密密码
         userMapper.updateById(updateObj);
     }
@@ -359,7 +359,7 @@ public class AdminUserServiceImpl implements AdminUserService {
 
         // 2. 更新密码
         AdminUserDO updateObj = new AdminUserDO();
-        updateObj.setId(id);
+        updateObj.setUserId(id);
         updateObj.setPassword(encodePassword(password)); // 加密密码
         userMapper.updateById(updateObj);
 
@@ -386,7 +386,7 @@ public class AdminUserServiceImpl implements AdminUserService {
 
         // 2. 更新状态
         AdminUserDO updateObj = new AdminUserDO();
-        updateObj.setId(id);
+        updateObj.setUserId(id);
         updateObj.setStatus(status);
         int updated = userMapper.updateById(updateObj);
 
@@ -608,7 +608,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         }
         // 获得岗位信息
         List<AdminUserDO> users = userMapper.selectByIds(ids);
-        Map<Long, AdminUserDO> userMap = CollectionUtils.convertMap(users, AdminUserDO::getId);
+        Map<Long, AdminUserDO> userMap = CollectionUtils.convertMap(users, AdminUserDO::getUserId);
         ids.forEach(id -> {
             AdminUserDO user = userMap.get(id);
             if (user == null) {
@@ -641,7 +641,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         if (deptId == null) {
             return Collections.emptySet();
         }
-        Set<Long> deptIds = convertSet(deptService.getChildDeptList(deptId), DeptDO::getId);
+        Set<Long> deptIds = convertSet(deptService.getChildDeptList(deptId), DeptDO::getDeptId);
         deptIds.add(deptId); // 包括自身
         return deptIds;
     }
@@ -717,7 +717,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         if (id == null) {
             throw exception(USER_USERNAME_EXISTS);
         }
-        if (!user.getId().equals(id)) {
+        if (!user.getUserId().equals(id)) {
             throw exception(USER_USERNAME_EXISTS);
         }
     }
@@ -742,7 +742,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         if (id == null) {
             throw exception(USER_EMAIL_EXISTS);
         }
-        if (!user.getId().equals(id)) {
+        if (!user.getUserId().equals(id)) {
             throw exception(USER_EMAIL_EXISTS);
         }
     }
@@ -767,7 +767,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         if (id == null) {
             throw exception(USER_MOBILE_EXISTS);
         }
-        if (!user.getId().equals(id)) {
+        if (!user.getUserId().equals(id)) {
             throw exception(USER_MOBILE_EXISTS);
         }
     }
@@ -849,7 +849,7 @@ public class AdminUserServiceImpl implements AdminUserService {
             // 2.2.3 校验管理员不能禁用
             if (CommonStatusEnum.isDisable(importUser.getStatus())) {
                 try {
-                    validateUserNotAdmin(existUser.getId(), USER_ADMIN_NOT_ALLOW_DISABLE);
+                    validateUserNotAdmin(existUser.getUserId(), USER_ADMIN_NOT_ALLOW_DISABLE);
                 } catch (ServiceException ex) {
                     respVO.getFailureUsernames().put(importUser.getUsername(), ex.getMessage());
                     return;
@@ -857,10 +857,10 @@ public class AdminUserServiceImpl implements AdminUserService {
             }
             // 2.2.4 更新用户
             AdminUserDO updateUser = BeanUtils.toBean(importUser, AdminUserDO.class);
-            updateUser.setId(existUser.getId());
+            updateUser.setUserId(existUser.getUserId());
             int updated = userMapper.updateById(updateUser);
             if (updated > 0 && CommonStatusEnum.isDisable(importUser.getStatus())) {
-                disabledUserIds.add(existUser.getId());
+                disabledUserIds.add(existUser.getUserId());
             }
             respVO.getUpdateUsernames().add(importUser.getUsername());
         });

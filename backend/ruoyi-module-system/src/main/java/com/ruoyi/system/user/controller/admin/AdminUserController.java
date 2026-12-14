@@ -329,7 +329,7 @@ public class AdminUserController {
             return success(null);
         }
         DeptDO dept = user.getDeptId() != null ? deptService.getDept(user.getDeptId()) : null;
-        Map<Long, DeptDO> deptMap = dept != null ? Collections.singletonMap(dept.getId(), dept) : Collections.emptyMap();
+        Map<Long, DeptDO> deptMap = dept != null ? Collections.singletonMap(dept.getDeptId(), dept) : Collections.emptyMap();
         return success(CollUtil.getFirst(UserConvert.INSTANCE.convertSimpleList(
                 Collections.singletonList(user), deptMap)));
     }

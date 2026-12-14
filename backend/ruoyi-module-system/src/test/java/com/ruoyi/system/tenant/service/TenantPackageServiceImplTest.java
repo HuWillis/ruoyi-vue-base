@@ -78,7 +78,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
 
         reqVO.setMenuIds(Set.of(1000000000001L));
         assertServiceException(() -> tenantPackageService.createTenantPackage(reqVO), MENU_NOT_EXISTS);
-        menuMapper.insert(randomPojo(MenuDO.class).setId(1L));
+        menuMapper.insert(randomPojo(MenuDO.class).setMenuId(1L));
         reqVO.setMenuIds(Set.of(1L));
         Long tenantPackageId = tenantPackageService.createTenantPackage(reqVO);
         assertNotNull(tenantPackageId);
@@ -97,16 +97,16 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
                 o -> o.setStatus(randomCommonStatus()));
         tenantPackageMapper.insert(dbTenantPackage);// @Sql: 先插入出一条存在的数据
         TenantPackageSaveReqVO reqVO = randomPojo(TenantPackageSaveReqVO.class, o -> {
-            o.setId(dbTenantPackage.getId()); // 设置更新的 ID
+            o.setId(dbTenantPackage.getTenantPackageId()); // 设置更新的 ID
             o.setStatus(randomCommonStatus());
         });
-        menuMapper.insert(randomPojo(MenuDO.class).setId(2L));
+        menuMapper.insert(randomPojo(MenuDO.class).setMenuId(2L));
         reqVO.setMenuIds(Set.of(2L));
         Long tenantId01 = randomLongId();
         Long tenantId02 = randomLongId();
         when(tenantService.getTenantListByPackageId(eq(reqVO.getId()))).thenReturn(
-                asList(randomPojo(TenantDO.class, o -> o.setId(tenantId01)),
-                        randomPojo(TenantDO.class, o -> o.setId(tenantId02))));
+                asList(randomPojo(TenantDO.class, o -> o.setTenantId(tenantId01)),
+                        randomPojo(TenantDO.class, o -> o.setTenantId(tenantId02))));
 
         tenantPackageService.updateTenantPackage(reqVO);
         TenantPackageDO tenantPackage = tenantPackageMapper.selectById(reqVO.getId()); // 获取最新的
@@ -137,7 +137,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
     public void testDeleteTenantPackage_success() {
         TenantPackageDO dbTenantPackage = randomPojo(TenantPackageDO.class);
         tenantPackageMapper.insert(dbTenantPackage);// @Sql: 先插入出一条存在的数据
-        Long id = dbTenantPackage.getId();
+        Long id = dbTenantPackage.getTenantPackageId();
         // mock 租户未使用该套餐
         when(tenantService.getTenantCountByPackageId(eq(id))).thenReturn(0L);
 
@@ -166,7 +166,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
     public void testDeleteTenantPackage_used() {
         TenantPackageDO dbTenantPackage = randomPojo(TenantPackageDO.class);
         tenantPackageMapper.insert(dbTenantPackage);// @Sql: 先插入出一条存在的数据
-        Long id = dbTenantPackage.getId();
+        Long id = dbTenantPackage.getTenantPackageId();
         // mock 租户在使用该套餐
         when(tenantService.getTenantCountByPackageId(eq(id))).thenReturn(1L);
 
@@ -218,7 +218,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
                 o -> o.setStatus(CommonStatusEnum.ENABLE.getStatus()));
         tenantPackageMapper.insert(dbTenantPackage);// @Sql: 先插入出一条存在的数据
 
-        TenantPackageDO result = tenantPackageService.validTenantPackage(dbTenantPackage.getId());
+        TenantPackageDO result = tenantPackageService.validTenantPackage(dbTenantPackage.getTenantPackageId());
         assertPojoEquals(dbTenantPackage, result);
     }
 
@@ -245,7 +245,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
                 o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus()));
         tenantPackageMapper.insert(dbTenantPackage);// @Sql: 先插入出一条存在的数据
 
-        assertServiceException(() -> tenantPackageService.validTenantPackage(dbTenantPackage.getId()),
+        assertServiceException(() -> tenantPackageService.validTenantPackage(dbTenantPackage.getTenantPackageId()),
                 TENANT_PACKAGE_DISABLE, dbTenantPackage.getName());
     }
 
@@ -259,7 +259,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
         TenantPackageDO dbTenantPackage = randomPojo(TenantPackageDO.class);
         tenantPackageMapper.insert(dbTenantPackage);// @Sql: 先插入出一条存在的数据
 
-        TenantPackageDO result = tenantPackageService.getTenantPackage(dbTenantPackage.getId());
+        TenantPackageDO result = tenantPackageService.getTenantPackage(dbTenantPackage.getTenantPackageId());
         assertPojoEquals(result, dbTenantPackage);
     }
 

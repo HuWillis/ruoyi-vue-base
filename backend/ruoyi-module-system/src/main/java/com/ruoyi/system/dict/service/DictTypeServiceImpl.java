@@ -88,8 +88,8 @@ public class DictTypeServiceImpl implements DictTypeService {
         // 插入字典类型
         DictTypeDO dictType = BeanUtils.toBean(createReqVO, DictTypeDO.class);
         dictType.setDeletedTime(LocalDateTimeUtils.EMPTY); // 唯一索引，避免 null 值
-        dictTypeMapper.insert(dictType);
-        return dictType.getId();
+        dictTypeMapper.insert(dictType.setDictTypeId(null));
+        return dictType.getDictTypeId();
     }
 
     /**
@@ -175,7 +175,7 @@ public class DictTypeServiceImpl implements DictTypeService {
         if (id == null) {
             throw exception(DICT_TYPE_NAME_DUPLICATE);
         }
-        if (!dictType.getId().equals(id)) {
+        if (!dictType.getDictTypeId().equals(id)) {
             throw exception(DICT_TYPE_NAME_DUPLICATE);
         }
     }
@@ -200,7 +200,7 @@ public class DictTypeServiceImpl implements DictTypeService {
         if (id == null) {
             throw exception(DICT_TYPE_TYPE_DUPLICATE);
         }
-        if (!dictType.getId().equals(id)) {
+        if (!dictType.getDictTypeId().equals(id)) {
             throw exception(DICT_TYPE_TYPE_DUPLICATE);
         }
     }

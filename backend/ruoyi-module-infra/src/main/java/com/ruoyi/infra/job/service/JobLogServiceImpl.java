@@ -44,7 +44,7 @@ public class JobLogServiceImpl implements JobLogService {
                 .handlerParam(jobHandlerParam).executeIndex(executeIndex)
                 .beginTime(beginTime).status(JobLogStatusEnum.RUNNING.getStatus()).build();
         jobLogMapper.insert(log);
-        return log.getId();
+        return log.getJobLogId();
     }
 
     /**
@@ -56,7 +56,7 @@ public class JobLogServiceImpl implements JobLogService {
     @Async
     public void updateJobLogResultAsync(Long logId, LocalDateTime endTime, Integer duration, boolean success, String result) {
         try {
-            JobLogDO updateObj = JobLogDO.builder().id(logId).endTime(endTime).duration(duration)
+            JobLogDO updateObj = JobLogDO.builder().jobLogId(logId).endTime(endTime).duration(duration)
                     .status(success ? JobLogStatusEnum.SUCCESS.getStatus() : JobLogStatusEnum.FAILURE.getStatus())
                     .result(result).build();
             jobLogMapper.updateById(updateObj);

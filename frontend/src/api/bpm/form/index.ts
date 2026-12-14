@@ -12,7 +12,7 @@ export type FormVO = {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -86,7 +86,7 @@ export const updateForm = async (data: FormVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteForm = async (id: number) => {
+export const deleteForm = async (id: EntityId) => {
   return await request.delete({
     url: '/bpm/form/delete?id=' + id
   })
@@ -99,7 +99,7 @@ export const deleteForm = async (id: number) => {
  * @returns 请求成功后返回工作流的表单定义
  * @since 1.0.0
  */
-export const getForm = async (id: number) => {
+export const getForm = async (id: EntityId) => {
   return await request.get({
     url: '/bpm/form/get?id=' + id
   })

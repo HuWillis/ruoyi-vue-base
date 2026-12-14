@@ -125,7 +125,7 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         assertEquals(mobile, logDO.getMobile());
         assertEquals(userType, logDO.getUserType());
         assertEquals(userId, logDO.getUserId());
-        assertEquals(templateDO.getId(), logDO.getTemplateId());
+        assertEquals(templateDO.getSmsTemplateId(), logDO.getTemplateId());
         assertEquals(templateDO.getCode(), logDO.getTemplateCode());
         assertEquals(templateDO.getType(), logDO.getTemplateType());
         assertEquals(templateDO.getChannelId(), logDO.getChannelId());
@@ -145,7 +145,7 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         SmsLogDO dbSmsLog = randomSmsLogDO(
                 o -> o.setSendStatus(SmsSendStatusEnum.IGNORE.getStatus()));
         smsLogMapper.insert(dbSmsLog);
-        Long id = dbSmsLog.getId();
+        Long id = dbSmsLog.getSmsLogId();
         Boolean success = randomBoolean();
         String apiSendCode = randomString();
         String apiSendMsg = randomString();
@@ -179,13 +179,13 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
 
         smsLogService.updateSmsReceiveResult(first.getChannelCode(), null, first.getApiSerialNo(), true,
                 randomLocalDateTime(), randomString(), randomString());
-        assertEquals(SmsReceiveStatusEnum.INIT.getStatus(), smsLogMapper.selectById(first.getId()).getReceiveStatus());
-        assertEquals(SmsReceiveStatusEnum.INIT.getStatus(), smsLogMapper.selectById(second.getId()).getReceiveStatus());
+        assertEquals(SmsReceiveStatusEnum.INIT.getStatus(), smsLogMapper.selectById(first.getSmsLogId()).getReceiveStatus());
+        assertEquals(SmsReceiveStatusEnum.INIT.getStatus(), smsLogMapper.selectById(second.getSmsLogId()).getReceiveStatus());
 
-        smsLogService.updateSmsReceiveResult(second.getChannelCode(), second.getId(), second.getApiSerialNo(), true,
+        smsLogService.updateSmsReceiveResult(second.getChannelCode(), second.getSmsLogId(), second.getApiSerialNo(), true,
                 randomLocalDateTime(), randomString(), randomString());
-        assertEquals(SmsReceiveStatusEnum.INIT.getStatus(), smsLogMapper.selectById(first.getId()).getReceiveStatus());
-        assertEquals(SmsReceiveStatusEnum.SUCCESS.getStatus(), smsLogMapper.selectById(second.getId()).getReceiveStatus());
+        assertEquals(SmsReceiveStatusEnum.INIT.getStatus(), smsLogMapper.selectById(first.getSmsLogId()).getReceiveStatus());
+        assertEquals(SmsReceiveStatusEnum.SUCCESS.getStatus(), smsLogMapper.selectById(second.getSmsLogId()).getReceiveStatus());
     }
 
     /**
@@ -199,7 +199,7 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
                 o -> o.setReceiveStatus(SmsReceiveStatusEnum.INIT.getStatus()));
         dbSmsLog.setTenantId(11L);
         smsLogMapper.insert(dbSmsLog);
-        Long id = dbSmsLog.getId();
+        Long id = dbSmsLog.getSmsLogId();
         String apiSerialNo = dbSmsLog.getApiSerialNo();
         Boolean success = randomBoolean();
         LocalDateTime receiveTime = randomLocalDateTime();

@@ -12,7 +12,7 @@ export interface LoginLogVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 日志类型。
    *
@@ -30,7 +30,7 @@ export interface LoginLogVO {
    *
    * @since 1.0.0
    */
-  userId: number
+  userId: EntityId
   /**
    * 用户类型。
    *

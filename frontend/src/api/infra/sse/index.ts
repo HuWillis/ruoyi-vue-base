@@ -51,7 +51,7 @@ export interface SseDemoSendReqVO {
    *
    * @since 1.0.0
    */
-  toUserId?: number
+  toUserId?: EntityId
   /**
    * 消息内容。
    *

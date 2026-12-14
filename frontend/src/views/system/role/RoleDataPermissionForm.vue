@@ -93,7 +93,7 @@ const formLoading = ref(false)
  * @since 1.0.0
  */
 const formData = reactive({
-  id: undefined as number | undefined,
+  id: undefined as EntityId | undefined,
   name: '',
   code: '',
   dataScope: undefined as number | undefined,
@@ -153,7 +153,7 @@ const open = async (row: RoleApi.RoleVO) => {
   formData.dataScope = row.dataScope
   await nextTick()
   // 需要在 DOM 渲染完成后，再设置选中状态
-  row.dataScopeDeptIds?.forEach((deptId: number): void => {
+  row.dataScopeDeptIds?.forEach((deptId: EntityId): void => {
     treeRef.value.setChecked(deptId, true, false)
   })
 }
@@ -179,7 +179,7 @@ const submitForm = async () => {
       dataScopeDeptIds:
         formData.dataScope !== SystemDataScopeEnum.DEPT_CUSTOM
           ? []
-          : (treeRef.value.getCheckedKeys(false) as number[])
+          : (treeRef.value.getCheckedKeys(false) as EntityId[])
     }
     await PermissionApi.assignRoleDataScope(data)
     message.success(t('common.updateSuccess'))

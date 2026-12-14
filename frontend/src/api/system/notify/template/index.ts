@@ -12,7 +12,7 @@ export interface NotifyTemplateVO {
    *
    * @since 1.0.0
    */
-  id?: number
+  id?: EntityId
   /**
    * 名称。
    *
@@ -75,7 +75,7 @@ export interface NotifySendReqVO {
    *
    * @since 1.0.0
    */
-  userId: number | null
+  userId: EntityId | null
   /**
    * 模板编码。
    *
@@ -102,7 +102,7 @@ export interface NotifyTemplateSimpleVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 名称。
    *
@@ -145,7 +145,7 @@ export const getNotifyTemplatePage = async (params: PageParam) => {
  * @returns 请求成功后返回站内信模板详情
  * @since 1.0.0
  */
-export const getNotifyTemplate = async (id: number) => {
+export const getNotifyTemplate = async (id: EntityId) => {
   return await request.get({ url: '/system/notify-template/get?id=' + id })
 }
 
@@ -178,7 +178,7 @@ export const updateNotifyTemplate = async (data: NotifyTemplateVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteNotifyTemplate = async (id: number) => {
+export const deleteNotifyTemplate = async (id: EntityId) => {
   return await request.delete({ url: '/system/notify-template/delete?id=' + id })
 }
 
@@ -189,7 +189,7 @@ export const deleteNotifyTemplate = async (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteNotifyTemplateList = async (ids: number[]) => {
+export const deleteNotifyTemplateList = async (ids: EntityId[]) => {
   return await request.delete({
     url: '/system/notify-template/delete-list',
     params: { ids: ids.join(',') }

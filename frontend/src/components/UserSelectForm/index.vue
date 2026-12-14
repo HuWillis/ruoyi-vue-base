@@ -130,7 +130,7 @@ const transferUserList = computed(() => {
  * @param selectedList - 已选项列表
  * @since 1.0.0
  */
-const open = async (id: number, selectedList?: any[]) => {
+const open = async (id: EntityId, selectedList?: any[]) => {
   activityId.value = id
   resetForm()
 
@@ -154,7 +154,7 @@ const open = async (id: number, selectedList?: any[]) => {
  * @returns 指定部门及其所有子部门的ID列表
  * @since 1.0.0
  */
-const getChildDeptIds = (deptId: number, deptList: any[]): number[] => {
+const getChildDeptIds = (deptId: EntityId, deptList: any[]): EntityId[] => {
   const ids = [deptId]
   const children = deptList.filter((dept) => dept.parentId === deptId)
   children.forEach((child) => {
@@ -169,7 +169,7 @@ const getChildDeptIds = (deptId: number, deptList: any[]): number[] => {
  * @param deptId - 所属部门编号
  * @since 1.0.0
  */
-const filterUserList = async (deptId?: number) => {
+const filterUserList = async (deptId?: EntityId) => {
   formLoading.value = true
   try {
     if (!deptId) {

@@ -51,6 +51,8 @@ pnpm lint
 
 ### 代码规范
 
+- 应用主键及关联编号使用 `EntityId`。历史小编号可为数字，雪花 ID 使用十进制字符串。表单、树节点、批量数组和 URL 传参保留原值，路由解析用 `parseId`，比较用 `compareId`。禁止对长编号使用 `Number`、`parseInt` 或数值相减。
+
 - 按[编辑器配置](.editorconfig)与 [Prettier 配置](prettier.config.js)使用 2 空格、单引号和无行尾分号的风格，按 100 列目标换行。遵循 [ESLint](eslint.config.mjs) 和 [Stylelint](stylelint.config.js)，只格式化本次修改范围。
 - 按功能维护 API、页面和场景组件。API 层处理协议，页面协调查询和提交，组件通过 props、emits 表达输入和事件。权限状态与筛选条件、表单草稿分开，避免组件维护第二套全局身份。
 - 固定请求与响应用具名类型，明确可选、可空、枚举和时间单位。外部不确定的数据先收窄或校验，不能用 `any`、双重断言或非空断言掩盖契约不符。保留已有运行时校验。

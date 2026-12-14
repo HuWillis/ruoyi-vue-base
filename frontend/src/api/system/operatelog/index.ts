@@ -12,7 +12,7 @@ export type OperateLogVO = {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 调用链标识。
    *
@@ -30,7 +30,7 @@ export type OperateLogVO = {
    *
    * @since 1.0.0
    */
-  userId: number
+  userId: EntityId
   /**
    * 用户名。
    *
@@ -54,7 +54,7 @@ export type OperateLogVO = {
    *
    * @since 1.0.0
    */
-  bizId: number
+  bizId: EntityId
   /**
    * 操作标识。
    *

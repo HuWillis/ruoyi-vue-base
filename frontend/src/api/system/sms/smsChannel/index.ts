@@ -12,7 +12,7 @@ export interface SmsChannelVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 编码。
    *
@@ -91,7 +91,7 @@ export function getSimpleSmsChannelList() {
  * @returns 请求成功后返回短信渠道详情
  * @since 1.0.0
  */
-export const getSmsChannel = (id: number) => {
+export const getSmsChannel = (id: EntityId) => {
   return request.get({ url: '/system/sms-channel/get?id=' + id })
 }
 
@@ -124,7 +124,7 @@ export const updateSmsChannel = (data: SmsChannelVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteSmsChannel = (id: number) => {
+export const deleteSmsChannel = (id: EntityId) => {
   return request.delete({ url: '/system/sms-channel/delete?id=' + id })
 }
 
@@ -135,6 +135,6 @@ export const deleteSmsChannel = (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteSmsChannelList = (ids: number[]) => {
+export const deleteSmsChannelList = (ids: EntityId[]) => {
   return request.delete({ url: '/system/sms-channel/delete-list', params: { ids: ids.join(',') } })
 }

@@ -83,8 +83,8 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
         SmsTemplateDO template = BeanUtils.toBean(createReqVO, SmsTemplateDO.class);
         template.setParams(parseTemplateContentParams(template.getContent()));
         template.setChannelCode(channelDO.getCode());
-        smsTemplateMapper.insert(template);
-        return template.getId();
+        smsTemplateMapper.insert(template.setSmsTemplateId(null));
+        return template.getSmsTemplateId();
     }
 
     /**
@@ -235,7 +235,7 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
         if (id == null) {
             throw exception(SMS_TEMPLATE_CODE_DUPLICATE, code);
         }
-        if (!template.getId().equals(id)) {
+        if (!template.getSmsTemplateId().equals(id)) {
             throw exception(SMS_TEMPLATE_CODE_DUPLICATE, code);
         }
     }

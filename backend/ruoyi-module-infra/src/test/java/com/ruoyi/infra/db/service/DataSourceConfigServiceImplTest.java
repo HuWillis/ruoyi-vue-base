@@ -126,7 +126,7 @@ public class DataSourceConfigServiceImplTest extends BaseDbUnitTest {
             DataSourceConfigDO dbDataSourceConfig = randomPojo(DataSourceConfigDO.class);
             dataSourceConfigMapper.insert(dbDataSourceConfig);// @Sql: 先插入出一条存在的数据
             DataSourceConfigSaveReqVO reqVO = randomPojo(DataSourceConfigSaveReqVO.class, o -> {
-                o.setId(dbDataSourceConfig.getId()); // 设置更新的 ID
+                o.setId(dbDataSourceConfig.getDataSourceConfigId()); // 设置更新的 ID
             });
             databaseUtilsMock.when(() -> JdbcUtils.isConnectionOK(eq(reqVO.getUrl()),
                     eq(reqVO.getUsername()), eq(reqVO.getPassword()))).thenReturn(true);
@@ -158,7 +158,7 @@ public class DataSourceConfigServiceImplTest extends BaseDbUnitTest {
     public void testDeleteDataSourceConfig_success() {
         DataSourceConfigDO dbDataSourceConfig = randomPojo(DataSourceConfigDO.class);
         dataSourceConfigMapper.insert(dbDataSourceConfig);// @Sql: 先插入出一条存在的数据
-        Long id = dbDataSourceConfig.getId();
+        Long id = dbDataSourceConfig.getDataSourceConfigId();
 
         dataSourceConfigService.deleteDataSourceConfig(id);
         assertNull(dataSourceConfigMapper.selectById(id));
@@ -201,7 +201,7 @@ public class DataSourceConfigServiceImplTest extends BaseDbUnitTest {
         Long id = 0L;
 
         DataSourceConfigDO dataSourceConfig = dataSourceConfigService.getDataSourceConfig(id);
-        assertEquals(id, dataSourceConfig.getId());
+        assertEquals(id, dataSourceConfig.getDataSourceConfigId());
         assertEquals("primary", dataSourceConfig.getName());
         assertEquals("http://localhost:3306", dataSourceConfig.getUrl());
         assertEquals("yunai", dataSourceConfig.getUsername());
@@ -217,7 +217,7 @@ public class DataSourceConfigServiceImplTest extends BaseDbUnitTest {
     public void testGetDataSourceConfig_normal() {
         DataSourceConfigDO dbDataSourceConfig = randomPojo(DataSourceConfigDO.class);
         dataSourceConfigMapper.insert(dbDataSourceConfig);// @Sql: 先插入出一条存在的数据
-        Long id = dbDataSourceConfig.getId();
+        Long id = dbDataSourceConfig.getDataSourceConfigId();
 
         DataSourceConfigDO dataSourceConfig = dataSourceConfigService.getDataSourceConfig(id);
         assertPojoEquals(dbDataSourceConfig, dataSourceConfig);
@@ -236,7 +236,7 @@ public class DataSourceConfigServiceImplTest extends BaseDbUnitTest {
         List<DataSourceConfigDO> dataSourceConfigList = dataSourceConfigService.getDataSourceConfigList();
         assertEquals(2, dataSourceConfigList.size());
         // master
-        assertEquals(0L, dataSourceConfigList.get(0).getId());
+        assertEquals(0L, dataSourceConfigList.get(0).getDataSourceConfigId());
         assertEquals("primary", dataSourceConfigList.get(0).getName());
         assertEquals("http://localhost:3306", dataSourceConfigList.get(0).getUrl());
         assertEquals("yunai", dataSourceConfigList.get(0).getUsername());

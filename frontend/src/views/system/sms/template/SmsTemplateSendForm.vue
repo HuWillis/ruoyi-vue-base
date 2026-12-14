@@ -91,7 +91,7 @@ const formRef = ref()
  * @param id - 记录编号
  * @since 1.0.0
  */
-const open = async (id: number) => {
+const open = async (id: EntityId) => {
   dialogVisible.value = true
   resetForm()
   formLoading.value = true

@@ -27,13 +27,6 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 public class TenantNavigationService {
 
     /**
-     * 自定义导航独立编号段，与平台菜单共用角色授权关系。
-     *
-     * @since 1.0.0
-     */
-    public static final long CUSTOM_ID_START = 1_000_000_000_000L;
-
-    /**
      * 当前租户的导航。
      *
      * @since 1.0.0
@@ -59,7 +52,7 @@ public class TenantNavigationService {
                 .collect(Collectors.toMap(TenantMenuConfigDO::getMenuId, Function.identity()));
         List<MenuDO> result = new ArrayList<>();
         for (MenuDO original : standard) {
-            TenantMenuConfigDO custom = config.get(original.getId());
+            TenantMenuConfigDO custom = config.get(original.getMenuId());
             if (custom == null) {
                 result.add(original);
             } else {
@@ -68,7 +61,7 @@ public class TenantNavigationService {
             }
         }
         for (TenantMenuDO custom : menus.selectList()) {
-            result.add(BeanUtils.toBean(custom, MenuDO.class).setPermission(""));
+            result.add(BeanUtils.toBean(custom, MenuDO.class).setPermission("").setTenantNavigation(true));
         }
         return result;
     }
@@ -83,13 +76,13 @@ public class TenantNavigationService {
      * @since 1.0.0
      */
     public Long save(MenuSaveVO input, List<MenuDO> allowed, boolean create) {
-        Map<Long, MenuDO> tree = allowed.stream().collect(Collectors.toMap(MenuDO::getId, Function.identity()));
+        Map<Long, MenuDO> tree = allowed.stream().collect(Collectors.toMap(MenuDO::getMenuId, Function.identity()));
         Long id = create ? null : input.getId();
         MenuDO original = tree.get(id);
         if (!create && original == null) {
             throw exception(MENU_NOT_EXISTS);
         }
-        if (id != null && id < CUSTOM_ID_START) {
+        if (original != null && !original.isTenantNavigation()) {
             // 展示偏好只复制四个字段，权限、路由、启用状态始终由平台决定。
             TenantMenuConfigDO config = preferences.selectOne(TenantMenuConfigDO::getMenuId, id);
             boolean insert = config == null;
@@ -122,20 +115,20 @@ public class TenantNavigationService {
             parentId = parent.getParentId();
         }
         for (MenuDO existing : allowed) {
-            if (!existing.getId().equals(id) && ((Objects.equals(existing.getParentId(), input.getParentId())
+            if (!existing.getMenuId().equals(id) && ((Objects.equals(existing.getParentId(), input.getParentId())
                     && (Objects.equals(existing.getName(), input.getName()) || Objects.equals(existing.getPath(), input.getPath())))
                     || (StrUtil.isNotBlank(input.getComponentName())
                     && Objects.equals(input.getComponentName(), existing.getComponentName())))) {
                 throw exception(MENU_NAME_DUPLICATE, input.getName());
             }
         }
-        TenantMenuDO row = BeanUtils.toBean(input, TenantMenuDO.class).setId(id);
+        TenantMenuDO row = BeanUtils.toBean(input, TenantMenuDO.class).setTenantMenuId(id);
         if (create) {
             menus.insert(row);
         } else {
             menus.updateById(row);
         }
-        return row.getId();
+        return row.getTenantMenuId();
     }
 
     /**
@@ -145,7 +138,7 @@ public class TenantNavigationService {
      * @since 1.0.0
      */
     public void remove(Long id) {
-        if (id < CUSTOM_ID_START || menus.selectById(id) == null) {
+        if (menus.selectById(id) == null) {
             throw exception(MENU_NOT_EXISTS);
         }
         if (menus.selectCount(TenantMenuDO::getParentId, id) > 0) {

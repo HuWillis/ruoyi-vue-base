@@ -1,10 +1,13 @@
 package com.ruoyi.system.mail.model.entity;
 
+import cn.hutool.core.annotation.Alias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ruoyi.common.enums.UserTypeEnum;
 import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.framework.mybatis.core.type.StringListTypeHandler;
 import com.ruoyi.system.mail.model.enums.MailSendStatusEnum;
-import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
@@ -26,7 +29,6 @@ import java.util.Map;
  * @since 1.0.0
  */
 @TableName(value = "system_mail_log", autoResultMap = true)
-@KeySequence("system_mail_log_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -40,7 +42,10 @@ public class MailLogDO extends TenantBaseDO implements Serializable {
      *
      * @since 1.0.0
      */
-    private Long id;
+    @TableId(value = "mail_log_id", type = IdType.ASSIGN_ID)
+    @Alias("id")
+    @JsonProperty("id")
+    private Long mailLogId;
 
     /**
      * 用户编码。
@@ -82,7 +87,7 @@ public class MailLogDO extends TenantBaseDO implements Serializable {
     /**
      * 邮箱账号编号。
      * <p>
-     * 关联 {@link MailAccountDO#getId()}
+     * 关联 {@link MailAccountDO#getMailAccountId()}
      *
      * @since 1.0.0
      */
@@ -100,7 +105,7 @@ public class MailLogDO extends TenantBaseDO implements Serializable {
     /**
      * 模版编号。
      * <p>
-     * 关联 {@link MailTemplateDO#getId()}
+     * 关联 {@link MailTemplateDO#getMailTemplateId()}
      *
      * @since 1.0.0
      */

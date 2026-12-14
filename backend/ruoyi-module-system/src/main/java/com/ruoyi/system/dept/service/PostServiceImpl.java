@@ -51,8 +51,8 @@ public class PostServiceImpl implements PostService {
 
         // 插入岗位
         PostDO post = BeanUtils.toBean(createReqVO, PostDO.class);
-        postMapper.insert(post);
-        return post.getId();
+        postMapper.insert(post.setPostId(null));
+        return post.getPostId();
     }
 
     /**
@@ -126,7 +126,7 @@ public class PostServiceImpl implements PostService {
         if (id == null) {
             throw exception(POST_NAME_DUPLICATE);
         }
-        if (!post.getId().equals(id)) {
+        if (!post.getPostId().equals(id)) {
             throw exception(POST_NAME_DUPLICATE);
         }
     }
@@ -147,7 +147,7 @@ public class PostServiceImpl implements PostService {
         if (id == null) {
             throw exception(POST_CODE_DUPLICATE);
         }
-        if (!post.getId().equals(id)) {
+        if (!post.getPostId().equals(id)) {
             throw exception(POST_CODE_DUPLICATE);
         }
     }
@@ -222,7 +222,7 @@ public class PostServiceImpl implements PostService {
         }
         // 获得岗位信息
         List<PostDO> posts = postMapper.selectByIds(ids);
-        Map<Long, PostDO> postMap = convertMap(posts, PostDO::getId);
+        Map<Long, PostDO> postMap = convertMap(posts, PostDO::getPostId);
         ids.forEach(id -> {
             PostDO post = postMap.get(id);
             if (post == null) {

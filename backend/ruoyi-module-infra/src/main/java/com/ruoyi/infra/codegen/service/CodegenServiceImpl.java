@@ -158,13 +158,13 @@ public class CodegenServiceImpl implements CodegenService {
         codegenTableMapper.insert(table);
 
         // 构建 CodegenColumnDO 数组，插入到 DB 中
-        List<CodegenColumnDO> columns = codegenBuilder.buildColumns(table.getId(), tableInfo.getFields());
+        List<CodegenColumnDO> columns = codegenBuilder.buildColumns(table.getCodegenTableId(), tableInfo.getFields());
         // 如果没有主键，则使用第一个字段作为主键
         if (!tableInfo.isHavePrimaryKey()) {
             columns.get(0).setPrimaryKey(true);
         }
         codegenColumnMapper.insertBatch(columns);
-        return table.getId();
+        return table.getCodegenTableId();
     }
 
     /**
@@ -280,7 +280,7 @@ public class CodegenServiceImpl implements CodegenService {
         Set<String> tableFieldNames = convertSet(tableFields, TableField::getName);
         Set<Long> deleteColumnIds = codegenColumns.stream()
                 .filter(column -> (!tableFieldNames.contains(column.getColumnName())) || modifyFieldNames.contains(column.getColumnName()))
-                .map(CodegenColumnDO::getId).collect(Collectors.toSet());
+                .map(CodegenColumnDO::getCodegenColumnId).collect(Collectors.toSet());
         // 移除已经存在的字段
         tableFields.removeIf(column -> codegenColumnNames.contains(column.getColumnName()) && (!modifyFieldNames.contains(column.getColumnName())));
         if (CollUtil.isEmpty(tableFields) && CollUtil.isEmpty(deleteColumnIds)) {
@@ -399,9 +399,9 @@ public class CodegenServiceImpl implements CodegenService {
             // 校验子表的关联字段存在
             subColumnsList = new ArrayList<>();
             for (CodegenTableDO subTable : subTables) {
-                List<CodegenColumnDO> subColumns = codegenColumnMapper.selectListByTableId(subTable.getId());
-                if (CollUtil.findOne(subColumns, column -> column.getId().equals(subTable.getSubJoinColumnId())) == null) {
-                    throw exception(CODEGEN_SUB_COLUMN_NOT_EXISTS, subTable.getId());
+                List<CodegenColumnDO> subColumns = codegenColumnMapper.selectListByTableId(subTable.getCodegenTableId());
+                if (CollUtil.findOne(subColumns, column -> column.getCodegenColumnId().equals(subTable.getSubJoinColumnId())) == null) {
+                    throw exception(CODEGEN_SUB_COLUMN_NOT_EXISTS, subTable.getCodegenTableId());
                 }
                 subColumnsList.add(subColumns);
             }

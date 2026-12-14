@@ -229,7 +229,7 @@ const detailRef = ref()
  * @param id - 记录编号
  * @since 1.0.0
  */
-const openDetail = (id: number) => {
+const openDetail = (id: EntityId) => {
   detailRef.value.open(id)
 }
 

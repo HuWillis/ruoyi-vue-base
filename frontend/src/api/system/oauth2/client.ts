@@ -12,7 +12,7 @@ export interface OAuth2ClientVO {
    *
    * @since 1.0.0
    */
-  id: number
+  id: EntityId
   /**
    * 客户端标识。
    *
@@ -135,7 +135,7 @@ export const getOAuth2ClientPage = (params: PageParam) => {
  * @returns 请求成功后返回 OAuth2 客户端的详情
  * @since 1.0.0
  */
-export const getOAuth2Client = (id: number) => {
+export const getOAuth2Client = (id: EntityId) => {
   return request.get({ url: '/system/oauth2-client/get?id=' + id })
 }
 
@@ -168,7 +168,7 @@ export const updateOAuth2Client = (data: OAuth2ClientVO) => {
  * @returns 请求成功后返回操作结果
  * @since 1.0.0
  */
-export const deleteOAuth2Client = (id: number) => {
+export const deleteOAuth2Client = (id: EntityId) => {
   return request.delete({ url: '/system/oauth2-client/delete?id=' + id })
 }
 
@@ -179,7 +179,7 @@ export const deleteOAuth2Client = (id: number) => {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const deleteOAuth2ClientList = (ids: number[]) => {
+export const deleteOAuth2ClientList = (ids: EntityId[]) => {
   return request.delete({
     url: '/system/oauth2-client/delete-list',
     params: { ids: ids.join(',') }

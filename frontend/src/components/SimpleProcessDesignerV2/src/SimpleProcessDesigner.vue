@@ -67,7 +67,7 @@ const props = defineProps({
    * @since 1.0.0
    */
   modelFormId: {
-    type: Number,
+    type: [Number, String],
     required: false,
     default: undefined
   },

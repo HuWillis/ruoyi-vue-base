@@ -119,7 +119,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
             JobDO job = jobMapper.selectById(jobId);
             assertPojoEquals(reqVO, job, "id");
             assertEquals(JobStatusEnum.NORMAL.getStatus(), job.getStatus());
-            verify(schedulerManager).addJob(eq(job.getId()), eq(job.getHandlerName()), eq(job.getHandlerParam()),
+            verify(schedulerManager).addJob(eq(job.getJobId()), eq(job.getHandlerName()), eq(job.getHandlerParam()),
                     eq(job.getCronExpression()), eq(reqVO.getRetryCount()), eq(reqVO.getRetryInterval()));
         }
     }
@@ -146,7 +146,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         JobDO job = randomPojo(JobDO.class, o -> o.setStatus(JobStatusEnum.INIT.getStatus()));
         jobMapper.insert(job);
         JobSaveReqVO updateReqVO = randomPojo(JobSaveReqVO.class, o -> {
-            o.setId(job.getId());
+            o.setId(job.getJobId());
             o.setHandlerName(job.getHandlerName());
             o.setCronExpression("0 0/1 * * * ? *");
         });
@@ -166,7 +166,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         JobDO job = randomPojo(JobDO.class, o -> o.setStatus(JobStatusEnum.NORMAL.getStatus()));
         jobMapper.insert(job);
         JobSaveReqVO updateReqVO = randomPojo(JobSaveReqVO.class, o -> {
-            o.setId(job.getId());
+            o.setId(job.getJobId());
             o.setHandlerName(job.getHandlerName());
             o.setCronExpression("0 0/1 * * * ? *");
         });
@@ -177,7 +177,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
             jobService.updateJob(updateReqVO);
             JobDO updateJob = jobMapper.selectById(updateReqVO.getId());
             assertPojoEquals(updateReqVO, updateJob);
-            verify(schedulerManager).updateJob(eq(SchedulerManager.scheduleKey(job.getId())), eq(updateReqVO.getHandlerParam()),
+            verify(schedulerManager).updateJob(eq(SchedulerManager.scheduleKey(job.getJobId())), eq(updateReqVO.getHandlerParam()),
                     eq(updateReqVO.getCronExpression()), eq(updateReqVO.getRetryCount()), eq(updateReqVO.getRetryInterval()));
         }
     }
@@ -203,7 +203,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         JobDO job = randomPojo(JobDO.class, o -> o.setStatus(JobStatusEnum.NORMAL.getStatus()));
         jobMapper.insert(job);
 
-        assertServiceException(() -> jobService.updateJobStatus(job.getId(), job.getStatus()),
+        assertServiceException(() -> jobService.updateJobStatus(job.getJobId(), job.getStatus()),
                 JOB_CHANGE_STATUS_EQUALS);
     }
 
@@ -218,10 +218,10 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         JobDO job = randomPojo(JobDO.class, o -> o.setStatus(JobStatusEnum.NORMAL.getStatus()));
         jobMapper.insert(job);
 
-        jobService.updateJobStatus(job.getId(), JobStatusEnum.STOP.getStatus());
-        JobDO dbJob = jobMapper.selectById(job.getId());
+        jobService.updateJobStatus(job.getJobId(), JobStatusEnum.STOP.getStatus());
+        JobDO dbJob = jobMapper.selectById(job.getJobId());
         assertEquals(JobStatusEnum.STOP.getStatus(), dbJob.getStatus());
-        verify(schedulerManager).pauseJob(eq(SchedulerManager.scheduleKey(job.getId())));
+        verify(schedulerManager).pauseJob(eq(SchedulerManager.scheduleKey(job.getJobId())));
     }
 
     /**
@@ -235,10 +235,10 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         JobDO job = randomPojo(JobDO.class, o -> o.setStatus(JobStatusEnum.STOP.getStatus()));
         jobMapper.insert(job);
 
-        jobService.updateJobStatus(job.getId(), JobStatusEnum.NORMAL.getStatus());
-        JobDO dbJob = jobMapper.selectById(job.getId());
+        jobService.updateJobStatus(job.getJobId(), JobStatusEnum.NORMAL.getStatus());
+        JobDO dbJob = jobMapper.selectById(job.getJobId());
         assertEquals(JobStatusEnum.NORMAL.getStatus(), dbJob.getStatus());
-        verify(schedulerManager).resumeJob(eq(SchedulerManager.scheduleKey(job.getId())));
+        verify(schedulerManager).resumeJob(eq(SchedulerManager.scheduleKey(job.getJobId())));
     }
 
     /**
@@ -252,8 +252,8 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         JobDO job = randomPojo(JobDO.class);
         jobMapper.insert(job);
 
-        jobService.triggerJob(job.getId());
-        verify(schedulerManager).triggerJob(eq(job.getId()),
+        jobService.triggerJob(job.getJobId());
+        verify(schedulerManager).triggerJob(eq(job.getJobId()),
                 eq(job.getHandlerName()), eq(job.getHandlerParam()));
     }
 
@@ -268,10 +268,10 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         JobDO job = randomPojo(JobDO.class);
         jobMapper.insert(job);
 
-        jobService.deleteJob(job.getId());
+        jobService.deleteJob(job.getJobId());
         // 校验不存在
-        assertNull(jobMapper.selectById(job.getId()));
-        verify(schedulerManager).deleteJob(eq(SchedulerManager.scheduleKey(job.getId())));
+        assertNull(jobMapper.selectById(job.getJobId()));
+        verify(schedulerManager).deleteJob(eq(SchedulerManager.scheduleKey(job.getJobId())));
     }
 
     /**
@@ -313,7 +313,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
     public void testGetJob() {
         JobDO dbJob = randomPojo(JobDO.class);
         jobMapper.insert(dbJob);
-        JobDO job = jobService.getJob(dbJob.getId());
+        JobDO job = jobService.getJob(dbJob.getJobId());
         assertPojoEquals(dbJob, job);
     }
 

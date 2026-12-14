@@ -12,13 +12,13 @@ export interface PermissionAssignUserRoleReqVO {
    *
    * @since 1.0.0
    */
-  userId: number
+  userId: EntityId
   /**
    * 角色编号集合。
    *
    * @since 1.0.0
    */
-  roleIds: number[]
+  roleIds: EntityId[]
 }
 
 /**
@@ -33,13 +33,13 @@ export interface PermissionAssignRoleMenuReqVO {
    *
    * @since 1.0.0
    */
-  roleId: number
+  roleId: EntityId
   /**
    * 菜单编号集合。
    *
    * @since 1.0.0
    */
-  menuIds: number[]
+  menuIds: EntityId[]
 }
 
 /**
@@ -54,7 +54,7 @@ export interface PermissionAssignRoleDataScopeReqVO {
    *
    * @since 1.0.0
    */
-  roleId: number
+  roleId: EntityId
   /**
    * 数据范围。
    *
@@ -66,7 +66,7 @@ export interface PermissionAssignRoleDataScopeReqVO {
    *
    * @since 1.0.0
    */
-  dataScopeDeptIds: number[]
+  dataScopeDeptIds: EntityId[]
 }
 
 /**
@@ -76,7 +76,7 @@ export interface PermissionAssignRoleDataScopeReqVO {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const getRoleMenuList = async (roleId: number) => {
+export const getRoleMenuList = async (roleId: EntityId) => {
   return await request.get({ url: '/system/permission/list-role-menus?roleId=' + roleId })
 }
 
@@ -109,7 +109,7 @@ export const assignRoleDataScope = async (data: PermissionAssignRoleDataScopeReq
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const getUserRoleList = async (userId: number) => {
+export const getUserRoleList = async (userId: EntityId) => {
   return await request.get({ url: '/system/permission/list-user-roles?userId=' + userId })
 }
 

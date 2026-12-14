@@ -147,7 +147,7 @@ public class AdminBpmCategoryController {
     public CommonResult<List<BpmCategoryRespVO>> getCategorySimpleList() {
         List<BpmCategoryDO> list = categoryService.getCategoryListByStatus(CommonStatusEnum.ENABLE.getStatus());
         list.sort(Comparator.comparingInt(BpmCategoryDO::getSort));
-        return success(convertList(list, category -> new BpmCategoryRespVO().setId(category.getId())
+        return success(convertList(list, category -> new BpmCategoryRespVO().setId(category.getCategoryId())
                 .setName(category.getName()).setCode(category.getCode())));
     }
 

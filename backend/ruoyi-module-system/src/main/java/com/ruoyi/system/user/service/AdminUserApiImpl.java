@@ -87,15 +87,15 @@ public class AdminUserApiImpl implements AdminUserApi {
             return Collections.emptyList();
         }
         // 1.2 获取所有子部门
-        Set<Long> deptIds = convertSet(depts, DeptDO::getId);
+        Set<Long> deptIds = convertSet(depts, DeptDO::getDeptId);
         List<DeptDO> childDeptList = deptService.getChildDeptList(deptIds);
         if (CollUtil.isNotEmpty(childDeptList)) {
-            deptIds.addAll(convertSet(childDeptList, DeptDO::getId));
+            deptIds.addAll(convertSet(childDeptList, DeptDO::getDeptId));
         }
 
         // 2. 获取部门对应的用户信息
         List<AdminUserDO> users = userService.getUserListByDeptIds(deptIds);
-        users.removeIf(item -> ObjUtil.equal(item.getId(), id)); // 排除自己
+        users.removeIf(item -> ObjUtil.equal(item.getUserId(), id)); // 排除自己
         return BeanUtils.toBean(users, AdminUserRespDTO.class);
     }
 

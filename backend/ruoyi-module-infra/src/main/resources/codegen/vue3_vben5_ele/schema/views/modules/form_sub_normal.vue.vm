@@ -90,7 +90,7 @@ function validate(): boolean {
 #if ($hasRequiredColumn)
   for (const [index, row] of getData().entries()) {
 #foreach ($column in $subColumns)
-#if (($column.createOperation || $column.updateOperation) && !$column.nullable && !$column.primaryKey && $column.id != $subJoinColumn.id)
+#if (($column.createOperation || $column.updateOperation) && !$column.nullable && !$column.primaryKey && $column.codegenColumnId != $subJoinColumn.codegenColumnId)
     if (
       row.${column.javaField} === null ||
       row.${column.javaField} === undefined ||
@@ -196,7 +196,7 @@ watch(
       #foreach($column in $subColumns)
           #if ($column.createOperation || $column.updateOperation)
               #set ($javaField = $column.javaField)
-              #if ( $column.id == $subJoinColumn.id) ## 特殊：忽略主子表的 join 字段，不用填写
+              #if ( $column.codegenColumnId == $subJoinColumn.codegenColumnId) ## 特殊：忽略主子表的 join 字段，不用填写
               #elseif ($column.htmlType == "input" && !$column.primaryKey)## 忽略主键，不用在表单里
                 <template #${javaField}="{ row }">
                   <ElInput v-model="row.${javaField}" />

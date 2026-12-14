@@ -148,7 +148,7 @@ public interface BpmTaskConvert {
             // 表单信息
             BpmFormDO form = MapUtil.get(formMap, NumberUtils.parseLong(task.getFormKey()), BpmFormDO.class);
             if (form != null) {
-                taskVO.setFormId(form.getId()).setFormName(form.getName()).setFormConf(form.getConf())
+                taskVO.setFormId(form.getFormId()).setFormName(form.getName()).setFormConf(form.getConf())
                         .setFormFields(form.getFields()).setFormVariables(FlowableUtils.getTaskFormVariable(task));
             }
             // 用户信息
@@ -206,7 +206,7 @@ public interface BpmTaskConvert {
                 .setChildren(convertList(childrenTasks, childTask -> BeanUtils.toBean(childTask, BpmTaskRespVO.class)
                         .setStatus(FlowableUtils.getTaskStatus(childTask))));
         if (form != null) {
-            bpmTaskRespVO.setFormId(form.getId()).setFormName(form.getName())
+            bpmTaskRespVO.setFormId(form.getFormId()).setFormName(form.getName())
                     .setFormConf(form.getConf()).setFormFields(form.getFields());
         }
         return bpmTaskRespVO;

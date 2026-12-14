@@ -581,7 +581,7 @@ const sendText = ref('hello sse') // 发送内容
  *
  * @since 1.0.0
  */
-const toUserId = ref<number>()
+const toUserId = ref<EntityId>()
 const sending = ref(false)
 /**
  * 发送示例。

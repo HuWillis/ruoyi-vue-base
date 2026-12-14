@@ -95,7 +95,7 @@ public class RoleServiceImplTest extends BaseDbUnitTest {
     public void testUpdateRole() {
         RoleDO roleDO = randomPojo(RoleDO.class, o -> o.setType(RoleTypeEnum.CUSTOM.getType()));
         roleMapper.insert(roleDO);
-        Long id = roleDO.getId();
+        Long id = roleDO.getRoleId();
         RoleSaveReqVO reqVO = randomPojo(RoleSaveReqVO.class, o -> o.setId(id)
                 .setStatus(randomCommonStatus()));
 
@@ -113,7 +113,7 @@ public class RoleServiceImplTest extends BaseDbUnitTest {
     public void testUpdateRoleDataScope() {
         RoleDO roleDO = randomPojo(RoleDO.class, o -> o.setType(RoleTypeEnum.CUSTOM.getType()));
         roleMapper.insert(roleDO);
-        Long id = roleDO.getId();
+        Long id = roleDO.getRoleId();
         Integer dataScope = randomEle(DataScopeEnum.values()).getScope();
         Set<Long> dataScopeRoleIds = randomSet(Long.class);
 
@@ -133,7 +133,7 @@ public class RoleServiceImplTest extends BaseDbUnitTest {
         RoleDO roleDO = randomPojo(RoleDO.class, o -> o.setType(RoleTypeEnum.CUSTOM.getType()));
         roleMapper.insert(roleDO);
         // 参数准备
-        Long id = roleDO.getId();
+        Long id = roleDO.getRoleId();
 
         roleService.deleteRole(id);
         assertNull(roleMapper.selectById(id));
@@ -191,7 +191,7 @@ public class RoleServiceImplTest extends BaseDbUnitTest {
     public void testValidateUpdateRole_success() {
         RoleDO roleDO = randomPojo(RoleDO.class, o -> o.setType(RoleTypeEnum.CUSTOM.getType()));
         roleMapper.insert(roleDO);
-        Long id = roleDO.getId();
+        Long id = roleDO.getRoleId();
 
         // 调用，无异常
         roleService.validateRoleForUpdate(id);
@@ -216,7 +216,7 @@ public class RoleServiceImplTest extends BaseDbUnitTest {
     public void testValidateUpdateRole_systemRoleCanNotBeUpdate() {
         RoleDO roleDO = randomPojo(RoleDO.class, o -> o.setType(RoleTypeEnum.SYSTEM.getType()));
         roleMapper.insert(roleDO);
-        Long id = roleDO.getId();
+        Long id = roleDO.getRoleId();
 
         assertServiceException(() -> roleService.validateRoleForUpdate(id),
                 ROLE_CAN_NOT_UPDATE_SYSTEM_TYPE_ROLE);
@@ -232,7 +232,7 @@ public class RoleServiceImplTest extends BaseDbUnitTest {
         RoleDO roleDO = randomPojo(RoleDO.class);
         roleMapper.insert(roleDO);
         // 参数准备
-        Long id = roleDO.getId();
+        Long id = roleDO.getRoleId();
 
         RoleDO dbRoleDO = roleService.getRole(id);
         assertPojoEquals(roleDO, dbRoleDO);
@@ -249,7 +249,7 @@ public class RoleServiceImplTest extends BaseDbUnitTest {
         RoleDO roleDO = randomPojo(RoleDO.class);
         roleMapper.insert(roleDO);
         // 参数准备
-        Long id = roleDO.getId();
+        Long id = roleDO.getRoleId();
 
         RoleDO dbRoleDO = roleService.getRoleFromCache(id);
         assertPojoEquals(roleDO, dbRoleDO);
@@ -302,7 +302,7 @@ public class RoleServiceImplTest extends BaseDbUnitTest {
         roleMapper.insert(dbRole01);
         RoleDO dbRole02 = randomPojo(RoleDO.class, o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus()));
         roleMapper.insert(dbRole02);
-        Collection<Long> ids = singleton(dbRole01.getId());
+        Collection<Long> ids = singleton(dbRole01.getRoleId());
 
         List<RoleDO> list = roleService.getRoleList(ids);
         assertEquals(1, list.size());
@@ -324,7 +324,7 @@ public class RoleServiceImplTest extends BaseDbUnitTest {
             roleMapper.insert(dbRole);
             // 测试 id 不匹配
             roleMapper.insert(cloneIgnoreId(dbRole, o -> {}));
-            Collection<Long> ids = singleton(dbRole.getId());
+            Collection<Long> ids = singleton(dbRole.getRoleId());
 
             List<RoleDO> list = roleService.getRoleListFromCache(ids);
             assertEquals(1, list.size());
@@ -377,7 +377,7 @@ public class RoleServiceImplTest extends BaseDbUnitTest {
 
             RoleDO dbRole = randomPojo(RoleDO.class).setCode("super_admin");
             roleMapper.insert(dbRole);
-            Long id = dbRole.getId();
+            Long id = dbRole.getRoleId();
 
             // 调用，并调用
             assertTrue(roleService.hasAnySuperAdmin(singletonList(id)));
@@ -397,7 +397,7 @@ public class RoleServiceImplTest extends BaseDbUnitTest {
 
             RoleDO dbRole = randomPojo(RoleDO.class).setCode("tenant_admin");
             roleMapper.insert(dbRole);
-            Long id = dbRole.getId();
+            Long id = dbRole.getRoleId();
 
             // 调用，并调用
             assertFalse(roleService.hasAnySuperAdmin(singletonList(id)));
@@ -413,7 +413,7 @@ public class RoleServiceImplTest extends BaseDbUnitTest {
     public void testValidateRoleList_success() {
         RoleDO roleDO = randomPojo(RoleDO.class, o -> o.setStatus(CommonStatusEnum.ENABLE.getStatus()));
         roleMapper.insert(roleDO);
-        List<Long> ids = singletonList(roleDO.getId());
+        List<Long> ids = singletonList(roleDO.getRoleId());
 
         // 调用，无需断言
         roleService.validateRoleList(ids);
@@ -440,7 +440,7 @@ public class RoleServiceImplTest extends BaseDbUnitTest {
     public void testValidateRoleList_notEnable() {
         RoleDO RoleDO = randomPojo(RoleDO.class, o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus()));
         roleMapper.insert(RoleDO);
-        List<Long> ids = singletonList(RoleDO.getId());
+        List<Long> ids = singletonList(RoleDO.getRoleId());
 
         assertServiceException(() -> roleService.validateRoleList(ids), ROLE_IS_DISABLE, RoleDO.getName());
     }
