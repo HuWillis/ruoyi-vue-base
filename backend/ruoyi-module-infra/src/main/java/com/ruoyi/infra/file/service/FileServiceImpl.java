@@ -1,5 +1,7 @@
 package com.ruoyi.infra.file.service;
 
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
+import org.springframework.beans.factory.annotation.Value;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.io.FileUtil;
@@ -47,6 +49,41 @@ import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
  */
 @Service
 public class FileServiceImpl implements FileService {
+
+    /**
+     * 开启隔离后，缺失租户的后台任务也不能操作公共路径。
+     *
+     * @since 1.0.0
+     */
+    @Value("${ruoyi.tenant.enable:false}")
+    private boolean tenantEnabled;
+
+    /**
+     * 存储路径的租户前缀只取自服务端上下文。
+     *
+     * @return 租户专属目录，单租户部署沿用原有路径
+     * @since 1.0.0
+     */
+    private String tenantDirectory() {
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (TenantContextHolder.isIgnore() || (tenantEnabled && tenantId == null) || (tenantId != null && tenantId <= 0)) {
+            throw exception(FILE_PATH_INVALID);
+        }
+        return tenantId == null ? "" : "tenant/" + tenantId + "/";
+    }
+
+    /**
+     * 校验对象路径及其所属目录。
+     *
+     * @param path 存储路径
+     * @since 1.0.0
+     */
+    private void validateObjectPath(String path) {
+        FilePathUtils.validatePath(path);
+        if (!path.startsWith(tenantDirectory())) {
+            throw exception(FILE_PATH_INVALID);
+        }
+    }
 
     /**
      * 允许上传的文件类型，可按业务需要调整。
@@ -321,7 +358,7 @@ public class FileServiceImpl implements FileService {
         if (StrUtil.isNotEmpty(directory)) {
             name = directory + StrUtil.SLASH + name;
         }
-        return name;
+        return tenantDirectory() + name;
     }
 
     /**
@@ -352,8 +389,15 @@ public class FileServiceImpl implements FileService {
      */
     @Override
     public String presignGetUrl(String url, Integer expirationSeconds) {
-        FileClient fileClient = fileConfigService.getMasterFileClient();
-        return fileClient.presignGetUrl(url, expirationSeconds);
+        if (tenantDirectory().isEmpty()) {
+            return fileConfigService.getMasterFileClient().presignGetUrl(url, expirationSeconds);
+        }
+        FileDO file = fileMapper.selectLatestByUrl(HttpUtils.removeUrlQuery(url));
+        if (file == null) {
+            throw exception(FILE_NOT_EXISTS);
+        }
+        validateObjectPath(file.getPath());
+        return fileConfigService.getFileClient(file.getConfigId()).presignGetUrl(file.getPath(), expirationSeconds);
     }
 
     /**
@@ -366,8 +410,11 @@ public class FileServiceImpl implements FileService {
         if (CollUtil.isEmpty(urls)) {
             return Collections.emptyList();
         }
-        FileClient fileClient = fileConfigService.getMasterFileClient();
-        return convertList(urls, url -> fileClient.presignGetUrl(url, expirationSeconds));
+        if (tenantDirectory().isEmpty()) {
+            FileClient fileClient = fileConfigService.getMasterFileClient();
+            return convertList(urls, url -> fileClient.presignGetUrl(url, expirationSeconds));
+        }
+        return convertList(urls, url -> presignGetUrl(url, expirationSeconds));
     }
 
     /**
@@ -378,7 +425,7 @@ public class FileServiceImpl implements FileService {
     @Override
     public Long createFile(FileCreateReqVO createReqVO) {
         // 1.1 校验参数的合法性
-        FilePathUtils.validatePath(createReqVO.getPath());
+        validateObjectPath(createReqVO.getPath());
         createReqVO.setName(FilePathUtils.validateFileName(createReqVO.getName()));
         // 1.2 校验原文件名和存储路径的类型，前端直传不校验文件内容
         String type = validateFileType(createReqVO.getName());
@@ -386,6 +433,13 @@ public class FileServiceImpl implements FileService {
             throw exception(FILE_TYPE_NOT_ALLOWED);
         }
         createReqVO.setType(type);
+        if (!tenantDirectory().isEmpty()) {
+            FileClient master = fileConfigService.getMasterFileClient();
+            if (!ObjectUtil.equal(master.getId(), createReqVO.getConfigId())) {
+                throw exception(FILE_CONFIG_NOT_EXISTS);
+            }
+            createReqVO.setUrl(master.presignGetUrl(createReqVO.getPath(), null));
+        }
         // 1.3 处理 URL 的合法性，移除 URL 中的查询参数（例如签名参数），保证 URL 的唯一性
         createReqVO.setUrl(HttpUtils.removeUrlQuery(createReqVO.getUrl())); // 目的：移除私有桶情况下，URL 的签名参数
 
@@ -457,7 +511,7 @@ public class FileServiceImpl implements FileService {
     public void deleteFile(Long id) throws Exception {
         FileDO file = validateFileExists(id);
         // 1.2 校验路径合法性，避免误删文件存储器中的其他文件
-        FilePathUtils.validatePath(file.getPath());
+        validateObjectPath(file.getPath());
 
         // 2.1 从文件存储器中删除
         FileClient client = fileConfigService.getFileClient(file.getConfigId());
@@ -479,7 +533,7 @@ public class FileServiceImpl implements FileService {
         // 删除文件
         List<FileDO> files = fileMapper.selectByIds(ids);
         for (FileDO file : files) {
-            FilePathUtils.validatePath(file.getPath());
+            validateObjectPath(file.getPath());
             // 获取客户端
             FileClient client = fileConfigService.getFileClient(file.getConfigId());
             Assert.notNull(client, "客户端({}) 不能为空", file.getPath());
@@ -515,6 +569,10 @@ public class FileServiceImpl implements FileService {
     public byte[] getFileContent(Long configId, String path) throws Exception {
         // 1. 校验路径合法性
         FilePathUtils.validatePath(path);
+        String prefix = tenantDirectory();
+        if (!prefix.isEmpty() && (!path.startsWith(prefix) || getFileByConfigIdAndPath(configId, path) == null)) {
+            return null;
+        }
 
         // 2.1 获取客户端
         FileClient client = fileConfigService.getFileClient(configId);
@@ -532,6 +590,10 @@ public class FileServiceImpl implements FileService {
     public InputStream getFileStream(Long configId, String path) throws Exception {
         // 1. 校验路径合法性
         FilePathUtils.validatePath(path);
+        String prefix = tenantDirectory();
+        if (!prefix.isEmpty() && (!path.startsWith(prefix) || getFileByConfigIdAndPath(configId, path) == null)) {
+            return null;
+        }
 
         // 2.1 获取客户端
         FileClient client = fileConfigService.getFileClient(configId);

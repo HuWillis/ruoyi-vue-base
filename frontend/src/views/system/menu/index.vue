@@ -84,12 +84,13 @@
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <MenuForm ref="formRef" @success="getList" />
+  <MenuForm ref="formRef" :platform="platform" @success="getList" />
 </template>
 <script lang="tsx" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { handleTree } from '@/utils/tree'
 import * as MenuApi from '@/api/system/menu'
+import { isPlatformTenant } from '@/api/system/tenant'
 import { MenuVO } from '@/api/system/menu'
 import MenuForm from './MenuForm.vue'
 import DictTag from '@/components/DictTag/src/DictTag.vue'
@@ -101,6 +102,14 @@ import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import type { VNode } from 'vue'
 
 defineOptions({ name: 'SystemMenu' })
+
+/**
+ * 普通租户仅可调整标准菜单的展示属性。
+ *
+ * @since 1.0.0
+ */
+const platform = ref(false)
+const canManageRoute = (id: number) => platform.value || id >= MenuApi.TENANT_MENU_START
 
 // 虚拟列表表格（Column<T> 的 T 为单元格数据 cellData 的类型，各列取自 MenuVO 不同字段）
 const columns: Column<MenuVO[keyof MenuVO]>[] = [
@@ -165,7 +174,7 @@ const columns: Column<MenuVO[keyof MenuVO]>[] = [
      */
     cellRenderer: ({ rowData }) => {
       // 检查权限
-      if (!checkPermi(['system:menu:update'])) {
+      if (!canManageRoute(rowData.id) || !checkPermi(['system:menu:update'])) {
         return <DictTag type={DICT_TYPE.COMMON_STATUS} value={rowData.status} />
       }
 
@@ -221,7 +230,7 @@ const columns: Column<MenuVO[keyof MenuVO]>[] = [
           </ElButton>
         )
       }
-      if (checkPermi(['system:menu:delete'])) {
+      if (canManageRoute(rowData.id) && checkPermi(['system:menu:delete'])) {
         buttons.push(
           <ElButton key="delete" link type="danger" onClick={() => handleDelete(rowData.id)}>
             删除
@@ -411,7 +420,8 @@ const handleStatusChanged = async (menu: MenuVO, val: number) => {
 }
 
 /** 初始化 **/
-onMounted(() => {
-  getList()
+onMounted(async () => {
+  platform.value = await isPlatformTenant()
+  await getList()
 })
 </script>

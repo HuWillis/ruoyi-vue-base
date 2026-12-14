@@ -1,7 +1,7 @@
 package com.ruoyi.system.logger.model.entity;
 
 import com.ruoyi.common.enums.UserTypeEnum;
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.system.logger.model.enums.LoginLogTypeEnum;
 import com.ruoyi.system.logger.model.enums.LoginResultEnum;
 import com.baomidou.mybatisplus.annotation.KeySequence;
@@ -23,7 +23,7 @@ import lombok.ToString;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class LoginLogDO extends BaseDO {
+public class LoginLogDO extends TenantBaseDO {
 
     /**
      * 日志主键。

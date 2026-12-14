@@ -1,19 +1,18 @@
 package com.ruoyi.system.permission.service;
 
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
+import com.ruoyi.system.tenant.model.entity.TenantDO;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.util.object.BeanUtils;
-import com.ruoyi.framework.security.core.LoginUser;
-import com.ruoyi.framework.tenant.core.util.TenantUtils;
 import com.ruoyi.system.permission.model.vo.menu.MenuListReqVO;
 import com.ruoyi.system.permission.model.vo.menu.MenuSaveVO;
 import com.ruoyi.system.permission.model.entity.MenuDO;
 import com.ruoyi.system.permission.mapper.MenuMapper;
 import com.ruoyi.system.common.constants.RedisKeyConstants;
 import com.ruoyi.system.permission.model.enums.MenuTypeEnum;
-import com.ruoyi.system.permission.model.enums.RoleCodeEnum;
 import com.ruoyi.system.tenant.service.TenantService;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
@@ -30,7 +29,6 @@ import java.util.*;
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertMap;
-import static com.ruoyi.framework.security.core.util.SecurityFrameworkUtils.getLoginUser;
 import static com.ruoyi.system.permission.model.entity.MenuDO.ID_ROOT;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
@@ -68,6 +66,14 @@ public class MenuServiceImpl implements MenuService {
     private TenantService tenantService;
 
     /**
+     * 租户自定义导航与偏好。
+     *
+     * @since 1.0.0
+     */
+    @Resource
+    private TenantNavigationService navigation;
+
+    /**
      * {@inheritDoc}
      *
      * @since 1.0.0
@@ -76,6 +82,10 @@ public class MenuServiceImpl implements MenuService {
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, key = "#createReqVO.permission",
             condition = "#createReqVO.permission != null")
     public Long createMenu(MenuSaveVO createReqVO) {
+        if (usesTenantNavigation()) {
+            return navigation.save(createReqVO, getMenuListByTenant(new MenuListReqVO()), true);
+        }
+        createReqVO.setId(null);
         // 校验父菜单存在
         validateParentMenu(createReqVO.getParentId(), null);
         // 校验菜单（自己）
@@ -97,6 +107,10 @@ public class MenuServiceImpl implements MenuService {
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
             allEntries = true) // allEntries 清空所有缓存，因为 permission 如果变更，涉及到新老两个 permission。直接清理，简单有效
     public void updateMenu(MenuSaveVO updateReqVO) {
+        if (usesTenantNavigation()) {
+            navigation.save(updateReqVO, getMenuListByTenant(new MenuListReqVO()), false);
+            return;
+        }
         // 校验更新的菜单是否存在
         if (menuMapper.selectById(updateReqVO.getId()) == null) {
             throw exception(MENU_NOT_EXISTS);
@@ -123,6 +137,11 @@ public class MenuServiceImpl implements MenuService {
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
             allEntries = true) // allEntries 清空所有缓存，因为此时不知道 id 对应的 permission 是多少。直接清理，简单有效
     public void deleteMenu(Long id) {
+        if (usesTenantNavigation()) {
+            navigation.remove(id);
+            permissionService.processMenuDeleted(id);
+            return;
+        }
         // 校验是否还有子菜单
         if (menuMapper.selectCountByParentId(id) > 0) {
             throw exception(MENU_EXISTS_CHILDREN);
@@ -147,6 +166,13 @@ public class MenuServiceImpl implements MenuService {
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
             allEntries = true) // allEntries 清空所有缓存，因为 Spring Cache 不支持按照 ids 批量删除
     public void deleteMenuList(List<Long> ids) {
+        if (usesTenantNavigation()) {
+            for (Long id : ids) {
+                navigation.remove(id);
+                permissionService.processMenuDeleted(id);
+            }
+            return;
+        }
         // 校验是否还有子菜单
         ids.forEach(id -> {
             if (menuMapper.selectCountByParentId(id) > 0) {
@@ -177,17 +203,27 @@ public class MenuServiceImpl implements MenuService {
      */
     @Override
     public List<MenuDO> getMenuListByTenant(MenuListReqVO reqVO) {
-        List<MenuDO> menus = getMenuList(reqVO);
-        // 在登录租户校验超管角色，切换租户后也能查看全部菜单
-        LoginUser loginUser = getLoginUser();
-        if (loginUser != null && loginUser.getTenantId() != null
-                && TenantUtils.execute(loginUser.getTenantId(),
-                () -> permissionService.hasAnyRoles(loginUser.getId(), RoleCodeEnum.SUPER_ADMIN.getCode()))) {
-            return menus;
-        }
-        // 开启多租户的情况下，需要过滤掉未开通的菜单
-        tenantService.handleTenantMenu(menuIds -> menus.removeIf(menu -> !CollUtil.contains(menuIds, menu.getId())));
+        List<MenuDO> standard = getMenuList();
+        tenantService.handleTenantMenu(ids -> standard.removeIf(menu -> !ids.contains(menu.getId())));
+        List<MenuDO> menus = usesTenantNavigation() ? navigation.merge(standard) : standard;
+        menus.removeIf(menu -> (reqVO.getStatus() != null && !reqVO.getStatus().equals(menu.getStatus()))
+                || (StrUtil.isNotBlank(reqVO.getName()) && !StrUtil.containsIgnoreCase(menu.getName(), reqVO.getName())));
         return menus;
+    }
+
+    /**
+     * 普通租户和被访问租户只允许操作自身导航。系统租户在自己的上下文维护标准菜单。
+     *
+     * @return 是否使用租户导航
+     * @since 1.0.0
+     */
+    private boolean usesTenantNavigation() {
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (tenantId == null) {
+            return false;
+        }
+        TenantDO tenant = tenantService.getTenant(tenantId);
+        return tenant == null || !TenantDO.PACKAGE_ID_SYSTEM.equals(tenant.getPackageId());
     }
 
     /**
@@ -279,6 +315,10 @@ public class MenuServiceImpl implements MenuService {
      */
     @Override
     public MenuDO getMenu(Long id) {
+        if (usesTenantNavigation()) {
+            return getMenuListByTenant(new MenuListReqVO()).stream().filter(menu -> menu.getId().equals(id))
+                    .findFirst().orElse(null);
+        }
         return menuMapper.selectById(id);
     }
 
@@ -292,6 +332,11 @@ public class MenuServiceImpl implements MenuService {
         // 当 ids 为空时，返回一个空的实例对象
         if (CollUtil.isEmpty(ids)) {
             return Lists.newArrayList();
+        }
+        if (usesTenantNavigation()) {
+            Set<Long> selected = new HashSet<>(ids);
+            return getMenuListByTenant(new MenuListReqVO()).stream().filter(menu -> selected.contains(menu.getId()))
+                    .collect(java.util.stream.Collectors.toList());
         }
         // 分批查询，避免 Oracle 等数据库 IN 超过 1000 个时报错（ORA-01795），例如说超级管理员拥有全部菜单。相关案例：https://t.zsxq.com/tbf3q
         // 先去重，避免同一编号落在不同批次后被重复返回

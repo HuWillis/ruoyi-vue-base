@@ -1,7 +1,6 @@
 package com.ruoyi.infra.file.model.entity;
 
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
-import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.infra.file.storage.client.db.DBFileClient;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -24,8 +23,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@TenantIgnore
-public class FileContentDO extends BaseDO {
+public class FileContentDO extends TenantBaseDO {
 
     /**
      * 编号，数据库自增。

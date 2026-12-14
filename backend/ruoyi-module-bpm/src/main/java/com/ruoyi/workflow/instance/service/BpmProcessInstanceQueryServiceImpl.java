@@ -158,7 +158,7 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
      */
     @Override
     public ProcessInstance getProcessInstance(String id) {
-        return runtimeService.createProcessInstanceQuery()
+        return runtimeService.createProcessInstanceQuery().processInstanceTenantId(FlowableUtils.getTenantId())
                 .includeProcessVariables()
                 .processInstanceId(id)
                 .singleResult();
@@ -171,7 +171,8 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
      */
     @Override
     public List<ProcessInstance> getProcessInstances(Set<String> ids) {
-        return runtimeService.createProcessInstanceQuery().processInstanceIds(ids).includeProcessVariables().list();
+        return runtimeService.createProcessInstanceQuery()
+                .processInstanceTenantId(FlowableUtils.getTenantId()).processInstanceIds(ids).includeProcessVariables().list();
     }
 
     /**
@@ -181,7 +182,8 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
      */
     @Override
     public HistoricProcessInstance getHistoricProcessInstance(String id) {
-        return historyService.createHistoricProcessInstanceQuery().processInstanceId(id).includeProcessVariables()
+        return historyService.createHistoricProcessInstanceQuery()
+                .processInstanceTenantId(FlowableUtils.getTenantId()).processInstanceId(id).includeProcessVariables()
                 .singleResult();
     }
 
@@ -192,7 +194,8 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
      */
     @Override
     public List<HistoricProcessInstance> getHistoricProcessInstances(Set<String> ids) {
-        return historyService.createHistoricProcessInstanceQuery().processInstanceIds(ids).includeProcessVariables()
+        return historyService.createHistoricProcessInstanceQuery()
+                .processInstanceTenantId(FlowableUtils.getTenantId()).processInstanceIds(ids).includeProcessVariables()
                 .list();
     }
 

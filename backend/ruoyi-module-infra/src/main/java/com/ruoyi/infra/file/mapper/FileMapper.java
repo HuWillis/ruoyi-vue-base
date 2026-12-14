@@ -46,4 +46,15 @@ public interface FileMapper extends BaseMapperX<FileDO> {
                 .orderByAsc(FileDO::getId));
     }
 
+
+    /**
+     * 在当前租户的文件中查找签名所需的原始对象路径。
+     *
+     * @param url 不带签名参数的地址
+     * @return 最近上传的文件，未登记时为空
+     * @since 1.0.0
+     */
+    default FileDO selectLatestByUrl(String url) {
+        return selectLastOne(new LambdaQueryWrapperX<FileDO>().eq(FileDO::getUrl, url).orderByAsc(FileDO::getId));
+    }
 }

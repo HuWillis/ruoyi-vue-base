@@ -15,13 +15,13 @@
       :show-file-list="false"
     >
       <template v-if="modelValue">
-        <img :src="modelValue" class="upload-image" />
+        <img :src="displayUrl(modelValue)" class="upload-image" />
         <div class="upload-handle" @click.stop>
           <div v-if="!disabled" class="handle-icon" @click="editImg">
             <Icon icon="ep:edit" />
             <span v-if="showBtnText">{{ t('action.edit') }}</span>
           </div>
-          <div class="handle-icon" @click="imagePreview(modelValue)">
+          <div class="handle-icon" @click="imagePreview(displayUrl(modelValue))">
             <Icon icon="ep:zoom-in" />
             <span v-if="showBtnText">{{ t('action.detail') }}</span>
           </div>
@@ -47,6 +47,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useTenantFile } from '@/hooks/web/useTenantFile'
 import type { UploadProps } from 'element-plus'
 
 import { generateUUID } from '@/utils'
@@ -156,6 +157,7 @@ const props = defineProps({
   directory: { type: String }
 })
 
+const displayUrl = useTenantFile(() => [props.modelValue])
 const uploadStyle = computed(() => ({
   '--upload-width': props.width,
   '--upload-height': props.height,

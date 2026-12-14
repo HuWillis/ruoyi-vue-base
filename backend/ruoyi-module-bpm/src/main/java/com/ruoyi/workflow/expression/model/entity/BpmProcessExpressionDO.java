@@ -1,6 +1,6 @@
 package com.ruoyi.workflow.expression.model.entity;
 
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -20,7 +20,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class BpmProcessExpressionDO extends BaseDO {
+public class BpmProcessExpressionDO extends TenantBaseDO {
 
     /**
      * 编号。

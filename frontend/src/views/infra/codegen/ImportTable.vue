@@ -152,6 +152,10 @@ const resetQuery = async () => {
 const open = async () => {
   // 加载数据源的列表
   dataSourceConfigList.value = await DataSourceConfigApi.getDataSourceConfigList()
+  if (!dataSourceConfigList.value.length) {
+    message.warning('当前租户没有可用的数据源，请先配置数据源')
+    return
+  }
   queryParams.dataSourceConfigId = dataSourceConfigList.value[0].id as number
   dialogVisible.value = true
   // 加载表的列表

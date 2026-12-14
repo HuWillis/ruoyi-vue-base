@@ -26,7 +26,8 @@ public class TenantRedisMessageInterceptor implements RedisMessageInterceptor {
     @Override
     public void sendMessageBefore(AbstractRedisMessage message) {
         Long tenantId = TenantContextHolder.getTenantId();
-        if (tenantId != null) {
+        message.getHeaders().remove(HEADER_TENANT_ID);
+        if (tenantId != null && tenantId > 0) {
             message.addHeader(HEADER_TENANT_ID, tenantId.toString());
         }
     }
@@ -38,9 +39,14 @@ public class TenantRedisMessageInterceptor implements RedisMessageInterceptor {
      */
     @Override
     public void consumeMessageBefore(AbstractRedisMessage message) {
+        TenantContextHolder.clear();
         String tenantIdStr = message.getHeader(HEADER_TENANT_ID);
         if (StrUtil.isNotEmpty(tenantIdStr)) {
-            TenantContextHolder.setTenantId(Long.valueOf(tenantIdStr));
+            long id = Long.parseLong(tenantIdStr);
+            if (id <= 0) {
+                throw new IllegalArgumentException("消息租户编号必须为正数");
+            }
+            TenantContextHolder.setTenantId(id);
         }
     }
 

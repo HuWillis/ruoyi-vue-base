@@ -251,13 +251,7 @@ ruoyi:
     ignore-tables: 
     # 共享缓存不附加租户前缀，不能存放租户私有数据。
     ignore-caches:
-    - user_role_ids
     - permission_menu_ids
-    - oauth_client
-    - notify_template
-    - mail_account
-    - mail_template
-    - sms_template
   # 验证码有效期和最小重发间隔使用带单位的时长，每日发送上限按次数计。
   sms-code:
     expire-times: 10m

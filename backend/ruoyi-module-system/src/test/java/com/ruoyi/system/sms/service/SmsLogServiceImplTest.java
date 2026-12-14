@@ -165,6 +165,30 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
+     * 同一渠道的流水号在两个租户重复时，缺少本地日志编号的回执不能写入任何租户。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void rejectAmbiguousReceipt() {
+        SmsLogDO first = randomSmsLogDO(o -> o.setReceiveStatus(SmsReceiveStatusEnum.INIT.getStatus()));
+        first.setTenantId(11L);
+        smsLogMapper.insert(first);
+        SmsLogDO second = cloneIgnoreId(first, o -> o.setTenantId(12L));
+        smsLogMapper.insert(second);
+
+        smsLogService.updateSmsReceiveResult(first.getChannelCode(), null, first.getApiSerialNo(), true,
+                randomLocalDateTime(), randomString(), randomString());
+        assertEquals(SmsReceiveStatusEnum.INIT.getStatus(), smsLogMapper.selectById(first.getId()).getReceiveStatus());
+        assertEquals(SmsReceiveStatusEnum.INIT.getStatus(), smsLogMapper.selectById(second.getId()).getReceiveStatus());
+
+        smsLogService.updateSmsReceiveResult(second.getChannelCode(), second.getId(), second.getApiSerialNo(), true,
+                randomLocalDateTime(), randomString(), randomString());
+        assertEquals(SmsReceiveStatusEnum.INIT.getStatus(), smsLogMapper.selectById(first.getId()).getReceiveStatus());
+        assertEquals(SmsReceiveStatusEnum.SUCCESS.getStatus(), smsLogMapper.selectById(second.getId()).getReceiveStatus());
+    }
+
+    /**
      * 核对 updateSmsReceiveResult 的实际结果与预期值。
      *
      * @since 1.0.0
@@ -173,6 +197,7 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
     public void testUpdateSmsReceiveResult() {
         SmsLogDO dbSmsLog = randomSmsLogDO(
                 o -> o.setReceiveStatus(SmsReceiveStatusEnum.INIT.getStatus()));
+        dbSmsLog.setTenantId(11L);
         smsLogMapper.insert(dbSmsLog);
         Long id = dbSmsLog.getId();
         String apiSerialNo = dbSmsLog.getApiSerialNo();
@@ -181,7 +206,11 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         String apiReceiveCode = randomString();
         String apiReceiveMsg = randomString();
 
-        smsLogService.updateSmsReceiveResult(id, apiSerialNo, success, receiveTime, apiReceiveCode, apiReceiveMsg);
+        smsLogService.updateSmsReceiveResult("unmatched", id, apiSerialNo, success, receiveTime,
+                apiReceiveCode, apiReceiveMsg);
+        assertEquals(SmsReceiveStatusEnum.INIT.getStatus(), smsLogMapper.selectById(id).getReceiveStatus());
+        smsLogService.updateSmsReceiveResult(dbSmsLog.getChannelCode(), id, apiSerialNo, success, receiveTime,
+                apiReceiveCode, apiReceiveMsg);
         dbSmsLog = smsLogMapper.selectById(id);
         assertEquals(success ? SmsReceiveStatusEnum.SUCCESS.getStatus()
                 : SmsReceiveStatusEnum.FAILURE.getStatus(), dbSmsLog.getReceiveStatus());

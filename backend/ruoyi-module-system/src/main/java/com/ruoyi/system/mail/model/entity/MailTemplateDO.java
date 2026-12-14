@@ -1,8 +1,7 @@
 package com.ruoyi.system.mail.model.entity;
 
 import com.ruoyi.common.enums.CommonStatusEnum;
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
-import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -24,8 +23,7 @@ import java.util.List;
 @KeySequence("system_mail_template_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TenantIgnore
-public class MailTemplateDO extends BaseDO {
+public class MailTemplateDO extends TenantBaseDO {
 
     /**
      * 主键。

@@ -1,12 +1,13 @@
 package com.ruoyi.workflow.category.model.entity;
 
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
@@ -18,10 +19,11 @@ import lombok.NoArgsConstructor;
 @TableName("bpm_category")
 @KeySequence("bpm_category_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
+@EqualsAndHashCode(callSuper = true)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class BpmCategoryDO extends BaseDO {
+public class BpmCategoryDO extends TenantBaseDO {
 
     /**
      * 分类编号。

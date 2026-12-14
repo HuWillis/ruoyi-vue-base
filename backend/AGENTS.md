@@ -70,6 +70,22 @@
 - 多个入口共用的状态映射、精度和舍入规则收敛到已有枚举、转换器或所属功能的工具中。金额与数量保留单位和精度，未提供的展示值按契约保留空值，不能擅自填零或使用魔法值。
 - 分页在数据源执行，校验页码、条数和排序字段。使用 [PageParam](ruoyi-common/src/main/java/com/ruoyi/common/model/PageParam.java) 时，普通请求从第 1 页开始，每页 1 至 200 条。`PAGE_SIZE_NONE` 供导出等明确路径在服务端设置，不能让普通请求跳过上限。
 
+### 持久化实体设计
+
+- 每个 `XxxDO` 对应一张应用表，放在功能的 `model.entity`。HTTP 入参和出参使用 `XxxReqVO`、`XxxRespVO`，跨模块传输使用 DTO。复杂业务计算或内部查询条件可按需引入 BO、Query，简单 CRUD 不要求逐层创建同构对象。
+- 对照[应用表设计](../database/AGENTS.md#应用表设计)核对表名、主键、列名、类型、长度、精度、可空性和默认值。普通自增主键用 `Long id`。枚举和集合明确存储格式、类型处理器与读写转换。数据库生成列不参与应用写入。
+- [BaseDO](ruoyi-framework/ruoyi-spring-boot-starter-mybatis/src/main/java/com/ruoyi/framework/mybatis/core/dataobject/BaseDO.java) 已包含创建、更新审计字段和 `@TableLogic deleted`。[TenantBaseDO](ruoyi-framework/ruoyi-spring-boot-starter-biz-tenant/src/main/java/com/ruoyi/framework/tenant/core/db/TenantBaseDO.java) 另含 `Long tenantId`。子类不重复声明继承字段。审计人使用稳定的字符串标识，核对服务端自动填充与无登录用户场景，不从请求复制审计、删除或租户字段。
+- 常规租户实体继承 `TenantBaseDO`，禁止叠加 `@TenantIgnore`。平台实体继承 `BaseDO`，明确标记 `@TenantIgnore`，登记在[平台表清单](../database/AGENTS.md#租户归属)和架构检查中。租户字段禁止从 VO、DTO 复制或通过普通更新转移。
+- 登录后核对凭证租户与请求租户，拒绝不一致和保留编号。平台专用入口使用 `@PlatformOnly` 并保留功能权限。平台和普通租户共用入口时，服务层按当前身份限制可操作的资源和范围。切换租户要同时校验平台身份、访问权限和目标有效性，退出或抛错后还原上下文。租户内仍需校验部门、用户及资源权限。
+- 角色、用户角色、角色菜单和部门数据范围归当前租户。授权前整批校验用户、角色、菜单和部门，越界请求不得部分写入。标准菜单受套餐约束，自建导航不能添加权限标识。权限缓存命中后仍需核对当前套餐和菜单启用状态。回归覆盖跨租户编号、套餐收缩及无效授权后原关系保持不变。
+- [租户拦截器](ruoyi-framework/ruoyi-spring-boot-starter-biz-tenant/src/main/java/com/ruoyi/framework/tenant/core/db/TenantDatabaseInterceptor.java)覆盖应用 Mapper。自定义 SQL、关联查询、批量更新、物理删除和引擎 API 分别验证。绕过仅限职责明确的最小范围，公共回调先验证来源及记录归属，再切入目标租户执行写入。
+- Redis、本地缓存、锁、序号按租户隔离。独立于租户的凭证索引只用于定位身份。对象存储使用租户目录，上传登记、签名、下载与删除都核对元数据及对象归属，私有资源不得使用公开桶。切勿仅靠前端隐藏或路径难猜保护文件。
+- 异步任务、消息、定时任务和工作流显式传递并恢复上下文，缺失身份不得沿用上一任务。租户任务按有效租户执行，Flowable 查询同时约束引擎租户，附件等不支持租户过滤的接口先核验父资源。至少验证两个租户的读写、缓存命中、批量操作与异常后线程复用。
+- 日志、纯关联等表按保留和删除要求选择字段。不含 `deleted` 的表不能直接套用上述两个基类。[审计填充器](ruoyi-framework/ruoyi-spring-boot-starter-mybatis/src/main/java/com/ruoyi/framework/mybatis/core/handler/DefaultDBFieldHandler.java)的插入逻辑依赖 `BaseDO`，独立实体要明确如何填充审计字段、如何隔离租户。
+- [MyBatis-Plus 配置](ruoyi-framework/ruoyi-spring-boot-starter-mybatis/src/main/java/com/ruoyi/framework/mybatis/config/RuoyiMybatisAutoConfiguration.java)已注册乐观锁插件。使用插件时标注 `@Version`，更新时传入读取到的版本，验证 SQL 包含版本条件、更新成功后版本递增、旧版本更新返回冲突。
+- 多对多关系由关联表维护。以用户岗位为例，接口可保留 `postIds`，服务按需组装返回值。修改现有双写逻辑前核对所有读写入口和历史差异，明确省略字段、`null`、空集合的语义，防止更新用户资料时误清岗位。主记录和关联记录在同一事务中更新，验证失败时一并回滚。
+- [DO 模板](ruoyi-module-infra/src/main/resources/codegen/java/dal/do.vm)根据 `tenant_id` 选择 `TenantBaseDO` 或 `BaseDO`。无租户列时先核实平台属性，生成器不能代替共享审批或自动豁免。核对生成结果的父类、公共字段排除和生成列处理。变更生成规则时同步验证模板与生成结果，见[生成器检查](ruoyi-module-infra/AGENTS.md#数据访问与验证)。
+
 ### MyBatis-Plus 与自定义 Mapper 命名
 
 1. 先看具体 Mapper、[BaseMapperX](ruoyi-framework/ruoyi-spring-boot-starter-mybatis/src/main/java/com/ruoyi/framework/mybatis/core/mapper/BaseMapperX.java) 及其父接口，再查注解 SQL、XML 的 `namespace` 和 `id`。区分复用现有 SQL 的 Java `default` 方法与新增映射语句。

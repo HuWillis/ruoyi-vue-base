@@ -6,7 +6,6 @@ import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.http.HttpUtils;
 import com.ruoyi.common.util.object.BeanUtils;
-import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
 import com.ruoyi.infra.file.model.vo.FileCreateReqVO;
 import com.ruoyi.infra.file.model.vo.FileRespVO;
 import com.ruoyi.infra.file.model.vo.FilePageReqVO;
@@ -20,7 +19,6 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
-import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -171,8 +169,7 @@ public class AdminFileController {
      * @since 1.0.0
      */
     @GetMapping("/{configId}/get/**")
-    @PermitAll
-    @TenantIgnore
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "下载文件")
     @Parameter(name = "configId", description = "配置编号", required = true)
     public void getFileContent(HttpServletRequest request,

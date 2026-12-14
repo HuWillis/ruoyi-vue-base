@@ -37,6 +37,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useTenantFile } from '@/hooks/web/useTenantFile'
 import { useAppStore } from '@/store/modules/app'
 import { useLocaleStore } from '@/store/modules/locale'
 import {
@@ -149,6 +150,7 @@ const viewerRef = ref<HTMLDivElement>()
  *
  * @since 1.0.0
  */
+const displayUrl = useTenantFile(() => [props.url])
 const status = ref<PreviewStatus>(props.url ? 'engine' : 'empty')
 /**
  * 引擎失败原因。
@@ -271,7 +273,7 @@ const destroyViewer = () => {
 const loadPreview = async () => {
   const currentId = ++requestId
   const isStale = () => unmounted || currentId !== requestId
-  if (!props.url) {
+  if (!displayUrl(props.url)) {
     destroyViewer()
     status.value = 'empty'
     return
@@ -312,7 +314,7 @@ const loadPreview = async () => {
   try {
     // 同一个 controller 内部也会取消上一次未完成的加载
     await controller.load({
-      url: props.url,
+      url: displayUrl(props.url),
       filename: fileName.value,
       type: extension.value || undefined,
       options: viewerOptions.value
@@ -330,7 +332,9 @@ const loadPreview = async () => {
  * 切换文件或受限状态变化时重新加载：变为受限时同步销毁已加载的文档
  * 须定义在下方配置 watch 之前，保证先于 controller.update 执行
  */
-watch([() => props.url, fileName, extension, restrictedUnsupported], () => loadPreview())
+watch([() => displayUrl(props.url), fileName, extension, restrictedUnsupported], () =>
+  loadPreview()
+)
 
 /** 权限、主题、语言变化时更新 viewer 配置；同一文件只在渲染相关配置变化时由 viewer 重新渲染 */
 watch(viewerOptions, async (options) => {

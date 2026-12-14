@@ -1,5 +1,6 @@
 package com.ruoyi.framework.quartz.core.handler;
 
+import com.ruoyi.framework.quartz.core.service.JobExecutionScope;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.thread.ThreadUtil;
@@ -52,6 +53,22 @@ public class JobHandlerInvoker extends QuartzJobBean {
      */
     @Override
     protected void executeInternal(JobExecutionContext executionContext) throws JobExecutionException {
+        JobExecutionScope scope = applicationContext.getBeanProvider(JobExecutionScope.class).getIfAvailable();
+        if (scope == null) {
+            executeOnce(executionContext);
+        } else {
+            scope.execute(executionContext, () -> executeOnce(executionContext));
+        }
+    }
+
+    /**
+     * 在同一执行上下文内完成日志创建、处理器调用与结果回写。
+     *
+     * @param executionContext 当前调度
+     * @throws JobExecutionException 执行失败并按配置请求重试
+     * @since 1.0.0
+     */
+    private void executeOnce(JobExecutionContext executionContext) throws JobExecutionException {
         // 第一步，获得 Job 数据
         Long jobId = executionContext.getMergedJobDataMap().getLong(JobDataKeyEnum.JOB_ID.name());
         String jobHandlerName = executionContext.getMergedJobDataMap().getString(JobDataKeyEnum.JOB_HANDLER_NAME.name());

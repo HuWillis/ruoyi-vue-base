@@ -7,7 +7,13 @@
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="上级菜单">
+      <el-alert
+        v-if="presentationOnly"
+        title="仅修改本租户的展示设置，权限和路由由平台维护"
+        type="info"
+        :closable="false"
+      />
+      <el-form-item v-if="!presentationOnly" label="上级菜单">
         <el-tree-select
           v-model="formData.parentId"
           :data="menuTree"
@@ -20,13 +26,9 @@
       <el-form-item label="菜单名称" prop="name">
         <el-input v-model="formData.name" clearable placeholder="请输入菜单名称" />
       </el-form-item>
-      <el-form-item label="菜单类型" prop="type">
+      <el-form-item v-if="!presentationOnly" label="菜单类型" prop="type">
         <el-radio-group v-model="formData.type">
-          <el-radio-button
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_MENU_TYPE)"
-            :key="dict.label"
-            :value="dict.value"
-          >
+          <el-radio-button v-for="dict in menuTypes" :key="dict.label" :value="dict.value">
             {{ dict.label }}
           </el-radio-button>
         </el-radio-group>
@@ -34,7 +36,7 @@
       <el-form-item v-if="formData.type !== 3" label="菜单图标">
         <IconSelect v-model="formData.icon" clearable />
       </el-form-item>
-      <el-form-item v-if="formData.type !== 3" label="路由地址" prop="path">
+      <el-form-item v-if="!presentationOnly && formData.type !== 3" label="路由地址" prop="path">
         <template #label>
           <Tooltip
             message="访问的路由地址，如：`user`。如需外网地址时，则以 `http(s)://` 开头"
@@ -43,13 +45,21 @@
         </template>
         <el-input v-model="formData.path" clearable placeholder="请输入路由地址" />
       </el-form-item>
-      <el-form-item v-if="formData.type === 2" label="组件地址" prop="component">
+      <el-form-item
+        v-if="!presentationOnly && formData.type === 2"
+        label="组件地址"
+        prop="component"
+      >
         <el-input v-model="formData.component" clearable placeholder="例如说：system/user/index" />
       </el-form-item>
-      <el-form-item v-if="formData.type === 2" label="组件名字" prop="componentName">
+      <el-form-item
+        v-if="!presentationOnly && formData.type === 2"
+        label="组件名字"
+        prop="componentName"
+      >
         <el-input v-model="formData.componentName" clearable placeholder="例如说：SystemUser" />
       </el-form-item>
-      <el-form-item v-if="formData.type !== 1" label="权限标识" prop="permission">
+      <el-form-item v-if="props.platform && formData.type !== 1" label="权限标识" prop="permission">
         <template #label>
           <Tooltip
             message="Controller 方法上的权限字符，如：@PreAuthorize(`@ss.hasPermission('system:user:list')`)"
@@ -61,7 +71,7 @@
       <el-form-item label="显示排序" prop="sort">
         <el-input-number v-model="formData.sort" :min="0" clearable controls-position="right" />
       </el-form-item>
-      <el-form-item label="菜单状态" prop="status">
+      <el-form-item v-if="!presentationOnly" label="菜单状态" prop="status">
         <el-radio-group v-model="formData.status">
           <el-radio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
@@ -81,7 +91,11 @@
           <el-radio key="false" :value="false" border>隐藏</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item v-if="formData.type !== 3" label="总是显示" prop="alwaysShow">
+      <el-form-item
+        v-if="!presentationOnly && formData.type !== 3"
+        label="总是显示"
+        prop="alwaysShow"
+      >
         <template #label>
           <Tooltip
             message="选择不是时，当该菜单只有一个子菜单时，不展示自己，直接展示子菜单"
@@ -93,7 +107,11 @@
           <el-radio key="false" :value="false" border>不是</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item v-if="formData.type === 2" label="缓存状态" prop="keepAlive">
+      <el-form-item
+        v-if="!presentationOnly && formData.type === 2"
+        label="缓存状态"
+        prop="keepAlive"
+      >
         <template #label>
           <Tooltip
             message="选择缓存时，则会被 `keep-alive` 缓存，必须填写「组件名称」字段"
@@ -154,6 +172,11 @@ const formType = ref('')
  *
  * @since 1.0.0
  */
+const props = defineProps<{ platform: boolean }>()
+const presentationOnly = ref(false)
+const menuTypes = computed(() =>
+  getIntDictOptions(DICT_TYPE.SYSTEM_MENU_TYPE).filter((item) => props.platform || item.value !== 3)
+)
 const formData = ref({
   id: undefined,
   name: '',
@@ -202,6 +225,7 @@ const open = async (type: string, id?: number, parentId?: number) => {
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
+  presentationOnly.value = !props.platform && id !== undefined && id < MenuApi.TENANT_MENU_START
   if (parentId) {
     formData.value.parentId = parentId
   }
@@ -239,8 +263,9 @@ const submitForm = async () => {
   formLoading.value = true
   try {
     if (
-      formData.value.type === SystemMenuTypeEnum.DIR ||
-      formData.value.type === SystemMenuTypeEnum.MENU
+      !presentationOnly.value &&
+      (formData.value.type === SystemMenuTypeEnum.DIR ||
+        formData.value.type === SystemMenuTypeEnum.MENU)
     ) {
       if (!isExternal(formData.value.path)) {
         if (formData.value.parentId === 0 && formData.value.path.charAt(0) !== '/') {

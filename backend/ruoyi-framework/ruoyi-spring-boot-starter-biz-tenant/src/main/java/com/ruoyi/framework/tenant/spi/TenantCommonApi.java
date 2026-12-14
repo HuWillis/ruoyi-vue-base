@@ -26,4 +26,13 @@ public interface TenantCommonApi {
      */
     void validateTenant(Long id);
 
+    /**
+     * 判断指定租户是否管理全平台资源。
+     *
+     * @param id 登录用户所属租户编号
+     * @return 仅系统租户返回 true
+     * @since 1.0.0
+     */
+    boolean isSystemTenant(Long id);
+
 }

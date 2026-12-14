@@ -1,9 +1,8 @@
 package com.ruoyi.system.mail.model.entity;
 
 import com.ruoyi.common.enums.UserTypeEnum;
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.framework.mybatis.core.type.StringListTypeHandler;
-import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
 import com.ruoyi.system.mail.model.enums.MailSendStatusEnum;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -34,8 +33,7 @@ import java.util.Map;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@TenantIgnore
-public class MailLogDO extends BaseDO implements Serializable {
+public class MailLogDO extends TenantBaseDO implements Serializable {
 
     /**
      * 日志编号，自增。

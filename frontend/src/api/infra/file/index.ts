@@ -103,3 +103,31 @@ export const createFile = (data: any) => {
 export const updateFile = (data: any, onUploadProgress?: Function) => {
   return request.upload({ url: '/infra/file/upload', data, onUploadProgress })
 }
+
+/**
+ * 只提取应用内下载接口的路径。禁止将认证头发送到存储配置或用户输入的外部域名。
+ *
+ * @param url 原始文件地址
+ * @returns 由当前 API 网关处理的相对路径，其他资源返回空串
+ * @since 1.0.0
+ */
+export const tenantFilePath = (url: string): string => {
+  if (!url || !URL.canParse(url, location.origin)) return ''
+  const { pathname } = new URL(url, location.origin)
+  return pathname.match(/\/admin-api(\/infra\/file\/\d+\/get\/tenant\/[1-9]\d*\/.+)$/)?.[1] ?? ''
+}
+
+/**
+ * 通过现有认证拦截器下载租户文件，保留外部预签名地址的原有处理方式。
+ *
+ * @param url 持久化的文件地址
+ * @returns 租户文件的二进制内容，外部地址无需代理
+ * @since 1.0.0
+ */
+export const getTenantFile = async (url: string): Promise<Blob | undefined> => {
+  const path = tenantFilePath(url)
+  if (!path) return
+  const data = await request.download<Blob>({ url: path })
+  if (!(data instanceof Blob)) throw new Error('文件响应格式不正确')
+  return data
+}

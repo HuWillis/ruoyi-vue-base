@@ -34,7 +34,8 @@ public class TenantRocketMQSendMessageHook implements SendMessageHook {
     @Override
     public void sendMessageBefore(SendMessageContext sendMessageContext) {
         Long tenantId = TenantContextHolder.getTenantId();
-        if (tenantId == null) {
+        sendMessageContext.getMessage().getProperties().remove(HEADER_TENANT_ID);
+        if (tenantId == null || tenantId <= 0) {
             return;
         }
         sendMessageContext.getMessage().putUserProperty(HEADER_TENANT_ID, tenantId.toString());

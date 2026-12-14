@@ -1,5 +1,6 @@
 package com.ruoyi.system.sms.cache;
 
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import cn.hutool.core.date.DateUtil;
 import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -98,7 +99,7 @@ public class SmsCodeRedisDAO {
      * @since 1.0.0
      */
     public boolean tryReserveValidateCount(Long id, int limit, Duration timeout) {
-        return tryReserve(String.format(SMS_CODE_VALIDATE_COUNT, id), limit, timeout);
+        return tryReserve(validationKey(id), limit, timeout);
     }
 
     /**
@@ -108,7 +109,7 @@ public class SmsCodeRedisDAO {
      * @since 1.0.0
      */
     public void releaseValidateCount(Long id) {
-        release(String.format(SMS_CODE_VALIDATE_COUNT, id));
+        release(validationKey(id));
     }
 
     /**
@@ -186,4 +187,17 @@ public class SmsCodeRedisDAO {
         stringRedisTemplate.execute(RELEASE_SCRIPT, Collections.singletonList(redisKey));
     }
 
+
+    /**
+     * 验证次数按租户和验证码计数。发送端的 IP 风控仍跨租户共享，防止切换租户绕开总限额。
+     *
+     * @param id 验证码记录编号
+     * @return 验证计数的缓存键
+     * @since 1.0.0
+     */
+    private static String validationKey(Long id) {
+        String key = String.format(SMS_CODE_VALIDATE_COUNT, id);
+        Long tenantId = TenantContextHolder.getTenantId();
+        return tenantId == null ? key : key + ":" + tenantId;
+    }
 }

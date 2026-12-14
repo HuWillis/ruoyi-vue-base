@@ -1,7 +1,7 @@
 package com.ruoyi.infra.codegen.model.entity;
 
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
-import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
+import lombok.EqualsAndHashCode;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.infra.codegen.model.enums.CodegenColumnHtmlTypeEnum;
 import com.ruoyi.infra.codegen.model.enums.CodegenColumnListConditionEnum;
 import com.baomidou.mybatisplus.annotation.KeySequence;
@@ -19,8 +19,8 @@ import lombok.Data;
 @TableName(value = "infra_codegen_column", autoResultMap = true)
 @KeySequence("infra_codegen_column_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
-@TenantIgnore
-public class CodegenColumnDO extends BaseDO {
+@EqualsAndHashCode(callSuper = true)
+public class CodegenColumnDO extends TenantBaseDO {
 
     /**
      * ID 编号。

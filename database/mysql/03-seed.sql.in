@@ -645,3 +645,21 @@ INSERT INTO `system_notify_template` (`id`, `name`, `code`, `nickname`, `content
 INSERT INTO `system_notify_template` (`id`, `name`, `code`, `nickname`, `content`, `type`, `params`, `status`, `remark`, `deleted`) VALUES (4, '任务超时', 'bpm_task_timeout', '工作流', '流程「{processInstanceName}」的任务「{taskName}」已超时。{detailUrl}', 2, '["processInstanceName", "taskName", "detailUrl"]', 0, '', 0);
 INSERT INTO `system_dict_type` (`id`, `name`, `type`, `status`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`, `deleted_time`) VALUES (9000, '用户类型', 'user_type', 0, NULL, '1', '2026-12-11 00:00:00', '1', '2026-12-11 00:00:00', 0, NULL);
 INSERT INTO `system_dict_data` (`id`, `sort`, `label`, `value`, `dict_type`, `status`, `color_type`, `css_class`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`) VALUES (9000, 1, '管理员', '2', 'user_type', 0, 'success', '', '后台管理用户', '1', '2026-12-11 00:00:00', '1', '2026-12-11 00:00:00', 0);
+
+-- 为现有租户复制 system_dict_type 有效默认值，预期行数为有效基线行数乘以有效租户数。
+INSERT INTO system_dict_type (tenant_id, `name`, `type`, `status`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`, `deleted_time`)
+SELECT t.id, d.`name`, d.`type`, d.`status`, d.`remark`, d.`creator`, d.`create_time`, d.`updater`, d.`update_time`, d.`deleted`, d.`deleted_time`
+FROM system_dict_type d CROSS JOIN system_tenant t
+WHERE d.tenant_id = 0 AND d.deleted = 0 AND t.deleted = 0 AND t.id > 0;
+
+-- 为现有租户复制 system_dict_data 有效默认值，预期行数为有效基线行数乘以有效租户数。
+INSERT INTO system_dict_data (tenant_id, `sort`, `label`, `value`, `dict_type`, `status`, `color_type`, `css_class`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`)
+SELECT t.id, d.`sort`, d.`label`, d.`value`, d.`dict_type`, d.`status`, d.`color_type`, d.`css_class`, d.`remark`, d.`creator`, d.`create_time`, d.`updater`, d.`update_time`, d.`deleted`
+FROM system_dict_data d CROSS JOIN system_tenant t
+WHERE d.tenant_id = 0 AND d.deleted = 0 AND t.deleted = 0 AND t.id > 0;
+
+-- 为现有租户复制 system_notify_template 有效默认值，预期行数为有效基线行数乘以有效租户数。
+INSERT INTO system_notify_template (tenant_id, `name`, `code`, `nickname`, `content`, `type`, `params`, `status`, `remark`, `creator`, `create_time`, `updater`, `update_time`, `deleted`)
+SELECT t.id, d.`name`, d.`code`, d.`nickname`, d.`content`, d.`type`, d.`params`, d.`status`, d.`remark`, d.`creator`, d.`create_time`, d.`updater`, d.`update_time`, d.`deleted`
+FROM system_notify_template d CROSS JOIN system_tenant t
+WHERE d.tenant_id = 0 AND d.deleted = 0 AND t.deleted = 0 AND t.id > 0;

@@ -1,5 +1,6 @@
 package com.ruoyi.infra.codegen.service.inner;
 
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -597,6 +598,10 @@ public class CodegenEngine {
         // Maven 模块和接口仍使用 bpm，Java 包按功能命名为 workflow。
         bindingMap.put("javaModuleName", "bpm".equals(table.getModuleName()) ? "workflow" : table.getModuleName());
         bindingMap.put("columns", columns);
+        boolean tenantScoped = columns.stream().anyMatch(column ->
+                CodegenBuilder.TENANT_ID_FIELD.equals(column.getJavaField()));
+        bindingMap.put("entityBaseName", tenantScoped ? TenantBaseDO.class.getSimpleName() : BaseDO.class.getSimpleName());
+        bindingMap.put("BaseDOClassName", tenantScoped ? TenantBaseDO.class.getName() : BaseDO.class.getName());
         bindingMap.put("primaryColumn", CollectionUtils.findFirst(columns, CodegenColumnDO::getPrimaryKey)); // 主键字段
         CodegenSceneEnum scene = CodegenSceneEnum.valueOf(table.getScene());
         bindingMap.put("sceneEnum", scene);

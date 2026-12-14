@@ -40,12 +40,17 @@ public class TenantRocketMQConsumeMessageHook implements ConsumeMessageHook {
     @Override
     public void consumeMessageBefore(ConsumeMessageContext context) {
         // 校验，消息必须是单条，不然设置租户可能不正确
+        TenantContextHolder.clear();
         List<MessageExt> messages = context.getMsgList();
         Assert.isTrue(messages.size() == 1, "消息条数({})不正确", messages.size());
         // 设置租户编号
         String tenantId = messages.get(0).getUserProperty(HEADER_TENANT_ID);
         if (StrUtil.isNotEmpty(tenantId)) {
-            TenantContextHolder.setTenantId(Long.parseLong(tenantId));
+            long id = Long.parseLong(tenantId);
+            if (id <= 0) {
+                throw new IllegalArgumentException("消息租户编号必须为正数");
+            }
+            TenantContextHolder.setTenantId(id);
         }
     }
 

@@ -1,8 +1,7 @@
 package com.ruoyi.infra.job.model.entity;
 
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.framework.quartz.core.handler.JobHandler;
-import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
 import com.ruoyi.infra.job.model.enums.JobLogStatusEnum;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -24,8 +23,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@TenantIgnore
-public class JobLogDO extends BaseDO {
+public class JobLogDO extends TenantBaseDO {
 
     /**
      * 日志编号。

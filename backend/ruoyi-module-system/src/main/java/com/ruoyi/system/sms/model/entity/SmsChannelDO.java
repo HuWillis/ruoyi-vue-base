@@ -1,8 +1,7 @@
 package com.ruoyi.system.sms.model.entity;
 
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.common.enums.CommonStatusEnum;
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
-import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
 import com.ruoyi.system.sms.gateway.enums.SmsChannelEnum;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -23,8 +22,7 @@ import lombok.ToString;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-@TenantIgnore
-public class SmsChannelDO extends BaseDO {
+public class SmsChannelDO extends TenantBaseDO {
 
     /**
      * 渠道编号。

@@ -1,0 +1,124 @@
+package com.ruoyi.system.tenant.service;
+
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.framework.mq.redis.core.message.AbstractRedisMessage;
+import com.ruoyi.framework.security.core.LoginUser;
+import com.ruoyi.framework.security.core.service.SecurityFrameworkService;
+import com.ruoyi.framework.security.core.util.SecurityFrameworkUtils;
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
+import com.ruoyi.framework.tenant.core.mq.redis.TenantRedisMessageInterceptor;
+import com.ruoyi.framework.tenant.core.redis.TenantRedisCacheManager;
+import com.ruoyi.framework.tenant.core.web.TenantVisitContextInterceptor;
+import com.ruoyi.framework.tenant.spi.TenantCommonApi;
+import com.ruoyi.system.tenant.controller.admin.AdminTenantController;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.cache.support.NoOpCache;
+import org.springframework.data.redis.cache.RedisCacheConfiguration;
+import org.springframework.data.redis.cache.RedisCacheWriter;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.method.HandlerMethod;
+
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+/**
+ * 租户身份在接口授权、缓存选择和消息线程中的边界。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
+class TenantBoundaryTest {
+
+    /**
+     * 清理测试认证与租户上下文。
+     *
+     * @since 1.0.0
+     */
+    @AfterEach
+    void clear() {
+        SecurityContextHolder.clearContext();
+        TenantContextHolder.clear();
+    }
+
+    /**
+     * 即使拥有访问权限，普通租户也不能管理平台或切换身份；平台切换后还原原身份。
+     *
+     * @throws NoSuchMethodException 控制器签名变更时抛出
+     * @since 1.0.0
+     */
+    @Test
+    void restrictPlatformAndVisit() throws NoSuchMethodException {
+        TenantCommonApi tenants = mock(TenantCommonApi.class);
+        SecurityFrameworkService permissions = mock(SecurityFrameworkService.class);
+        when(permissions.hasAnyPermissions("system:tenant:visit")).thenReturn(true);
+        TenantVisitContextInterceptor interceptor = new TenantVisitContextInterceptor(tenants, permissions);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        HandlerMethod handler = new HandlerMethod(new AdminTenantController(), "getTenant", Long.class);
+        LoginUser user = new LoginUser().setId(8L).setUserType(2).setTenantId(11L);
+        TenantContextHolder.setTenantId(11L);
+        SecurityFrameworkUtils.setLoginUser(user, request);
+        assertThrows(ServiceException.class, () -> interceptor.preHandle(request, response, handler));
+        request.addHeader("visit-tenant-id", "12");
+        assertThrows(ServiceException.class, () -> interceptor.preHandle(request, response, this));
+        when(tenants.isSystemTenant(11L)).thenReturn(true);
+        assertThrows(ServiceException.class, () -> interceptor.preHandle(request, response, handler));
+        assertTrue(interceptor.preHandle(request, response, this));
+        verify(tenants).validateTenant(12L);
+        assertEquals(12L, TenantContextHolder.getTenantId());
+        interceptor.afterCompletion(request, response, this, new IllegalStateException());
+        assertEquals(11L, TenantContextHolder.getTenantId());
+        assertNull(user.getVisitTenantId());
+        request.removeHeader("visit-tenant-id");
+        assertTrue(interceptor.preHandle(request, response, handler));
+    }
+
+    /**
+     * 角色缓存按租户分离，平台目录仍共享，无身份时禁用私有缓存。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void scopeCacheNames() {
+        TenantRedisCacheManager manager = new TenantRedisCacheManager(mock(RedisCacheWriter.class),
+                RedisCacheConfiguration.defaultCacheConfig(), Set.of("permission_menu_ids"));
+        assertInstanceOf(NoOpCache.class, manager.getCache("user_role_ids"));
+        TenantContextHolder.setTenantId(11L);
+        var first = manager.getCache("user_role_ids#10m");
+        var platform = manager.getCache("permission_menu_ids");
+        TenantContextHolder.setTenantId(12L);
+        assertNotEquals(first.getName(), manager.getCache("user_role_ids#10m").getName());
+        assertSame(platform, manager.getCache("permission_menu_ids"));
+    }
+
+    /**
+     * 消费线程复用不能携带上条消息的身份或绕过标志。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void resetMessageContext() {
+        TenantRedisMessageInterceptor interceptor = new TenantRedisMessageInterceptor();
+        AbstractRedisMessage message = new AbstractRedisMessage() { };
+        TenantContextHolder.setTenantId(11L);
+        interceptor.sendMessageBefore(message);
+        TenantContextHolder.setTenantId(12L);
+        TenantContextHolder.setIgnore(true);
+        interceptor.consumeMessageBefore(message);
+        assertEquals(11L, TenantContextHolder.getTenantId());
+        assertFalse(TenantContextHolder.isIgnore());
+        interceptor.consumeMessageAfter(message);
+        assertNull(TenantContextHolder.getTenantId());
+        TenantContextHolder.setTenantId(11L);
+        interceptor.consumeMessageBefore(new AbstractRedisMessage() { });
+        assertNull(TenantContextHolder.getTenantId());
+        message.addHeader("tenant-id", "-1");
+        assertThrows(IllegalArgumentException.class, () -> interceptor.consumeMessageBefore(message));
+        assertNull(TenantContextHolder.getTenantId());
+    }
+}

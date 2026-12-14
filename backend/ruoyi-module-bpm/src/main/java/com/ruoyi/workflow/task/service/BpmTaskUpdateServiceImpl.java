@@ -864,7 +864,7 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         // 为什么只取审批通过的任务？或签时其它人的任务被取消，任务被退回、撤回时也会结束，它们的处理人都没有提交过表单
         // 为什么排除加签的子任务？它们和父任务共用节点，但表单由父任务的处理人提交
         // 为什么排除没有处理人的任务？目标节点自动通过时，没有人提交过表单
-        List<HistoricTaskInstance> approvedTasks = historyService.createHistoricTaskInstanceQuery()
+        List<HistoricTaskInstance> approvedTasks = historyService.createHistoricTaskInstanceQuery().taskTenantId(FlowableUtils.getTenantId())
                 .processInstanceId(task.getProcessInstanceId())
                 .taskDefinitionKey(targetElement.getId())
                 .taskVariableValueEquals(BpmnVariableConstants.TASK_VARIABLE_STATUS, BpmTaskStatusEnum.APPROVE.getStatus())
@@ -1167,7 +1167,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     public void returnTask(Long userId, BpmnModel bpmnModel, Task currentTask, FlowElement targetElement, BpmTaskReturnReqVO reqVO) {
         // 1. 获得所有需要回撤的任务 taskDefinitionKey，用于稍后的 moveActivityIdsToSingleActivityId 回撤
         // 1.1 获取所有正常进行的任务节点 Key
-        List<Task> taskList = taskService.createTaskQuery().processInstanceId(currentTask.getProcessInstanceId()).list();
+        List<Task> taskList = taskService.createTaskQuery()
+                .taskTenantId(FlowableUtils.getTenantId()).processInstanceId(currentTask.getProcessInstanceId()).list();
         List<String> runTaskKeyList = convertList(taskList, Task::getTaskDefinitionKey);
         // 1.2 通过 targetElement 的出口连线，计算在 runTaskKeyList 有哪些 key 需要被撤回
         // 为什么不直接使用 runTaskKeyList 呢？因为可能存在多个审批分支，例如说：A -> B -> C 和 D -> F，而只要 C 撤回到 A，需要排除掉 F
@@ -1377,7 +1378,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
 
         // 3. 特殊：如果跳转到 EndEvent 流程还未结束， 执行 deleteProcessInstance 方法
         // 例如说：并行分支下，已经到达汇聚网关、等待其它分支的执行不是任务，不在上面的 activityIds 中，跳转后仍然保留，流程不会结束
-        List<Execution> executions = runtimeService.createExecutionQuery().processInstanceId(processInstanceId).list();
+        List<Execution> executions = runtimeService.createExecutionQuery()
+                .executionTenantId(FlowableUtils.getTenantId()).processInstanceId(processInstanceId).list();
         if (CollUtil.isNotEmpty(executions)) {
             log.warn("[moveTaskToEnd][执行跳转到 EndEvent 后, 流程实例未结束，强制执行 deleteProcessInstance 方法]");
             runtimeService.deleteProcessInstance(processInstanceId, reason);
@@ -1452,7 +1454,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         }
 
         // 同一个 key 的任务，审批人不重复
-        List<Task> taskList = taskService.createTaskQuery().processInstanceId(taskEntity.getProcessInstanceId())
+        List<Task> taskList = taskService.createTaskQuery()
+                .taskTenantId(FlowableUtils.getTenantId()).processInstanceId(taskEntity.getProcessInstanceId())
                 .taskDefinitionKey(taskEntity.getTaskDefinitionKey()).includeTaskLocalVariables().list();
         List<Long> currentAssigneeList = convertListByFlatMap(taskList, task -> // 需要考虑 owner 的情况，因为向后加签时，它暂时没 assignee 而是 owner
                 Stream.of(NumberUtils.parseLong(task.getAssignee()), NumberUtils.parseLong(task.getOwner()),
@@ -1571,7 +1574,7 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     @DataPermission(enable = false)
     public void withdrawTask(Long userId, String taskId) {
         // 1.1 查询本人已办任务
-        HistoricTaskInstance taskInstance = historyService.createHistoricTaskInstanceQuery()
+        HistoricTaskInstance taskInstance = historyService.createHistoricTaskInstanceQuery().taskTenantId(FlowableUtils.getTenantId())
                 .taskId(taskId).taskAssignee(userId.toString()).finished().singleResult();
         if (ObjUtil.isNull(taskInstance)) {
             throw exception(TASK_WITHDRAW_FAIL_TASK_NOT_EXISTS);
@@ -1595,14 +1598,15 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
             throw exception(TASK_WITHDRAW_FAIL_NEXT_TASK_NOT_ALLOW);
         }
         // 补充说明：taskCreatedAfter 不包含边界，而下一个节点的任务可能与当前任务的结束时间相同（同一毫秒内创建），所以提前 1 毫秒
-        long nextUserTaskFinishedCount = historyService.createHistoricTaskInstanceQuery()
+        long nextUserTaskFinishedCount = historyService.createHistoricTaskInstanceQuery().taskTenantId(FlowableUtils.getTenantId())
                 .processInstanceId(processInstance.getProcessInstanceId()).taskDefinitionKeys(nextUserTaskKeys)
                 .taskCreatedAfter(new Date(taskInstance.getEndTime().getTime() - 1)).finished().count();
         if (nextUserTaskFinishedCount > 0) {
             throw exception(TASK_WITHDRAW_FAIL_NEXT_TASK_NOT_ALLOW);
         }
         // 1.5 获取需要撤回的运行任务
-        List<Task> runningTasks = taskService.createTaskQuery().processInstanceId(processInstance.getProcessInstanceId())
+        List<Task> runningTasks = taskService.createTaskQuery()
+                .taskTenantId(FlowableUtils.getTenantId()).processInstanceId(processInstance.getProcessInstanceId())
                 .taskDefinitionKeys(nextUserTaskKeys).active().list();
         if (CollUtil.isEmpty(runningTasks)) {
             throw exception(TASK_WITHDRAW_FAIL_NEXT_TASK_NOT_ALLOW);
@@ -1708,8 +1712,9 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
      */
     private Long getTaskCountByParentTaskId(String parentTaskId) {
         String tableName = managementService.getTableName(TaskEntity.class);
-        String sql = "SELECT COUNT(1) from " + tableName + " WHERE PARENT_TASK_ID_=#{parentTaskId}";
-        return taskService.createNativeTaskQuery().sql(sql).parameter("parentTaskId", parentTaskId).count();
+        String sql = "SELECT COUNT(1) from " + tableName + " WHERE PARENT_TASK_ID_=#{parentTaskId} AND TENANT_ID_=#{tenantId}";
+        return taskService.createNativeTaskQuery().sql(sql).parameter("parentTaskId", parentTaskId)
+                .parameter("tenantId", FlowableUtils.getTenantId()).count();
     }
 
     /**
@@ -1937,7 +1942,7 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
                         return;
                     }
                     if (processDefinitionInfo.getAutoApprovalType() != null) {
-                        HistoricTaskInstanceQuery approvedTaskQuery = historyService.createHistoricTaskInstanceQuery()
+                        HistoricTaskInstanceQuery approvedTaskQuery = historyService.createHistoricTaskInstanceQuery().taskTenantId(FlowableUtils.getTenantId())
                                 .processInstanceId(task.getProcessInstanceId())
                                 .taskVariableValueEquals(BpmnVariableConstants.TASK_VARIABLE_STATUS, BpmTaskStatusEnum.APPROVE.getStatus())
                                 .finished();
@@ -2203,7 +2208,7 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void processChildProcessTimeout(String processInstanceId, String taskDefineKey) {
-        List<ActivityInstance> activityInstances = runtimeService.createActivityInstanceQuery()
+        List<ActivityInstance> activityInstances = runtimeService.createActivityInstanceQuery().activityTenantId(FlowableUtils.getTenantId())
                 .processInstanceId(processInstanceId)
                 .activityId(taskDefineKey).list();
         activityInstances.forEach(activityInstance -> FlowableUtils.execute(activityInstance.getTenantId(),
@@ -2217,7 +2222,7 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
      */
     @Override
     public void triggerTask(String processInstanceId, String taskDefineKey) {
-        Execution execution = runtimeService.createExecutionQuery()
+        Execution execution = runtimeService.createExecutionQuery().executionTenantId(FlowableUtils.getTenantId())
                 .processInstanceId(processInstanceId)
                 .activityId(taskDefineKey)
                 .singleResult();

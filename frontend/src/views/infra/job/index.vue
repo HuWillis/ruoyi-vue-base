@@ -101,6 +101,11 @@
           <dict-tag :type="DICT_TYPE.INFRA_JOB_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
+      <el-table-column label="执行范围" align="center" width="100">
+        <template #default="{ row }">
+          {{ row.jobType === 1 ? '平台一次' : row.jobType === 2 ? '逐租户' : '本租户' }}
+        </template>
+      </el-table-column>
       <el-table-column label="处理器的名字" align="center" prop="handlerName" />
       <el-table-column label="处理器的参数" align="center" prop="handlerParam" />
       <el-table-column label="CRON 表达式" align="center" prop="cronExpression" />

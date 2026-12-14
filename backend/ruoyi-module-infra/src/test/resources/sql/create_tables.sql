@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS "infra_config" (
     "updater" varchar(64) DEFAULT '',
     "update_time" timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted" bit NOT NULL DEFAULT FALSE,
+    "tenant_id" bigint not null default 0,
     PRIMARY KEY ("id")
 ) COMMENT '参数配置表';
 
@@ -28,6 +29,7 @@ CREATE TABLE IF NOT EXISTS "infra_file_config" (
     "updater" varchar(64) DEFAULT '',
     "update_time" datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     "deleted" bit NOT NULL DEFAULT FALSE,
+    "tenant_id" bigint not null default 0,
     PRIMARY KEY ("id")
 ) COMMENT '文件配置表';
 
@@ -63,6 +65,8 @@ CREATE TABLE IF NOT EXISTS "infra_job" (
     "updater" varchar(64) DEFAULT '' COMMENT '更新者',
     "update_time" datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     "deleted" bit NOT NULL DEFAULT FALSE COMMENT '是否删除',
+    "tenant_id" bigint NOT NULL DEFAULT 0,
+    "job_type" tinyint NOT NULL DEFAULT 3,
     PRIMARY KEY ("id")
 ) COMMENT='定时任务表';
 
@@ -82,6 +86,7 @@ CREATE TABLE IF NOT EXISTS "infra_job_log" (
     "updater" varchar(64) DEFAULT '' COMMENT '更新者',
     "update_time" datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     "deleted" bit(1) NOT NULL DEFAULT FALSE COMMENT '是否删除',
+    "tenant_id" bigint NOT NULL DEFAULT 0,
     PRIMARY KEY ("id")
 )COMMENT='定时任务日志表';
 
@@ -157,6 +162,7 @@ CREATE TABLE IF NOT EXISTS "infra_data_source_config" (
     "updater" varchar(64) DEFAULT '',
     "update_time" datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     "deleted" bit NOT NULL DEFAULT FALSE,
+    "tenant_id" bigint NOT NULL DEFAULT 0,
     PRIMARY KEY ("id")
 ) COMMENT '数据源配置表';
 
@@ -185,6 +191,7 @@ CREATE TABLE IF NOT EXISTS "infra_codegen_table" (
     "updater" varchar(64) DEFAULT '',
     "update_time" datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     "deleted" bit NOT NULL DEFAULT FALSE,
+    "tenant_id" bigint NOT NULL DEFAULT 0,
     PRIMARY KEY ("id")
 ) COMMENT '代码生成表定义表';
 
@@ -212,5 +219,6 @@ CREATE TABLE IF NOT EXISTS "infra_codegen_column" (
     "updater" varchar(64) DEFAULT '',
     "update_time" datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     "deleted" bit NOT NULL DEFAULT FALSE,
+    "tenant_id" bigint NOT NULL DEFAULT 0,
     PRIMARY KEY ("id")
 ) COMMENT '代码生成表字段定义表';

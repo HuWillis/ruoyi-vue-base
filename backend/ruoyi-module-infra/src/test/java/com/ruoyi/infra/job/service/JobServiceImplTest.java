@@ -147,6 +147,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         jobMapper.insert(job);
         JobSaveReqVO updateReqVO = randomPojo(JobSaveReqVO.class, o -> {
             o.setId(job.getId());
+            o.setHandlerName(job.getHandlerName());
             o.setCronExpression("0 0/1 * * * ? *");
         });
 
@@ -166,6 +167,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         jobMapper.insert(job);
         JobSaveReqVO updateReqVO = randomPojo(JobSaveReqVO.class, o -> {
             o.setId(job.getId());
+            o.setHandlerName(job.getHandlerName());
             o.setCronExpression("0 0/1 * * * ? *");
         });
         try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
@@ -175,7 +177,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
             jobService.updateJob(updateReqVO);
             JobDO updateJob = jobMapper.selectById(updateReqVO.getId());
             assertPojoEquals(updateReqVO, updateJob);
-            verify(schedulerManager).updateJob(eq(job.getHandlerName()), eq(updateReqVO.getHandlerParam()),
+            verify(schedulerManager).updateJob(eq(SchedulerManager.scheduleKey(job.getId())), eq(updateReqVO.getHandlerParam()),
                     eq(updateReqVO.getCronExpression()), eq(updateReqVO.getRetryCount()), eq(updateReqVO.getRetryInterval()));
         }
     }
@@ -219,7 +221,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         jobService.updateJobStatus(job.getId(), JobStatusEnum.STOP.getStatus());
         JobDO dbJob = jobMapper.selectById(job.getId());
         assertEquals(JobStatusEnum.STOP.getStatus(), dbJob.getStatus());
-        verify(schedulerManager).pauseJob(eq(job.getHandlerName()));
+        verify(schedulerManager).pauseJob(eq(SchedulerManager.scheduleKey(job.getId())));
     }
 
     /**
@@ -236,7 +238,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         jobService.updateJobStatus(job.getId(), JobStatusEnum.NORMAL.getStatus());
         JobDO dbJob = jobMapper.selectById(job.getId());
         assertEquals(JobStatusEnum.NORMAL.getStatus(), dbJob.getStatus());
-        verify(schedulerManager).resumeJob(eq(job.getHandlerName()));
+        verify(schedulerManager).resumeJob(eq(SchedulerManager.scheduleKey(job.getId())));
     }
 
     /**
@@ -269,7 +271,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         jobService.deleteJob(job.getId());
         // 校验不存在
         assertNull(jobMapper.selectById(job.getId()));
-        verify(schedulerManager).deleteJob(eq(job.getHandlerName()));
+        verify(schedulerManager).deleteJob(eq(SchedulerManager.scheduleKey(job.getId())));
     }
 
     /**
@@ -314,5 +316,13 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         JobDO job = jobService.getJob(dbJob.getId());
         assertPojoEquals(dbJob, job);
     }
+
+    /**
+     * 调度权限策略在独立集成测试中验证。
+     *
+     * @since 1.0.0
+     */
+    @MockitoBean
+    private TenantJobDispatcher dispatcher;
 
 }

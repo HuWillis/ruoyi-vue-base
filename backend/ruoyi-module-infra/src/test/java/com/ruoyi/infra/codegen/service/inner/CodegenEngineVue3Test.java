@@ -1,5 +1,7 @@
 package com.ruoyi.infra.codegen.service.inner;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import com.ruoyi.infra.codegen.model.entity.CodegenColumnDO;
 import com.ruoyi.infra.codegen.model.entity.CodegenTableDO;
 import com.ruoyi.infra.codegen.model.enums.CodegenFrontTypeEnum;
@@ -134,4 +136,26 @@ public class CodegenEngineVue3Test extends CodegenEngineAbstractTest {
         assertResult(result, path);
     }
 
+
+    /**
+     * 租户列由父类承载，不能再生成一份可被业务赋值的同名字段。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void generateTenantEntity() {
+        CodegenTableDO table = getTable("student")
+                .setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
+                .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
+        List<CodegenColumnDO> columns = getColumnList("student");
+        columns.add(new CodegenColumnDO().setColumnName("tenant_id").setJavaField("tenantId")
+                .setJavaType("Long").setPrimaryKey(false).setNullable(false).setColumnComment("租户编号")
+                .setCreateOperation(false).setUpdateOperation(false).setListOperation(false).setListOperationResult(false));
+        Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
+        String entity = result.entrySet().stream().filter(item -> item.getKey().endsWith("/InfraStudentDO.java"))
+                .findFirst().orElseThrow().getValue();
+        assertTrue(entity.contains("import com.ruoyi.framework.tenant.core.db.TenantBaseDO;"));
+        assertTrue(entity.contains("extends TenantBaseDO"));
+        assertFalse(entity.contains("private Long tenantId"));
+    }
 }

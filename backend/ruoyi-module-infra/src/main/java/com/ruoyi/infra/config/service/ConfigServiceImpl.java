@@ -1,5 +1,7 @@
 package com.ruoyi.infra.config.service;
 
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
+import com.ruoyi.framework.tenant.core.util.TenantUtils;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.infra.config.model.vo.ConfigPageReqVO;
 import com.ruoyi.infra.config.model.vo.ConfigSaveReqVO;
@@ -123,7 +125,13 @@ public class ConfigServiceImpl implements ConfigService {
      */
     @Override
     public ConfigDO getConfigByKey(String key) {
-        return configMapper.selectByKey(key);
+        ConfigDO config = configMapper.selectByKey(key);
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (config != null || tenantId == null || tenantId <= 0) {
+            return config;
+        }
+        // 仅按键读取时回退到平台默认值，管理端编辑、删除和唯一性校验只针对本租户。
+        return TenantUtils.execute(TenantUtils.GLOBAL_TENANT_ID, () -> configMapper.selectByKey(key));
     }
 
     /**

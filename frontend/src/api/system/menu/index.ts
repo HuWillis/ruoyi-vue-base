@@ -163,3 +163,10 @@ export const updateMenu = (data: MenuVO) => {
 export const deleteMenu = (id: number) => {
   return request.delete({ url: '/system/menu/delete?id=' + id })
 }
+
+/**
+ * 租户自建导航的编号下界，与后端 TenantNavigationService 的独立编号段一致。
+ *
+ * @since 1.0.0
+ */
+export const TENANT_MENU_START = 1_000_000_000_000

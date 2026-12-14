@@ -1,7 +1,7 @@
 package com.ruoyi.infra.logger.model.entity;
 
 import com.ruoyi.common.enums.UserTypeEnum;
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.infra.logger.model.enums.ApiErrorLogProcessStatusEnum;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -24,7 +24,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @KeySequence(value = "infra_api_error_log_seq")
-public class ApiErrorLogDO extends BaseDO {
+public class ApiErrorLogDO extends TenantBaseDO {
 
     /**
      * {@link #requestParams} 的最大长度

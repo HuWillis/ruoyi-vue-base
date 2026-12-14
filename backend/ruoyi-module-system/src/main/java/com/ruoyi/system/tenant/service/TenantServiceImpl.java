@@ -1,5 +1,6 @@
 package com.ruoyi.system.tenant.service;
 
+import com.ruoyi.system.permission.service.TenantNavigationService;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjectUtil;
@@ -12,6 +13,7 @@ import com.ruoyi.framework.datapermission.core.annotation.DataPermission;
 import com.ruoyi.framework.tenant.config.TenantProperties;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import com.ruoyi.framework.tenant.core.util.TenantUtils;
+import com.ruoyi.system.permission.model.vo.menu.MenuListReqVO;
 import com.ruoyi.system.permission.model.vo.role.RoleSaveReqVO;
 import com.ruoyi.system.tenant.model.vo.TenantPageReqVO;
 import com.ruoyi.system.tenant.model.vo.TenantSaveReqVO;
@@ -37,6 +39,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -111,14 +114,23 @@ public class TenantServiceImpl implements TenantService {
     private PermissionService permissionService;
 
     /**
+     * 租户开户所需的初始字典和通知模板。
+     *
+     * @since 1.0.0
+     */
+    @Resource
+    private TenantDefaultsInitializer defaultsInitializer;
+
+    /**
      * {@inheritDoc}
      *
      * @since 1.0.0
      */
     @Override
     public List<Long> getTenantIdList() {
-        List<TenantDO> tenants = tenantMapper.selectList();
-        return CollectionUtils.convertList(tenants, TenantDO::getId);
+        return tenantMapper.selectListByStatus(CommonStatusEnum.ENABLE.getStatus()).stream()
+                .filter(tenant -> tenant.getId() > 0 && !DateUtils.isExpired(tenant.getExpireTime()))
+                .map(TenantDO::getId).toList();
     }
 
     /**
@@ -128,7 +140,7 @@ public class TenantServiceImpl implements TenantService {
      */
     @Override
     public void validTenant(Long id) {
-        TenantDO tenant = getTenant(id);
+        TenantDO tenant = id == null || id <= 0 ? null : getTenant(id);
         if (tenant == null) {
             throw exception(TENANT_NOT_EXISTS);
         }
@@ -163,6 +175,7 @@ public class TenantServiceImpl implements TenantService {
         tenantMapper.insert(tenant);
         // 创建租户的管理员
         TenantUtils.execute(tenant.getId(), () -> {
+            defaultsInitializer.initialize();
             // 创建角色
             Long roleId = createRole(tenantPackage);
             // 创建用户，并分配角色
@@ -288,20 +301,19 @@ public class TenantServiceImpl implements TenantService {
             List<RoleDO> roles = roleService.getRoleList();
             roles.forEach(role -> Assert.isTrue(tenantId.equals(role.getTenantId()), "角色({}/{}) 租户不匹配",
                     role.getId(), role.getTenantId(), tenantId)); // 兜底校验
-            // 重新分配每个角色的权限
-            roles.forEach(role -> {
-                // 如果是租户管理员，重新分配其权限为租户套餐的权限
+            // 套餐只调整标准菜单，所有角色均保留自己原有且仍有效的自建导航授权。
+            Set<Long> allowed = new HashSet<>(menuIds);
+            allowed.addAll(CollectionUtils.convertSet(menuService.getMenuListByTenant(new MenuListReqVO()),
+                    MenuDO::getId, menu -> menu.getId() >= TenantNavigationService.CUSTOM_ID_START));
+            for (RoleDO role : roles) {
+                Set<Long> grants = new HashSet<>(permissionService.getRoleMenuListByRoleId(role.getId()));
+                grants.retainAll(allowed);
                 if (Objects.equals(role.getCode(), RoleCodeEnum.TENANT_ADMIN.getCode())) {
-                    permissionService.assignRoleMenu(role.getId(), menuIds);
-                    log.info("[updateTenantRoleMenu][租户管理员({}/{}) 的权限修改为({})]", role.getId(), role.getTenantId(), menuIds);
-                    return;
+                    grants.addAll(menuIds);
                 }
-                // 如果是其他角色，则去掉超过套餐的权限
-                Set<Long> roleMenuIds = permissionService.getRoleMenuListByRoleId(role.getId());
-                roleMenuIds = CollUtil.intersectionDistinct(roleMenuIds, menuIds);
-                permissionService.assignRoleMenu(role.getId(), roleMenuIds);
-                log.info("[updateTenantRoleMenu][角色({}/{}) 的权限修改为({})]", role.getId(), role.getTenantId(), roleMenuIds);
-            });
+                permissionService.assignRoleMenu(role.getId(), grants);
+                log.info("[updateTenantRoleMenu][角色({}/{}) 的权限修改为({})]", role.getId(), tenantId, grants);
+            }
         });
     }
 

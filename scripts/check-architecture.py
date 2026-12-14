@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""检查 Java 包路径、模块依赖和控制器命名，仅读取源码。
+"""检查 Java 包路径、模块依赖、控制器命名和应用表租户归属，仅读取源码及 DDL。
 
 @author HuWillis
 @since 1.0.0
@@ -16,12 +16,43 @@ MODULES = {'ruoyi-common': 'common', 'ruoyi-module-system': 'system',
 FEATURE_MODULES = {'system', 'infra', 'workflow'}
 
 
+PLATFORM_TABLES = {'system_tenant', 'system_tenant_package', 'system_menu'}
+
+
+def check_tenant_tables(errors):
+    """核对应用实体、表结构和平台表清单，跳过引擎自管表。
+
+    @since 1.0.0
+    """
+    ddl = '\n'.join((ROOT / 'database/mysql' / name).read_text() for name in ('01-core.sql', '02-bpm.sql'))
+    tables = dict(re.findall(r'CREATE TABLE `((?:infra|system|bpm)_\w+)`\s*\((.*?)\n\)', ddl, re.S | re.I))
+    mapped = set()
+    for path in (ROOT / 'backend').glob('ruoyi-module-*/src/main/java/**/model/entity/*DO.java'):
+        source = path.read_text()
+        table = re.search(r'@TableName\(\s*(?:value\s*=\s*)?"(\w+)"', source)
+        if not table or table[1] not in tables:
+            errors.append(f'{path.name}: missing application table or explicit mapping')
+            continue
+        name = table[1]
+        mapped.add(name)
+        platform = name in PLATFORM_TABLES
+        parent = 'BaseDO' if platform else 'TenantBaseDO'
+        if not re.search(rf'extends\s+{parent}\b', source) or ('@TenantIgnore' in source) != platform:
+            errors.append(f'{name}: inconsistent entity superclass or tenant exemption')
+        column = re.search(r'^\s*`tenant_id`\s+bigint(?:\(\d+\))?\s+NOT NULL\b', tables[name], re.M | re.I)
+        if (platform and '`tenant_id`' in tables[name]) or (not platform and not column):
+            errors.append(f'{name}: invalid tenant column for table ownership')
+    for name in (set(tables) | PLATFORM_TABLES) - mapped:
+        errors.append(f'{name}: missing entity mapping')
+
+
 def check():
     """汇总源码中违反工程边界的声明。符合规范时返回 0，存在违规时返回 1。
 
     @since 1.0.0
     """
     errors = []
+    check_tenant_tables(errors)
     count = 0
     for path in sorted((ROOT / 'backend').rglob('*.java')):
         relative = path.relative_to(ROOT)
@@ -77,7 +108,7 @@ def check():
         if len(errors) > 30:
             print(f' ... {len(errors) - 30} additional violations')
         return 1
-    print(f'Architecture check passed: {count} Java files; package paths and dependency boundaries are consistent.')
+    print(f'Architecture check passed: {count} Java files; package paths, dependency boundaries and tenant table mappings are consistent.')
     return 0
 
 

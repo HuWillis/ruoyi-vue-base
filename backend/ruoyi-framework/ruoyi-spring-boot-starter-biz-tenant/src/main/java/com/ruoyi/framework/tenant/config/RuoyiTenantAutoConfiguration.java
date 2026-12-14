@@ -1,5 +1,7 @@
 package com.ruoyi.framework.tenant.config;
 
+import com.ruoyi.framework.tenant.core.db.TenantWriteInterceptor;
+import org.springframework.context.annotation.Lazy;
 import com.ruoyi.framework.tenant.spi.TenantCommonApi;
 import com.ruoyi.common.enums.WebFilterOrderEnum;
 import com.ruoyi.framework.mybatis.core.util.MyBatisUtils;
@@ -105,9 +107,10 @@ public class RuoyiTenantAutoConfiguration {
      * @since 1.0.0
      */
     @Bean
+    @Lazy(false) // 必须在首条应用 SQL 之前注册，即使应用启用了全局懒加载。
     public TenantLineInnerInterceptor tenantLineInnerInterceptor(TenantProperties properties,
                                                                  MybatisPlusInterceptor interceptor) {
-        TenantLineInnerInterceptor inner = new TenantLineInnerInterceptor(new TenantDatabaseInterceptor(properties));
+        TenantLineInnerInterceptor inner = new TenantWriteInterceptor(new TenantDatabaseInterceptor(properties));
         // 添加到 interceptor 中
         // 需要加在首个，主要是为了在分页插件前面。这个是 MyBatis Plus 的规定
         MyBatisUtils.addInterceptor(interceptor, inner, 0);
@@ -133,15 +136,15 @@ public class RuoyiTenantAutoConfiguration {
     /**
      * 在控制器执行期间切换被访问租户的上下文。
      *
-     * @param tenantProperties 多租户配置
+     * @param tenantApi 平台与租户校验接口
      * @param securityFrameworkService 安全框架服务
      * @return 交由 Spring 管理的 TenantVisitContextInterceptor 实例
      * @since 1.0.0
      */
     @Bean
-    public TenantVisitContextInterceptor tenantVisitContextInterceptor(TenantProperties tenantProperties,
+    public TenantVisitContextInterceptor tenantVisitContextInterceptor(TenantCommonApi tenantApi,
                                                                        SecurityFrameworkService securityFrameworkService) {
-        return new TenantVisitContextInterceptor(tenantProperties, securityFrameworkService);
+        return new TenantVisitContextInterceptor(tenantApi, securityFrameworkService);
     }
 
     /**

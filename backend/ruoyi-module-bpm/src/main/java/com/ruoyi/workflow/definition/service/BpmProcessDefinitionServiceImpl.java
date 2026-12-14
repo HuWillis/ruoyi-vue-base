@@ -82,7 +82,8 @@ public class BpmProcessDefinitionServiceImpl implements BpmProcessDefinitionServ
         if (StrUtil.isEmpty(id)) {
             return null;
         }
-        return repositoryService.createProcessDefinitionQuery().processDefinitionId(id).singleResult();
+        return repositoryService.createProcessDefinitionQuery()
+                .processDefinitionTenantId(FlowableUtils.getTenantId()).processDefinitionId(id).singleResult();
     }
 
     /**
@@ -92,7 +93,8 @@ public class BpmProcessDefinitionServiceImpl implements BpmProcessDefinitionServ
      */
     @Override
     public List<ProcessDefinition> getProcessDefinitionList(Set<String> ids) {
-        return repositoryService.createProcessDefinitionQuery().processDefinitionIds(ids).list();
+        return repositoryService.createProcessDefinitionQuery()
+                .processDefinitionTenantId(FlowableUtils.getTenantId()).processDefinitionIds(ids).list();
     }
 
     /**
@@ -105,7 +107,8 @@ public class BpmProcessDefinitionServiceImpl implements BpmProcessDefinitionServ
         if (StrUtil.isEmpty(deploymentId)) {
             return null;
         }
-        return repositoryService.createProcessDefinitionQuery().deploymentId(deploymentId).singleResult();
+        return repositoryService.createProcessDefinitionQuery()
+                .processDefinitionTenantId(FlowableUtils.getTenantId()).deploymentId(deploymentId).singleResult();
     }
 
     /**
@@ -118,7 +121,8 @@ public class BpmProcessDefinitionServiceImpl implements BpmProcessDefinitionServ
         if (CollUtil.isEmpty(deploymentIds)) {
             return emptyList();
         }
-        return repositoryService.createProcessDefinitionQuery().deploymentIds(deploymentIds).list();
+        return repositoryService.createProcessDefinitionQuery()
+                .processDefinitionTenantId(FlowableUtils.getTenantId()).deploymentIds(deploymentIds).list();
     }
 
     /**
@@ -188,7 +192,8 @@ public class BpmProcessDefinitionServiceImpl implements BpmProcessDefinitionServ
         if (StrUtil.isEmpty(id)) {
             return null;
         }
-        return repositoryService.createDeploymentQuery().deploymentId(id).singleResult();
+        return repositoryService.createDeploymentQuery()
+                .deploymentTenantId(FlowableUtils.getTenantId()).deploymentId(id).singleResult();
     }
 
     /**
@@ -208,7 +213,7 @@ public class BpmProcessDefinitionServiceImpl implements BpmProcessDefinitionServ
                 .deploy();
 
         // 设置 ProcessDefinition 的 category 分类
-        ProcessDefinition definition = repositoryService.createProcessDefinitionQuery()
+        ProcessDefinition definition = repositoryService.createProcessDefinitionQuery().processDefinitionTenantId(FlowableUtils.getTenantId())
                 .deploymentId(deploy.getId()).singleResult();
         repositoryService.setProcessDefinitionCategory(definition.getId(), model.getCategory());
         // 注意 1，ProcessDefinition 的 key 和 name 是通过 BPMN 中的 <bpmn2:process /> 的 id 和 name 决定
@@ -239,7 +244,7 @@ public class BpmProcessDefinitionServiceImpl implements BpmProcessDefinitionServ
      */
     @Override
     public void updateProcessDefinitionState(String id, Integer state) {
-        ProcessDefinition processDefinition = repositoryService.getProcessDefinition(id);
+        ProcessDefinition processDefinition = getProcessDefinition(id);
         if (processDefinition == null) {
             throw exception(PROCESS_DEFINITION_NOT_EXISTS);
         }
@@ -280,6 +285,9 @@ public class BpmProcessDefinitionServiceImpl implements BpmProcessDefinitionServ
      */
     @Override
     public BpmnModel getProcessDefinitionBpmnModel(String id) {
+        if (getProcessDefinition(id) == null) {
+            throw exception(PROCESS_DEFINITION_NOT_EXISTS);
+        }
         return repositoryService.getBpmnModel(id);
     }
 

@@ -1,5 +1,6 @@
 package com.ruoyi.infra.job.controller.admin;
 
+import com.ruoyi.infra.job.service.TenantJobDispatcher;
 import com.ruoyi.framework.apilog.core.annotation.ApiAccessLog;
 import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.common.model.PageParam;
@@ -250,6 +251,27 @@ public class AdminJobController {
             return success(Collections.emptyList());
         }
         return success(CronUtils.getNextTimes(job.getCronExpression(), count));
+    }
+
+    /**
+     * 租户任务处理器策略。
+     *
+     * @since 1.0.0
+     */
+    @Resource
+    private TenantJobDispatcher dispatcher;
+
+    /**
+     * 返回租户任务表单允许选择的处理器。
+     *
+     * @return 可选处理器名称
+     * @since 1.0.0
+     */
+    @GetMapping("/tenant-handlers")
+    @Operation(summary = "查询租户任务处理器")
+    @PreAuthorize("@ss.hasAnyPermissions('infra:job:create', 'infra:job:update')")
+    public CommonResult<List<String>> getTenantHandlers() {
+        return success(dispatcher.availableHandlers());
     }
 
 }

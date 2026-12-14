@@ -54,7 +54,7 @@ import ${converterClassName};
 @Schema(description = "${sceneEnum.name} - ${table.classComment} Response VO")
 @ExcelIgnoreUnannotated
 #end
-public class ${table.className}DO extends BaseDO {
+public class ${table.className}DO extends ${entityBaseName} {
 
 ## 特殊：树表专属逻辑
 #if ( $table.templateType == 2 )

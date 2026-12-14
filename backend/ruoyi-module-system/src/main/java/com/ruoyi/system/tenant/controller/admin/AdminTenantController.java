@@ -1,5 +1,7 @@
 package com.ruoyi.system.tenant.controller.admin;
 
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
+import com.ruoyi.framework.tenant.core.web.PlatformOnly;
 import com.ruoyi.framework.apilog.core.annotation.ApiAccessLog;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.model.CommonResult;
@@ -115,6 +117,7 @@ public class AdminTenantController {
      */
     @PostMapping("/create")
     @Operation(summary = "创建租户")
+    @PlatformOnly
     @PreAuthorize("@ss.hasPermission('system:tenant:create')")
     public CommonResult<Long> createTenant(@Valid @RequestBody TenantSaveReqVO createReqVO) {
         return success(tenantService.createTenant(createReqVO));
@@ -129,6 +132,7 @@ public class AdminTenantController {
      */
     @PutMapping("/update")
     @Operation(summary = "更新租户")
+    @PlatformOnly
     @PreAuthorize("@ss.hasPermission('system:tenant:update')")
     public CommonResult<Boolean> updateTenant(@Valid @RequestBody TenantSaveReqVO updateReqVO) {
         tenantService.updateTenant(updateReqVO);
@@ -145,6 +149,7 @@ public class AdminTenantController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除租户")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PlatformOnly
     @PreAuthorize("@ss.hasPermission('system:tenant:delete')")
     public CommonResult<Boolean> deleteTenant(@RequestParam("id") Long id) {
         tenantService.deleteTenant(id);
@@ -161,6 +166,7 @@ public class AdminTenantController {
     @DeleteMapping("/delete-list")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @Operation(summary = "批量删除租户")
+    @PlatformOnly
     @PreAuthorize("@ss.hasPermission('system:tenant:delete')")
     public CommonResult<Boolean> deleteTenantList(@RequestParam("ids") List<Long> ids) {
         tenantService.deleteTenantList(ids);
@@ -177,6 +183,7 @@ public class AdminTenantController {
     @GetMapping("/get")
     @Operation(summary = "获得租户")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PlatformOnly
     @PreAuthorize("@ss.hasPermission('system:tenant:query')")
     public CommonResult<TenantRespVO> getTenant(@RequestParam("id") Long id) {
         TenantDO tenant = tenantService.getTenant(id);
@@ -192,6 +199,7 @@ public class AdminTenantController {
      */
     @GetMapping("/page")
     @Operation(summary = "获得租户分页")
+    @PlatformOnly
     @PreAuthorize("@ss.hasPermission('system:tenant:query')")
     public CommonResult<PageResult<TenantRespVO>> getTenantPage(@Valid TenantPageReqVO pageVO) {
         PageResult<TenantDO> pageResult = tenantService.getTenantPage(pageVO);
@@ -208,6 +216,7 @@ public class AdminTenantController {
      */
     @GetMapping("/export-excel")
     @Operation(summary = "导出租户 Excel")
+    @PlatformOnly
     @PreAuthorize("@ss.hasPermission('system:tenant:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportTenantExcel(@Valid TenantPageReqVO exportReqVO, HttpServletResponse response) throws IOException {
@@ -216,6 +225,21 @@ public class AdminTenantController {
         // 导出 Excel
         ExcelUtils.write(response, "租户.xls", "数据", TenantRespVO.class,
                 BeanUtils.toBean(list, TenantRespVO.class));
+    }
+
+    /**
+     * 返回当前操作上下文是否允许维护平台目录，供管理页面选择可编辑的字段。
+     *
+     * @return 仅系统租户自身为真
+     * @since 1.0.0
+     */
+    @GetMapping("/is-platform")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "查询当前操作上下文是否为平台")
+    public CommonResult<Boolean> isPlatform() {
+        Long id = TenantContextHolder.getTenantId();
+        TenantDO tenant = id == null ? null : tenantService.getTenant(id);
+        return success(tenant != null && TenantDO.PACKAGE_ID_SYSTEM.equals(tenant.getPackageId()));
     }
 
 }

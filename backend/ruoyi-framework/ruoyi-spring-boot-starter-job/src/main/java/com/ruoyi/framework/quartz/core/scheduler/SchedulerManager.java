@@ -58,9 +58,9 @@ public class SchedulerManager {
         JobDetail jobDetail = JobBuilder.newJob(JobHandlerInvoker.class)
                 .usingJobData(JobDataKeyEnum.JOB_ID.name(), jobId)
                 .usingJobData(JobDataKeyEnum.JOB_HANDLER_NAME.name(), jobHandlerName)
-                .withIdentity(jobHandlerName).build();
+                .withIdentity(scheduleKey(jobId)).build();
         // 创建 Trigger 对象
-        Trigger trigger = this.buildTrigger(jobHandlerName, jobHandlerParam, cronExpression, retryCount, retryInterval);
+        Trigger trigger = this.buildTrigger(scheduleKey(jobId), jobHandlerParam, cronExpression, retryCount, retryInterval);
         // 新增 Job 调度
         scheduler.scheduleJob(jobDetail, trigger);
     }
@@ -144,7 +144,7 @@ public class SchedulerManager {
         data.put(JobDataKeyEnum.JOB_ID.name(), jobId);
         data.put(JobDataKeyEnum.JOB_HANDLER_NAME.name(), jobHandlerName);
         data.put(JobDataKeyEnum.JOB_HANDLER_PARAM.name(), jobHandlerParam);
-        scheduler.triggerJob(new JobKey(jobHandlerName), data);
+        scheduler.triggerJob(new JobKey(scheduleKey(jobId)), data);
     }
 
     /**
@@ -179,6 +179,17 @@ public class SchedulerManager {
             throw exception0(NOT_IMPLEMENTED.getCode(),
                     "[定时任务 - 已禁用][参考 https://doc.iocoder.cn/job/ 开启]");
         }
+    }
+
+    /**
+     * 调度键按全库唯一的任务主键生成，不同租户可配置同一处理器。
+     *
+     * @param jobId 任务主键
+     * @return Quartz 任务与触发器的稳定标识
+     * @since 1.0.0
+     */
+    public static String scheduleKey(Long jobId) {
+        return "ruoyi-job-" + jobId;
     }
 
 }

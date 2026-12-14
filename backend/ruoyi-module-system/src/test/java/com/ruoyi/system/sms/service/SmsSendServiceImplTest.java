@@ -302,9 +302,9 @@ public class SmsSendServiceImplTest extends BaseMockitoUnitTest {
         when(smsClient.parseSmsReceiveStatus(eq(text))).thenReturn(List.of(successResult, failureResult));
 
         smsSendService.receiveSmsStatus(channelCode, text);
-        verify(smsLogService).updateSmsReceiveResult(eq(1024L), eq("serial-success"), eq(true),
+        verify(smsLogService).updateSmsReceiveResult(eq(channelCode), eq(1024L), eq("serial-success"), eq(true),
                 eq(LocalDateTime.of(2026, 1, 2, 3, 4, 5)), eq("DELIVRD"), eq("用户接收成功"));
-        verify(smsLogService).updateSmsReceiveResult(eq(2048L), eq("serial-failure"), eq(false),
+        verify(smsLogService).updateSmsReceiveResult(eq(channelCode), eq(2048L), eq("serial-failure"), eq(false),
                 eq(LocalDateTime.of(2026, 1, 2, 3, 4, 6)), eq("UNDELIV"), eq("用户关机"));
         verifyNoMoreInteractions(smsLogService);
     }

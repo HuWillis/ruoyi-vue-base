@@ -1,5 +1,6 @@
 package com.ruoyi.infra.redis.controller.admin;
 
+import com.ruoyi.framework.tenant.core.web.PlatformOnly;
 import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.infra.redis.model.vo.RedisMonitorRespVO;
 import com.ruoyi.infra.redis.convert.RedisConvert;
@@ -25,6 +26,7 @@ import static com.ruoyi.common.model.CommonResult.success;
  * @since 1.0.0
  */
 @Tag(name = "管理后台 - Redis 监控")
+@PlatformOnly
 @RestController("redisController")
 @RequestMapping("/infra/redis")
 public class AdminRedisController {

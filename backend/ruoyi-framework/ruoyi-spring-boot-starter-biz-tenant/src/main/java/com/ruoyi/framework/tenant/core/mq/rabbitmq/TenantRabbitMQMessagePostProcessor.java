@@ -28,7 +28,8 @@ public class TenantRabbitMQMessagePostProcessor implements MessagePostProcessor 
     @Override
     public Message postProcessMessage(Message message) throws AmqpException {
         Long tenantId = TenantContextHolder.getTenantId();
-        if (tenantId != null) {
+        message.getMessageProperties().getHeaders().remove(HEADER_TENANT_ID);
+        if (tenantId != null && tenantId > 0) {
             message.getMessageProperties().getHeaders().put(HEADER_TENANT_ID, tenantId);
         }
         return message;

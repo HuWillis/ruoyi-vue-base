@@ -1,7 +1,7 @@
 package com.ruoyi.infra.logger.job;
 
 import com.ruoyi.framework.quartz.core.handler.JobHandler;
-import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
+import com.ruoyi.framework.tenant.core.job.TenantJob;
 import com.ruoyi.infra.logger.service.ApiAccessLogService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -46,7 +46,7 @@ public class AccessLogCleanJob implements JobHandler {
      * @since 1.0.0
      */
     @Override
-    @TenantIgnore
+    @TenantJob
     public String execute(String param) {
         Integer count = apiAccessLogService.cleanAccessLog(JOB_CLEAN_RETAIN_DAY, DELETE_LIMIT);
         log.info("[execute][定时执行清理访问日志数量 ({}) 个]", count);

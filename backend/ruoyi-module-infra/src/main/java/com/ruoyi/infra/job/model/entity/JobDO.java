@@ -1,7 +1,6 @@
 package com.ruoyi.infra.job.model.entity;
 
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
-import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.infra.job.model.enums.JobStatusEnum;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -22,8 +21,28 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@TenantIgnore
-public class JobDO extends BaseDO {
+public class JobDO extends TenantBaseDO {
+
+    /**
+     * 系统租户执行一次。
+     *
+     * @since 1.0.0
+     */
+    public static final Integer PLATFORM = 1;
+
+    /**
+     * 按有效租户逐个执行。
+     *
+     * @since 1.0.0
+     */
+    public static final Integer EACH_TENANT = 2;
+
+    /**
+     * 仅配置所属租户执行。
+     *
+     * @since 1.0.0
+     */
+    public static final Integer OWN_TENANT = 3;
 
     /**
      * 任务编号。
@@ -94,5 +113,12 @@ public class JobDO extends BaseDO {
      * @since 1.0.0
      */
     private Integer monitorTimeout;
+
+    /**
+     * 调度范围，1 为平台，2 为逐租户，3 为本租户。
+     *
+     * @since 1.0.0
+     */
+    private Integer jobType;
 
 }

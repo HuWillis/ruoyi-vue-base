@@ -1,5 +1,6 @@
 package com.ruoyi.framework.tenant.core.redis;
 
+import org.springframework.cache.support.NoOpCache;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.framework.redis.core.TimeoutRedisCacheManager;
@@ -62,14 +63,15 @@ public class TenantRedisCacheManager extends TimeoutRedisCacheManager {
     public Cache getCache(@NonNull String name) {
         String[] names = StrUtil.splitToArray(name, SPLIT);
         // 如果开启多租户，则 name 拼接租户后缀
-        if (!TenantContextHolder.isIgnore()
-                && TenantContextHolder.getTenantId() != null
-                && !CollUtil.contains(ignoreCaches, names[0])) {
-            name = name + ":" + TenantContextHolder.getTenantId();
+        if (CollUtil.contains(ignoreCaches, names[0])) {
+            return super.getCache(name);
         }
-
-        // 继续基于父方法
-        return super.getCache(name);
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (tenantId == null || TenantContextHolder.isIgnore()) {
+            return new NoOpCache(name);
+        }
+        // 超时后缀由父类解析，租户编号必须属于缓存名称本身。
+        return super.getCache(names[0] + ":" + tenantId + name.substring(names[0].length()));
     }
 
 }

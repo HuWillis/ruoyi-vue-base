@@ -1,5 +1,6 @@
 package com.ruoyi.workflow.instance.cache;
 
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import com.ruoyi.workflow.common.constants.RedisKeyConstants;
 
 import cn.hutool.core.date.DateUtil;
@@ -58,10 +59,15 @@ public class BpmProcessIdRedisDAO {
 
         // 生成序号
         String noPrefix = processIdRule.getPrefix() + infix + processIdRule.getPostfix();
+        // Flowable 主键全库唯一，计数器与生成的编号必须使用相同的租户维度。
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (tenantId != null) {
+            noPrefix = tenantId + "-" + noPrefix;
+        }
         String key = RedisKeyConstants.BPM_PROCESS_ID + noPrefix;
         Long no = stringRedisTemplate.opsForValue().increment(key);
-        if (StrUtil.isEmpty(infix)) {
-            // 特殊：没有前缀，则不能过期，不能每次都是从 0 开始。可见 https://t.zsxq.com/MU1E2 讨论
+        if (StrUtil.isNotEmpty(infix)) {
+            // 仅带日期的计数器可过期，固定前缀必须保留序号以免主键重复。
             stringRedisTemplate.expire(key, Duration.ofDays(1L));
         }
         return noPrefix + String.format("%0" + processIdRule.getLength() + "d", no);

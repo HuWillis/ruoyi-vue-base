@@ -1,5 +1,6 @@
 package com.ruoyi.infra.file.service;
 
+import com.ruoyi.framework.tenant.core.util.TenantUtils;
 import cn.hutool.core.io.resource.ResourceUtil;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.object.ObjectUtils;
@@ -1141,4 +1142,23 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         assertServiceException(() -> fileService.getFileStream(10L, "../tudou.jpg"), FILE_PATH_INVALID);
     }
 
+
+    /**
+     * 即使多个租户共用存储配置，也不能直接读取其他租户对象、伪造登记或为陌生地址签名。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void rejectUnownedObjectsBeforeOpeningStorage() {
+        String path = TenantUtils.execute(11L, () -> fileService.generateUploadPath("manual.pdf", "docs"));
+        assertTrue(path.startsWith("tenant/11/docs/"));
+        TenantUtils.execute(12L, () -> {
+            assertNull(fileService.getFileStream(3L, path));
+            assertNull(fileService.getFileContent(3L, "tenant/12/missing.pdf"));
+            assertServiceException(() -> fileService.createFile(new FileCreateReqVO().setPath(path)), FILE_PATH_INVALID);
+            assertServiceException(() -> fileService.presignGetUrl("https://storage.invalid/" + path, 60), FILE_NOT_EXISTS);
+            return null;
+        });
+        verifyNoInteractions(fileConfigService);
+    }
 }

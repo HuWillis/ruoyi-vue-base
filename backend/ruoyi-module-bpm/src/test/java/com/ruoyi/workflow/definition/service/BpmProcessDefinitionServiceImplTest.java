@@ -1,5 +1,6 @@
 package com.ruoyi.workflow.definition.service;
 
+import com.ruoyi.workflow.engine.util.FlowableUtils;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.framework.test.core.ut.BaseMockitoUnitTest;
 import com.ruoyi.workflow.definition.model.vo.BpmProcessDefinitionPageReqVO;
@@ -182,6 +183,7 @@ public class BpmProcessDefinitionServiceImplTest extends BaseMockitoUnitTest {
     public void testGetDeploymentList_filterNotExists() {
         Deployment deployment = mock(Deployment.class);
         when(repositoryService.createDeploymentQuery()).thenReturn(deploymentQuery);
+        when(deploymentQuery.deploymentTenantId(FlowableUtils.getTenantId())).thenReturn(deploymentQuery);
         when(deploymentQuery.deploymentId(anyString())).thenReturn(deploymentQuery);
         when(deploymentQuery.singleResult()).thenReturn(deployment).thenReturn(null);
 
@@ -197,7 +199,10 @@ public class BpmProcessDefinitionServiceImplTest extends BaseMockitoUnitTest {
     @Test
     public void testUpdateProcessDefinitionState_activeAndSuspended() {
         ProcessDefinition definition = mock(ProcessDefinition.class);
-        when(repositoryService.getProcessDefinition("definition-1")).thenReturn(definition);
+        when(repositoryService.createProcessDefinitionQuery()).thenReturn(processDefinitionQuery);
+        when(processDefinitionQuery.processDefinitionTenantId(FlowableUtils.getTenantId())).thenReturn(processDefinitionQuery);
+        when(processDefinitionQuery.processDefinitionId("definition-1")).thenReturn(processDefinitionQuery);
+        when(processDefinitionQuery.singleResult()).thenReturn(definition);
 
         // 调用：挂起状态恢复为激活
         when(definition.isSuspended()).thenReturn(true);

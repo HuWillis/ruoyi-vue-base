@@ -1,0 +1,154 @@
+package com.ruoyi.system.tenant.service;
+
+import org.mybatis.spring.MyBatisSystemException;
+import org.springframework.context.annotation.Lazy;
+import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerInterceptor;
+import com.ruoyi.framework.tenant.config.RuoyiTenantAutoConfiguration;
+import com.ruoyi.framework.tenant.config.TenantProperties;
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
+import com.ruoyi.framework.tenant.core.util.TenantUtils;
+import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
+import com.ruoyi.system.dept.mapper.UserPostMapper;
+import com.ruoyi.system.dept.model.entity.UserPostDO;
+import com.ruoyi.system.dict.mapper.DictTypeMapper;
+import com.ruoyi.system.dict.model.entity.DictTypeDO;
+import jakarta.annotation.Resource;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * 在独立的 H2 测试上下文使用生产租户拦截器，验证共享库中两个租户的实际 SQL 行为。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
+@Import({TenantIsolationTest.IsolationConfiguration.class, TenantDefaultsInitializer.class})
+class TenantIsolationTest extends BaseDbUnitTest {
+
+    /**
+     * 仅对此测试启用租户插件，普通单元测试沿用其原有环境。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
+    static class IsolationConfiguration {
+
+        /**
+         * 按正式环境中的顺序安装租户拦截器。
+         *
+         * @param interceptor 当前测试上下文的 MyBatis-Plus 插件
+         * @return 租户行过滤插件
+         * @since 1.0.0
+         */
+        @Bean
+        @Lazy(false)
+        TenantLineInnerInterceptor tenantLine(MybatisPlusInterceptor interceptor) {
+            return new RuoyiTenantAutoConfiguration().tenantLineInnerInterceptor(new TenantProperties(), interceptor);
+        }
+    }
+
+    /**
+     * 岗位关联持久层。
+     *
+     * @since 1.0.0
+     */
+    @Resource
+    private UserPostMapper posts;
+
+    /**
+     * 字典类型持久层。
+     *
+     * @since 1.0.0
+     */
+    @Resource
+    private DictTypeMapper types;
+
+    /**
+     * 租户开户时使用的默认值复制服务。
+     *
+     * @since 1.0.0
+     */
+    @Resource
+    private TenantDefaultsInitializer defaults;
+
+    /**
+     * 两个租户使用相同业务键，验证按主键读写、批量查询和条件删除均不能越界。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void scopeReadsUpdatesAndDeletes() {
+        assertFalse(TenantContextHolder.isIgnore());
+        UserPostDO first = new UserPostDO().setUserId(7L).setPostId(8L);
+        UserPostDO other = new UserPostDO().setUserId(7L).setPostId(8L);
+        TenantUtils.execute(11L, () -> {
+            UserPostDO forged = new UserPostDO().setUserId(7L).setPostId(8L);
+            forged.setTenantId(12L);
+            MyBatisSystemException error = assertThrows(MyBatisSystemException.class, () -> posts.insert(forged));
+            assertInstanceOf(IllegalArgumentException.class, error.getMostSpecificCause());
+            posts.insert(first);
+        });
+        TenantUtils.execute(12L, () -> posts.insert(other));
+        TenantUtils.execute(11L, () -> {
+            assertEquals(11L, posts.selectById(first.getId()).getTenantId());
+            assertNull(posts.selectById(other.getId()));
+            assertEquals(1, posts.selectByIds(List.of(first.getId(), other.getId())).size());
+            assertEquals(0, posts.updateById(new UserPostDO().setId(other.getId()).setPostId(9L)));
+            UserPostDO change = new UserPostDO().setId(first.getId()).setPostId(10L);
+            change.setTenantId(12L);
+            assertEquals(1, posts.updateById(change));
+            assertEquals(11L, posts.selectById(first.getId()).getTenantId());
+            posts.deleteByUserId(7L);
+            assertTrue(posts.selectListByUserId(7L).isEmpty());
+        });
+        TenantUtils.execute(12L, () -> {
+            assertEquals(1, posts.selectListByUserId(7L).size());
+            assertEquals(8L, posts.selectById(other.getId()).getPostId());
+        });
+    }
+
+    /**
+     * 开户只复制平台默认项，已创建租户的编辑不能污染基线或其他租户。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void copyOnlyPlatformDefaults() {
+        TenantUtils.execute(0L, () -> types.insert(new DictTypeDO().setType("base").setName("基线").setStatus(0)));
+        TenantUtils.execute(11L, () -> {
+            defaults.initialize();
+            DictTypeDO copy = types.selectList().get(0);
+            assertEquals(11L, copy.getTenantId());
+            types.updateById(copy.setName("租户自定义"));
+        });
+        TenantUtils.execute(12L, () -> {
+            defaults.initialize();
+            assertEquals(1, types.selectList().size());
+            assertEquals("基线", types.selectList().get(0).getName());
+        });
+    }
+
+    /**
+     * 嵌套任务异常后必须恢复外层租户和跳过标志。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void restoreContextOnFailure() {
+        TenantUtils.execute(11L, () -> TenantUtils.executeIgnore(() -> {
+            assertThrows(IllegalStateException.class, () -> TenantUtils.execute(12L, () -> {
+                assertEquals(12L, TenantContextHolder.getTenantId());
+                assertFalse(TenantContextHolder.isIgnore());
+                throw new IllegalStateException("回滚测试");
+            }));
+            assertEquals(11L, TenantContextHolder.getTenantId());
+            assertTrue(TenantContextHolder.isIgnore());
+        }));
+    }
+}

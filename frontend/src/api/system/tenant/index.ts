@@ -251,3 +251,12 @@ export const deleteTenantList = (ids: number[]) => {
 export const exportTenant = (params: TenantExportReqVO) => {
   return request.download({ url: '/system/tenant/export-excel', params })
 }
+
+/**
+ * 查询当前访问上下文的平台管理身份，实际操作权限由服务端独立校验。
+ *
+ * @returns 当前是否为系统租户
+ * @since 1.0.0
+ */
+export const isPlatformTenant = (): Promise<boolean> =>
+  request.get({ url: '/system/tenant/is-platform' })

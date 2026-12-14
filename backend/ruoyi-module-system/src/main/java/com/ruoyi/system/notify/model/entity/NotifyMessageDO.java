@@ -1,7 +1,7 @@
 package com.ruoyi.system.notify.model.entity;
 
 import com.ruoyi.common.enums.UserTypeEnum;
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -26,7 +26,7 @@ import java.util.Map;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class NotifyMessageDO extends BaseDO {
+public class NotifyMessageDO extends TenantBaseDO {
 
     /**
      * 站内信编号，自增。

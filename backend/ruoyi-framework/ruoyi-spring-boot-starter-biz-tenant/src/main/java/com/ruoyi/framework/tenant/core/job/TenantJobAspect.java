@@ -1,5 +1,6 @@
 package com.ruoyi.framework.tenant.core.job;
 
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.exceptions.ExceptionUtil;
 import cn.hutool.core.util.StrUtil;
@@ -47,7 +48,11 @@ public class TenantJobAspect {
      * @since 1.0.0
      */
     @Around("@annotation(tenantJob)")
-    public String around(ProceedingJoinPoint joinPoint, TenantJob tenantJob) {
+    public String around(ProceedingJoinPoint joinPoint, TenantJob tenantJob) throws Throwable {
+        // 调度器已选择执行租户时只运行本次，禁止嵌套遍历其他租户。
+        if (TenantContextHolder.getTenantId() != null && !TenantContextHolder.isIgnore()) {
+            return StrUtil.toStringOrEmpty(joinPoint.proceed());
+        }
         // 获得租户列表
         List<Long> tenantIds = tenantFrameworkService.getTenantIds();
         if (CollUtil.isEmpty(tenantIds)) {

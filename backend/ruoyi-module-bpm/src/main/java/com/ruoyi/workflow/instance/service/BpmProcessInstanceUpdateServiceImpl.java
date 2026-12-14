@@ -424,7 +424,7 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
         runtimeService.setVariable(id, BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_REASON, reason);
 
         // 2. 取消所有子流程
-        List<ProcessInstance> childProcessInstances = runtimeService.createProcessInstanceQuery()
+        List<ProcessInstance> childProcessInstances = runtimeService.createProcessInstanceQuery().processInstanceTenantId(FlowableUtils.getTenantId())
                 .superProcessInstanceId(id).list();
         childProcessInstances.forEach(processInstance -> updateProcessInstanceCancel(
                 processInstance.getProcessInstanceId(), BpmReasonEnum.CANCEL_CHILD_PROCESS_INSTANCE_BY_MAIN_PROCESS.getReason()));
@@ -433,7 +433,8 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
         taskUpdateService.moveTaskToEnd(id, reason);
         // 特殊：没有运行中的任务时（例如停留在延迟器、触发器），moveTaskToEnd 无法结束流程，直接删除流程实例
         // 相关 issue：https://github.com/YunaiV/ruoyi-vue-pro/issues/966
-        if (runtimeService.createProcessInstanceQuery().processInstanceId(id).count() > 0) {
+        if (runtimeService.createProcessInstanceQuery()
+                .processInstanceTenantId(FlowableUtils.getTenantId()).processInstanceId(id).count() > 0) {
             runtimeService.deleteProcessInstance(id, reason);
         }
     }
@@ -500,7 +501,8 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
         if (Objects.equals(status, BpmProcessInstanceStatusEnum.REJECT.getStatus())
                 && StrUtil.isNotBlank(instance.getSuperExecutionId())) {
             // 1.3.1 获取父流程实例 并标记为不通过
-            Execution execution = runtimeService.createExecutionQuery().executionId(instance.getSuperExecutionId()).singleResult();
+            Execution execution = runtimeService.createExecutionQuery()
+                .executionTenantId(FlowableUtils.getTenantId()).executionId(instance.getSuperExecutionId()).singleResult();
             ProcessInstance parentProcessInstance = processInstanceQueryService.getProcessInstance(execution.getProcessInstanceId());
             updateProcessInstanceReject(parentProcessInstance, BpmReasonEnum.REJECT_CHILD_PROCESS.getReason());
 

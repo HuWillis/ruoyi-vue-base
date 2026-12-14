@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useTenantFile } from '@/hooks/web/useTenantFile'
 defineOptions({ name: 'NameAvatar' })
 
 const props = withDefaults(
@@ -25,6 +26,7 @@ const props = withDefaults(
   { size: 36 }
 )
 
+const displayUrl = useTenantFile(() => [props.src?.trim()])
 const name = computed(() => props.name?.trim() || '')
 
 // 同一昵称在不同页面和刷新后保持同色，无需存储或请求头像图片。
@@ -61,7 +63,7 @@ const fontSize = computed(() => {
 <template>
   <ElAvatar
     :size="size"
-    :src="src?.trim()"
+    :src="displayUrl(src?.trim())"
     alt=""
     class="name-avatar"
     role="img"

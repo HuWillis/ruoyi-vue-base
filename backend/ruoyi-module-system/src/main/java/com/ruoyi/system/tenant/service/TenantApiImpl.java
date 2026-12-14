@@ -1,5 +1,6 @@
 package com.ruoyi.system.tenant.service;
 
+import com.ruoyi.system.tenant.model.entity.TenantDO;
 import com.ruoyi.framework.tenant.spi.TenantCommonApi;
 import com.ruoyi.system.tenant.service.TenantService;
 import org.springframework.stereotype.Service;
@@ -42,6 +43,17 @@ public class TenantApiImpl implements TenantCommonApi {
     @Override
     public void validateTenant(Long id) {
         tenantService.validTenant(id);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
+    @Override
+    public boolean isSystemTenant(Long id) {
+        TenantDO tenant = id == null ? null : tenantService.getTenant(id);
+        return tenant != null && TenantDO.PACKAGE_ID_SYSTEM.equals(tenant.getPackageId());
     }
 
 }

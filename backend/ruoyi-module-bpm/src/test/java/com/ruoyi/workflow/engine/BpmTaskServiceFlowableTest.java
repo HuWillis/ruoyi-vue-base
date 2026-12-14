@@ -306,6 +306,14 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         // 断言：附件
         List<Attachment> attachments = taskQueryService.getAttachments(processInstanceId, Set.of(task1.getId()),
                 BpmAttachmentTypeEnum.TASK_ATTACHMENT);
+        String runningTaskId = getRunningTask(processInstanceId).getId();
+        // 另一租户即使知道完整实例和任务编号，也不能查看运行状态或签批附件。
+        TenantUtils.execute(2L, () -> {
+            assertNull(processInstanceQueryService.getProcessInstance(processInstanceId));
+            assertNull(taskQueryService.getTask(runningTaskId));
+            assertTrue(taskQueryService.getAttachments(processInstanceId, Set.of(task1.getId()),
+                    BpmAttachmentTypeEnum.TASK_ATTACHMENT).isEmpty());
+        });
         assertEquals(1, attachments.size());
         assertEquals("a.pdf", attachments.get(0).getName());
         assertEquals("https://www.iocoder.cn/files/a.pdf", attachments.get(0).getUrl());

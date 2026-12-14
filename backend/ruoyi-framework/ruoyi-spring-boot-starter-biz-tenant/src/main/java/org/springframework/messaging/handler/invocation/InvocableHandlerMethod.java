@@ -159,13 +159,11 @@ public class InvocableHandlerMethod extends HandlerMethod {
         if (logger.isTraceEnabled()) {
             logger.trace("Arguments: " + Arrays.toString(args));
         }
-        // 注意：如下是本类的改动点！！！
-        // 情况一：无租户编号的情况
-        Long tenantId= parseTenantId(message);
-        if (tenantId == null) {
-            return doInvoke(args);
+        // 无租户消息也要清除线程上一次消费留下的上下文，调用后由 TenantUtils 还原。
+        Long tenantId = parseTenantId(message);
+        if (tenantId != null && tenantId <= 0) {
+            throw new IllegalArgumentException("消息租户编号必须为正数");
         }
-        // 情况二：有租户的情况下
         return TenantUtils.execute(tenantId, () -> doInvoke(args));
     }
 

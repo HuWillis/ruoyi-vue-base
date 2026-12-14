@@ -1,5 +1,7 @@
 package com.ruoyi.framework.tenant.core.db;
 
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -19,6 +21,7 @@ public abstract class TenantBaseDO extends BaseDO {
      *
      * @since 1.0.0
      */
+    @TableField(updateStrategy = FieldStrategy.NEVER)
     private Long tenantId;
 
 }

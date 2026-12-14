@@ -1,12 +1,10 @@
 package com.ruoyi.system.permission.controller.admin;
 
-import cn.hutool.core.collection.CollUtil;
 import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.system.permission.model.vo.PermissionAssignRoleDataScopeReqVO;
 import com.ruoyi.system.permission.model.vo.PermissionAssignRoleMenuReqVO;
 import com.ruoyi.system.permission.model.vo.PermissionAssignUserRoleReqVO;
 import com.ruoyi.system.permission.service.PermissionService;
-import com.ruoyi.system.tenant.service.TenantService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
@@ -38,13 +36,6 @@ public class AdminPermissionController {
      */
     @Resource
     private PermissionService permissionService;
-    /**
-     * 租户服务接口。
-     *
-     * @since 1.0.0
-     */
-    @Resource
-    private TenantService tenantService;
 
     /**
      * 获取角色拥有的菜单编号。
@@ -72,10 +63,6 @@ public class AdminPermissionController {
     @Operation(summary = "赋予角色菜单")
     @PreAuthorize("@ss.hasPermission('system:permission:assign-role-menu')")
     public CommonResult<Boolean> assignRoleMenu(@Validated @RequestBody PermissionAssignRoleMenuReqVO reqVO) {
-        // 开启多租户的情况下，需要过滤掉未开通的菜单
-        tenantService.handleTenantMenu(menuIds -> reqVO.getMenuIds().removeIf(menuId -> !CollUtil.contains(menuIds, menuId)));
-
-        // 执行菜单的分配
         permissionService.assignRoleMenu(reqVO.getRoleId(), reqVO.getMenuIds());
         return success(true);
     }

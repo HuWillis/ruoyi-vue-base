@@ -1,5 +1,6 @@
 package com.ruoyi.system.tenant.service;
 
+import org.junit.jupiter.api.AfterEach;
 import cn.hutool.core.util.ReflectUtil;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.model.PageResult;
@@ -53,7 +54,7 @@ import static org.mockito.Mockito.*;
  * @author HuWillis
  * @since 1.0.0
  */
-@Import(TenantServiceImpl.class)
+@Import({TenantServiceImpl.class, TenantDefaultsInitializer.class})
 public class TenantServiceImplTest extends BaseDbUnitTest {
 
     /**
@@ -133,10 +134,13 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
      */
     @Test
     public void testGetTenantIdList() {
-        TenantDO tenant = randomPojo(TenantDO.class, o -> o.setId(1L));
-        tenantMapper.insert(tenant);
+        tenantMapper.insert(randomPojo(TenantDO.class, o -> o.setId(1L)
+                .setStatus(CommonStatusEnum.ENABLE.getStatus()).setExpireTime(LocalDateTime.now().plusDays(1))));
+        tenantMapper.insert(randomPojo(TenantDO.class, o -> o.setId(2L)
+                .setStatus(CommonStatusEnum.DISABLE.getStatus()).setExpireTime(LocalDateTime.now().plusDays(1))));
+        tenantMapper.insert(randomPojo(TenantDO.class, o -> o.setId(3L)
+                .setStatus(CommonStatusEnum.ENABLE.getStatus()).setExpireTime(LocalDateTime.now().minusDays(1))));
 
-        // 调用，并断言业务异常
         List<Long> result = tenantService.getTenantIdList();
         assertEquals(Collections.singletonList(1L), result);
     }
@@ -268,15 +272,20 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
         RoleDO role101 = randomPojo(RoleDO.class, o -> o.setId(101L));
         role101.setTenantId(dbTenant.getId());
         when(roleService.getRoleList()).thenReturn(asList(role100, role101));
-        // mock 每个角色的权限
-        when(permissionService.getRoleMenuListByRoleId(eq(101L))).thenReturn(asSet(201L, 202L));
+        // 套餐变更只调整标准授权，两个角色原有的自建菜单授权不能相互扩散。
+        long first = 1_000_000_000_001L;
+        long second = 1_000_000_000_002L;
+        when(menuService.getMenuListByTenant(any())).thenReturn(asList(
+                new MenuDO().setId(first), new MenuDO().setId(second)));
+        when(permissionService.getRoleMenuListByRoleId(100L)).thenReturn(asSet(202L, first));
+        when(permissionService.getRoleMenuListByRoleId(101L)).thenReturn(asSet(201L, 202L, second));
 
         tenantService.updateTenant(reqVO);
         TenantDO tenant = tenantMapper.selectById(reqVO.getId()); // 获取最新的
         assertPojoEquals(reqVO, tenant);
         // verify 设置角色权限
-        verify(permissionService).assignRoleMenu(eq(100L), eq(asSet(200L, 201L)));
-        verify(permissionService).assignRoleMenu(eq(101L), eq(asSet(201L)));
+        verify(permissionService).assignRoleMenu(100L, asSet(200L, 201L, first));
+        verify(permissionService).assignRoleMenu(101L, asSet(201L, second));
     }
 
     /**
@@ -578,5 +587,15 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
 
         tenantService.handleTenantMenu(handler);
         verify(handler).handle(asSet(100L, 101L));
+    }
+
+    /**
+     * 防止复用测试线程时沿用上一个用例的租户身份。
+     *
+     * @since 1.0.0
+     */
+    @AfterEach
+    void clearTenant() {
+        TenantContextHolder.clear();
     }
 }

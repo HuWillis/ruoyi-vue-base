@@ -1,8 +1,7 @@
 package com.ruoyi.system.notify.model.entity;
 
 import com.ruoyi.common.enums.CommonStatusEnum;
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
-import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -26,8 +25,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@TenantIgnore
-public class NotifyTemplateDO extends BaseDO {
+public class NotifyTemplateDO extends TenantBaseDO {
 
     /**
      * ID。

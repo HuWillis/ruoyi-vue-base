@@ -112,4 +112,11 @@ public class JobRespVO {
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
 
+    /**
+     * 调度范围，1 为平台，2 为逐租户，3 为本租户。
+     *
+     * @since 1.0.0
+     */
+    private Integer jobType;
+
 }

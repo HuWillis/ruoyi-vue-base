@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS "bpm_user_group" (
     "updater" varchar(64) DEFAULT '',
     "update_time" timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted" bit NOT NULL DEFAULT FALSE,
+    "tenant_id" bigint not null default 0,
     PRIMARY KEY ("id")
 ) COMMENT '用户组';
 
@@ -24,6 +25,7 @@ CREATE TABLE IF NOT EXISTS "bpm_category" (
     "updater" varchar(64) DEFAULT '',
     "update_time" timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted" bit NOT NULL DEFAULT FALSE,
+    "tenant_id" bigint not null default 0,
     PRIMARY KEY ("id")
 ) COMMENT '分类';
 
@@ -39,6 +41,7 @@ CREATE TABLE IF NOT EXISTS "bpm_form" (
     "updater" varchar(64) DEFAULT '',
     "update_time" timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted" bit NOT NULL DEFAULT FALSE,
+    "tenant_id" bigint not null default 0,
     PRIMARY KEY ("id")
 ) COMMENT '动态表单';
 
@@ -52,6 +55,7 @@ CREATE TABLE IF NOT EXISTS "bpm_process_expression" (
     "updater" varchar(64) DEFAULT '',
     "update_time" timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted" bit NOT NULL DEFAULT FALSE,
+    "tenant_id" bigint not null default 0,
     PRIMARY KEY ("id")
 ) COMMENT '流程表达式';
 
@@ -68,6 +72,7 @@ CREATE TABLE IF NOT EXISTS "bpm_process_listener" (
     "updater" varchar(64) DEFAULT '',
     "update_time" timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted" bit NOT NULL DEFAULT FALSE,
+    "tenant_id" bigint not null default 0,
     PRIMARY KEY ("id")
 ) COMMENT '流程监听器';
 

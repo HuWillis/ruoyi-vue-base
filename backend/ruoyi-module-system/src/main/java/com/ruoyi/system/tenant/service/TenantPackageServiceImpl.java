@@ -1,5 +1,8 @@
 package com.ruoyi.system.tenant.service;
 
+import com.ruoyi.system.permission.mapper.MenuMapper;
+import static com.ruoyi.system.common.constants.ErrorCodeConstants.MENU_NOT_EXISTS;
+import java.util.Set;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.common.enums.CommonStatusEnum;
@@ -50,12 +53,21 @@ public class TenantPackageServiceImpl implements TenantPackageService {
     private TenantService tenantService;
 
     /**
+     * 平台套餐可选择的标准菜单。
+     *
+     * @since 1.0.0
+     */
+    @Resource
+    private MenuMapper menuMapper;
+
+    /**
      * {@inheritDoc}
      *
      * @since 1.0.0
      */
     @Override
     public Long createTenantPackage(TenantPackageSaveReqVO createReqVO) {
+        validatePlatformMenus(createReqVO.getMenuIds());
         // 校验套餐名是否重复
         validateTenantPackageNameUnique(null, createReqVO.getName());
         TenantPackageDO tenantPackage = BeanUtils.toBean(createReqVO, TenantPackageDO.class);
@@ -74,6 +86,7 @@ public class TenantPackageServiceImpl implements TenantPackageService {
         TenantPackageDO tenantPackage = validateTenantPackageExists(updateReqVO.getId());
         // 校验套餐名是否重复
         validateTenantPackageNameUnique(updateReqVO.getId(), updateReqVO.getName());
+        validatePlatformMenus(updateReqVO.getMenuIds());
         TenantPackageDO updateObj = BeanUtils.toBean(updateReqVO, TenantPackageDO.class);
         tenantPackageMapper.updateById(updateObj);
         // 如果菜单发生变化，则修改每个租户的菜单
@@ -211,6 +224,18 @@ public class TenantPackageServiceImpl implements TenantPackageService {
         }
         if (!tenantPackage.getId().equals(id)) {
             throw exception(TENANT_PACKAGE_NAME_DUPLICATE);
+        }
+    }
+
+    /**
+     * 套餐仅允许包含真实存在的平台菜单，禁止把某一租户的自建导航传播到其他租户。
+     *
+     * @param menuIds 租户套餐的标准菜单编号
+     * @since 1.0.0
+     */
+    private void validatePlatformMenus(Set<Long> menuIds) {
+        if (CollUtil.isNotEmpty(menuIds) && menuMapper.selectByIds(menuIds).size() != menuIds.size()) {
+            throw exception(MENU_NOT_EXISTS);
         }
     }
 

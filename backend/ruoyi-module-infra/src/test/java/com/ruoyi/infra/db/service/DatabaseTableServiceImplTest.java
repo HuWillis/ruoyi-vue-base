@@ -123,7 +123,11 @@ public class DatabaseTableServiceImplTest extends BaseDbUnitTest {
     private void assertTableInfo(TableInfo tableInfo) {
         assertEquals("infra_config", tableInfo.getName());
         assertEquals("参数配置表", tableInfo.getComment());
-        assertEquals(13, tableInfo.getFields().size());
+        assertEquals(14, tableInfo.getFields().size());
+        TableField tenant = tableInfo.getFields().stream()
+                .filter(field -> "tenant_id".equals(field.getName())).findFirst().orElseThrow();
+        assertEquals(JdbcType.BIGINT, tenant.getMetaInfo().getJdbcType());
+        assertFalse(tenant.getMetaInfo().isNullable());
         // id 字段
         TableField idField = tableInfo.getFields().get(0);
         assertEquals("id", idField.getName());

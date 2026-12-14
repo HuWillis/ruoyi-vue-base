@@ -38,6 +38,7 @@
           <div class="ml-10px">
             <el-link
               :href="row.file.url"
+              @click="downloadTenantFile($event, row.file)"
               :underline="false"
               download
               target="_blank"
@@ -59,7 +60,14 @@
     <div v-for="(file, index) in fileList" :key="index" class="flex items-center file-list-item">
       <span>{{ file.name }}</span>
       <div class="ml-10px">
-        <el-link :href="file.url" :underline="false" download target="_blank" type="primary">
+        <el-link
+          :href="file.url"
+          @click="downloadTenantFile($event, file)"
+          :underline="false"
+          download
+          target="_blank"
+          type="primary"
+        >
           下载
         </el-link>
       </div>
@@ -67,6 +75,7 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { downloadTenantFile } from '@/hooks/web/useTenantFile'
 import type { PropType } from 'vue'
 import type { UploadProps, UploadRawFile, UploadUserFile } from 'element-plus'
 import { isString } from '@/utils/is'

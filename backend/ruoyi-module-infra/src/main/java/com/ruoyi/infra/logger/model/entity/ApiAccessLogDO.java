@@ -3,7 +3,7 @@ package com.ruoyi.infra.logger.model.entity;
 import com.ruoyi.framework.apilog.core.enums.OperateTypeEnum;
 import com.ruoyi.common.enums.UserTypeEnum;
 import com.ruoyi.common.model.CommonResult;
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -25,7 +25,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ApiAccessLogDO extends BaseDO {
+public class ApiAccessLogDO extends TenantBaseDO {
 
     /**
      * {@link #requestParams} 的最大长度

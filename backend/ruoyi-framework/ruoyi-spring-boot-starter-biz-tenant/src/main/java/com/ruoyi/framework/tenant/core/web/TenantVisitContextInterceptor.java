@@ -1,11 +1,12 @@
 package com.ruoyi.framework.tenant.core.web;
 
+import com.ruoyi.framework.tenant.spi.TenantCommonApi;
+import org.springframework.web.method.HandlerMethod;
 import cn.hutool.core.util.ObjUtil;
 import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
 import com.ruoyi.framework.security.core.LoginUser;
 import com.ruoyi.framework.security.core.service.SecurityFrameworkService;
 import com.ruoyi.framework.security.core.util.SecurityFrameworkUtils;
-import com.ruoyi.framework.tenant.config.TenantProperties;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import com.ruoyi.framework.web.core.util.WebFrameworkUtils;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,11 +36,11 @@ public class TenantVisitContextInterceptor implements HandlerInterceptor {
     private static final String PERMISSION = "system:tenant:visit";
 
     /**
-     * 租户隔离和忽略路径配置。
+     * 平台身份与目标租户有效性校验。
      *
      * @since 1.0.0
      */
-    private final TenantProperties tenantProperties;
+    private final TenantCommonApi tenantApi;
 
     /**
      * 安全框架服务。
@@ -58,7 +59,17 @@ public class TenantVisitContextInterceptor implements HandlerInterceptor {
                              @NonNull HttpServletResponse response,
                              @NonNull Object handler) {
         // 如果和当前租户编号一致，则直接跳过
+        LoginUser loginUser = SecurityFrameworkUtils.getLoginUser();
         Long visitTenantId = WebFrameworkUtils.getVisitTenantId(request);
+        if (handler instanceof HandlerMethod method
+                && (method.hasMethodAnnotation(PlatformOnly.class)
+                || method.getBeanType().isAnnotationPresent(PlatformOnly.class))) {
+            if (loginUser == null || !tenantApi.isSystemTenant(loginUser.getTenantId())
+                    || !ObjUtil.equal(loginUser.getTenantId(), TenantContextHolder.getTenantId())
+                    || (visitTenantId != null && !visitTenantId.equals(loginUser.getTenantId()))) {
+                throw exception0(GlobalErrorCodeConstants.FORBIDDEN.getCode(), "仅平台租户可管理此资源");
+            }
+        }
         if (visitTenantId == null) {
             return true;
         }
@@ -66,17 +77,18 @@ public class TenantVisitContextInterceptor implements HandlerInterceptor {
             return true;
         }
         // 必须是登录用户
-        LoginUser loginUser = SecurityFrameworkUtils.getLoginUser();
         if (loginUser == null) {
             return true;
         }
 
         // 校验用户是否可切换租户
-        if (!securityFrameworkService.hasAnyPermissions(PERMISSION)) {
+        if (visitTenantId <= 0 || !tenantApi.isSystemTenant(loginUser.getTenantId())
+                || !securityFrameworkService.hasAnyPermissions(PERMISSION)) {
             throw exception0(GlobalErrorCodeConstants.FORBIDDEN.getCode(), "您无权切换租户");
         }
 
         // 【重点】切换租户编号
+        tenantApi.validateTenant(visitTenantId);
         loginUser.setVisitTenantId(visitTenantId);
         TenantContextHolder.setTenantId(visitTenantId);
         return true;
@@ -94,6 +106,7 @@ public class TenantVisitContextInterceptor implements HandlerInterceptor {
         // 【重点】清理切换，换回原租户编号
         LoginUser loginUser = SecurityFrameworkUtils.getLoginUser();
         if (loginUser != null && loginUser.getTenantId() != null) {
+            loginUser.setVisitTenantId(null);
             TenantContextHolder.setTenantId(loginUser.getTenantId());
         }
     }

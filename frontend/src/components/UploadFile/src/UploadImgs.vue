@@ -23,9 +23,9 @@
         </slot>
       </div>
       <template #file="{ file }">
-        <img :src="file.url" class="upload-image" />
+        <img :src="displayUrl(file.url)" class="upload-image" />
         <div class="upload-handle" @click.stop>
-          <div class="handle-icon" @click="imagePreview(file.url!)">
+          <div class="handle-icon" @click="imagePreview(displayUrl(file.url))">
             <Icon icon="ep:zoom-in" />
             <span>查看</span>
           </div>
@@ -42,6 +42,7 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { useTenantFile } from '@/hooks/web/useTenantFile'
 import type { UploadFile, UploadProps, UploadUserFile } from 'element-plus'
 import { ElNotification } from 'element-plus'
 import { createImageViewer } from '@/components/ImageViewer'
@@ -169,6 +170,7 @@ const uploadStyle = computed(() => ({
 const { uploadUrl, httpRequest } = useUpload(props.directory)
 
 const fileList = ref<UploadUserFile[]>([])
+const displayUrl = useTenantFile(() => fileList.value.map((file) => file.url))
 let emittedModelValue: string[] | undefined // 区分自身回写与切换表单后的外部重置
 /**
  * 执行前准备文件上传设置。

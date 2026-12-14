@@ -49,6 +49,8 @@ def main():
 
     denied = request('/system/auth/get-permission-info', authenticated=False, success=False)
     assert denied['code'] == 401, 'Anonymous access must be rejected'
+    file_denied = request('/infra/file/1/get/tenant/1/access-check.txt', authenticated=False, success=False)
+    assert file_denied['code'] == 401, 'Tenant file downloads must authenticate before looking up the object'
     bad = request('/system/auth/login', 'POST', {'username': 'admin', 'password': uuid.uuid4().hex[:16]},
                   authenticated=False, success=False)
     assert bad['code'] == 1_002_000_000, 'Incorrect password must be rejected'

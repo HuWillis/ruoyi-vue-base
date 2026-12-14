@@ -136,7 +136,8 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     public OAuth2AccessTokenDO refreshAccessToken(String refreshToken, String clientId) {
         // 查询访问令牌
         OAuth2RefreshTokenDO refreshTokenDO = oauth2RefreshTokenMapper.selectByRefreshToken(refreshToken);
-        if (refreshTokenDO == null) {
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (refreshTokenDO == null || (tenantId != null && !tenantId.equals(refreshTokenDO.getTenantId()))) {
             throw exception0(GlobalErrorCodeConstants.BAD_REQUEST.getCode(), "无效的刷新令牌");
         }
 
@@ -219,7 +220,8 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     public OAuth2AccessTokenDO removeAccessToken(String accessToken) {
         // 删除访问令牌
         OAuth2AccessTokenDO accessTokenDO = oauth2AccessTokenMapper.selectByAccessToken(accessToken);
-        if (accessTokenDO == null) {
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (accessTokenDO == null || (tenantId != null && !tenantId.equals(accessTokenDO.getTenantId()))) {
             return null;
         }
         // 删除同一刷新令牌下的所有访问令牌。原因是：刷新时保留了旧访问令牌，多个标签页可能各持有一个，需一并删除

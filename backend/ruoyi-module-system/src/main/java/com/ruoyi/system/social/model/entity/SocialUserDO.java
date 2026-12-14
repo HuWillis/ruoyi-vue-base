@@ -1,6 +1,6 @@
 package com.ruoyi.system.social.model.entity;
 
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.system.social.model.enums.SocialTypeEnum;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -20,7 +20,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class SocialUserDO extends BaseDO {
+public class SocialUserDO extends TenantBaseDO {
 
     /**
      * 自增主键。

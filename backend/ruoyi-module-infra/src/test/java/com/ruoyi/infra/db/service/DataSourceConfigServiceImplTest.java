@@ -1,5 +1,6 @@
 package com.ruoyi.infra.db.service;
 
+import com.ruoyi.framework.tenant.spi.TenantCommonApi;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.crypto.symmetric.AES;
@@ -243,5 +244,13 @@ public class DataSourceConfigServiceImplTest extends BaseDbUnitTest {
         // normal
         assertPojoEquals(dbDataSourceConfig, dataSourceConfigList.get(1));
     }
+
+    /**
+     * 平台身份边界。
+     *
+     * @since 1.0.0
+     */
+    @MockitoBean
+    private TenantCommonApi tenantApi;
 
 }

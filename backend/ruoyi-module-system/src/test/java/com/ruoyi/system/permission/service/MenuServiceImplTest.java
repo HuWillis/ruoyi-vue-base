@@ -45,7 +45,7 @@ import static org.mockito.Mockito.*;
  * @author HuWillis
  * @since 1.0.0
  */
-@Import(MenuServiceImpl.class)
+@Import({MenuServiceImpl.class, TenantNavigationService.class})
 public class MenuServiceImplTest extends BaseDbUnitTest {
 
     /**
@@ -326,11 +326,11 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
 
         TenantUtils.execute(121L, () -> {
             List<MenuDO> result = menuService.getMenuListByTenant(reqVO);
-            // 断言：超管跳过套餐过滤，两个场景都保留状态筛选和访问租户上下文
-            assertEquals(superAdmin ? asSet(100L, 101L) : asSet(100L), convertSet(result, MenuDO::getId));
+            // 平台访问普通租户时也遵守目标套餐，不展示平台专属菜单。
+            assertEquals(asSet(100L), convertSet(result, MenuDO::getId));
             assertEquals(121L, TenantContextHolder.getTenantId());
         });
-        verify(permissionService).hasAnyRoles(10L, RoleCodeEnum.SUPER_ADMIN.getCode());
+        verify(permissionService, never()).hasAnyRoles(10L, RoleCodeEnum.SUPER_ADMIN.getCode());
     }
 
     /**

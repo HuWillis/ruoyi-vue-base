@@ -1,8 +1,7 @@
 package com.ruoyi.system.sms.model.entity;
 
 import com.ruoyi.common.enums.UserTypeEnum;
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
-import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.system.sms.model.enums.SmsReceiveStatusEnum;
 import com.ruoyi.system.sms.model.enums.SmsSendStatusEnum;
 import com.baomidou.mybatisplus.annotation.KeySequence;
@@ -30,8 +29,7 @@ import java.util.Map;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@TenantIgnore
-public class SmsLogDO extends BaseDO {
+public class SmsLogDO extends TenantBaseDO {
 
     /**
      * 自增编号。

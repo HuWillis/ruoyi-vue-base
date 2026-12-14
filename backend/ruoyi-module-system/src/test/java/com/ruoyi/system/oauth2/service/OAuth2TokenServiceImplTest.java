@@ -1,5 +1,6 @@
 package com.ruoyi.system.oauth2.service;
 
+import org.junit.jupiter.api.AfterEach;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import com.ruoyi.common.enums.UserTypeEnum;
 import com.ruoyi.common.exception.ErrorCode;
@@ -595,4 +596,30 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         assertPojoEquals(dbAccessToken, pageResult.getList().get(0));
     }
 
+
+    /**
+     * 防止复用测试线程时沿用上一个用例的租户身份。
+     *
+     * @since 1.0.0
+     */
+    @AfterEach
+    void clearTenant() {
+        TenantContextHolder.clear();
+    }
+
+    /**
+     * 跨租户使用刷新令牌应在签发或撤销任何令牌之前失败。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void rejectAnotherTenantsRefreshToken() {
+        OAuth2RefreshTokenDO saved = randomPojo(OAuth2RefreshTokenDO.class);
+        saved.setTenantId(21L);
+        oauth2RefreshTokenMapper.insert(saved);
+        TenantContextHolder.setTenantId(22L);
+        assertServiceException(() -> oauth2TokenService.refreshAccessToken(saved.getRefreshToken(), saved.getClientId()),
+                new ErrorCode(400, "无效的刷新令牌"));
+        assertNotNull(oauth2RefreshTokenMapper.selectById(saved.getId()));
+    }
 }

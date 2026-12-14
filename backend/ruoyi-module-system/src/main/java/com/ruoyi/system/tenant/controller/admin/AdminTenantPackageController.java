@@ -1,5 +1,6 @@
 package com.ruoyi.system.tenant.controller.admin;
 
+import com.ruoyi.framework.tenant.core.web.PlatformOnly;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.common.model.PageResult;
@@ -30,6 +31,7 @@ import static com.ruoyi.common.model.CommonResult.success;
  * @since 1.0.0
  */
 @Tag(name = "管理后台 - 租户套餐")
+@PlatformOnly
 @RestController("tenantPackageController")
 @RequestMapping("/system/tenant-package")
 @Validated

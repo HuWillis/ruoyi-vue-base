@@ -10,7 +10,8 @@ import com.baomidou.mybatisplus.extension.toolkit.SqlParserUtils;
 import net.sf.jsqlparser.expression.Expression;
 import net.sf.jsqlparser.expression.LongValue;
 
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -29,7 +30,7 @@ public class TenantDatabaseInterceptor implements TenantLineHandler {
      *
      * @since 1.0.0
      */
-    private final Map<String, Boolean> ignoreTables = new HashMap<>();
+    private final Map<String, Boolean> ignoreTables = new ConcurrentHashMap<>();
 
     /**
      * 创建 TenantDatabaseInterceptor 实例并初始化配置属性。
@@ -68,15 +69,8 @@ public class TenantDatabaseInterceptor implements TenantLineHandler {
             return true;
         }
         // 情况二，忽略多租户的表
-        tableName = SqlParserUtils.removeWrapperSymbol(tableName);
-        Boolean ignore = ignoreTables.get(tableName.toLowerCase());
-        if (ignore == null) {
-            ignore = computeIgnoreTable(tableName);
-            synchronized (ignoreTables) {
-                addIgnoreTable(tableName, ignore);
-            }
-        }
-        return ignore;
+        String name = SqlParserUtils.removeWrapperSymbol(tableName).toLowerCase(Locale.ROOT);
+        return ignoreTables.computeIfAbsent(name, this::computeIgnoreTable);
     }
 
     /**
@@ -87,8 +81,7 @@ public class TenantDatabaseInterceptor implements TenantLineHandler {
      * @since 1.0.0
      */
     private void addIgnoreTable(String tableName, boolean ignore) {
-        ignoreTables.put(tableName.toLowerCase(), ignore);
-        ignoreTables.put(tableName.toUpperCase(), ignore);
+        ignoreTables.put(tableName.toLowerCase(Locale.ROOT), ignore);
     }
 
     /**
@@ -99,10 +92,10 @@ public class TenantDatabaseInterceptor implements TenantLineHandler {
      * @since 1.0.0
      */
     private boolean computeIgnoreTable(String tableName) {
-        // 找不到的表，说明不是 ruoyi 项目里的，不进行拦截（忽略租户）
+        // 部分自定义 SQL 首次执行时尚未注册实体，应用表默认隔离，不能把缺失元数据缓存为豁免。
         TableInfo tableInfo = TableInfoHelper.getTableInfo(tableName);
         if (tableInfo == null) {
-            return true;
+            return !(tableName.startsWith("system_") || tableName.startsWith("infra_") || tableName.startsWith("bpm_"));
         }
         // 如果继承了 TenantBaseDO 基类，显然不忽略租户
         if (TenantBaseDO.class.isAssignableFrom(tableInfo.getEntityType())) {

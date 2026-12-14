@@ -52,6 +52,7 @@ public interface SmsLogService {
     /**
      * 更新日志的接收结果。
      *
+     * @param channelCode 回调入口绑定的供应商编码
      * @param id 日志编号
      * @param apiSerialNo 发送编号
      * @param success 是否接收成功
@@ -60,7 +61,7 @@ public interface SmsLogService {
      * @param apiReceiveMsg API 接收结果的说明
      * @since 1.0.0
      */
-    void updateSmsReceiveResult(Long id, String apiSerialNo, Boolean success,
+    void updateSmsReceiveResult(String channelCode, Long id, String apiSerialNo, Boolean success,
                                 LocalDateTime receiveTime, String apiReceiveCode, String apiReceiveMsg);
 
     /**

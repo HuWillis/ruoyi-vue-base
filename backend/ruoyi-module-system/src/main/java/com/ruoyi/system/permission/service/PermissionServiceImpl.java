@@ -1,5 +1,10 @@
 package com.ruoyi.system.permission.service;
 
+import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
+import static com.ruoyi.system.common.constants.ErrorCodeConstants.MENU_NOT_EXISTS;
+import static com.ruoyi.system.common.constants.ErrorCodeConstants.ROLE_NOT_EXISTS;
+import com.ruoyi.system.permission.model.vo.menu.MenuListReqVO;
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ArrayUtil;
@@ -140,7 +145,15 @@ public class PermissionServiceImpl implements PermissionService {
             Set<Long> menuRoleIds = getSelf().getMenuRoleIdListByMenuIdFromCache(menuId);
             // 如果有交集，说明有权限
             if (CollUtil.containsAny(menuRoleIds, roleIds)) {
-                return true;
+                // 缓存只负责查候选关系，当前套餐和菜单启用状态仍需核验。
+                if (TenantContextHolder.getTenantId() == null) {
+                    return true;
+                }
+                List<MenuDO> allowed = menuService.filterDisableMenus(menuService.getMenuListByTenant(new MenuListReqVO()));
+                if (allowed.stream().anyMatch(menu -> menu.getId().equals(menuId)
+                        && permission.equals(menu.getPermission()))) {
+                    return true;
+                }
             }
         }
         return false;
@@ -185,6 +198,15 @@ public class PermissionServiceImpl implements PermissionService {
             allEntries = true) // allEntries 清空所有缓存，主要一次更新涉及到的 menuIds 较多，反倒批量会更快
     })
     public void assignRoleMenu(Long roleId, Set<Long> menuIds) {
+        if (roleService.getRole(roleId) == null) {
+            throw exception(ROLE_NOT_EXISTS);
+        }
+        if (CollUtil.isNotEmpty(menuIds)) {
+            Set<Long> allowed = convertSet(menuService.getMenuListByTenant(new MenuListReqVO()), MenuDO::getId);
+            if (!allowed.containsAll(menuIds)) {
+                throw exception(MENU_NOT_EXISTS);
+            }
+        }
         // 获得角色拥有菜单编号
         Set<Long> dbMenuIds = convertSet(roleMenuMapper.selectListByRoleId(roleId), RoleMenuDO::getMenuId);
         // 计算新增和删除的菜单编号
@@ -277,6 +299,8 @@ public class PermissionServiceImpl implements PermissionService {
     @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
     @CacheEvict(value = RedisKeyConstants.USER_ROLE_ID_LIST, key = "#userId")
     public void assignUserRole(Long userId, Set<Long> roleIds) {
+        userService.validateUser(userId);
+        roleService.validateRoleList(roleIds);
         // 获得角色拥有角色编号
         Set<Long> dbRoleIds = convertSet(userRoleMapper.selectListByUserId(userId),
                 UserRoleDO::getRoleId);
@@ -366,6 +390,12 @@ public class PermissionServiceImpl implements PermissionService {
      */
     @Override
     public void assignRoleDataScope(Long roleId, Integer dataScope, Set<Long> dataScopeDeptIds) {
+        if (roleService.getRole(roleId) == null) {
+            throw exception(ROLE_NOT_EXISTS);
+        }
+        if (CollUtil.isNotEmpty(dataScopeDeptIds)) {
+            deptService.validateDeptList(dataScopeDeptIds);
+        }
         roleService.updateRoleDataScope(roleId, dataScope, dataScopeDeptIds);
     }
 

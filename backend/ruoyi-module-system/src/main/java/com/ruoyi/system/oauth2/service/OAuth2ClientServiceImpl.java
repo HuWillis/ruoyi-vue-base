@@ -1,5 +1,8 @@
 package com.ruoyi.system.oauth2.service;
 
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
+import com.ruoyi.framework.tenant.core.util.TenantUtils;
+import com.ruoyi.system.oauth2.model.enums.OAuth2ClientConstants;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -121,6 +124,9 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
      */
     @VisibleForTesting
     void validateClientIdExists(Long id, String clientId) {
+        if (OAuth2ClientConstants.CLIENT_ID_DEFAULT.equalsIgnoreCase(clientId)) {
+            throw exception(OAUTH2_CLIENT_EXISTS);
+        }
         OAuth2ClientDO client = oauth2ClientMapper.selectByClientId(clientId);
         if (client == null) {
             return;
@@ -153,6 +159,11 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
     @Cacheable(cacheNames = RedisKeyConstants.OAUTH_CLIENT, key = "#clientId",
             unless = "#result == null")
     public OAuth2ClientDO getOAuth2ClientFromCache(String clientId) {
+        // 内置登录客户端仅供认证使用。租户列表、修改、删除始终只操作本租户客户端。
+        if (OAuth2ClientConstants.CLIENT_ID_DEFAULT.equals(clientId) && TenantContextHolder.getTenantId() != null) {
+            return TenantUtils.execute(TenantUtils.GLOBAL_TENANT_ID,
+                    () -> oauth2ClientMapper.selectByClientId(clientId));
+        }
         return oauth2ClientMapper.selectByClientId(clientId);
     }
 

@@ -1,5 +1,9 @@
 package com.ruoyi.infra.file.service;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
+import com.ruoyi.framework.tenant.core.util.TenantUtils;
 import cn.hutool.core.io.resource.ResourceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
@@ -15,13 +19,10 @@ import com.ruoyi.infra.file.storage.client.FileClient;
 import com.ruoyi.infra.file.storage.client.FileClientConfig;
 import com.ruoyi.infra.file.storage.client.FileClientFactory;
 import com.ruoyi.infra.file.storage.enums.FileStorageEnum;
-import com.google.common.cache.CacheLoader;
-import com.google.common.cache.LoadingCache;
 import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -29,10 +30,8 @@ import org.springframework.validation.annotation.Validated;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
-import static com.ruoyi.common.util.cache.CacheUtils.buildAsyncReloadingCache;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.FILE_CONFIG_DELETE_FAIL_MASTER;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.FILE_CONFIG_NOT_EXISTS;
 
@@ -48,37 +47,13 @@ import static com.ruoyi.infra.common.constants.ErrorCodeConstants.FILE_CONFIG_NO
 public class FileConfigServiceImpl implements FileConfigService {
 
     /**
-     * 缓存主表编号。
-     *
-     * @since 1.0.0
-     */
-    private static final Long CACHE_MASTER_ID = 0L;
-
-    /**
-     * {@link FileClient} 缓存，通过它异步刷新 fileClientFactory
+     * 仅缓存完成归属校验的物理配置，主配置必须按当前租户重新解析。
      *
      * @since 1.0.0
      */
     @Getter
-    private final LoadingCache<Long, FileClient> clientCache = buildAsyncReloadingCache(Duration.ofSeconds(10L),
-            new CacheLoader<>() {
-
-                /**
-                 * {@inheritDoc}
-                 *
-                 * @since 1.0.0
-                 */
-                @Override
-                public FileClient load(@NonNull Long id) {
-                    FileConfigDO config = Objects.equals(CACHE_MASTER_ID, id) ?
-                            fileConfigMapper.selectByMaster() : fileConfigMapper.selectById(id);
-                    if (config != null) {
-                        fileClientFactory.createOrUpdateFileClient(config.getId(), config.getStorage(), config.getConfig());
-                    }
-                    return fileClientFactory.getFileClient(null == config ? id : config.getId());
-                }
-
-            });
+    private final Cache<Long, FileClient> clientCache = CacheBuilder.newBuilder()
+            .expireAfterWrite(Duration.ofSeconds(10L)).build();
 
     /**
      * 文件客户端工厂。
@@ -131,7 +106,7 @@ public class FileConfigServiceImpl implements FileConfigService {
         fileConfigMapper.updateById(updateObj);
 
         // 清空缓存
-        clearCache(config.getId(), config.getMaster());
+        clientCache.invalidate(config.getId());
     }
 
     /**
@@ -148,7 +123,7 @@ public class FileConfigServiceImpl implements FileConfigService {
         fileConfigMapper.updateById(new FileConfigDO().setId(id).setMaster(true));
 
         // 清空缓存
-        clearCache(null, true);
+        clientCache.invalidate(id);
     }
 
     /**
@@ -183,7 +158,7 @@ public class FileConfigServiceImpl implements FileConfigService {
         fileConfigMapper.deleteById(id);
 
         // 清空缓存
-        clearCache(id, config.getMaster());
+        clientCache.invalidate(id);
     }
 
     /**
@@ -205,23 +180,7 @@ public class FileConfigServiceImpl implements FileConfigService {
         fileConfigMapper.deleteByIds(ids);
 
         // 清空缓存
-        ids.forEach(id -> clearCache(id, false));
-    }
-
-    /**
-     * 清空指定文件配置。
-     *
-     * @param id 配置编号
-     * @param master 是否主配置
-     * @since 1.0.0
-     */
-    private void clearCache(Long id, Boolean master) {
-        if (id != null) {
-            clientCache.invalidate(id);
-        }
-        if (Boolean.TRUE.equals(master)) {
-            clientCache.invalidate(CACHE_MASTER_ID);
-        }
+        ids.forEach(id -> clientCache.invalidate(id));
     }
 
     /**
@@ -269,7 +228,9 @@ public class FileConfigServiceImpl implements FileConfigService {
         validateFileConfigExists(id);
         // 上传文件
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
-        return getFileClient(id).upload(content, "public" + StrUtil.SLASH + IdUtil.fastSimpleUUID() + ".jpg", "image/jpeg");
+        Long tenantId = TenantContextHolder.getTenantId();
+        String prefix = tenantId == null ? "" : "tenant/" + tenantId + "/";
+        return getFileClient(id).upload(content, prefix + "public" + StrUtil.SLASH + IdUtil.fastSimpleUUID() + ".jpg", "image/jpeg");
     }
 
     /**
@@ -279,7 +240,7 @@ public class FileConfigServiceImpl implements FileConfigService {
      */
     @Override
     public FileClient getFileClient(Long id) {
-        return clientCache.getUnchecked(id);
+        return resolveClient(id);
     }
 
     /**
@@ -289,7 +250,35 @@ public class FileConfigServiceImpl implements FileConfigService {
      */
     @Override
     public FileClient getMasterFileClient() {
-        return clientCache.getUnchecked(CACHE_MASTER_ID);
+        return resolveClient(null);
     }
 
+
+    /**
+     * 先检查当前租户可见的配置。只有平台主存储允许作为默认值，配置缺失时禁止回查工厂缓存。
+     *
+     * @param id 指定配置编号，空值表示选择主配置
+     * @return 当前租户可以使用的存储客户端
+     * @since 1.0.0
+     */
+    private FileClient resolveClient(Long id) {
+        FileConfigDO config = id == null ? fileConfigMapper.selectByMaster() : fileConfigMapper.selectById(id);
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (config == null && tenantId != null && tenantId > 0) {
+            config = TenantUtils.execute(TenantUtils.GLOBAL_TENANT_ID, fileConfigMapper::selectByMaster);
+            if (config != null && id != null && !id.equals(config.getId())) {
+                throw exception(FILE_CONFIG_NOT_EXISTS);
+            }
+        }
+        if (config == null) {
+            throw exception(FILE_CONFIG_NOT_EXISTS);
+        }
+        FileClient client = clientCache.getIfPresent(config.getId());
+        if (client == null) {
+            fileClientFactory.createOrUpdateFileClient(config.getId(), config.getStorage(), config.getConfig());
+            client = fileClientFactory.getFileClient(config.getId());
+            clientCache.put(config.getId(), client);
+        }
+        return client;
+    }
 }

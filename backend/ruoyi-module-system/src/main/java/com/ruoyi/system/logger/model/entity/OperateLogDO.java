@@ -1,11 +1,12 @@
 package com.ruoyi.system.logger.model.entity;
 
 import com.ruoyi.common.enums.UserTypeEnum;
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * 操作日志表，映射表 {@code system_operate_log}。
@@ -16,7 +17,8 @@ import lombok.Data;
 @TableName(value = "system_operate_log", autoResultMap = true)
 @KeySequence("system_operate_log_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
-public class OperateLogDO extends BaseDO {
+@EqualsAndHashCode(callSuper = true)
+public class OperateLogDO extends TenantBaseDO {
 
     /**
      * 日志主键。

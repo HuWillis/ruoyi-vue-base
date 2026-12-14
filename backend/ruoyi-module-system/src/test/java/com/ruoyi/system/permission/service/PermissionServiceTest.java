@@ -1,5 +1,9 @@
 package com.ruoyi.system.permission.service;
 
+import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
+import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceException;
+import static com.ruoyi.system.common.constants.ErrorCodeConstants.MENU_NOT_EXISTS;
+import static com.ruoyi.system.common.constants.ErrorCodeConstants.ROLE_NOT_EXISTS;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.ruoyi.framework.security.spi.permission.dto.DeptDataPermissionRespDTO;
@@ -189,6 +193,12 @@ public class PermissionServiceTest extends BaseDbUnitTest {
         RoleMenuDO roleMenu02 = randomPojo(RoleMenuDO.class).setRoleId(1L).setMenuId(200L);
         roleMenuMapper.insert(roleMenu02);
 
+        when(roleService.getRole(roleId)).thenReturn(new RoleDO().setId(roleId));
+        when(menuService.getMenuListByTenant(any())).thenReturn(List.of(
+                new MenuDO().setId(200L), new MenuDO().setId(300L)));
+        assertServiceException(() -> permissionService.assignRoleMenu(2L, menuIds), ROLE_NOT_EXISTS);
+        assertServiceException(() -> permissionService.assignRoleMenu(roleId, asSet(200L, 400L)), MENU_NOT_EXISTS);
+        assertEquals(asSet(100L, 200L), convertSet(roleMenuMapper.selectList(), RoleMenuDO::getMenuId));
         permissionService.assignRoleMenu(roleId, menuIds);
         List<RoleMenuDO> roleMenuList = roleMenuMapper.selectList();
         assertEquals(2, roleMenuList.size());
@@ -452,7 +462,9 @@ public class PermissionServiceTest extends BaseDbUnitTest {
         Integer dataScope = 2;
         Set<Long> dataScopeDeptIds = asSet(10L, 20L);
 
+        when(roleService.getRole(roleId)).thenReturn(new RoleDO().setId(roleId));
         permissionService.assignRoleDataScope(roleId, dataScope, dataScopeDeptIds);
+        verify(deptService).validateDeptList(dataScopeDeptIds);
         verify(roleService).updateRoleDataScope(eq(roleId), eq(dataScope), eq(dataScopeDeptIds));
     }
 

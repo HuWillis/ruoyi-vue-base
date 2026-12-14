@@ -1,11 +1,10 @@
 package com.ruoyi.framework.tenant.core.mq.kafka;
 
-import cn.hutool.core.util.ReflectUtil;
+import java.nio.charset.StandardCharsets;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import org.apache.kafka.clients.producer.ProducerInterceptor;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
-import org.apache.kafka.common.header.Headers;
 import org.springframework.messaging.handler.invocation.InvocableHandlerMethod;
 
 import java.util.Map;
@@ -31,9 +30,9 @@ public class TenantKafkaProducerInterceptor implements ProducerInterceptor<Objec
     @Override
     public ProducerRecord<Object, Object> onSend(ProducerRecord<Object, Object> record) {
         Long tenantId = TenantContextHolder.getTenantId();
-        if (tenantId != null) {
-            Headers headers = (Headers) ReflectUtil.getFieldValue(record, "headers"); // private 属性，没有 get 方法，智能反射
-            headers.add(HEADER_TENANT_ID, tenantId.toString().getBytes());
+        record.headers().remove(HEADER_TENANT_ID);
+        if (tenantId != null && tenantId > 0) {
+            record.headers().add(HEADER_TENANT_ID, tenantId.toString().getBytes(StandardCharsets.UTF_8));
         }
         return record;
     }

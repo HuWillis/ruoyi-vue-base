@@ -1,5 +1,6 @@
 package com.ruoyi.workflow.task.service;
 
+import org.flowable.engine.RuntimeService;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.*;
@@ -69,6 +70,14 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
      */
     @Resource
     private HistoryService historyService;
+
+    /**
+     * 在尚无历史记录时核验运行中实例的归属。
+     *
+     * @since 1.0.0
+     */
+    @Resource
+    private RuntimeService runtimeService;
     /**
      * 访问流程引擎的管理与作业接口。
      *
@@ -221,7 +230,7 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
             return null;
         }
         // 1. 查询所有任务
-        List<Task> tasks = taskService.createTaskQuery()
+        List<Task> tasks = taskService.createTaskQuery().taskTenantId(FlowableUtils.getTenantId())
                 .active()
                 .processInstanceId(processInstanceId)
                 .includeTaskLocalVariables()
@@ -304,7 +313,7 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
      */
     @Override
     public PageResult<HistoricTaskInstance> getTaskDonePage(Long userId, BpmTaskPageReqVO pageVO) {
-        HistoricTaskInstanceQuery taskQuery = historyService.createHistoricTaskInstanceQuery()
+        HistoricTaskInstanceQuery taskQuery = historyService.createHistoricTaskInstanceQuery().taskTenantId(FlowableUtils.getTenantId())
                 .finished() // 已完成
                 .taskAssignee(String.valueOf(userId)) // 分配给自己
                 .includeTaskLocalVariables()
@@ -374,7 +383,8 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         if (CollUtil.isEmpty(processInstanceIds)) {
             return Collections.emptyList();
         }
-        return taskService.createTaskQuery().processInstanceIdIn(processInstanceIds).list();
+        return taskService.createTaskQuery()
+                .taskTenantId(FlowableUtils.getTenantId()).processInstanceIdIn(processInstanceIds).list();
     }
 
     /**
@@ -384,7 +394,7 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
      */
     @Override
     public List<HistoricTaskInstance> getTaskListByProcessInstanceId(String processInstanceId, Boolean asc) {
-        HistoricTaskInstanceQuery query = historyService.createHistoricTaskInstanceQuery()
+        HistoricTaskInstanceQuery query = historyService.createHistoricTaskInstanceQuery().taskTenantId(FlowableUtils.getTenantId())
                 .includeTaskLocalVariables()
                 .processInstanceId(processInstanceId);
         if (Boolean.TRUE.equals(asc)) {
@@ -452,7 +462,8 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
      */
     @Override
     public Task getTask(String id) {
-        return taskService.createTaskQuery().taskId(id).includeTaskLocalVariables().singleResult();
+        return taskService.createTaskQuery()
+                .taskTenantId(FlowableUtils.getTenantId()).taskId(id).includeTaskLocalVariables().singleResult();
     }
 
     /**
@@ -462,7 +473,8 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
      */
     @Override
     public HistoricTaskInstance getHistoricTask(String id) {
-        return historyService.createHistoricTaskInstanceQuery().taskId(id).includeTaskLocalVariables().singleResult();
+        return historyService.createHistoricTaskInstanceQuery()
+                .taskTenantId(FlowableUtils.getTenantId()).taskId(id).includeTaskLocalVariables().singleResult();
     }
 
     /**
@@ -475,7 +487,8 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         if (CollUtil.isEmpty(taskIds)) {
             return Collections.emptyList();
         }
-        return historyService.createHistoricTaskInstanceQuery().taskIds(taskIds).includeTaskLocalVariables().list();
+        return historyService.createHistoricTaskInstanceQuery()
+                .taskTenantId(FlowableUtils.getTenantId()).taskIds(taskIds).includeTaskLocalVariables().list();
     }
 
     /**
@@ -486,7 +499,8 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
     @Override
     public List<Task> getRunningTaskListByProcessInstanceId(String processInstanceId, Boolean assigned, String defineKey) {
         Assert.notNull(processInstanceId, "processInstanceId 不能为空");
-        TaskQuery taskQuery = taskService.createTaskQuery().processInstanceId(processInstanceId).active()
+        TaskQuery taskQuery = taskService.createTaskQuery()
+                .taskTenantId(FlowableUtils.getTenantId()).processInstanceId(processInstanceId).active()
                 .includeTaskLocalVariables();
         if (BooleanUtil.isTrue(assigned)) {
             taskQuery.taskAssigned();
@@ -576,8 +590,9 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
     public List<Task> getTaskListByParentTaskId(String parentTaskId) {
         String tableName = managementService.getTableName(TaskEntity.class);
         // taskService.createTaskQuery() 没有 parentId 参数，所以写 sql 查询
-        String sql = "select ID_,NAME_,OWNER_,ASSIGNEE_ from " + tableName + " where PARENT_TASK_ID_=#{parentTaskId}";
-        return taskService.createNativeTaskQuery().sql(sql).parameter("parentTaskId", parentTaskId).list();
+        String sql = "select ID_,NAME_,OWNER_,ASSIGNEE_ from " + tableName + " where PARENT_TASK_ID_=#{parentTaskId} AND TENANT_ID_=#{tenantId}";
+        return taskService.createNativeTaskQuery().sql(sql).parameter("parentTaskId", parentTaskId)
+                .parameter("tenantId", FlowableUtils.getTenantId()).list();
     }
 
     /**
@@ -587,7 +602,8 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
      */
     @Override
     public List<HistoricActivityInstance> getActivityListByProcessInstanceId(String processInstanceId) {
-        return historyService.createHistoricActivityInstanceQuery().processInstanceId(processInstanceId)
+        return historyService.createHistoricActivityInstanceQuery()
+                .activityTenantId(FlowableUtils.getTenantId()).processInstanceId(processInstanceId)
                 .orderByHistoricActivityInstanceStartTime().asc().list();
     }
 
@@ -598,7 +614,8 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
      */
     @Override
     public List<HistoricActivityInstance> getHistoricActivityListByExecutionId(String executionId) {
-        return historyService.createHistoricActivityInstanceQuery().executionId(executionId).list();
+        return historyService.createHistoricActivityInstanceQuery()
+                .activityTenantId(FlowableUtils.getTenantId()).executionId(executionId).list();
     }
 
     /**
@@ -608,7 +625,7 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
      */
     @Override
     public List<HistoricTaskInstance> getFinishedTaskListByProcessInstanceIdWithoutCancel(String processInstanceId) {
-        return historyService.createHistoricTaskInstanceQuery()
+        return historyService.createHistoricTaskInstanceQuery().taskTenantId(FlowableUtils.getTenantId())
                 .finished()
                 .includeTaskLocalVariables()
                 .processInstanceId(processInstanceId)
@@ -624,6 +641,13 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
      */
     @Override
     public List<Attachment> getAttachments(String processInstanceId, Set<String> taskIds, BpmAttachmentTypeEnum attachmentType) {
+        // 引擎附件接口没有租户参数，先确认运行中或历史实例属于当前租户。
+        if (historyService.createHistoricProcessInstanceQuery().processInstanceTenantId(FlowableUtils.getTenantId())
+                .processInstanceId(processInstanceId).count() == 0
+                && runtimeService.createProcessInstanceQuery().processInstanceTenantId(FlowableUtils.getTenantId())
+                .processInstanceId(processInstanceId).count() == 0) {
+            return List.of();
+        }
         List<Attachment> result = taskService.getProcessInstanceAttachments(processInstanceId);
         if (CollUtil.isNotEmpty(taskIds)) {
             result = filterList(result, attachment -> taskIds.contains(attachment.getTaskId()));

@@ -466,7 +466,7 @@ public class BpmModelServiceImpl implements BpmModelService {
 
         // 2. 清理所有流程数据
         // 2.1 先取消所有正在运行的流程
-        List<ProcessInstance> processInstances = runtimeService.createProcessInstanceQuery()
+        List<ProcessInstance> processInstances = runtimeService.createProcessInstanceQuery().processInstanceTenantId(FlowableUtils.getTenantId())
                 .processDefinitionKey(model.getKey()).list();
         processInstances.forEach(processInstance -> {
             runtimeService.deleteProcessInstance(processInstance.getId(),
@@ -475,14 +475,14 @@ public class BpmModelServiceImpl implements BpmModelService {
             processInstanceCopyService.deleteProcessInstanceCopy(processInstance.getId());
         });
         // 2.2 再从历史中删除所有相关的流程数据
-        List<HistoricProcessInstance> historicProcessInstances = historyService.createHistoricProcessInstanceQuery()
+        List<HistoricProcessInstance> historicProcessInstances = historyService.createHistoricProcessInstanceQuery().processInstanceTenantId(FlowableUtils.getTenantId())
                 .processDefinitionKey(model.getKey()).list();
         historicProcessInstances.forEach(historicProcessInstance -> {
             historyService.deleteHistoricProcessInstance(historicProcessInstance.getId());
             processInstanceCopyService.deleteProcessInstanceCopy(historicProcessInstance.getId());
         });
         // 2.3 清理所有 Task
-        List<Task> tasks = taskService.createTaskQuery()
+        List<Task> tasks = taskService.createTaskQuery().taskTenantId(FlowableUtils.getTenantId())
                 .processDefinitionKey(model.getKey()).list();
         tasks.forEach(task -> taskService.deleteTask(task.getId(),BpmReasonEnum.CANCEL_BY_PROCESS_CLEAN.getReason()));
     }
@@ -514,7 +514,7 @@ public class BpmModelServiceImpl implements BpmModelService {
      */
     @Override
     public BpmnModel getBpmnModelByDefinitionId(String processDefinitionId) {
-        return repositoryService.getBpmnModel(processDefinitionId);
+        return processDefinitionService.getProcessDefinitionBpmnModel(processDefinitionId);
     }
 
     /**
@@ -727,6 +727,7 @@ public class BpmModelServiceImpl implements BpmModelService {
      */
     @SuppressWarnings("JavaExistingMethodCanBeUsed")
     private String getModelSimpleJson(String id) {
+        validateModelExists(id);
         byte[] bytes = repositoryService.getModelEditorSourceExtra(id);
         if (ArrayUtil.isEmpty(bytes)) {
             return null;
@@ -801,6 +802,7 @@ public class BpmModelServiceImpl implements BpmModelService {
      */
     @Override
     public byte[] getModelBpmnXML(String id) {
+        validateModelExists(id);
         return repositoryService.getModelEditorSource(id);
     }
 

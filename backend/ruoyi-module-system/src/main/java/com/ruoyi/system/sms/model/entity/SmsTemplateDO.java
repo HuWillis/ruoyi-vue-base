@@ -1,9 +1,8 @@
 package com.ruoyi.system.sms.model.entity;
 
-import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.system.sms.model.enums.SmsTemplateTypeEnum;
 import com.ruoyi.common.enums.CommonStatusEnum;
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -27,8 +26,7 @@ import java.util.List;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-@TenantIgnore
-public class SmsTemplateDO extends BaseDO {
+public class SmsTemplateDO extends TenantBaseDO {
 
     /**
      * 自增编号。

@@ -8,6 +8,12 @@ import request from '@/config/axios'
  */
 export interface JobVO {
   /**
+   * 调度范围，1 为平台，2 为逐租户，3 为所属租户。
+   *
+   * @since 1.0.0
+   */
+  jobType: number
+  /**
    * 记录编号。
    *
    * @since 1.0.0
@@ -193,3 +199,12 @@ export const getJobNextTimes = (id: number) => {
 export const syncJob = () => {
   return request.post({ url: '/infra/job/sync' })
 }
+
+/**
+ * 获取普通租户允许执行的处理器。
+ *
+ * @returns 已登记的处理器名称
+ * @since 1.0.0
+ */
+export const getTenantHandlers = (): Promise<string[]> =>
+  request.get({ url: '/infra/job/tenant-handlers' })

@@ -162,7 +162,7 @@ public class SmsChannelServiceImpl implements SmsChannelService {
      */
     @Override
     public SmsClient getSmsClient(Long id) {
-        SmsChannelDO channel = smsChannelMapper.selectById(id);
+        SmsChannelDO channel = validateSmsChannelExists(id);
         SmsChannelProperties properties = BeanUtils.toBean(channel, SmsChannelProperties.class);
         return smsClientFactory.createOrUpdateSmsClient(properties);
     }

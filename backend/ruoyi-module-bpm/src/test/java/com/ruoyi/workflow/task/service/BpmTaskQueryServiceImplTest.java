@@ -1,5 +1,8 @@
 package com.ruoyi.workflow.task.service;
 
+import com.ruoyi.workflow.engine.util.FlowableUtils;
+import org.flowable.engine.HistoryService;
+import org.flowable.engine.history.HistoricProcessInstanceQuery;
 import com.ruoyi.framework.test.core.ut.BaseMockitoUnitTest;
 
 
@@ -47,6 +50,15 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
      */
     @Mock
     private TaskService flowableTaskService;
+
+    /**
+     * 核验附件所属实例的历史服务。
+     *
+     * @since 1.0.0
+     */
+    @Mock
+    private HistoryService historyService;
+
     /**
      * 任务信息。
      *
@@ -196,6 +208,11 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
      */
     @Test
     public void testGetAttachments_filter() {
+        HistoricProcessInstanceQuery query = mock(HistoricProcessInstanceQuery.class);
+        when(historyService.createHistoricProcessInstanceQuery()).thenReturn(query);
+        when(query.processInstanceTenantId(FlowableUtils.getTenantId())).thenReturn(query);
+        when(query.processInstanceId("process-instance-1")).thenReturn(query);
+        when(query.count()).thenReturn(1L);
         Attachment attachment1 = buildAttachment("task-1", BpmAttachmentTypeEnum.TASK_ATTACHMENT.getType());
         Attachment attachment2 = buildAttachment("task-2", BpmAttachmentTypeEnum.TASK_ATTACHMENT.getType());
         Attachment attachment3 = buildAttachment("task-1", "other");

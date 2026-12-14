@@ -10,8 +10,24 @@
       <el-form-item label="任务名称" prop="name">
         <el-input v-model="formData.name" placeholder="请输入任务名称" />
       </el-form-item>
+      <el-form-item v-if="platform" label="执行范围" prop="jobType">
+        <el-radio-group v-model="formData.jobType">
+          <el-radio :value="1">平台一次</el-radio>
+          <el-radio :value="2">逐租户</el-radio>
+          <el-radio :value="3">本租户</el-radio>
+        </el-radio-group>
+      </el-form-item>
       <el-form-item label="处理器的名字" prop="handlerName">
+        <el-select
+          v-if="!platform"
+          v-model="formData.handlerName"
+          :disabled="formData.id !== undefined"
+          placeholder="请选择允许使用的处理器"
+        >
+          <el-option v-for="handler in handlers" :key="handler" :value="handler" :label="handler" />
+        </el-select>
         <el-input
+          v-else
           :readonly="formData.id !== undefined"
           v-model="formData.handlerName"
           placeholder="请输入处理器的名字"
@@ -47,8 +63,12 @@
 </template>
 <script lang="ts" setup>
 import * as JobApi from '@/api/infra/job'
+import { isPlatformTenant } from '@/api/system/tenant'
 
 defineOptions({ name: 'JobForm' })
+
+const platform = ref(false)
+const handlers = ref<string[]>([])
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -85,6 +105,7 @@ const formType = ref('')
 const formData = ref({
   id: undefined,
   name: '',
+  jobType: 3,
   handlerName: '',
   handlerParam: '',
   cronExpression: '',
@@ -119,6 +140,8 @@ const formRef = ref()
  * @since 1.0.0
  */
 const open = async (type: string, id?: number) => {
+  platform.value = await isPlatformTenant()
+  handlers.value = platform.value ? [] : await JobApi.getTenantHandlers()
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
@@ -179,6 +202,7 @@ const resetForm = () => {
   formData.value = {
     id: undefined,
     name: '',
+    jobType: 3,
     handlerName: '',
     handlerParam: '',
     cronExpression: '',

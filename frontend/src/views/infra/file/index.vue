@@ -79,7 +79,7 @@
             v-if="row.type?.includes('image')"
             class="h-80px w-80px cursor-pointer"
             lazy
-            :src="row.url"
+            :src="displayUrl(row.url)"
             fit="cover"
             @click="openPreview(row)"
           />
@@ -90,6 +90,7 @@
               type="primary"
               download
               :href="row.url"
+              @click="downloadTenantFile($event, row)"
               :underline="false"
               target="_blank"
             >
@@ -136,6 +137,7 @@
   <FilePreviewDialog ref="previewRef" />
 </template>
 <script lang="ts" setup>
+import { downloadTenantFile, useTenantFile } from '@/hooks/web/useTenantFile'
 import { fileSizeFormatter } from '@/utils'
 import { dateFormatter } from '@/utils/formatTime'
 import * as FileApi from '@/api/infra/file'
@@ -165,7 +167,10 @@ const total = ref(0)
  *
  * @since 1.0.0
  */
-const list = ref([])
+const list = ref<{ url: string; type?: string }[]>([])
+const displayUrl = useTenantFile(() =>
+  list.value.filter((row) => row.type?.includes('image')).map((row) => row.url)
+)
 /**
  * 列表查询使用的筛选和分页条件。
  *

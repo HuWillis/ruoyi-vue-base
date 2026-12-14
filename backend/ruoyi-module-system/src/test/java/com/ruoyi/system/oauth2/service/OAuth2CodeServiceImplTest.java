@@ -71,7 +71,8 @@ class OAuth2CodeServiceImplTest extends BaseDbUnitTest {
                     scopes, redirectUri, state);
         }
         OAuth2CodeDO dbCodeDO = oauth2CodeMapper.selectByCode(codeDO.getCode());
-        assertPojoEquals(codeDO, dbCodeDO, "createTime", "updateTime", "deleted");
+        assertPojoEquals(codeDO, dbCodeDO, "createTime", "updateTime", "deleted", "tenantId");
+        assertEquals(0L, dbCodeDO.getTenantId());
         assertEquals(userId, codeDO.getUserId());
         assertEquals(userType, codeDO.getUserType());
         assertEquals(clientId, codeDO.getClientId());

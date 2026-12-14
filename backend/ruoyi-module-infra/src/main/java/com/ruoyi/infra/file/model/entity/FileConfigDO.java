@@ -2,8 +2,7 @@ package com.ruoyi.infra.file.model.entity;
 
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.common.util.json.JsonUtils;
-import com.ruoyi.framework.mybatis.core.dataobject.BaseDO;
-import com.ruoyi.framework.tenant.core.aop.TenantIgnore;
+import com.ruoyi.framework.tenant.core.db.TenantBaseDO;
 import com.ruoyi.infra.file.storage.client.FileClientConfig;
 import com.ruoyi.infra.file.storage.client.db.DBFileClientConfig;
 import com.ruoyi.infra.file.storage.client.ftp.FtpFileClientConfig;
@@ -35,8 +34,7 @@ import java.util.Map;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@TenantIgnore
-public class FileConfigDO extends BaseDO {
+public class FileConfigDO extends TenantBaseDO {
 
     /**
      * 配置编号，数据库自增。

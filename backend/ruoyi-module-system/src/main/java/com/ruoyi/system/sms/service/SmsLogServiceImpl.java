@@ -1,5 +1,8 @@
 package com.ruoyi.system.sms.service;
 
+import java.util.List;
+import com.ruoyi.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.ruoyi.framework.tenant.core.util.TenantUtils;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.system.sms.model.vo.log.SmsLogPageReqVO;
 import com.ruoyi.system.sms.model.entity.SmsLogDO;
@@ -84,19 +87,28 @@ public class SmsLogServiceImpl implements SmsLogService {
      * @since 1.0.0
      */
     @Override
-    public void updateSmsReceiveResult(Long id, String apiSerialNo, Boolean success, LocalDateTime receiveTime,
+    public void updateSmsReceiveResult(String channelCode, Long id, String apiSerialNo, Boolean success, LocalDateTime receiveTime,
                                        String apiReceiveCode, String apiReceiveMsg) {
         SmsReceiveStatusEnum receiveStatus = Objects.equals(success, true) ?
                 SmsReceiveStatusEnum.SUCCESS : SmsReceiveStatusEnum.FAILURE;
-        if (id == null || id == 0) {
-            SmsLogDO log = smsLogMapper.selectByApiSerialNo(apiSerialNo);
-            if (log == null) {
-                return;
-            }
-            id = log.getId();
+        // 供应商解析器不绑定账户。只从发送日志解析租户，流水无法唯一定位时拒绝写入。
+        if (channelCode == null || channelCode.isBlank() || apiSerialNo == null || apiSerialNo.isBlank()) {
+            return;
         }
-        smsLogMapper.updateById(SmsLogDO.builder().id(id).receiveStatus(receiveStatus.getStatus())
-                .receiveTime(receiveTime).apiReceiveCode(apiReceiveCode).apiReceiveMsg(apiReceiveMsg).build());
+        List<SmsLogDO> matches = TenantUtils.executeIgnore(() -> smsLogMapper.selectList(
+                new LambdaQueryWrapperX<SmsLogDO>()
+                        .select(SmsLogDO::getId, SmsLogDO::getTenantId, SmsLogDO::getChannelId)
+                        .eq(SmsLogDO::getChannelCode, channelCode)
+                        .eq(SmsLogDO::getApiSerialNo, apiSerialNo)
+                        .eq(id != null && id > 0, SmsLogDO::getId, id)
+                        .gt(SmsLogDO::getTenantId, 0).last("LIMIT 2")));
+        if (matches.size() != 1 || matches.get(0).getChannelId() == null) {
+            return;
+        }
+        SmsLogDO target = matches.get(0);
+        TenantUtils.execute(target.getTenantId(), () -> smsLogMapper.updateById(SmsLogDO.builder()
+                .id(target.getId()).receiveStatus(receiveStatus.getStatus())
+                .receiveTime(receiveTime).apiReceiveCode(apiReceiveCode).apiReceiveMsg(apiReceiveMsg).build()));
     }
 
     /**
