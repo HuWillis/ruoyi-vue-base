@@ -376,7 +376,12 @@ public class FileServiceImpl implements FileService {
 
         // 2. 获取文件预签名地址
         FileClient fileClient = fileConfigService.getMasterFileClient();
-        String uploadUrl = fileClient.presignPutUrl(path);
+        String uploadUrl;
+        try {
+            uploadUrl = fileClient.presignPutUrl(path);
+        } catch (UnsupportedOperationException ex) {
+            throw exception(FILE_DIRECT_UPLOAD_UNSUPPORTED);
+        }
         String visitUrl = fileClient.presignGetUrl(path, null);
         return new FilePresignedUrlRespVO().setConfigId(fileClient.getId())
                 .setPath(path).setUploadUrl(uploadUrl).setUrl(visitUrl);

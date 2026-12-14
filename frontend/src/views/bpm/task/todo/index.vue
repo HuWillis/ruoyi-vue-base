@@ -5,7 +5,6 @@
     title="审批转办、委派、抄送"
     url="https://doc.iocoder.cn/bpm/task-delegation-and-cc/"
   />
-  <doc-alert title="审批加签、减签" url="https://doc.iocoder.cn/bpm/sign/" />
 
   <ContentWrap>
     <el-tabs v-model="activeTab" @tab-change="handleTabChange">
@@ -234,7 +233,8 @@ defineOptions({ name: 'BpmTodoTask' })
 
 const { push } = useRouter() // 路由
 
-const activeTab = ref('approval')
+const route = useRoute()
+const activeTab = ref(route.query.tab === 'revision' ? 'revision' : 'approval')
 const revisionLoading = ref(false)
 const revisionList = ref<any[]>([])
 const revisionTotal = ref(0)
@@ -394,12 +394,14 @@ const handleRevision = (row: any) => {
 
 /** 激活时（如从详情页重新提交后返回），刷新当前 Tab 的列表 **/
 onActivated(() => {
+  activeTab.value = route.query.tab === 'revision' ? 'revision' : 'approval'
   handleTabChange()
 })
 
 /** 初始化 **/
 onMounted(async () => {
-  await getList()
+  // 非缓存路由不触发 onActivated。
+  if (route.meta.noCache) handleTabChange()
   categoryList.value = await CategoryApi.getCategorySimpleList()
   // 获取流程定义列表
   processDefinitionList.value = await DefinitionApi.getSimpleProcessDefinitionList()

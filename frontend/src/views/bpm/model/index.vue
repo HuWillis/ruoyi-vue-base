@@ -1,27 +1,30 @@
 <template>
   <ContentWrap>
-    <div class="flex justify-between pl-20px items-center">
+    <div class="model-heading flex flex-wrap justify-between items-center">
       <h3 class="font-extrabold">流程模型</h3>
       <!-- 搜索工作栏 -->
       <el-form
         v-if="!isCategorySorting"
-        class="-mb-15px flex mr-10px"
+        class="model-toolbar flex flex-wrap"
         :model="queryParams"
         ref="queryFormRef"
         :inline="true"
         label-width="68px"
         @submit.prevent
       >
-        <el-form-item prop="name" class="ml-auto">
+        <el-form-item prop="name" class="model-search">
           <el-input
             v-model="queryParams.name"
             placeholder="搜索流程"
             clearable
             @keyup.enter="handleQuery"
+            @clear="handleQuery"
             class="!w-240px"
           >
-            <template #prefix>
-              <Icon icon="ep:search" class="mx-10px" />
+            <template #append>
+              <el-button aria-label="搜索流程" @click="handleQuery"
+                ><Icon icon="ep:search"
+              /></el-button>
             </template>
           </el-input>
         </el-form-item>
@@ -37,17 +40,28 @@
           </el-button>
         </el-form-item>
         <el-form-item>
-          <el-dropdown @command="(command) => handleCommand(command)" placement="bottom-end">
-            <el-button class="w-30px" plain>
+          <el-dropdown
+            v-if="checkPermi(['bpm:category:create', 'bpm:category:update'])"
+            @command="(command) => handleCommand(command)"
+            placement="bottom-end"
+          >
+            <el-button class="w-30px" aria-label="模型与分类设置" plain>
               <Icon icon="ep:setting" />
             </el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="handleCategoryAdd">
+                <el-dropdown-item
+                  v-if="checkPermi(['bpm:category:create'])"
+                  command="handleCategoryAdd"
+                >
                   <Icon icon="ep:circle-plus" :size="13" class="mr-5px" />
                   新建分类
                 </el-dropdown-item>
-                <el-dropdown-item command="handleCategorySort">
+                <el-dropdown-item
+                  v-if="checkPermi(['bpm:category:update'])"
+                  :disabled="sortableIds.length < 2"
+                  command="handleCategorySort"
+                >
                   <Icon icon="fa:sort-amount-desc" :size="13" class="mr-5px" />
                   分类排序
                 </el-dropdown-item>
@@ -65,7 +79,19 @@
     <el-divider />
 
     <!-- 按照分类，展示其所属的模型列表 -->
-    <div class="px-15px">
+    <div v-loading="loading" class="min-h-100px sm:px-15px">
+      <el-empty
+        v-if="!loading && !categoryGroup.length"
+        :description="queryParams.name ? '没有匹配的流程' : '暂无流程分类'"
+      >
+        <el-button
+          v-if="!queryParams.name && checkPermi(['bpm:category:create'])"
+          type="primary"
+          plain
+          @click="handleCategoryAdd"
+          >新建分类</el-button
+        >
+      </el-empty>
       <draggable
         :disabled="!isCategorySorting"
         v-model="categoryGroup"
@@ -75,7 +101,6 @@
         <template #item="{ element }">
           <ContentWrap
             class="rounded-lg transition-all duration-300 ease-in-out hover:shadow-xl"
-            v-loading="loading"
             :body-style="{ padding: 0 }"
             :key="element.id"
           >
@@ -100,6 +125,7 @@
 </template>
 
 <script lang="ts" setup>
+import { checkPermi } from '@/utils/permission'
 import draggable from 'vuedraggable'
 import { CategoryApi } from '@/api/bpm/category'
 import * as ModelApi from '@/api/bpm/model'
@@ -141,6 +167,9 @@ const queryParams = reactive({
  * @since 1.0.0
  */
 const categoryGroup: any = ref([])
+const sortableIds = computed(() =>
+  categoryGroup.value.map((item: { id: EntityId }) => item.id).filter(Boolean)
+)
 /**
  * 原始数据。
  *
@@ -171,7 +200,7 @@ const openForm = (type: string, id?: EntityId) => {
   } else {
     push({
       name: 'BpmModelUpdate',
-      params: { id }
+      params: { id, type }
     })
   }
 }
@@ -250,8 +279,7 @@ const handleCategorySortCancel = () => {
  */
 const handleCategorySortSubmit = async () => {
   // 保存排序
-  const ids = categoryGroup.value.map((item: any) => item.id)
-  await CategoryApi.updateCategorySortBatch(ids)
+  await CategoryApi.updateCategorySortBatch(sortableIds.value)
   isCategorySorting.value = false
   message.success('排序分类成功')
   await getList()
@@ -265,15 +293,25 @@ const handleCategorySortSubmit = async () => {
 const getList = async () => {
   loading.value = true
   try {
-    // 查询模型 + 分裂的列表
-    const modelList = await ModelApi.getModelList(queryParams.name)
-    const categoryList = await CategoryApi.getCategorySimpleList()
-    // 按照 category 聚合
-    // 注意：必须一次性赋值给 categoryGroup，否则每次操作后，列表会重新渲染，滚动条的位置会偏离！！！
-    categoryGroup.value = categoryList.map((category: any) => ({
-      ...category,
-      modelList: modelList.filter((model: any) => model.categoryName == category.name)
-    }))
+    const [models, categories] = await Promise.all([
+      ModelApi.getModelList(queryParams.name),
+      CategoryApi.getCategorySimpleList()
+    ])
+    // 分类名称可以重复或调整，模型归属以分类编码为准。导入的模型可能尚未分配分类。
+    const remaining = new Set<{ category?: string }>(models)
+    const groups = categories.map((category: { code: string }) => {
+      const modelList = models.filter(
+        (model: { category?: string }) => model.category === category.code
+      )
+      modelList.forEach((model: { category?: string }) => remaining.delete(model))
+      return { ...category, modelList }
+    })
+    if (remaining.size) {
+      groups.push({ id: '', name: '未分类', modelList: [...remaining] })
+    }
+    categoryGroup.value = queryParams.name
+      ? groups.filter((group: { modelList: unknown[] }) => group.modelList.length)
+      : groups
   } finally {
     loading.value = false
   }
@@ -301,6 +339,31 @@ onActivated(() => {
 
   .el-divider--horizontal {
     margin-top: 6px;
+  }
+}
+</style>
+
+<style scoped lang="scss">
+.model-heading {
+  gap: 12px;
+  padding: 8px;
+}
+
+.model-toolbar {
+  gap: 8px;
+
+  @media (width <= 640px) {
+    .model-search {
+      flex-basis: 100%;
+    }
+
+    .el-input {
+      width: 100% !important;
+    }
+  }
+
+  .el-form-item {
+    margin: 0;
   }
 }
 </style>

@@ -824,29 +824,29 @@ public class AdminUserServiceImpl implements AdminUserService {
                 respVO.getFailureUsernames().put(key, ex.getMessage());
                 return;
             }
-            // 2.1.2 校验，判断是否有不符合的原因
+            // 按登录名定位本次导入的用户。更新时排除本人，仍需校验其他用户的联系方式。
+            AdminUserDO existUser = userMapper.selectByUsername(importUser.getUsername());
+            if (existUser != null && !isUpdateSupport) {
+                respVO.getFailureUsernames().put(importUser.getUsername(), USER_USERNAME_EXISTS.getMsg());
+                return;
+            }
             try {
-                validateUserForCreateOrUpdate(null, null, importUser.getMobile(), importUser.getEmail(),
+                Long userId = existUser == null ? null : existUser.getUserId();
+                validateUserForCreateOrUpdate(userId, null, importUser.getMobile(), importUser.getEmail(),
                         importUser.getDeptId(), null);
             } catch (ServiceException ex) {
                 respVO.getFailureUsernames().put(importUser.getUsername(), ex.getMessage());
                 return;
             }
 
-            // 2.2.1 判断如果不存在，在进行插入
-            AdminUserDO existUser = userMapper.selectByUsername(importUser.getUsername());
+            // 2.2.1 新增用户
             if (existUser == null) {
                 userMapper.insert(BeanUtils.toBean(importUser, AdminUserDO.class)
                         .setPassword(encodePassword(initPassword)).setPostIds(new HashSet<>())); // 设置默认密码及空岗位编号数组
                 respVO.getCreateUsernames().add(importUser.getUsername());
                 return;
             }
-            // 2.2.2 如果存在，判断是否允许更新
-            if (!isUpdateSupport) {
-                respVO.getFailureUsernames().put(importUser.getUsername(), USER_USERNAME_EXISTS.getMsg());
-                return;
-            }
-            // 2.2.3 校验管理员不能禁用
+            // 2.2.2 校验管理员不能禁用
             if (CommonStatusEnum.isDisable(importUser.getStatus())) {
                 try {
                     validateUserNotAdmin(existUser.getUserId(), USER_ADMIN_NOT_ALLOW_DISABLE);
@@ -855,7 +855,7 @@ public class AdminUserServiceImpl implements AdminUserService {
                     return;
                 }
             }
-            // 2.2.4 更新用户
+            // 2.2.3 更新用户
             AdminUserDO updateUser = BeanUtils.toBean(importUser, AdminUserDO.class);
             updateUser.setUserId(existUser.getUserId());
             int updated = userMapper.updateById(updateUser);

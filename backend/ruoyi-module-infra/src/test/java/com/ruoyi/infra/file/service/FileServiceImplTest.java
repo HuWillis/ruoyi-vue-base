@@ -504,6 +504,20 @@ public class FileServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
+     * 不支持预签名的存储应返回可识别的业务错误。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testPresignPutUrl_unsupportedStorage() {
+        FileClient client = mock(FileClient.class);
+        when(fileConfigService.getMasterFileClient()).thenReturn(client);
+        when(client.presignPutUrl(anyString())).thenThrow(new UnsupportedOperationException());
+
+        assertServiceException(() -> fileService.presignPutUrl("测试文件.txt", null), FILE_DIRECT_UPLOAD_UNSUPPORTED);
+    }
+
+    /**
      * 验证 presignPutUrl 在 typeNotAllowed 场景下的处理行为。
      *
      * @since 1.0.0

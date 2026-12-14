@@ -38,7 +38,13 @@
         <el-input v-model="formData.apiKey" placeholder="请输入短信 API 的账号" />
       </el-form-item>
       <el-form-item label="短信 API 的密钥" prop="apiSecret">
-        <el-input v-model="formData.apiSecret" placeholder="请输入短信 API 的密钥" />
+        <el-input
+          v-model="formData.apiSecret"
+          type="password"
+          show-password
+          autocomplete="new-password"
+          placeholder="请输入短信 API 的密钥"
+        />
       </el-form-item>
       <el-form-item label="短信发送回调 URL" prop="callbackUrl">
         <el-input v-model="formData.callbackUrl" placeholder="请输入短信发送回调 URL" />

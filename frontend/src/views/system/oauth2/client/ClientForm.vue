@@ -7,16 +7,22 @@
       :rules="formRules"
       label-width="160px"
     >
-      <el-form-item label="客户端编号" prop="secret">
+      <el-form-item label="客户端编号" prop="clientId">
         <el-input v-model="formData.clientId" placeholder="请输入客户端编号" />
       </el-form-item>
       <el-form-item label="客户端密钥" prop="secret">
-        <el-input v-model="formData.secret" placeholder="请输入客户端密钥" />
+        <el-input
+          v-model="formData.secret"
+          type="password"
+          show-password
+          autocomplete="new-password"
+          placeholder="请输入客户端密钥"
+        />
       </el-form-item>
       <el-form-item label="应用名" prop="name">
         <el-input v-model="formData.name" placeholder="请输入应用名" />
       </el-form-item>
-      <el-form-item label="应用图标">
+      <el-form-item label="应用图标" prop="logo">
         <UploadImg v-model="formData.logo" :limit="1" />
       </el-form-item>
       <el-form-item label="应用描述">

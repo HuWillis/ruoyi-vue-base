@@ -58,7 +58,9 @@
     <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
       <el-table-column type="selection" width="55" />
       <el-table-column label="客户端编号" align="center" prop="clientId" />
-      <el-table-column label="客户端密钥" align="center" prop="secret" />
+      <el-table-column label="客户端密钥" align="center">
+        <template #default="{ row }">{{ row.secret ? '••••••••' : '—' }}</template>
+      </el-table-column>
       <el-table-column label="应用名" align="center" prop="name" />
       <el-table-column label="应用图标" align="center" prop="logo">
         <template #default="scope">

@@ -282,7 +282,6 @@ public class AdminBpmProcessInstanceController {
      */
     @GetMapping("/get-approval-detail")
     @Operation(summary = "获得审批详情")
-    @Parameter(name = "id", description = "流程实例的编号", required = true)
     @PreAuthorize("@ss.hasAnyPermissions('bpm:process-instance:query', 'bpm:task:query')")
     @SuppressWarnings("unchecked")
     public CommonResult<BpmApprovalDetailRespVO> getApprovalDetail(@Valid BpmApprovalDetailReqVO reqVO) {
@@ -358,7 +357,7 @@ public class AdminBpmProcessInstanceController {
      */
     @GetMapping("/get-print-data")
     @Operation(summary = "获得流程实例的打印数据")
-    @Parameter(name = "id", description = "流程实例的编号", required = true)
+    @Parameter(name = "processInstanceId", description = "流程实例的编号", required = true)
     @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
     public CommonResult<BpmProcessPrintDataRespVO> getProcessInstancePrintData(
             @RequestParam("processInstanceId") String processInstanceId) {

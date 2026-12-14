@@ -3,18 +3,18 @@
     <div class="processInstance-wrap-main">
       <el-scrollbar>
         <img
-          class="position-absolute right-20px"
+          class="position-absolute right-20px hidden md:block"
           width="150"
           :src="auditIconsMap[processInstance.status]"
           alt=""
         />
         <div class="flex">
-          <div class="text-#878c93 h-15px">编号：{{ id }}</div>
+          <div class="text-#878c93 min-h-15px break-all">编号：{{ id }}</div>
           <Icon icon="ep:printer" class="ml-15px cursor-pointer" @click="handlePrint" />
         </div>
         <el-divider class="!my-8px" />
-        <div class="flex items-center gap-5 mb-10px h-40px">
-          <div class="text-26px font-bold mb-5px">{{ processInstance.name }}</div>
+        <div class="flex items-center flex-wrap gap-2 md:gap-5 mb-10px min-h-40px">
+          <div class="text-20px md:text-26px font-bold break-all">{{ processInstance.name }}</div>
           <dict-tag
             v-if="processInstance.status"
             :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
@@ -22,7 +22,7 @@
           />
         </div>
 
-        <div class="flex items-center gap-5 mb-10px text-13px h-35px">
+        <div class="flex items-center flex-wrap gap-2 md:gap-5 mb-10px text-13px min-h-35px">
           <div
             class="bg-gray-100 h-35px rounded-3xl flex items-center p-8px gap-2 dark:color-gray-600"
           >
@@ -42,8 +42,8 @@
           <el-tab-pane label="审批详情" name="form">
             <div class="form-scroll-area">
               <el-scrollbar>
-                <el-row :gutter="40">
-                  <el-col :span="17" class="!flex !flex-col formCol">
+                <el-row>
+                  <el-col :span="17" :xs="24" class="!flex !flex-col formCol sm:pr-40px">
                     <!-- 表单信息 -->
                     <div
                       v-loading="processInstanceLoading"
@@ -64,7 +64,7 @@
                       </div>
                     </div>
                   </el-col>
-                  <el-col :span="7">
+                  <el-col :span="7" :xs="24">
                     <!-- 审批记录时间线 -->
                     <ProcessInstanceTimeline :activity-nodes="activityNodes" />
                   </el-col>

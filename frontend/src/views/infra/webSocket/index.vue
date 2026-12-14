@@ -3,7 +3,7 @@
 
   <!-- 状态栏 -->
   <el-card shadow="never" class="mb-12px">
-    <div class="grid grid-cols-5 gap-16px">
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-16px">
       <div v-for="item in statusItems" :key="item.label">
         <div class="text-12px text-[var(--el-text-color-secondary)]">{{ item.label }}</div>
         <div class="mt-8px truncate text-15px font-medium" :class="item.class">
@@ -15,7 +15,7 @@
 
   <el-row :gutter="12">
     <!-- 左侧：连接管理、发送消息 -->
-    <el-col :span="10">
+    <el-col :span="10" :xs="24" :sm="24" class="mb-12px">
       <el-card shadow="never" class="h-full">
         <template #header>
           <div class="flex items-center justify-between">
@@ -33,7 +33,7 @@
         </el-form>
         <!-- 连接操作：左侧状态说明，右侧操作按钮 -->
         <div
-          class="flex items-center justify-between gap-12px rounded-4px bg-[var(--el-fill-color-light)] px-12px py-8px"
+          class="flex flex-wrap items-center justify-between gap-12px rounded-4px bg-[var(--el-fill-color-light)] px-12px py-8px"
         >
           <span class="text-13px text-[var(--el-text-color-secondary)]">{{ statusMeta.hint }}</span>
           <div class="flex shrink-0">
@@ -98,7 +98,7 @@
     </el-col>
 
     <!-- 右侧：消息记录 -->
-    <el-col :span="14">
+    <el-col :span="14" :xs="24" :sm="24" class="mb-12px">
       <el-card shadow="never" class="h-full">
         <template #header>
           <div class="flex items-center justify-between">

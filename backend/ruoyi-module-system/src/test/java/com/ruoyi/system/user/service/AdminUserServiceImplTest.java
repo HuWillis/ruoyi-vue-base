@@ -747,6 +747,43 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
+     * 验证重复导入时允许保留本人联系方式，但不能使用他人邮箱或手机号。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testImportUserList_keepOwnContact() {
+        AdminUserDO user = randomAdminUserDO(o -> {
+            o.setMobile(randomMobile());
+            o.setEmail(randomEmail());
+        });
+        AdminUserDO other = randomAdminUserDO(o -> {
+            o.setMobile(randomMobile());
+            o.setEmail(randomEmail());
+        });
+        userMapper.insert(user);
+        userMapper.insert(other);
+        UserImportExcelVO row = randomPojo(UserImportExcelVO.class, o -> {
+            o.setUsername(user.getUsername());
+            o.setStatus(CommonStatusEnum.ENABLE.getStatus());
+            o.setSex(user.getSex());
+            o.setMobile(user.getMobile());
+            o.setEmail(user.getEmail());
+        });
+
+        assertEquals(singletonList(user.getUsername()),
+                userService.importUserList(singletonList(row), true).getUpdateUsernames());
+        row.setEmail(other.getEmail());
+        assertEquals(USER_EMAIL_EXISTS.getMsg(),
+                userService.importUserList(singletonList(row), true).getFailureUsernames().get(user.getUsername()));
+        row.setEmail(user.getEmail());
+        row.setMobile(other.getMobile());
+        assertEquals(USER_MOBILE_EXISTS.getMsg(),
+                userService.importUserList(singletonList(row), true).getFailureUsernames().get(user.getUsername()));
+        assertEquals(user.getMobile(), userMapper.selectById(user.getUserId()).getMobile());
+    }
+
+    /**
      * 验证 importUserList 在 adminCannotDisable 场景下的成立条件。
      *
      * @since 1.0.0

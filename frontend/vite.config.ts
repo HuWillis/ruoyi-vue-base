@@ -61,6 +61,11 @@ export default ({ command, mode }: ConfigEnv): UserConfig => {
           target: env.VITE_PROXY_TARGET || 'http://127.0.0.1:48080',
           changeOrigin: true
         },
+        '^/infra/(ws|sse)(/|[?]|$)': {
+          target: env.VITE_PROXY_TARGET || 'http://127.0.0.1:48080',
+          changeOrigin: true,
+          ws: true
+        },
         '/admin-api': {
           target: env.VITE_PROXY_TARGET || 'http://127.0.0.1:48080',
           changeOrigin: true,

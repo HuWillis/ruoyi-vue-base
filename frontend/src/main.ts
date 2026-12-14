@@ -40,12 +40,7 @@ import VueDOMPurifyHTML from 'vue-dompurify-html' // 解决v-html 的安全隐�
 
 import print from 'vue3-print-nb' // 打印插件
 
-// 处理 Vite 预加载模块失败（如重新构建后 chunk 哈希变化），自动刷新页面
-window.addEventListener('vite:preloadError', (event) => {
-  event.preventDefault()
-  window.location.reload()
-})
-
+// 路由分包失败由 router.onError 统一处理，避免模块执行异常触发无限刷新。
 /**
  * 创建实例。
  *

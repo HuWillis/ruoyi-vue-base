@@ -40,7 +40,26 @@ router.onError((error, to) => {
     message.includes('Failed to fetch dynamically imported module') ||
     message.includes('Importing a module script failed')
   ) {
-    window.location.assign(to.fullPath)
+    // 版本切换后最多自动恢复一次，资源持续不可用时保留错误，防止刷新循环。
+    const key = 'route-import-retry'
+    try {
+      if (sessionStorage.getItem(key) === to.fullPath) return
+      sessionStorage.setItem(key, to.fullPath)
+      window.location.assign(router.resolve(to.fullPath).href)
+    } catch {
+      // 浏览器禁用会话存储时无法限制重试次数，留给用户手动刷新。
+    }
+  }
+})
+
+router.afterEach((to, _from, failure) => {
+  if (failure) return
+  try {
+    if (sessionStorage.getItem('route-import-retry') === to.fullPath) {
+      sessionStorage.removeItem('route-import-retry')
+    }
+  } catch {
+    // 会话存储被禁用时不影响正常导航。
   }
 })
 

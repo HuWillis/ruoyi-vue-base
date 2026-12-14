@@ -134,6 +134,13 @@ public interface ErrorCodeConstants {
      */
     ErrorCode FILE_TYPE_NOT_ALLOWED = new ErrorCode(1_001_003_004, "不支持的文件类型");
 
+    /**
+     * 当前主存储未提供客户端直传能力。
+     *
+     * @since 1.0.0
+     */
+    ErrorCode FILE_DIRECT_UPLOAD_UNSUPPORTED = new ErrorCode(1_001_003_005, "当前存储不支持预签名直传，请使用服务端上传");
+
     // ========== 代码生成器 1-001-004-000 ==========
     /**
      * 错误码，表示表定义已经存在。

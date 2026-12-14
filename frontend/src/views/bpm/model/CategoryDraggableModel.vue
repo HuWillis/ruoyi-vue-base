@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-center h-50px" v-memo="[categoryInfo.name, isCategorySorting]">
+  <div class="category-heading flex flex-wrap items-center min-h-50px gap-y-1">
     <!-- 头部：分类名 -->
     <div class="flex items-center">
       <el-tooltip content="拖动排序" v-if="isCategorySorting">
@@ -9,11 +9,11 @@
           class="ml-10px category-drag-icon cursor-move text-#8a909c"
         />
       </el-tooltip>
-      <h3 class="ml-20px mr-8px text-18px">{{ categoryInfo.name }}</h3>
+      <h3 class="ml-12px mr-8px text-16px md:text-18px break-all">{{ categoryInfo.name }}</h3>
       <div class="color-gray-600 text-16px"> ({{ categoryInfo.modelList?.length || 0 }}) </div>
     </div>
     <!-- 头部：操作 -->
-    <div class="flex-1 flex" v-show="!isCategorySorting">
+    <div class="flex-auto flex" v-show="!isCategorySorting">
       <div
         v-if="categoryInfo.modelList.length > 0"
         class="ml-20px flex items-center"
@@ -25,10 +25,13 @@
       >
         <Icon icon="ep:arrow-down-bold" color="#999" />
       </div>
-      <div class="ml-auto flex items-center" :class="isModelSorting ? 'mr-15px' : 'mr-45px'">
+      <div
+        class="category-actions ml-auto flex items-center"
+        :class="isModelSorting ? 'mr-15px' : 'mr-45px'"
+      >
         <template v-if="!isModelSorting">
           <el-button
-            v-if="categoryInfo.modelList.length > 0"
+            v-if="hasPermiUpdate && categoryInfo.modelList.length > 1"
             link
             type="info"
             class="mr-20px"
@@ -38,7 +41,7 @@
             排序
           </el-button>
           <el-button
-            v-else-if="hasPermiCreate"
+            v-else-if="hasPermiCreate && !categoryInfo.modelList.length"
             link
             type="info"
             class="mr-20px"
@@ -48,6 +51,7 @@
             新建
           </el-button>
           <el-dropdown
+            v-if="categoryInfo.id && checkPermi(['bpm:category:update', 'bpm:category:delete'])"
             @command="(command) => handleCategoryCommand(command, categoryInfo)"
             placement="bottom"
           >
@@ -57,8 +61,15 @@
             </el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="handleRename"> 重命名 </el-dropdown-item>
-                <el-dropdown-item command="handleDeleteCategory"> 删除该类 </el-dropdown-item>
+                <el-dropdown-item v-if="checkPermi(['bpm:category:update'])" command="handleRename">
+                  重命名
+                </el-dropdown-item>
+                <el-dropdown-item
+                  v-if="checkPermi(['bpm:category:delete'])"
+                  command="handleDeleteCategory"
+                >
+                  删除该类
+                </el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -76,7 +87,6 @@
     <div v-show="isExpand">
       <el-table
         v-if="modelList && modelList.length > 0"
-        :class="categoryInfo.name"
         ref="tableRef"
         :data="modelList"
         row-key="id"
@@ -84,7 +94,7 @@
         :cell-style="tableCellStyle"
         :row-style="{ height: '68px' }"
       >
-        <el-table-column label="流程名" prop="name" min-width="150">
+        <el-table-column label="流程名" prop="name" min-width="220">
           <template #default="{ row }">
             <div class="flex items-center">
               <el-tooltip content="拖动排序" v-if="isModelSorting">
@@ -97,7 +107,7 @@
               <div v-else class="flow-icon">
                 <span style="font-size: 12px; color: #fff">{{ subString(row.name, 0, 2) }}</span>
               </div>
-              {{ row.name }}
+              <span>{{ row.name }}</span>
             </div>
           </template>
         </el-table-column>
@@ -178,7 +188,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column label="操作" width="200" :fixed="isMobile ? false : 'right'">
           <template #default="scope">
             <el-button
               link
@@ -481,6 +491,7 @@ const { push } = useRouter() // 路由
  * @since 1.0.0
  */
 const isDark = computed(() => useAppStore().getIsDark)
+const isMobile = computed(() => useAppStore().getMobile)
 const router = useRouter() // 路由
 
 /**
@@ -769,7 +780,6 @@ const handleModelSort = () => {
     // 保存初始数据
     originalData.value = cloneDeep(props.categoryInfo.modelList)
     isModelSorting.value = true
-    initSort()
   }
 }
 
@@ -798,32 +808,36 @@ const handleModelSortCancel = () => {
   isModelSorting.value = false
 }
 
-/** 创建拖拽实例 */
-const initSort = useDebounceFn(() => {
-  const table = document.querySelector(`.${props.categoryInfo.name} .el-table__body-wrapper tbody`)
-  if (!table) return
-
-  Sortable.create(table as HTMLElement, {
-    group: 'shared',
-    animation: 150,
-    draggable: '.el-table__row',
-    handle: '.drag-icon',
-    /**
-     * 响应结束位置。
-     *
-     * @since 1.0.0
-     */
-    onEnd: ({ newDraggableIndex, oldDraggableIndex }) => {
-      if (oldDraggableIndex !== newDraggableIndex) {
-        modelList.value.splice(
-          newDraggableIndex ?? 0,
-          0,
-          modelList.value.splice(oldDraggableIndex ?? 0, 1)[0]
-        )
+const tableRef = ref<{ $el: HTMLElement }>()
+// 按实际表格绑定拖拽，避免分类名包含空格或标点时选择器失效、重复排序时叠加事件。
+watchEffect(
+  (onCleanup) => {
+    if (!isModelSorting.value) return
+    const table = tableRef.value?.$el.querySelector<HTMLElement>('.el-table__body-wrapper tbody')
+    if (!table) return
+    const sortable = Sortable.create(table, {
+      animation: 150,
+      draggable: '.el-table__row',
+      handle: '.drag-icon',
+      /**
+       * 响应结束位置。
+       *
+       * @since 1.0.0
+       */
+      onEnd: ({ newDraggableIndex, oldDraggableIndex }) => {
+        if (oldDraggableIndex !== newDraggableIndex) {
+          modelList.value.splice(
+            newDraggableIndex ?? 0,
+            0,
+            modelList.value.splice(oldDraggableIndex ?? 0, 1)[0]
+          )
+        }
       }
-    }
-  })
-}, 200)
+    })
+    onCleanup(() => sortable.destroy())
+  },
+  { flush: 'post' }
+)
 
 /** 更新 modelList 模型列表 */
 const updateModeList = useDebounceFn(() => {
@@ -924,6 +938,7 @@ watchEffect(() => {
 <style lang="scss" scoped>
 .flow-icon {
   display: flex;
+  flex-shrink: 0;
   width: 38px;
   height: 38px;
   margin-right: 10px;
@@ -931,6 +946,16 @@ watchEffect(() => {
   border-radius: 0.25rem;
   align-items: center;
   justify-content: center;
+}
+
+@media (width <= 767px) {
+  .category-heading {
+    padding-block: 10px;
+
+    .category-actions {
+      margin-right: 10px;
+    }
+  }
 }
 
 .category-draggable-model {

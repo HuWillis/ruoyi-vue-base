@@ -198,7 +198,7 @@ public interface ErrorCodeConstants {
      *
      * @since 1.0.0
      */
-    ErrorCode USER_IMPORT_INIT_PASSWORD = new ErrorCode(1_002_003_009, "初始密码不能为空");
+    ErrorCode USER_IMPORT_INIT_PASSWORD = new ErrorCode(1_002_003_009, "请先在配置管理中设置用户导入初始密码（system.user.init-password）");
     /**
      * 错误码，表示该手机号尚未注册。
      *

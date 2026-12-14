@@ -277,34 +277,67 @@ function closedHandler() {
   border: 0;
 }
 
-.com-dialog {
-  .#{$elNamespace}-overlay-dialog {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+// Element Plus 将 class 合并到对话框本身。仅约束当前实例，避免覆盖内容里的子弹窗。
+.com-dialog.#{$elNamespace}-dialog {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border-radius: 12px;
+
+  @media (width <= 767px) {
+    width: calc(100vw - 24px) !important;
+
+    &.is-fullscreen {
+      width: 100vw !important;
+    }
+
+    > .el-dialog__body {
+      padding: 16px;
+    }
+
+    .el-form .el-row > .el-col-12:not([class*='el-col-xs-']) {
+      flex-basis: 100%;
+      max-width: 100%;
+    }
+
+    .el-form-item__content > :is(.el-input, .el-select, .el-date-editor, .el-input-number) {
+      max-width: 100%;
+    }
+
+    .el-form-item__label {
+      height: auto;
+      max-width: 42%;
+      line-height: 1.4;
+      align-items: center;
+    }
   }
 
-  .#{$elNamespace}-dialog {
-    margin: 0 !important;
+  &.is-fullscreen {
+    max-width: 100vw;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
 
-    &__header {
-      height: 54px;
-      padding: 0;
-      margin-right: 0 !important;
-      border-bottom: 1px solid var(--el-border-color);
-    }
+  > .el-dialog__header {
+    flex: none;
+    padding: 0;
+    margin: 0;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+  }
 
-    &__body {
-      padding: 15px !important;
-    }
+  > .el-dialog__body {
+    min-height: 0;
+    padding: 20px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
 
-    &__footer {
-      border-top: 1px solid var(--el-border-color);
-    }
-
-    &__headerbtn {
-      top: 0;
-    }
+  > .el-dialog__footer {
+    flex: none;
+    padding: 14px 20px;
+    border-top: 1px solid var(--el-border-color-lighter);
   }
 }
 </style>

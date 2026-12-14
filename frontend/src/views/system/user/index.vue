@@ -5,12 +5,12 @@
 
   <el-row :gutter="20">
     <!-- 左侧部门树 -->
-    <el-col :span="4" :xs="24">
-      <ContentWrap class="h-1/1">
+    <el-col :span="5" :xs="24" class="lt-sm:mb-15px">
+      <ContentWrap class="sm:h-1/1">
         <DeptTreeSelect @node-click="handleDeptNodeClick" />
       </ContentWrap>
     </el-col>
-    <el-col :span="20" :xs="24">
+    <el-col :span="19" :xs="24">
       <!-- 搜索 -->
       <ContentWrap>
         <el-form

@@ -17,7 +17,13 @@
         <el-input v-model="formData.username" placeholder="请输入用户名" />
       </el-form-item>
       <el-form-item label="密码" prop="password">
-        <el-input v-model="formData.password" placeholder="请输入密码" />
+        <el-input
+          v-model="formData.password"
+          type="password"
+          show-password
+          autocomplete="new-password"
+          placeholder="请输入密码"
+        />
       </el-form-item>
     </el-form>
     <template #footer>

@@ -1,12 +1,12 @@
 <template>
   <div
-    class="h-50px bottom-10 text-14px flex items-center color-#32373c dark:color-#fff font-bold btn-container"
+    class="min-h-50px bottom-10 text-14px flex flex-wrap gap-y-2 items-center color-#32373c dark:color-#fff font-bold btn-container"
   >
     <!-- 【通过】按钮 -->
     <el-popover
       :visible="popOverVisible.approve"
       placement="top-end"
-      :width="420"
+      width="min(420px, calc(100vw - 24px))"
       trigger="click"
       v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.APPROVE)"
     >
@@ -100,7 +100,7 @@
     <el-popover
       :visible="popOverVisible.reject"
       placement="top-end"
-      :width="420"
+      width="min(420px, calc(100vw - 24px))"
       trigger="click"
       v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.REJECT)"
     >
@@ -154,7 +154,7 @@
     <el-popover
       :visible="popOverVisible.comment"
       placement="top-start"
-      :width="420"
+      width="min(420px, calc(100vw - 24px))"
       trigger="click"
       v-if="runningTask && isHandleTaskStatus()"
     >
@@ -197,7 +197,7 @@
     <el-popover
       :visible="popOverVisible.copy"
       placement="top-start"
-      :width="420"
+      width="min(420px, calc(100vw - 24px))"
       trigger="click"
       v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.COPY)"
     >
@@ -255,7 +255,7 @@
     <el-popover
       :visible="popOverVisible.transfer"
       placement="top-start"
-      :width="420"
+      width="min(420px, calc(100vw - 24px))"
       trigger="click"
       v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.TRANSFER)"
     >
@@ -307,7 +307,7 @@
     <el-popover
       :visible="popOverVisible.delegate"
       placement="top-start"
-      :width="420"
+      width="min(420px, calc(100vw - 24px))"
       trigger="click"
       v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.DELEGATE)"
     >
@@ -359,7 +359,7 @@
     <el-popover
       :visible="popOverVisible.addSign"
       placement="top-start"
-      :width="420"
+      width="min(420px, calc(100vw - 24px))"
       trigger="click"
       v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.ADD_SIGN)"
     >
@@ -414,7 +414,7 @@
     <el-popover
       :visible="popOverVisible.deleteSign"
       placement="top-start"
-      :width="420"
+      width="min(420px, calc(100vw - 24px))"
       trigger="click"
       v-if="runningTask?.children?.length > 0"
     >
@@ -465,7 +465,7 @@
     <el-popover
       :visible="popOverVisible.return"
       placement="top-start"
-      :width="420"
+      width="min(420px, calc(100vw - 24px))"
       trigger="click"
       v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.RETURN)"
     >
@@ -517,7 +517,7 @@
     <el-popover
       :visible="popOverVisible.cancel"
       placement="top-start"
-      :width="420"
+      width="min(420px, calc(100vw - 24px))"
       trigger="click"
       v-if="
         userId === processInstance?.startUser?.id && !isEndProcessStatus(processInstance?.status)

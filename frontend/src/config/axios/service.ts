@@ -62,7 +62,7 @@ let requestList: any[] = []
 // 是否正在刷新中
 let isRefreshToken = false
 // 请求白名单，无须 token 的接口
-const whiteList: string[] = ['/login', '/refresh-token']
+const tokenFreePaths = new Set(['/system/auth/login', '/system/auth/refresh-token'])
 
 // 创建axios实例
 const service: AxiosInstance = axios.create({
@@ -92,11 +92,9 @@ service.interceptors.request.use(
       // 保留 false，刷新令牌后重新发起的请求复用同一个 config，仍不设置访问租户
       config.headers.delete('visit-tenant-id')
     }
-    // 是否需要设置 token；命中白名单的接口（如 /login）不带 token
-    let isToken = (config!.headers || {}).isToken !== false
-    if (isToken && whiteList.some((v) => config.url?.includes(v))) {
-      isToken = false
-    }
+    // 只按完整路径跳过登录和刷新接口，避免误伤 /system/login-log 等业务请求。
+    const requestPath = config.url?.split(/[?#]/, 1)[0] ?? ''
+    const isToken = config.headers.isToken !== false && !tokenFreePaths.has(requestPath)
     if (getAccessToken() && isToken) {
       config.headers.Authorization = 'Bearer ' + getAccessToken() // 让每个请求携带自定义 token
     }

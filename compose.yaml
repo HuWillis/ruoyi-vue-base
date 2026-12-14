@@ -60,6 +60,7 @@ services:
       RUOYI_SNOWFLAKE_WORKER_ID: ${RUOYI_SNOWFLAKE_WORKER_ID:-0}
       RUOYI_SNOWFLAKE_DATACENTER_ID: ${RUOYI_SNOWFLAKE_DATACENTER_ID:-0}
       TZ: Asia/Shanghai
+      MYBATIS_PLUS_ENCRYPTOR_PASSWORD: ${MYBATIS_PLUS_ENCRYPTOR_PASSWORD:-}
       DB_URL: "jdbc:mysql://mysql:3306/${DB_NAME}?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai"
       DB_NAME: ${DB_NAME}
       DB_USERNAME: ${DB_USERNAME}

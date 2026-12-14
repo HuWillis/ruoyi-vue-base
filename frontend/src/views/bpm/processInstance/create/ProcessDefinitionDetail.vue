@@ -2,7 +2,9 @@
   <ContentWrap :bodyStyle="{ padding: '10px 20px 0' }">
     <div class="processInstance-wrap-main">
       <el-scrollbar>
-        <div class="text-#878c93 h-15px">流程：{{ selectProcessDefinition.name }}</div>
+        <div class="text-#878c93 min-h-15px break-all"
+          >流程：{{ selectProcessDefinition.name }}</div
+        >
         <el-divider class="!my-8px" />
 
         <!-- 中间主要内容 tab 栏 -->
@@ -12,7 +14,7 @@
             <div class="form-scroll-area" v-loading="processInstanceStartLoading">
               <el-scrollbar>
                 <el-row>
-                  <el-col :span="17">
+                  <el-col :span="17" :xs="24">
                     <form-create
                       v-if="detailForm.rule.length"
                       :rule="detailForm.rule"
@@ -23,7 +25,7 @@
                     />
                   </el-col>
 
-                  <el-col :span="6" :offset="1">
+                  <el-col :span="6" :offset="1" :xs="{ span: 24, offset: 0 }">
                     <!-- 流程时间线 -->
                     <ProcessInstanceTimeline
                       ref="timelineRef"

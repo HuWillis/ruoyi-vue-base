@@ -19,3 +19,44 @@
       0 0 5px var(--el-color-primary) !important;
   }
 }
+
+// 仅调整业务列表内容区，保留登录页、表单设计器与嵌套编辑器的布局。
+.v-content-wrap {
+  --el-card-border-radius: 10px;
+
+  .el-table {
+    --el-table-header-bg-color: var(--el-fill-color-light);
+    --el-table-header-text-color: var(--el-text-color-regular);
+    --el-table-row-hover-bg-color: var(--el-color-primary-light-9);
+  }
+
+  @media (max-width: 767px) {
+    > .el-card__body > .el-form--inline {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      margin-bottom: 0 !important;
+
+      > .el-form-item {
+        display: flex;
+        min-width: 0;
+        margin: 0;
+
+        > .el-form-item__content {
+          min-width: 0;
+          gap: 8px;
+
+          > :is(.el-input, .el-input-number, .el-select, .el-date-editor, .el-cascader) {
+            width: 100% !important;
+            min-width: 0;
+            max-width: 100%;
+          }
+
+          > .el-button {
+            margin-left: 0;
+          }
+        }
+      }
+    }
+  }
+}

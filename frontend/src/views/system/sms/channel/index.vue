@@ -92,13 +92,9 @@
         :show-overflow-tooltip="true"
         width="180"
       />
-      <el-table-column
-        label="短信 API 的密钥"
-        align="center"
-        prop="apiSecret"
-        :show-overflow-tooltip="true"
-        width="180"
-      />
+      <el-table-column label="短信 API 的密钥" align="center" width="160">
+        <template #default="{ row }">{{ row.apiSecret ? '••••••••' : '—' }}</template>
+      </el-table-column>
       <el-table-column
         label="短信发送回调 URL"
         align="center"

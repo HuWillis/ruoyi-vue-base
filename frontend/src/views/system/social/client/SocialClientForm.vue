@@ -38,6 +38,9 @@
       <el-form-item label="客户端密钥" prop="clientSecret">
         <el-input
           v-model="formData.clientSecret"
+          type="password"
+          show-password
+          autocomplete="new-password"
           placeholder="请输入客户端密钥,对应各平台的appSecret"
         />
       </el-form-item>

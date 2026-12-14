@@ -1,9 +1,9 @@
 <template>
   <el-form ref="formRef" :model="modelData" :rules="rules" label-width="120px" class="mt-20px">
     <el-form-item label="流程标识" prop="key" class="mb-20px">
-      <div class="flex items-center">
+      <div class="w-full flex items-center">
         <el-input
-          class="!w-440px"
+          class="min-w-0 flex-1"
           v-model="modelData.key"
           :disabled="!!modelData.id"
           placeholder="请输入流程标识，以字母或下划线开头"

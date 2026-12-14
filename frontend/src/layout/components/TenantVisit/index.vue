@@ -3,7 +3,7 @@
     <el-select
       filterable
       placeholder="请选择租户"
-      class="!w-180px"
+      class="tenant-select"
       v-model="value"
       @change="handleChange"
       clearable
@@ -61,3 +61,15 @@ onMounted(async () => {
   tenants.value = await TenantApi.getTenantList()
 })
 </script>
+
+<style scoped>
+.tenant-select {
+  width: 180px;
+}
+
+@media (width <= 767px) {
+  .tenant-select {
+    width: clamp(100px, 36vw, 160px);
+  }
+}
+</style>

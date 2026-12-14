@@ -2,6 +2,7 @@
 """首次生成本地凭据、SQL 和开发配置，已有初始化时拒绝覆盖。
 
 --docker 供一次性初始化容器使用，启用前后端容器并准备可挂载的 SQL。
+--add-datasource-key 仅向旧版 .env 追加缺失的加密密钥，禁止用于已有加密记录的环境。
 
 @author HuWillis
 @since 1.0.0
@@ -22,7 +23,22 @@ def main():
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--docker', action='store_true', help='启用本地四容器部署')
+    parser.add_argument('--add-datasource-key', action='store_true', help='仅补充旧版 .env 缺失的数据源密钥')
     args = parser.parse_args()
+    if args.add_datasource_key:
+        env = ROOT / '.env'
+        if not env.is_file() or args.docker:
+            parser.error('Use --add-datasource-key alone in an existing local installation.')
+        with env.open('r+', encoding='utf-8') as file:
+            content = file.read()
+            if 'MYBATIS_PLUS_ENCRYPTOR_PASSWORD' in content:
+                raise SystemExit('Existing datasource key setting found; refusing to overwrite it.')
+            file.seek(0, os.SEEK_END)
+            if not content.endswith('\n'):
+                file.write('\n')
+            file.write('MYBATIS_PLUS_ENCRYPTOR_PASSWORD=' + secrets.token_hex(16) + '\n')
+        print('Added a local datasource key. Keep the .env file with your database backups.')
+        return
     init = ROOT / '.local/mysql-init'
     if (ROOT / '.env').exists() or init.exists():
         raise SystemExit('Local initialization already exists; refusing to overwrite credentials or SQL.')
@@ -36,6 +52,7 @@ def main():
         'MYSQL_ROOT_PASSWORD': secrets.token_urlsafe(32),
         'REDIS_PASSWORD': secrets.token_urlsafe(32),
         'OAUTH_SECRET': secrets.token_urlsafe(32),
+        'MYBATIS_PLUS_ENCRYPTOR_PASSWORD': secrets.token_hex(16),
         'ADMIN_PASSWORD': secrets.token_urlsafe(12),
         'CAPTCHA_ENABLE': 'false',
         'REDIS_HOST': '127.0.0.1',

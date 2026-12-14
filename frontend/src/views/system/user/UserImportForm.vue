@@ -19,10 +19,11 @@
       <template #tip>
         <div class="el-upload__tip text-center">
           <div class="el-upload__tip">
-            <el-checkbox v-model="updateSupport" />
-            是否更新已经存在的用户数据
+            <el-checkbox v-model="updateSupport" :disabled="formLoading">
+              按登录名称更新已有用户
+            </el-checkbox>
           </div>
-          <span>仅允许导入 xls、xlsx 格式文件。</span>
+          <span>支持 .xls、.xlsx，部门编号请设为文本。</span>
           <el-link
             :underline="false"
             style="font-size: 12px; vertical-align: baseline"
@@ -36,11 +37,13 @@
     </el-upload>
     <template #footer>
       <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
 </template>
 <script lang="ts" setup>
+import { h } from 'vue'
+import { ElMessageBox } from 'element-plus'
 import * as UserApi from '@/api/system/user'
 import { getAccessToken, getTenantId } from '@/utils/auth'
 import download from '@/utils/download'
@@ -81,7 +84,7 @@ const fileList = ref([])
  *
  * @since 1.0.0
  */
-const updateSupport = ref(0)
+const updateSupport = ref(false)
 
 /**
  * 打开当前面板并准备展示数据。
@@ -90,7 +93,7 @@ const updateSupport = ref(0)
  */
 const open = () => {
   dialogVisible.value = true
-  updateSupport.value = 0
+  updateSupport.value = false
   fileList.value = []
   resetForm()
 }
@@ -102,7 +105,8 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
  * @since 1.0.0
  */
 const submitForm = async () => {
-  if (fileList.value.length == 0) {
+  if (formLoading.value) return
+  if (!fileList.value.length) {
     message.error('请上传文件')
     return
   }
@@ -129,29 +133,34 @@ const emits = defineEmits(['success'])
  */
 const submitFormSuccess = (response: any) => {
   if (response.code !== 0) {
-    message.error(response.msg)
+    message.error(response.msg || '导入失败，请检查文件后重试')
     resetForm()
     return
   }
-  // 拼接提示语
-  const data = response.data
-  let text = '上传成功数量：' + data.createUsernames.length + ';'
-  for (let username of data.createUsernames) {
-    text += '< ' + username + ' >'
+  const { createUsernames, updateUsernames, failureUsernames } = response.data
+  const failures = Object.entries(failureUsernames)
+  const summary = `新增 ${createUsernames.length} 人，更新 ${updateUsernames.length} 人，失败 ${failures.length} 人`
+  if (failures.length) {
+    ElMessageBox.alert(
+      h('div', [
+        h('p', summary),
+        h(
+          'ul',
+          { style: { maxHeight: '40vh', overflow: 'auto', paddingLeft: '18px' } },
+          failures.map(([name, reason]) => h('li', `${name}：${reason}`))
+        )
+      ]),
+      '用户导入结果',
+      { type: 'warning' }
+    )
+  } else {
+    message.success(summary)
   }
-  text += '更新成功数量：' + data.updateUsernames.length + ';'
-  for (const username of data.updateUsernames) {
-    text += '< ' + username + ' >'
+  resetForm()
+  if (createUsernames.length || updateUsernames.length) {
+    dialogVisible.value = false
+    emits('success')
   }
-  text += '更新失败数量：' + Object.keys(data.failureUsernames).length + ';'
-  for (const username in data.failureUsernames) {
-    text += '< ' + username + ': ' + data.failureUsernames[username] + ' >'
-  }
-  message.alert(text)
-  formLoading.value = false
-  dialogVisible.value = false
-  // 发送操作成功的事件
-  emits('success')
 }
 
 /**
@@ -161,7 +170,7 @@ const submitFormSuccess = (response: any) => {
  */
 const submitFormError = (): void => {
   message.error('上传失败，请您重新上传！')
-  formLoading.value = false
+  resetForm()
 }
 
 /**
@@ -192,6 +201,6 @@ const handleExceed = (): void => {
  */
 const importTemplate = async () => {
   const res = await UserApi.importUserTemplate()
-  download.excel(res, '用户导入模版.xls')
+  download.excel(res, '用户导入模板.xlsx')
 }
 </script>

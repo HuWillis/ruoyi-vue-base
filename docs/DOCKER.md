@@ -36,6 +36,17 @@ docker compose ps
 | mysql | 13326 | 3306 | MySQL，使用 `ruoyi-vue-base_mysql-data` 持久化 |
 | redis | 16389 | 6379 | Redis，使用 `ruoyi-vue-base_redis-data` 持久化 |
 
+## 数据源密码加密
+
+首次安装会在 `.env` 独立生成 `MYBATIS_PLUS_ENCRYPTOR_PASSWORD`。恢复数据或换机时，保留同一把密钥并单独安全备份。误换密钥会导致已保存的数据源密码无法解密。
+
+仅当旧环境缺少此项，且 `infra_data_source_config` 中没有已有密文时，执行以下命令补齐配置。已有密文请从原环境恢复对应密钥。脚本发现已有配置会拒绝覆盖，且不会重建数据库或初始化 SQL。
+
+```sh
+docker compose -f compose.init.yaml run --rm --build init python scripts/init-local.py --add-datasource-key
+docker compose up -d --no-deps --wait backend
+```
+
 ## 日常开发
 
 首次部署完成后保留四个容器。前端在本机使用 Node.js 24 和 pnpm 11.25.0 启动 Vite，保存文件即可预览。以下命令从仓库根目录开始执行。

@@ -3,7 +3,7 @@
   <template v-if="!selectProcessDefinition">
     <el-input
       v-model="searchName"
-      class="!w-50% mb-15px"
+      class="w-full sm:!w-50% mb-15px"
       placeholder="请输入流程名称"
       clearable
       @input="handleQuery"
@@ -13,14 +13,10 @@
         <Icon icon="ep:search" />
       </template>
     </el-input>
-    <ContentWrap
-      :class="{ 'process-definition-container': filteredProcessDefinitionList?.length }"
-      class="position-relative pb-20px h-700px"
-      v-loading="loading"
-    >
-      <el-row v-if="filteredProcessDefinitionList?.length" :gutter="20" class="!flex-nowrap">
-        <el-col :span="5">
-          <div class="flex flex-col">
+    <ContentWrap v-loading="loading">
+      <el-row v-if="filteredProcessDefinitionList?.length">
+        <el-col :span="5" :xs="24">
+          <div class="category-menu">
             <div
               v-for="category in availableCategories"
               :key="category.code"
@@ -32,10 +28,14 @@
             </div>
           </div>
         </el-col>
-        <el-col :span="19">
-          <el-scrollbar ref="scrollWrapper" height="700" @scroll="handleScroll">
+        <el-col :span="19" :xs="24">
+          <el-scrollbar
+            ref="scrollWrapper"
+            max-height="max(280px, 100dvh - 250px)"
+            @scroll="handleScroll"
+          >
             <div
-              class="mb-20px pl-10px"
+              class="mb-20px md:pl-20px"
               v-for="(definitions, categoryCode) in processDefinitionGroup"
               :key="categoryCode"
               :ref="`category-${categoryCode}`"
@@ -43,7 +43,7 @@
               <h3 class="text-18px font-bold mb-10px mt-5px">
                 {{ getCategoryName(categoryCode as any) }}
               </h3>
-              <div class="grid grid-cols-3 gap3">
+              <div class="definition-grid">
                 <el-tooltip
                   v-for="definition in definitions"
                   :key="definition.id"
@@ -54,21 +54,27 @@
                   <el-card
                     shadow="hover"
                     class="cursor-pointer definition-item-card"
+                    role="button"
+                    tabindex="0"
+                    @keydown.enter.prevent="handleSelect(definition)"
+                    @keydown.space.prevent="handleSelect(definition)"
                     @click="handleSelect(definition)"
                   >
                     <template #default>
-                      <div class="flex">
+                      <div class="flex items-center">
                         <el-image
                           v-if="definition.icon"
                           :src="definition.icon"
-                          class="w-32px h-32px"
+                          class="w-32px h-32px shrink-0"
                         />
                         <div v-else class="flow-icon">
                           <span style="font-size: 12px; color: #fff">
                             {{ subString(definition.name, 0, 2) }}
                           </span>
                         </div>
-                        <el-text class="!ml-10px" size="large">{{ definition.name }}</el-text>
+                        <el-text class="!ml-10px break-all" size="large">{{
+                          definition.name
+                        }}</el-text>
                       </div>
                     </template>
                   </el-card>
@@ -220,13 +226,15 @@ const filteredProcessDefinitionList = ref([]) // 用于存储搜索过滤后的�
 const handleQuery = () => {
   if (searchName.value.trim()) {
     // 如果有搜索关键字，进行过滤
-    filteredProcessDefinitionList.value = processDefinitionList.value.filter(
-      (definition: any) => definition.name.toLowerCase().includes(searchName.value.toLowerCase()) // 假设搜索依据是流程定义的名称
+    filteredProcessDefinitionList.value = processDefinitionList.value.filter((definition: any) =>
+      definition.name.toLowerCase().includes(searchName.value.trim().toLowerCase())
     )
   } else {
     // 如果没有搜索关键字，恢复所有数据
     filteredProcessDefinitionList.value = processDefinitionList.value
   }
+  categoryActive.value = availableCategories.value[0] ?? {}
+  proxy.$refs.scrollWrapper?.setScrollTop(0)
 }
 
 /**
@@ -239,14 +247,19 @@ const processDefinitionGroup: any = computed(() => {
     return {}
   }
 
-  const grouped = groupBy(filteredProcessDefinitionList.value, 'category')
+  // 未配置分类的流程同样允许从列表发起。
+  const codes = new Set(categoryList.value.map((category: CategoryVO) => category.code))
+  const grouped = groupBy(filteredProcessDefinitionList.value, (item: any) =>
+    codes.has(item.category) ? item.category : ''
+  )
   // 按照 categoryList 的顺序重新组织数据
-  const orderedGroup = {}
+  const orderedGroup = Object.create(null)
   categoryList.value.forEach((category: any) => {
     if (grouped[category.code]) {
       orderedGroup[category.code] = grouped[category.code]
     }
   })
+  if (grouped['']) orderedGroup[''] = grouped['']
   return orderedGroup
 })
 
@@ -276,7 +289,7 @@ const handleCategoryClick = (category: any) => {
  * @since 1.0.0
  */
 const getCategoryName = (categoryCode: string) => {
-  return categoryList.value?.find((ctg: any) => ctg.code === categoryCode)?.name
+  return availableCategories.value.find((ctg: any) => ctg.code === categoryCode)?.name
 }
 
 /**
@@ -313,7 +326,7 @@ const handleScroll = (e: any) => {
   const scrollTop = e.scrollTop
 
   // 获取所有分类区域的位置信息
-  const categoryPositions = categoryList.value
+  const categoryPositions = availableCategories.value
     .map((category: CategoryVO) => {
       const categoryRef = proxy.$refs[`category-${category.code}`]
       if (categoryRef?.[0]) {
@@ -340,7 +353,7 @@ const handleScroll = (e: any) => {
 
   // 更新当前 active 的分类
   if (currentCategory && categoryActive.value.code !== currentCategory.code) {
-    categoryActive.value = categoryList.value.find(
+    categoryActive.value = availableCategories.value.find(
       (c: CategoryVO) => c.code === currentCategory.code
     )
   }
@@ -352,17 +365,12 @@ const handleScroll = (e: any) => {
  * @since 1.0.0
  */
 const availableCategories = computed(() => {
-  if (!categoryList.value?.length || !processDefinitionGroup.value) {
-    return []
-  }
-
-  // 获取所有有流程的分类代码
-  const availableCategoryCodes = Object.keys(processDefinitionGroup.value)
-
-  // 过滤出有流程的分类
-  return categoryList.value.filter((category: CategoryVO) =>
-    availableCategoryCodes.includes(category.code)
+  const codes = Object.keys(processDefinitionGroup.value)
+  const categories = categoryList.value.filter((category: CategoryVO) =>
+    codes.includes(category.code)
   )
+  if (codes.includes('')) categories.push({ code: '', name: '未分类' })
+  return categories
 })
 
 /** 初始化 */
@@ -376,26 +384,51 @@ onMounted(() => {
   display: flex;
   width: 32px;
   height: 32px;
-  margin-right: 10px;
+  flex-shrink: 0;
   background-color: var(--el-color-primary);
   border-radius: 0.25rem;
   align-items: center;
   justify-content: center;
 }
 
-.process-definition-container::before {
-  position: absolute;
-  left: 20.8%;
-  height: 100%;
-  border-left: 1px solid #e6e6e6;
-  content: '';
+.definition-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
 }
 
-:deep() {
-  .definition-item-card {
-    .el-card__body {
-      padding: 14px;
-    }
+.definition-item-card {
+  min-width: 0;
+  border-radius: 8px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--el-color-primary);
+  }
+
+  :deep(.el-card__body) {
+    padding: 14px;
+  }
+}
+
+.category-menu {
+  display: flex;
+  height: 100%;
+  padding-right: 12px;
+  border-right: 1px solid var(--el-border-color-lighter);
+  flex-direction: column;
+}
+
+@media (width <= 767px) {
+  .category-menu {
+    padding: 0 0 10px;
+    overflow-x: auto;
+    white-space: nowrap;
+    border: 0;
+    flex-direction: row;
   }
 }
 </style>

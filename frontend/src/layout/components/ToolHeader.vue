@@ -304,16 +304,16 @@ export default defineComponent({
               ></ThemeSwitch>
             </div>
           ) : undefined}
-          {screenfull.value ? (
+          {screenfull.value && !mobile.value ? (
             <Screenfull class="header-action" color="var(--top-header-text-color)"></Screenfull>
           ) : undefined}
-          {search.value ? (
+          {search.value && !mobile.value ? (
             <RouterSearch isModal={false} color="var(--top-header-text-color)" />
           ) : undefined}
-          {size.value ? (
+          {size.value && !mobile.value ? (
             <SizeDropdown class="header-action" color="var(--top-header-text-color)"></SizeDropdown>
           ) : undefined}
-          {locale.value ? (
+          {locale.value && !mobile.value ? (
             <LocaleDropdown
               class="header-action"
               color="var(--top-header-text-color)"

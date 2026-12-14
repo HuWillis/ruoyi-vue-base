@@ -17,7 +17,12 @@
           <!-- Virtualized Table 虚拟化表格：高性能，解决表格在大数据量下的卡顿问题 -->
           <el-table-v2
             v-loading="loading"
-            :columns="columns"
+            :columns="
+              columns.map((col, i) => ({
+                ...col,
+                width: i === 0 ? Math.max(150, width - 160) : 160
+              }))
+            "
             :data="list"
             :width="width"
             :height="height"

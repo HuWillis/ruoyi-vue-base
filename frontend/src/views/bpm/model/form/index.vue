@@ -2,9 +2,7 @@
   <ContentWrap>
     <div class="mx-auto">
       <!-- 头部导航栏 -->
-      <div
-        class="absolute top-0 left-0 right-0 h-50px bg-white border-bottom z-10 flex items-center px-20px"
-      >
+      <div class="model-header border-bottom flex items-center">
         <!-- 左侧标题 -->
         <div class="w-200px flex items-center overflow-hidden">
           <Icon icon="ep:arrow-left" class="cursor-pointer flex-shrink-0" @click="handleBack" />
@@ -14,9 +12,11 @@
         </div>
 
         <!-- 步骤条 -->
-        <div class="flex-1 flex items-center justify-center h-full">
-          <div class="w-400px flex items-center justify-between h-full">
-            <div
+        <div class="steps flex-1 flex items-center justify-center h-full">
+          <div class="flex items-center justify-between h-full">
+            <button
+              type="button"
+              :aria-current="currentStep === index ? 'step' : undefined"
               v-for="(step, index) in steps"
               :key="index"
               class="flex items-center cursor-pointer mx-15px relative h-full"
@@ -38,7 +38,7 @@
                 {{ index + 1 }}
               </div>
               <span class="text-16px font-bold whitespace-nowrap">{{ step.title }}</span>
-            </div>
+            </button>
           </div>
         </div>
 
@@ -55,9 +55,9 @@
       </div>
 
       <!-- 主体内容 -->
-      <div class="mt-50px">
+      <div class="model-content">
         <!-- 第一步：基本信息 -->
-        <div v-if="currentStep === 0" class="mx-auto w-560px">
+        <div v-if="currentStep === 0" class="mx-auto w-560px max-w-full">
           <BasicInfo
             v-model="formData"
             :categoryList="categoryList"
@@ -68,7 +68,7 @@
         </div>
 
         <!-- 第二步：表单设计 -->
-        <div v-if="currentStep === 1" class="mx-auto w-560px">
+        <div v-if="currentStep === 1" class="mx-auto w-560px max-w-full">
           <FormDesign v-model="formData" :formList="formList" ref="formDesignRef" />
         </div>
 
@@ -76,7 +76,7 @@
         <ProcessDesign v-if="currentStep === 2" v-model="formData" ref="processDesignRef" />
 
         <!-- 第四步：更多设置 -->
-        <div v-show="currentStep === 3" class="mx-auto w-700px">
+        <div v-show="currentStep === 3" class="mx-auto w-700px max-w-full">
           <ExtraSettings ref="extraSettingsRef" v-model="formData" />
         </div>
       </div>
@@ -519,5 +519,83 @@ onBeforeUnmount(() => {
 
 .border-primary {
   border-color: #3473ff;
+}
+</style>
+
+<style scoped lang="scss">
+.model-header {
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 50px;
+  padding: 0 10px;
+  justify-content: space-between;
+
+  > div:not(.steps) {
+    width: auto;
+    max-width: 48%;
+    min-width: 0;
+  }
+}
+
+.steps {
+  height: 48px;
+
+  button {
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+
+  [aria-current] {
+    box-shadow: inset 0 -2px currentcolor;
+  }
+}
+
+.model-content {
+  padding-top: 12px;
+}
+
+@media (width <= 1160px) {
+  .steps {
+    flex-basis: 100%;
+    order: 1;
+
+    > div {
+      width: 100%;
+    }
+
+    button {
+      margin: 0;
+    }
+  }
+}
+
+@media (width <= 640px) {
+  .model-header {
+    padding: 0;
+  }
+
+  .steps button {
+    span {
+      font-size: 14px;
+    }
+
+    div {
+      display: none;
+    }
+  }
+
+  .model-content :deep(.el-form-item__label) {
+    height: auto;
+    max-width: 105px;
+  }
+
+  .model-content :deep(.el-input) {
+    max-width: 100%;
+  }
+
+  .model-content :deep(.el-radio-group) {
+    gap: 8px;
+  }
 }
 </style>
