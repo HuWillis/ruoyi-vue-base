@@ -1,5 +1,6 @@
 package com.ruoyi.system.dict.service;
 
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import com.ruoyi.system.dict.api.DictDataApi;
 
 import com.ruoyi.common.util.object.BeanUtils;
@@ -71,6 +72,16 @@ public class DictDataApiImpl implements DictDataApi {
         if (dictTypeService.getDictType(dictType) == null) {
             throw exception(DICT_TYPE_NOT_EXISTS);
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
+    @Override
+    public Long getDictTenantId() {
+        return TenantContextHolder.isIgnore() ? null : TenantContextHolder.getTenantId();
     }
 
 }

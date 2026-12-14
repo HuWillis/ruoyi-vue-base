@@ -333,7 +333,7 @@ const refreshToken = async () => {
   return await axios.post(
     base_url + '/system/auth/refresh-token?refreshToken=' + getRefreshToken(),
     undefined,
-    { headers: { 'tenant-id': getTenantId() } }
+    tenantEnable === 'true' ? { headers: { 'tenant-id': getTenantId() } } : undefined
   )
 }
 // 登录类页面（账号登录、第三方登录回调）：未认证时不弹出重新登录提示

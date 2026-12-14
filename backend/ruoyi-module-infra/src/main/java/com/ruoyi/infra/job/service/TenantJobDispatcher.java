@@ -66,9 +66,6 @@ public class TenantJobDispatcher implements JobExecutionScope {
      * @since 1.0.0
      */
     public void validate(Long owner, Integer type, String handler) {
-        if (!tenantEnabled) {
-            return;
-        }
         if (owner == null || owner <= 0 || type == null || type < JobDO.PLATFORM || type > JobDO.OWN_TENANT
                 || (!tenants.isSystemTenant(owner)
                 && (!JobDO.OWN_TENANT.equals(type) || !tenantHandlers.contains(handler)))) {
@@ -92,12 +89,11 @@ public class TenantJobDispatcher implements JobExecutionScope {
             throw new JobExecutionException("任务已失效或调度参数过期，请重新同步");
         }
         validate(job.getTenantId(), job.getJobType(), job.getHandlerName());
-        if (!tenantEnabled) {
-            action.run();
-            return;
-        }
         tenants.validateTenant(job.getTenantId());
-        List<Long> targets = JobDO.EACH_TENANT.equals(job.getJobType())
+        if (!tenantEnabled && !job.getTenantId().equals(tenants.requireSingleTenantId())) {
+            throw new JobExecutionException("任务不属于当前系统租户");
+        }
+        List<Long> targets = tenantEnabled && JobDO.EACH_TENANT.equals(job.getJobType())
                 ? tenants.getTenantIdList() : List.of(job.getTenantId());
         // Quartz 立即重试时只重跑失败的租户，避免重复提交已成功的业务操作。
         Object previous = context.get("retryTenants");

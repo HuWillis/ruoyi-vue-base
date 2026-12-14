@@ -27,6 +27,7 @@ import com.baomidou.dynamic.datasource.annotation.DSTransactional;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.Sets;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
@@ -49,6 +50,14 @@ import static com.ruoyi.common.util.json.JsonUtils.toJsonString;
 @Service
 @Slf4j
 public class PermissionServiceImpl implements PermissionService {
+
+    /**
+     * 单租户不允许编辑因运行模式而隐藏的菜单授权。
+     *
+     * @since 1.0.0
+     */
+    @Value("${ruoyi.tenant.enable:true}")
+    private boolean tenantEnabled = true;
 
     /**
      * 角色菜单数据访问接口。
@@ -201,16 +210,19 @@ public class PermissionServiceImpl implements PermissionService {
         if (roleService.getRole(roleId) == null) {
             throw exception(ROLE_NOT_EXISTS);
         }
-        if (CollUtil.isNotEmpty(menuIds)) {
+        Set<Long> menuIdList = CollUtil.emptyIfNull(menuIds);
+        Set<Long> dbMenuIds = convertSet(roleMenuMapper.selectListByRoleId(roleId), RoleMenuDO::getMenuId);
+        if (!tenantEnabled || !menuIdList.isEmpty()) {
             Set<Long> allowed = convertSet(menuService.getMenuListByTenant(new MenuListReqVO()), MenuDO::getId);
-            if (!allowed.containsAll(menuIds)) {
+            if (!allowed.containsAll(menuIdList)) {
                 throw exception(MENU_NOT_EXISTS);
             }
+            // 单租户的授权树不含租户管理和代访，保存时只对当前可编辑的授权计算差集。
+            if (!tenantEnabled) {
+                dbMenuIds.retainAll(allowed);
+            }
         }
-        // 获得角色拥有菜单编号
-        Set<Long> dbMenuIds = convertSet(roleMenuMapper.selectListByRoleId(roleId), RoleMenuDO::getMenuId);
         // 计算新增和删除的菜单编号
-        Set<Long> menuIdList = CollUtil.emptyIfNull(menuIds);
         Collection<Long> createMenuIds = CollUtil.subtract(menuIdList, dbMenuIds);
         Collection<Long> deleteMenuIds = CollUtil.subtract(dbMenuIds, menuIdList);
         // 执行新增和删除。对于已经授权的菜单，不用做任何处理

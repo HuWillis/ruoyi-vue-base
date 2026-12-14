@@ -21,4 +21,14 @@ public interface DictDataCommonApi {
      */
     List<DictDataRespDTO> getDictDataList(String dictType);
 
+    /**
+     * 标识当前字典所属租户。无确定身份时跳过进程缓存。
+     *
+     * @return 可用于缓存隔离的租户编号，未知时为 null
+     * @since 1.0.0
+     */
+    default Long getDictTenantId() {
+        return null;
+    }
+
 }

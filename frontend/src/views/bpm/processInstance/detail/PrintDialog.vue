@@ -21,6 +21,7 @@ import {
   getSubFieldPermission,
   getSubFieldPermissionField
 } from '@/components/SimpleProcessDesignerV2/src/utils'
+import { loadTenantImage } from '@/hooks/web/useTenantFile'
 import { registerComponent } from '@/utils/routerHelper'
 
 /**
@@ -212,7 +213,16 @@ const open = async (id: string, formFieldsPermission?: Record<string, string>) =
   loading.value = true
   fieldsPermission.value = formFieldsPermission
   try {
-    printData.value = await ProcessInstanceApi.getProcessInstancePrintData(id)
+    const data = await ProcessInstanceApi.getProcessInstancePrintData(id)
+    // 打印使用独立副本，避免浏览器打开打印窗口后再发起未认证的图片请求。
+    const tasks = await Promise.all(
+      (data.tasks ?? []).map(async (item: { signPicUrl?: string }) => {
+        if (!item.signPicUrl) return item
+        const signPicUrl = await loadPrintImage(item.signPicUrl)
+        return { ...item, signPicUrl, signPicUnavailable: !signPicUrl }
+      })
+    )
+    printData.value = { ...data, tasks }
     printTime.value = formatDate(new Date(), 'YYYY-MM-DD HH:mm')
     initPrintDataMap()
     await parseFormFields()
@@ -271,8 +281,8 @@ const parseFormFields = async () => {
     const name = String(item.title ?? fieldKey)
     const variable = processVariables[fieldKey]
     const html = isSubForm(item)
-      ? formatSubFormField(item, variable, lookupMaps)
-      : formatPrintField(item, variable, lookupMaps)
+      ? await formatSubFormField(item, variable, lookupMaps)
+      : await formatPrintField(item, variable, lookupMaps)
 
     printDataMap.value[fieldKey] = html
     res.push({ id, name, html })
@@ -428,6 +438,22 @@ const formatPrimitiveValue = (value: unknown): string => {
 }
 
 /**
+ * 历史图片可能已被删除或无权读取，逐张处理，打印时明确标识缺失内容。
+ *
+ * @param url 图片的原始地址
+ * @returns 打印用地址，加载失败时返回空串
+ * @since 1.0.0
+ */
+const loadPrintImage = async (url: string) => {
+  try {
+    return await loadTenantImage(url)
+  } catch {
+    // 请求层提供错误提示，打印件也要标明缺失，不能回退到未鉴权地址。
+    return ''
+  }
+}
+
+/**
  * 生成单张图片的打印内容。
  *
  * @param url - 访问地址
@@ -448,9 +474,9 @@ const createImageHtml = (url: string) => {
  * @returns 供后续渲染使用的内容
  * @since 1.0.0
  */
-const renderImageListHtml = (value: unknown) => {
-  return toValueArray(value)
-    .map((item) => {
+const renderImageListHtml = async (value: unknown) => {
+  const images = await Promise.all(
+    toValueArray(value).map(async (item) => {
       let url: string | undefined
       if (typeof item === 'string') {
         url = item
@@ -458,10 +484,12 @@ const renderImageListHtml = (value: unknown) => {
         const recordUrl = getRecordValue(item, 'url')
         url = recordUrl ? String(recordUrl) : undefined
       }
-      return url ? createImageHtml(url) : ''
+      if (!url) return ''
+      const src = await loadPrintImage(url)
+      return src ? createImageHtml(src) : '图片加载失败'
     })
-    .filter((s) => isNotEmptyString(s))
-    .join('<br/>')
+  )
+  return images.filter(isNotEmptyString).join('<br/>')
 }
 
 /**
@@ -666,7 +694,11 @@ const getApiSelectKey = (rule: FormFieldRule) => {
  * @param lookupMaps - 编号到显示文本的映射
  * @since 1.0.0
  */
-const formatPrintField = (rule: FormFieldRule, value: unknown, lookupMaps: PrintLookupMaps) => {
+const formatPrintField = async (
+  rule: FormFieldRule,
+  value: unknown,
+  lookupMaps: PrintLookupMaps
+) => {
   const type = String(rule.type ?? '')
 
   switch (type) {
@@ -795,7 +827,11 @@ const isSubFormFieldsHidden = (rule: FormFieldRule) => {
  * @returns 转换后的值
  * @since 1.0.0
  */
-const formatSubFormField = (rule: FormFieldRule, value: unknown, lookupMaps: PrintLookupMaps) => {
+const formatSubFormField = async (
+  rule: FormFieldRule,
+  value: unknown,
+  lookupMaps: PrintLookupMaps
+) => {
   const columns = getPrintSubFormFields(rule)
   const rows = toValueArray(value).filter(isPrintableRecord)
   if (columns.length === 0 || rows.length === 0) {
@@ -812,16 +848,16 @@ const formatSubFormField = (rule: FormFieldRule, value: unknown, lookupMaps: Pri
     headTr.appendChild(th)
   })
   tableEl.appendChild(headTr)
-  rows.forEach((row) => {
+  for (const row of rows) {
     const tr = document.createElement('tr')
-    columns.forEach((column) => {
+    for (const column of columns) {
       const td = document.createElement('td')
       td.setAttribute('style', 'padding:5px;')
-      td.innerHTML = formatPrintField(column.rule, row[column.field], lookupMaps)
+      td.innerHTML = await formatPrintField(column.rule, row[column.field], lookupMaps)
       tr.appendChild(td)
-    })
+    }
     tableEl.appendChild(tr)
-  })
+  }
   return tableEl.outerHTML
 }
 
@@ -984,6 +1020,7 @@ const printObj = ref({
                 <div v-if="item.signPicUrl && item.signPicUrl.length > 0">
                   <img class="w-90px h-40px" :src="item.signPicUrl" alt="" />
                 </div>
+                <span v-else-if="item.signPicUnavailable">签名图片加载失败</span>
               </td>
             </tr>
           </tbody>

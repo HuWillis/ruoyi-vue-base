@@ -1,5 +1,6 @@
 import { store } from '@/store'
 import { defineStore } from 'pinia'
+import { useDictStoreWithOut } from './dict'
 import { getAccessToken, removeToken } from '@/utils/auth'
 import { CACHE_KEY, useCache, deleteUserCache } from '@/hooks/web/useCache'
 import { getInfo, loginOut } from '@/api/login'
@@ -231,6 +232,7 @@ export const useUserStore = defineStore('admin-user', {
      */
     clearSession() {
       sessionEpoch++
+      useDictStoreWithOut().clearDict()
       removeToken()
       deleteUserCache() // 删除用户缓存
       this.resetState()

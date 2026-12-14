@@ -1161,4 +1161,31 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         });
         verifyNoInteractions(fileConfigService);
     }
+
+    /**
+     * 初次上传和历史带查询参数的地址均可续签，登记只保存稳定地址。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void renewPrivateObjectUrl() throws Exception {
+        FileClient client = mock(FileClient.class);
+        when(client.getId()).thenReturn(10L);
+        when(fileConfigService.getMasterFileClient()).thenReturn(client);
+        when(fileConfigService.getFileClient(10L)).thenReturn(client);
+        String stable = "https://files.example.org/tenant/11/image.jpg";
+        when(client.upload(any(), any(), any())).thenReturn(stable + "?v=1");
+        TenantUtils.execute(11L, () -> {
+            String url = fileService.createFile(ResourceUtil.readBytes("file/erweima.jpg"), "image.jpg", null, "image/jpeg");
+            assertEquals(stable + "?v=1", url);
+            FileDO file = fileMapper.selectList().get(0);
+            when(client.presignGetUrl(file.getPath(), 90)).thenReturn(stable + "?v=2");
+            assertEquals(stable + "?v=2", fileService.presignGetUrl(url, 90));
+            assertEquals(stable, file.getUrl());
+            fileMapper.updateById(file.setUrl(url));
+            assertEquals(stable + "?v=2", fileService.presignGetUrl(stable + "?v=3", 90));
+            return true;
+        });
+    }
+
 }

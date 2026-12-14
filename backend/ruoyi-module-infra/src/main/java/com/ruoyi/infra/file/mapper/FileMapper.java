@@ -55,6 +55,12 @@ public interface FileMapper extends BaseMapperX<FileDO> {
      * @since 1.0.0
      */
     default FileDO selectLatestByUrl(String url) {
-        return selectLastOne(new LambdaQueryWrapperX<FileDO>().eq(FileDO::getUrl, url).orderByAsc(FileDO::getId));
+        FileDO file = selectLastOne(new LambdaQueryWrapperX<FileDO>().eq(FileDO::getUrl, url).orderByAsc(FileDO::getId));
+        if (file != null) {
+            return file;
+        }
+        // 旧上传记录可能带临时签名，只允许完整地址后紧跟问号，避免相似路径和通配符误匹配。
+        return selectLastOne(new LambdaQueryWrapperX<FileDO>()
+                .apply("LOCATE({0}, url) = 1", url + "?").orderByAsc(FileDO::getId));
     }
 }

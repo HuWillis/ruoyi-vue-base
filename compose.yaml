@@ -66,6 +66,7 @@ services:
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       CAPTCHA_ENABLE: ${CAPTCHA_ENABLE:-false}
+      RUOYI_TENANT_ENABLE: ${RUOYI_TENANT_ENABLE:-true}
       ADMIN_UI_URL: ${ADMIN_UI_URL:-http://localhost:15173}
     ports:
       - '127.0.0.1:48080:48080'
@@ -76,7 +77,7 @@ services:
       start_period: 120s
       retries: 6
 
-  # Nginx 提供静态页面和同源代理。只把公开的验证码开关传给 Vite。
+  # Nginx 提供静态页面和同源代理。只把公开的验证码和租户开关传给 Vite。
   frontend:
     profiles: [app]
     build:
@@ -84,6 +85,7 @@ services:
       dockerfile: docker/frontend.Dockerfile
       args:
         VITE_APP_CAPTCHA_ENABLE: ${CAPTCHA_ENABLE:-false}
+        VITE_APP_TENANT_ENABLE: ${RUOYI_TENANT_ENABLE:-true}
     depends_on:
       backend:
         condition: service_healthy

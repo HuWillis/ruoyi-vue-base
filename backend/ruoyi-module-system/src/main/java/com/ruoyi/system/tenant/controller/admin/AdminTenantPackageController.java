@@ -1,5 +1,6 @@
 package com.ruoyi.system.tenant.controller.admin;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.ruoyi.framework.tenant.core.web.PlatformOnly;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.model.CommonResult;
@@ -32,6 +33,7 @@ import static com.ruoyi.common.model.CommonResult.success;
  */
 @Tag(name = "管理后台 - 租户套餐")
 @PlatformOnly
+@ConditionalOnProperty(prefix = "ruoyi.tenant", value = "enable", matchIfMissing = true)
 @RestController("tenantPackageController")
 @RequestMapping("/system/tenant-package")
 @Validated

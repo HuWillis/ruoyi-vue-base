@@ -205,7 +205,7 @@ public class FileServiceImpl implements FileService {
 
         // 3. 保存到数据库
         fileMapper.insert(new FileDO().setConfigId(client.getId())
-                .setName(name).setPath(path).setUrl(url)
+                .setName(name).setPath(path).setUrl(HttpUtils.removeUrlQuery(url))
                 .setType(type).setSize((long) content.length));
         return url;
     }
@@ -274,7 +274,7 @@ public class FileServiceImpl implements FileService {
 
         // 3. 保存到数据库
         fileMapper.insert(new FileDO().setConfigId(client.getId())
-                .setName(name).setPath(path).setUrl(url)
+                .setName(name).setPath(path).setUrl(HttpUtils.removeUrlQuery(url))
                 .setType(type).setSize(size));
         return url;
     }

@@ -1,5 +1,8 @@
 package com.ruoyi.infra.file.service;
 
+import com.ruoyi.framework.tenant.core.util.TenantUtils;
+import com.ruoyi.infra.file.mapper.FileMapper;
+import com.ruoyi.infra.file.model.entity.FileDO;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.map.MapUtil;
@@ -55,6 +58,14 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
      */
     @Resource
     private FileConfigServiceImpl fileConfigService;
+
+    /**
+     * 用于核对测试文件是否已登记。
+     *
+     * @since 1.0.0
+     */
+    @Resource
+    private FileMapper files;
 
     /**
      * 文件配置数据访问接口。
@@ -261,7 +272,12 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
         when(fileClientFactory.getFileClient(eq(id))).thenReturn(fileClient);
         when(fileClient.upload(any(), any(), any())).thenReturn("https://www.iocoder.cn");
 
-        assertEquals("https://www.iocoder.cn", fileConfigService.testFileConfig(id));
+        String url = TenantUtils.execute(11L, () -> fileConfigService.testFileConfig(id));
+        assertEquals("https://www.iocoder.cn", url);
+        FileDO record = files.selectLatestByUrl(url);
+        assertNotNull(record);
+        assertEquals(id, record.getConfigId());
+        assertTrue(record.getPath().startsWith("tenant/11/"));
     }
 
     /**

@@ -1,6 +1,6 @@
 package com.ruoyi.system.tenant.controller.admin;
 
-import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.ruoyi.framework.tenant.core.web.PlatformOnly;
 import com.ruoyi.framework.apilog.core.annotation.ApiAccessLog;
 import com.ruoyi.common.enums.CommonStatusEnum;
@@ -41,6 +41,7 @@ import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
  * @since 1.0.0
  */
 @Tag(name = "管理后台 - 租户")
+@ConditionalOnProperty(prefix = "ruoyi.tenant", value = "enable", matchIfMissing = true)
 @RestController("tenantController")
 @RequestMapping("/system/tenant")
 @Validated
@@ -225,21 +226,6 @@ public class AdminTenantController {
         // 导出 Excel
         ExcelUtils.write(response, "租户.xls", "数据", TenantRespVO.class,
                 BeanUtils.toBean(list, TenantRespVO.class));
-    }
-
-    /**
-     * 返回当前操作上下文是否允许维护平台目录，供管理页面选择可编辑的字段。
-     *
-     * @return 仅系统租户自身为真
-     * @since 1.0.0
-     */
-    @GetMapping("/is-platform")
-    @PreAuthorize("isAuthenticated()")
-    @Operation(summary = "查询当前操作上下文是否为平台")
-    public CommonResult<Boolean> isPlatform() {
-        Long id = TenantContextHolder.getTenantId();
-        TenantDO tenant = id == null ? null : tenantService.getTenant(id);
-        return success(tenant != null && TenantDO.PACKAGE_ID_SYSTEM.equals(tenant.getPackageId()));
     }
 
 }

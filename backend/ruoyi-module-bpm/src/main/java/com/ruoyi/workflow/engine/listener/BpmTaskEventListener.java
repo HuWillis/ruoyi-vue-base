@@ -150,10 +150,19 @@ public class BpmTaskEventListener extends AbstractFlowableEngineEventListener {
     @Override
     @SuppressWarnings("PatternVariableCanBeUsed")
     protected void timerFired(FlowableEngineEntityEvent event) {
-        // 1.1 只处理 BoundaryEvent 边界计时时间
-        String processDefinitionId = event.getProcessDefinitionId();
-        BpmnModel bpmnModel = modelService.getBpmnModelByDefinitionId(processDefinitionId);
-        Job entity = (Job) event.getEntity();
+        Job job = (Job) event.getEntity();
+        FlowableUtils.execute(job.getTenantId(), () -> handleTimer(event, job));
+    }
+
+    /**
+     * 定时器线程没有请求上下文，模型查询及后续的超时处理必须使用同一个任务租户。
+     *
+     * @param event 引擎定时事件
+     * @param entity 触发事件的定时任务
+     * @since 1.0.0
+     */
+    private void handleTimer(FlowableEngineEntityEvent event, Job entity) {
+        BpmnModel bpmnModel = modelService.getBpmnModelByDefinitionId(event.getProcessDefinitionId());
         // 特殊 from https://t.zsxq.com/h6oWr ：当 elementId 为空时，尝试从 JobHandlerConfiguration 中解析 JSON 获取
         String elementId = entity.getElementId();
         if (elementId == null && entity.getJobHandlerConfiguration() != null) {

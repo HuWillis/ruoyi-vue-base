@@ -1,5 +1,6 @@
 package com.ruoyi.system.permission.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import com.ruoyi.system.tenant.model.entity.TenantDO;
 import cn.hutool.core.collection.CollUtil;
@@ -56,6 +57,14 @@ public class MenuServiceImpl implements MenuService {
      */
     @Resource
     private PermissionService permissionService;
+    /**
+     * 是否开放租户选择、租户管理和套餐管理。
+     *
+     * @since 1.0.0
+     */
+    @Value("${ruoyi.tenant.enable:true}")
+    private boolean tenantEnabled = true;
+
     /**
      * 租户服务接口。
      *
@@ -187,13 +196,31 @@ public class MenuServiceImpl implements MenuService {
     }
 
     /**
+     * 单租户不展示租户和套餐管理入口。只过滤响应，不删除标准菜单或角色授权。
+     *
+     * @param menus 原始菜单
+     * @return 当前运行模式开放的菜单
+     * @since 1.0.0
+     */
+    private List<MenuDO> availableMenus(List<MenuDO> menus) {
+        if (tenantEnabled) {
+            return menus;
+        }
+        return menus.stream().filter(menu -> !("tenant".equals(menu.getPath()) && StrUtil.isBlank(menu.getComponent()))
+                && !"system/tenant/index".equals(menu.getComponent())
+                && !"system/tenantPackage/index".equals(menu.getComponent())
+                && !StrUtil.startWithAny(menu.getPermission(), "system:tenant:", "system:tenant-package:"))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    /**
      * {@inheritDoc}
      *
      * @since 1.0.0
      */
     @Override
     public List<MenuDO> getMenuList() {
-        return menuMapper.selectList();
+        return availableMenus(menuMapper.selectList());
     }
 
     /**
@@ -219,7 +246,7 @@ public class MenuServiceImpl implements MenuService {
      */
     private boolean usesTenantNavigation() {
         Long tenantId = TenantContextHolder.getTenantId();
-        if (tenantId == null) {
+        if (!tenantEnabled || tenantId == null) {
             return false;
         }
         TenantDO tenant = tenantService.getTenant(tenantId);
@@ -293,7 +320,7 @@ public class MenuServiceImpl implements MenuService {
      */
     @Override
     public List<MenuDO> getMenuList(MenuListReqVO reqVO) {
-        return menuMapper.selectList(reqVO);
+        return availableMenus(menuMapper.selectList(reqVO));
     }
 
     /**
@@ -342,7 +369,7 @@ public class MenuServiceImpl implements MenuService {
         // 先去重，避免同一编号落在不同批次后被重复返回
         List<MenuDO> menus = new ArrayList<>(ids.size());
         CollUtil.split(new LinkedHashSet<>(ids), 1000).forEach(batchIds -> menus.addAll(menuMapper.selectByIds(batchIds)));
-        return menus;
+        return availableMenus(menus);
     }
 
     /**

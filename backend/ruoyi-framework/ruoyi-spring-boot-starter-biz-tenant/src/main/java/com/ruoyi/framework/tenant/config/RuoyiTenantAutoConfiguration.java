@@ -53,13 +53,12 @@ import java.util.*;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 装配租户上下文传递、请求校验和数据隔离组件。
+ * 多租户模式支持选择和代访，单租户模式固定身份。两种模式均需隔离平台基线、历史隔离区及缓存。
  *
  * @author HuWillis
  * @since 1.0.0
  */
 @AutoConfiguration
-@ConditionalOnProperty(prefix = "ruoyi.tenant", value = "enable", matchIfMissing = true) // 允许使用 ruoyi.tenant.enable=false 禁用多租户
 @EnableConfigurationProperties(TenantProperties.class)
 public class RuoyiTenantAutoConfiguration {
 
@@ -120,15 +119,19 @@ public class RuoyiTenantAutoConfiguration {
     // ========== WEB ==========
 
     /**
-     * 在请求入口读取租户标识并建立线程上下文。
+     * 在请求入口建立线程上下文。单租户启动时只解析一次身份，不接受请求切换。
      *
+     * @param properties 租户模式配置
+     * @param tenantApi 系统租户核验接口
      * @return 交由 Spring 管理的 FilterRegistrationBean 实例
      * @since 1.0.0
      */
     @Bean
-    public FilterRegistrationBean<TenantContextWebFilter> tenantContextWebFilter() {
+    public FilterRegistrationBean<TenantContextWebFilter> tenantContextWebFilter(TenantProperties properties,
+                                                                                   TenantCommonApi tenantApi) {
         FilterRegistrationBean<TenantContextWebFilter> registrationBean = new FilterRegistrationBean<>();
-        registrationBean.setFilter(new TenantContextWebFilter());
+        Long singleId = properties.getEnable() ? null : tenantApi.requireSingleTenantId();
+        registrationBean.setFilter(new TenantContextWebFilter(singleId));
         registrationBean.setOrder(WebFilterOrderEnum.TENANT_CONTEXT_FILTER);
         return registrationBean;
     }
@@ -142,6 +145,7 @@ public class RuoyiTenantAutoConfiguration {
      * @since 1.0.0
      */
     @Bean
+    @ConditionalOnProperty(prefix = "ruoyi.tenant", value = "enable", matchIfMissing = true)
     public TenantVisitContextInterceptor tenantVisitContextInterceptor(TenantCommonApi tenantApi,
                                                                        SecurityFrameworkService securityFrameworkService) {
         return new TenantVisitContextInterceptor(tenantApi, securityFrameworkService);
@@ -156,6 +160,7 @@ public class RuoyiTenantAutoConfiguration {
      * @since 1.0.0
      */
     @Bean
+    @ConditionalOnProperty(prefix = "ruoyi.tenant", value = "enable", matchIfMissing = true)
     public WebMvcConfigurer tenantWebMvcConfigurer(TenantProperties tenantProperties,
                                                    TenantVisitContextInterceptor tenantVisitContextInterceptor) {
         return new WebMvcConfigurer() {

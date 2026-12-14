@@ -1,5 +1,6 @@
 package com.ruoyi.system.tenant.service;
 
+import com.ruoyi.system.tenant.mapper.TenantMapper;
 import com.ruoyi.system.tenant.model.entity.TenantDO;
 import com.ruoyi.framework.tenant.spi.TenantCommonApi;
 import com.ruoyi.system.tenant.service.TenantService;
@@ -16,6 +17,14 @@ import java.util.List;
  */
 @Service
 public class TenantApiImpl implements TenantCommonApi {
+
+    /**
+     * 启动时核验所有未删除租户，包括停用租户。
+     *
+     * @since 1.0.0
+     */
+    @Resource
+    private TenantMapper tenantMapper;
 
     /**
      * 租户服务接口。
@@ -54,6 +63,22 @@ public class TenantApiImpl implements TenantCommonApi {
     public boolean isSystemTenant(Long id) {
         TenantDO tenant = id == null ? null : tenantService.getTenant(id);
         return tenant != null && TenantDO.PACKAGE_ID_SYSTEM.equals(tenant.getPackageId());
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
+    @Override
+    public Long requireSingleTenantId() {
+        List<TenantDO> tenants = tenantMapper.selectList();
+        if (tenants.size() != 1 || !TenantDO.PACKAGE_ID_SYSTEM.equals(tenants.get(0).getPackageId())) {
+            throw new IllegalStateException("单租户模式要求数据库中仅有一个系统租户，请核对 ruoyi.tenant.enable");
+        }
+        Long id = tenants.get(0).getId();
+        tenantService.validTenant(id);
+        return id;
     }
 
 }

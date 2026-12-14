@@ -15,6 +15,7 @@
 
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue'
+import { useDictStoreWithOut } from '@/store/modules/dict'
 import * as TenantApi from '@/api/system/tenant'
 import { getVisitTenantId, setVisitTenantId } from '@/utils/auth'
 import { useMessage } from '@/hooks/web/useMessage'
@@ -37,14 +38,14 @@ const value = ref(getVisitTenantId())
 const tenants = ref<any[]>([])
 
 /**
- * 同步用户修改后的值。
+ * 切换代访身份或返回本租户，刷新页面时由路由守卫加载对应字典。
  *
- * @param id - 记录编号
+ * @param id - 代访租户编号，清空时返回本租户
  * @since 1.0.0
  */
-const handleChange = (id: number) => {
-  // 设置访问租户 ID
+const handleChange = (id?: number) => {
   setVisitTenantId(id)
+  useDictStoreWithOut().clearDict()
   // 关闭其他标签页，只保留当前页
   tagsView.closeOther()
   // 刷新当前页面

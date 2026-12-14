@@ -134,9 +134,13 @@
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
+  <el-dialog v-model="showPreview" title="测试文件" width="420px" @closed="previewUrl = ''">
+    <img v-if="previewUrl" class="w-full" :src="previewUrl" alt="测试文件" />
+  </el-dialog>
   <FileConfigForm ref="formRef" @success="getList" />
 </template>
 <script lang="ts" setup>
+import { loadTenantImage } from '@/hooks/web/useTenantFile'
 import * as FileConfigApi from '@/api/infra/fileConfig'
 import FileConfigForm from './FileConfigForm.vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
@@ -302,6 +306,9 @@ const handleMaster = async (id) => {
   } catch {}
 }
 
+const showPreview = ref(false)
+const previewUrl = ref('')
+
 /**
  * 测试按钮操作。
  *
@@ -312,7 +319,8 @@ const handleTest = async (id) => {
   try {
     const response = await FileConfigApi.testFileConfig(id)
     await message.confirm('是否要访问该文件？', '测试上传成功')
-    window.open(response, '_blank')
+    previewUrl.value = await loadTenantImage(response)
+    showPreview.value = true
   } catch {}
 }
 

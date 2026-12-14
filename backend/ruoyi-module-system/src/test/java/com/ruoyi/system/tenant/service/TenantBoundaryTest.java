@@ -1,5 +1,13 @@
 package com.ruoyi.system.tenant.service;
 
+import com.ruoyi.framework.tenant.config.TenantProperties;
+import com.ruoyi.framework.tenant.config.RuoyiTenantAutoConfiguration;
+import com.ruoyi.framework.tenant.core.web.TenantContextWebFilter;
+import com.ruoyi.framework.tenant.core.security.TenantSecurityWebFilter;
+import com.ruoyi.framework.tenant.core.service.TenantFrameworkService;
+import com.ruoyi.framework.web.config.WebProperties;
+import com.ruoyi.framework.web.core.handler.GlobalExceptionHandler;
+import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.framework.mq.redis.core.message.AbstractRedisMessage;
 import com.ruoyi.framework.security.core.LoginUser;
@@ -121,4 +129,59 @@ class TenantBoundaryTest {
         assertThrows(IllegalArgumentException.class, () -> interceptor.consumeMessageBefore(message));
         assertNull(TenantContextHolder.getTenantId());
     }
+
+    /**
+     * 单租户启动后过期或被停用时，已有登录身份也不能继续访问业务接口。
+     *
+     * @throws Exception 请求过滤失败
+     * @since 1.0.0
+     */
+    @Test
+    void singleTenantRejectsExpiredSession() throws Exception {
+        TenantProperties properties = new TenantProperties();
+        properties.setEnable(false);
+        TenantFrameworkService tenants = mock(TenantFrameworkService.class);
+        GlobalExceptionHandler handler = mock(GlobalExceptionHandler.class);
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/admin-api/system/user/page");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        TenantContextHolder.setTenantId(17L);
+        SecurityFrameworkUtils.setLoginUser(new LoginUser().setId(8L).setUserType(2).setTenantId(17L), request);
+        ServiceException expired = new ServiceException(403, "租户已过期");
+        doThrow(expired).when(tenants).validTenant(17L);
+        doReturn(CommonResult.error(403, "租户已过期")).when(handler).allExceptionHandler(request, expired);
+        TenantSecurityWebFilter filter = new TenantSecurityWebFilter(new WebProperties(), properties, Set.of(),
+                handler, tenants);
+        filter.doFilter(request, response, (req, res) -> fail("租户失效后不得继续执行业务"));
+        assertTrue(response.getContentAsString().contains("\"code\":403"));
+    }
+
+    /**
+     * 单租户请求无需选择租户，客户端遗留的两个租户头均不能改变服务端身份。
+     *
+     * @throws Exception 请求过滤失败
+     * @since 1.0.0
+     */
+    @Test
+    void singleTenantIgnoresClientSelectionAndClearsContext() throws Exception {
+        TenantCommonApi tenants = mock(TenantCommonApi.class);
+        when(tenants.requireSingleTenantId()).thenReturn(17L);
+        TenantProperties properties = new TenantProperties();
+        properties.setEnable(false);
+        TenantContextWebFilter filter = new RuoyiTenantAutoConfiguration()
+                .tenantContextWebFilter(properties, tenants).getFilter();
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        filter.doFilter(request, new MockHttpServletResponse(),
+                (req, res) -> assertEquals(17L, TenantContextHolder.getRequiredTenantId()));
+        assertNull(TenantContextHolder.getTenantId());
+
+        request.addHeader("tenant-id", "19");
+        request.addHeader("visit-tenant-id", "20");
+        assertThrows(IllegalStateException.class, () -> filter.doFilter(request, new MockHttpServletResponse(),
+                (req, res) -> {
+                    assertEquals(17L, TenantContextHolder.getRequiredTenantId());
+                    throw new IllegalStateException("模拟处理失败");
+                }));
+        assertNull(TenantContextHolder.getTenantId());
+    }
+
 }

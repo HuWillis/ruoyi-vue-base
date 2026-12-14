@@ -3,11 +3,20 @@ import { store } from '../index'
 // @ts-ignore
 import { DictDataVO } from '@/api/system/dict/types'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
-const { wsCache } = useCache('sessionStorage')
+import { getTenantId, getVisitTenantId } from '@/utils/auth'
 import { getSimpleDictDataList } from '@/api/system/dict/dict.data'
 
-// 字典加载序号：初次加载与强制刷新共用，只采用最后一次请求的结果，避免较早的响应覆盖较新的数据
+const { wsCache } = useCache('sessionStorage')
+// 初次加载、强制刷新和切换租户共用序号，只接受最近一次请求。
 let dictLoadSeq = 0
+
+/**
+ * 以实际访问的租户区分字典，平台代访和本租户使用各自的标签。
+ *
+ * @returns 当前请求对应的租户标识
+ * @since 1.0.0
+ */
+const dictScope = () => String(getVisitTenantId() || getTenantId() || 'single')
 
 /**
  * 将字典数据列表按 dictType 分组。
@@ -106,6 +115,12 @@ export interface DictState {
    * @since 1.0.0
    */
   isSetDict: boolean
+  /**
+   * 当前内存字典的租户标识。
+   *
+   * @since 1.0.0
+   */
+  scope: string
 }
 
 export const useDictStore = defineStore('dict', {
@@ -117,7 +132,8 @@ export const useDictStore = defineStore('dict', {
    */
   state: (): DictState => ({
     dictMap: new Map<string, any>(),
-    isSetDict: false
+    isSetDict: false,
+    scope: ''
   }),
   getters: {
     /**
@@ -127,10 +143,6 @@ export const useDictStore = defineStore('dict', {
      * @since 1.0.0
      */
     getDictMap(): Recordable {
-      const dictMap = wsCache.get(CACHE_KEY.DICT_CACHE)
-      if (dictMap) {
-        this.dictMap = dictMap
-      }
       return this.dictMap
     },
     /**
@@ -140,7 +152,7 @@ export const useDictStore = defineStore('dict', {
      * @since 1.0.0
      */
     getIsSetDict(): boolean {
-      return this.isSetDict
+      return this.isSetDict && this.scope === dictScope()
     }
   },
   actions: {
@@ -150,9 +162,12 @@ export const useDictStore = defineStore('dict', {
      * @since 1.0.0
      */
     async setDictMap() {
-      const dictMap = wsCache.get(CACHE_KEY.DICT_CACHE)
-      if (dictMap) {
-        this.dictMap = dictMap
+      const scope = dictScope()
+      if (this.scope && this.scope !== scope) this.clearDict()
+      const cached = wsCache.get(CACHE_KEY.DICT_CACHE)
+      if (cached?.scope === scope && cached.data) {
+        this.scope = scope
+        this.dictMap = cached.data
         this.isSetDict = true
       } else {
         await this.loadDictMap(false)
@@ -166,10 +181,22 @@ export const useDictStore = defineStore('dict', {
      * @since 1.0.0
      */
     getDictByType(type: string) {
-      if (!this.isSetDict) {
+      if (!this.isSetDict || this.scope !== dictScope()) {
         this.setDictMap()
       }
       return this.dictMap[type]
+    },
+    /**
+     * 切换租户或退出时使旧请求失效，清除会话及内存中的字典。
+     *
+     * @since 1.0.0
+     */
+    clearDict() {
+      ++dictLoadSeq
+      wsCache.delete(CACHE_KEY.DICT_CACHE)
+      this.dictMap = new Map<string, any>()
+      this.scope = ''
+      this.isSetDict = false
     },
     /**
      * 重置字典。
@@ -188,18 +215,20 @@ export const useDictStore = defineStore('dict', {
      * @since 1.0.0
      */
     async loadDictMap(allowEmpty: boolean) {
+      const scope = dictScope()
       const seq = ++dictLoadSeq
       const res: DictDataVO[] | undefined = await getSimpleDictDataList()
-      if (seq !== dictLoadSeq) {
+      if (seq !== dictLoadSeq || scope !== dictScope()) {
         return
       }
       if (!allowEmpty && (!res || res.length === 0)) {
         return
       }
       const dictDataMap = buildDictMap(res || [])
+      this.scope = scope
       this.dictMap = dictDataMap
       this.isSetDict = true
-      wsCache.set(CACHE_KEY.DICT_CACHE, dictDataMap, { exp: 60 }) // 60 秒 过期
+      wsCache.set(CACHE_KEY.DICT_CACHE, { scope, data: dictDataMap }, { exp: 60 }) // 60 秒 过期
     }
   }
 })

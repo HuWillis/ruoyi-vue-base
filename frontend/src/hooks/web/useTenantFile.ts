@@ -53,3 +53,21 @@ export const downloadTenantFile = async (
   const blob = await getTenantFile(file.url)
   if (blob) download.file(blob, file.name)
 }
+
+/**
+ * 打印窗口无法携带请求头，先取得受保护的图片，仅读入当前预览，不回写文件地址。
+ *
+ * @param url 图片原始地址
+ * @returns 可直接显示的图片地址，外部图片保留原地址
+ * @since 1.0.0
+ */
+export const loadTenantImage = async (url: string): Promise<string> => {
+  const blob = await getTenantFile(url)
+  if (!blob) return url
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
+}

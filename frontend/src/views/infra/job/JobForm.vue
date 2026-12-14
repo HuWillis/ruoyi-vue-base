@@ -10,7 +10,7 @@
       <el-form-item label="任务名称" prop="name">
         <el-input v-model="formData.name" placeholder="请输入任务名称" />
       </el-form-item>
-      <el-form-item v-if="platform" label="执行范围" prop="jobType">
+      <el-form-item v-if="platform && tenantEnabled" label="执行范围" prop="jobType">
         <el-radio-group v-model="formData.jobType">
           <el-radio :value="1">平台一次</el-radio>
           <el-radio :value="2">逐租户</el-radio>
@@ -67,6 +67,7 @@ import { isPlatformTenant } from '@/api/system/tenant'
 
 defineOptions({ name: 'JobForm' })
 
+const tenantEnabled = import.meta.env.VITE_APP_TENANT_ENABLE === 'true'
 const platform = ref(false)
 const handlers = ref<string[]>([])
 

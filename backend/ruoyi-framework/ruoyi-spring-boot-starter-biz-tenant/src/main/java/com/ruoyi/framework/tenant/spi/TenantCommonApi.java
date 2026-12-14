@@ -35,4 +35,13 @@ public interface TenantCommonApi {
      */
     boolean isSystemTenant(Long id);
 
+    /**
+     * 单租户启动时解析唯一系统租户，不接受请求头指定的编号。
+     *
+     * @return 唯一有效系统租户的正编号
+     * @throws IllegalStateException 现有数据库不符合单租户条件
+     * @since 1.0.0
+     */
+    Long requireSingleTenantId();
+
 }

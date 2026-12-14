@@ -19,8 +19,8 @@
           <el-image
             v-if="isImage(attachment)"
             class="h-44px w-44px shrink-0 rounded-4px border border-[var(--el-border-color)]"
-            :src="attachment"
-            :preview-src-list="[attachment]"
+            :src="displayUrl(attachment)"
+            :preview-src-list="[displayUrl(attachment)]"
             fit="cover"
             preview-teleported
           />
@@ -32,6 +32,9 @@
           <el-link
             class="min-w-0 flex-1 justify-start"
             :href="attachment"
+            @click="
+              downloadTenantFile($event, { url: attachment, name: getFileNameFromUrl(attachment) })
+            "
             underline="never"
             target="_blank"
             type="primary"
@@ -45,8 +48,8 @@
       <span class="text-12px text-[var(--el-text-color-secondary)]">签名</span>
       <el-image
         class="h-32px w-72px rounded-4px border border-[var(--el-border-color)] bg-white"
-        :src="signPicUrl"
-        :preview-src-list="[signPicUrl]"
+        :src="displayUrl(signPicUrl)"
+        :preview-src-list="[displayUrl(signPicUrl)]"
         fit="contain"
         preview-teleported
       />
@@ -56,11 +59,12 @@
 </template>
 
 <script lang="ts" setup>
+import { downloadTenantFile, useTenantFile } from '@/hooks/web/useTenantFile'
 import { getFileNameFromUrl, isImage } from '@/utils/file'
 
 defineOptions({ name: 'BpmTaskEvidenceCell' })
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /**
      * 附件。
@@ -85,4 +89,9 @@ withDefaults(
     attachments: () => []
   }
 )
+
+const displayUrl = useTenantFile(() => [
+  ...props.attachments.filter((url) => isImage(url)),
+  props.signPicUrl
+])
 </script>

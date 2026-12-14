@@ -1,5 +1,7 @@
 package com.ruoyi.workflow.engine;
 
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
+import com.ruoyi.framework.tenant.core.util.TenantUtils;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.resource.ResourceUtil;
 import cn.hutool.core.util.ObjUtil;
@@ -402,6 +404,24 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
     }
 
     // ========== 审批超时自动跳转相关（模型保存 → 部署 → 定时器 → BpmTaskEventListener#timerFired） ==========
+
+    /**
+     * 定时器由无请求上下文的调度线程触发，执行时按任务租户加载模型，结束后恢复线程身份。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void executeTimerWithoutRequestTenant() {
+        String instance = TenantUtils.execute(17L, () -> {
+            String id = deployAndStartTimeoutJumpModel("approve-b1", "approve-b2", 200);
+            approveTask(getRunningTask(id));
+            return id;
+        });
+        assertNull(TenantContextHolder.getTenantId());
+        executeTimerJob(instance);
+        assertNull(TenantContextHolder.getTenantId());
+        TenantUtils.execute(17L, () -> assertEquals("approve-b2", getRunningTask(instance).getTaskDefinitionKey()));
+    }
 
     /**
      * 核对 getVariable 在 sameConditionBranch 场景下的返回值。

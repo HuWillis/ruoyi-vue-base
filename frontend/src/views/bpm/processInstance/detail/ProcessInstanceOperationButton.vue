@@ -78,8 +78,8 @@
             <el-image
               class="w-90px h-40px ml-5px"
               v-if="approveReasonForm.signPicUrl"
-              :src="approveReasonForm.signPicUrl"
-              :preview-src-list="[approveReasonForm.signPicUrl]"
+              :src="displaySignature(approveReasonForm.signPicUrl)"
+              :preview-src-list="[displaySignature(approveReasonForm.signPicUrl)]"
             />
           </el-form-item>
           <el-form-item>
@@ -575,6 +575,7 @@
 </template>
 <script lang="ts" setup>
 import { getCurrentUserId } from '@/utils/auth'
+import { useTenantFile } from '@/hooks/web/useTenantFile'
 import { setConfAndFields2 } from '@/utils/formCreate'
 import { useFormCreate } from '@/plugins/formCreate'
 import * as TaskApi from '@/api/bpm/task'
@@ -755,6 +756,8 @@ const approveReasonForm = reactive({
   attachments: [] as string[],
   nextAssignees: {} as Record<string, number[]>
 })
+// 预览地址只供当前组件使用，审批时仍提交原始签名地址。
+const displaySignature = useTenantFile(() => [approveReasonForm.signPicUrl])
 const approveReasonRule = computed(() => {
   return {
     reason: [

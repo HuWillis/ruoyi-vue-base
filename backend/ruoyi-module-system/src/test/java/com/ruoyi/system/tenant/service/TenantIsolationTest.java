@@ -1,5 +1,10 @@
 package com.ruoyi.system.tenant.service;
 
+import org.springframework.test.util.ReflectionTestUtils;
+import com.ruoyi.framework.dict.spi.DictDataCommonApi;
+import com.ruoyi.framework.dict.core.DictFrameworkUtils;
+import com.ruoyi.framework.dict.spi.dto.DictDataRespDTO;
+import com.ruoyi.system.dict.service.DictDataApiImpl;
 import org.mybatis.spring.MyBatisSystemException;
 import org.springframework.context.annotation.Lazy;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
@@ -151,4 +156,32 @@ class TenantIsolationTest extends BaseDbUnitTest {
             assertTrue(TenantContextHolder.isIgnore());
         }));
     }
+
+    /**
+     * 同一线程连续处理两个租户的 Excel，导出标签及导入反查都应使用当前租户的字典。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void excelDictionaryFollowsTenant() {
+        DictDataCommonApi previous = (DictDataCommonApi) ReflectionTestUtils.getField(DictFrameworkUtils.class, "dictDataApi");
+        DictFrameworkUtils.init(new DictDataApiImpl() {
+            @Override
+            public List<DictDataRespDTO> getDictDataList(String type) {
+                String label = TenantContextHolder.getRequiredTenantId() == 11L ? "启用" : "生效";
+                return List.of(new DictDataRespDTO().setDictType(type).setValue("0").setLabel(label));
+            }
+        });
+        try {
+            TenantUtils.execute(11L, () -> assertEquals("启用", DictFrameworkUtils.parseDictDataLabel("status", "0")));
+            TenantUtils.execute(12L, () -> {
+                assertEquals("生效", DictFrameworkUtils.parseDictDataLabel("status", "0"));
+                assertEquals("0", DictFrameworkUtils.parseDictDataValue("status", "生效"));
+                assertNull(DictFrameworkUtils.parseDictDataValue("status", "启用"));
+            });
+        } finally {
+            DictFrameworkUtils.init(previous);
+        }
+    }
+
 }

@@ -184,7 +184,9 @@ export const removeLoginForm = () => {
  * @since 1.0.0
  */
 export const getTenantId = () => {
-  return wsCache.get(CACHE_KEY.TenantId)
+  return import.meta.env.VITE_APP_TENANT_ENABLE === 'true'
+    ? wsCache.get(CACHE_KEY.TenantId)
+    : undefined
 }
 
 /**
@@ -204,15 +206,21 @@ export const setTenantId = (tenantId: number) => {
  * @since 1.0.0
  */
 export const getVisitTenantId = () => {
-  return wsCache.get(CACHE_KEY.VisitTenantId)
+  return import.meta.env.VITE_APP_TENANT_ENABLE === 'true'
+    ? wsCache.get(CACHE_KEY.VisitTenantId)
+    : undefined
 }
 
 /**
  * 设置访问租户编号。
  *
- * @param visitTenantId - 访问的租户编号
+ * @param visitTenantId - 访问的租户编号，清空时移除代访身份
  * @since 1.0.0
  */
-export const setVisitTenantId = (visitTenantId: number) => {
-  wsCache.set(CACHE_KEY.VisitTenantId, visitTenantId)
+export const setVisitTenantId = (visitTenantId?: number) => {
+  if (visitTenantId == null) {
+    wsCache.delete(CACHE_KEY.VisitTenantId)
+  } else {
+    wsCache.set(CACHE_KEY.VisitTenantId, visitTenantId)
+  }
 }

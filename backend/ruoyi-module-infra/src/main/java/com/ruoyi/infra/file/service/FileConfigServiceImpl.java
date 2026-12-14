@@ -1,5 +1,8 @@
 package com.ruoyi.infra.file.service;
 
+import com.ruoyi.infra.file.mapper.FileMapper;
+import com.ruoyi.infra.file.model.entity.FileDO;
+import com.ruoyi.common.util.http.HttpUtils;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
@@ -62,6 +65,14 @@ public class FileConfigServiceImpl implements FileConfigService {
      */
     @Resource
     private FileClientFactory fileClientFactory;
+
+    /**
+     * 登记测试文件，供下载鉴权和后续删除使用。
+     *
+     * @since 1.0.0
+     */
+    @Resource
+    private FileMapper fileMapper;
 
     /**
      * 文件配置数据访问接口。
@@ -225,12 +236,26 @@ public class FileConfigServiceImpl implements FileConfigService {
      */
     @Override
     public String testFileConfig(Long id) throws Exception {
-        validateFileConfigExists(id);
-        // 上传文件
+        // 与正常上传共用配置解析，仅接受本租户配置或匹配编号的平台主存储。
+        FileClient client = getFileClient(id);
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
         Long tenantId = TenantContextHolder.getTenantId();
         String prefix = tenantId == null ? "" : "tenant/" + tenantId + "/";
-        return getFileClient(id).upload(content, prefix + "public" + StrUtil.SLASH + IdUtil.fastSimpleUUID() + ".jpg", "image/jpeg");
+        String name = IdUtil.fastSimpleUUID() + ".jpg";
+        String path = prefix + "public" + StrUtil.SLASH + name;
+        String url = client.upload(content, path, "image/jpeg");
+        try {
+            fileMapper.insert(new FileDO().setConfigId(id).setName(name).setPath(path)
+                    .setUrl(HttpUtils.removeUrlQuery(url)).setType("image/jpeg").setSize((long) content.length));
+        } catch (RuntimeException failure) {
+            try {
+                client.delete(path);
+            } catch (Exception cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+            throw failure;
+        }
+        return url;
     }
 
     /**

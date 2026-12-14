@@ -114,7 +114,7 @@ export const updateFile = (data: any, onUploadProgress?: Function) => {
 export const tenantFilePath = (url: string): string => {
   if (!url || !URL.canParse(url, location.origin)) return ''
   const { pathname } = new URL(url, location.origin)
-  return pathname.match(/\/admin-api(\/infra\/file\/\d+\/get\/tenant\/[1-9]\d*\/.+)$/)?.[1] ?? ''
+  return pathname.match(/\/admin-api(\/infra\/file\/\d+\/get\/.+)$/)?.[1] ?? ''
 }
 
 /**
