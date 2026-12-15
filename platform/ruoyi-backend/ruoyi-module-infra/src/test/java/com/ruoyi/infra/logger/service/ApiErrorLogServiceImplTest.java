@@ -67,7 +67,10 @@ public class ApiErrorLogServiceImplTest extends BaseDbUnitTest {
             o.setExceptionTime(buildTime(2021, 3, 13));
             o.setProcessStatus(ApiErrorLogProcessStatusEnum.INIT.getStatus());
         });
+        apiErrorLogDO.setTraceId("4bf92f3577b34da6a3ce929d0e0e4736");
         apiErrorLogMapper.insert(apiErrorLogDO);
+        // 同一操作发生在另一条链路时不得混入。
+        apiErrorLogMapper.insert(cloneIgnoreId(apiErrorLogDO, o -> o.setTraceId("9bf92f3577b34da6a3ce929d0e0e4736")));
         // 测试 userId 不匹配
         apiErrorLogMapper.insert(cloneIgnoreId(apiErrorLogDO, o -> o.setUserId(3344L)));
         // 测试 userType 不匹配
@@ -81,6 +84,7 @@ public class ApiErrorLogServiceImplTest extends BaseDbUnitTest {
         // 测试 progressStatus 不匹配
         apiErrorLogMapper.insert(cloneIgnoreId(apiErrorLogDO, logDO -> logDO.setProcessStatus(ApiErrorLogProcessStatusEnum.DONE.getStatus())));
         ApiErrorLogPageReqVO reqVO = new ApiErrorLogPageReqVO();
+        reqVO.setTraceId("4bf92f3577b34da6a3ce929d0e0e4736");
         reqVO.setUserId(2233L);
         reqVO.setUserType(UserTypeEnum.ADMIN.getValue());
         reqVO.setApplicationName("ruoyi-test");

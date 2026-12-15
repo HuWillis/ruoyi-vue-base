@@ -2,11 +2,13 @@ package com.ruoyi.framework.tracer.core.aop;
 
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
-import com.ruoyi.framework.tracer.core.annotation.BizTrace;
+import com.ruoyi.common.util.monitor.TracerUtils;
 import com.ruoyi.common.util.spring.SpringExpressionUtils;
+import com.ruoyi.framework.tracer.core.annotation.BizTrace;
 import com.ruoyi.framework.tracer.core.util.TracerFrameworkUtils;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.Tracer;
+import io.opentelemetry.context.Context;
 import io.opentelemetry.context.Scope;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -59,7 +61,7 @@ public class BizTraceAspect {
         Span span = tracer.spanBuilder(operationName)
                 .setAttribute("component", "biz")
                 .startSpan();
-        try (Scope ignored = span.makeCurrent()) {
+        try (Scope ignored = TracerUtils.makeCurrent(Context.current().with(span))) {
             // 执行原有方法
             return joinPoint.proceed();
         } catch (Throwable throwable) {

@@ -1,11 +1,18 @@
 package com.ruoyi.framework.mq.redis.core;
 
 import com.ruoyi.common.util.json.JsonUtils;
+import com.ruoyi.common.util.monitor.TracerUtils;
 import com.ruoyi.framework.mq.redis.core.interceptor.RedisMessageInterceptor;
 import com.ruoyi.framework.mq.redis.core.message.AbstractRedisMessage;
 import com.ruoyi.framework.mq.redis.core.pubsub.AbstractRedisChannelMessage;
 import com.ruoyi.framework.mq.redis.core.stream.AbstractRedisStreamMessage;
-import lombok.AllArgsConstructor;
+import io.opentelemetry.api.trace.SpanKind;
+import io.opentelemetry.api.trace.Tracer;
+import io.opentelemetry.api.trace.propagation.W3CTraceContextPropagator;
+import io.opentelemetry.context.Context;
+import io.opentelemetry.context.Scope;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.Getter;
 import org.springframework.data.redis.connection.stream.RecordId;
 import org.springframework.data.redis.connection.stream.StreamRecords;
@@ -20,7 +27,7 @@ import java.util.List;
  * @author HuWillis
  * @since 1.0.0
  */
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class RedisMQTemplate {
 
     /**
@@ -30,6 +37,27 @@ public class RedisMQTemplate {
      */
     @Getter
     private final RedisTemplate<String, ?> redisTemplate;
+
+    /**
+     * 可选的消息追踪器，关闭追踪时不添加消息头。
+     *
+     * @since 1.0.0
+     */
+    @Setter
+    private Tracer tracer;
+
+    /**
+     * 从消息头恢复远端父节点，旧消息缺少头时独立起链，避免继承上次消费的编号。
+     *
+     * @param message 已反序列化的消息
+     * @return 消费结束时关闭的作用域
+     * @since 1.0.0
+     */
+    public Scope openConsumerScope(AbstractRedisMessage message) {
+        return TracerUtils.startSpan(tracer, "redis.consume", SpanKind.CONSUMER,
+                TracerUtils.extract(message::getHeader));
+    }
+
     /**
      * 拦截器数组。
      *
@@ -46,7 +74,7 @@ public class RedisMQTemplate {
      * @since 1.0.0
      */
     public <T extends AbstractRedisChannelMessage> void send(T message) {
-        try {
+        try (Scope ignored = TracerUtils.startSpan(tracer, "redis.send", SpanKind.PRODUCER, Context.current())) {
             sendMessageBefore(message);
             // 发送消息
             redisTemplate.convertAndSend(message.getChannel(), JsonUtils.toJsonString(message));
@@ -64,7 +92,7 @@ public class RedisMQTemplate {
      * @since 1.0.0
      */
     public <T extends AbstractRedisStreamMessage> RecordId send(T message) {
-        try {
+        try (Scope ignored = TracerUtils.startSpan(tracer, "redis.send", SpanKind.PRODUCER, Context.current())) {
             sendMessageBefore(message);
             // 发送消息
             return redisTemplate.opsForStream().add(StreamRecords.newRecord()
@@ -92,6 +120,12 @@ public class RedisMQTemplate {
      * @since 1.0.0
      */
     private void sendMessageBefore(AbstractRedisMessage message) {
+        if (tracer != null) {
+            // 同一消息对象重新发送时，不保留上次发送的链路头。
+            message.getHeaders().remove("traceparent");
+            message.getHeaders().remove("tracestate");
+            W3CTraceContextPropagator.getInstance().inject(Context.current(), message, AbstractRedisMessage::addHeader);
+        }
         // 正序
         interceptors.forEach(interceptor -> interceptor.sendMessageBefore(message));
     }

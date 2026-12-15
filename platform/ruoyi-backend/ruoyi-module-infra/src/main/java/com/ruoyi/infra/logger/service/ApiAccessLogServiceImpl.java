@@ -54,6 +54,7 @@ public class ApiAccessLogServiceImpl implements ApiAccessLogService {
             // 极端情况下，上下文中没有租户时，此时忽略租户上下文，避免插入失败！
             TenantUtils.executeIgnore(() -> apiAccessLogMapper.insert(apiAccessLog));
         }
+        log.debug("异步写入访问日志完成 resultCode={} durationMs={}", apiAccessLog.getResultCode(), apiAccessLog.getDuration());
     }
 
     /**

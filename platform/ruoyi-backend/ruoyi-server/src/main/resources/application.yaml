@@ -10,6 +10,19 @@ spring:
   application:
     # 应用标识供日志、监控和消息分组引用。
     name: ruoyi-server
+  task:
+    execution:
+      # 日志和通知使用独立的受管线程池，工作流仍使用自己的 applicationTaskExecutor。
+      thread-name-prefix: ruoyi-async-
+      pool:
+        # 限制排队任务和工作线程数量，可按实际负载通过 SPRING_TASK_EXECUTION_POOL_* 覆盖。
+        core-size: 8
+        max-size: 16
+        queue-capacity: 512
+      shutdown:
+        # 停机时给已提交的日志写入和通知任务留出收尾时间。
+        await-termination: true
+        await-termination-period: 30s
   profiles:
     # SPRING_PROFILES_ACTIVE 未指定时加载 local，部署环境应显式选择对应配置。
     active: "${SPRING_PROFILES_ACTIVE:local}"
@@ -275,8 +288,14 @@ management:
       show-details: never
 logging:
   file:
-    # 文件日志的写入位置，滚动和保留策略见 logback-spring.xml。
+    # 完整日志的活动文件。容器内通过 LOG_FILE 定位到挂载目录，错误日志和保留策略见 logback-spring.xml。
     name: "${LOG_FILE:./logs/ruoyi-server.log}"
+  structured:
+    json:
+      # 仅在启用 JSON 输出时追加来源，便于跨服务和跨实例筛选。链路字段由 MDC 提供。
+      add:
+        serviceName: "${spring.application.name}"
+        instance: "${HOSTNAME:local}"
 # 第三方登录使用 Redis 缓存授权状态，按前缀区分缓存并设置过期时间。
 justauth:
   enabled: true

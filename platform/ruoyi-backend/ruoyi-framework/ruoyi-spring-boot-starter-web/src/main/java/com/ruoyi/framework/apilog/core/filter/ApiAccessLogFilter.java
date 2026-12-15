@@ -136,9 +136,15 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
             if (!enable) {
                 return;
             }
+            // 仅记录处理方法和结果，不把路径中的动态值、查询参数或请求体带入链路摘要。
+            HandlerMethod handler = (HandlerMethod) request.getAttribute(ATTRIBUTE_HANDLER_METHOD);
+            String operation = handler == null ? "unmapped"
+                    : handler.getBeanType().getSimpleName() + "." + handler.getMethod().getName();
+            log.info("HTTP 入站 method={} operation={} resultCode={} durationMs={}",
+                    request.getMethod(), operation, accessLog.getResultCode(), accessLog.getDuration());
             apiAccessLogApi.createApiAccessLogAsync(accessLog);
         } catch (Throwable th) {
-            log.error("[createApiAccessLog][url({}) log({}) 发生异常]", request.getRequestURI(), toJsonString(accessLog), th);
+            log.error("生成访问日志失败 method={}", request.getMethod(), th);
         }
     }
 

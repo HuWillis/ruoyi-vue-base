@@ -1,39 +1,99 @@
-<!-- 日志输出与归档配置。 @since 1.0.0 -->
-<configuration>
-    <property name="CONSOLE_LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %highlight(%-5level) %cyan(%logger{50}:%L) - %msg%n"/>
-    <property name="FILE_LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50}:%L - %msg%n"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 后端日志配置 @since 1.0.0 -->
+<configuration scan="false">
+    <springProperty scope="context" name="serviceName" source="spring.application.name" defaultValue="ruoyi-server"/>
 
-    <!-- 控制台输出带高亮的日志，便于开发环境排查。 -->
-    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
-            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
-        </encoder>
-    </appender>
+    <!-- 日志格式，traceId 标识链路，spanId 标识调用 -->
+    <property name="LOG_CONTEXT"
+              value="%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} [${serviceName}] [${HOSTNAME:-local}] [%thread] [traceId=%X{traceId:--} spanId=%X{spanId:--}]"/>
+    <property name="FILE_PATTERN" value="${LOG_CONTEXT} %-5level %logger{50} - %msg%n%ex{full}"/>
 
-    <!-- 按日期和大小滚动文件，每个文件最多 10 MB，保留 30 天。 -->
-    <appender name="FILE"  class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
-            <pattern>${FILE_LOG_PATTERN}</pattern>
-        </encoder>
-        <file>${LOG_FILE}</file>
-        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${LOG_FILE}.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
-            <maxHistory>30</maxHistory>
-            <maxFileSize>10MB</maxFileSize>
-        </rollingPolicy>
-    </appender>
-    <!-- 异步写入文件，队列容量为 512 条。阈值为 0 时不按剩余容量丢弃低级别日志。 -->
-    <appender name="ASYNC" class="ch.qos.logback.classic.AsyncAppender">
-        <discardingThreshold>0</discardingThreshold>
-        <queueSize>512</queueSize>
-        <appender-ref ref="FILE"/>
-    </appender>
+    <!-- 控制台默认输出文本，设置 LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash 后输出 JSON -->
+    <conversionRule conversionWord="clr" class="org.springframework.boot.logging.logback.ColorConverter"/>
+    <condition class="ch.qos.logback.core.boolex.ExpressionPropertyCondition">
+        <expression>isNull("CONSOLE_LOG_STRUCTURED_FORMAT") || propertyEquals("CONSOLE_LOG_STRUCTURED_FORMAT", "")</expression>
+    </condition>
+    <if>
+        <then>
+            <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+                <encoder>
+                    <charset>UTF-8</charset>
+                    <pattern>${LOG_CONTEXT} %clr(%-5level) %clr(%logger{50}){cyan} - %msg%n%ex{full}</pattern>
+                </encoder>
+            </appender>
+        </then>
+        <else>
+            <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+                <encoder class="org.springframework.boot.logging.logback.StructuredLogEncoder">
+                    <format>${CONSOLE_LOG_STRUCTURED_FORMAT}</format>
+                    <charset>UTF-8</charset>
+                </encoder>
+            </appender>
+        </else>
+    </if>
 
+    <!-- LOG_FILE_ENABLED=false 时仅输出到控制台 -->
+    <condition class="ch.qos.logback.core.boolex.PropertyEqualityCondition">
+        <key>LOG_FILE_ENABLED</key>
+        <value>false</value>
+    </condition>
+    <if>
+        <then>
+            <root level="INFO">
+                <appender-ref ref="STDOUT"/>
+            </root>
+        </then>
+        <else>
+            <!-- 完整日志按日期和大小滚动压缩 -->
+            <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                <file>${LOG_FILE}</file>
+                <encoder>
+                    <charset>UTF-8</charset>
+                    <pattern>${FILE_PATTERN}</pattern>
+                </encoder>
+                <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                    <fileNamePattern>${LOG_FILE}.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+                    <maxFileSize>${LOG_MAX_FILE_SIZE:-50MB}</maxFileSize>
+                    <maxHistory>${LOG_MAX_HISTORY:-30}</maxHistory>
+                    <totalSizeCap>${LOG_TOTAL_SIZE_CAP:-2GB}</totalSizeCap>
+                    <cleanHistoryOnStart>true</cleanHistoryOnStart>
+                </rollingPolicy>
+            </appender>
 
-    <!-- 根日志级别及实际启用的输出目标。 -->
-    <root level="INFO">
-        <appender-ref ref="STDOUT"/>
-        <appender-ref ref="ASYNC"/>
-    </root>
+            <!-- 异步写入完整日志，队列满时等待 -->
+            <appender name="ASYNC_FILE" class="ch.qos.logback.classic.AsyncAppender">
+                <queueSize>512</queueSize>
+                <discardingThreshold>0</discardingThreshold>
+                <neverBlock>false</neverBlock>
+                <maxFlushTime>5000</maxFlushTime>
+                <appender-ref ref="FILE"/>
+            </appender>
 
+            <!-- ERROR 日志同步写入独立文件 -->
+            <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+                    <level>ERROR</level>
+                </filter>
+                <file>${LOG_ERROR_FILE:-./logs/ruoyi-error.log}</file>
+                <encoder>
+                    <charset>UTF-8</charset>
+                    <pattern>${FILE_PATTERN}</pattern>
+                </encoder>
+                <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                    <fileNamePattern>${LOG_ERROR_FILE:-./logs/ruoyi-error.log}.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+                    <maxFileSize>${LOG_ERROR_MAX_FILE_SIZE:-10MB}</maxFileSize>
+                    <maxHistory>${LOG_MAX_HISTORY:-30}</maxHistory>
+                    <totalSizeCap>${LOG_ERROR_TOTAL_SIZE_CAP:-256MB}</totalSizeCap>
+                    <cleanHistoryOnStart>true</cleanHistoryOnStart>
+                </rollingPolicy>
+            </appender>
+
+            <!-- 根日志级别默认 INFO，可用 LOGGING_LEVEL_ROOT 调整 -->
+            <root level="INFO">
+                <appender-ref ref="STDOUT"/>
+                <appender-ref ref="ASYNC_FILE"/>
+                <appender-ref ref="ERROR_FILE"/>
+            </root>
+        </else>
+    </if>
 </configuration>

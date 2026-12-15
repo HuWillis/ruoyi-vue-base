@@ -6,6 +6,7 @@ import com.ruoyi.framework.mq.redis.core.RedisMQTemplate;
 import com.ruoyi.framework.mq.redis.core.interceptor.RedisMessageInterceptor;
 import com.ruoyi.framework.mq.redis.core.message.AbstractRedisMessage;
 import lombok.Getter;
+import io.opentelemetry.context.Scope;
 import lombok.Setter;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Value;
@@ -88,19 +89,15 @@ public abstract class AbstractRedisStreamMessageListener<T extends AbstractRedis
     public void onMessage(ObjectRecord<String, String> message) {
         // 消费消息
         T messageObj = JsonUtils.parseObject(message.getValue(), messageType);
-        try {
-            consumeMessageBefore(messageObj);
-            // 消费消息
-            this.onMessage(messageObj);
-            // ack 消息消费完成
-            redisMQTemplate.getRedisTemplate().opsForStream().acknowledge(group, message);
-            // 需要额外考虑以下几个点：
-            // 1. 处理异常的情况
-            // 2. 发送日志；以及事务的结合
-            // 3. 消费日志；以及通用的幂等性
-            // 4. 消费失败的重试，https://zhuanlan.zhihu.com/p/60501638
-        } finally {
-            consumeMessageAfter(messageObj);
+        try (Scope ignored = redisMQTemplate.openConsumerScope(messageObj)) {
+            try {
+                consumeMessageBefore(messageObj);
+                this.onMessage(messageObj);
+                // 只有业务消费成功才确认，失败仍由原有 pending 机制处理。
+                redisMQTemplate.getRedisTemplate().opsForStream().acknowledge(group, message);
+            } finally {
+                consumeMessageAfter(messageObj);
+            }
         }
     }
 

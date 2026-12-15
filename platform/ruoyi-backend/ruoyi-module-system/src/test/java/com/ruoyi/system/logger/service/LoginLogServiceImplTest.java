@@ -58,7 +58,10 @@ public class LoginLogServiceImplTest extends BaseDbUnitTest {
             o.setResult(SUCCESS.getResult());
             o.setCreateTime(buildTime(2021, 3, 6));
         });
+        loginLogDO.setTraceId("4bf92f3577b34da6a3ce929d0e0e4736");
         loginLogMapper.insert(loginLogDO);
+        // 同一操作发生在另一条链路时不得混入。
+        loginLogMapper.insert(cloneIgnoreId(loginLogDO, o -> o.setTraceId("9bf92f3577b34da6a3ce929d0e0e4736")));
         // 测试 status 不匹配
         loginLogMapper.insert(cloneIgnoreId(loginLogDO, o -> o.setResult(CAPTCHA_CODE_ERROR.getResult())));
         // 测试 ip 不匹配
@@ -69,6 +72,7 @@ public class LoginLogServiceImplTest extends BaseDbUnitTest {
         loginLogMapper.insert(cloneIgnoreId(loginLogDO, o -> o.setCreateTime(buildTime(2021, 2, 6))));
         // 构造调用参数
         LoginLogPageReqVO reqVO = new LoginLogPageReqVO();
+        reqVO.setTraceId("4bf92f3577b34da6a3ce929d0e0e4736");
         reqVO.setUsername("wang");
         reqVO.setUserIp("192.168.199");
         reqVO.setStatus(true);

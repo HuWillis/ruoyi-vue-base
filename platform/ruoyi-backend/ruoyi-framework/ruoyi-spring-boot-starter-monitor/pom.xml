@@ -48,11 +48,10 @@
             <artifactId>opentelemetry-api</artifactId>
             <optional>true</optional>
         </dependency>
-        <!-- 采集并处理 OpenTelemetry 遥测数据。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
+        <!-- 未接入外部追踪器时提供本地 Span 和 W3C 链路编号，不默认启用远程上报。 @since 1.0.0 -->
         <dependency>
             <groupId>io.opentelemetry</groupId>
-            <artifactId>opentelemetry-sdk</artifactId>
-            <optional>true</optional>
+            <artifactId>opentelemetry-sdk-trace</artifactId>
         </dependency>
         <!-- 通过 OTLP 上报遥测数据。设为可选依赖，避免传递给下游模块。 @since 1.0.0 -->
         <dependency>

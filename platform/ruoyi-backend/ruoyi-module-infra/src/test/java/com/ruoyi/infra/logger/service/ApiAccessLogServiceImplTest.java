@@ -62,7 +62,10 @@ public class ApiAccessLogServiceImplTest extends BaseDbUnitTest {
             o.setDuration(1000);
             o.setResultCode(GlobalErrorCodeConstants.SUCCESS.getCode());
         });
+        apiAccessLogDO.setTraceId("4bf92f3577b34da6a3ce929d0e0e4736");
         apiAccessLogMapper.insert(apiAccessLogDO);
+        // 同一操作发生在另一条链路时不得混入。
+        apiAccessLogMapper.insert(cloneIgnoreId(apiAccessLogDO, o -> o.setTraceId("9bf92f3577b34da6a3ce929d0e0e4736")));
         // 测试 userId 不匹配
         apiAccessLogMapper.insert(cloneIgnoreId(apiAccessLogDO, o -> o.setUserId(3344L)));
         // 测试 userType 不匹配
@@ -78,6 +81,7 @@ public class ApiAccessLogServiceImplTest extends BaseDbUnitTest {
         // 测试 resultCode 不匹配
         apiAccessLogMapper.insert(cloneIgnoreId(apiAccessLogDO, o -> o.setResultCode(2)));
         ApiAccessLogPageReqVO reqVO = new ApiAccessLogPageReqVO();
+        reqVO.setTraceId("4bf92f3577b34da6a3ce929d0e0e4736");
         reqVO.setUserId(2233L);
         reqVO.setUserType(UserTypeEnum.ADMIN.getValue());
         reqVO.setApplicationName("ruoyi-test");

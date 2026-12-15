@@ -20,6 +20,14 @@ import static com.ruoyi.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MI
 public class ApiAccessLogPageReqVO extends PageParam {
 
     /**
+     * 可选的链路编号，完整匹配同一请求产生的日志。
+     *
+     * @since 1.0.0
+     */
+    @Schema(description = "链路编号，精确匹配", example = "4bf92f3577b34da6a3ce929d0e0e4736")
+    private String traceId;
+
+    /**
      * 用户编号。
      *
      * @since 1.0.0

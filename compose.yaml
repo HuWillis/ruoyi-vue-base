@@ -45,6 +45,20 @@ services:
   # 应用在容器内使用服务名和内部端口，宿主机仍通过回环地址访问。
   backend:
     profiles: [app]
+    # 为应用退出、异步任务收尾和日志刷盘留出时间。
+    stop_grace_period: 60s
+    # 控制台日志仅用于近期排查，由 Docker 轮转压缩。容器重建后从宿主机目录查询历史。
+    logging:
+      driver: local
+      options:
+        max-size: "20m"
+        max-file: "5"
+        compress: "true"
+    # 单实例独占日志目录。可用 BACKEND_LOG_DIR 指定宿主机上的其他可写目录。
+    volumes:
+      - type: bind
+        source: ${BACKEND_LOG_DIR:-./logs/backend}
+        target: /app/logs
     build:
       context: .
       dockerfile: delivery/ruoyi-deploy/docker/backend.Dockerfile
@@ -60,6 +74,22 @@ services:
       RUOYI_SNOWFLAKE_WORKER_ID: ${RUOYI_SNOWFLAKE_WORKER_ID:-0}
       RUOYI_SNOWFLAKE_DATACENTER_ID: ${RUOYI_SNOWFLAKE_DATACENTER_ID:-0}
       TZ: Asia/Shanghai
+      # 禁用启动横幅和终端颜色，避免干扰日志采集。留空的键只在环境或 .env 显式设置时传入。
+      SPRING_MAIN_BANNER_MODE: "off"
+      SPRING_OUTPUT_ANSI_ENABLED: never
+      LOGGING_STRUCTURED_FORMAT_CONSOLE:
+      LOGGING_LEVEL_ROOT:
+      LOGGING_LEVEL_COM_RUOYI_FRAMEWORK_TRACER_CORE:
+      LOGGING_LEVEL_COM_RUOYI_INFRA_LOGGER_SERVICE:
+      # 应用路径固定在挂载目录内。开关及归档默认值见 logback-spring.xml。
+      LOG_FILE: /app/logs/ruoyi-server.log
+      LOG_ERROR_FILE: /app/logs/ruoyi-error.log
+      LOG_FILE_ENABLED:
+      LOG_MAX_FILE_SIZE:
+      LOG_MAX_HISTORY:
+      LOG_TOTAL_SIZE_CAP:
+      LOG_ERROR_MAX_FILE_SIZE:
+      LOG_ERROR_TOTAL_SIZE_CAP:
       MYBATIS_PLUS_ENCRYPTOR_PASSWORD: ${MYBATIS_PLUS_ENCRYPTOR_PASSWORD:-}
       DB_URL: "jdbc:mysql://mysql:3306/${DB_NAME}?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai"
       DB_NAME: ${DB_NAME}

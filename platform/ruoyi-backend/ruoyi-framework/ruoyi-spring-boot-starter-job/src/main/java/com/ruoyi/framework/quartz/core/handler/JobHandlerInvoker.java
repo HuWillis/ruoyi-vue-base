@@ -1,11 +1,16 @@
 package com.ruoyi.framework.quartz.core.handler;
 
-import com.ruoyi.framework.quartz.core.service.JobExecutionScope;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.thread.ThreadUtil;
+import com.ruoyi.common.util.monitor.TracerUtils;
 import com.ruoyi.framework.quartz.core.enums.JobDataKeyEnum;
+import com.ruoyi.framework.quartz.core.service.JobExecutionScope;
 import com.ruoyi.framework.quartz.core.service.JobLogFrameworkService;
+import io.opentelemetry.api.trace.SpanKind;
+import io.opentelemetry.api.trace.Tracer;
+import io.opentelemetry.context.Context;
+import io.opentelemetry.context.Scope;
 import lombok.extern.slf4j.Slf4j;
 import org.quartz.DisallowConcurrentExecution;
 import org.quartz.JobExecutionContext;
@@ -53,11 +58,14 @@ public class JobHandlerInvoker extends QuartzJobBean {
      */
     @Override
     protected void executeInternal(JobExecutionContext executionContext) throws JobExecutionException {
-        JobExecutionScope scope = applicationContext.getBeanProvider(JobExecutionScope.class).getIfAvailable();
-        if (scope == null) {
-            executeOnce(executionContext);
-        } else {
-            scope.execute(executionContext, () -> executeOnce(executionContext));
+        Tracer tracer = applicationContext.getBeanProvider(Tracer.class).getIfAvailable();
+        try (Scope ignored = TracerUtils.startSpan(tracer, "quartz.execute", SpanKind.INTERNAL, Context.current())) {
+            JobExecutionScope scope = applicationContext.getBeanProvider(JobExecutionScope.class).getIfAvailable();
+            if (scope == null) {
+                executeOnce(executionContext);
+            } else {
+                scope.execute(executionContext, () -> executeOnce(executionContext));
+            }
         }
     }
 

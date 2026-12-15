@@ -26,6 +26,7 @@ public interface OperateLogMapper extends BaseMapperX<OperateLogDO> {
      */
     default PageResult<OperateLogDO> selectPage(OperateLogPageReqVO pageReqDTO) {
         return selectPage(pageReqDTO, new LambdaQueryWrapperX<OperateLogDO>()
+                .eqIfPresent(OperateLogDO::getTraceId, pageReqDTO.getTraceId())
                 .eqIfPresent(OperateLogDO::getUserId, pageReqDTO.getUserId())
                 .eqIfPresent(OperateLogDO::getBizId, pageReqDTO.getBizId())
                 .likeIfPresent(OperateLogDO::getType, pageReqDTO.getType())

@@ -74,7 +74,10 @@ public class OperateLogServiceImplTest extends BaseDbUnitTest {
             o.setAction("修改编号为 1 的用户信息");
             o.setCreateTime(buildTime(2021, 3, 6));
         });
+        operateLogDO.setTraceId("4bf92f3577b34da6a3ce929d0e0e4736");
         operateLogMapper.insert(operateLogDO);
+        // 同一操作发生在另一条链路时不得混入。
+        operateLogMapper.insert(cloneIgnoreId(operateLogDO, o -> o.setTraceId("9bf92f3577b34da6a3ce929d0e0e4736")));
         // 测试 userId 不匹配
         operateLogMapper.insert(cloneIgnoreId(operateLogDO, o -> o.setUserId(1024L)));
         // 测试 bizId 不匹配
@@ -90,6 +93,7 @@ public class OperateLogServiceImplTest extends BaseDbUnitTest {
 
         // 构造调用参数
         OperateLogPageReqVO reqVO = new OperateLogPageReqVO();
+        reqVO.setTraceId("4bf92f3577b34da6a3ce929d0e0e4736");
         reqVO.setUserId(2048L);
         reqVO.setBizId(999L);
         reqVO.setType("订");

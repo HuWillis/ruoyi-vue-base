@@ -10,6 +10,15 @@
       :inline="true"
       label-width="68px"
     >
+      <el-form-item label="链路编号" prop="traceId">
+        <el-input
+          v-model.trim="queryParams.traceId"
+          placeholder="请输入完整 traceId"
+          clearable
+          @keyup.enter="handleQuery"
+          class="!w-320px"
+        />
+      </el-form-item>
       <el-form-item label="操作人" prop="userId">
         <el-select
           v-model="queryParams.userId"
@@ -93,6 +102,7 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="日志编号" align="center" prop="id" width="100" />
+      <el-table-column label="链路编号" prop="traceId" width="290" />
       <el-table-column label="操作人" align="center" prop="userName" width="120" />
       <el-table-column label="操作模块" align="center" prop="type" width="120" />
       <el-table-column label="操作名" align="center" prop="subType" width="160" />
@@ -174,6 +184,7 @@ const list = ref<OperateLogApi.OperateLogVO[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
+  traceId: undefined,
   userId: undefined,
   type: undefined,
   subType: undefined,

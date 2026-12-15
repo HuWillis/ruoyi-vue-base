@@ -24,7 +24,7 @@ export interface LoginLogVO {
    *
    * @since 1.0.0
    */
-  traceId: number
+  traceId: string
   /**
    * 用户编号。
    *

@@ -5,6 +5,7 @@ import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.framework.mq.redis.core.RedisMQTemplate;
 import com.ruoyi.framework.mq.redis.core.interceptor.RedisMessageInterceptor;
 import com.ruoyi.framework.mq.redis.core.message.AbstractRedisMessage;
+import io.opentelemetry.context.Scope;
 import lombok.Setter;
 import lombok.SneakyThrows;
 import org.springframework.data.redis.connection.Message;
@@ -71,12 +72,13 @@ public abstract class AbstractRedisChannelMessageListener<T extends AbstractRedi
     @Override
     public final void onMessage(Message message, byte[] bytes) {
         T messageObj = JsonUtils.parseObject(message.getBody(), messageType);
-        try {
-            consumeMessageBefore(messageObj);
-            // 消费消息
-            this.onMessage(messageObj);
-        } finally {
-            consumeMessageAfter(messageObj);
+        try (Scope ignored = redisMQTemplate.openConsumerScope(messageObj)) {
+            try {
+                consumeMessageBefore(messageObj);
+                this.onMessage(messageObj);
+            } finally {
+                consumeMessageAfter(messageObj);
+            }
         }
     }
 

@@ -1,5 +1,5 @@
 /**
- * 使用 SkyWalking 组件，作为链路追踪、日志中心。
+ * 基于 OpenTelemetry 传递链路上下文，将追踪编号和节点编号写入日志 MDC。
  *
  * @author HuWillis
  * @since 1.0.0

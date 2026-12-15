@@ -26,6 +26,7 @@ public interface LoginLogMapper extends BaseMapperX<LoginLogDO> {
      */
     default PageResult<LoginLogDO> selectPage(LoginLogPageReqVO reqVO) {
         LambdaQueryWrapperX<LoginLogDO> query = new LambdaQueryWrapperX<LoginLogDO>()
+                .eqIfPresent(LoginLogDO::getTraceId, reqVO.getTraceId())
                 .likeIfPresent(LoginLogDO::getUserIp, reqVO.getUserIp())
                 .likeIfPresent(LoginLogDO::getUsername, reqVO.getUsername())
                 .betweenIfPresent(LoginLogDO::getCreateTime, reqVO.getCreateTime());
