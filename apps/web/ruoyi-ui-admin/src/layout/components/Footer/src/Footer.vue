@@ -11,13 +11,14 @@ const prefixCls = getPrefixCls('footer')
 const appStore = useAppStore()
 
 const title = computed(() => appStore.getTitle)
+const year = new Date().getFullYear()
 </script>
 
 <template>
-  <div
+  <footer
     :class="prefixCls"
-    class="h-[var(--app-footer-height)] bg-[var(--app-content-bg-color)] text-center leading-[var(--app-footer-height)] text-[var(--el-text-color-placeholder)] overflow-hidden"
+    class="h-[var(--app-footer-height)] bg-[var(--app-content-bg-color)] truncate text-center text-12px leading-[var(--app-footer-height)] text-[var(--el-text-color-regular)]"
   >
-    Copyright ©2021-present {{ title }}
-  </div>
+    © {{ year }} {{ title }}
+  </footer>
 </template>
