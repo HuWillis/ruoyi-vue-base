@@ -6,10 +6,10 @@ services:
   mysql:
     image: ${MYSQL_IMAGE:-mysql:8.0}
     environment:
-      MYSQL_DATABASE: ${DB_NAME:?Run scripts/init-local.py first}
-      MYSQL_USER: ${DB_USERNAME:?Run scripts/init-local.py first}
-      MYSQL_PASSWORD: ${DB_PASSWORD:?Run scripts/init-local.py first}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run scripts/init-local.py first}
+      MYSQL_DATABASE: ${DB_NAME:?Run delivery/ruoyi-deploy/scripts/init-local.py first}
+      MYSQL_USER: ${DB_USERNAME:?Run delivery/ruoyi-deploy/scripts/init-local.py first}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Run delivery/ruoyi-deploy/scripts/init-local.py first}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run delivery/ruoyi-deploy/scripts/init-local.py first}
     # 将容器内数据库端口映射到宿主机，后端连接使用宿主机端口。
     ports:
       - '127.0.0.1:13326:3306'
@@ -28,7 +28,7 @@ services:
   redis:
     image: ${REDIS_IMAGE:-redis:7.4-alpine}
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run scripts/init-local.py first}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run delivery/ruoyi-deploy/scripts/init-local.py first}
     # 将缓存服务映射到宿主机，客户端需使用对应的映射端口。
     ports:
       - '127.0.0.1:16389:6379'
@@ -47,7 +47,7 @@ services:
     profiles: [app]
     build:
       context: .
-      dockerfile: docker/backend.Dockerfile
+      dockerfile: delivery/ruoyi-deploy/docker/backend.Dockerfile
     depends_on:
       mysql:
         condition: service_healthy
@@ -85,7 +85,7 @@ services:
     profiles: [app]
     build:
       context: .
-      dockerfile: docker/frontend.Dockerfile
+      dockerfile: delivery/ruoyi-deploy/docker/frontend.Dockerfile
       args:
         VITE_APP_CAPTCHA_ENABLE: ${CAPTCHA_ENABLE:-false}
         VITE_APP_TENANT_ENABLE: ${RUOYI_TENANT_ENABLE:-true}

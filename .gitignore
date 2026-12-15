@@ -10,6 +10,16 @@
 .DS_Store
 **/*.iml
 **/*.tsbuildinfo
-!frontend/.env
+apps/*/*/.env.*
+apps/*/*/.pnpm-store/
+!apps/web/ruoyi-ui-admin/.env
+!apps/web/ruoyi-ui-admin/.env.production
+apps/mobile/ruoyi-ui-app/unpackage/
+apps/mobile/ruoyi-ui-app/.hbuilderx/
+apps/mobile/ruoyi-ui-app/**/*.keystore
+apps/mobile/ruoyi-ui-app/**/*.jks
+apps/mobile/ruoyi-ui-app/**/*.p12
+apps/mobile/ruoyi-ui-app/**/*.mobileprovision
+apps/miniprogram/ruoyi-ui-mp-weixin/project.private.config.json
 **/__pycache__/
 *.pyc

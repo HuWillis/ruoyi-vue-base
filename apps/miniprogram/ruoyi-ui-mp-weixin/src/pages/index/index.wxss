@@ -1,0 +1,33 @@
+page {
+  padding: 36rpx;
+  color: #172943;
+  background: #f3f6fa;
+  font-size: 30rpx;
+  line-height: 1.6;
+}
+.identity {
+  display: flex;
+  flex-direction: column;
+  background: #156751;
+  border-radius: 32rpx;
+  padding: 46rpx 36rpx;
+  color: #fff;
+}
+.brand {
+  font-size: 48rpx;
+  font-weight: 600;
+}
+.details {
+  margin-top: 28rpx;
+  padding: 0 32rpx;
+  background: #fff;
+  border-radius: 28rpx;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: 28rpx 0;
+}
+.row + .row {
+  border-top: 1px solid #e1e9f4;
+}

@@ -1,0 +1,9 @@
+{
+  "pages": ["pages/index/index"],
+  "window": {
+    "navigationBarTitleText": "小程序信息",
+    "navigationBarBackgroundColor": "#f3f6fa",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f3f6fa"
+  }
+}

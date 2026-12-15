@@ -1,0 +1,12 @@
+<view class="identity">
+  <text class="brand">RuoYi Base</text>
+  <text>微信小程序</text>
+</view>
+<view wx:if="{{supported}}" class="details">
+  <view class="row"><text>基础库版本</text><text>{{sdkVersion}}</text></view>
+  <view class="row"><text>微信语言</text><text>{{language}}</text></view>
+  <view class="row"><text>窗口尺寸</text><text>{{viewport}}</text></view>
+</view>
+<view wx:else class="details">
+  <text class="row">当前微信版本不支持读取窗口信息，请更新微信后重试。</text>
+</view>

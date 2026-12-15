@@ -1,0 +1,11 @@
+{
+  "projectname": "ruoyi-ui-mp-weixin",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "dist/",
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "urlCheck": true
+  }
+}

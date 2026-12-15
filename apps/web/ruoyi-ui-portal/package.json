@@ -1,0 +1,40 @@
+{
+  "name": "@ruoyi/ui-portal",
+  "version": "1.0.0",
+  "description": "RuoYi Base Web 用户端",
+  "author": "HuWillis",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5174 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 4174 --strictPort",
+    "ts:check": "vue-tsc --noEmit",
+    "lint": "prettier --check src index.html package.json tsconfig.json vite.config.ts"
+  },
+  "dependencies": {
+    "vue": "3.5.41"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.0.8",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3",
+    "vite": "8.2.1",
+    "vue-tsc": "3.3.9"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "semi": false,
+    "singleQuote": true,
+    "trailingComma": "none"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HuWillis/ruoyi-vue-base.git",
+    "directory": "apps/web/ruoyi-ui-portal"
+  }
+}

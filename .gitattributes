@@ -1,2 +1,2 @@
 # Velocity templates must produce identical output on Windows and Linux.
-backend/ruoyi-module-infra/src/main/resources/codegen/**/*.vm text eol=lf
+platform/ruoyi-backend/ruoyi-module-infra/src/main/resources/codegen/**/*.vm text eol=lf

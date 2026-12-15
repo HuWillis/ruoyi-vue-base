@@ -1,0 +1,42 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      miniprogram-api-typings:
+        specifier: 5.3.2
+        version: 5.3.2
+      prettier:
+        specifier: 3.9.6
+        version: 3.9.6
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
+packages:
+
+  miniprogram-api-typings@5.3.2:
+    resolution: {integrity: sha512-U3fUqM3fD92R9s40KAIlrYIIm53N1FfgqwIm/5OuZ6y1FwgyzBp0BfNJwqzYIprxwh9KI48kfhVHpFL1pTMWsw==}
+
+  prettier@3.9.6:
+    resolution: {integrity: sha512-OpN0zzVdiaiAhxpuuj5efpIS4sY9j7bY6uR5mnj5yPzGkdkjNKSJeUThPb60Jw29QuAZgA4o+/iB49kFiaBX6g==}
+    engines: {node: '>=14'}
+    hasBin: true
+
+  typescript@6.0.3:
+    resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
+snapshots:
+
+  miniprogram-api-typings@5.3.2: {}
+
+  prettier@3.9.6: {}
+
+  typescript@6.0.3: {}

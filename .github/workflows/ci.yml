@@ -16,29 +16,60 @@ jobs:
         java: ['17', '21']
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/check-architecture.py
+      - run: python3 delivery/ruoyi-deploy/scripts/check-architecture.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
-      - run: mvn -B -ntp -f backend/pom.xml verify
+      - run: mvn -B -ntp -f platform/ruoyi-backend/pom.xml verify
   # 使用锁文件安装依赖，再检查生产构建、类型和代码风格。
   frontend:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend
+        working-directory: apps/web/ruoyi-ui-admin
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
-          package_json_file: frontend/package.json
+          package_json_file: apps/web/ruoyi-ui-admin/package.json
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
+          cache-dependency-path: apps/web/ruoyi-ui-admin/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm ts:check
+      - run: pnpm lint
+  # 分别检出单个客户端，防止跨端源码引用或依赖另一个工程的安装结果。
+  clients:
+    name: ${{ matrix.client }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        client:
+          - apps/web/ruoyi-ui-portal
+          - apps/web/ruoyi-ui-h5
+          - apps/mobile/ruoyi-ui-app
+          - apps/miniprogram/ruoyi-ui-mp-weixin
+    defaults:
+      run:
+        working-directory: ${{ matrix.client }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ${{ matrix.client }}
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ${{ matrix.client }}/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: ${{ matrix.client }}/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm ts:check

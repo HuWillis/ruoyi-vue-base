@@ -1,0 +1,7 @@
+# App 编译器依赖的 esbuild 需要在本工程内安装对应平台的二进制文件。
+# @since 1.0.0
+allowBuilds:
+  # 与管理端一致，跳过仅展示赞助信息的安装脚本。
+  core-js: false
+  core-js-pure: false
+  esbuild: true

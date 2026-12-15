@@ -1,0 +1,42 @@
+{
+  "name": "@ruoyi/ui-app",
+  "version": "1.0.0",
+  "description": "RuoYi Base App",
+  "author": "HuWillis",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "uni -p app",
+    "build": "uni build -p app",
+    "ts:check": "vue-tsc --noEmit",
+    "lint": "prettier --check src package.json tsconfig.json vite.config.ts"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "3.0.0-5030920261208003",
+    "@dcloudio/uni-app-plus": "3.0.0-5030920261208003",
+    "@dcloudio/uni-components": "3.0.0-5030920261208003",
+    "vue": "3.4.21"
+  },
+  "devDependencies": {
+    "@dcloudio/types": "3.4.31",
+    "@dcloudio/vite-plugin-uni": "3.0.0-5030920261208003",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3",
+    "vite": "5.2.8",
+    "vue-tsc": "3.3.9"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "semi": false,
+    "singleQuote": true,
+    "trailingComma": "none"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HuWillis/ruoyi-vue-base.git",
+    "directory": "apps/mobile/ruoyi-ui-app"
+  }
+}

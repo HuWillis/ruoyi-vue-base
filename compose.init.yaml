@@ -4,7 +4,7 @@ name: ruoyi-vue-base-init
 services:
   init:
     build:
-      context: ./docker
+      context: ./delivery/ruoyi-deploy/docker
       dockerfile_inline: |
         FROM python:3.12-alpine
         RUN apk add --no-cache apache2-utils su-exec
@@ -16,4 +16,4 @@ services:
     command:
       - sh
       - -ec
-      - exec su-exec "$$(stat -c '%u:%g' .)" python scripts/init-local.py --docker
+      - exec su-exec "$$(stat -c '%u:%g' .)" python delivery/ruoyi-deploy/scripts/init-local.py --docker

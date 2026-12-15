@@ -1,0 +1,10 @@
+**
+!platform/ruoyi-backend/
+!platform/ruoyi-backend/**
+**/target
+**/.flattened-pom.xml
+**/logs
+**/.env*
+**/.local
+**/.idea
+**/*.iml

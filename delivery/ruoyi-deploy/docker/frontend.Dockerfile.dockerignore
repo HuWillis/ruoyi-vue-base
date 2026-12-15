@@ -1,0 +1,12 @@
+**
+!apps/web/ruoyi-ui-admin/
+!apps/web/ruoyi-ui-admin/**
+apps/web/ruoyi-ui-admin/node_modules
+apps/web/ruoyi-ui-admin/.pnpm-store
+apps/web/ruoyi-ui-admin/dist
+apps/web/ruoyi-ui-admin/.idea
+apps/web/ruoyi-ui-admin/.local
+apps/web/ruoyi-ui-admin/.env*
+!apps/web/ruoyi-ui-admin/.env
+!apps/web/ruoyi-ui-admin/.env.production
+!delivery/ruoyi-deploy/nginx/nginx.conf
