@@ -41,8 +41,8 @@ public class TenantWriteInterceptor extends TenantLineInnerInterceptor {
         if (ms.getSqlCommandType() != SqlCommandType.INSERT || TenantContextHolder.isIgnore()) {
             return;
         }
-        if (parameter instanceof Map<?, ?> arguments) {
-            arguments.values().forEach(this::validateParameter);
+        if (parameter instanceof Map<?, ?>) {
+            ((Map<?, ?>) parameter).values().forEach(this::validateParameter);
         } else {
             validateParameter(parameter);
         }
@@ -55,11 +55,13 @@ public class TenantWriteInterceptor extends TenantLineInnerInterceptor {
      * @since 1.0.0
      */
     private void validateParameter(Object value) {
-        if (value instanceof Collection<?> batch) {
-            batch.forEach(this::validateParameter);
-        } else if (value instanceof TenantBaseDO row && row.getTenantId() != null
-                && !row.getTenantId().equals(TenantContextHolder.getRequiredTenantId())) {
-            throw new IllegalArgumentException("禁止向其他租户写入数据");
+        if (value instanceof Collection<?>) {
+            ((Collection<?>) value).forEach(this::validateParameter);
+        } else if (value instanceof TenantBaseDO) {
+            Long tenantId = ((TenantBaseDO) value).getTenantId();
+            if (tenantId != null && !tenantId.equals(TenantContextHolder.getRequiredTenantId())) {
+                throw new IllegalArgumentException("禁止向其他租户写入数据");
+            }
         }
     }
 }

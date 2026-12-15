@@ -285,7 +285,7 @@ public class JsonUtils {
             return null;
         }
         try {
-            return objectMapper.readValue(text, new TypeReference<>() {});
+            return objectMapper.readValue(text, new TypeReference<Map<String, Object>>() {});
         } catch (JacksonException e) {
             return null;
         }

@@ -12,6 +12,7 @@ import com.ruoyi.system.sms.model.enums.SmsReceiveStatusEnum;
 import com.ruoyi.system.sms.model.enums.SmsSendStatusEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import jakarta.annotation.Resource;
 
@@ -92,7 +93,7 @@ public class SmsLogServiceImpl implements SmsLogService {
         SmsReceiveStatusEnum receiveStatus = Objects.equals(success, true) ?
                 SmsReceiveStatusEnum.SUCCESS : SmsReceiveStatusEnum.FAILURE;
         // 供应商解析器不绑定账户。只从发送日志解析租户，流水无法唯一定位时拒绝写入。
-        if (channelCode == null || channelCode.isBlank() || apiSerialNo == null || apiSerialNo.isBlank()) {
+        if (!StringUtils.hasText(channelCode) || !StringUtils.hasText(apiSerialNo)) {
             return;
         }
         List<SmsLogDO> matches = TenantUtils.executeIgnore(() -> smsLogMapper.selectList(

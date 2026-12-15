@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import static com.ruoyi.framework.test.core.util.RandomUtils.randomLongId;
 import static org.junit.jupiter.api.Assertions.*;
@@ -125,7 +126,7 @@ public class DatabaseTableServiceImplTest extends BaseDbUnitTest {
         assertEquals("参数配置表", tableInfo.getComment());
         assertEquals(14, tableInfo.getFields().size());
         TableField tenant = tableInfo.getFields().stream()
-                .filter(field -> "tenant_id".equals(field.getName())).findFirst().orElseThrow();
+                .filter(field -> "tenant_id".equals(field.getName())).findFirst().orElseThrow(NoSuchElementException::new);
         assertEquals(JdbcType.BIGINT, tenant.getMetaInfo().getJdbcType());
         assertFalse(tenant.getMetaInfo().isNullable());
         // id 字段

@@ -40,13 +40,15 @@ public class RuoyiAsyncAutoConfiguration {
             @Override
             public Object postProcessBeforeInitialization(@NonNull Object bean, @NonNull String beanName) throws BeansException {
                 // 处理 ThreadPoolTaskExecutor
-                if (bean instanceof ThreadPoolTaskExecutor executor) {
+                if (bean instanceof ThreadPoolTaskExecutor) {
+                    ThreadPoolTaskExecutor executor = (ThreadPoolTaskExecutor) bean;
                     executor.setTaskDecorator(task -> Objects.requireNonNull(TtlRunnable.get(task)));
                     return executor;
                 }
                 // 处理 SimpleAsyncTaskExecutor
                 // 参考 https://t.zsxq.com/CBoks 增加
-                if (bean instanceof SimpleAsyncTaskExecutor executor) {
+                if (bean instanceof SimpleAsyncTaskExecutor) {
+                    SimpleAsyncTaskExecutor executor = (SimpleAsyncTaskExecutor) bean;
                     executor.setTaskDecorator(task -> Objects.requireNonNull(TtlRunnable.get(task)));
                     return executor;
                 }

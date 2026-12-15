@@ -2,7 +2,7 @@ package com.ruoyi.system.tenant.service;
 
 import com.ruoyi.system.permission.mapper.MenuMapper;
 import com.ruoyi.system.permission.model.entity.MenuDO;
-import java.util.Set;
+import java.util.Collections;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.MENU_NOT_EXISTS;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.model.PageResult;
@@ -76,10 +76,10 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
                 o -> o.setStatus(randomCommonStatus()))
                 .setId(null); // 防止 id 被赋值
 
-        reqVO.setMenuIds(Set.of(1000000000001L));
+        reqVO.setMenuIds(Collections.singleton(1000000000001L));
         assertServiceException(() -> tenantPackageService.createTenantPackage(reqVO), MENU_NOT_EXISTS);
         menuMapper.insert(randomPojo(MenuDO.class).setMenuId(1L));
-        reqVO.setMenuIds(Set.of(1L));
+        reqVO.setMenuIds(Collections.singleton(1L));
         Long tenantPackageId = tenantPackageService.createTenantPackage(reqVO);
         assertNotNull(tenantPackageId);
         TenantPackageDO tenantPackage = tenantPackageMapper.selectById(tenantPackageId);
@@ -101,7 +101,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
             o.setStatus(randomCommonStatus());
         });
         menuMapper.insert(randomPojo(MenuDO.class).setMenuId(2L));
-        reqVO.setMenuIds(Set.of(2L));
+        reqVO.setMenuIds(Collections.singleton(2L));
         Long tenantId01 = randomLongId();
         Long tenantId02 = randomLongId();
         when(tenantService.getTenantListByPackageId(eq(reqVO.getId()))).thenReturn(

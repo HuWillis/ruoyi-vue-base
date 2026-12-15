@@ -120,14 +120,13 @@ public class FileConfigDO extends TenantBaseDO {
          */
         @Override
         public Object parse(String json) {
-            FileClientConfig config = JsonUtils.parseObjectQuietly(json, new TypeReference<>() {
-            });
+            FileClientConfig config = JsonUtils.parseObjectQuietly(json, new TypeReference<FileClientConfig>() {});
             if (config != null) {
                 return config;
             }
 
             // 兼容老版本的包路径
-            Map<String, Object> values = JsonUtils.parseObjectQuietly(json, new TypeReference<>() {});
+            Map<String, Object> values = JsonUtils.parseObjectQuietly(json, new TypeReference<Map<String, Object>>() {});
             Object type = values != null ? values.get("@class") : null;
             if (!(type instanceof String)) {
                 throw new IllegalArgumentException("缺少 FileClientConfig 类型");

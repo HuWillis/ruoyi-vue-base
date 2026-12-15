@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import cn.hutool.extra.ssh.Sftp;
 import cn.hutool.extra.ssh.JschRuntimeException;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.util.StreamUtils;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -112,7 +113,7 @@ public class SftpFileClientTest {
         byte[] content = "synthetic-upload-content".getBytes(StandardCharsets.UTF_8);
         // mock 上传方法
         when(sftp.upload(eq("/upload/"), eq("test.txt"), any(InputStream.class))).thenAnswer(invocation -> {
-            assertArrayEquals(content, invocation.<InputStream>getArgument(2).readAllBytes());
+            assertArrayEquals(content, StreamUtils.copyToByteArray(invocation.<InputStream>getArgument(2)));
             return true;
         });
 

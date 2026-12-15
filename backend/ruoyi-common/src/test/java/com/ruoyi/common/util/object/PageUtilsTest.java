@@ -1,9 +1,11 @@
 package com.ruoyi.common.util.object;
 
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.common.model.PageParam;
 import com.ruoyi.common.model.PageResult;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,17 +28,17 @@ public class PageUtilsTest {
     public void testBuildPageResult() {
         PageParam pageParam = new PageParam();
         pageParam.setPageSize(2);
-        List<Integer> list = List.of(1, 2, 3);
+        List<Integer> list = ImmutableList.of(1, 2, 3);
 
         // 调用并断言首页和末页
         PageResult<Integer> result = PageUtils.buildPageResult(pageParam, list);
         assertEquals(3L, result.getTotal());
-        assertEquals(List.of(1, 2), result.getList());
+        assertEquals(ImmutableList.of(1, 2), result.getList());
         pageParam.setPageNo(2);
         result = PageUtils.buildPageResult(pageParam, list);
         assertEquals(3L, result.getTotal());
-        assertEquals(List.of(3), result.getList());
-        assertEquals(List.of(1, 2, 3), list);
+        assertEquals(Collections.singletonList(3), result.getList());
+        assertEquals(ImmutableList.of(1, 2, 3), list);
     }
 
     /**
@@ -47,7 +49,7 @@ public class PageUtilsTest {
     @Test
     public void testBuildPageResult_empty() {
         PageParam pageParam = new PageParam();
-        assertEquals(0L, PageUtils.buildPageResult(pageParam, List.of()).getTotal());
+        assertEquals(0L, PageUtils.buildPageResult(pageParam, Collections.emptyList()).getTotal());
         assertTrue(PageUtils.buildPageResult(pageParam, null).getList().isEmpty());
     }
 
@@ -62,7 +64,7 @@ public class PageUtilsTest {
         pageParam.setPageNo(Integer.MAX_VALUE);
         pageParam.setPageSize(200);
 
-        PageResult<Integer> result = PageUtils.buildPageResult(pageParam, List.of(1, 2, 3));
+        PageResult<Integer> result = PageUtils.buildPageResult(pageParam, ImmutableList.of(1, 2, 3));
 
         assertEquals(3L, result.getTotal());
         assertTrue(result.getList().isEmpty());
@@ -79,10 +81,10 @@ public class PageUtilsTest {
         pageParam.setPageNo(2);
         pageParam.setPageSize(PageParam.PAGE_SIZE_NONE);
 
-        PageResult<Integer> result = PageUtils.buildPageResult(pageParam, List.of(1, 2, 3));
+        PageResult<Integer> result = PageUtils.buildPageResult(pageParam, ImmutableList.of(1, 2, 3));
 
         assertEquals(3L, result.getTotal());
-        assertEquals(List.of(1, 2, 3), result.getList());
+        assertEquals(ImmutableList.of(1, 2, 3), result.getList());
     }
 
 }

@@ -642,7 +642,8 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
         if (value == null) {
             return null;
         }
-        if (!(value instanceof List<?> range) || range.size() != 2) {
+        List<?> range = value instanceof List<?> ? (List<?>) value : null;
+        if (range == null || range.size() != 2) {
             throw invalidParamException("表单字段({}) 的范围查询值必须是 [开始, 结束]", key);
         }
         return range;
@@ -696,9 +697,9 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
         if (StrUtil.isBlankIfStr(date)) {
             return null;
         }
-        if (date instanceof String dateStr) {
+        if (date instanceof String) {
             try {
-                return LocalDateTimeUtil.parseDate(dateStr, DatePattern.NORM_DATE_PATTERN);
+                return LocalDateTimeUtil.parseDate((String) date, DatePattern.NORM_DATE_PATTERN);
             } catch (DateTimeParseException ignored) {
             }
         }

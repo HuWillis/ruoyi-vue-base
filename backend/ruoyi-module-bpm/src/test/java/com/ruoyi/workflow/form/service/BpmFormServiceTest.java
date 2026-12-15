@@ -1,6 +1,8 @@
 package com.ruoyi.workflow.form.service;
 
 import cn.hutool.core.util.RandomUtil;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
@@ -13,7 +15,6 @@ import org.springframework.context.annotation.Import;
 
 import jakarta.annotation.Resource;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -264,7 +265,7 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
     private List<String> randomFields() {
         int size = RandomUtil.randomInt(1, 3);
         return Stream.iterate(0, i -> i + 1).limit(size)
-                .map(i -> JsonUtils.toJsonString(Map.of("type", "input", "field", "field" + i,
+                .map(i -> JsonUtils.toJsonString(ImmutableMap.of("type", "input", "field", "field" + i,
                         "title", RandomUtil.randomString(4))))
                 .collect(Collectors.toList());
     }
@@ -278,7 +279,7 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
      */
     private static BpmFormSaveReqVO buildFormSaveReqVO(String... fields) {
         BpmFormSaveReqVO reqVO = randomPojo(BpmFormSaveReqVO.class, o -> o.setConf("{}"));
-        reqVO.setFields(List.of(fields));
+        reqVO.setFields(ImmutableList.copyOf(fields));
         return reqVO;
     }
 

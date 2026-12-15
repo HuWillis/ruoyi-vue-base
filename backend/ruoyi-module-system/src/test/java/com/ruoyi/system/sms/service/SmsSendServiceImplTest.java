@@ -1,6 +1,7 @@
 package com.ruoyi.system.sms.service;
 
 import cn.hutool.core.map.MapUtil;
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.common.core.KeyValue;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.enums.UserTypeEnum;
@@ -22,7 +23,6 @@ import org.mockito.Mock;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import static cn.hutool.core.util.RandomUtil.randomEle;
@@ -299,7 +299,7 @@ public class SmsSendServiceImplTest extends BaseMockitoUnitTest {
                 .setErrorCode("UNDELIV").setErrorMsg("用户关机").setMobile("15601691301")
                 .setReceiveTime(LocalDateTime.of(2026, 1, 2, 3, 4, 6))
                 .setSerialNo("serial-failure").setLogId(2048L);
-        when(smsClient.parseSmsReceiveStatus(eq(text))).thenReturn(List.of(successResult, failureResult));
+        when(smsClient.parseSmsReceiveStatus(eq(text))).thenReturn(ImmutableList.of(successResult, failureResult));
 
         smsSendService.receiveSmsStatus(channelCode, text);
         verify(smsLogService).updateSmsReceiveResult(eq(channelCode), eq(1024L), eq("serial-success"), eq(true),

@@ -4,7 +4,7 @@
 
 ## 1. 工程身份与导航
 
-- Java 源码目标为 17，使用 JDK 17 构建；CI 配置 JDK 17/21 矩阵。以[父 POM](pom.xml)和[CI](../.github/workflows/ci.yml)为准。
+- 生产代码、测试和生成的 Java 代码统一使用 Java 8 语法与标准库 API。[父 POM](pom.xml) 使用 `--release 8` 编译项目代码。Spring Boot 等依赖仍要求 JDK 17，使用 JDK 17 构建、运行，[CI](../.github/workflows/ci.yml) 保留 JDK 17/21 矩阵。
 - Maven groupId 为 `com.ruoyi`，开发版本为 `1.0.0-SNAPSHOT`；当前没有 Maven Wrapper，使用 `mvn`。
 - 模块化单体，功能模块以普通 JAR 参与装配，仅 `ruoyi-server` 启动 Spring Boot 应用。
 

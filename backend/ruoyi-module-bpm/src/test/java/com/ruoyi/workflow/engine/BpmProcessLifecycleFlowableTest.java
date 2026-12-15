@@ -32,8 +32,8 @@ import org.springframework.beans.factory.support.SimpleBeanDefinitionRegistry;
 import org.springframework.context.annotation.AnnotationBeanNameGenerator;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 
 import static com.ruoyi.workflow.engine.enums.BpmnModelConstants.START_USER_NODE_ID;
 import static org.junit.jupiter.api.Assertions.*;
@@ -135,7 +135,7 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
     public void testProcessTaskCreated_assignEmptyApprove() {
         // 准备参数：人工审批，计算不到审批人时自动通过
         deploy("bpmn/lifecycle/assign-empty-approve.bpmn20.xml");
-        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Set.of());
+        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Collections.emptySet());
 
         String processInstanceId = startProcessInstance("assignEmptyApprove", 1L);
         // 断言：任务没有审批人，在事务完成后自动通过，且不会发送待办通知
@@ -155,7 +155,7 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
     public void testProcessTaskCreated_assignEmptyReject() {
         // 准备参数：人工审批，计算不到审批人时自动拒绝
         deploy("bpmn/lifecycle/assign-empty-reject.bpmn20.xml");
-        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Set.of());
+        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Collections.emptySet());
 
         String processInstanceId = startProcessInstance("assignEmptyReject", 1L);
         // 断言：任务没有审批人，在事务完成后自动拒绝，流程不通过

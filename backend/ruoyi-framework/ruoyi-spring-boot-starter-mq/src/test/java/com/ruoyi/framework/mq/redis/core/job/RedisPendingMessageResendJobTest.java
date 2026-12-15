@@ -1,5 +1,6 @@
 package com.ruoyi.framework.mq.redis.core.job;
 
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.framework.mq.redis.core.RedisMQTemplate;
 import com.ruoyi.framework.mq.redis.core.stream.AbstractRedisStreamMessage;
 import com.ruoyi.framework.mq.redis.core.stream.AbstractRedisStreamMessageListener;
@@ -107,7 +108,7 @@ public class RedisPendingMessageResendJobTest {
      */
     @BeforeEach
     public void setUp() {
-        AbstractRedisStreamMessageListener<?> listener = new AbstractRedisStreamMessageListener<>(STREAM_KEY, GROUP) {
+        AbstractRedisStreamMessageListener<?> listener = new AbstractRedisStreamMessageListener<AbstractRedisStreamMessage>(STREAM_KEY, GROUP) {
 
             /**
              * {@inheritDoc}
@@ -140,7 +141,7 @@ public class RedisPendingMessageResendJobTest {
         // mock 数据：一条超时消息，一条未超时消息
         RecordId expiredId = RecordId.of("1-0");
         RecordId freshId = RecordId.of("2-0");
-        mockPending(2L, List.of(buildPendingMessage(expiredId, Duration.ofMinutes(6)),
+        mockPending(2L, ImmutableList.of(buildPendingMessage(expiredId, Duration.ofMinutes(6)),
                 buildPendingMessage(freshId, Duration.ofMinutes(1))));
         Map<Object, Object> body = singletonMap("payload", "{\"id\":1}");
         MapRecord<String, Object, Object> record = StreamRecords.newRecord().in(STREAM_KEY).withId(expiredId).ofMap(body);

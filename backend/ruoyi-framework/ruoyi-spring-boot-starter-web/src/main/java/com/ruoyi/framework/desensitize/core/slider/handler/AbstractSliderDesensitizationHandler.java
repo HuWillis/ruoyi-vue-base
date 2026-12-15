@@ -1,5 +1,6 @@
 package com.ruoyi.framework.desensitize.core.slider.handler;
 
+import cn.hutool.core.util.StrUtil;
 import com.ruoyi.common.util.spring.SpringExpressionUtils;
 import com.ruoyi.framework.desensitize.core.base.handler.DesensitizationHandler;
 
@@ -55,7 +56,7 @@ public abstract class AbstractSliderDesensitizationHandler<T extends Annotation>
      * @since 1.0.0
      */
     private String buildReplacerByLength(String replacer, int length) {
-        return replacer.repeat(length);
+        return StrUtil.repeat(replacer, length);
     }
 
     /**

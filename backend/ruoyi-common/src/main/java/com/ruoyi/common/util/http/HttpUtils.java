@@ -11,6 +11,7 @@ import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.UriUtils;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
@@ -34,7 +35,11 @@ public class HttpUtils {
      * @since 1.0.0
      */
     public static String encodeUtf8(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+        try {
+            return URLEncoder.encode(value, StandardCharsets.UTF_8.name());
+        } catch (UnsupportedEncodingException ex) {
+            throw new IllegalStateException("当前环境不支持 UTF-8", ex);
+        }
     }
 
     /**
@@ -48,7 +53,11 @@ public class HttpUtils {
      * @since 1.0.0
      */
     public static String decodeUtf8(String value) {
-        return URLDecoder.decode(value, StandardCharsets.UTF_8);
+        try {
+            return URLDecoder.decode(value, StandardCharsets.UTF_8.name());
+        } catch (UnsupportedEncodingException ex) {
+            throw new IllegalStateException("当前环境不支持 UTF-8", ex);
+        }
     }
 
     /**
@@ -67,7 +76,7 @@ public class HttpUtils {
         }
         // 先将 + 替换为 %2B，避免被 URLDecoder 解码为空格
         String encoded = path.replace("+", "%2B");
-        return URLDecoder.decode(encoded, StandardCharsets.UTF_8);
+        return decodeUtf8(encoded);
     }
 
     /**
@@ -194,7 +203,7 @@ public class HttpUtils {
                 values.append(append);
             }
             for (String key : query.keySet()) {
-                if (!values.isEmpty()) {
+                if (values.length() > 0) {
                     values.append("&");
                 }
                 String name = key;
@@ -203,7 +212,7 @@ public class HttpUtils {
                 }
                 values.append(name).append("={").append(key).append("}");
             }
-            if (!values.isEmpty()) {
+            if (values.length() > 0) {
                 template.fragment(values.toString());
             }
             UriComponents encoded = template.build().expand(query).encode();

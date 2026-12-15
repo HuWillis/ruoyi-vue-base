@@ -14,7 +14,9 @@ import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import java.util.*;
+import java.util.stream.Collectors;
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception0;
 
 /**
@@ -94,13 +96,13 @@ public class TenantJobDispatcher implements JobExecutionScope {
             throw new JobExecutionException("任务不属于当前系统租户");
         }
         List<Long> targets = tenantEnabled && JobDO.EACH_TENANT.equals(job.getJobType())
-                ? tenants.getTenantIdList() : List.of(job.getTenantId());
+                ? tenants.getTenantIdList() : Collections.singletonList(Objects.requireNonNull(job.getTenantId()));
         // Quartz 立即重试时只重跑失败的租户，避免重复提交已成功的业务操作。
         Object previous = context.get("retryTenants");
         Set<Long> retries = new HashSet<>();
         List<JobExecutionException> failures = new ArrayList<>();
         for (Long tenant : targets) {
-            if (previous instanceof Set<?> failed && !failed.contains(tenant)) {
+            if (previous instanceof Set<?> && !((Set<?>) previous).contains(tenant)) {
                 continue;
             }
             TenantUtils.execute(tenant, () -> {
@@ -127,7 +129,8 @@ public class TenantJobDispatcher implements JobExecutionScope {
      * @since 1.0.0
      */
     public List<String> availableHandlers() {
-        return tenantHandlers.stream().filter(name -> !name.isBlank()).sorted().toList();
+        return tenantHandlers.stream().filter(StringUtils::hasText).sorted()
+                .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
 }

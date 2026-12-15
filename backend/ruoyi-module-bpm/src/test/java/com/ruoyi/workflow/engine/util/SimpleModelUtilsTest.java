@@ -1,5 +1,6 @@
 package com.ruoyi.workflow.engine.util;
 
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.workflow.model.vo.simple.BpmSimpleModelNodeVO;
 import com.ruoyi.workflow.model.enums.BpmChildProcessStartUserEmptyTypeEnum;
 import com.ruoyi.workflow.model.enums.BpmChildProcessStartUserTypeEnum;
@@ -34,6 +35,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
 
 import static com.ruoyi.workflow.engine.enums.BpmnModelConstants.BOUNDARY_EVENT_TYPE;
 import static com.ruoyi.workflow.engine.enums.BpmnModelConstants.START_EVENT_NODE_ID;
@@ -130,7 +133,7 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         // 断言：超时边界事件记录执行动作、目标节点，只触发一次（提醒次数只对自动提醒生效）
         BoundaryEvent boundaryEvent = bpmnModel.getMainProcess().getFlowElements().stream()
                 .filter(item -> item instanceof BoundaryEvent).map(item -> (BoundaryEvent) item)
-                .findFirst().orElseThrow();
+                .findFirst().orElseThrow(NoSuchElementException::new);
         assertEquals("approve", boundaryEvent.getAttachedToRef().getId());
         assertEquals(String.valueOf(BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP.getType()),
                 BpmnModelUtils.parseBoundaryEventExtensionElement(boundaryEvent, USER_TASK_TIMEOUT_HANDLER_TYPE));
@@ -161,16 +164,16 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         BpmSimpleModelNodeVO transactor = node("t", BpmSimpleModelNodeTypeEnum.TRANSACTOR_NODE)
                 .setApproveType(BpmUserTaskApproveTypeEnum.USER.getType()).setChildNode(auto);
         BpmSimpleModelNodeVO inclusive = node("inclusive", BpmSimpleModelNodeTypeEnum.INCLUSIVE_BRANCH_NODE)
-                .setConditionNodes(List.of(conditionNode("i-1", userApproveNode("i1")))).setChildNode(transactor);
+                .setConditionNodes(ImmutableList.of(conditionNode("i-1", userApproveNode("i1")))).setChildNode(transactor);
         BpmSimpleModelNodeVO nested = node("nested", BpmSimpleModelNodeTypeEnum.CONDITION_BRANCH_NODE)
-                .setConditionNodes(List.of(conditionNode("n-1", userApproveNode("n1"))));
+                .setConditionNodes(ImmutableList.of(conditionNode("n-1", userApproveNode("n1"))));
         BpmSimpleModelNodeVO parallel = node("parallel", BpmSimpleModelNodeTypeEnum.PARALLEL_BRANCH_NODE)
-                .setConditionNodes(List.of(conditionNode("p-1", userApproveNode("p1")),
+                .setConditionNodes(ImmutableList.of(conditionNode("p-1", userApproveNode("p1")),
                         conditionNode("p-2", userApproveNode("p2").setChildNode(nested))))
                 .setChildNode(inclusive);
         BpmSimpleModelNodeVO b1 = userApproveNode("b1").setChildNode(userApproveNode("b2"));
         BpmSimpleModelNodeVO branch = node("branch", BpmSimpleModelNodeTypeEnum.CONDITION_BRANCH_NODE)
-                .setConditionNodes(List.of(conditionNode("c-1", b1), conditionNode("c-2", userApproveNode("c1"))))
+                .setConditionNodes(ImmutableList.of(conditionNode("c-1", b1), conditionNode("c-2", userApproveNode("c1"))))
                 .setChildNode(parallel);
         BpmSimpleModelNodeVO root = node("start-user", BpmSimpleModelNodeTypeEnum.START_USER_NODE)
                 .setChildNode(userApproveNode("a").setChildNode(branch));
@@ -223,35 +226,35 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
     public void testSimulateProcessAfterNodes() {
         // 准备参数：发起人 -> A -> 条件分支（金额大于 100：B1 -> B2；默认：C1）-> 并行分支（P1；P2）-> D -> 结束
         BpmSimpleModelNodeVO parallel = node("parallel", BpmSimpleModelNodeTypeEnum.PARALLEL_BRANCH_NODE)
-                .setConditionNodes(List.of(conditionNode("p-1", userApproveNode("p1")),
+                .setConditionNodes(ImmutableList.of(conditionNode("p-1", userApproveNode("p1")),
                         conditionNode("p-2", userApproveNode("p2"))))
                 .setChildNode(userApproveNode("d").setChildNode(node("end", BpmSimpleModelNodeTypeEnum.END_NODE)));
         BpmSimpleModelNodeVO branch = node("branch", BpmSimpleModelNodeTypeEnum.CONDITION_BRANCH_NODE)
-                .setConditionNodes(List.of(
+                .setConditionNodes(ImmutableList.of(
                         expressionConditionNode("c-1", "${amount > 100}", userApproveNode("b1").setChildNode(userApproveNode("b2"))),
                         expressionConditionNode("c-2", null, userApproveNode("c1"))))
                 .setChildNode(parallel);
         BpmSimpleModelNodeVO root = node("start-user", BpmSimpleModelNodeTypeEnum.START_USER_NODE)
                 .setChildNode(userApproveNode("a").setChildNode(branch));
-        Map<String, Object> variables = Map.of("amount", 200);
+        Map<String, Object> variables = Collections.singletonMap("amount", 200);
 
         // 断言：从头预测时，按流程变量走 B1 分支
-        assertEquals(List.of("start-user", "a", "b1", "b2", "p1", "p2", "d", "end"),
+        assertEquals(ImmutableList.of("start-user", "a", "b1", "b2", "p1", "p2", "d", "end"),
                 getNodeIds(SimpleModelUtils.simulateProcess(root, variables)));
         // 断言：跨条件分支跳转到 C1 后，只预测 C1 之后的节点，不包括按流程变量选择的 B1、B2 分支
-        assertEquals(List.of("p1", "p2", "d", "end"),
-                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, List.of("c1"), variables)));
+        assertEquals(ImmutableList.of("p1", "p2", "d", "end"),
+                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, Collections.singletonList("c1"), variables)));
         // 断言：往回跳转到 A 后，之后的节点（包括并行分支）都需要预测，分支仍然按流程变量选择
-        assertEquals(List.of("b1", "b2", "p1", "p2", "d", "end"),
-                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, List.of("a"), variables)));
-        assertEquals(List.of("c1", "p1", "p2", "d", "end"),
-                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, List.of("a"), Map.of("amount", 50))));
+        assertEquals(ImmutableList.of("b1", "b2", "p1", "p2", "d", "end"),
+                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, Collections.singletonList("a"), variables)));
+        assertEquals(ImmutableList.of("c1", "p1", "p2", "d", "end"),
+                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, Collections.singletonList("a"), Collections.singletonMap("amount", 50))));
         // 断言：并行分支内多个进行中的节点，分支聚合之后的节点去重，不包括进行中的节点
-        assertEquals(List.of("d", "end"),
-                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, List.of("p1", "p2"), variables)));
+        assertEquals(ImmutableList.of("d", "end"),
+                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, ImmutableList.of("p1", "p2"), variables)));
         // 断言：进行中的节点不在模型中时，无法预测，返回空
-        assertEquals(List.of(),
-                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, List.of("not-exists"), variables)));
+        assertEquals(Collections.emptyList(),
+                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, Collections.singletonList("not-exists"), variables)));
     }
 
     /**
@@ -263,7 +266,7 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
     public void testSimulateProcessAfterNodes_parallelBranchOrder() {
         // 准备参数：发起人 -> 并行分支（P1a -> P1b；P2a -> P2b）-> D -> 结束
         BpmSimpleModelNodeVO parallel = node("parallel", BpmSimpleModelNodeTypeEnum.PARALLEL_BRANCH_NODE)
-                .setConditionNodes(List.of(
+                .setConditionNodes(ImmutableList.of(
                         conditionNode("p-1", userApproveNode("p1a").setChildNode(userApproveNode("p1b"))),
                         conditionNode("p-2", userApproveNode("p2a").setChildNode(userApproveNode("p2b")))))
                 .setChildNode(userApproveNode("d").setChildNode(node("end", BpmSimpleModelNodeTypeEnum.END_NODE)));
@@ -271,13 +274,13 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         Map<String, Object> variables = Collections.emptyMap();
 
         // 断言：两个分支都有后续节点时，各分支的后续节点，都在分支聚合之后的 D、结束之前；与进行中节点的顺序无关
-        assertEquals(List.of("p1b", "p2b", "d", "end"),
-                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, List.of("p1a", "p2a"), variables)));
-        assertEquals(List.of("p1b", "p2b", "d", "end"),
-                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, List.of("p2a", "p1a"), variables)));
+        assertEquals(ImmutableList.of("p1b", "p2b", "d", "end"),
+                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, ImmutableList.of("p1a", "p2a"), variables)));
+        assertEquals(ImmutableList.of("p1b", "p2b", "d", "end"),
+                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, ImmutableList.of("p2a", "p1a"), variables)));
         // 断言：一个分支已经到最后一个节点时，另一个分支的后续节点，仍然在 D、结束之前
-        assertEquals(List.of("p2b", "d", "end"),
-                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, List.of("p1b", "p2a"), variables)));
+        assertEquals(ImmutableList.of("p2b", "d", "end"),
+                getNodeIds(SimpleModelUtils.simulateProcessAfterNodes(root, ImmutableList.of("p1b", "p2a"), variables)));
     }
 
     /**
@@ -330,7 +333,7 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         Process process = bpmnModel.getMainProcess();
         assertInstanceOf(CallActivity.class, process.getFlowElement("child"));
         BoundaryEvent boundaryEvent = process.getFlowElements().stream().filter(item -> item instanceof BoundaryEvent)
-                .map(item -> (BoundaryEvent) item).findFirst().orElseThrow();
+                .map(item -> (BoundaryEvent) item).findFirst().orElseThrow(NoSuchElementException::new);
         TimerEventDefinition timer = (TimerEventDefinition) boundaryEvent.getEventDefinitions().get(0);
         assertEquals("2026-10-06T12:00:00", timer.getTimeDate());
         assertNull(timer.getTimeDuration());
@@ -361,7 +364,7 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         Process process = bpmnModel.getMainProcess();
         // 断言：固定时长使用 timeDuration，且不会误设置 timeDate、timeCycle
         BoundaryEvent boundaryEvent = process.getFlowElements().stream().filter(item -> item instanceof BoundaryEvent)
-                .map(item -> (BoundaryEvent) item).findFirst().orElseThrow();
+                .map(item -> (BoundaryEvent) item).findFirst().orElseThrow(NoSuchElementException::new);
         assertEquals("child", boundaryEvent.getAttachedToRef().getId());
         assertFalse(boundaryEvent.isCancelActivity());
         TimerEventDefinition timer = (TimerEventDefinition) boundaryEvent.getEventDefinitions().get(0);
@@ -497,7 +500,7 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
         List<BpmSimpleModelNodeVO> result = SimpleModelUtils.simulateProcess(branch,
                 Collections.singletonMap("amount", 20));
         assertEquals(Arrays.asList("matched", "matched-end"), result.stream()
-                .map(BpmSimpleModelNodeVO::getId).toList());
+                .map(BpmSimpleModelNodeVO::getId).collect(Collectors.toList()));
     }
 
     /**
@@ -528,7 +531,7 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
 
         List<BpmSimpleModelNodeVO> result = SimpleModelUtils.simulateProcess(inclusive, variables);
         assertEquals(Arrays.asList("first", "first-end", "second", "second-end"), result.stream()
-                .map(BpmSimpleModelNodeVO::getId).toList());
+                .map(BpmSimpleModelNodeVO::getId).collect(Collectors.toList()));
     }
 
     /**
@@ -612,7 +615,7 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
      * @since 1.0.0
      */
     private static List<String> getNodeIds(List<BpmSimpleModelNodeVO> nodes) {
-        return nodes.stream().map(BpmSimpleModelNodeVO::getId).toList();
+        return nodes.stream().map(BpmSimpleModelNodeVO::getId).collect(Collectors.toList());
     }
 
     /**
@@ -674,7 +677,7 @@ public class SimpleModelUtilsTest extends BaseFlowableUnitTest {
             Process process = model.getMainProcess();
             return Arrays.asList(process.getFlowElement("approve"), process.getFlowElements().stream()
                     .filter(item -> item instanceof BoundaryEvent).map(item -> (BoundaryEvent) item)
-                    .findFirst().orElseThrow());
+                    .findFirst().orElseThrow(NoSuchElementException::new));
         }
     }
 }

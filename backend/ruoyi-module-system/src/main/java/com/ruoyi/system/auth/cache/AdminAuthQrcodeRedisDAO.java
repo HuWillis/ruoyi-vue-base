@@ -42,12 +42,11 @@ public class AdminAuthQrcodeRedisDAO {
      *
      * @since 1.0.0
      */
-    private static final DefaultRedisScript<Boolean> CREATE_SCRIPT = new DefaultRedisScript<>("""
-            if redis.call('EXISTS', KEYS[1]) == 1 then return 0 end
-            redis.call('HSET', KEYS[1], 'status', ARGV[1], 'secretHash', ARGV[2])
-            redis.call('EXPIRE', KEYS[1], ARGV[3])
-            return 1
-            """, Boolean.class);
+    private static final DefaultRedisScript<Boolean> CREATE_SCRIPT = new DefaultRedisScript<>(
+            "if redis.call('EXISTS', KEYS[1]) == 1 then return 0 end\n"
+                    + "redis.call('HSET', KEYS[1], 'status', ARGV[1], 'secretHash', ARGV[2])\n"
+                    + "redis.call('EXPIRE', KEYS[1], ARGV[3])\n"
+                    + "return 1\n", Boolean.class);
 
     /**
      * 等待确认时绑定用户；同一用户重复确认直接返回，其他用户不能覆盖。
@@ -56,14 +55,13 @@ public class AdminAuthQrcodeRedisDAO {
      *
      * @since 1.0.0
      */
-    private static final DefaultRedisScript<String> CONFIRM_SCRIPT = new DefaultRedisScript<>("""
-            local status = redis.call('HGET', KEYS[1], 'status')
-            if not status then return nil end
-            if status == ARGV[3] then return redis.call('HGET', KEYS[1], 'userId') end
-            if status ~= ARGV[2] then return nil end
-            redis.call('HSET', KEYS[1], 'userId', ARGV[1], 'status', ARGV[3])
-            return ARGV[1]
-            """, String.class);
+    private static final DefaultRedisScript<String> CONFIRM_SCRIPT = new DefaultRedisScript<>(
+            "local status = redis.call('HGET', KEYS[1], 'status')\n"
+                    + "if not status then return nil end\n"
+                    + "if status == ARGV[3] then return redis.call('HGET', KEYS[1], 'userId') end\n"
+                    + "if status ~= ARGV[2] then return nil end\n"
+                    + "redis.call('HSET', KEYS[1], 'userId', ARGV[1], 'status', ARGV[3])\n"
+                    + "return ARGV[1]\n", String.class);
 
     /**
      * 校验领取凭证，返回状态和用户；已确认时原子删除，保证只能领取一次。
@@ -73,16 +71,15 @@ public class AdminAuthQrcodeRedisDAO {
      * @since 1.0.0
      */
     @SuppressWarnings("unchecked") // Redis 要求 List.class；Java 无法直接表示 List<?>.class。
-    private static final DefaultRedisScript<List<?>> POLL_SCRIPT = new DefaultRedisScript<>("""
-            if redis.call('HGET', KEYS[1], 'secretHash') ~= ARGV[1] then return {} end
-            local status = redis.call('HGET', KEYS[1], 'status')
-            if status == ARGV[2] then return {status} end
-            if status ~= ARGV[3] then return {} end
-            local userId = redis.call('HGET', KEYS[1], 'userId')
-            if not userId then return {} end
-            redis.call('DEL', KEYS[1])
-            return {status, userId}
-            """, (Class<List<?>>) (Class<?>) List.class);
+    private static final DefaultRedisScript<List<?>> POLL_SCRIPT = new DefaultRedisScript<>(
+            "if redis.call('HGET', KEYS[1], 'secretHash') ~= ARGV[1] then return {} end\n"
+                    + "local status = redis.call('HGET', KEYS[1], 'status')\n"
+                    + "if status == ARGV[2] then return {status} end\n"
+                    + "if status ~= ARGV[3] then return {} end\n"
+                    + "local userId = redis.call('HGET', KEYS[1], 'userId')\n"
+                    + "if not userId then return {} end\n"
+                    + "redis.call('DEL', KEYS[1])\n"
+                    + "return {status, userId}\n", (Class<List<?>>) (Class<?>) List.class);
 
     /**
      * 字符串缓存操作模板。
@@ -101,7 +98,7 @@ public class AdminAuthQrcodeRedisDAO {
      */
     public void create(String qrcodeId, String secretHash) {
         Boolean created = stringRedisTemplate.execute(CREATE_SCRIPT, Collections.singletonList(formatKey(qrcodeId)),
-                String.valueOf(AuthQrcodeStatusEnum.WAITING.getStatus()), secretHash, String.valueOf(EXPIRE_TIME.toSeconds()));
+                String.valueOf(AuthQrcodeStatusEnum.WAITING.getStatus()), secretHash, String.valueOf(EXPIRE_TIME.getSeconds()));
         if (!Boolean.TRUE.equals(created)) {
             throw exception(AUTH_QRCODE_INVALID);
         }

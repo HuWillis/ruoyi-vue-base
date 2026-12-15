@@ -178,10 +178,10 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
                     JsonUtils.parseMap(fieldStr), "流程表单字段配置不能为空");
             boolean required = false;
             Object validate = field.get("validate");
-            if (validate instanceof List<?> rules) {
-                required = rules.contains("required");
-            } else if (validate instanceof Map<?, ?> rules) {
-                required = Boolean.TRUE.equals(rules.get("required"));
+            if (validate instanceof List<?>) {
+                required = ((List<?>) validate).contains("required");
+            } else if (validate instanceof Map<?, ?>) {
+                required = Boolean.TRUE.equals(((Map<?, ?>) validate).get("required"));
             }
             if (!required) {
                 continue;

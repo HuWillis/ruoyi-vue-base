@@ -166,10 +166,10 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
                 java.util.regex.Matcher ids = java.util.regex.Pattern.compile(
                         "(?m)(?<=SET @parentId = |^    )[1-9][0-9]{17,18}(?=;|, ')").matcher(actual);
                 Set<Long> unique = new LinkedHashSet<>();
-                actual = ids.replaceAll(match -> {
-                    assertTrue(unique.add(Long.parseLong(match.group())), "菜单主键重复");
-                    return "<snowflake>";
-                });
+                while (ids.find()) {
+                    assertTrue(unique.add(Long.parseLong(ids.group())), "菜单主键重复");
+                }
+                actual = ids.replaceAll("<snowflake>");
             }
             assertEquals(expected, normalizeLineEndings(actual), filePath + "：不匹配");
         });
@@ -274,12 +274,12 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
      */
     @Test
     void testNormalizeLineEndings_longInput() {
-        String inner = "\n".repeat(200_000);
-        String content = "x" + inner + "y" + "\r\n".repeat(200_000);
+        String inner = StrUtil.repeat("\n", 200_000);
+        String content = "x" + inner + "y" + StrUtil.repeat("\r\n", 200_000);
         String result = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> normalizeLineEndings(content));
         assertEquals("x" + inner + "y", result);
 
-        String onlyNewlines = "\r\n".repeat(500_000);
+        String onlyNewlines = StrUtil.repeat("\r\n", 500_000);
         assertEquals("", assertTimeoutPreemptively(Duration.ofSeconds(5), () -> normalizeLineEndings(onlyNewlines)));
     }
 

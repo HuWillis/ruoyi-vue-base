@@ -1,5 +1,6 @@
 package com.ruoyi.infra.file.service;
 
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.framework.tenant.core.util.TenantUtils;
 import cn.hutool.core.io.resource.ResourceUtil;
 import com.ruoyi.common.model.PageResult;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
 import org.springframework.lang.NonNull;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.util.StreamUtils;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -540,14 +542,14 @@ public class FileServiceImplTest extends BaseDbUnitTest {
     public void testPresignGetUrlList() {
         String first = "https://example.com/docs/a,b.jpg";
         String second = "https://example.com/docs/c.png";
-        List<String> urls = List.of(first, second, first);
+        List<String> urls = ImmutableList.of(first, second, first);
         FileClient client = mock(FileClient.class);
         when(fileConfigService.getMasterFileClient()).thenReturn(client);
         when(client.presignGetUrl(first, 300)).thenReturn("signed-first");
         when(client.presignGetUrl(second, 300)).thenReturn("signed-second");
 
         List<String> result = fileService.presignGetUrlList(urls, 300);
-        assertEquals(List.of("signed-first", "signed-second", "signed-first"), result);
+        assertEquals(ImmutableList.of("signed-first", "signed-second", "signed-first"), result);
         verify(fileConfigService).getMasterFileClient();
     }
 
@@ -1034,7 +1036,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         when(client.upload(any(InputStream.class), eq((long) content.length),
                 argThat(path -> path.matches("\\d{8}/\\d+/大文件\\.jpg")), eq("image/jpeg"))).thenAnswer(invocation -> {
             readBeforeUpload.set(readCount.get());
-            uploaded.set(invocation.<InputStream>getArgument(0).readAllBytes());
+            uploaded.set(StreamUtils.copyToByteArray(invocation.<InputStream>getArgument(0)));
             return "https://www.iocoder.cn/大文件.jpg";
         });
 
@@ -1069,7 +1071,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         when(client.upload(any(InputStream.class), eq((long) content.length), argThat(path -> path.matches(
                 "\\d{8}/\\d+/6318848e882d8a7e7e82789d87608f684ee52d41966bfc8cad3ce15aad2b970e\\.jpg")),
                 eq("image/jpeg"))).thenAnswer(invocation -> {
-            uploaded.set(invocation.<InputStream>getArgument(0).readAllBytes());
+            uploaded.set(StreamUtils.copyToByteArray(invocation.<InputStream>getArgument(0)));
             return "https://www.iocoder.cn/sha256.jpg";
         });
 

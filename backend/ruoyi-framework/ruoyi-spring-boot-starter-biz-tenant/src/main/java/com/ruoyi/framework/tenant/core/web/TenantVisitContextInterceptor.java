@@ -61,8 +61,8 @@ public class TenantVisitContextInterceptor implements HandlerInterceptor {
         // 如果和当前租户编号一致，则直接跳过
         LoginUser loginUser = SecurityFrameworkUtils.getLoginUser();
         Long visitTenantId = WebFrameworkUtils.getVisitTenantId(request);
-        if (handler instanceof HandlerMethod method
-                && (method.hasMethodAnnotation(PlatformOnly.class)
+        HandlerMethod method = handler instanceof HandlerMethod ? (HandlerMethod) handler : null;
+        if (method != null && (method.hasMethodAnnotation(PlatformOnly.class)
                 || method.getBeanType().isAnnotationPresent(PlatformOnly.class))) {
             if (loginUser == null || !tenantApi.isSystemTenant(loginUser.getTenantId())
                     || !ObjUtil.equal(loginUser.getTenantId(), TenantContextHolder.getTenantId())

@@ -1,5 +1,6 @@
 package com.ruoyi.framework.web.config;
 
+import com.google.common.collect.ImmutableSet;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockServletContext;
 import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
@@ -40,7 +41,7 @@ class FeatureControllerPrefixTest {
 
             Set<String> paths = mapping.getHandlerMethods().keySet().stream()
                     .flatMap(info -> info.getPatternValues().stream()).collect(Collectors.toSet());
-            assertEquals(Set.of("/admin-api/user/profile", "/app-api/user/profile"), paths);
+            assertEquals(ImmutableSet.of("/admin-api/user/profile", "/app-api/user/profile"), paths);
         }
     }
 }

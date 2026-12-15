@@ -151,7 +151,7 @@ public class QiniuSmsClient extends AbstractSmsClient {
     public List<SmsReceiveRespDTO> parseSmsReceiveStatus(String text) {
         JSONObject status = JSONUtil.parseObj(text);
         // 字段参考 https://developer.qiniu.com/sms/5910/message-push
-        return convertList(status.getJSONArray("items"), new Function<>() {
+        return convertList(status.getJSONArray("items"), new Function<Object, SmsReceiveRespDTO>() {
 
             /**
              * {@inheritDoc}

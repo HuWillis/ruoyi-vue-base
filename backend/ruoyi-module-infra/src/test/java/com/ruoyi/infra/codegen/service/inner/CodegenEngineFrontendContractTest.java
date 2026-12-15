@@ -1,5 +1,6 @@
 package com.ruoyi.infra.codegen.service.inner;
 
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.infra.codegen.model.entity.CodegenColumnDO;
 import com.ruoyi.infra.codegen.model.entity.CodegenTableDO;
 import com.ruoyi.infra.codegen.model.enums.CodegenFrontTypeEnum;
@@ -9,8 +10,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -133,7 +136,7 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         CodegenTableDO teacher = getTable("teacher").setFrontType(frontType.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType()).setSubJoinColumnId(200L).setSubJoinMany(false);
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"),
-                List.of(contact, teacher), List.of(getColumnList("contact"), getColumnList("teacher")));
+                ImmutableList.of(contact, teacher), ImmutableList.of(getColumnList("contact"), getColumnList("teacher")));
         // 断言：新增和删除以当前表格为准，不重复追加，新增临时编号不提交
         String form = findFile(result, "/student-contact-form.vue");
         assertTrue(form.contains("getTableData()"));
@@ -183,7 +186,7 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         CodegenTableDO contact = getTable("contact").setFrontType(frontType.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType()).setSubJoinColumnId(100L).setSubJoinMany(true);
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"),
-                List.of(contact), List.of(getColumnList("contact")));
+                Collections.singletonList(contact), ImmutableList.of(getColumnList("contact")));
         // 断言：ERP 子表查询实际调用的工具必须导入
         String index = findFile(result, "/index.vue");
         assertTrue(index.contains("<VbenVxeTableToolbar"));
@@ -251,7 +254,7 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         assertFalse(api.contains("PageReqVO"));
         String list = result.entrySet().stream()
                 .filter(entry -> entry.getKey().endsWith("/index.vue") && entry.getValue().contains("<z-paging"))
-                .findFirst().orElseThrow().getValue();
+                .findFirst().orElseThrow(NoSuchElementException::new).getValue();
         assertTrue(list.contains("completeByTotal(data.list, data.total)"));
         assertTrue(list.contains("complete(false)"));
         assertTrue(list.contains("uni.$off("));

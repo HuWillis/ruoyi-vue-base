@@ -1,6 +1,7 @@
 package com.ruoyi.system.tenant.service;
 
 import org.springframework.test.util.ReflectionTestUtils;
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.framework.dict.spi.DictDataCommonApi;
 import com.ruoyi.framework.dict.core.DictFrameworkUtils;
 import com.ruoyi.framework.dict.spi.dto.DictDataRespDTO;
@@ -103,7 +104,7 @@ class TenantIsolationTest extends BaseDbUnitTest {
         TenantUtils.execute(11L, () -> {
             assertEquals(11L, posts.selectById(first.getUserPostId()).getTenantId());
             assertNull(posts.selectById(other.getUserPostId()));
-            assertEquals(1, posts.selectByIds(List.of(first.getUserPostId(), other.getUserPostId())).size());
+            assertEquals(1, posts.selectByIds(ImmutableList.of(first.getUserPostId(), other.getUserPostId())).size());
             assertEquals(0, posts.updateById(new UserPostDO().setUserPostId(other.getUserPostId()).setPostId(9L)));
             UserPostDO change = new UserPostDO().setUserPostId(first.getUserPostId()).setPostId(10L);
             change.setTenantId(12L);
@@ -169,7 +170,7 @@ class TenantIsolationTest extends BaseDbUnitTest {
             @Override
             public List<DictDataRespDTO> getDictDataList(String type) {
                 String label = TenantContextHolder.getRequiredTenantId() == 11L ? "启用" : "生效";
-                return List.of(new DictDataRespDTO().setDictType(type).setValue("0").setLabel(label));
+                return ImmutableList.of(new DictDataRespDTO().setDictType(type).setValue("0").setLabel(label));
             }
         });
         try {

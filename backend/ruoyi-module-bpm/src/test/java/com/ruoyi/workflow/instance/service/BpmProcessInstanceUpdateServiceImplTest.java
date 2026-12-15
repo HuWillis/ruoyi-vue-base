@@ -1,5 +1,7 @@
 package com.ruoyi.workflow.instance.service;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.ruoyi.workflow.task.service.BpmTaskUpdateService;
 
 import com.ruoyi.common.exception.ServiceException;
@@ -41,6 +43,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -152,20 +155,20 @@ public class BpmProcessInstanceUpdateServiceImplTest extends BaseMockitoUnitTest
                 .setPrefix("QJ");
         mockCreateProcessInstance(buildProcessDefinitionInfo()
                 .setFormType(BpmModelFormTypeEnum.NORMAL.getType())
-                .setFormFields(List.of(buildFormField("day", "请假天数", List.of("required"))))
+                .setFormFields(ImmutableList.of(buildFormField("day", "请假天数", Collections.singletonList("required"))))
                 .setProcessIdRule(processIdRule)
                 .setTitleSetting(new BpmModelMetaInfoVO.TitleSetting().setEnable(true)
                         .setTitle("{" + BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_START_USER_ID + "}的"
                                 + "{" + BpmnVariableConstants.PROCESS_DEFINITION_NAME + "}，请假{day}天")));
         mockApprovalDetail(buildActivityNode("task1", "一级审批", BpmTaskCandidateStrategyEnum.USER),
                 buildActivityNode("task2", "二级审批", BpmTaskCandidateStrategyEnum.START_USER_SELECT));
-        when(adminUserApi.getUserMap(List.of(2L))).thenReturn(Map.of(2L, new AdminUserRespDTO().setId(2L)));
+        when(adminUserApi.getUserMap(Collections.singletonList(2L))).thenReturn(ImmutableMap.of(2L, new AdminUserRespDTO().setId(2L)));
         when(adminUserApi.getUser(1L)).thenReturn(new AdminUserRespDTO().setId(1L).setNickname("张三"));
         when(processIdRedisDAO.generate(processIdRule)).thenReturn("QJ-001");
         ProcessInstanceBuilder processInstanceBuilder = mockProcessInstanceBuilder();
-        Map<String, List<Long>> startUserSelectAssignees = Map.of("task2", List.of(2L));
+        Map<String, List<Long>> startUserSelectAssignees = ImmutableMap.of("task2", Collections.singletonList(2L));
         BpmProcessInstanceCreateReqVO reqVO = new BpmProcessInstanceCreateReqVO().setProcessDefinitionId("definition-1")
-                .setVariables(new HashMap<>(Map.of("day", 3)))
+                .setVariables(new HashMap<>(Collections.singletonMap("day", 3)))
                 .setStartUserSelectAssignees(startUserSelectAssignees);
 
         String processInstanceId = spyService.createProcessInstance(1L, reqVO);
@@ -211,7 +214,7 @@ public class BpmProcessInstanceUpdateServiceImplTest extends BaseMockitoUnitTest
         String processInstanceId = spyService.createProcessInstance(1L, new BpmProcessInstanceCreateReqDTO()
                 .setProcessDefinitionKey("leave").setBusinessKey("business-1"));
         assertEquals("process-instance-1", processInstanceId);
-        assertEquals(List.of("1"), authenticatedUserIds);
+        assertEquals(Collections.singletonList("1"), authenticatedUserIds);
         assertNull(Authentication.getAuthenticatedUserId());
         verify(processInstanceBuilder).businessKey("business-1");
         verify(processInstanceBuilder).name("请假");
@@ -309,7 +312,7 @@ public class BpmProcessInstanceUpdateServiceImplTest extends BaseMockitoUnitTest
         when(processDefinition.getId()).thenReturn("definition-1");
         when(processDefinitionService.getProcessDefinitionInfo("definition-1")).thenReturn(buildProcessDefinitionInfo()
                 .setFormType(BpmModelFormTypeEnum.NORMAL.getType())
-                .setFormFields(List.of(buildFormField("day", "请假天数", List.of("required")))));
+                .setFormFields(ImmutableList.of(buildFormField("day", "请假天数", Collections.singletonList("required")))));
 
         assertServiceException(() -> processInstanceService.createProcessInstance(1L,
                 new BpmProcessInstanceCreateReqVO().setProcessDefinitionId("definition-1")),
@@ -327,14 +330,14 @@ public class BpmProcessInstanceUpdateServiceImplTest extends BaseMockitoUnitTest
         // 准备参数：字段标识为 key，必填标记为对象 {"required": true}，字段值为空白字符串
         when(processDefinitionService.getProcessDefinition("definition-1")).thenReturn(processDefinition);
         when(processDefinition.getId()).thenReturn("definition-1");
-        String formField = JsonUtils.toJsonString(Map.of("key", "reason", "validate", Map.of("required", true)));
+        String formField = JsonUtils.toJsonString(ImmutableMap.of("key", "reason", "validate", Collections.singletonMap("required", true)));
         when(processDefinitionService.getProcessDefinitionInfo("definition-1")).thenReturn(buildProcessDefinitionInfo()
-                .setFormType(BpmModelFormTypeEnum.NORMAL.getType()).setFormFields(List.of(formField)));
+                .setFormType(BpmModelFormTypeEnum.NORMAL.getType()).setFormFields(Collections.singletonList(formField)));
 
         // 调用，并断言异常：没有 title 时，使用字段标识提示
         assertServiceException(() -> processInstanceService.createProcessInstance(1L,
                 new BpmProcessInstanceCreateReqVO().setProcessDefinitionId("definition-1")
-                        .setVariables(new HashMap<>(Map.of("reason", " ")))),
+                        .setVariables(new HashMap<>(Collections.singletonMap("reason", " ")))),
                 PROCESS_INSTANCE_START_FORM_FIELD_REQUIRED, "reason");
     }
 
@@ -367,11 +370,11 @@ public class BpmProcessInstanceUpdateServiceImplTest extends BaseMockitoUnitTest
         BpmProcessInstanceUpdateServiceImpl spyService = spy(processInstanceService);
         mockCreateProcessInstance(buildProcessDefinitionInfo());
         mockApprovalDetail(buildActivityNode("task2", "二级审批", BpmTaskCandidateStrategyEnum.START_USER_SELECT));
-        when(adminUserApi.getUserMap(List.of(2L))).thenReturn(Map.of());
+        when(adminUserApi.getUserMap(Collections.singletonList(2L))).thenReturn(Collections.emptyMap());
 
         assertServiceException(() -> spyService.createProcessInstance(1L,
                 new BpmProcessInstanceCreateReqVO().setProcessDefinitionId("definition-1")
-                        .setStartUserSelectAssignees(Map.of("task2", List.of(2L)))),
+                        .setStartUserSelectAssignees(ImmutableMap.of("task2", Collections.singletonList(2L)))),
                 PROCESS_INSTANCE_START_USER_SELECT_ASSIGNEES_NOT_EXISTS, "二级审批", 2L);
     }
 
@@ -575,7 +578,7 @@ public class BpmProcessInstanceUpdateServiceImplTest extends BaseMockitoUnitTest
      * @since 1.0.0
      */
     private static String buildFormField(String field, String title, Object validate) {
-        return JsonUtils.toJsonString(Map.of("field", field, "title", title, "validate", validate));
+        return JsonUtils.toJsonString(ImmutableMap.of("field", field, "title", title, "validate", validate));
     }
 
     /**
@@ -615,7 +618,7 @@ public class BpmProcessInstanceUpdateServiceImplTest extends BaseMockitoUnitTest
      */
     private void mockApprovalDetail(BpmApprovalDetailRespVO.ActivityNode... activityNodes) {
         when(processInstanceQueryService.getApprovalDetail(eq(1L), any()))
-                .thenReturn(new BpmApprovalDetailRespVO().setActivityNodes(new ArrayList<>(List.of(activityNodes))));
+                .thenReturn(new BpmApprovalDetailRespVO().setActivityNodes(new ArrayList<>(ImmutableList.copyOf(activityNodes))));
     }
 
     /**
@@ -697,7 +700,7 @@ public class BpmProcessInstanceUpdateServiceImplTest extends BaseMockitoUnitTest
         when(processInstance.getProcessDefinitionId()).thenReturn("definition-1");
         lenient().when(processInstance.getProcessInstanceId()).thenReturn("process-instance-1");
         when(processInstance.getStartUserId()).thenReturn("1");
-        lenient().when(processInstance.getProcessVariables()).thenReturn(Map.of("day", 3));
+        lenient().when(processInstance.getProcessVariables()).thenReturn(Collections.singletonMap("day", 3));
         when(processDefinitionService.getProcessDefinitionInfo("definition-1")).thenReturn(processDefinitionInfo);
         when(processDefinitionService.getProcessDefinition("definition-1")).thenReturn(processDefinition);
         when(processDefinition.getName()).thenReturn("请假");

@@ -646,7 +646,7 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
                 .processInstanceId(processInstanceId).count() == 0
                 && runtimeService.createProcessInstanceQuery().processInstanceTenantId(FlowableUtils.getTenantId())
                 .processInstanceId(processInstanceId).count() == 0) {
-            return List.of();
+            return Collections.emptyList();
         }
         List<Attachment> result = taskService.getProcessInstanceAttachments(processInstanceId);
         if (CollUtil.isNotEmpty(taskIds)) {

@@ -1,6 +1,7 @@
 package com.ruoyi.system.auth.cache;
 
 import cn.hutool.core.lang.Pair;
+import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.framework.test.core.ut.BaseRedisUnitTest;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
@@ -96,7 +97,7 @@ public class AdminAuthQrcodeRedisDAOTest extends BaseRedisUnitTest {
     public void testCreateAndWaiting() {
         dao.create(qrcodeId, "hash");
         Map<Object, Object> fields = stringRedisTemplate.opsForHash().entries(key);
-        assertEquals(Map.of("status", String.valueOf(AuthQrcodeStatusEnum.WAITING.getStatus()), "secretHash", "hash"), fields);
+        assertEquals(ImmutableMap.of("status", String.valueOf(AuthQrcodeStatusEnum.WAITING.getStatus()), "secretHash", "hash"), fields);
         assertTrue(stringRedisTemplate.getExpire(key) > 0 && stringRedisTemplate.getExpire(key) <= 180);
         assertEquals(AuthQrcodeStatusEnum.WAITING, dao.poll(qrcodeId, "hash").getKey());
         assertTrue(stringRedisTemplate.hasKey(key));

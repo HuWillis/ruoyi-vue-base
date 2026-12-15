@@ -298,7 +298,7 @@ public class SqlDialectUtils {
      *
      * @since 1.0.0
      */
-    static final String DM_NUMBER_PATTERN = "^-?([0-9]" + "[0-9]?".repeat(19) + "([.][0-9]+)?|[.][0-9]+"
+    static final String DM_NUMBER_PATTERN = "^-?([0-9]" + StrUtil.repeat("[0-9]?", 19) + "([.][0-9]+)?|[.][0-9]+"
             + "|([0-9]([.][0-9]+)?|[.][0-9]+)[eE]([-][0-9][0-9]?|[+]?1?[0-9]))$";
 
     /**

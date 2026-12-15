@@ -8,6 +8,7 @@ import org.apache.commons.net.ftp.FTPReply;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.util.StreamUtils;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -72,7 +73,7 @@ public class FtpFileClientStreamTest {
         when(ftpClient.retrieveFileStream("a.txt")).thenReturn(new ByteArrayInputStream(new byte[]{1, 2}));
 
         try (InputStream input = client.getStream("docs/a.txt")) {
-            assertArrayEquals(new byte[]{1, 2}, input.readAllBytes());
+            assertArrayEquals(new byte[]{1, 2}, StreamUtils.copyToByteArray(input));
             verify(streamFtp, never()).close();
         }
 

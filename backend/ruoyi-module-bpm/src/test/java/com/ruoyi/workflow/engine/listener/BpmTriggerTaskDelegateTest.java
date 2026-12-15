@@ -1,5 +1,6 @@
 package com.ruoyi.workflow.engine.listener;
 
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.framework.test.core.ut.BaseMockitoUnitTest;
 import com.ruoyi.workflow.model.enums.BpmTriggerTypeEnum;
 import com.ruoyi.workflow.engine.enums.BpmnModelConstants;
@@ -64,7 +65,7 @@ public class BpmTriggerTaskDelegateTest extends BaseMockitoUnitTest {
         when(formUpdateTrigger.getType()).thenReturn(BpmTriggerTypeEnum.FORM_UPDATE);
         when(httpRequestTrigger.getType()).thenReturn(BpmTriggerTypeEnum.HTTP_REQUEST);
         triggerTaskDelegate = new BpmTriggerTaskDelegate();
-        ReflectionTestUtils.setField(triggerTaskDelegate, "triggers", List.of(formUpdateTrigger, httpRequestTrigger));
+        ReflectionTestUtils.setField(triggerTaskDelegate, "triggers", ImmutableList.of(formUpdateTrigger, httpRequestTrigger));
         ReflectionTestUtils.invokeMethod(triggerTaskDelegate, "init");
     }
 

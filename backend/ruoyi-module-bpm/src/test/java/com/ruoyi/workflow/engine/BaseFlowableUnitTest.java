@@ -38,7 +38,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.Collection;
-import java.util.Set;
+import java.util.Collections;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -154,7 +154,7 @@ public abstract class BaseFlowableUnitTest {
         @Primary
         public BpmTaskCandidateInvoker bpmTaskCandidateInvoker() {
             BpmTaskCandidateInvoker invoker = mock(BpmTaskCandidateInvoker.class);
-            when(invoker.calculateUsersByTask(any())).thenReturn(Set.of(1L));
+            when(invoker.calculateUsersByTask(any())).thenReturn(Collections.singleton(1L));
             return invoker;
         }
 
@@ -187,7 +187,7 @@ public abstract class BaseFlowableUnitTest {
     public void resetTaskCandidateInvoker() {
         // 默认：任务的审批人为用户 1
         reset(taskCandidateInvoker);
-        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Set.of(1L));
+        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Collections.singleton(1L));
     }
 
     /**
@@ -216,7 +216,7 @@ public abstract class BaseFlowableUnitTest {
                 repositoryService.getBpmnModel(invocation.getArgument(0)));
         when(adminUserApi.getUser(any())).thenAnswer(invocation -> buildUser(invocation.getArgument(0)));
         when(adminUserApi.getUserList(anyCollection())).thenAnswer(invocation ->
-                ((Collection<Long>) invocation.getArgument(0)).stream().map(BaseFlowableUnitTest::buildUser).toList());
+                ((Collection<Long>) invocation.getArgument(0)).stream().map(BaseFlowableUnitTest::buildUser).collect(Collectors.toList()));
         when(adminUserApi.getUserMap(anyCollection())).thenAnswer(invocation ->
                 ((Collection<Long>) invocation.getArgument(0)).stream()
                         .collect(Collectors.toMap(Function.identity(), BaseFlowableUnitTest::buildUser)));

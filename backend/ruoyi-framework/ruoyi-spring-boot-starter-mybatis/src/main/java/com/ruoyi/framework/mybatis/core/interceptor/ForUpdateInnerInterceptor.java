@@ -140,9 +140,10 @@ public class ForUpdateInnerInterceptor implements InnerInterceptor {
             throw new IllegalStateException("解析行锁 SQL 失败：" + sql, e);
         }
         // 校验：仅支持单表、无修饰的 FOR UPDATE
-        if (!(statement instanceof PlainSelect plainSelect)) {
+        if (!(statement instanceof PlainSelect)) {
             throw unsupported("仅支持单个 SELECT", sql);
         }
+        PlainSelect plainSelect = (PlainSelect) statement;
         if (plainSelect.getForMode() != ForMode.UPDATE || plainSelect.getForUpdateTable() != null
                 || plainSelect.getWait() != null || plainSelect.isNoWait() || plainSelect.isSkipLocked()) {
             throw unsupported("仅支持 FOR UPDATE，不支持 OF、WAIT、NOWAIT、SKIP LOCKED 等", sql);
@@ -150,9 +151,10 @@ public class ForUpdateInnerInterceptor implements InnerInterceptor {
         if (CollUtil.isNotEmpty(plainSelect.getWithItemsList())) {
             throw unsupported("不支持 WITH", sql);
         }
-        if (!(plainSelect.getFromItem() instanceof Table table) || CollUtil.isNotEmpty(plainSelect.getJoins())) {
+        if (!(plainSelect.getFromItem() instanceof Table) || CollUtil.isNotEmpty(plainSelect.getJoins())) {
             throw unsupported("仅支持单表", sql);
         }
+        Table table = (Table) plainSelect.getFromItem();
         if (table.getSqlServerHints() != null || table.getIndexHint() != null || table.getSampleClause() != null
                 || table.getPivot() != null || table.getUnPivot() != null) {
             throw unsupported("表已有提示等修饰", sql);

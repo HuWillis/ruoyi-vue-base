@@ -98,7 +98,8 @@ public class TenantNavigationService {
             }
             return id;
         }
-        if (!Set.of(1, 2).contains(input.getType()) || StrUtil.isNotBlank(input.getPermission())
+        int type = input.getType();
+        if ((type != 1 && type != 2) || StrUtil.isNotBlank(input.getPermission())
                 || StrUtil.isBlank(input.getPath()) || input.getPath().startsWith("//")
                 || (input.getPath().contains(":") && !input.getPath().startsWith("https://"))
                 || input.getPath().contains("..") || input.getPath().contains("\\")

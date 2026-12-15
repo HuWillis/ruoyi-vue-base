@@ -9,6 +9,7 @@ import com.ruoyi.infra.file.storage.client.local.LocalFileClientConfig;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.util.StreamUtils;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -93,7 +94,7 @@ public class LocalFileClientTest {
         assertEquals("http://127.0.0.1:48080/admin-api/infra/file/0/get/avatar/%E5%A4%A7%E6%96%87%E4%BB%B6.txt", url);
         assertArrayEquals(content, FileUtil.readBytes(new File(tempDir, path)));
         try (InputStream input = client.getStream(path)) {
-            assertArrayEquals(content, input.readAllBytes());
+            assertArrayEquals(content, StreamUtils.copyToByteArray(input));
         }
     }
 

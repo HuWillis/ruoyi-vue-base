@@ -1,5 +1,6 @@
 package com.ruoyi.workflow.instance.service;
 
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.workflow.task.service.BpmTaskQueryService;
 
 import com.ruoyi.framework.test.core.ut.BaseMockitoUnitTest;
@@ -14,7 +15,9 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceException;
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.PROCESS_DEFINITION_NOT_EXISTS;
@@ -104,10 +107,11 @@ public class BpmProcessInstanceCopyServiceImplTest extends BaseMockitoUnitTest {
         when(task.getId()).thenReturn("task-1");
         prepareProcessInstance();
 
-        copyService.createProcessInstanceCopy(List.of(2L, 3L), "请知悉", "task-1");
+        copyService.createProcessInstanceCopy(ImmutableList.of(2L, 3L), "请知悉", "task-1");
         ArgumentCaptor<List<BpmProcessInstanceCopyDO>> captor = ArgumentCaptor.captor();
         verify(copyMapper).insertBatch(captor.capture());
-        assertEquals(List.of(2L, 3L), captor.getValue().stream().map(BpmProcessInstanceCopyDO::getUserId).toList());
+        assertEquals(ImmutableList.of(2L, 3L),
+                captor.getValue().stream().map(BpmProcessInstanceCopyDO::getUserId).collect(Collectors.toList()));
         assertEquals("process-instance-1", captor.getValue().get(0).getProcessInstanceId());
         assertEquals(1L, captor.getValue().get(0).getStartUserId());
     }
@@ -121,7 +125,7 @@ public class BpmProcessInstanceCopyServiceImplTest extends BaseMockitoUnitTest {
     public void testCreateProcessInstanceCopy_taskNotExists() {
         when(taskQueryService.getTask("task-1")).thenReturn(null);
 
-        assertServiceException(() -> copyService.createProcessInstanceCopy(List.of(2L), "请知悉", "task-1"),
+        assertServiceException(() -> copyService.createProcessInstanceCopy(Collections.singletonList(2L), "请知悉", "task-1"),
                 TASK_NOT_EXISTS);
     }
 
@@ -134,7 +138,7 @@ public class BpmProcessInstanceCopyServiceImplTest extends BaseMockitoUnitTest {
     public void testCreateProcessInstanceCopy_processInstanceNotExists() {
         when(processInstanceQueryService.getProcessInstance("process-instance-1")).thenReturn(null);
 
-        assertServiceException(() -> copyService.createProcessInstanceCopy(List.of(2L), "请知悉",
+        assertServiceException(() -> copyService.createProcessInstanceCopy(Collections.singletonList(2L), "请知悉",
                         "process-instance-1", "approve", "审批", "task-1"), PROCESS_INSTANCE_NOT_EXISTS);
     }
 
@@ -149,7 +153,7 @@ public class BpmProcessInstanceCopyServiceImplTest extends BaseMockitoUnitTest {
         when(processInstance.getProcessDefinitionId()).thenReturn("definition-1");
         when(processDefinitionService.getProcessDefinition("definition-1")).thenReturn(null);
 
-        assertServiceException(() -> copyService.createProcessInstanceCopy(List.of(2L), "请知悉",
+        assertServiceException(() -> copyService.createProcessInstanceCopy(Collections.singletonList(2L), "请知悉",
                         "process-instance-1", "approve", "审批", "task-1"), PROCESS_DEFINITION_NOT_EXISTS);
     }
 

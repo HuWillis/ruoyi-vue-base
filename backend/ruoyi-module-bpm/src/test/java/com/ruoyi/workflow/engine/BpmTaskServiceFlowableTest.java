@@ -1,5 +1,8 @@
 package com.ruoyi.workflow.engine;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.framework.tenant.core.util.TenantUtils;
 import com.ruoyi.workflow.instance.api.event.BpmProcessInstanceStatusEvent;
@@ -72,6 +75,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -208,7 +212,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
     public void tearDown() {
         // 清理测试数据：加签子任务没有 execution，需要先删除，否则 Flowable 级联删除流程实例时会空指针
         List<String> signTaskIds = flowableTaskService.createTaskQuery().deploymentId(deployment.getId()).list()
-                .stream().filter(task -> task.getExecutionId() == null).map(Task::getId).toList();
+                .stream().filter(task -> task.getExecutionId() == null).map(Task::getId).collect(Collectors.toList());
         flowableTaskService.deleteTasks(signTaskIds);
         extraDeploymentIds.forEach(id -> repositoryService.deleteDeployment(id, true));
         repositoryService.deleteDeployment(deployment.getId(), true);
@@ -274,7 +278,8 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertNull(processInstanceQueryService.getProcessInstance(processInstanceId));
         assertNotNull(processInstanceQueryService.getHistoricProcessInstance(processInstanceId).getEndTime());
         List<HistoricTaskInstance> tasks = taskQueryService.getTaskListByProcessInstanceId(processInstanceId, true);
-        assertEquals(List.of("task1", "task2"), tasks.stream().map(HistoricTaskInstance::getTaskDefinitionKey).toList());
+        assertEquals(ImmutableList.of("task1", "task2"),
+                tasks.stream().map(HistoricTaskInstance::getTaskDefinitionKey).collect(Collectors.toList()));
     }
 
     /**
@@ -295,8 +300,8 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
         taskUpdateService.approveTask(1L, new BpmTaskApproveReqVO().setId(task1.getId()).setReason("同意")
                 .setSignPicUrl("https://www.iocoder.cn/sign.png")
-                .setAttachments(List.of("https://www.iocoder.cn/files/a.pdf"))
-                .setVariables(Map.of("day", 3)));
+                .setAttachments(ImmutableList.of("https://www.iocoder.cn/files/a.pdf"))
+                .setVariables(Collections.singletonMap("day", 3)));
         // 断言：签名、表单变量保存到任务上，表单变量同步到流程实例
         HistoricTaskInstance historicTask = taskQueryService.getHistoricTask(task1.getId());
         assertEquals("https://www.iocoder.cn/sign.png",
@@ -304,14 +309,14 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals(3, historicTask.getTaskLocalVariables().get("day"));
         assertEquals(3, runtimeService.getVariable(processInstanceId, "day"));
         // 断言：附件
-        List<Attachment> attachments = taskQueryService.getAttachments(processInstanceId, Set.of(task1.getId()),
+        List<Attachment> attachments = taskQueryService.getAttachments(processInstanceId, ImmutableSet.of(task1.getId()),
                 BpmAttachmentTypeEnum.TASK_ATTACHMENT);
         String runningTaskId = getRunningTask(processInstanceId).getId();
         // 另一租户即使知道完整实例和任务编号，也不能查看运行状态或签批附件。
         TenantUtils.execute(2L, () -> {
             assertNull(processInstanceQueryService.getProcessInstance(processInstanceId));
             assertNull(taskQueryService.getTask(runningTaskId));
-            assertTrue(taskQueryService.getAttachments(processInstanceId, Set.of(task1.getId()),
+            assertTrue(taskQueryService.getAttachments(processInstanceId, ImmutableSet.of(task1.getId()),
                     BpmAttachmentTypeEnum.TASK_ATTACHMENT).isEmpty());
         });
         assertEquals(1, attachments.size());
@@ -346,12 +351,12 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
         // 调用：task1 未配置驳回策略，默认结束流程
         taskUpdateService.rejectTask(1L, new BpmTaskRejectReqVO().setId(task1.getId()).setReason("不同意")
-                .setAttachments(List.of("https://www.iocoder.cn/files/b.pdf")));
+                .setAttachments(ImmutableList.of("https://www.iocoder.cn/files/b.pdf")));
         // 断言：任务不通过，附件保存到任务上
         assertTaskStatus(task1.getId(), BpmTaskStatusEnum.REJECT.getStatus(), "不同意");
-        List<Attachment> attachments = taskQueryService.getAttachments(processInstanceId, Set.of(task1.getId()),
+        List<Attachment> attachments = taskQueryService.getAttachments(processInstanceId, ImmutableSet.of(task1.getId()),
                 BpmAttachmentTypeEnum.TASK_ATTACHMENT);
-        assertEquals(List.of("b.pdf"), attachments.stream().map(Attachment::getName).toList());
+        assertEquals(Collections.singletonList("b.pdf"), attachments.stream().map(Attachment::getName).collect(Collectors.toList()));
         // 断言：流程实例不通过并结束
         assertNull(processInstanceQueryService.getProcessInstance(processInstanceId));
         assertEquals(BpmProcessInstanceStatusEnum.REJECT.getStatus(), getHistoricProcessVariable(processInstanceId,
@@ -380,7 +385,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("task1", task1.getTaskDefinitionKey());
         assertEquals(Boolean.TRUE, runtimeService.getVariable(processInstanceId,
                 String.format(BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_RETURN_FLAG, "task1")));
-        assertEquals(Set.of("task2"), runtimeService.getVariable(processInstanceId,
+        assertEquals(Collections.singleton("task2"), runtimeService.getVariable(processInstanceId,
                 BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_NEED_SIMULATE_TASK_IDS));
 
         // 调用：再次审批 task1
@@ -402,7 +407,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
-                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Set.of(2L)).setReason("加签"));
+                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Collections.singleton(2L)).setReason("加签"));
         Task childTask = taskQueryService.getTaskListByParentTaskId(task1.getId()).get(0);
 
         // 调用：用户 2 审批不通过加签任务
@@ -431,7 +436,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         Task task2 = getRunningTask(processInstanceId);
 
         List<UserTask> userTasks = taskQueryService.getUserTaskListByReturn(task2.getId());
-        assertEquals(List.of("task1"), userTasks.stream().map(UserTask::getId).toList());
+        assertEquals(Collections.singletonList("task1"), userTasks.stream().map(UserTask::getId).collect(Collectors.toList()));
     }
 
     /**
@@ -506,14 +511,14 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         // 断言：不在审批人的待办中，只在发起人的【待我修改】中
         assertEquals(0, taskQueryService.getTaskTodoPage(3L, new BpmTaskPageReqVO()).getTotal());
         assertNull(taskQueryService.getTodoTask(3L, taskId, processInstanceId));
-        assertEquals(List.of(taskId), getRevisionTaskIds(1L));
-        assertEquals(List.of(), getRevisionTaskIds(3L));
+        assertEquals(Collections.singletonList(taskId), getRevisionTaskIds(1L));
+        assertEquals(Collections.emptyList(), getRevisionTaskIds(3L));
         // 断言：超出范围的分页，没有数据，但总数仍然正确
         BpmTaskPageReqVO pageReqVO = new BpmTaskPageReqVO();
         pageReqVO.setPageNo(2);
         PageResult<Task> emptyPage = taskQueryService.getRevisionTaskPage(1L, pageReqVO);
         assertEquals(1L, emptyPage.getTotal());
-        assertEquals(List.of(), emptyPage.getList());
+        assertEquals(Collections.emptyList(), emptyPage.getList());
         // 断言：审批详情中，修改人使用退回目标节点（发起人节点）的表单权限，与工作流保留变量同名的字段降级为只读；
         // 审批人既没有待办，也不能修改
         BpmApprovalDetailRespVO detail = processInstanceQueryService.getApprovalDetail(1L,
@@ -522,7 +527,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String revisionId = detail.getRevisionId();
         assertEquals(getRevisionId(taskId), revisionId);
         assertNull(detail.getTodoTask());
-        assertEquals(Map.of("amount", "2", "remark", "1", "items", "2", "items.price", "1",
+        assertEquals(ImmutableMap.of("amount", "2", "remark", "1", "items", "2", "items.price", "1",
                 "tags", "2", "tags.tag", "1", "tags.note", "1", "PROCESS_STATUS", "1",
                 "NEED_SIMULATE_TASK_IDS", "1", "task1_assignees", "1"), detail.getFormFieldsPermission());
         BpmApprovalDetailRespVO approverDetail = processInstanceQueryService.getApprovalDetail(3L,
@@ -545,16 +550,16 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
         // 调用：发起人修改后，重新提交
         taskUpdateService.resubmitTask(1L, new BpmTaskResubmitReqVO().setTaskId(taskId).setRevisionId(revisionId)
-                .setVariables(Map.of("amount", 200)));
+                .setVariables(Collections.singletonMap("amount", 200)));
         // 断言：表单变量更新；任务恢复为审批中，回到审批人的待办
         assertEquals(200, runtimeService.getVariable(processInstanceId, "amount"));
         Task resumedTask = taskQueryService.getTask(taskId);
         assertEquals(BpmTaskStatusEnum.RUNNING.getStatus(), FlowableUtils.getTaskStatus(resumedTask));
         assertFalse(resumedTask.getTaskLocalVariables().containsKey(BpmnVariableConstants.TASK_VARIABLE_REVISION_ASSIGNEE));
         verify(commentService).createComment(eq(taskId), eq(processInstanceId), eq(BpmCommentTypeEnum.RESUBMIT));
-        assertEquals(List.of(taskId), taskQueryService.getTaskTodoPage(3L, new BpmTaskPageReqVO()).getList()
-                .stream().map(Task::getId).toList());
-        assertEquals(List.of(), getRevisionTaskIds(1L));
+        assertEquals(Collections.singletonList(taskId), taskQueryService.getTaskTodoPage(3L, new BpmTaskPageReqVO()).getList()
+                .stream().map(Task::getId).collect(Collectors.toList()));
+        assertEquals(Collections.emptyList(), getRevisionTaskIds(1L));
         // 调用，并断言异常：不能重复提交
         assertServiceException(() -> taskUpdateService.resubmitTask(1L, new BpmTaskResubmitReqVO().setTaskId(taskId)),
                 TASK_RESUBMIT_NOT_ALLOWED);
@@ -590,20 +595,20 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertResubmitFieldNotWritable(taskId, BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS,
                 BpmProcessInstanceStatusEnum.APPROVE.getStatus(), BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS);
         assertResubmitFieldNotWritable(taskId, BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_NEED_SIMULATE_TASK_IDS,
-                Set.of("task2"), BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_NEED_SIMULATE_TASK_IDS);
-        assertResubmitFieldNotWritable(taskId, "task1_assignees", List.of(5L), "task1_assignees");
+                Collections.singleton("task2"), BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_NEED_SIMULATE_TASK_IDS);
+        assertResubmitFieldNotWritable(taskId, "task1_assignees", Collections.singletonList(5L), "task1_assignees");
         // 调用，并断言异常：子表单中，已有行的只读子字段不能修改，新增行的只读子字段不能填写
-        assertResubmitFieldNotWritable(taskId, "items", List.of(Map.of("name", "a", "price", 99)), "items.price");
-        assertResubmitFieldNotWritable(taskId, "items", List.of(Map.of("name", "a", "price", 10),
-                Map.of("name", "b", "price", 99)), "items.price");
+        assertResubmitFieldNotWritable(taskId, "items", ImmutableList.of(ImmutableMap.of("name", "a", "price", 99)), "items.price");
+        assertResubmitFieldNotWritable(taskId, "items", ImmutableList.of(ImmutableMap.of("name", "a", "price", 10),
+                ImmutableMap.of("name", "b", "price", 99)), "items.price");
         // 调用，并断言异常：子表单的值，与组件生成的格式不一致：未知的子字段、行不是对象、不是数组
-        assertResubmitFieldNotWritable(taskId, "items", List.of(Map.of("name", "a", "price", 10, "unknown", 1)), "items");
-        assertResubmitFieldNotWritable(taskId, "items", List.of("a"), "items");
-        assertResubmitFieldNotWritable(taskId, "items", Map.of("name", "a"), "items");
+        assertResubmitFieldNotWritable(taskId, "items", ImmutableList.of(ImmutableMap.of("name", "a", "price", 10, "unknown", 1)), "items");
+        assertResubmitFieldNotWritable(taskId, "items", Collections.singletonList("a"), "items");
+        assertResubmitFieldNotWritable(taskId, "items", Collections.singletonMap("name", "a"), "items");
         assertResubmitFieldNotWritable(taskId, "items", null, "items");
         // 调用，并断言异常：子表单配置 props.field 时，每行是 tag 的值，只读的 tag 同样不能修改，也不能是包含 tag 的对象
-        assertResubmitFieldNotWritable(taskId, "tags", List.of("a", "y"), "tags.tag");
-        assertResubmitFieldNotWritable(taskId, "tags", List.of(Map.of("tag", "a")), "tags");
+        assertResubmitFieldNotWritable(taskId, "tags", ImmutableList.of("a", "y"), "tags.tag");
+        assertResubmitFieldNotWritable(taskId, "tags", ImmutableList.of(Collections.singletonMap("tag", "a")), "tags");
         // 断言：校验不通过时，不修改变量，任务仍等待修改
         assertEquals(BpmTaskStatusEnum.WAIT_REVISION.getStatus(), getTaskStatus(taskId));
         assertEquals("备注", runtimeService.getVariable(processInstanceId, "remark"));
@@ -615,10 +620,10 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         Map<String, Object> itemB = new LinkedHashMap<>();
         itemB.put("price", 10.0);
         itemB.put("name", "b");
-        List<Map<String, Object>> items = List.of(itemB, Map.of("name", "c"));
+        List<Map<String, Object>> items = ImmutableList.of(itemB, Collections.singletonMap("name", "c"));
         List<String> tags = Arrays.asList("a", null, "x");
         taskUpdateService.resubmitTask(1L, new BpmTaskResubmitReqVO().setTaskId(taskId).setRevisionId(getRevisionId(taskId))
-                .setVariables(Map.of("amount", 200, "items", items, "tags", tags)));
+                .setVariables(ImmutableMap.of("amount", 200, "items", items, "tags", tags)));
         assertEquals(200, runtimeService.getVariable(processInstanceId, "amount"));
         assertEquals(items, runtimeService.getVariable(processInstanceId, "items"));
         assertEquals(tags, runtimeService.getVariable(processInstanceId, "tags"));
@@ -638,32 +643,40 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
         // 调用：用户 3 审批不通过，按配置驳回到 task1
         taskUpdateService.rejectTask(3L, new BpmTaskRejectReqVO().setId(taskId).setReason("金额有误")
-                .setAttachments(List.of("https://www.iocoder.cn/files/c.pdf")));
+                .setAttachments(ImmutableList.of("https://www.iocoder.cn/files/c.pdf")));
         // 断言：任务不标记为不通过，由 task1 审批通过的用户 2 修改，而不是被取消的用户 4；附件仍保存到任务上
         assertTaskStatus(taskId, BpmTaskStatusEnum.WAIT_REVISION.getStatus(), "金额有误");
-        assertEquals(List.of("c.pdf"), taskQueryService.getAttachments(processInstanceId, Set.of(taskId),
-                BpmAttachmentTypeEnum.TASK_ATTACHMENT).stream().map(Attachment::getName).toList());
+        assertEquals(Collections.singletonList("c.pdf"), taskQueryService.getAttachments(processInstanceId, Collections.singleton(taskId),
+                BpmAttachmentTypeEnum.TASK_ATTACHMENT).stream().map(Attachment::getName).collect(Collectors.toList()));
         assertEquals(taskId, getRunningTask(processInstanceId).getId());
-        assertEquals(List.of(taskId), getRevisionTaskIds(2L));
-        assertEquals(List.of(), getRevisionTaskIds(4L));
+        assertEquals(Collections.singletonList(taskId), getRevisionTaskIds(2L));
+        assertEquals(Collections.emptyList(), getRevisionTaskIds(4L));
         // 调用，并断言异常：task1 隐藏、未配置权限（默认只读）的字段，不能修改
         String revisionId = getRevisionId(taskId);
         assertServiceException(() -> taskUpdateService.resubmitTask(2L, new BpmTaskResubmitReqVO().setTaskId(taskId)
-                .setRevisionId(revisionId).setVariables(Map.of("remark", "已修改"))), TASK_RESUBMIT_FIELD_NOT_WRITABLE, "remark");
+                .setRevisionId(revisionId).setVariables(ImmutableMap.of("remark", "已修改"))), TASK_RESUBMIT_FIELD_NOT_WRITABLE, "remark");
         assertServiceException(() -> taskUpdateService.resubmitTask(2L, new BpmTaskResubmitReqVO().setTaskId(taskId)
-                .setRevisionId(revisionId).setVariables(Map.of("items", List.of()))), TASK_RESUBMIT_FIELD_NOT_WRITABLE, "items");
+                .setRevisionId(revisionId)
+                .setVariables(ImmutableMap.of("items", Collections.emptyList()))),
+                TASK_RESUBMIT_FIELD_NOT_WRITABLE, "items");
         // 调用，并断言异常：配置 props.field 的子表单可编辑时，也不能是包含 tag 的对象
         assertServiceException(() -> taskUpdateService.resubmitTask(2L, new BpmTaskResubmitReqVO().setTaskId(taskId)
-                .setRevisionId(revisionId).setVariables(Map.of("tags", List.of(Map.of("tag", "c"))))), TASK_RESUBMIT_FIELD_NOT_WRITABLE, "tags");
+                .setRevisionId(revisionId)
+                .setVariables(ImmutableMap.of("tags", ImmutableList.of(Collections.singletonMap("tag", "c"))))),
+                TASK_RESUBMIT_FIELD_NOT_WRITABLE, "tags");
         // 调用，并断言异常：tag 是普通输入框，每行的值不能是对象、数组
         assertServiceException(() -> taskUpdateService.resubmitTask(2L, new BpmTaskResubmitReqVO().setTaskId(taskId)
-                .setRevisionId(revisionId).setVariables(Map.of("tags", List.of(Map.of("note", "c"))))), TASK_RESUBMIT_FIELD_NOT_WRITABLE, "tags");
+                .setRevisionId(revisionId)
+                .setVariables(ImmutableMap.of("tags", ImmutableList.of(Collections.singletonMap("note", "c"))))),
+                TASK_RESUBMIT_FIELD_NOT_WRITABLE, "tags");
         assertServiceException(() -> taskUpdateService.resubmitTask(2L, new BpmTaskResubmitReqVO().setTaskId(taskId)
-                .setRevisionId(revisionId).setVariables(Map.of("tags", List.of(List.of("c"))))), TASK_RESUBMIT_FIELD_NOT_WRITABLE, "tags");
+                .setRevisionId(revisionId)
+                .setVariables(ImmutableMap.of("tags", ImmutableList.of(Collections.singletonList("c"))))),
+                TASK_RESUBMIT_FIELD_NOT_WRITABLE, "tags");
 
         // 调用：用户 2 修改后，重新提交
         taskUpdateService.resubmitTask(2L, new BpmTaskResubmitReqVO().setTaskId(taskId).setRevisionId(revisionId)
-                .setVariables(Map.of("amount", 300)));
+                .setVariables(Collections.singletonMap("amount", 300)));
         // 断言：不重新经过 task1，回到 task2 审批
         assertEquals(300, runtimeService.getVariable(processInstanceId, "amount"));
         assertEquals(taskId, getRunningTask(processInstanceId).getId());
@@ -686,9 +699,9 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         taskUpdateService.rejectTask(3L, new BpmTaskRejectReqVO().setId(taskId).setReason("不同意"));
         // 断言：与【重新依次审批】一致，task2 标记为退回，流程回到 task1，重新生成用户 2、用户 4 的或签任务
         assertTaskStatus(taskId, BpmTaskStatusEnum.RETURN.getStatus(), "不同意");
-        assertEquals(List.of("2", "4"), taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, "task1")
-                .stream().map(Task::getAssignee).sorted().toList());
-        assertEquals(List.of(), getRevisionTaskIds(2L));
+        assertEquals(ImmutableList.of("2", "4"), taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, "task1")
+                .stream().map(Task::getAssignee).sorted().collect(Collectors.toList()));
+        assertEquals(Collections.emptyList(), getRevisionTaskIds(2L));
     }
 
     /**
@@ -758,7 +771,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertFalse(taskQueryService.getHistoricTask(taskId).getTaskLocalVariables()
                 .containsKey(BpmnVariableConstants.TASK_VARIABLE_REVISION_ASSIGNEE));
         assertNull(processInstanceQueryService.getProcessInstance(processInstanceId));
-        assertEquals(List.of(), getRevisionTaskIds(1L));
+        assertEquals(Collections.emptyList(), getRevisionTaskIds(1L));
         assertServiceException(() -> taskUpdateService.resubmitTask(1L, new BpmTaskResubmitReqVO().setTaskId(taskId)),
                 TASK_RESUBMIT_NOT_ALLOWED);
     }
@@ -782,10 +795,10 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertTaskStatus(taskId, BpmTaskStatusEnum.RETURN.getStatus(), BpmReasonEnum.REJECT_TASK.getReason());
         assertFalse(taskQueryService.getHistoricTask(taskId).getTaskLocalVariables()
                 .containsKey(BpmnVariableConstants.TASK_VARIABLE_REVISION_ASSIGNEE));
-        assertEquals(List.of("2", "4"), taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, "task1")
-                .stream().map(Task::getAssignee).sorted().toList());
-        assertEquals(List.of(), getRevisionTaskIds(1L));
-        assertEquals(List.of(), getRevisionTaskIds(2L));
+        assertEquals(ImmutableList.of("2", "4"), taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, "task1")
+                .stream().map(Task::getAssignee).sorted().collect(Collectors.toList()));
+        assertEquals(Collections.emptyList(), getRevisionTaskIds(1L));
+        assertEquals(Collections.emptyList(), getRevisionTaskIds(2L));
     }
 
     /**
@@ -805,12 +818,12 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String revisionId1 = getRevisionId(taskId);
         assertNotNull(revisionId1);
         taskUpdateService.resubmitTask(1L, new BpmTaskResubmitReqVO().setTaskId(taskId).setRevisionId(revisionId1)
-                .setVariables(Map.of("amount", 200)));
+                .setVariables(Collections.singletonMap("amount", 200)));
         assertEquals(revisionId1, taskQueryService.getTodoTask(3L, taskId, processInstanceId).getRevisionId());
 
         // 调用，并断言异常：审批人使用退回修改前的页面（没有批次）审批，不能覆盖修改后的表单
         assertServiceException(() -> taskUpdateService.approveTask(3L, new BpmTaskApproveReqVO().setId(taskId)
-                .setReason("同意").setVariables(Map.of("amount", 100))), TASK_REVISION_EXPIRED);
+                .setReason("同意").setVariables(Collections.singletonMap("amount", 100))), TASK_REVISION_EXPIRED);
         assertServiceException(() -> taskUpdateService.rejectTask(3L, new BpmTaskRejectReqVO().setId(taskId)
                 .setReason("不同意")), TASK_REVISION_EXPIRED);
         assertEquals(200, runtimeService.getVariable(processInstanceId, "amount"));
@@ -822,12 +835,12 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertNotEquals(revisionId1, revisionId2);
         // 调用，并断言异常：第一次退回修改的页面，不能提交到第二次
         assertServiceException(() -> taskUpdateService.resubmitTask(1L, new BpmTaskResubmitReqVO().setTaskId(taskId)
-                .setRevisionId(revisionId1).setVariables(Map.of("amount", 300))), TASK_REVISION_EXPIRED);
+                .setRevisionId(revisionId1).setVariables(Collections.singletonMap("amount", 300))), TASK_REVISION_EXPIRED);
         assertEquals(200, runtimeService.getVariable(processInstanceId, "amount"));
         assertEquals(BpmTaskStatusEnum.WAIT_REVISION.getStatus(), getTaskStatus(taskId));
         // 调用：使用第二次的批次，重新提交
         taskUpdateService.resubmitTask(1L, new BpmTaskResubmitReqVO().setTaskId(taskId).setRevisionId(revisionId2)
-                .setVariables(Map.of("amount", 300)));
+                .setVariables(Collections.singletonMap("amount", 300)));
         // 调用，并断言异常：审批人使用第一次的页面审批
         assertServiceException(() -> taskUpdateService.approveTask(3L, new BpmTaskApproveReqVO().setId(taskId)
                 .setReason("同意").setRevisionId(revisionId1)), TASK_REVISION_EXPIRED);
@@ -848,10 +861,10 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
     public void testRejectTask_resumeSource_multiInstanceFallback() {
         // 准备参数：task2 会签，用户 3 已经审批通过，用户 5 待审批
         String processInstanceId = startRevisionProcessInstance(BpmModelFormTypeEnum.NORMAL,
-                new LinkedHashSet<>(List.of(2L, 4L)), new LinkedHashSet<>(List.of(3L, 5L)));
+                new LinkedHashSet<>(ImmutableList.of(2L, 4L)), new LinkedHashSet<>(ImmutableList.of(3L, 5L)));
         Map<String, Task> task2Map = taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, "task2")
                 .stream().collect(Collectors.toMap(Task::getAssignee, Function.identity()));
-        assertEquals(Set.of("3", "5"), task2Map.keySet());
+        assertEquals(ImmutableSet.of("3", "5"), task2Map.keySet());
         taskUpdateService.approveTask(3L, new BpmTaskApproveReqVO().setId(task2Map.get("3").getId()).setReason("同意"));
         String taskId = task2Map.get("5").getId();
 
@@ -859,9 +872,9 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         taskUpdateService.rejectTask(5L, new BpmTaskRejectReqVO().setId(taskId).setReason("金额有误"));
         // 断言：多人审批的节点，不退回修改，与【重新依次审批】一致：task2 标记为退回，流程回到 task1，重新生成或签任务
         assertTaskStatus(taskId, BpmTaskStatusEnum.RETURN.getStatus(), "金额有误");
-        assertEquals(List.of("2", "4"), taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, "task1")
-                .stream().map(Task::getAssignee).sorted().toList());
-        assertEquals(List.of(), getRevisionTaskIds(2L));
+        assertEquals(ImmutableList.of("2", "4"), taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, "task1")
+                .stream().map(Task::getAssignee).sorted().collect(Collectors.toList()));
+        assertEquals(Collections.emptyList(), getRevisionTaskIds(2L));
     }
 
     /**
@@ -874,7 +887,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         // 准备参数：task1 配置为【自动通过】，没有处理人
         mockUserTaskExtensionElement("task1", BpmnModelConstants.USER_TASK_APPROVE_TYPE,
                 BpmUserTaskApproveTypeEnum.AUTO_APPROVE.getType());
-        String processInstanceId = startRevisionProcessInstance(BpmModelFormTypeEnum.NORMAL, Set.of(), Set.of(3L));
+        String processInstanceId = startRevisionProcessInstance(BpmModelFormTypeEnum.NORMAL, Collections.emptySet(), Collections.singleton(3L));
         HistoricTaskInstance task1 = getHistoricTask(processInstanceId, "task1");
         assertTaskStatus(task1.getId(), BpmTaskStatusEnum.APPROVE.getStatus(),
                 BpmReasonEnum.APPROVE_TYPE_AUTO_APPROVE.getReason());
@@ -909,20 +922,20 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         // 断言：找到用户 2 在该流程实例中待修改的任务，使用 task1 的表单权限
         assertEquals(taskId, detail.getRevisionTaskId());
         assertEquals(getRevisionId(taskId), detail.getRevisionId());
-        assertEquals(Map.of("amount", "2", "remark", "3", "tags", "2"), detail.getFormFieldsPermission());
+        assertEquals(ImmutableMap.of("amount", "2", "remark", "3", "tags", "2"), detail.getFormFieldsPermission());
 
         // 调用：重新提交后，使用过期的修改链接（taskId 是审批人的任务）
         taskUpdateService.resubmitTask(2L, new BpmTaskResubmitReqVO().setTaskId(taskId).setRevisionId(detail.getRevisionId())
-                .setVariables(Map.of("amount", 300)));
+                .setVariables(Collections.singletonMap("amount", 300)));
         BpmApprovalDetailRespVO expiredDetail = processInstanceQueryService.getApprovalDetail(2L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId).setTaskId(taskId));
         // 断言：不能再修改，使用用户 2 办理过的 task1 的表单权限：可编辑降级为只读，隐藏的字段仍然隐藏
         assertNull(expiredDetail.getRevisionTaskId());
         assertNull(expiredDetail.getRevisionId());
         assertNull(expiredDetail.getTodoTask());
-        assertEquals(Map.of("amount", "1", "remark", "3", "tags", "1"), expiredDetail.getFormFieldsPermission());
+        assertEquals(ImmutableMap.of("amount", "1", "remark", "3", "tags", "1"), expiredDetail.getFormFieldsPermission());
         // 调用 + 断言：不传 taskId（不是发起人），同样使用用户 2 审批通过的 task1 的表单权限，隐藏的字段仍然隐藏
-        assertEquals(Map.of("amount", "1", "remark", "3", "tags", "1"), processInstanceQueryService.getApprovalDetail(2L,
+        assertEquals(ImmutableMap.of("amount", "1", "remark", "3", "tags", "1"), processInstanceQueryService.getApprovalDetail(2L,
                 new BpmApprovalDetailReqVO().setProcessInstanceId(processInstanceId)).getFormFieldsPermission());
     }
 
@@ -1088,7 +1101,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
     @Test
     public void testTransferTask_emptyAssignee() {
         // 准备参数：task1 计算不到审批人，且未配置自动处理
-        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Set.of());
+        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Collections.emptySet());
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         assertNull(task1.getAssignee());
@@ -1101,7 +1114,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         assertEquals("2", transferredTask.getAssignee());
         assertNull(transferredTask.getOwner());
         // 调用 + 断言：用户 2 审批通过，流程流转到 task2
-        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Set.of(1L));
+        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Collections.singleton(1L));
         taskUpdateService.approveTask(2L, new BpmTaskApproveReqVO().setId(task1.getId()).setReason("同意"));
         assertEquals("task2", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
@@ -1118,7 +1131,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
         // 调用：向前加签给用户 2
         taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
-                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Set.of(2L)).setReason("加签"));
+                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Collections.singleton(2L)).setReason("加签"));
         // 断言：父任务等待子任务审批，子任务分配给用户 2
         Task parentTask = taskQueryService.getTask(task1.getId());
         assertNull(parentTask.getAssignee());
@@ -1155,7 +1168,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
         // 调用：向后加签给用户 2
         taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
-                .setType(BpmTaskSignTypeEnum.AFTER.getType()).setUserIds(Set.of(2L)).setReason("加签"));
+                .setType(BpmTaskSignTypeEnum.AFTER.getType()).setUserIds(Collections.singleton(2L)).setReason("加签"));
         // 断言：子任务暂由用户 2 拥有，等待父任务审批
         Task childTask = taskQueryService.getTaskListByParentTaskId(task1.getId()).get(0);
         assertEquals("2", childTask.getOwner());
@@ -1186,10 +1199,10 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
-                .setType(BpmTaskSignTypeEnum.AFTER.getType()).setUserIds(Set.of(2L)).setReason("加签"));
+                .setType(BpmTaskSignTypeEnum.AFTER.getType()).setUserIds(Collections.singleton(2L)).setReason("加签"));
 
         assertServiceException(() -> taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
-                        .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Set.of(3L)).setReason("加签")),
+                        .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Collections.singleton(3L)).setReason("加签")),
                 TASK_SIGN_CREATE_TYPE_ERROR, "向后加签", "向前加签");
     }
 
@@ -1205,7 +1218,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
         // 调用，并断言异常：用户 1 已经是当前节点的审批人
         assertServiceException(() -> taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
-                        .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Set.of(1L)).setReason("加签")),
+                        .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Collections.singleton(1L)).setReason("加签")),
                 TASK_SIGN_CREATE_USER_REPEAT, "用户1");
     }
 
@@ -1219,7 +1232,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
-                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Set.of(2L)).setReason("加签"));
+                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Collections.singleton(2L)).setReason("加签"));
         Task childTask = taskQueryService.getTaskListByParentTaskId(task1.getId()).get(0);
 
         taskUpdateService.deleteSignTask(1L, new BpmTaskSignDeleteReqVO().setId(childTask.getId()).setReason("减签"));
@@ -1244,7 +1257,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
-                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Set.of(2L, 3L)).setReason("加签"));
+                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(ImmutableSet.of(2L, 3L)).setReason("加签"));
         Map<String, Task> childTasks = taskQueryService.getTaskListByParentTaskId(task1.getId()).stream()
                 .collect(Collectors.toMap(Task::getAssignee, Function.identity()));
 
@@ -1253,8 +1266,8 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
                 .setReason("减签"));
         // 断言：用户 3 的加签任务仍在，父任务继续等待
         assertEquals(BpmTaskStatusEnum.CANCEL.getStatus(), getTaskStatus(childTasks.get("2").getId()));
-        assertEquals(List.of(childTasks.get("3").getId()), taskQueryService.getTaskListByParentTaskId(task1.getId())
-                .stream().map(Task::getId).toList());
+        assertEquals(ImmutableList.of(childTasks.get("3").getId()), taskQueryService.getTaskListByParentTaskId(task1.getId())
+                .stream().map(Task::getId).collect(Collectors.toList()));
         Task parentTask = taskQueryService.getTask(task1.getId());
         assertNull(parentTask.getAssignee());
         assertEquals(BpmTaskSignTypeEnum.BEFORE.getType(), parentTask.getScopeType());
@@ -1275,7 +1288,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
-                .setType(BpmTaskSignTypeEnum.AFTER.getType()).setUserIds(Set.of(2L)).setReason("加签"));
+                .setType(BpmTaskSignTypeEnum.AFTER.getType()).setUserIds(Collections.singleton(2L)).setReason("加签"));
         Task childTask = taskQueryService.getTaskListByParentTaskId(task1.getId()).get(0);
 
         taskUpdateService.deleteSignTask(1L, new BpmTaskSignDeleteReqVO().setId(childTask.getId()).setReason("减签"));
@@ -1380,14 +1393,14 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         try {
             // 用户 2 审批通过 task1，流转到 task2 会签（用户 3、用户 5）
             String processInstanceId = startRevisionProcessInstance(BpmModelFormTypeEnum.NORMAL,
-                    Set.of(2L), new LinkedHashSet<>(List.of(3L, 5L)));
+                    Collections.singleton(2L), new LinkedHashSet<>(ImmutableList.of(3L, 5L)));
             doAnswer(invocation -> new BpmProcessDefinitionInfoDO().setProcessDefinitionId(invocation.getArgument(0))
                     .setModelType(BpmModelTypeEnum.BPMN.getType()).setAllowWithdrawTask(true))
                     .when(processDefinitionService).getProcessDefinitionInfo(anyString());
             HistoricTaskInstance task1 = getHistoricTask(processInstanceId, "task1");
             // 用户 3 审批通过 task2，用户 5 的任务仍在审批中
             Task task2 = taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, "task2").stream()
-                    .filter(task -> "3".equals(task.getAssignee())).findFirst().orElseThrow();
+                    .filter(task -> "3".equals(task.getAssignee())).findFirst().orElseThrow(NoSuchElementException::new);
             taskUpdateService.approveTask(3L, new BpmTaskApproveReqVO().setId(task2.getId()).setReason("同意"));
             assertEquals(task1.getEndTime().getTime(), taskQueryService.getHistoricTask(task2.getId()).getCreateTime().getTime());
 
@@ -1426,7 +1439,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
-                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Set.of(2L)).setReason("加签"));
+                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Collections.singleton(2L)).setReason("加签"));
         Task childTask = taskQueryService.getTaskListByParentTaskId(task1.getId()).get(0);
 
         taskUpdateService.moveTaskToEnd(processInstanceId, "结束流程");
@@ -1465,7 +1478,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(task1.getId())
-                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Set.of(2L)).setReason("加签"));
+                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(Collections.singleton(2L)).setReason("加签"));
         Task childTask = taskQueryService.getTaskListByParentTaskId(task1.getId()).get(0);
 
         // 调用：task1 超时自动通过
@@ -1522,7 +1535,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         // 调用：模拟 FlowableWebFilter 设置发起人
         String processInstanceId = FlowableUtils.executeAuthenticatedUserId(1L,
                 () -> processInstanceUpdateService.createProcessInstance(1L, new BpmProcessInstanceCreateReqVO()
-                        .setProcessDefinitionId(processDefinitionId).setVariables(new HashMap<>(Map.of("day", 3)))));
+                        .setProcessDefinitionId(processDefinitionId).setVariables(new HashMap<>(Collections.singletonMap("day", 3)))));
         ProcessInstance processInstance = processInstanceQueryService.getProcessInstance(processInstanceId);
         assertEquals("用户1的两级审批，请假3天", processInstance.getName());
         assertEquals(3, runtimeService.getVariable(processInstanceId, "day"));
@@ -1599,10 +1612,10 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         String processInstanceId = startProcessInstance();
 
         // 调用 + 断言：更新变量
-        processInstanceUpdateService.updateProcessInstanceVariables(processInstanceId, Map.of("day", 5));
+        processInstanceUpdateService.updateProcessInstanceVariables(processInstanceId, Collections.singletonMap("day", 5));
         assertEquals(5, runtimeService.getVariable(processInstanceId, "day"));
         // 调用 + 断言：删除变量
-        processInstanceUpdateService.removeProcessInstanceVariables(processInstanceId, Set.of("day"));
+        processInstanceUpdateService.removeProcessInstanceVariables(processInstanceId, Collections.singleton("day"));
         assertFalse(runtimeService.hasVariable(processInstanceId, "day"));
     }
 
@@ -1641,11 +1654,12 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
 
         // 调用 + 断言：待办为 task2
         List<Task> todoTasks = taskQueryService.getTaskTodoPage(1L, pageReqVO).getList();
-        assertEquals(List.of("task2"), todoTasks.stream().map(Task::getTaskDefinitionKey).toList());
+        assertEquals(Collections.singletonList("task2"), todoTasks.stream().map(Task::getTaskDefinitionKey).collect(Collectors.toList()));
         // 调用 + 断言：已办为 task1
         pageReqVO.setStatus(BpmTaskStatusEnum.APPROVE.getStatus());
         List<HistoricTaskInstance> doneTasks = taskQueryService.getTaskDonePage(1L, pageReqVO).getList();
-        assertEquals(List.of("task1"), doneTasks.stream().map(HistoricTaskInstance::getTaskDefinitionKey).toList());
+        assertEquals(Collections.singletonList("task1"),
+                doneTasks.stream().map(HistoricTaskInstance::getTaskDefinitionKey).collect(Collectors.toList()));
         // 调用 + 断言：其它用户没有待办
         assertEquals(0, taskQueryService.getTaskTodoPage(2L, new BpmTaskPageReqVO()).getTotal());
     }
@@ -2094,7 +2108,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
      * @since 1.0.0
      */
     private String startRevisionProcessInstance(BpmModelFormTypeEnum formType) {
-        return startRevisionProcessInstance(formType, new LinkedHashSet<>(List.of(2L, 4L)), Set.of(3L));
+        return startRevisionProcessInstance(formType, new LinkedHashSet<>(ImmutableList.of(2L, 4L)), Collections.singleton(3L));
     }
 
     /**
@@ -2108,15 +2122,20 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
      */
     private String startRevisionProcessInstance(BpmModelFormTypeEnum formType, Set<Long> task1UserIds, Set<Long> task2UserIds) {
         deploy("bpmn/revision-approve.bpmn20.xml");
-        when(taskCandidateInvoker.calculateUsersByTask(any())).thenAnswer(invocation ->
-                switch (((DelegateExecution) invocation.getArgument(0)).getCurrentActivityId()) {
-                    case "task1" -> task1UserIds;
-                    case "task2" -> task2UserIds;
-                    default -> Set.of(1L);
-                });
+        when(taskCandidateInvoker.calculateUsersByTask(any())).thenAnswer(invocation -> {
+            DelegateExecution execution = invocation.getArgument(0);
+            switch (execution.getCurrentActivityId()) {
+                case "task1":
+                    return task1UserIds;
+                case "task2":
+                    return task2UserIds;
+                default:
+                    return Collections.singleton(1L);
+            }
+        });
         doAnswer(invocation -> new BpmProcessDefinitionInfoDO().setProcessDefinitionId(invocation.getArgument(0))
                 .setModelType(BpmModelTypeEnum.BPMN.getType()).setFormType(formType.getType())
-                .setFormFields(List.of("{\"type\":\"input\",\"field\":\"amount\",\"title\":\"金额\"}",
+                .setFormFields(ImmutableList.of("{\"type\":\"input\",\"field\":\"amount\",\"title\":\"金额\"}",
                         "{\"type\":\"input\",\"field\":\"remark\",\"title\":\"备注\"}",
                         "{\"type\":\"group\",\"field\":\"items\",\"title\":\"明细\",\"props\":{\"rule\":["
                                 + "{\"type\":\"input\",\"field\":\"name\",\"title\":\"名称\"},"
@@ -2131,14 +2150,14 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         Map<String, Object> variables = new HashMap<>();
         variables.put("amount", 100);
         variables.put("remark", "备注");
-        variables.put("items", List.of(Map.of("name", "a", "price", 10), Map.of("name", "z", "price", 20)));
-        variables.put("tags", List.of("a", "b"));
+        variables.put("items", ImmutableList.of(ImmutableMap.of("name", "a", "price", 10), ImmutableMap.of("name", "z", "price", 20)));
+        variables.put("tags", ImmutableList.of("a", "b"));
         String processInstanceId = processInstanceUpdateService.createProcessInstance(1L, new BpmProcessInstanceCreateReqDTO()
                 .setProcessDefinitionKey("revisionApprove").setBusinessKey("business-1").setVariables(variables));
         // 用户 2 审批通过 task1，用户 4 的或签任务被取消
         if (task1UserIds.contains(2L)) {
             Task task1 = taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, "task1").stream()
-                    .filter(task -> "2".equals(task.getAssignee())).findFirst().orElseThrow();
+                    .filter(task -> "2".equals(task.getAssignee())).findFirst().orElseThrow(NoSuchElementException::new);
             taskUpdateService.approveTask(2L, new BpmTaskApproveReqVO().setId(task1.getId()).setReason("同意"));
         }
         return processInstanceId;
@@ -2153,7 +2172,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
      */
     private List<String> getRevisionTaskIds(Long userId) {
         return taskQueryService.getRevisionTaskPage(userId, new BpmTaskPageReqVO()).getList().stream()
-                .map(Task::getId).toList();
+                .map(Task::getId).collect(Collectors.toList());
     }
 
     /**
@@ -2230,7 +2249,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
      */
     private BpmProcessInstanceStatusEvent getProcessInstanceStatusEvent(String processInstanceId) {
         List<BpmProcessInstanceStatusEvent> events = applicationEvents.stream(BpmProcessInstanceStatusEvent.class)
-                .filter(event -> processInstanceId.equals(event.getId())).toList();
+                .filter(event -> processInstanceId.equals(event.getId())).collect(Collectors.toList());
         assertEquals(1, events.size());
         return events.get(0);
     }
@@ -2282,7 +2301,7 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
     private void mockTaskWithoutCandidate(String taskDefinitionKey) {
         when(taskCandidateInvoker.calculateUsersByTask(any())).thenAnswer(invocation ->
                 taskDefinitionKey.equals(((DelegateExecution) invocation.getArgument(0)).getCurrentActivityId())
-                        ? Set.of() : Set.of(1L));
+                        ? Collections.emptySet() : Collections.singleton(1L));
     }
 
     /**

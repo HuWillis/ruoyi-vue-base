@@ -1,5 +1,7 @@
 package com.ruoyi.workflow.definition.service;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
 import com.ruoyi.workflow.engine.util.FlowableUtils;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.framework.test.core.ut.BaseMockitoUnitTest;
@@ -19,8 +21,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
 import java.util.Collections;
-import java.util.List;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -94,7 +94,7 @@ public class BpmProcessDefinitionServiceImplTest extends BaseMockitoUnitTest {
      */
     @Test
     public void testCanUserStartProcessDefinition_startUserIds() {
-        BpmProcessDefinitionInfoDO definition = new BpmProcessDefinitionInfoDO().setStartUserIds(List.of(1L, 2L));
+        BpmProcessDefinitionInfoDO definition = new BpmProcessDefinitionInfoDO().setStartUserIds(ImmutableList.of(1L, 2L));
 
         assertTrue(processDefinitionService.canUserStartProcessDefinition(definition, 2L));
         assertFalse(processDefinitionService.canUserStartProcessDefinition(definition, 3L));
@@ -107,7 +107,7 @@ public class BpmProcessDefinitionServiceImplTest extends BaseMockitoUnitTest {
      */
     @Test
     public void testCanUserStartProcessDefinition_startDeptIdsMatch() {
-        BpmProcessDefinitionInfoDO definition = new BpmProcessDefinitionInfoDO().setStartDeptIds(List.of(10L));
+        BpmProcessDefinitionInfoDO definition = new BpmProcessDefinitionInfoDO().setStartDeptIds(Collections.singletonList(10L));
         when(adminUserApi.getUser(1L)).thenReturn(new AdminUserRespDTO().setDeptId(10L));
 
         assertTrue(processDefinitionService.canUserStartProcessDefinition(definition, 1L));
@@ -120,7 +120,7 @@ public class BpmProcessDefinitionServiceImplTest extends BaseMockitoUnitTest {
      */
     @Test
     public void testCanUserStartProcessDefinition_startDeptIdsNotMatch() {
-        BpmProcessDefinitionInfoDO definition = new BpmProcessDefinitionInfoDO().setStartDeptIds(List.of(10L));
+        BpmProcessDefinitionInfoDO definition = new BpmProcessDefinitionInfoDO().setStartDeptIds(Collections.singletonList(10L));
         when(adminUserApi.getUser(1L)).thenReturn(new AdminUserRespDTO().setDeptId(20L));
 
         assertFalse(processDefinitionService.canUserStartProcessDefinition(definition, 1L));
@@ -188,7 +188,7 @@ public class BpmProcessDefinitionServiceImplTest extends BaseMockitoUnitTest {
         when(deploymentQuery.singleResult()).thenReturn(deployment).thenReturn(null);
 
         assertEquals(Collections.singletonList(deployment),
-                processDefinitionService.getDeploymentList(Set.of("deployment-1", "deployment-2")));
+                processDefinitionService.getDeploymentList(ImmutableSet.of("deployment-1", "deployment-2")));
     }
 
     /**

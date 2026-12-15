@@ -5,9 +5,11 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.DialectFactory;
+import com.google.common.collect.ImmutableList;
 import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 import org.junit.jupiter.api.Test;
 
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -33,7 +35,7 @@ public class BaseMapperXTest {
      */
     @Test
     public void testSelectListLimitN_limit() {
-        FakeMapper fake = new FakeMapper(List.of("a", "b"));
+        FakeMapper fake = new FakeMapper(ImmutableList.of("a", "b"));
         QueryWrapper<String> wrapper = new QueryWrapper<String>()
                 .select("id", "name")
                 .eq("status", 1)
@@ -42,7 +44,7 @@ public class BaseMapperXTest {
 
         List<String> list = fake.mapper.selectListLimitN(wrapper, 5);
         // 断言：第 1 页、每页 5 条、不执行 COUNT、不追加排序
-        assertEquals(List.of("a", "b"), list);
+        assertEquals(ImmutableList.of("a", "b"), list);
         assertEquals(1, fake.invocations);
         assertEquals(1, fake.page.getCurrent());
         assertEquals(5, fake.page.getSize());
@@ -62,7 +64,7 @@ public class BaseMapperXTest {
      */
     @Test
     public void testSelectListLimitN_zero() {
-        FakeMapper fake = new FakeMapper(List.of("a"));
+        FakeMapper fake = new FakeMapper(Collections.singletonList("a"));
 
         // 调用，并断言：不查询，避免分页插件按不分页处理而查询全表
         List<String> list = fake.mapper.selectListLimitN(new QueryWrapper<String>().orderByDesc("id"), 0);
@@ -77,7 +79,7 @@ public class BaseMapperXTest {
      */
     @Test
     public void testSelectListLimitN_negative() {
-        FakeMapper fake = new FakeMapper(List.of("a"));
+        FakeMapper fake = new FakeMapper(Collections.singletonList("a"));
 
         // 调用，并断言：分页插件会把负数的 size 视为不分页，因此直接拒绝
         assertThrows(IllegalArgumentException.class,
@@ -92,7 +94,7 @@ public class BaseMapperXTest {
      */
     @Test
     public void testSelectFirstOne() {
-        FakeMapper fake = new FakeMapper(List.of("a", "b"));
+        FakeMapper fake = new FakeMapper(ImmutableList.of("a", "b"));
         QueryWrapper<String> wrapper = new QueryWrapper<String>().eq("status", 1).orderByAsc("id");
 
         // 调用，并断言：只取 1 条，返回第 1 条
@@ -147,7 +149,7 @@ public class BaseMapperXTest {
         // SQL Server 2012+：OFFSET FETCH 直接追加在 ORDER BY 之后
         assertEquals(sql + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY", paginate(DbType.SQL_SERVER, sql));
 
-        for (DbType dbType : List.of(DbType.MYSQL, DbType.POSTGRE_SQL, DbType.ORACLE, DbType.SQL_SERVER)) {
+        for (DbType dbType : ImmutableList.of(DbType.MYSQL, DbType.POSTGRE_SQL, DbType.ORACLE, DbType.SQL_SERVER)) {
             assertNotNull(CCJSqlParserUtil.parse(paginate(dbType, sql)), dbType.name());
         }
     }
@@ -224,7 +226,9 @@ public class BaseMapperXTest {
         @Override
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
             if (method.isDefault()) {
-                return InvocationHandler.invokeDefault(proxy, method, args);
+                // 直接调用接口默认实现，避免再次分派到当前代理。
+                return MethodHandles.lookup().unreflectSpecial(method, method.getDeclaringClass())
+                        .bindTo(proxy).invokeWithArguments(args == null ? new Object[0] : args);
             }
             if ("selectList".equals(method.getName()) && args != null && args.length == 2
                     && args[0] instanceof IPage && args[1] instanceof Wrapper) {

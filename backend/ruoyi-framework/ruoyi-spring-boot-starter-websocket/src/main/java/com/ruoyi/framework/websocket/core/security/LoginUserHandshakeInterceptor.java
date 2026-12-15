@@ -63,9 +63,10 @@ public class LoginUserHandshakeInterceptor implements HandshakeInterceptor {
      * @since 1.0.0
      */
     private static String getClientId(ServerHttpRequest request) {
-        if (!(request instanceof ServletServerHttpRequest servletRequest)) {
+        if (!(request instanceof ServletServerHttpRequest)) {
             return null;
         }
+        ServletServerHttpRequest servletRequest = (ServletServerHttpRequest) request;
         String clientId = servletRequest.getServletRequest().getParameter(WebSocketFrameworkUtils.PARAMETER_CLIENT_ID);
         return WebSocketFrameworkUtils.isValidClientId(clientId) ? clientId : null;
     }

@@ -1,5 +1,6 @@
 package com.ruoyi.infra.file.service;
 
+import com.google.common.collect.ImmutableSet;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import org.springframework.beans.factory.annotation.Value;
 import cn.hutool.core.collection.CollUtil;
@@ -90,7 +91,7 @@ public class FileServiceImpl implements FileService {
      *
      * @since 1.0.0
      */
-    private static final Set<String> ALLOWED_FILE_TYPES = Set.of(
+    private static final Set<String> ALLOWED_FILE_TYPES = ImmutableSet.of(
             // 图片
             "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp",
             "image/vnd.microsoft.icon", "image/tiff", "image/avif", "image/heic", "image/heif", "image/svg+xml",
@@ -118,7 +119,7 @@ public class FileServiceImpl implements FileService {
      *
      * @since 1.0.0
      */
-    private static final Set<String> ALLOWED_BINARY_EXTENSIONS = Set.of("bin");
+    private static final Set<String> ALLOWED_BINARY_EXTENSIONS = Collections.singleton("bin");
 
     /**
      * 上传文件的前缀，是否包含日期（yyyyMMdd）

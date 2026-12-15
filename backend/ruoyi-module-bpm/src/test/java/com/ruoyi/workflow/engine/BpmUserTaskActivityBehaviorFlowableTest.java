@@ -12,8 +12,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Map;
-import java.util.Set;
+import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -87,7 +86,7 @@ public class BpmUserTaskActivityBehaviorFlowableTest extends BaseFlowableUnitTes
     @Test
     public void testHandleAssignments_success() {
         // 准备参数：发起人为用户 1，审批人计算结果为用户 2
-        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Set.of(2L));
+        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Collections.singleton(2L));
 
         String processInstanceId = startProcessInstance();
         // 断言：审批人以 BpmTaskCandidateInvoker 的计算结果为准，而不是 BPMN 中的 assignee 表达式
@@ -104,7 +103,7 @@ public class BpmUserTaskActivityBehaviorFlowableTest extends BaseFlowableUnitTes
     @Test
     public void testHandleAssignments_candidateEmpty() {
         // 准备参数：计算不到审批人
-        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Set.of());
+        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(Collections.emptySet());
 
         String processInstanceId = startProcessInstance();
         // 断言：任务仍然创建，但没有审批人（后续由审批人为空的策略处理）
@@ -123,7 +122,7 @@ public class BpmUserTaskActivityBehaviorFlowableTest extends BaseFlowableUnitTes
         // 模拟 FlowableWebFilter 设置发起人，与生产发起流程的上下文一致
         ProcessInstance processInstance = FlowableUtils.executeAuthenticatedUserId(1L,
                 () -> runtimeService.startProcessInstanceByKey("simpleApprove", "business-1",
-                        Map.of("startUserId", 1L)));
+                        Collections.singletonMap("startUserId", 1L)));
         return processInstance.getId();
     }
 

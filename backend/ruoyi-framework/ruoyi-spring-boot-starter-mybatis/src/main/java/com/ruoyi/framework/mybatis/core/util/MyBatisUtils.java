@@ -114,7 +114,7 @@ public class MyBatisUtils {
      * @since 1.0.0
      */
     public static <T> Page<T> buildPage(long offset, long size, boolean searchCount) {
-        return new Page<>(1, size, searchCount) {
+        return new Page<T>(1, size, searchCount) {
 
             /**
              * {@inheritDoc}
@@ -137,12 +137,11 @@ public class MyBatisUtils {
      * @param sortingFields 参与处理的元素集合
      * @since 1.0.0
      */
-    @SuppressWarnings("PatternVariableCanBeUsed")
     public static <T> void addOrder(Wrapper<T> wrapper, Collection<SortingField> sortingFields) {
         if (CollUtil.isEmpty(sortingFields)) {
             return;
         }
-        if (wrapper instanceof QueryWrapper<T>) {
+        if (wrapper instanceof QueryWrapper<?>) {
             QueryWrapper<T> query = (QueryWrapper<T>) wrapper;
             for (SortingField sortingField : sortingFields) {
                 String columnName = buildSafeOrderColumn(sortingField.getField());
@@ -151,7 +150,7 @@ public class MyBatisUtils {
                 }
                 query.orderBy(true, isAscOrder(sortingField.getOrder()), columnName);
             }
-        } else if (wrapper instanceof LambdaQueryWrapper<T>) {
+        } else if (wrapper instanceof LambdaQueryWrapper<?>) {
             // LambdaQueryWrapper 不直接支持字符串字段排序，使用 last 方法拼接 ORDER BY
             LambdaQueryWrapper<T> lambdaQuery = (LambdaQueryWrapper<T>) wrapper;
             StringBuilder orderBy = new StringBuilder();

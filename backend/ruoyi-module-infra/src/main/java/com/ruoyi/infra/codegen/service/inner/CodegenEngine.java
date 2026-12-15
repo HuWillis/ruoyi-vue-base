@@ -48,6 +48,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.ClassUtils;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static cn.hutool.core.map.MapUtil.getStr;
 import static cn.hutool.core.text.CharSequenceUtil.*;
@@ -639,7 +640,8 @@ public class CodegenEngine {
         if (CollUtil.isNotEmpty(subTables)) {
             // 创建 bindingMap
             bindingMap.put("subTables", subTables);
-            bindingMap.put("subColumnsList", subColumnsList.stream().map(CodegenHelper::apiColumns).toList());
+            bindingMap.put("subColumnsList", subColumnsList.stream().map(CodegenHelper::apiColumns)
+                    .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList)));
             List<CodegenColumnDO> subPrimaryColumns = new ArrayList<>();
             List<CodegenColumnDO> subJoinColumns = new ArrayList<>();
             List<String> subJoinColumnStrikeCases = new ArrayList<>();

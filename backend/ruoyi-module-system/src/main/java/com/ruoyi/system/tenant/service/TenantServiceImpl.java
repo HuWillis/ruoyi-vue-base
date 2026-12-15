@@ -38,10 +38,12 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
@@ -129,7 +131,8 @@ public class TenantServiceImpl implements TenantService {
     public List<Long> getTenantIdList() {
         return tenantMapper.selectListByStatus(CommonStatusEnum.ENABLE.getStatus()).stream()
                 .filter(tenant -> tenant.getTenantId() > 0 && !DateUtils.isExpired(tenant.getExpireTime()))
-                .map(TenantDO::getTenantId).toList();
+                .map(TenantDO::getTenantId)
+                .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     /**

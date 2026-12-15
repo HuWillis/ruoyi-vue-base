@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 /**
  * {@link CodegenEngine} 的 Vue2 + Element Plus 单元测试
@@ -32,7 +33,7 @@ public class CodegenEngineVue3Test extends CodegenEngineAbstractTest {
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
         List<CodegenColumnDO> columns = getColumnList("student");
-        CodegenColumnDO key = columns.stream().filter(CodegenColumnDO::getPrimaryKey).findFirst().orElseThrow();
+        CodegenColumnDO key = columns.stream().filter(CodegenColumnDO::getPrimaryKey).findFirst().orElseThrow(NoSuchElementException::new);
         key.setColumnName("student_id").setJavaField("studentId");
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
         String code = String.join("\n", result.values());
@@ -179,7 +180,7 @@ public class CodegenEngineVue3Test extends CodegenEngineAbstractTest {
                 .setCreateOperation(false).setUpdateOperation(false).setListOperation(false).setListOperationResult(false));
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
         String entity = result.entrySet().stream().filter(item -> item.getKey().endsWith("/InfraStudentDO.java"))
-                .findFirst().orElseThrow().getValue();
+                .findFirst().orElseThrow(NoSuchElementException::new).getValue();
         assertTrue(entity.contains("import com.ruoyi.framework.tenant.core.db.TenantBaseDO;"));
         assertTrue(entity.contains("extends TenantBaseDO"));
         assertFalse(entity.contains("private Long tenantId"));

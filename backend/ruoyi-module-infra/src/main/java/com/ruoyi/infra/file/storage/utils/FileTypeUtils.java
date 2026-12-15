@@ -3,6 +3,7 @@ package com.ruoyi.infra.file.storage.utils;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
+import com.google.common.io.ByteStreams;
 import com.ruoyi.common.util.http.HttpUtils;
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.servlet.http.HttpServletResponse;
@@ -91,7 +92,7 @@ public class FileTypeUtils {
         // 注意：读取、重置失败时直接抛出，不能按文件名兜底，否则后续输出的内容会缺失头部
         byte[] head;
         try (InputStream lookahead = new LookaheadInputStream(data, DETECT_LIMIT)) {
-            head = lookahead.readNBytes(DETECT_LIMIT);
+            head = ByteStreams.toByteArray(ByteStreams.limit(lookahead, DETECT_LIMIT));
         }
         return detectContent(head, name);
     }

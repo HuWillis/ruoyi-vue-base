@@ -51,6 +51,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertMap;
@@ -608,7 +609,7 @@ public class BpmModelServiceImpl implements BpmModelService {
                         NumberUtils.parseInt(BpmnModelUtils.parseBoundaryEventExtensionElement(boundaryEvent, BOUNDARY_EVENT_TYPE)))
                         && ObjUtil.equal(BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP.getType(), NumberUtils.parseInt(
                         BpmnModelUtils.parseBoundaryEventExtensionElement(boundaryEvent, USER_TASK_TIMEOUT_HANDLER_TYPE))))
-                .toList();
+                .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     /**

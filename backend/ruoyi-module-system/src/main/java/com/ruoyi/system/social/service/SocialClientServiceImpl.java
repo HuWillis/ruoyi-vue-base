@@ -146,7 +146,7 @@ public class SocialClientServiceImpl implements SocialClientService {
      */
     private final LoadingCache<String, WxMpService> wxMpServiceCache = CacheUtils.buildAsyncReloadingCache(
             Duration.ofSeconds(10L),
-            new CacheLoader<>() {
+            new CacheLoader<String, WxMpService>() {
 
                 /**
                  * {@inheritDoc}
@@ -185,7 +185,7 @@ public class SocialClientServiceImpl implements SocialClientService {
      */
     private final LoadingCache<String, WxMaService> wxMaServiceCache = CacheUtils.buildAsyncReloadingCache(
             Duration.ofSeconds(10L),
-            new CacheLoader<>() {
+            new CacheLoader<String, WxMaService>() {
 
                 /**
                  * {@inheritDoc}

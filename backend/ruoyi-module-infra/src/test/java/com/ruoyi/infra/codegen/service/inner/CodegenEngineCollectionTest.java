@@ -1,6 +1,8 @@
 package com.ruoyi.infra.codegen.service.inner;
 
 import cn.hutool.core.util.StrUtil;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
 import com.ruoyi.framework.dict.spi.DictDataCommonApi;
 import com.ruoyi.framework.dict.spi.dto.DictDataRespDTO;
 import com.ruoyi.common.model.PageResult;
@@ -39,6 +41,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.util.StringUtils;
 
 import javax.sql.DataSource;
 import javax.tools.Diagnostic;
@@ -190,13 +193,14 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         // 断言：Mapper 的查询条件：= 为包含该元素；!= 为空或不包含该元素
         String mapper = findFile(result, "/InfraStudentMapper.java");
         assertTrue(mapper.contains(
-                "                .and(ObjectUtil.isNotEmpty(reqVO.getTags()), jsonArrayContains(InfraStudentDO::getTags, reqVO.getTags()))\n"
-                + "                .and(ObjectUtil.isNotEmpty(reqVO.getLevels()), jsonArrayContains(InfraStudentDO::getLevels, reqVO.getLevels()))\n"
+                "                .and(ObjectUtil.isNotEmpty(reqVO.getTags()), InfraStudentCollectionQuery.jsonArrayContains(InfraStudentDO::getTags, reqVO.getTags()))\n"
+                + "                .and(ObjectUtil.isNotEmpty(reqVO.getLevels()), InfraStudentCollectionQuery.jsonArrayContains(InfraStudentDO::getLevels, reqVO.getLevels()))\n"
                 + "                .and(ObjectUtil.isNotEmpty(reqVO.getRefIds()), w -> w.isNull(InfraStudentDO::getRefIds)\n"
-                + "                        .or().not(jsonArrayContains(InfraStudentDO::getRefIds, reqVO.getRefIds())))\n"
+                + "                        .or().not(InfraStudentCollectionQuery.jsonArrayContains(InfraStudentDO::getRefIds, reqVO.getRefIds())))\n"
                 + "                .orderByDesc(InfraStudentDO::getId));"), mapper);
-        assertTrue(mapper.contains("private static Consumer<LambdaQueryWrapper<InfraStudentDO>> jsonArrayContains("
-                + "SFunction<InfraStudentDO, ?> column, Object value) {"));
+        assertTrue(mapper.contains("final class InfraStudentCollectionQuery {"));
+        assertTrue(mapper.contains("static Consumer<LambdaQueryWrapper<InfraStudentDO>> jsonArrayContains(\n"
+                + "            SFunction<InfraStudentDO, ?> column, Object value) {"));
         assertTrue(mapper.contains(".likeIfPresent(InfraStudentDO::getName, reqVO.getName())"));
         // 断言：H2 建表使用 varchar
         String h2 = findFile(result, "sql/h2.sql");
@@ -504,9 +508,9 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
      */
     private void assertCrudAndQuery(BaseMapperX<Object> mapper, Class<?> doClass, Method selectPage,
                                     Class<?> pageReqVOClass, DataSource dataSource) throws Exception {
-        Object a = newDO(doClass, "a", List.of("1", "2"), List.of(1, 12), List.of(1L, BIG_LONG));
-        Object b = newDO(doClass, "b", List.of("2"), Collections.emptyList(), null);
-        Object c = newDO(doClass, "c", List.of("12"), null, List.of(2L));
+        Object a = newDO(doClass, "a", ImmutableList.of("1", "2"), ImmutableList.of(1, 12), ImmutableList.of(1L, BIG_LONG));
+        Object b = newDO(doClass, "b", Collections.singletonList("2"), Collections.emptyList(), null);
+        Object c = newDO(doClass, "c", Collections.singletonList("12"), null, Collections.singletonList(2L));
         mapper.insert(a);
         mapper.insert(b);
         mapper.insert(c);
@@ -520,21 +524,21 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         assertNull(selectRaw(dataSource, idB, "ref_ids"));
         // 断言：读取时转换为 List，元素类型正确，超过 JavaScript 安全整数的 Long 不丢失精度
         Object dbA = mapper.selectById(idA);
-        assertEquals(List.of("1", "2"), get(dbA, "tags"));
-        assertEquals(List.of(1, 12), get(dbA, "levels"));
-        assertEquals(List.of(1L, BIG_LONG), get(dbA, "refIds"));
+        assertEquals(ImmutableList.of("1", "2"), get(dbA, "tags"));
+        assertEquals(ImmutableList.of(1, 12), get(dbA, "levels"));
+        assertEquals(ImmutableList.of(1L, BIG_LONG), get(dbA, "refIds"));
         assertEquals(Collections.emptyList(), get(mapper.selectById(idB), "levels"));
 
         // 断言：= 包含该元素，按元素边界匹配，"1" 不会匹配 "12"
-        assertEquals(Set.of("a"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "1"));
-        assertEquals(Set.of("a", "b"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "2"));
-        assertEquals(Set.of("c"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "12"));
-        assertEquals(Set.of("a"), selectNames(mapper, selectPage, pageReqVOClass, "levels", 12));
+        assertEquals(Collections.singleton("a"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "1"));
+        assertEquals(ImmutableSet.of("a", "b"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "2"));
+        assertEquals(Collections.singleton("c"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "12"));
+        assertEquals(Collections.singleton("a"), selectNames(mapper, selectPage, pageReqVOClass, "levels", 12));
         // 断言：!= 为空，或不包含该元素
-        assertEquals(Set.of("b", "c"), selectNames(mapper, selectPage, pageReqVOClass, "refIds", BIG_LONG));
-        assertEquals(Set.of("a", "b"), selectNames(mapper, selectPage, pageReqVOClass, "refIds", 2L));
+        assertEquals(ImmutableSet.of("b", "c"), selectNames(mapper, selectPage, pageReqVOClass, "refIds", BIG_LONG));
+        assertEquals(ImmutableSet.of("a", "b"), selectNames(mapper, selectPage, pageReqVOClass, "refIds", 2L));
         // 断言：未传筛选值时不过滤
-        assertEquals(Set.of("a", "b", "c"), selectNames(mapper, selectPage, pageReqVOClass, null, null));
+        assertEquals(ImmutableSet.of("a", "b", "c"), selectNames(mapper, selectPage, pageReqVOClass, null, null));
 
         // 更新：清空为 []；null 不覆盖（MyBatis Plus 默认 NOT_NULL 更新策略）
         Object updateA = newInstance(doClass);
@@ -556,9 +560,9 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         Object reqVO = JsonUtils.parseObject("{\"name\":\"a\",\"tags\":[\"1\"],\"levels\":[1,2],\"refIds\":[\""
                 + BIG_LONG + "\",3]}", saveReqVOClass);
         assertNotNull(reqVO);
-        assertEquals(List.of("1"), get(reqVO, "tags"));
-        assertEquals(List.of(1, 2), get(reqVO, "levels"));
-        assertEquals(List.of(BIG_LONG, 3L), get(reqVO, "refIds"));
+        assertEquals(Collections.singletonList("1"), get(reqVO, "tags"));
+        assertEquals(ImmutableList.of(1, 2), get(reqVO, "levels"));
+        assertEquals(ImmutableList.of(BIG_LONG, 3L), get(reqVO, "refIds"));
         assertNotNull(saveReqVOClass.getDeclaredField("tags").getAnnotation(jakarta.validation.constraints.NotEmpty.class));
     }
 
@@ -577,23 +581,23 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         // 导入：写入真实的 Excel 文件后，按照项目的导入方式读取
         Object row = newInstance(importExcelVOClass);
         set(row, "name", "a");
-        set(row, "tags", List.of("1", "2"));
-        set(row, "levels", List.of(2));
-        set(row, "refIds", List.of(1L, BIG_LONG));
-        byte[] excel = writeExcel(importExcelVOClass, List.of(row));
+        set(row, "tags", ImmutableList.of("1", "2"));
+        set(row, "levels", Collections.singletonList(2));
+        set(row, "refIds", ImmutableList.of(1L, BIG_LONG));
+        byte[] excel = writeExcel(importExcelVOClass, Collections.singletonList(row));
         assertEquals("男、女", readExcelRows(excel).get(0).get("标签"));
         List<?> list = ExcelUtils.read(new MockMultipartFile("file", "import.xlsx", null, excel), importExcelVOClass);
         assertEquals(1, list.size());
-        assertEquals(List.of("1", "2"), get(list.get(0), "tags"));
-        assertEquals(List.of(2), get(list.get(0), "levels"));
-        assertEquals(List.of(1L, BIG_LONG), get(list.get(0), "refIds"));
+        assertEquals(ImmutableList.of("1", "2"), get(list.get(0), "tags"));
+        assertEquals(Collections.singletonList(2), get(list.get(0), "levels"));
+        assertEquals(ImmutableList.of(1L, BIG_LONG), get(list.get(0), "refIds"));
 
         // 导出
         Object export = newInstance(exportClass);
         set(export, "name", "a");
-        set(export, "refIds", List.of(BIG_LONG));
-        set(export, "scores", List.of(1L, BIG_LONG));
-        Map<String, String> exportRow = readExcelRows(writeExcel(exportClass, List.of(export))).get(0);
+        set(export, "refIds", ImmutableList.of(BIG_LONG));
+        set(export, "scores", ImmutableList.of(1L, BIG_LONG));
+        Map<String, String> exportRow = readExcelRows(writeExcel(exportClass, Collections.singletonList(export))).get(0);
         assertEquals("大号", exportRow.get("关联编号"));
         assertEquals("[1,\"" + BIG_LONG + "\"]", exportRow.get("分数"));
     }
@@ -646,7 +650,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         columns.add(buildScalarColumn("name", "name", "String", "input", "名字")
                 .setNullable(false).setCreateOperation(true).setUpdateOperation(true)
                 .setListOperation(true).setListOperationCondition("LIKE").setListOperationResult(true));
-        columns.addAll(buildCollectionColumns(List.of()));
+        columns.addAll(buildCollectionColumns(Collections.emptyList()));
         // BaseDO 的字段：不会生成到 DO 中，但需要生成到 H2 建表语句中
         columns.add(buildScalarColumn("creator", "creator", "String", "input", "创建者"));
         columns.add(buildScalarColumn("create_time", "createTime", "LocalDateTime", "datetime", "创建时间")
@@ -729,20 +733,20 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         Path sourceDir = Files.createDirectories(tempDir.resolve("src"));
         Path classesDir = Files.createDirectories(tempDir.resolve("classes"));
         // 与项目根目录的 lombok.config 保持一致
-        Files.writeString(sourceDir.resolve("lombok.config"), "config.stopBubbling = true\n"
-                + "lombok.tostring.callsuper=CALL\nlombok.equalsandhashcode.callsuper=CALL\nlombok.accessors.chain=true\n",
-                StandardCharsets.UTF_8);
+        String lombokConfig = "config.stopBubbling = true\n"
+                + "lombok.tostring.callsuper=CALL\nlombok.equalsandhashcode.callsuper=CALL\nlombok.accessors.chain=true\n";
+        Files.write(sourceDir.resolve("lombok.config"), lombokConfig.getBytes(StandardCharsets.UTF_8));
         List<File> files = new ArrayList<>();
         for (Map.Entry<String, String> entry : sources.entrySet()) {
             Path file = sourceDir.resolve(StrUtil.subAfter(entry.getKey(), JAVA_SOURCE_ROOT, false));
             Files.createDirectories(file.getParent());
-            Files.writeString(file, entry.getValue(), StandardCharsets.UTF_8);
+            Files.write(file, entry.getValue().getBytes(StandardCharsets.UTF_8));
             files.add(file.toFile());
         }
         String classpath = resolveClasspath();
         DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
         try (StandardJavaFileManager fileManager = compiler.getStandardFileManager(diagnostics, null, StandardCharsets.UTF_8)) {
-            List<String> options = Arrays.asList("-encoding", "UTF-8", "-nowarn", "-parameters",
+            List<String> options = Arrays.asList("--release", "8", "-encoding", "UTF-8", "-nowarn", "-parameters",
                     "-classpath", classpath, "-processorpath", classpath,
                     "-processor", "lombok.launch.AnnotationProcessorHider$AnnotationProcessor",
                     "-d", classesDir.toString());
@@ -848,7 +852,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         Field field = DictFrameworkUtils.class.getDeclaredField("dictDataApi");
         field.setAccessible(true);
         DictDataCommonApi oldDictDataApi = (DictDataCommonApi) field.get(null);
-        List<DictDataRespDTO> dictDatas = List.of(
+        List<DictDataRespDTO> dictDatas = ImmutableList.of(
                 new DictDataRespDTO().setDictType("system_user_sex").setValue("1").setLabel("男").setStatus(0),
                 new DictDataRespDTO().setDictType("system_user_sex").setValue("2").setLabel("女").setStatus(0),
                 new DictDataRespDTO().setDictType("system_user_sex").setValue(String.valueOf(BIG_LONG)).setLabel("大号").setStatus(0));
@@ -1099,7 +1103,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         List<CodegenColumnDO> teacherColumns = getColumnList("teacher");
         teacherColumns.add(buildColumn("levels", "levels", "Integer", "system_user_sex", "等级", false));
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"),
-                List.of(contact, teacher), List.of(contactColumns, teacherColumns));
+                ImmutableList.of(contact, teacher), ImmutableList.of(contactColumns, teacherColumns));
         assertNoUnresolvedReference(result);
         return result;
     }
@@ -1161,7 +1165,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
      */
     private void exportResult(Map<String, String> result, String name) {
         String outputPath = System.getProperty("codegen.collectionOutput");
-        if (outputPath != null && !outputPath.isBlank()) {
+        if (StringUtils.hasText(outputPath)) {
             writeResult(result, outputPath + "/" + name);
         }
     }

@@ -11,6 +11,8 @@ import org.springframework.lang.NonNull;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -34,8 +36,8 @@ public class GlobalExceptionContentTypeResolver implements HandlerExceptionResol
      *
      * @since 1.0.0
      */
-    private static final List<MediaType> JSON_MEDIA_TYPES = List.of(
-            MediaType.APPLICATION_JSON, new MediaType("application", "*+json"));
+    private static final List<MediaType> JSON_MEDIA_TYPES = Collections.unmodifiableList(Arrays.asList(
+            MediaType.APPLICATION_JSON, new MediaType("application", "*+json")));
 
     /**
      * {@inheritDoc}

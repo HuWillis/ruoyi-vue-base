@@ -24,6 +24,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -168,7 +169,9 @@ public class MQSseMessageSenderTest {
     @Test
     public void testSend_kafkaFailed() {
         KafkaTemplate<Object, Object> template = mock(KafkaTemplate.class);
-        when(template.send(eq("topic"), any())).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("down")));
+        CompletableFuture<SendResult<Object, Object>> failed = new CompletableFuture<>();
+        failed.completeExceptionally(new IllegalStateException("down"));
+        when(template.send(eq("topic"), any())).thenReturn(failed);
         KafkaSseMessageSender sender = new KafkaSseMessageSender(sessionManager, 50L, 2, template, "topic");
 
         // 调用，并断言：与 WebSocket 一致，只记录日志

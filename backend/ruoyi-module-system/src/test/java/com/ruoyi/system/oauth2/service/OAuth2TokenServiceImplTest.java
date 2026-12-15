@@ -2,6 +2,7 @@ package com.ruoyi.system.oauth2.service;
 
 import org.junit.jupiter.api.AfterEach;
 import cn.hutool.core.date.LocalDateTimeUtil;
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.common.enums.UserTypeEnum;
 import com.ruoyi.common.exception.ErrorCode;
 import com.ruoyi.common.model.PageResult;
@@ -32,6 +33,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -452,7 +454,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
 
         // 调用，并断言事务提交前仅删除数据库记录
         new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
-            oauth2TokenService.removeAdminUserTokens(List.of(userId));
+            oauth2TokenService.removeAdminUserTokens(Collections.singletonList(userId));
             assertNull(oauth2AccessTokenMapper.selectById(accessToken.getOauth2AccessTokenId()));
             assertNull(oauth2RefreshTokenMapper.selectById(refreshToken.getOauth2RefreshTokenId()));
             assertNull(oauth2CodeMapper.selectById(code.getOauth2CodeId()));
@@ -484,7 +486,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
 
         // 调用，并回滚
         new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
-            oauth2TokenService.removeAdminUserTokens(List.of(refreshToken.getUserId()));
+            oauth2TokenService.removeAdminUserTokens(ImmutableList.of(refreshToken.getUserId()));
             assertNull(oauth2RefreshTokenMapper.selectById(refreshToken.getOauth2RefreshTokenId()));
             status.setRollbackOnly();
         });
@@ -511,7 +513,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
 
         // 调用，并断言数据库提交后，缓存异常不影响其他提交回调
         new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
-            oauth2TokenService.removeAdminUserTokens(List.of(refreshToken.getUserId()));
+            oauth2TokenService.removeAdminUserTokens(ImmutableList.of(refreshToken.getUserId()));
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 /**
                  * {@inheritDoc}
@@ -557,7 +559,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
                             throw new IllegalStateException();
                         }
                     });
-                    oauth2TokenService.removeAdminUserTokens(List.of(refreshToken.getUserId()));
+                    oauth2TokenService.removeAdminUserTokens(ImmutableList.of(refreshToken.getUserId()));
                 }));
         assertNull(oauth2RefreshTokenMapper.selectById(refreshToken.getOauth2RefreshTokenId()));
         assertNull(oauth2AccessTokenRedisDAO.get(refreshToken.getRefreshToken()));

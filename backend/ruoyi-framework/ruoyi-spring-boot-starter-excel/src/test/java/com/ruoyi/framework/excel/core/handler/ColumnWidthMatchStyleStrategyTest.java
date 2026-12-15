@@ -1,5 +1,6 @@
 package com.ruoyi.framework.excel.core.handler;
 
+import cn.hutool.core.util.StrUtil;
 import org.apache.fesod.sheet.FesodSheet;
 import org.apache.fesod.sheet.annotation.ExcelProperty;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -63,7 +64,7 @@ public class ColumnWidthMatchStyleStrategyTest {
     @Test
     public void testWrite_maxColumnWidth() throws Exception {
         TestRow row = new TestRow();
-        row.setName("测试".repeat(100));
+        row.setName(StrUtil.repeat("测试", 100));
 
         try (XSSFWorkbook workbook = write(Collections.singletonList(row))) {
             // 断言：留白后仍不超过 Excel 的列宽上限

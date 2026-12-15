@@ -1,7 +1,6 @@
 package com.ruoyi.framework.mybatis.core.mapper;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
 import com.ruoyi.common.exception.util.ServiceExceptionUtil;
 import com.ruoyi.common.model.PageParam;
@@ -18,19 +17,15 @@ import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.segments.MergeSegments;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.metadata.MapperProxyMetadata;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
-import com.baomidou.mybatisplus.core.toolkit.MybatisUtils;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.toolkit.Db;
 import com.github.yulichang.base.MPJBaseMapper;
 import com.github.yulichang.interfaces.MPJBaseJoin;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.binding.MapperMethod;
 import org.apache.ibatis.exceptions.TooManyResultsException;
 
 import java.util.Collection;
@@ -362,7 +357,7 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
      * @since 1.0.0
      */
     default List<T> selectListForUpdate(LambdaQueryWrapper<T> queryWrapper) {
-        return selectListByForUpdateMethod(SelectForUpdateMethod.Kind.LOCK, queryWrapper, null);
+        return ForUpdateQuery.selectList(this, SelectForUpdateMethod.Kind.LOCK, queryWrapper, null);
     }
 
     /**
@@ -416,7 +411,8 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
         DbType dbType = JdbcUtils.getDbType();
         // DONE @AI：ObjectUtils notequals any；（处理：已改为 ObjectUtils.notEqualsAny，dbType 为 null 时与原取反写法一致，均走单条锁定）
         if (ObjectUtils.notEqualsAny(dbType, DbType.ORACLE, DbType.ORACLE_12C)) {
-            return CollUtil.getFirst(selectListByForUpdateMethod(SelectForUpdateMethod.Kind.LOCK_FIRST, queryWrapper, null));
+            return CollUtil.getFirst(
+                    ForUpdateQuery.selectList(this, SelectForUpdateMethod.Kind.LOCK_FIRST, queryWrapper, null));
         }
 
         // 情况二：Oracle，按“查询候选主键、按主键加锁、重新读取首行主键”重试，最多 5 次
@@ -424,78 +420,25 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
         for (int i = 0; i < maxAttempts; i++) {
             // DONE @AI：getFirst 是不是可以简化下；看看其它地方，是不是也有地方；（处理：候选、重读主键与返回的锁定行均改为 CollUtil.getFirst；是否锁定到候选仍按列表是否为空判断）
             // 2.1 查询首行主键作为候选，不加锁；主键不为 null，取不到时即没有满足条件的记录
-            Object id = CollUtil.getFirst(selectListByForUpdateMethod(SelectForUpdateMethod.Kind.FIRST_IDS, queryWrapper, null));
+            Object id = CollUtil.getFirst(
+                    ForUpdateQuery.selectList(this, SelectForUpdateMethod.Kind.FIRST_IDS, queryWrapper, null));
             if (id == null) {
                 return null;
             }
             // 2.2 按原条件、且主键等于候选加锁；列表为空说明候选已不满足条件，重试
             // 注意：以列表是否为空判断是否锁定到候选，不能以元素判断：查询列均为 NULL 时，MyBatis 返回的元素为 null
-            List<T> lockRows = selectListByForUpdateMethod(SelectForUpdateMethod.Kind.LOCK, queryWrapper, id);
+            List<T> lockRows = ForUpdateQuery.selectList(this, SelectForUpdateMethod.Kind.LOCK, queryWrapper, id);
             if (CollUtil.isEmpty(lockRows)) {
                 continue;
             }
             // 2.3 锁定后重新读取首行主键，与候选相同才返回锁定的记录（查询列均为 NULL 时为 null）；不同时重试
-            Object latestId = CollUtil.getFirst(selectListByForUpdateMethod(SelectForUpdateMethod.Kind.FIRST_IDS, queryWrapper, null));
+            Object latestId = CollUtil.getFirst(
+                    ForUpdateQuery.selectList(this, SelectForUpdateMethod.Kind.FIRST_IDS, queryWrapper, null));
             if (Objects.equals(id, latestId)) {
                 return CollUtil.getFirst(lockRows);
             }
         }
         throw ServiceExceptionUtil.exception(GlobalErrorCodeConstants.LOCKED);
-    }
-
-    // DONE @AI：方法内注释噢；（处理：已补充校验、构建参数、执行内置查询三步注释）
-    /**
-     * 执行锁定读的内置查询，见 {@link SelectForUpdateMethod}。
-     *
-     * @param <E> 元素类型
-     * @param kind 内置查询的类型
-     * @param queryWrapper 查询条件
-     * @param id 主键；仅 {@link SelectForUpdateMethod.Kind#LOCK} 使用，为 null 时不限制
-     * @return 实体或主键列表
-     * @since 1.0.0
-     */
-    private <E> List<E> selectListByForUpdateMethod(SelectForUpdateMethod.Kind kind, LambdaQueryWrapper<T> queryWrapper,
-                                                    Object id) {
-        // 1. 校验查询条件
-        checkForUpdateWrapper(queryWrapper);
-        // 2. 构建参数：查询条件、主键；首行主键查询由分页插件限制为 1 条，不查询总数
-        MapperMethod.ParamMap<Object> param = new MapperMethod.ParamMap<>();
-        param.put(Constants.WRAPPER, queryWrapper);
-        param.put(SelectForUpdateMethod.PARAM_ID, id);
-        if (kind == SelectForUpdateMethod.Kind.FIRST_IDS) {
-            param.put("page", MyBatisUtils.buildPage(0, 1, false));
-        }
-        // 3. 通过 SqlSession 执行内置查询：未在 Mapper 接口声明，MappedStatement 编号为 Mapper 接口名 + 方法名
-        MapperProxyMetadata mapperProxyMetadata = MybatisUtils.getMapperProxy(this);
-        return mapperProxyMetadata.getSqlSession().selectList(
-                mapperProxyMetadata.getMapperInterface().getName() + Constants.DOT + kind.getMethod(), param);
-    }
-
-    // DONE @AI：方法内注释噢；（处理：已补充 last、groupBy/having、参数别名的校验注释）
-    // DONE @AI：notequals；isNotEmpty 等等，减少取反；（处理：已改为 ObjectUtil.notEqual、CollUtil.isNotEmpty）
-    /**
-     * 校验锁定读的查询条件：内置查询只使用实体条件、普通条件与排序。
-     *
-     * @param queryWrapper 查询条件
-     * @since 1.0.0
-     */
-    private void checkForUpdateWrapper(LambdaQueryWrapper<T> queryWrapper) {
-        if (queryWrapper == null) {
-            throw new IllegalArgumentException("锁定读的查询条件不能为空");
-        }
-        // 校验 last：设置 last 时，Wrapper 的 SQL 片段比条件表达式多出 last 部分
-        MergeSegments expression = queryWrapper.getExpression();
-        if (ObjectUtil.notEqual(queryWrapper.getSqlSegment(), expression.getSqlSegment())) {
-            throw new IllegalArgumentException("锁定读的查询条件不能使用 last");
-        }
-        // 校验 groupBy、having：内置查询不生成这两部分
-        if (CollUtil.isNotEmpty(expression.getGroupBy()) || CollUtil.isNotEmpty(expression.getHaving())) {
-            throw new IllegalArgumentException("锁定读的查询条件不能使用 groupBy、having");
-        }
-        // 校验参数别名：内置查询的模板固定使用 ew 作为参数名
-        if (ObjectUtil.notEqual(Constants.WRAPPER, queryWrapper.getParamAlias())) {
-            throw new IllegalArgumentException("锁定读的查询条件不能设置参数别名");
-        }
     }
 
     /**

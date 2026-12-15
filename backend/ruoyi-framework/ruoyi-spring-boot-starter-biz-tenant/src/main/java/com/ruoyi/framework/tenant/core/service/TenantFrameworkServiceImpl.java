@@ -42,7 +42,7 @@ public class TenantFrameworkServiceImpl implements TenantFrameworkService {
      */
     private final LoadingCache<Object, List<Long>> getTenantIdsCache = CacheUtils.buildAsyncReloadingCache(
             Duration.ofMinutes(1L), // 过期时间 1 分钟
-            new CacheLoader<>() {
+            new CacheLoader<Object, List<Long>>() {
 
                 /**
                  * {@inheritDoc}
@@ -64,7 +64,7 @@ public class TenantFrameworkServiceImpl implements TenantFrameworkService {
      */
     private final LoadingCache<Long, ServiceException> validTenantCache = CacheUtils.buildAsyncReloadingCache(
             Duration.ofMinutes(1L), // 过期时间 1 分钟
-            new CacheLoader<>() {
+            new CacheLoader<Long, ServiceException>() {
 
                 /**
                  * {@inheritDoc}

@@ -1,5 +1,6 @@
 package com.ruoyi.infra.job.service;
 
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.framework.quartz.core.enums.JobDataKeyEnum;
 import com.ruoyi.framework.quartz.core.handler.JobHandlerInvoker;
@@ -16,10 +17,10 @@ import org.quartz.JobExecutionException;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -53,7 +54,7 @@ class TenantJobDispatcherTest {
         job.setTenantId(1L);
         when(jobs.selectById(7L)).thenReturn(job);
         when(tenants.isSystemTenant(1L)).thenReturn(true);
-        when(tenants.getTenantIdList()).thenReturn(List.of(1L, 2L, 3L));
+        when(tenants.getTenantIdList()).thenReturn(ImmutableList.of(1L, 2L, 3L));
 
         JobExecutionContext context = mock(JobExecutionContext.class);
         JobDataMap data = new JobDataMap();
@@ -78,10 +79,10 @@ class TenantJobDispatcherTest {
                         }
                     }));
             assertTrue(failure.refireImmediately());
-            assertEquals(List.of(1L, 2L, 3L), executed);
+            assertEquals(ImmutableList.of(1L, 2L, 3L), executed);
             assertEquals(90L, TenantContextHolder.getRequiredTenantId());
             dispatcher.execute(context, () -> executed.add(TenantContextHolder.getRequiredTenantId()));
-            assertEquals(List.of(1L, 2L, 3L, 2L), executed);
+            assertEquals(ImmutableList.of(1L, 2L, 3L, 2L), executed);
             assertEquals(90L, TenantContextHolder.getRequiredTenantId());
         } finally {
             TenantContextHolder.clear();
@@ -97,7 +98,7 @@ class TenantJobDispatcherTest {
     void restrictTenantToOwnApprovedHandler() {
         TenantJobDispatcher dispatcher = new TenantJobDispatcher(mock(JobMapper.class), mock(TenantCommonApi.class));
         ReflectionTestUtils.setField(dispatcher, "tenantEnabled", true);
-        ReflectionTestUtils.setField(dispatcher, "tenantHandlers", Set.of("demoJob"));
+        ReflectionTestUtils.setField(dispatcher, "tenantHandlers", Collections.singleton("demoJob"));
         dispatcher.validate(2L, JobDO.OWN_TENANT, "demoJob");
         assertThrows(ServiceException.class, () -> dispatcher.validate(2L, JobDO.EACH_TENANT, "demoJob"));
         assertThrows(ServiceException.class, () -> dispatcher.validate(2L, JobDO.PLATFORM, "demoJob"));

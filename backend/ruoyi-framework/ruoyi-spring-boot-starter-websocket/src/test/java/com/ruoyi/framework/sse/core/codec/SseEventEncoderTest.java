@@ -6,6 +6,7 @@ import com.ruoyi.framework.sse.core.session.RecordingSseEmitter;
 import com.ruoyi.framework.sse.core.session.SseCloseReasonEnum;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -69,7 +70,7 @@ public class SseEventEncoderTest {
 
         String frame = RecordingSseEmitter.render(SseEventEncoder.encodeMessage(message));
         // 断言：JSON 序列化后换行被转义，只有一行 data
-        assertEquals(1, frame.lines().filter(line -> line.startsWith("data:")).count(), frame);
+        assertEquals(1, Arrays.stream(frame.split("\\r\\n|\\r|\\n")).filter(line -> line.startsWith("data:")).count(), frame);
         Map<String, Object> json = JsonUtils.parseMap(frame.substring(frame.indexOf("data:") + 5).trim());
         assertNotNull(json);
         assertEquals("第一行\n第二行 <script>\"'&", json.get("content"));

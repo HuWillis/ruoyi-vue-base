@@ -1,5 +1,7 @@
 package com.ruoyi.system.tenant.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.google.common.collect.ImmutableSet;
 import com.ruoyi.common.enums.UserTypeEnum;
 import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.framework.apilog.core.filter.ApiAccessLogFilter;
@@ -26,6 +28,7 @@ import com.ruoyi.framework.tenant.spi.TenantCommonApi;
 import com.ruoyi.system.tenant.controller.admin.AdminTenantController;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.cache.Cache;
 import org.springframework.cache.support.NoOpCache;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheWriter;
@@ -35,8 +38,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.method.HandlerMethod;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -101,11 +104,11 @@ class TenantBoundaryTest {
     @Test
     void scopeCacheNames() {
         TenantRedisCacheManager manager = new TenantRedisCacheManager(mock(RedisCacheWriter.class),
-                RedisCacheConfiguration.defaultCacheConfig(), Set.of("permission_menu_ids"));
+                RedisCacheConfiguration.defaultCacheConfig(), ImmutableSet.of("permission_menu_ids"));
         assertInstanceOf(NoOpCache.class, manager.getCache("user_role_ids"));
         TenantContextHolder.setTenantId(11L);
-        var first = manager.getCache("user_role_ids#10m");
-        var platform = manager.getCache("permission_menu_ids");
+        Cache first = manager.getCache("user_role_ids#10m");
+        Cache platform = manager.getCache("permission_menu_ids");
         TenantContextHolder.setTenantId(12L);
         assertNotEquals(first.getName(), manager.getCache("user_role_ids#10m").getName());
         assertSame(platform, manager.getCache("permission_menu_ids"));
@@ -145,7 +148,7 @@ class TenantBoundaryTest {
      */
     @Test
     void crossTenantDenialIsLogged() throws Exception {
-        TenantSecurityWebFilter security = new TenantSecurityWebFilter(new WebProperties(), new TenantProperties(), Set.of(),
+        TenantSecurityWebFilter security = new TenantSecurityWebFilter(new WebProperties(), new TenantProperties(), Collections.emptySet(),
                 mock(GlobalExceptionHandler.class), mock(TenantFrameworkService.class));
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/admin-api/bpm/form/page");
         request.addHeader("tenant-id", "12");
@@ -162,7 +165,7 @@ class TenantBoundaryTest {
      */
     @Test
     void missingTenantIsLoggedAsBadRequest() throws Exception {
-        TenantSecurityWebFilter security = new TenantSecurityWebFilter(new WebProperties(), new TenantProperties(), Set.of(),
+        TenantSecurityWebFilter security = new TenantSecurityWebFilter(new WebProperties(), new TenantProperties(), Collections.emptySet(),
                 mock(GlobalExceptionHandler.class), mock(TenantFrameworkService.class));
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/admin-api/system/auth/login");
         WebFrameworkUtils.setLoginUserType(request, UserTypeEnum.ADMIN.getValue());
@@ -188,7 +191,7 @@ class TenantBoundaryTest {
         ServiceException expired = new ServiceException(403, "租户已过期");
         doThrow(expired).when(tenants).validTenant(17L);
         doReturn(CommonResult.error(403, "租户已过期")).when(handler).allExceptionHandler(request, expired);
-        TenantSecurityWebFilter filter = new TenantSecurityWebFilter(new WebProperties(), properties, Set.of(),
+        TenantSecurityWebFilter filter = new TenantSecurityWebFilter(new WebProperties(), properties, Collections.emptySet(),
                 handler, tenants);
         assertTenantDenial(request, filter, 403, "租户已过期");
     }
@@ -212,7 +215,7 @@ class TenantBoundaryTest {
                 accessLog.doFilter(req, res, (r, s) ->
                         security.doFilter(r, s, (ignored, ignoredResponse) -> fail("租户校验失败后不得执行业务"))));
 
-        var result = JsonUtils.parseTree(response.getContentAsByteArray());
+        JsonNode result = JsonUtils.parseTree(response.getContentAsByteArray());
         assertEquals(200, response.getStatus());
         assertEquals(code, result.get("code").asInt());
         assertEquals(message, result.get("msg").asText());

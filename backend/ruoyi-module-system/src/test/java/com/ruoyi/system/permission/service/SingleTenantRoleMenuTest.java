@@ -1,5 +1,6 @@
 package com.ruoyi.system.permission.service;
 
+import com.google.common.collect.ImmutableSet;
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
 import com.ruoyi.system.dept.service.DeptService;
 import com.ruoyi.system.permission.mapper.MenuMapper;
@@ -16,12 +17,13 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import java.util.Set;
+import java.util.Collections;
 
 import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceException;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.MENU_NOT_EXISTS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.mockito.Mockito.when;
 
 /**
@@ -58,10 +60,11 @@ class SingleTenantRoleMenuTest extends BaseDbUnitTest {
         grants.insert(new RoleMenuDO().setRoleId(7L).setMenuId(visit.getMenuId()));
         grants.insert(new RoleMenuDO().setRoleId(7L).setMenuId(query.getMenuId()));
 
-        permissionService.assignRoleMenu(7L, Set.of());
-        assertEquals(Set.of(visit.getMenuId()), convertSet(grants.selectListByRoleId(7L), RoleMenuDO::getMenuId));
-        assertServiceException(() -> permissionService.assignRoleMenu(7L, Set.of(create.getMenuId())), MENU_NOT_EXISTS);
-        permissionService.assignRoleMenu(7L, Set.of(query.getMenuId()));
-        assertEquals(Set.of(visit.getMenuId(), query.getMenuId()), convertSet(grants.selectListByRoleId(7L), RoleMenuDO::getMenuId));
+        permissionService.assignRoleMenu(7L, Collections.emptySet());
+        assertEquals(ImmutableSet.of(visit.getMenuId()), convertSet(grants.selectListByRoleId(7L), RoleMenuDO::getMenuId));
+        assertServiceException(() -> permissionService.assignRoleMenu(7L, ImmutableSet.of(create.getMenuId())), MENU_NOT_EXISTS);
+        permissionService.assignRoleMenu(7L, ImmutableSet.of(query.getMenuId()));
+        assertNotEquals(visit.getMenuId(), query.getMenuId());
+        assertEquals(ImmutableSet.of(visit.getMenuId(), query.getMenuId()), convertSet(grants.selectListByRoleId(7L), RoleMenuDO::getMenuId));
     }
 }

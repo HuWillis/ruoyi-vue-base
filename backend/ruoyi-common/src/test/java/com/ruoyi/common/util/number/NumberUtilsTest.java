@@ -1,10 +1,10 @@
 package com.ruoyi.common.util.number;
 
+import com.google.common.collect.ImmutableList;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -74,7 +74,7 @@ class NumberUtilsTest {
     @Test
     void testGetPlainStringLength() {
         // 普通数字：与去掉末尾 0 后 toPlainString 的长度一致
-        for (String value : List.of("123", "-123", "0", "-0", "0.000", "12.3400", "-0.05", "123.45", "100", "1.5E+3",
+        for (String value : ImmutableList.of("123", "-123", "0", "-0", "0.000", "12.3400", "-0.05", "123.45", "100", "1.5E+3",
                 "-9223372036854775808", "0.00000000001")) {
             BigDecimal number = new BigDecimal(value);
             assertEquals(number.stripTrailingZeros().toPlainString().length(), NumberUtils.getPlainStringLength(number), value);

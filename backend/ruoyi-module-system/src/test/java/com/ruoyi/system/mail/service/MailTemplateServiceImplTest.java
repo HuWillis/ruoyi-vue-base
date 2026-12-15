@@ -598,9 +598,9 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
     public void testFormatMailTemplateContent_unclosedPreTags() {
         // 准备参数：大量未闭合的标签（历史上多次正则扫描会对每个 <pre> 反复扫描到末尾，耗时平方级增长）
         Map<String, Object> params = new HashMap<>();
-        String content01 = "<pre>".repeat(20000) + "末尾 &amp; 内容";
-        String content02 = "<pre><code class=\"a\">".repeat(20000) + "末尾";
-        String content03 = "&lt;pre title=&quot;".repeat(20000);
+        String content01 = StrUtil.repeat("<pre>", 20000) + "末尾 &amp; 内容";
+        String content02 = StrUtil.repeat("<pre><code class=\"a\">", 20000) + "末尾";
+        String content03 = StrUtil.repeat("&lt;pre title=&quot;", 20000);
 
         // 调用，并断言可终止，未闭合的标签按标准 HTML 自动修复，可见文字保留
         assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
@@ -611,7 +611,7 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
             assertFalse(result02.contains("<pre"));
             assertEquals("末尾", Jsoup.parseBodyFragment(result02).text());
             String result03 = mailTemplateService.formatMailTemplateContent(content03, params);
-            assertEquals("<pre title=\"".repeat(20000), Jsoup.parseBodyFragment(result03).text());
+            assertEquals(StrUtil.repeat("<pre title=\"", 20000), Jsoup.parseBodyFragment(result03).text());
         });
     }
 

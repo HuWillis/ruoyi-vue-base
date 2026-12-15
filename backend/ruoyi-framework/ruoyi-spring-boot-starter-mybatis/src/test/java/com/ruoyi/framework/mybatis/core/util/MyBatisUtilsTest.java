@@ -1,5 +1,6 @@
 package com.ruoyi.framework.mybatis.core.util;
 
+import cn.hutool.core.util.StrUtil;
 import com.ruoyi.common.model.PageParam;
 import com.ruoyi.common.model.SortingField;
 import com.ruoyi.framework.mybatis.core.query.MPJLambdaWrapperX;
@@ -328,7 +329,7 @@ public class MyBatisUtilsTest {
      */
     @Test
     public void testBuildPage_longSegmentedColumn() {
-        String valid = "a.".repeat(10_000) + "a";
+        String valid = StrUtil.repeat("a.", 10_000) + "a";
 
         Page<Object> page = MyBatisUtils.buildPage(new PageParam(),
                 Collections.singletonList(new SortingField(valid, SortingField.ORDER_ASC)));

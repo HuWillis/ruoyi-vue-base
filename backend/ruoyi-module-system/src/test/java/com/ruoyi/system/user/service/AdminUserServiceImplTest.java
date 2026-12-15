@@ -1,6 +1,8 @@
 package com.ruoyi.system.user.service;
 
 import cn.hutool.core.util.RandomUtil;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.model.PageResult;
@@ -41,9 +43,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Consumer;
 
 import static cn.hutool.core.util.RandomUtil.randomEle;
@@ -376,7 +378,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         userService.updateUserStatus(userId, status);
         AdminUserDO user = userMapper.selectById(userId);
         assertEquals(status, user.getStatus());
-        verify(oauth2TokenService).removeAdminUserTokens(List.of(userId));
+        verify(oauth2TokenService).removeAdminUserTokens(Collections.singletonList(userId));
     }
 
     /**
@@ -388,7 +390,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testUpdateUserStatus_tokenRemovalFails() {
         AdminUserDO dbUser = randomAdminUserDO(o -> o.setStatus(CommonStatusEnum.ENABLE.getStatus()));
         userMapper.insert(dbUser);
-        doThrow(new IllegalStateException()).when(oauth2TokenService).removeAdminUserTokens(List.of(dbUser.getUserId()));
+        doThrow(new IllegalStateException()).when(oauth2TokenService).removeAdminUserTokens(ImmutableList.of(dbUser.getUserId()));
 
         // 调用，并断言账号状态回滚
         assertThrows(IllegalStateException.class,
@@ -447,7 +449,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         assertNull(userMapper.selectById(userId));
         // 校验调用次数
         verify(permissionService, times(1)).processUserDeleted(eq(userId));
-        verify(oauth2TokenService).removeAdminUserTokens(List.of(userId));
+        verify(oauth2TokenService).removeAdminUserTokens(Collections.singletonList(userId));
     }
 
     /**
@@ -481,7 +483,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         mockUserRole(adminUser.getUserId(), RoleCodeEnum.TENANT_ADMIN);
 
         // 调用，并断言整批未删除
-        assertServiceException(() -> userService.deleteUserList(List.of(ordinaryUser.getUserId(), adminUser.getUserId())),
+        assertServiceException(() -> userService.deleteUserList(ImmutableList.of(ordinaryUser.getUserId(), adminUser.getUserId())),
                 USER_ADMIN_NOT_ALLOW_DELETE);
         assertNotNull(userMapper.selectById(ordinaryUser.getUserId()));
         assertNotNull(userMapper.selectById(adminUser.getUserId()));
@@ -499,9 +501,9 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         userMapper.insert(dbUser);
         Long missingUserId = randomLongId();
 
-        userService.deleteUserList(List.of(dbUser.getUserId(), missingUserId));
+        userService.deleteUserList(ImmutableList.of(dbUser.getUserId(), missingUserId));
         assertNull(userMapper.selectById(dbUser.getUserId()));
-        verify(oauth2TokenService).removeAdminUserTokens(List.of(dbUser.getUserId()));
+        verify(oauth2TokenService).removeAdminUserTokens(ImmutableList.of(dbUser.getUserId()));
     }
 
     /**
@@ -743,7 +745,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         AdminUserDO user = userMapper.selectByUsername(respVO.getUpdateUsernames().get(0));
         assertPojoEquals(importUser, user);
         assertEquals(0, respVO.getFailureUsernames().size());
-        verify(oauth2TokenService).removeAdminUserTokens(Set.of(dbUser.getUserId()));
+        verify(oauth2TokenService).removeAdminUserTokens(ImmutableSet.of(dbUser.getUserId()));
     }
 
     /**

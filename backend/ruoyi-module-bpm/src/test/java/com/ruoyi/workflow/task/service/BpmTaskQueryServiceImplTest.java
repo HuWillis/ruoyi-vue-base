@@ -1,5 +1,7 @@
 package com.ruoyi.workflow.task.service;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.ruoyi.workflow.engine.util.FlowableUtils;
 import org.flowable.engine.HistoryService;
 import org.flowable.engine.history.HistoricProcessInstanceQuery;
@@ -18,9 +20,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceException;
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.*;
@@ -141,7 +143,7 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
         // 准备参数：被委派的任务向前加签后等待中，没有 assignee，等待人记录在任务变量中
         BpmTaskQueryServiceImpl spyService = spy(taskService);
         doReturn(task).when(spyService).validateTaskExists("task-1");
-        when(task.getTaskLocalVariables()).thenReturn(Map.of(BpmnVariableConstants.TASK_VARIABLE_STATUS,
+        when(task.getTaskLocalVariables()).thenReturn(ImmutableMap.of(BpmnVariableConstants.TASK_VARIABLE_STATUS,
                 BpmTaskStatusEnum.WAIT.getStatus()));
 
         // 调用，并断言异常：即使 owner 为空，也不允许操作
@@ -160,7 +162,7 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
         BpmTaskQueryServiceImpl spyService = spy(taskService);
         doReturn(task).when(spyService).validateTaskExists("task-1");
         when(task.getAssignee()).thenReturn("1");
-        when(task.getTaskLocalVariables()).thenReturn(Map.of(BpmnVariableConstants.TASK_VARIABLE_STATUS,
+        when(task.getTaskLocalVariables()).thenReturn(ImmutableMap.of(BpmnVariableConstants.TASK_VARIABLE_STATUS,
                 BpmTaskStatusEnum.APPROVING.getStatus()));
 
         assertServiceException(() -> spyService.validateTask(1L, "task-1"), TASK_OPERATE_FAIL_APPROVING);
@@ -195,10 +197,10 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
         TaskEntityImpl other = buildTaskEntity("other", "unknown");
 
         List<TaskEntityImpl> result = taskService.getAllChildrenTaskListByParentTaskId("parent",
-                List.of(parent, child1, child2, other));
-        assertEquals(List.of("child1", "child2"), result.stream().map(TaskEntityImpl::getId).toList());
-        assertTrue(taskService.getAllChildrenTaskListByParentTaskId("parent", List.of(parent)).isEmpty());
-        assertTrue(taskService.getAllChildrenTaskListByParentTaskId("parent", List.<Task>of()).isEmpty());
+                ImmutableList.of(parent, child1, child2, other));
+        assertEquals(ImmutableList.of("child1", "child2"), result.stream().map(TaskEntityImpl::getId).collect(Collectors.toList()));
+        assertTrue(taskService.getAllChildrenTaskListByParentTaskId("parent", Collections.singletonList(parent)).isEmpty());
+        assertTrue(taskService.getAllChildrenTaskListByParentTaskId("parent", Collections.<Task>emptyList()).isEmpty());
     }
 
     /**
@@ -217,11 +219,11 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
         Attachment attachment2 = buildAttachment("task-2", BpmAttachmentTypeEnum.TASK_ATTACHMENT.getType());
         Attachment attachment3 = buildAttachment("task-1", "other");
         when(flowableTaskService.getProcessInstanceAttachments("process-instance-1"))
-                .thenReturn(List.of(attachment1, attachment2, attachment3));
+                .thenReturn(ImmutableList.of(attachment1, attachment2, attachment3));
 
-        List<Attachment> result = taskService.getAttachments("process-instance-1", Set.of("task-1"),
+        List<Attachment> result = taskService.getAttachments("process-instance-1", Collections.singleton("task-1"),
                 BpmAttachmentTypeEnum.TASK_ATTACHMENT);
-        assertEquals(List.of(attachment1), result);
+        assertEquals(Collections.singletonList(attachment1), result);
         assertEquals(3, taskService.getAttachments("process-instance-1", null, null).size());
     }
 

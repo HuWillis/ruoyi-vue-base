@@ -5,6 +5,7 @@ import cn.binarywang.wx.miniapp.api.WxMaUserService;
 import cn.binarywang.wx.miniapp.bean.WxMaPhoneNumberInfo;
 import cn.hutool.core.net.url.UrlBuilder;
 import cn.hutool.core.util.ReflectUtil;
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.enums.UserTypeEnum;
 import com.ruoyi.common.exception.ServiceException;
@@ -182,7 +183,7 @@ public class SocialClientServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testGetAuthorizeUrl_sameRedirectUriForAccessToken() {
         // 使用真实的 SDK Request 在本地构造授权地址和换取令牌地址，不请求社交平台，不代表真实平台授权通过
-        for (SocialTypeEnum socialType : List.of(SocialTypeEnum.QQ, SocialTypeEnum.WEIBO)) {
+        for (SocialTypeEnum socialType : ImmutableList.of(SocialTypeEnum.QQ, SocialTypeEnum.WEIBO)) {
             // 准备参数：没有全局配置，只有启用的会员社交应用
             Integer userType = UserTypeEnum.MEMBER.getValue();
             insertClient(socialType.getType(), userType, CommonStatusEnum.ENABLE.getStatus());
@@ -410,7 +411,7 @@ public class SocialClientServiceImplTest extends BaseDbUnitTest {
         insertClient(qq, userType, CommonStatusEnum.ENABLE.getStatus());
 
         // 调用并断言：回调地址为空或不是 HTTP 地址时，SDK 构造失败按授权失败返回，不作为系统异常
-        for (String redirectUri : List.of("", "javascript:alert(1)")) {
+        for (String redirectUri : ImmutableList.of("", "javascript:alert(1)")) {
             assertAuthFailure(() -> socialClientService.getAuthorizeUrl(qq, userType, redirectUri));
             assertAuthFailure(() -> socialClientService.getAuthUser(qq, userType, "C1", "S1", redirectUri));
         }
@@ -474,7 +475,7 @@ public class SocialClientServiceImplTest extends BaseDbUnitTest {
 
         List<Integer> socialTypes = socialClientService.getAvailableSocialTypeList(userType);
         // 断言：按平台定义顺序返回配置完整的平台
-        assertEquals(List.of(SocialTypeEnum.WECHAT_MP.getType(), SocialTypeEnum.QQ.getType()), socialTypes);
+        assertEquals(ImmutableList.of(SocialTypeEnum.WECHAT_MP.getType(), SocialTypeEnum.QQ.getType()), socialTypes);
         verify(authRequestFactory, never()).get(anyString());
     }
 

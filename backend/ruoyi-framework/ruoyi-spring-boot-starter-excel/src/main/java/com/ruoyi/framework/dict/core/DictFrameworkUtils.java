@@ -6,6 +6,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.ruoyi.framework.dict.spi.DictDataCommonApi;
 import com.ruoyi.framework.dict.spi.dto.DictDataRespDTO;
 import lombok.SneakyThrows;
+import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Duration;
@@ -33,11 +34,24 @@ public class DictFrameworkUtils {
     /**
      * Excel 字典缓存以租户和字典类型共同定位，避免跨租户导入或导出错误的标签。
      *
-     * @param tenantId 当前租户
-     * @param type 字典类型
      * @since 1.0.0
      */
-    private record DictKey(Long tenantId, String type) {
+    @Value
+    private static class DictKey {
+
+        /**
+         * 当前租户编号，缺少租户上下文时不使用缓存。
+         *
+         * @since 1.0.0
+         */
+        Long tenantId;
+
+        /**
+         * 当前租户内的字典类型编码。
+         *
+         * @since 1.0.0
+         */
+        String type;
     }
 
     /**

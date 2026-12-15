@@ -853,7 +853,7 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
             return null;
         }
         // 1.3 多人审批的节点：按多实例的实例数（nrOfInstances，记录在多实例的根 execution 上）判断
-        if (sourceElement instanceof Activity activity && activity.getLoopCharacteristics() != null) {
+        if (sourceElement instanceof Activity && ((Activity) sourceElement).getLoopCharacteristics() != null) {
             Integer nrOfInstances = runtimeService.getVariable(task.getExecutionId(), "nrOfInstances", Integer.class);
             if (nrOfInstances != null && nrOfInstances > 1) {
                 return null;
@@ -908,8 +908,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
      * @since 1.0.0
      */
     private void resumeRevisionTask(String taskId) {
-        taskService.removeVariablesLocal(taskId, List.of(BpmnVariableConstants.TASK_VARIABLE_REASON,
-                BpmnVariableConstants.TASK_VARIABLE_REVISION_ASSIGNEE, BpmnVariableConstants.TASK_VARIABLE_REVISION_TARGET_NODE));
+        taskService.removeVariablesLocal(taskId, Collections.unmodifiableList(Arrays.asList(BpmnVariableConstants.TASK_VARIABLE_REASON,
+                BpmnVariableConstants.TASK_VARIABLE_REVISION_ASSIGNEE, BpmnVariableConstants.TASK_VARIABLE_REVISION_TARGET_NODE)));
         updateTaskStatus(taskId, BpmTaskStatusEnum.RUNNING.getStatus());
     }
 
@@ -1038,10 +1038,17 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         Set<String> subFields = convertSet(subFieldRules, subFieldRule -> JsonUtils.getText(subFieldRule, "field"));
         boolean inputRowField = rowField != null && anyMatch(subFieldRules, subFieldRule ->
                 rowField.equals(JsonUtils.getText(subFieldRule, "field")) && "input".equals(JsonUtils.getText(subFieldRule, "type")));
-        if (!(value instanceof List<?> rows) || anyMatch(rows, row -> rowField == null
-                ? !(row instanceof Map<?, ?> rowMap) || !subFields.containsAll(rowMap.keySet())
-                : (row instanceof Map<?, ?> wrapper && wrapper.containsKey(rowField))
-                        || (inputRowField && (row instanceof Map || row instanceof Collection)))) {
+        if (!(value instanceof List<?>)) {
+            throw exception(TASK_RESUBMIT_FIELD_NOT_WRITABLE, field);
+        }
+        List<?> rows = (List<?>) value;
+        if (anyMatch(rows, row -> {
+            if (rowField == null) {
+                return !(row instanceof Map<?, ?>) || !subFields.containsAll(((Map<?, ?>) row).keySet());
+            }
+            boolean wrapped = row instanceof Map<?, ?> && ((Map<?, ?>) row).containsKey(rowField);
+            return wrapped || (inputRowField && (row instanceof Map<?, ?> || row instanceof Collection<?>));
+        })) {
             throw exception(TASK_RESUBMIT_FIELD_NOT_WRITABLE, field);
         }
 
@@ -1065,8 +1072,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         }
 
         // 3. 逐行校验
-        List<Map<String, Object>> oldReadonlyRows = oldValue instanceof List<?> oldRows
-                ? convertList(oldRows, oldRow -> getReadonlySubFieldValues(oldRow, rowField, readonlySubFields.keySet()))
+        List<Map<String, Object>> oldReadonlyRows = oldValue instanceof List<?>
+                ? convertList((List<?>) oldValue, oldRow -> getReadonlySubFieldValues(oldRow, rowField, readonlySubFields.keySet()))
                 : new ArrayList<>();
         for (Object row : rows) {
             Map<String, Object> readonlyValues = getReadonlySubFieldValues(row, rowField, readonlySubFields.keySet());
@@ -1097,8 +1104,12 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
      * @since 1.0.0
      */
     private static Map<String, Object> getReadonlySubFieldValues(Object row, String rowField, Collection<String> subFields) {
-        Map<?, ?> rowMap = rowField != null ? Collections.singletonMap(rowField, row)
-                : row instanceof Map<?, ?> map ? map : Collections.emptyMap();
+        Map<?, ?> rowMap;
+        if (rowField != null) {
+            rowMap = Collections.singletonMap(rowField, row);
+        } else {
+            rowMap = row instanceof Map<?, ?> ? (Map<?, ?>) row : Collections.emptyMap();
+        }
         Map<String, Object> values = new HashMap<>();
         subFields.forEach(subField -> values.put(subField, rowMap.get(subField)));
         return values;

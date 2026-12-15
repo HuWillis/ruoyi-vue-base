@@ -38,6 +38,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 import static com.ruoyi.common.util.collection.SetUtils.asSet;
 import static com.ruoyi.framework.test.core.util.AssertUtils.assertPojoEquals;
@@ -421,7 +422,7 @@ public class OAuth2OpenControllerTest extends BaseMockitoUnitTest {
         // 准备参数：按真实 handler 读取访问日志注解
         HandlerMethod handlerMethod = new HandlerMethod(oauth2OpenController, Arrays.stream(
                 AdminOAuth2OpenController.class.getMethods()).filter(method -> method.getName().equals("postAccessToken"))
-                .findFirst().orElseThrow());
+                .findFirst().orElseThrow(NoSuchElementException::new));
         ApiAccessLog annotation = ApiAccessLogFilter.getApiAccessLogAnnotation(handlerMethod);
         assertNotNull(annotation);
 

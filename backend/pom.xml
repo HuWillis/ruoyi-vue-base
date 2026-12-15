@@ -24,8 +24,8 @@
     <properties>
         <revision>1.0.0-SNAPSHOT</revision>
         <java.version>17</java.version>
-        <maven.compiler.source>${java.version}</maven.compiler.source>
-        <maven.compiler.target>${java.version}</maven.compiler.target>
+        <!-- 在 JDK 17 上限制项目源码使用 Java 8 语法和标准库，Spring Boot 仍需 JDK 17 运行。 -->
+        <maven.compiler.release>8</maven.compiler.release>
         <maven-surefire-plugin.version>3.5.3</maven-surefire-plugin.version>
         <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
         <flatten-maven-plugin.version>1.7.2</flatten-maven-plugin.version>

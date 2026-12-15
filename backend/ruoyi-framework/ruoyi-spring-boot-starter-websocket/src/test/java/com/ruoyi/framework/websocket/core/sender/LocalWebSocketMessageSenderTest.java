@@ -12,7 +12,7 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
 import java.io.IOException;
-import java.util.Map;
+import java.util.Collections;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -76,7 +76,7 @@ public class LocalWebSocketMessageSenderTest {
         sender.send(1, 100L, "t1", "c1");
         sender.send(1, "t2", "c2");
         sender.send("s1", "t3", "c3");
-        sender.sendObject(1, 100L, "t4", Map.of("k", "v"));
+        sender.sendObject(1, 100L, "t4", Collections.singletonMap("k", "v"));
         verify(session, times(4)).sendMessage(any());
     }
 

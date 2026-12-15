@@ -3,6 +3,7 @@ package com.ruoyi.infra.file.storage.client.s3;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.util.StreamUtils;
 import software.amazon.awssdk.core.ResponseInputStream;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.http.AbortableInputStream;
@@ -75,10 +76,10 @@ public class S3FileClientStreamTest {
             requestRef.set(invocation.getArgument(0));
             // SDK 计算签名或校验和、发送时会多次读取请求体，每次都要得到完整内容
             try (InputStream signingInput = body.contentStreamProvider().newStream()) {
-                assertArrayEquals(content, signingInput.readAllBytes());
+                assertArrayEquals(content, StreamUtils.copyToByteArray(signingInput));
             }
             try (InputStream input = body.contentStreamProvider().newStream()) {
-                uploaded.set(input.readAllBytes());
+                uploaded.set(StreamUtils.copyToByteArray(input));
             }
             return PutObjectResponse.builder().build();
         });
@@ -108,7 +109,7 @@ public class S3FileClientStreamTest {
 
         try (InputStream input = fileClient.getStream("docs/a.txt")) {
             assertSame(response, input);
-            assertArrayEquals(new byte[]{1, 2}, input.readAllBytes());
+            assertArrayEquals(new byte[]{1, 2}, StreamUtils.copyToByteArray(input));
         }
 
         // 断言：调用方关闭时释放 SDK 响应流

@@ -3,6 +3,7 @@ package com.ruoyi.infra.file.storage.client;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.extra.ftp.FtpMode;
+import com.google.common.io.ByteStreams;
 import com.ruoyi.infra.file.storage.client.ftp.FtpFileClient;
 import com.ruoyi.infra.file.storage.client.ftp.FtpFileClientConfig;
 import com.ruoyi.infra.file.storage.client.s3.S3FileClient;
@@ -11,6 +12,7 @@ import com.ruoyi.infra.file.storage.client.sftp.SftpFileClient;
 import com.ruoyi.infra.file.storage.client.sftp.SftpFileClientConfig;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.springframework.util.StreamUtils;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
@@ -109,7 +111,7 @@ public class RemoteFileClientStreamIntegrationTest {
             }
             // 之后共享连接与独立连接仍可正常读写
             try (InputStream input = client.getStream(existing)) {
-                assertArrayEquals("exists".getBytes(), input.readAllBytes());
+                assertArrayEquals("exists".getBytes(), StreamUtils.copyToByteArray(input));
             }
             assertArrayEquals("exists".getBytes(), client.getContent(existing));
         } finally {
@@ -173,9 +175,9 @@ public class RemoteFileClientStreamIntegrationTest {
 
             // 2. 读取流未结束时，共享连接上的其它操作不被阻塞，读取完成后内容完整
             try (InputStream input = client.getStream(path)) {
-                byte[] head = input.readNBytes(1024);
+                byte[] head = ByteStreams.toByteArray(ByteStreams.limit(input, 1024));
                 client.upload("other".getBytes(), otherPath, "text/plain");
-                byte[] rest = input.readAllBytes();
+                byte[] rest = StreamUtils.copyToByteArray(input);
                 byte[] actual = Arrays.copyOf(head, head.length + rest.length);
                 System.arraycopy(rest, 0, actual, head.length, rest.length);
                 assertArrayEquals(content, actual);

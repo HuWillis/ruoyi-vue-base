@@ -1,5 +1,6 @@
 package com.ruoyi.workflow.engine.listener;
 
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.framework.test.core.ut.BaseMockitoUnitTest;
 import com.ruoyi.workflow.model.vo.simple.BpmSimpleModelNodeVO;
 import com.ruoyi.workflow.engine.util.BpmHttpRequestUtils;
@@ -85,9 +86,9 @@ public class BpmUserTaskListenerTest extends BaseMockitoUnitTest {
             httpRequestUtilsMockedStatic.verify(() -> BpmHttpRequestUtils.executeBpmHttpRequest(same(processInstance),
                     eq("http://127.0.0.1/listener"), isNull(), bodyCaptor.capture(), eq(false), isNull()));
             List<BpmSimpleModelNodeVO.HttpRequestParam> body = bodyCaptor.getValue();
-            assertEquals(List.of("processInstanceId", "assignee", "taskDefinitionKey", "taskId"),
+            assertEquals(ImmutableList.of("processInstanceId", "assignee", "taskDefinitionKey", "taskId"),
                     convertList(body, BpmSimpleModelNodeVO.HttpRequestParam::getKey));
-            assertEquals(List.of("process-instance-1", "1", "task1", "task-1"),
+            assertEquals(ImmutableList.of("process-instance-1", "1", "task1", "task-1"),
                     convertList(body, BpmSimpleModelNodeVO.HttpRequestParam::getValue));
         }
     }

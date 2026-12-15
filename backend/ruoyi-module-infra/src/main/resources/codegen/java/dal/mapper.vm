@@ -24,9 +24,9 @@ import ${basePackage}.${javaModuleName}.${table.businessName}.model.vo.*;
 #if ($codegenHelper.isCollection($column))##情况零，集合字段：!= 为空或不包含该元素，其它为包含该元素
 #if (${column.listOperationCondition} == "!=")
                 .and(ObjectUtil.isNotEmpty(reqVO.get${JavaField}()), w -> w.isNull(${table.className}DO::get${JavaField})
-                        .or().not(jsonArrayContains(${table.className}DO::get${JavaField}, reqVO.get${JavaField}())))
+                        .or().not(${table.className}CollectionQuery.jsonArrayContains(${table.className}DO::get${JavaField}, reqVO.get${JavaField}())))
 #else
-                .and(ObjectUtil.isNotEmpty(reqVO.get${JavaField}()), jsonArrayContains(${table.className}DO::get${JavaField}, reqVO.get${JavaField}()))
+                .and(ObjectUtil.isNotEmpty(reqVO.get${JavaField}()), ${table.className}CollectionQuery.jsonArrayContains(${table.className}DO::get${JavaField}, reqVO.get${JavaField}()))
 #end
 #else
 #if (${column.listOperationCondition} == "=")##情况一，= 的时候
@@ -127,20 +127,39 @@ public interface ${table.className}Mapper extends BaseMapperX<${table.className}
 #end
 ## 特殊：集合字段的查询条件
 #if ($codegenHelper.hasCollectionListCondition($columns))
+}
+
+/**
+ * 为${table.className}Mapper 构建集合字段查询条件，避免在 Mapper 接口公开辅助方法。
+ *
+ * @author HuWillis
+ * @since 1.0.0
+ */
+final class ${table.className}CollectionQuery {
+
     /**
-     * 构建集合字段“包含该元素”的查询条件
-     * <p>
-     * 集合字段通过 JacksonTypeHandler 存储为 JSON 数组字符串，例如说 ["a","b"]、[1,2]，所以按照元素的边界匹配
+     * 仅提供静态查询方法。
      *
      * @since 1.0.0
      */
-    private static Consumer<LambdaQueryWrapper<${table.className}DO>> jsonArrayContains(SFunction<${table.className}DO, ?> column, Object value) {
+    private ${table.className}CollectionQuery() {
+    }
+
+    /**
+     * 按 JSON 数组的元素边界匹配单个值，避免部分内容相同的元素被误选。
+     *
+     * @param column 由 JacksonTypeHandler 存储的集合字段
+     * @param value 待匹配的元素
+     * @return 可嵌入包含或排除条件的查询表达式
+     * @since 1.0.0
+     */
+    static Consumer<LambdaQueryWrapper<${table.className}DO>> jsonArrayContains(
+            SFunction<${table.className}DO, ?> column, Object value) {
         String json = JsonUtils.toJsonString(value);
         return w -> w.eq(column, "[" + json + "]")
                 .or().likeRight(column, "[" + json + ",")
                 .or().like(column, "," + json + ",")
                 .or().likeLeft(column, "," + json + "]");
     }
-
 #end
 }

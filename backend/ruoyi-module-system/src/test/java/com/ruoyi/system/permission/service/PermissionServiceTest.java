@@ -6,6 +6,7 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.MENU_NOT_EXIS
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.ROLE_NOT_EXISTS;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.google.common.collect.ImmutableList;
 import com.ruoyi.framework.security.spi.permission.dto.DeptDataPermissionRespDTO;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
@@ -194,7 +195,7 @@ public class PermissionServiceTest extends BaseDbUnitTest {
         roleMenuMapper.insert(roleMenu02);
 
         when(roleService.getRole(roleId)).thenReturn(new RoleDO().setRoleId(roleId));
-        when(menuService.getMenuListByTenant(any())).thenReturn(List.of(
+        when(menuService.getMenuListByTenant(any())).thenReturn(ImmutableList.of(
                 new MenuDO().setMenuId(200L), new MenuDO().setMenuId(300L)));
         assertServiceException(() -> permissionService.assignRoleMenu(2L, menuIds), ROLE_NOT_EXISTS);
         assertServiceException(() -> permissionService.assignRoleMenu(roleId, asSet(200L, 400L)), MENU_NOT_EXISTS);

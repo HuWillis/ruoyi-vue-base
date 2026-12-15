@@ -1,6 +1,7 @@
 package com.ruoyi.infra.file.storage.utils;
 
 import cn.hutool.core.io.resource.ResourceUtil;
+import cn.hutool.core.util.StrUtil;
 import org.apache.tika.Tika;
 import org.apache.tika.detect.CompositeDetector;
 import org.apache.tika.detect.Detector;
@@ -8,6 +9,7 @@ import org.apache.tika.metadata.Metadata;
 import org.apache.tika.mime.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.util.StreamUtils;
 
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
@@ -65,7 +67,7 @@ public class FileTypeUtilsTest {
 
         // 断言：按文件头部识别类型，探测后流回到起点，后续读取得到完整内容
         assertEquals("image/jpeg", type);
-        assertArrayEquals(content, input.readAllBytes());
+        assertArrayEquals(content, StreamUtils.copyToByteArray(input));
     }
 
     /**
@@ -301,7 +303,7 @@ public class FileTypeUtilsTest {
     public void testWriteAttachment_streamFakeImageNameDetectContent() throws Exception {
         // 准备参数：SVG 内容伪装成 png 文件名，正文超过探测上限，且文件流不支持 mark / reset
         MockHttpServletResponse response = new MockHttpServletResponse();
-        byte[] content = ("<svg xmlns=\"http://www.w3.org/2000/svg\"><desc>" + "a".repeat(512 * 1024)
+        byte[] content = ("<svg xmlns=\"http://www.w3.org/2000/svg\"><desc>" + StrUtil.repeat("a", 512 * 1024)
                 + "</desc><script>alert(1)</script></svg>").getBytes(StandardCharsets.UTF_8);
         InputStream input = new FilterInputStream(new ByteArrayInputStream(content)) {
 

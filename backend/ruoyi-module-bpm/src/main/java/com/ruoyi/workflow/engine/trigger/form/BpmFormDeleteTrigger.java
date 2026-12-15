@@ -2,7 +2,7 @@ package com.ruoyi.workflow.engine.trigger.form;
 
 import cn.hutool.core.collection.CollUtil;
 import com.ruoyi.common.util.json.JsonUtils;
-import com.ruoyi.workflow.model.vo.simple.BpmSimpleModelNodeVO;
+import com.ruoyi.workflow.model.vo.simple.BpmSimpleModelNodeVO.TriggerSetting.FormTriggerSetting;
 import com.ruoyi.workflow.model.enums.BpmTriggerTypeEnum;
 import com.ruoyi.workflow.engine.trigger.BpmTrigger;
 import com.ruoyi.workflow.engine.util.BpmnModelUtils;
@@ -62,7 +62,8 @@ public class BpmFormDeleteTrigger implements BpmTrigger {
     @Override
     public void execute(String processInstanceId, String param) {
         // 1. 解析删除流程表单数据配置
-        List<BpmSimpleModelNodeVO.TriggerSetting.FormTriggerSetting> settings = JsonUtils.parseObject(param, new TypeReference<>() {});
+        List<FormTriggerSetting> settings = JsonUtils.parseObject(param,
+                new TypeReference<List<FormTriggerSetting>>() {});
         if (CollUtil.isEmpty(settings)) {
             log.error("[execute][流程({}) 删除流程表单数据触发器配置为空]", processInstanceId);
             return;

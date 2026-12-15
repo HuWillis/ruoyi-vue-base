@@ -11,9 +11,11 @@ import com.ruoyi.infra.codegen.model.entity.CodegenColumnDO;
 import com.ruoyi.infra.codegen.model.enums.CodegenColumnHtmlTypeEnum;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.ruoyi.common.util.collection.CollectionUtils.anyMatch;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
@@ -72,7 +74,8 @@ public class CodegenHelper {
      */
     static List<CodegenColumnDO> apiColumns(List<CodegenColumnDO> columns) {
         return columns.stream().map(column -> isSnowflakeKey(column)
-                ? BeanUtils.toBean(column, CodegenColumnDO.class).setJavaField("id") : column).toList();
+                ? BeanUtils.toBean(column, CodegenColumnDO.class).setJavaField("id") : column)
+                .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     /**
