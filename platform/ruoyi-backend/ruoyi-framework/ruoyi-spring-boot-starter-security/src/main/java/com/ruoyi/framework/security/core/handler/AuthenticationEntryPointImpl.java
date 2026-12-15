@@ -3,6 +3,7 @@ package com.ruoyi.framework.security.core.handler;
 import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
 import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.framework.web.core.util.ServletUtils;
+import com.ruoyi.framework.web.core.util.WebFrameworkUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -34,8 +35,10 @@ public class AuthenticationEntryPointImpl implements AuthenticationEntryPoint {
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException e) {
         log.debug("[commence][访问 URL({}) 时，没有登录]", request.getRequestURI(), e);
-        // 返回 401
-        ServletUtils.writeJSON(response, CommonResult.error(UNAUTHORIZED));
+        // 未进入控制器，访问日志需要从请求中读取同一份拒绝结果。
+        CommonResult<?> result = CommonResult.error(UNAUTHORIZED);
+        WebFrameworkUtils.setCommonResult(request, result);
+        ServletUtils.writeJSON(response, result);
     }
 
 }

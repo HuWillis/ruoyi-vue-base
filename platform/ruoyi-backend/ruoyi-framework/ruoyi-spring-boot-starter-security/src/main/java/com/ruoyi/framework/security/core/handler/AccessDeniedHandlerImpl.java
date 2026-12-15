@@ -4,6 +4,7 @@ import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
 import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.framework.security.core.util.SecurityFrameworkUtils;
 import com.ruoyi.framework.web.core.util.ServletUtils;
+import com.ruoyi.framework.web.core.util.WebFrameworkUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -40,8 +41,10 @@ public class AccessDeniedHandlerImpl implements AccessDeniedHandler {
         // 打印 warn 的原因是，不定期合并 warn，看看有没恶意破坏
         log.warn("[commence][访问 URL({}) 时，用户({}) 权限不够]", request.getRequestURI(),
                 SecurityFrameworkUtils.getLoginUserId(), e);
-        // 返回 403
-        ServletUtils.writeJSON(response, CommonResult.error(FORBIDDEN));
+        // 直接返回的权限错误不会经过控制器的统一响应处理。
+        CommonResult<?> result = CommonResult.error(FORBIDDEN);
+        WebFrameworkUtils.setCommonResult(request, result);
+        ServletUtils.writeJSON(response, result);
     }
 
 }
