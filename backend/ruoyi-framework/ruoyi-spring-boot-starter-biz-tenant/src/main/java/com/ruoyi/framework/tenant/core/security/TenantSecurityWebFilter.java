@@ -3,7 +3,6 @@ package com.ruoyi.framework.tenant.core.security;
 import cn.hutool.core.collection.CollUtil;
 import com.ruoyi.common.exception.enums.GlobalErrorCodeConstants;
 import com.ruoyi.common.model.CommonResult;
-import com.ruoyi.framework.web.core.util.ServletUtils;
 import com.ruoyi.framework.security.core.LoginUser;
 import com.ruoyi.framework.security.core.util.SecurityFrameworkUtils;
 import com.ruoyi.framework.tenant.config.TenantProperties;
@@ -12,6 +11,8 @@ import com.ruoyi.framework.tenant.core.service.TenantFrameworkService;
 import com.ruoyi.framework.web.config.WebProperties;
 import com.ruoyi.framework.web.core.filter.ApiRequestFilter;
 import com.ruoyi.framework.web.core.handler.GlobalExceptionHandler;
+import com.ruoyi.framework.web.core.util.ServletUtils;
+import com.ruoyi.framework.web.core.util.WebFrameworkUtils;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -119,8 +120,8 @@ public class TenantSecurityWebFilter extends ApiRequestFilter {
                 log.error("[doFilterInternal][租户({}) User({}/{}) 越权访问租户({}) URL({}/{})]",
                         user.getTenantId(), user.getId(), user.getUserType(),
                         TenantContextHolder.getTenantId(), request.getRequestURI(), request.getMethod());
-                ServletUtils.writeJSON(response, CommonResult.error(GlobalErrorCodeConstants.FORBIDDEN.getCode(),
-                        "您无权访问该租户的数据"));
+                writeTenantError(request, response,
+                        CommonResult.error(GlobalErrorCodeConstants.FORBIDDEN.getCode(), "您无权访问该租户的数据"));
                 return;
             }
         }
@@ -130,8 +131,8 @@ public class TenantSecurityWebFilter extends ApiRequestFilter {
             // 2. 如果请求未带租户的编号，不允许访问。
             if (tenantId == null) {
                 log.error("[doFilterInternal][URL({}/{}) 未传递租户编号]", request.getRequestURI(), request.getMethod());
-                ServletUtils.writeJSON(response, CommonResult.error(GlobalErrorCodeConstants.BAD_REQUEST.getCode(),
-                        "请求的租户标识未传递，请进行排查"));
+                writeTenantError(request, response,
+                        CommonResult.error(GlobalErrorCodeConstants.BAD_REQUEST.getCode(), "请求的租户标识未传递，请进行排查"));
                 return;
             }
             // 3. 校验租户是合法，例如说被禁用、到期
@@ -139,7 +140,7 @@ public class TenantSecurityWebFilter extends ApiRequestFilter {
                 tenantFrameworkService.validTenant(tenantId);
             } catch (Throwable ex) {
                 CommonResult<?> result = globalExceptionHandler.allExceptionHandler(request, ex);
-                ServletUtils.writeJSON(response, result);
+                writeTenantError(request, response, result);
                 return;
             }
         } else { // 如果是允许忽略租户的 URL，若未传递租户编号，则默认忽略租户编号，避免报错
@@ -150,6 +151,19 @@ public class TenantSecurityWebFilter extends ApiRequestFilter {
 
         // 继续过滤
         chain.doFilter(request, response);
+    }
+
+    /**
+     * 租户校验失败时不会进入 MVC 响应处理器，将同一份错误结果交给访问日志和客户端。
+     *
+     * @param request 供访问日志读取结果的请求
+     * @param response 当前 HTTP 响应
+     * @param result 租户校验的错误码和拒绝原因
+     * @since 1.0.0
+     */
+    private void writeTenantError(HttpServletRequest request, HttpServletResponse response, CommonResult<?> result) {
+        WebFrameworkUtils.setCommonResult(request, result);
+        ServletUtils.writeJSON(response, result);
     }
 
     /**

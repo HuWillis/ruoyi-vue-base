@@ -1,5 +1,9 @@
 package com.ruoyi.system.tenant.service;
 
+import com.ruoyi.common.enums.UserTypeEnum;
+import com.ruoyi.common.util.json.JsonUtils;
+import com.ruoyi.framework.apilog.core.filter.ApiAccessLogFilter;
+import com.ruoyi.framework.apilog.spi.dto.ApiAccessLogCreateReqDTO;
 import com.ruoyi.framework.tenant.config.TenantProperties;
 import com.ruoyi.framework.tenant.config.RuoyiTenantAutoConfiguration;
 import com.ruoyi.framework.tenant.core.web.TenantContextWebFilter;
@@ -7,6 +11,7 @@ import com.ruoyi.framework.tenant.core.security.TenantSecurityWebFilter;
 import com.ruoyi.framework.tenant.core.service.TenantFrameworkService;
 import com.ruoyi.framework.web.config.WebProperties;
 import com.ruoyi.framework.web.core.handler.GlobalExceptionHandler;
+import com.ruoyi.framework.web.core.util.WebFrameworkUtils;
 import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.framework.mq.redis.core.message.AbstractRedisMessage;
@@ -29,6 +34,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.method.HandlerMethod;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -131,6 +138,39 @@ class TenantBoundaryTest {
     }
 
     /**
+     * 登录身份与请求租户不一致时，拒绝访问并记录与响应相同的错误码和原因。
+     *
+     * @throws Exception 请求过滤或响应解析失败
+     * @since 1.0.0
+     */
+    @Test
+    void crossTenantDenialIsLogged() throws Exception {
+        TenantSecurityWebFilter security = new TenantSecurityWebFilter(new WebProperties(), new TenantProperties(), Set.of(),
+                mock(GlobalExceptionHandler.class), mock(TenantFrameworkService.class));
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/admin-api/bpm/form/page");
+        request.addHeader("tenant-id", "12");
+        SecurityFrameworkUtils.setLoginUser(new LoginUser().setId(8L).setUserType(2).setTenantId(11L), request);
+
+        assertTenantDenial(request, security, 403, "您无权访问该租户的数据");
+    }
+
+    /**
+     * 未登录且缺少租户编号时，日志应区分参数缺失和越权。
+     *
+     * @throws Exception 请求过滤或响应解析失败
+     * @since 1.0.0
+     */
+    @Test
+    void missingTenantIsLoggedAsBadRequest() throws Exception {
+        TenantSecurityWebFilter security = new TenantSecurityWebFilter(new WebProperties(), new TenantProperties(), Set.of(),
+                mock(GlobalExceptionHandler.class), mock(TenantFrameworkService.class));
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/admin-api/system/auth/login");
+        WebFrameworkUtils.setLoginUserType(request, UserTypeEnum.ADMIN.getValue());
+
+        assertTenantDenial(request, security, 400, "请求的租户标识未传递，请进行排查");
+    }
+
+    /**
      * 单租户启动后过期或被停用时，已有登录身份也不能继续访问业务接口。
      *
      * @throws Exception 请求过滤失败
@@ -143,7 +183,6 @@ class TenantBoundaryTest {
         TenantFrameworkService tenants = mock(TenantFrameworkService.class);
         GlobalExceptionHandler handler = mock(GlobalExceptionHandler.class);
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/admin-api/system/user/page");
-        MockHttpServletResponse response = new MockHttpServletResponse();
         TenantContextHolder.setTenantId(17L);
         SecurityFrameworkUtils.setLoginUser(new LoginUser().setId(8L).setUserType(2).setTenantId(17L), request);
         ServiceException expired = new ServiceException(403, "租户已过期");
@@ -151,8 +190,35 @@ class TenantBoundaryTest {
         doReturn(CommonResult.error(403, "租户已过期")).when(handler).allExceptionHandler(request, expired);
         TenantSecurityWebFilter filter = new TenantSecurityWebFilter(new WebProperties(), properties, Set.of(),
                 handler, tenants);
-        filter.doFilter(request, response, (req, res) -> fail("租户失效后不得继续执行业务"));
-        assertTrue(response.getContentAsString().contains("\"code\":403"));
+        assertTenantDenial(request, filter, 403, "租户已过期");
+    }
+
+    /**
+     * 按实际过滤顺序检查拒绝响应和访问日志，确保请求未进入业务处理。
+     *
+     * @param request 待校验的请求
+     * @param security 租户校验过滤器
+     * @param code 预期业务错误码
+     * @param message 预期拒绝原因
+     * @throws Exception 请求过滤或响应解析失败
+     * @since 1.0.0
+     */
+    private void assertTenantDenial(MockHttpServletRequest request, TenantSecurityWebFilter security,
+                                    int code, String message) throws Exception {
+        List<ApiAccessLogCreateReqDTO> logs = new ArrayList<>();
+        ApiAccessLogFilter accessLog = new ApiAccessLogFilter(new WebProperties(), "test", logs::add);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        new TenantContextWebFilter().doFilter(request, response, (req, res) ->
+                accessLog.doFilter(req, res, (r, s) ->
+                        security.doFilter(r, s, (ignored, ignoredResponse) -> fail("租户校验失败后不得执行业务"))));
+
+        var result = JsonUtils.parseTree(response.getContentAsByteArray());
+        assertEquals(200, response.getStatus());
+        assertEquals(code, result.get("code").asInt());
+        assertEquals(message, result.get("msg").asText());
+        assertEquals(1, logs.size());
+        assertEquals(code, logs.get(0).getResultCode());
+        assertEquals(message, logs.get(0).getResultMsg());
     }
 
     /**
