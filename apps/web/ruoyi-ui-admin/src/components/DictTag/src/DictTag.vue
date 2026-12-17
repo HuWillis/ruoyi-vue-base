@@ -2,7 +2,7 @@
 import { computed, defineComponent, PropType } from 'vue'
 import { isHexColor } from '@/utils/color'
 import { ElTag } from 'element-plus'
-import { DictDataType, getDictOptions } from '@/utils/dict'
+import { getDictObj } from '@/utils/dict'
 import { isArray, isBoolean, isNumber, isString } from '@/utils/is'
 
 export default defineComponent({
@@ -35,7 +35,7 @@ export default defineComponent({
    * @since 1.0.0
    */
   setup(props) {
-    const valueArr: any = computed(() => {
+    const valueArr = computed<string[]>(() => {
       // 1. 是 Number 类型和 Boolean 类型的情况
       if (isNumber(props.value) || isBoolean(props.value)) {
         return [String(props.value)]
@@ -58,7 +58,6 @@ export default defineComponent({
       if (props.value === undefined || props.value === null || props.value === '') {
         return null
       }
-      const dictOptions = getDictOptions(props.type)
 
       return (
         <div
@@ -70,25 +69,25 @@ export default defineComponent({
             alignItems: 'center'
           }}
         >
-          {dictOptions.map((dict: DictDataType) => {
-            if (valueArr.value.includes(dict.value)) {
-              // primary / default 按默认样式渲染；只在本地计算，不改写 getDictOptions 返回的字典缓存
-              const tagType =
-                dict.colorType + '' === 'primary' || dict.colorType + '' === 'default'
-                  ? undefined
-                  : dict.colorType || undefined
-              return (
-                // 添加标签的文字颜色为白色，解决自定义背景颜色时标签文字看不清的问题
-                <ElTag
-                  style={dict?.cssClass ? 'color: #fff' : ''}
-                  type={tagType}
-                  color={dict?.cssClass && isHexColor(dict?.cssClass) ? dict?.cssClass : ''}
-                  disableTransitions={true}
-                >
-                  {dict?.label}
-                </ElTag>
-              )
-            }
+          {valueArr.value.map((value) => {
+            const dict = getDictObj(props.type, value)
+            if (!dict) return <ElTag type="info">{value}</ElTag>
+            // 默认样式只在渲染时处理，避免改变共享字典。
+            const tagType =
+              dict.colorType + '' === 'primary' || dict.colorType + '' === 'default'
+                ? undefined
+                : dict.colorType || undefined
+            return (
+              // 添加标签的文字颜色为白色，解决自定义背景颜色时标签文字看不清的问题
+              <ElTag
+                style={dict.cssClass ? 'color: #fff' : ''}
+                type={tagType}
+                color={dict.cssClass && isHexColor(dict.cssClass) ? dict.cssClass : ''}
+                disableTransitions={true}
+              >
+                {dict.label}
+              </ElTag>
+            )
           })}
         </div>
       )

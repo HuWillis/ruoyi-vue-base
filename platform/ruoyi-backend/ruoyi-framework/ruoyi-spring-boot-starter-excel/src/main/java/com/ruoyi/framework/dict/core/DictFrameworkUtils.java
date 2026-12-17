@@ -2,7 +2,7 @@ package com.ruoyi.framework.dict.core;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import cn.hutool.core.collection.CollUtil;
+import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.framework.dict.spi.DictDataCommonApi;
 import com.ruoyi.framework.dict.spi.dto.DictDataRespDTO;
 import lombok.SneakyThrows;
@@ -10,10 +10,10 @@ import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Objects;
-
-import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
+import java.util.Map;
 
 /**
  * 字典工具类。
@@ -59,7 +59,7 @@ public class DictFrameworkUtils {
      *
      * @since 1.0.0
      */
-    private static final Cache<DictKey, List<DictDataRespDTO>> GET_DICT_DATA_CACHE = CacheBuilder.newBuilder()
+    private static final Cache<DictKey, DictIndex> GET_DICT_DATA_CACHE = CacheBuilder.newBuilder()
             .maximumSize(2048).expireAfterWrite(Duration.ofMinutes(1)).build();
 
     /**
@@ -70,12 +70,12 @@ public class DictFrameworkUtils {
      * @since 1.0.0
      */
     @SneakyThrows
-    private static List<DictDataRespDTO> getDictData(String type) {
+    private static DictIndex getDictData(String type) {
         Long tenantId = dictDataApi.getDictTenantId();
         if (tenantId == null) {
-            return dictDataApi.getDictDataList(type);
+            return new DictIndex(dictDataApi.getDictDataList(type));
         }
-        return GET_DICT_DATA_CACHE.get(new DictKey(tenantId, type), () -> dictDataApi.getDictDataList(type));
+        return GET_DICT_DATA_CACHE.get(new DictKey(tenantId, type), () -> new DictIndex(dictDataApi.getDictDataList(type)));
     }
 
     /**
@@ -125,13 +125,11 @@ public class DictFrameworkUtils {
      */
     @SneakyThrows
     public static String parseDictDataLabel(String dictType, String value) {
-        List<DictDataRespDTO> dictDatas = getDictData(dictType);
-        DictDataRespDTO dictData = CollUtil.findOne(dictDatas, data -> Objects.equals(data.getValue(), value));
-        return dictData != null ? dictData.getLabel(): null;
+        return getDictData(dictType).labels.get(value);
     }
 
     /**
-     * 获取字典数据标签列表。
+     * 获取可供导入选择的唯一启用标签。
      *
      * @param dictType 字典类型
      * @return 匹配记录列表
@@ -139,8 +137,7 @@ public class DictFrameworkUtils {
      */
     @SneakyThrows
     public static List<String> getDictDataLabelList(String dictType) {
-        List<DictDataRespDTO> dictDatas = getDictData(dictType);
-        return convertList(dictDatas, DictDataRespDTO::getLabel);
+        return new ArrayList<>(getDictData(dictType).values.keySet());
     }
 
     /**
@@ -148,14 +145,12 @@ public class DictFrameworkUtils {
      *
      * @param dictType 字典类型
      * @param label 显示名称
-     * @return 字典数据值
+     * @return 唯一的启用编码，未匹配或重名返回 null
      * @since 1.0.0
      */
     @SneakyThrows
     public static String parseDictDataValue(String dictType, String label) {
-        List<DictDataRespDTO> dictDatas = getDictData(dictType);
-        DictDataRespDTO dictData = CollUtil.findOne(dictDatas, data -> Objects.equals(data.getLabel(), label));
-        return dictData!= null ? dictData.getValue(): null;
+        return label == null ? null : getDictData(dictType).values.get(label.trim());
     }
 
     /**
@@ -167,7 +162,35 @@ public class DictFrameworkUtils {
      */
     @SneakyThrows
     public static List<String> getDictDataValueList(String dictType) {
-        List<DictDataRespDTO> dictDatas = getDictData(dictType);
-        return convertList(dictDatas, DictDataRespDTO::getValue);
+        return new ArrayList<>(getDictData(dictType).enabled);
     }
+
+    /**
+     * 每个租户、每类字典构建一次索引，导出按值查找，导入只接收唯一的启用标签。
+     *
+     * @since 1.0.0
+     */
+    private static final class DictIndex {
+
+        /** 包括停用项，避免历史数据丢失标签。 */
+        private final Map<String, String> labels = new LinkedHashMap<>();
+        /** 标签重复时存入 null，禁止按排序碰巧选中第一项。 */
+        private final Map<String, String> values = new LinkedHashMap<>();
+        /** 校验使用编码，重名不影响编码有效性。 */
+        private final List<String> enabled = new ArrayList<>();
+
+        /** 保留服务端已经排好的选项顺序。 */
+        private DictIndex(List<DictDataRespDTO> rows) {
+            for (DictDataRespDTO row : rows) {
+                labels.put(row.getValue(), row.getLabel());
+                if (!CommonStatusEnum.isDisable(row.getStatus())) {
+                    enabled.add(row.getValue());
+                    String label = row.getLabel().trim();
+                    values.put(label, values.containsKey(label) ? null : row.getValue());
+                }
+            }
+            values.values().removeIf(java.util.Objects::isNull);
+        }
+    }
+
 }

@@ -19,6 +19,8 @@ export interface DictDataType {
    * @since 1.0.0
    */
   dictType: string
+  /** 1 表示仅供历史回显。 */
+  status?: number
   /**
    * 界面显示的标签。
    *
@@ -91,114 +93,44 @@ export interface BooleanDictDataType extends DictDataType {
 }
 
 /**
- * 按字典类型获取可选项。
+ * 默认只返回可选项，历史筛选显式包含停用项。
  *
- * @param dictType - 字典类型
- * @returns 按字典类型获取可选项
  * @since 1.0.0
  */
-export const getDictOptions = (dictType: string) => {
-  return dictStore.getDictByType(dictType) || []
-}
+export const getDictOptions = (dictType: string, includeDisabled = false): StringDictDataType[] =>
+  dictStore.getDictByType(dictType, includeDisabled) ?? []
 
-/**
- * 读取 IntDictOptions 信息。
- *
- * @param dictType - 字典类型
- * @returns  IntDictOptions 信息
- * @since 1.0.0
- */
-export const getIntDictOptions = (dictType: string): NumberDictDataType[] => {
-  // 获得通用的 DictDataType 列表
-  const dictOptions: DictDataType[] = getDictOptions(dictType)
-  // 转换成 number 类型的 NumberDictDataType 类型
-  // why 需要特殊转换：避免 IDEA 在 v-for="dict in getIntDictOptions(...)" 时，el-option 的 key 会告警
-  const dictOption: NumberDictDataType[] = []
-  dictOptions.forEach((dict: DictDataType) => {
-    dictOption.push({
-      ...dict,
-      value: parseInt(dict.value + '')
-    })
-  })
-  return dictOption
-}
+/** 数字编码用于数值表单。 */
+export const getIntDictOptions = (
+  dictType: string,
+  includeDisabled = false
+): NumberDictDataType[] =>
+  getDictOptions(dictType, includeDisabled).map((row) => ({ ...row, value: Number(row.value) }))
 
-/**
- * 获取字符串字典选项。
- *
- * @param dictType - 字典类型
- * @returns 字符串字典选项
- * @since 1.0.0
- */
-export const getStrDictOptions = (dictType: string) => {
-  // 获得通用的 DictDataType 列表
-  const dictOptions: DictDataType[] = getDictOptions(dictType)
-  // 转换成 string 类型的 StringDictDataType 类型
-  // why 需要特殊转换：避免 IDEA 在 v-for="dict in getStrDictOptions(...)" 时，el-option 的 key 会告警
-  const dictOption: StringDictDataType[] = []
-  dictOptions.forEach((dict: DictDataType) => {
-    dictOption.push({
-      ...dict,
-      value: dict.value + ''
-    })
-  })
-  return dictOption
-}
+/** 保留字符串编码的前导零。 */
+export const getStrDictOptions = (
+  dictType: string,
+  includeDisabled = false
+): StringDictDataType[] =>
+  getDictOptions(dictType, includeDisabled).map((row) => ({ ...row, value: String(row.value) }))
 
-/**
- * 读取 BoolDictOptions 信息。
- *
- * @param dictType - 字典类型
- * @returns  BoolDictOptions 信息
- * @since 1.0.0
- */
-export const getBoolDictOptions = (dictType: string): BooleanDictDataType[] => {
-  const dictOption: BooleanDictDataType[] = []
-  const dictOptions: DictDataType[] = getDictOptions(dictType)
-  dictOptions.forEach((dict: DictDataType) => {
-    dictOption.push({
-      ...dict,
-      value: dict.value + '' === 'true'
-    })
-  })
-  return dictOption
-}
+/** 布尔字典的接口编码为 true 和 false。 */
+export const getBoolDictOptions = (
+  dictType: string,
+  includeDisabled = false
+): BooleanDictDataType[] =>
+  getDictOptions(dictType, includeDisabled).map((row) => ({
+    ...row,
+    value: String(row.value) === 'true'
+  }))
 
-/**
- * 获取指定字典类型的指定值对应的字典对象。
- *
- * @param dictType - 字典类型
- * @param value - 字典值
- * @returns DictDataType 字典对象
- * @since 1.0.0
- */
-export const getDictObj = (dictType: string, value: any): DictDataType | undefined => {
-  const dictOptions: DictDataType[] = getDictOptions(dictType)
-  for (const dict of dictOptions) {
-    if (dict.value === value + '') {
-      return dict
-    }
-  }
-}
+/** 回显不受可选状态限制。 */
+export const getDictObj = (dictType: string, value: unknown): DictDataType | undefined =>
+  value == null ? undefined : dictStore.getDictItem(dictType, value)
 
-/**
- * 获得字典数据的文本展示。
- *
- * @param dictType - 字典类型
- * @param value - 字典数据的值
- * @returns 字典名称
- * @since 1.0.0
- */
-export const getDictLabel = (dictType: string, value: any): string => {
-  const dictOptions: DictDataType[] = getDictOptions(dictType)
-  const dictLabel = ref('')
-  dictOptions.forEach((dict: DictDataType) => {
-    if (dict.value === value + '') {
-      dictLabel.value = dict.label
-    }
-  })
-  return dictLabel.value
-}
+/** 未登记的历史值保留原始编码，与 Excel 导出一致。 */
+export const getDictLabel = (dictType: string, value: unknown): string =>
+  getDictObj(dictType, value)?.label ?? String(value ?? '')
 
 /**
  * 页面查询字典时使用的类型标识。

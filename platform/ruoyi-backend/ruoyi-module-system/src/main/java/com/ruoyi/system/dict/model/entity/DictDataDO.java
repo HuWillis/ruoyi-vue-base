@@ -33,12 +33,14 @@ public class DictDataDO extends TenantBaseDO {
      *
      * @since 1.0.0
      */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Integer sort;
     /**
      * 字典标签。
      *
      * @since 1.0.0
      */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String label;
     /**
      * 字典值。
@@ -69,6 +71,7 @@ public class DictDataDO extends TenantBaseDO {
      *
      * @since 1.0.0
      */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String colorType;
     /**
      * css 样式。
@@ -82,6 +85,7 @@ public class DictDataDO extends TenantBaseDO {
      *
      * @since 1.0.0
      */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String remark;
 
 }

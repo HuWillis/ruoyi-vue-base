@@ -79,7 +79,7 @@ public interface DictDataService {
     DictDataDO getDictData(Long id);
 
     /**
-     * 获取指定字典类型的数据数量。
+     * 统计当前租户实际保存的字典记录，未定制的标准项不计入。
      *
      * @param dictType 字典类型
      * @return 数据数量
@@ -110,7 +110,7 @@ public interface DictDataService {
     DictDataDO getDictData(String dictType, String value);
 
     /**
-     * 解析获取指定的字典数据，从缓存中。
+     * 按启用标签查找唯一编码，没有匹配项返回 null，重名时拒绝反查。
      *
      * @param dictType 字典类型
      * @param label 字典数据标签
@@ -127,5 +127,24 @@ public interface DictDataService {
      * @since 1.0.0
      */
     List<DictDataDO> getDictDataListByDictType(String dictType);
+
+    /**
+     * 仅保存当前租户和标准定义不同的展示字段。
+     *
+     * @param request 标准项的类型、编码和完整展示配置
+     *
+     * @since 1.0.0
+     */
+    void saveDisplay(DictDataSaveReqVO request);
+
+    /**
+     * 按类型及编码恢复标准展示。
+     *
+     * @param dictType 标准字典类型
+     * @param value 标准编码
+     *
+     * @since 1.0.0
+     */
+    void resetDisplay(String dictType, String value);
 
 }

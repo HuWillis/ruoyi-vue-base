@@ -113,7 +113,7 @@
           </template>
           <el-option
             v-for="dict in dictOptions"
-            :key="dict.id"
+            :key="dict.type"
             :label="dict.name"
             :value="dict.type"
           />

@@ -42,6 +42,7 @@
         <el-button
           type="primary"
           plain
+          v-if="dynamic"
           @click="openForm('create')"
           v-hasPermi="['system:dict:create']"
         >
@@ -59,6 +60,7 @@
         <el-button
           type="danger"
           plain
+          v-if="dynamic"
           :disabled="checkedIds.length === 0"
           @click="handleDeleteBatch"
           v-hasPermi="['system:dict:delete']"
@@ -72,8 +74,8 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="字典编码" align="center" prop="id" />
+      <el-table-column v-if="dynamic" type="selection" width="55" />
+      <el-table-column v-if="dynamic" label="字典编码" align="center" prop="id" />
       <el-table-column label="字典标签" align="center" prop="label" />
       <el-table-column label="字典键值" align="center" prop="value" />
       <el-table-column label="字典排序" align="center" prop="sort" />
@@ -86,23 +88,40 @@
       <el-table-column label="CSS Class" align="center" prop="cssClass" />
       <el-table-column label="备注" align="center" prop="remark" show-overflow-tooltip />
       <el-table-column
+        v-if="dynamic"
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column v-if="!dynamic" label="展示来源" align="center">
+        <template #default="{ row }">
+          {{ !row.standard ? '历史编码' : row.id ? '租户设置' : '默认' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" min-width="170">
         <template #default="scope">
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            v-if="dynamic || scope.row.standard"
+            @click="openForm(dynamic ? 'update' : 'display', scope.row)"
             v-hasPermi="['system:dict:update']"
           >
-            修改
+            {{ dynamic ? '修改' : '修改展示' }}
           </el-button>
           <el-button
+            v-if="scope.row.standard && scope.row.id"
+            v-hasPermi="['system:dict:update']"
+            link
+            type="primary"
+            @click="handleResetDisplay(scope.row)"
+          >
+            恢复默认
+          </el-button>
+          <el-button
+            v-if="dynamic"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
@@ -169,7 +188,7 @@ const queryParams = reactive({
   pageSize: 10,
   label: '',
   status: undefined,
-  dictType: route.params.dictType
+  dictType: String(route.params.dictType ?? '')
 })
 /**
  * 查询表单实例，用于重置筛选条件。
@@ -188,7 +207,10 @@ const exportLoading = ref(false)
  *
  * @since 1.0.0
  */
-const dictTypeList = ref<DictTypeApi.DictTypeVO[]>()
+const dictTypeList = ref<DictTypeApi.DictTypeVO[]>([])
+const dynamic = computed(
+  () => dictTypeList.value.find((row) => row.type === queryParams.dictType)?.category === 'DYNAMIC'
+)
 
 /**
  * 按当前条件加载列表数据。
@@ -212,6 +234,7 @@ const getList = async () => {
  * @since 1.0.0
  */
 const handleQuery = () => {
+  checkedIds.value = []
   queryParams.pageNo = 1
   getList()
 }
@@ -222,7 +245,7 @@ const handleQuery = () => {
  * @param v - 输入值
  * @since 1.0.0
  */
-const dictChange = (v) => {
+const dictChange = (v: string) => {
   queryParams.dictType = v
   handleQuery()
 }
@@ -256,11 +279,19 @@ const formRef = ref()
  * 根据操作类型打开新增或编辑表单。
  *
  * @param type - 类型标识
- * @param id - 记录编号
+ * @param row - 编辑行，标准项可能没有数据库主键
  * @since 1.0.0
  */
-const openForm = (type: string, id?: EntityId) => {
-  formRef.value.open(type, id, queryParams.dictType)
+const openForm = (type: string, row?: DictDataApi.DictDataVO) => {
+  formRef.value.open(type, row, queryParams.dictType)
+}
+
+/** 恢复后重新获取列表和全局选项。 */
+const handleResetDisplay = async (row: DictDataApi.DictDataVO) => {
+  await message.confirm('恢复默认标签、排序和样式？')
+  await DictDataApi.resetDisplay(row.dictType, row.value)
+  message.success('已恢复默认展示')
+  handleFormSuccess()
 }
 
 /**
@@ -304,7 +335,7 @@ const checkedIds = ref<EntityId[]>([])
  * @since 1.0.0
  */
 const handleRowCheckboxChange = (rows: DictDataApi.DictDataVO[]) => {
-  checkedIds.value = rows.map((row) => row.id!)
+  checkedIds.value = rows.flatMap((row) => (!row.standard && row.id != null ? [row.id] : []))
 }
 
 /**

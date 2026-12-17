@@ -83,4 +83,13 @@ public interface DictTypeService {
      */
     List<DictTypeDO> getDictTypeList();
 
+    /**
+     * 新增动态项前锁定本租户的类型行，在同一事务内检查历史编码和写入。
+     *
+     * @param type 动态类型编码
+     * @return 当前类型，不存在返回 null
+     * @since 1.0.0
+     */
+    DictTypeDO lockDynamicType(String type);
+
 }

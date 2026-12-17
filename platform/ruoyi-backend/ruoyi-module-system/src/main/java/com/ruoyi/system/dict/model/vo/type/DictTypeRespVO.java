@@ -26,7 +26,7 @@ public class DictTypeRespVO {
      *
      * @since 1.0.0
      */
-    @Schema(description = "字典类型编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @Schema(description = "字典类型编号，标准默认项为空", example = "1024")
     @ExcelProperty("字典主键")
     private Long id;
 
@@ -71,7 +71,11 @@ public class DictTypeRespVO {
      *
      * @since 1.0.0
      */
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED, example = "时间戳格式")
+    @Schema(description = "创建时间，标准默认项为空", example = "时间戳格式")
     private LocalDateTime createTime;
+
+    /** 字典来源，由枚举声明推导。 */
+    @Schema(description = "字典分类 SYSTEM / BUSINESS / DYNAMIC")
+    private String category;
 
 }

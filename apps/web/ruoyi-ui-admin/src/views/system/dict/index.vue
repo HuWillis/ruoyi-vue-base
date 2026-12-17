@@ -1,6 +1,11 @@
 <template>
   <!-- 搜索工作栏 -->
   <ContentWrap>
+    <el-tabs v-model="queryParams.category" @tab-change="handleQuery">
+      <el-tab-pane label="系统字典" name="SYSTEM" />
+      <el-tab-pane label="业务字典" name="BUSINESS" />
+      <el-tab-pane label="动态字典" name="DYNAMIC" />
+    </el-tabs>
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -41,7 +46,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
+      <el-form-item v-if="dynamic" label="创建时间" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
@@ -62,6 +67,7 @@
           重置
         </el-button>
         <el-button
+          v-if="dynamic"
           v-hasPermi="['system:dict:create']"
           plain
           type="primary"
@@ -82,6 +88,7 @@
         </el-button>
         <el-button
           v-hasPermi="['system:dict:delete']"
+          v-if="dynamic"
           :disabled="checkedIds.length === 0"
           plain
           type="danger"
@@ -97,8 +104,8 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="55" />
-      <el-table-column align="center" label="字典编号" prop="id" />
+      <el-table-column v-if="dynamic" type="selection" width="55" />
+      <el-table-column v-if="dynamic" align="center" label="字典编号" prop="id" />
       <el-table-column align="center" label="字典名称" prop="name" show-overflow-tooltip />
       <el-table-column align="center" label="字典类型" prop="type" width="300" />
       <el-table-column align="center" label="状态" prop="status">
@@ -106,8 +113,9 @@
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column align="center" label="备注" prop="remark" />
+      <el-table-column v-if="dynamic" align="center" label="备注" prop="remark" />
       <el-table-column
+        v-if="dynamic"
         :formatter="dateFormatter"
         align="center"
         label="创建时间"
@@ -118,6 +126,7 @@
         <template #default="scope">
           <el-button
             v-hasPermi="['system:dict:update']"
+            v-if="scope.row.category === 'DYNAMIC'"
             link
             type="primary"
             @click="openForm('update', scope.row.id)"
@@ -129,6 +138,7 @@
           </router-link>
           <el-button
             v-hasPermi="['system:dict:delete']"
+            v-if="scope.row.category === 'DYNAMIC'"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
@@ -189,6 +199,7 @@ const list = ref([])
  * @since 1.0.0
  */
 const queryParams = reactive({
+  category: 'SYSTEM',
   pageNo: 1,
   pageSize: 10,
   name: '',
@@ -201,6 +212,7 @@ const queryParams = reactive({
  *
  * @since 1.0.0
  */
+const dynamic = computed(() => queryParams.category === 'DYNAMIC')
 const queryFormRef = ref()
 /**
  * 导出的加载中。
@@ -231,6 +243,8 @@ const getList = async () => {
  * @since 1.0.0
  */
 const handleQuery = () => {
+  if (!dynamic.value) queryParams.createTime = []
+  checkedIds.value = []
   queryParams.pageNo = 1
   getList()
 }
@@ -312,7 +326,9 @@ const checkedIds = ref<EntityId[]>([])
  * @since 1.0.0
  */
 const handleRowCheckboxChange = (rows: DictTypeApi.DictTypeVO[]) => {
-  checkedIds.value = rows.map((row) => row.id!)
+  checkedIds.value = rows.flatMap((row) =>
+    row.category === 'DYNAMIC' && row.id != null ? [row.id] : []
+  )
 }
 
 /**

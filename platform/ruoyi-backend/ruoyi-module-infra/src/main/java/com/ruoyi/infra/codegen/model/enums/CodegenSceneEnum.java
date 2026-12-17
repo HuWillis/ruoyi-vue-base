@@ -1,5 +1,7 @@
 package com.ruoyi.infra.codegen.model.enums;
 
+import com.ruoyi.common.dict.DictEnum;
+import com.ruoyi.common.dict.DictItem;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -13,6 +15,8 @@ import static cn.hutool.core.util.ArrayUtil.*;
  */
 @AllArgsConstructor
 @Getter
+@DictEnum(type = "infra_codegen_scene", name = "代码生成的场景枚举",
+        code = "scene", label = "name")
 public enum CodegenSceneEnum {
 
     /**
@@ -20,12 +24,14 @@ public enum CodegenSceneEnum {
      *
      * @since 1.0.0
      */
+    @DictItem(sort = 1)
     ADMIN(1, "管理后台", "admin", ""),
     /**
      * 用户 APP。
      *
      * @since 1.0.0
      */
+    @DictItem(sort = 2)
     APP(2, "用户 APP", "app", "App");
 
     /**

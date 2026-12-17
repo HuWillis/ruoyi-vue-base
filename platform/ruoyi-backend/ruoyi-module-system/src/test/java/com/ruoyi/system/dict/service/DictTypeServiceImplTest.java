@@ -4,14 +4,15 @@ import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.collection.ArrayUtils;
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
+import com.ruoyi.system.dict.mapper.DictDataMapper;
+import com.ruoyi.system.dict.mapper.DictTypeMapper;
+import com.ruoyi.system.dict.model.entity.DictDataDO;
+import com.ruoyi.system.dict.model.entity.DictTypeDO;
 import com.ruoyi.system.dict.model.vo.type.DictTypePageReqVO;
 import com.ruoyi.system.dict.model.vo.type.DictTypeSaveReqVO;
-import com.ruoyi.system.dict.model.entity.DictTypeDO;
-import com.ruoyi.system.dict.mapper.DictTypeMapper;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -25,8 +26,6 @@ import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceExcept
 import static com.ruoyi.framework.test.core.util.RandomUtils.*;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.when;
 
 /**
  * 验证 DictTypeServiceImpl 的处理结果与边界条件。
@@ -34,7 +33,7 @@ import static org.mockito.Mockito.when;
  * @author HuWillis
  * @since 1.0.0
  */
-@Import(DictTypeServiceImpl.class)
+@Import({DictTypeServiceImpl.class, DictCatalog.class})
 public class DictTypeServiceImplTest extends BaseDbUnitTest {
 
     /**
@@ -53,12 +52,12 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
     @Resource
     private DictTypeMapper dictTypeMapper;
     /**
-     * 模拟字典数据服务接口的调用结果。
+     * 直接查询关联数据，验证删除保护。
      *
      * @since 1.0.0
      */
-    @MockitoBean
-    private DictDataService dictDataService;
+    @Resource
+    private DictDataMapper dictDataMapper;
 
     /**
      * 逐项核对 getDictTypePage 处理后的对象属性。
@@ -153,6 +152,7 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
         DictTypeDO dbDictType = randomDictTypeDO();
         dictTypeMapper.insert(dbDictType);// @Sql: 先插入出一条存在的数据
         DictTypeSaveReqVO reqVO = randomPojo(DictTypeSaveReqVO.class, o -> {
+            o.setType(dbDictType.getType());
             o.setId(dbDictType.getDictTypeId()); // 设置更新的 ID
             o.setStatus(randomEle(CommonStatusEnum.values()).getStatus());
         });
@@ -187,7 +187,7 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
         DictTypeDO dbDictType = randomDictTypeDO();
         dictTypeMapper.insert(dbDictType);// @Sql: 先插入出一条存在的数据
         Long id = dbDictType.getDictTypeId();
-        when(dictDataService.getDictDataCountByDictType(eq(dbDictType.getType()))).thenReturn(1L);
+        dictDataMapper.insert(new DictDataDO().setDictType(dbDictType.getType()).setLabel("选项").setValue("1").setSort(1));
 
         assertServiceException(() -> dictTypeService.deleteDictType(id), DICT_TYPE_HAS_CHILDREN);
     }
@@ -205,7 +205,8 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
         dictTypeMapper.insert(dictTypeDO02);
 
         List<DictTypeDO> dictTypeDOList = dictTypeService.getDictTypeList();
-        assertEquals(2, dictTypeDOList.size());
+        assertEquals(2, dictTypeDOList.stream().filter(row -> row.getDictTypeId() != null).count());
+        assertEquals(1, dictTypeDOList.stream().filter(row -> "system_role_type".equals(row.getType())).count());
         assertPojoEquals(dictTypeDO01, dictTypeDOList.get(0));
         assertPojoEquals(dictTypeDO02, dictTypeDOList.get(1));
     }
@@ -329,6 +330,25 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
             o.setStatus(randomEle(CommonStatusEnum.values()).getStatus()); // 保证 status 的范围
         };
         return randomPojo(DictTypeDO.class, ArrayUtils.append(consumer, consumers));
+    }
+
+    /**
+     * 标准类型没有数据库主键，保留编码不能通过动态新增或改名占用。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testCategoryAndReservedCode() {
+        DictTypePageReqVO filter = new DictTypePageReqVO().setCategory("SYSTEM").setType("system_role_type");
+        PageResult<DictTypeDO> page = dictTypeService.getDictTypePage(filter);
+        assertEquals(1, page.getTotal());
+        assertNull(page.getList().get(0).getDictTypeId());
+        assertEquals(0, dictTypeService.getDictTypePage(filter.setCategory("DYNAMIC")).getTotal());
+        DictTypeSaveReqVO request = new DictTypeSaveReqVO().setType("SYSTEM_ROLE_TYPE").setName("自建类型").setStatus(0);
+        assertServiceException(() -> dictTypeService.createDictType(request), DICT_CODE_READ_ONLY);
+        Long id = dictTypeService.createDictType(request.setType("custom_type"));
+        assertServiceException(() -> dictTypeService.updateDictType(request.setId(id).setType("system_role_type")),
+                DICT_CODE_READ_ONLY);
     }
 
 }

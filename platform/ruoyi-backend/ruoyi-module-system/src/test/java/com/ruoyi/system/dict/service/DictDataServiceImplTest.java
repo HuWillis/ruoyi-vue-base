@@ -3,17 +3,26 @@ package com.ruoyi.system.dict.service;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.collection.ArrayUtils;
+import com.ruoyi.framework.dict.core.DictFrameworkUtils;
+import com.ruoyi.framework.dict.spi.DictDataCommonApi;
+import com.ruoyi.framework.excel.core.util.ExcelUtils;
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
-import com.ruoyi.system.dict.model.vo.data.DictDataPageReqVO;
-import com.ruoyi.system.dict.model.vo.data.DictDataSaveReqVO;
+import com.ruoyi.system.dict.mapper.DictDataMapper;
 import com.ruoyi.system.dict.model.entity.DictDataDO;
 import com.ruoyi.system.dict.model.entity.DictTypeDO;
-import com.ruoyi.system.dict.mapper.DictDataMapper;
+import com.ruoyi.system.dict.model.vo.data.DictDataPageReqVO;
+import com.ruoyi.system.dict.model.vo.data.DictDataSaveReqVO;
+import com.ruoyi.system.permission.model.vo.role.RoleRespVO;
 import jakarta.annotation.Resource;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.util.ReflectionTestUtils;
 
+import java.io.ByteArrayInputStream;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -33,7 +42,7 @@ import static org.mockito.Mockito.when;
  * @author HuWillis
  * @since 1.0.0
  */
-@Import(DictDataServiceImpl.class)
+@Import({DictDataServiceImpl.class, DictDataApiImpl.class, DictCatalog.class})
 public class DictDataServiceImplTest extends BaseDbUnitTest {
 
     /**
@@ -142,7 +151,7 @@ public class DictDataServiceImplTest extends BaseDbUnitTest {
         DictDataSaveReqVO reqVO = randomPojo(DictDataSaveReqVO.class,
                 o -> o.setStatus(randomCommonStatus()))
                 .setId(null); // 防止 id 被赋值
-        when(dictTypeService.getDictType(eq(reqVO.getDictType()))).thenReturn(randomDictTypeDO(reqVO.getDictType()));
+        when(dictTypeService.lockDynamicType(eq(reqVO.getDictType()))).thenReturn(randomDictTypeDO(reqVO.getDictType()));
 
         Long dictDataId = dictDataService.createDictData(reqVO);
         assertNotNull(dictDataId);
@@ -160,6 +169,8 @@ public class DictDataServiceImplTest extends BaseDbUnitTest {
         DictDataDO dbDictData = randomDictDataDO();
         dictDataMapper.insert(dbDictData);// @Sql: 先插入出一条存在的数据
         DictDataSaveReqVO reqVO = randomPojo(DictDataSaveReqVO.class, o -> {
+            o.setDictType(dbDictData.getDictType());
+            o.setValue(dbDictData.getValue());
             o.setId(dbDictData.getDictDataId()); // 设置更新的 ID
             o.setStatus(randomCommonStatus());
         });
@@ -384,7 +395,7 @@ public class DictDataServiceImplTest extends BaseDbUnitTest {
      */
     @Test
     public void testParseDictData() {
-        DictDataDO dictDataDO = randomDictDataDO().setDictType("yunai").setLabel("1");
+        DictDataDO dictDataDO = randomDictDataDO().setDictType("yunai").setLabel("1").setStatus(0);
         dictDataMapper.insert(dictDataDO);
         DictDataDO dictDataDO02 = randomDictDataDO().setDictType("yunai").setLabel("2");
         dictDataMapper.insert(dictDataDO02);
@@ -424,6 +435,154 @@ public class DictDataServiceImplTest extends BaseDbUnitTest {
             o.setType(type);
             o.setStatus(CommonStatusEnum.ENABLE.getStatus()); // 保证 status 是开启
         });
+    }
+
+
+    /**
+     * 租户未定制的标准项必须同时支持页面、导出和写入校验。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void standardEntriesWithoutTenantRows() {
+        List<DictDataDO> roles = dictDataService.getDictDataList(0, "system_role_type");
+        assertEquals(2, roles.size());
+        assertEquals("内置", roles.get(0).getLabel());
+        assertEquals("自定义", dictDataService.getDictData("system_role_type", "2").getLabel());
+        assertEquals("自定义", dictDataService.getDictDataListByDictType("system_role_type").get(1).getLabel());
+        dictDataService.validateDictDataList("system_role_type", singletonList("2"));
+        assertServiceException(() -> dictDataService.validateDictDataList("system_role_type", singletonList("3")),
+                DICT_DATA_NOT_EXISTS);
+    }
+
+    /** 通过实际字典 SPI 检查角色导出的单元格。 */
+    @Resource
+    private DictDataApiImpl dictDataApi;
+
+    /**
+     * 未改动字段继续继承标准值，列表、反查、校验和导出读取同一份展示差异。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testRoleDisplayAndExport() throws Exception {
+        DictDataCommonApi previous = (DictDataCommonApi) ReflectionTestUtils.getField(DictFrameworkUtils.class, "dictDataApi");
+        DictFrameworkUtils.init(dictDataApi);
+        try {
+            verifyRoleDisplayAndExport();
+        } finally {
+            DictFrameworkUtils.init(previous);
+        }
+    }
+
+    /** 在已绑定的字典服务下写出工作簿并读取实际标签。 */
+    private void verifyRoleDisplayAndExport() throws Exception {
+        String type = "system_role_type";
+        DictDataSaveReqVO request = new DictDataSaveReqVO().setDictType(type).setValue("2")
+                .setSort(2).setLabel("租户角色").setColorType("primary").setCssClass("").setStatus(0);
+        dictDataService.saveDisplay(request);
+        DictDataDO diff = dictDataMapper.selectByDictTypeAndValue(type, "2");
+        assertNull(diff.getSort());
+        assertNull(diff.getColorType());
+        assertEquals("租户角色", diff.getLabel());
+        assertEquals("2", dictDataService.parseDictData(type, "租户角色").getValue());
+        DictDataPageReqVO page = new DictDataPageReqVO().setDictType(type).setLabel("租户");
+        assertEquals(1, dictDataService.getDictDataPage(page).getTotal());
+        assertEquals("primary", dictDataService.getDictData(diff.getDictDataId()).getColorType());
+        assertServiceException(() -> dictDataService.deleteDictDataList(singletonList(diff.getDictDataId())),
+                DICT_CODE_READ_ONLY);
+        assertServiceException(() -> dictDataService.createDictData(request), DICT_CODE_READ_ONLY);
+        assertServiceException(() -> dictDataService.saveDisplay(request.setStatus(1)), DICT_CODE_READ_ONLY);
+        request.setStatus(0);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        ExcelUtils.write(response, "角色.xls", "角色", RoleRespVO.class, singletonList(new RoleRespVO().setType(2)));
+        try (Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(response.getContentAsByteArray()))) {
+            assertEquals("角色类型", workbook.getSheetAt(0).getRow(0).getCell(5).getStringCellValue());
+            assertEquals("租户角色", workbook.getSheetAt(0).getRow(1).getCell(5).getStringCellValue());
+        }
+        dictDataService.saveDisplay(request.setLabel("自定义").setSort(9));
+        assertNull(dictDataMapper.selectByDictTypeAndValue(type, "2").getLabel());
+        assertEquals(9, dictDataService.getDictData(type, "2").getSort());
+        dictDataService.resetDisplay(type, "2");
+        assertEquals(0, dictDataMapper.selectCountByDictType(type));
+        assertEquals("自定义", DictFrameworkUtils.parseDictDataLabel(type, "2"));
+        assertEquals(2, dictDataService.getDictData(type, "2").getSort());
+    }
+
+    /**
+     * 未登记的旧数据可以展示，但不能变成新业务值。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testHistoricalValue() {
+        String type = "system_role_type";
+        dictDataMapper.insert(new DictDataDO().setDictType(type).setValue("9").setLabel("旧角色").setStatus(0).setSort(3));
+        assertEquals("旧角色", dictDataService.getDictData(type, "9").getLabel());
+        assertEquals(2, dictDataService.getDictDataList(0, type).size());
+        assertServiceException(() -> dictDataService.validateDictDataList(type, singletonList("9")),
+                DICT_DATA_NOT_ENABLE, "旧角色");
+        assertServiceException(() -> dictDataService.resetDisplay(type, "9"), DICT_CODE_READ_ONLY);
+    }
+
+    /**
+     * 动态字典停用后保留回显，已删除的编码不能被重新赋义。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testDynamicLifecycle() {
+        String type = "delivery_kind";
+        DictTypeDO definition = randomDictTypeDO(type).setStatus(0);
+        when(dictTypeService.lockDynamicType(type)).thenReturn(definition);
+        when(dictTypeService.getDictType(type)).thenReturn(definition);
+        DictDataSaveReqVO request = new DictDataSaveReqVO().setDictType(type).setValue("1")
+                .setLabel("自提").setStatus(0).setSort(1);
+        Long id = dictDataService.createDictData(request);
+        assertEquals("自提", dictDataService.getDictData(type, "1").getLabel());
+        assertServiceException(() -> dictDataService.updateDictData(request.setId(id).setValue("2")), DICT_CODE_READ_ONLY);
+        definition.setStatus(1);
+        assertTrue(dictDataService.getDictDataList(0, type).isEmpty());
+        assertEquals("自提", dictDataService.getDictData(type, "1").getLabel());
+        definition.setStatus(0);
+        dictDataService.deleteDictData(id);
+        assertServiceException(() -> dictDataService.createDictData(request.setValue("1")), DICT_DATA_VALUE_DUPLICATE);
+    }
+
+    /**
+     * 旧版短信登录使用 103，历史异常可以回显但不可再录入。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testLegacyLoginCodes() {
+        assertEquals("短信登录", dictDataService.getDictData("system_login_type", "103").getLabel());
+        assertEquals("未知异常", dictDataService.getDictData("system_login_result", "100").getLabel());
+        assertNull(dictDataService.parseDictData("system_login_result", "未知异常"));
+        assertEquals("103", dictDataService.parseDictData("system_login_type", "短信登录").getValue());
+    }
+
+    /**
+     * 跨越动态与标准结果边界时不重复、不漏项，导出与分页总数一致。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testCombinedPage() {
+        dictDataMapper.insert(new DictDataDO().setDictType("custom").setValue("a").setLabel("内置甲").setSort(1));
+        dictDataMapper.insert(new DictDataDO().setDictType("custom").setValue("b").setLabel("内置乙").setSort(2));
+        DictDataPageReqVO filter = new DictDataPageReqVO().setLabel("内置");
+        filter.setPageSize(2);
+        PageResult<DictDataDO> first = dictDataService.getDictDataPage(filter);
+        assertEquals(2, first.getList().size());
+        assertEquals("custom", first.getList().get(0).getDictType());
+        filter.setPageNo(2);
+        PageResult<DictDataDO> second = dictDataService.getDictDataPage(filter);
+        assertTrue(second.getList().stream().anyMatch(row -> "system_role_type".equals(row.getDictType())));
+        filter.setPageSize(com.ruoyi.common.model.PageParam.PAGE_SIZE_NONE);
+        PageResult<DictDataDO> exported = dictDataService.getDictDataPage(filter);
+        assertEquals(first.getTotal().intValue(), exported.getList().size());
+        assertEquals(first.getTotal(), second.getTotal());
     }
 
 }

@@ -1,5 +1,7 @@
 package com.ruoyi.system.sms.gateway.enums;
 
+import com.ruoyi.common.dict.DictEnum;
+import com.ruoyi.common.dict.DictItem;
 import cn.hutool.core.util.ArrayUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,6 +16,8 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
+@DictEnum(type = "system_sms_channel_code", name = "短信渠道编码",
+        code = "code", label = "name")
 public enum SmsChannelEnum {
 
     /**
@@ -21,30 +25,35 @@ public enum SmsChannelEnum {
      *
      * @since 1.0.0
      */
+    @DictItem(color = "info", sort = 0)
     DEBUG_DING_TALK("DEBUG_DING_TALK", "调试(钉钉)"),
     /**
      * 阿里云。
      *
      * @since 1.0.0
      */
+    @DictItem(color = "primary", sort = 1)
     ALIYUN("ALIYUN", "阿里云"),
     /**
      * 腾讯云。
      *
      * @since 1.0.0
      */
+    @DictItem(sort = 2)
     TENCENT("TENCENT", "腾讯云"),
     /**
      * 华为云。
      *
      * @since 1.0.0
      */
+    @DictItem(sort = 3)
     HUAWEI("HUAWEI", "华为云"),
     /**
      * 七牛云。
      *
      * @since 1.0.0
      */
+    @DictItem(sort = 4)
     QINIU("QINIU", "七牛云"),
     ;
 

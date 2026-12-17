@@ -4,7 +4,6 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.framework.dict.core.DictFrameworkUtils;
 import com.ruoyi.framework.excel.core.annotations.DictFormat;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fesod.sheet.converters.Converter;
 import org.apache.fesod.sheet.enums.CellDataTypeEnum;
 import org.apache.fesod.sheet.metadata.GlobalConfiguration;
@@ -34,7 +33,6 @@ import java.util.Set;
  * @author HuWillis
  * @since 1.0.0
  */
-@Slf4j
 public class MultiDictConvert implements Converter<Object> {
 
     /**
@@ -102,8 +100,7 @@ public class MultiDictConvert implements Converter<Object> {
             }
             String value = DictFrameworkUtils.parseDictDataValue(type, label);
             if (value == null) {
-                log.error("[convertToJavaData][type({}) 解析不掉 label({})]", type, label);
-                return null;
+                throw new IllegalArgumentException("字典 " + type + " 的标签不存在、已停用或不唯一：" + label);
             }
             values.add(value);
         }
@@ -130,11 +127,7 @@ public class MultiDictConvert implements Converter<Object> {
         List<String> labels = new ArrayList<>(values.size());
         for (String value : values) {
             String label = DictFrameworkUtils.parseDictDataLabel(type, value);
-            if (label == null) {
-                log.error("[convertToExcelData][type({}) 转换不了 value({})]", type, value);
-                return new WriteCellData<>("");
-            }
-            labels.add(label);
+            labels.add(label != null ? label : value);
         }
         // 生成 Excel 小表格
         return new WriteCellData<>(String.join(EXCEL_SEPARATOR, labels));

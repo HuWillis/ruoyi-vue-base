@@ -1,5 +1,7 @@
 package com.ruoyi.workflow.instance.model.enums;
 
+import com.ruoyi.common.dict.DictEnum;
+import com.ruoyi.common.dict.DictItem;
 import cn.hutool.core.util.ArrayUtil;
 import com.ruoyi.common.core.ArrayValuable;
 import com.ruoyi.common.util.object.ObjectUtils;
@@ -16,6 +18,8 @@ import java.util.Arrays;
  */
 @Getter
 @AllArgsConstructor
+@DictEnum(type = "bpm_process_instance_status", name = "流程实例的状态",
+        category = DictEnum.Category.BUSINESS, code = "status", label = "desc")
 public enum BpmProcessInstanceStatusEnum implements ArrayValuable<Integer> {
 
     /**
@@ -23,30 +27,35 @@ public enum BpmProcessInstanceStatusEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
+    @DictItem(selectable = false)
     NOT_START(-1, "未开始"),
     /**
      * 审批中。
      *
      * @since 1.0.0
      */
+    @DictItem(color = "default", sort = 1)
     RUNNING(1, "审批中"),
     /**
      * 审批通过。
      *
      * @since 1.0.0
      */
+    @DictItem(color = "success", sort = 2)
     APPROVE(2, "审批通过"),
     /**
      * 审批不通过。
      *
      * @since 1.0.0
      */
+    @DictItem(color = "danger", sort = 3)
     REJECT(3, "审批不通过"),
     /**
      * 已取消。
      *
      * @since 1.0.0
      */
+    @DictItem(color = "warning", sort = 4)
     CANCEL(4, "已取消");
 
     /**

@@ -13,6 +13,7 @@ import java.util.List;
 
 import static com.ruoyi.framework.test.core.util.RandomUtils.randomPojo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
@@ -51,8 +52,8 @@ public class DictFrameworkUtilsTest extends BaseMockitoUnitTest {
     @Test
     public void testParseDictDataLabel() {
         List<DictDataRespDTO> dictDatas = ListUtil.of(
-                randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("cat").setLabel("猫")),
-                randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("dog").setLabel("狗"))
+                randomPojo(DictDataRespDTO.class, o -> o.setStatus(0).setDictType("animal").setValue("cat").setLabel("猫")),
+                randomPojo(DictDataRespDTO.class, o -> o.setStatus(0).setDictType("animal").setValue("dog").setLabel("狗"))
         );
         when(dictDataApi.getDictDataList(eq("animal"))).thenReturn(dictDatas);
 
@@ -68,13 +69,34 @@ public class DictFrameworkUtilsTest extends BaseMockitoUnitTest {
     @Test
     public void testParseDictDataValue() {
         List<DictDataRespDTO> dictDatas = ListUtil.of(
-                randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("cat").setLabel("猫")),
-                randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("dog").setLabel("狗"))
+                randomPojo(DictDataRespDTO.class, o -> o.setStatus(0).setDictType("animal").setValue("cat").setLabel("猫")),
+                randomPojo(DictDataRespDTO.class, o -> o.setStatus(0).setDictType("animal").setValue("dog").setLabel("狗"))
         );
         when(dictDataApi.getDictDataList(eq("animal"))).thenReturn(dictDatas);
 
         // 断言返回值
         assertEquals("dog", DictFrameworkUtils.parseDictDataValue("animal", "狗"));
+    }
+
+    /** 禁用值可读不可写，重复标签不能用于反查，租户缓存互相独立。 */
+    @Test
+    public void testTenantIndex() {
+        when(dictDataApi.getDictTenantId()).thenReturn(11L);
+        when(dictDataApi.getDictDataList("state")).thenReturn(ListUtil.of(
+                new DictDataRespDTO().setValue("1").setLabel("申请").setStatus(0),
+                new DictDataRespDTO().setValue("2").setLabel(" 申请 ").setStatus(0),
+                new DictDataRespDTO().setValue("3").setLabel("已退役").setStatus(1)));
+        assertEquals("已退役", DictFrameworkUtils.parseDictDataLabel("state", "3"));
+        assertEquals(ListUtil.of("1", "2"), DictFrameworkUtils.getDictDataValueList("state"));
+        assertNull(DictFrameworkUtils.parseDictDataValue("state", "已退役"));
+        assertNull(DictFrameworkUtils.parseDictDataValue("state", "申请"));
+        assertEquals(0, DictFrameworkUtils.getDictDataLabelList("state").size());
+        when(dictDataApi.getDictTenantId()).thenReturn(22L);
+        when(dictDataApi.getDictDataList("state")).thenReturn(ListUtil.of(
+                new DictDataRespDTO().setValue("1").setLabel("提交").setStatus(0)));
+        assertEquals("提交", DictFrameworkUtils.parseDictDataLabel("state", "1"));
+        when(dictDataApi.getDictTenantId()).thenReturn(11L);
+        assertEquals("申请", DictFrameworkUtils.parseDictDataLabel("state", "1"));
     }
 
 }

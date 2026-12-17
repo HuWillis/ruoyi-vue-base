@@ -7,24 +7,24 @@
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="字典类型" prop="type">
-        <el-input
-          v-model="formData.dictType"
-          :disabled="typeof formData.id !== 'undefined'"
-          placeholder="请输入参数名称"
-        />
+      <el-form-item label="字典类型" prop="dictType">
+        <el-input v-model="formData.dictType" disabled placeholder="请输入参数名称" />
       </el-form-item>
       <el-form-item label="数据标签" prop="label">
         <el-input v-model="formData.label" placeholder="请输入数据标签" />
       </el-form-item>
       <el-form-item label="数据键值" prop="value">
-        <el-input v-model="formData.value" placeholder="请输入数据键值" />
+        <el-input
+          v-model="formData.value"
+          :disabled="formType !== 'create'"
+          placeholder="请输入数据键值"
+        />
       </el-form-item>
       <el-form-item label="显示排序" prop="sort">
         <el-input-number v-model="formData.sort" :min="0" controls-position="right" />
       </el-form-item>
       <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
+        <el-radio-group v-model="formData.status" :disabled="formType === 'display'">
           <el-radio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
@@ -157,23 +157,25 @@ const colorTypeOptions = readonly([
  * 打开当前面板并准备展示数据。
  *
  * @param type - 类型标识
- * @param id - 记录编号
+ * @param row - 编辑行，标准项可能没有数据库主键
  * @param dictType - 字典类型
  * @since 1.0.0
  */
-const open = async (type: string, id?: EntityId, dictType?: string) => {
+const open = async (type: string, row?: DictDataApi.DictDataVO, dictType?: string) => {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
+  dialogTitle.value = type === 'display' ? '修改展示' : t('action.' + type)
   formType.value = type
   resetForm()
   if (dictType) {
     formData.value.dictType = dictType
   }
   // 修改时，设置数据
-  if (id) {
+  if (type === 'display' && row) {
+    formData.value = { ...row }
+  } else if (row?.id) {
     formLoading.value = true
     try {
-      formData.value = await DictDataApi.getDictData(id)
+      formData.value = await DictDataApi.getDictData(row.id)
     } finally {
       formLoading.value = false
     }
@@ -205,7 +207,11 @@ const submitForm = async () => {
       await DictDataApi.createDictData(data)
       message.success(t('common.createSuccess'))
     } else {
-      await DictDataApi.updateDictData(data)
+      if (formType.value === 'display') {
+        await DictDataApi.saveDisplay(data)
+      } else {
+        await DictDataApi.updateDictData(data)
+      }
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

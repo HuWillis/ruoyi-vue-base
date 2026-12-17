@@ -10,6 +10,7 @@
     <el-option
       v-for="(dict, index) in getDictOptions"
       :key="index"
+      :disabled="dict.status === 1"
       :label="dict.label"
       :value="dict.value"
     />
@@ -21,7 +22,12 @@
     v-bind="attrs"
     @change="handleChange"
   >
-    <el-radio v-for="(dict, index) in getDictOptions" :key="index" :value="dict.value">
+    <el-radio
+      v-for="(dict, index) in getDictOptions"
+      :key="index"
+      :disabled="dict.status === 1"
+      :value="dict.value"
+    >
       {{ dict.label }}
     </el-radio>
   </el-radio-group>
@@ -35,6 +41,7 @@
     <el-checkbox
       v-for="(dict, index) in getDictOptions"
       :key="index"
+      :disabled="dict.status === 1"
       :label="dict.label"
       :value="dict.value"
     />
@@ -116,17 +123,24 @@ watch(
  *
  * @since 1.0.0
  */
-const getDictOptions = computed(() => {
+const allDictOptions = computed(() => {
   switch (props.valueType) {
     case 'str':
-      return getStrDictOptions(props.dictType)
+      return getStrDictOptions(props.dictType, true)
     case 'int':
-      return getIntDictOptions(props.dictType)
+      return getIntDictOptions(props.dictType, true)
     case 'bool':
-      return getBoolDictOptions(props.dictType)
+      return getBoolDictOptions(props.dictType, true)
     default:
       return []
   }
+})
+
+/** 已选的历史值保留标签并锁定，其他停用项不出现在表单中。 */
+const getDictOptions = computed(() => {
+  const value = selectedValue.value
+  const selected = new Set(Array.isArray(value) ? value : [value])
+  return allDictOptions.value.filter((option) => option.status !== 1 || selected.has(option.value))
 })
 
 /**

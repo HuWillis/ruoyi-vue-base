@@ -24,7 +24,7 @@ import static com.ruoyi.framework.test.core.util.RandomUtils.randomPojo;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -166,7 +166,7 @@ public class MultiDictConvertTest extends BaseMockitoUnitTest {
         mockDictDatas();
 
         WriteCellData<String> result = convert.convertToExcelData("1,3", mockContentProperty("stringValues"), null);
-        assertEquals("", result.getStringValue());
+        assertEquals("男、3", result.getStringValue());
     }
 
     /**
@@ -314,7 +314,7 @@ public class MultiDictConvertTest extends BaseMockitoUnitTest {
     }
 
     /**
-     * 验证 convertToJavaData 在 unknownLabel 场景下的空值结果。
+     * 验证 convertToJavaData 在 unknownLabel 场景下拒绝整组导入。
      *
      * @throws NoSuchFieldException 底层操作失败时抛出
      * @since 1.0.0
@@ -323,9 +323,8 @@ public class MultiDictConvertTest extends BaseMockitoUnitTest {
     public void testConvertToJavaData_unknownLabel() throws NoSuchFieldException {
         mockDictDatas();
 
-        Object result = convert.convertToJavaData(mockReadCellData("男、未知"),
-                mockContentProperty("stringValues"), null);
-        assertNull(result);
+        assertThrows(IllegalArgumentException.class, () -> convert.convertToJavaData(mockReadCellData("男、未知"),
+                mockContentProperty("stringValues"), null));
     }
 
     /**
@@ -335,8 +334,8 @@ public class MultiDictConvertTest extends BaseMockitoUnitTest {
      */
     private void mockDictDatas() {
         List<DictDataRespDTO> dictDatas = ListUtil.of(
-                randomPojo(DictDataRespDTO.class, o -> o.setDictType(DICT_TYPE).setValue("1").setLabel("男")),
-                randomPojo(DictDataRespDTO.class, o -> o.setDictType(DICT_TYPE).setValue("2").setLabel("女"))
+                randomPojo(DictDataRespDTO.class, o -> o.setStatus(0).setDictType(DICT_TYPE).setValue("1").setLabel("男")),
+                randomPojo(DictDataRespDTO.class, o -> o.setStatus(0).setDictType(DICT_TYPE).setValue("2").setLabel("女"))
         );
         when(dictDataApi.getDictDataList(eq(DICT_TYPE))).thenReturn(dictDatas);
     }

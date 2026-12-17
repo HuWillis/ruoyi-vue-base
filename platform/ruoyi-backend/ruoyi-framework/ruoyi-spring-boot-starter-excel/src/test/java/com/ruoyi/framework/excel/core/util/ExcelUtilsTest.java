@@ -158,8 +158,8 @@ public class ExcelUtilsTest extends BaseMockitoUnitTest {
      */
     private void mockDictDatas() {
         List<DictDataRespDTO> dictDatas = ListUtil.of(
-                randomPojo(DictDataRespDTO.class, o -> o.setDictType(DICT_TYPE).setValue("0").setLabel("开启")),
-                randomPojo(DictDataRespDTO.class, o -> o.setDictType(DICT_TYPE).setValue("1").setLabel("关闭"))
+                randomPojo(DictDataRespDTO.class, o -> o.setStatus(0).setDictType(DICT_TYPE).setValue("0").setLabel("开启")),
+                randomPojo(DictDataRespDTO.class, o -> o.setStatus(0).setDictType(DICT_TYPE).setValue("1").setLabel("关闭"))
         );
         when(dictDataApi.getDictDataList(eq(DICT_TYPE))).thenReturn(dictDatas);
     }

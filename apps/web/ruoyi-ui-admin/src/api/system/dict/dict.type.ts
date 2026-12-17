@@ -13,6 +13,8 @@ export interface DictTypeVO {
    * @since 1.0.0
    */
   id?: EntityId
+  /** 标准项的分类由后端枚举声明决定。 */
+  category?: 'SYSTEM' | 'BUSINESS' | 'DYNAMIC'
   /**
    * 名称。
    *

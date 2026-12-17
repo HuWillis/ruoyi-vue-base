@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import { store } from '../index'
-// @ts-ignore
-import { DictDataVO } from '@/api/system/dict/types'
+import type { StringDictDataType } from '@/utils/dict'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import { getTenantId, getVisitTenantId } from '@/utils/auth'
 import { getSimpleDictDataList } from '@/api/system/dict/dict.data'
@@ -18,84 +17,29 @@ let dictLoadSeq = 0
  */
 const dictScope = () => String(getVisitTenantId() || getTenantId() || 'single')
 
-/**
- * 将字典数据列表按 dictType 分组。
- *
- * @param dictDataList - 字典数据列表
- * @returns 创建的典数据列表按 dictType 分组
- * @since 1.0.0
- */
-const buildDictMap = (dictDataList: DictDataVO[]) => {
-  const dictDataMap = new Map<string, any>()
-  for (const dictData of dictDataList) {
-    // 获得 dictType 层级
-    const enumValueObj = dictDataMap[dictData.dictType]
-    if (!enumValueObj) {
-      dictDataMap[dictData.dictType] = []
-    }
-    // 处理 dictValue 层级
-    dictDataMap[dictData.dictType].push({
-      value: dictData.value,
-      label: dictData.label,
-      colorType: dictData.colorType,
-      cssClass: dictData.cssClass
-    })
-  }
-  return dictDataMap
+/** 选项和历史回显共用同一批记录，保留后端返回的排序。 */
+interface DictGroup {
+  all: StringDictDataType[]
+  enabled: StringDictDataType[]
+  byValue: Map<string, StringDictDataType>
 }
 
-/**
- * 字典值类型。
- *
- * @author HuWillis
- * @since 1.0.0
- */
-export interface DictValueType {
-  /**
-   * 当前取值。
-   *
-   * @since 1.0.0
-   */
-  value: any
-  /**
-   * 界面显示的标签。
-   *
-   * @since 1.0.0
-   */
-  label: string
-  /**
-   * 当前颜色类型。
-   *
-   * @since 1.0.0
-   */
-  clorType?: string
-  /**
-   * 附加的样式类名。
-   *
-   * @since 1.0.0
-   */
-  cssClass?: string
+/** 只在加载或刷新字典时构造索引。 */
+const buildDictMap = (rows: StringDictDataType[]) => {
+  const groups = new Map<string, DictGroup>()
+  for (const row of rows) {
+    let group = groups.get(row.dictType)
+    if (!group) {
+      group = { all: [], enabled: [], byValue: new Map() }
+      groups.set(row.dictType, group)
+    }
+    group.all.push(row)
+    if (row.status !== 1) group.enabled.push(row)
+    group.byValue.set(String(row.value), row)
+  }
+  return groups
 }
-/**
- * 字典类型类型。
- *
- * @author HuWillis
- * @since 1.0.0
- */
-export interface DictTypeType {
-  /**
-   * 字典类型。
-   *
-   * @since 1.0.0
-   */
-  dictType: string
-  /**
-   * 字典值。
-   *
-   * @since 1.0.0
-   */
-  dictValue: DictValueType[]
-}
+
 /**
  * 字典状态。
  *
@@ -108,7 +52,7 @@ export interface DictState {
    *
    * @since 1.0.0
    */
-  dictMap: Map<string, any>
+  dictMap: Map<string, DictGroup>
   /**
    * 是否已初始化字典缓存。
    *
@@ -131,20 +75,11 @@ export const useDictStore = defineStore('dict', {
    * @since 1.0.0
    */
   state: (): DictState => ({
-    dictMap: new Map<string, any>(),
+    dictMap: new Map<string, DictGroup>(),
     isSetDict: false,
     scope: ''
   }),
   getters: {
-    /**
-     * 获取字典映射表。
-     *
-     * @returns 字典映射表
-     * @since 1.0.0
-     */
-    getDictMap(): Recordable {
-      return this.dictMap
-    },
     /**
      * 获取是否已初始化字典缓存。
      *
@@ -165,9 +100,9 @@ export const useDictStore = defineStore('dict', {
       const scope = dictScope()
       if (this.scope && this.scope !== scope) this.clearDict()
       const cached = wsCache.get(CACHE_KEY.DICT_CACHE)
-      if (cached?.scope === scope && cached.data) {
+      if (cached?.scope === scope && Array.isArray(cached.rows)) {
         this.scope = scope
-        this.dictMap = cached.data
+        this.dictMap = buildDictMap(cached.rows)
         this.isSetDict = true
       } else {
         await this.loadDictMap(false)
@@ -177,14 +112,21 @@ export const useDictStore = defineStore('dict', {
      * 按类型获取字典选项。
      *
      * @param type - 类型标识
-     * @returns 字典By类型
+     * @param includeDisabled - 是否包含历史项
+     * @returns 按服务端排序的选项
      * @since 1.0.0
      */
-    getDictByType(type: string) {
+    getDictByType(type: string, includeDisabled = false) {
       if (!this.isSetDict || this.scope !== dictScope()) {
         this.setDictMap()
       }
-      return this.dictMap[type]
+      const group = this.dictMap.get(type)
+      return includeDisabled ? group?.all : group?.enabled
+    },
+    /** 按原始编码回显，即使该选项已经停用。 */
+    getDictItem(type: string, value: unknown) {
+      if (!this.getIsSetDict) this.setDictMap()
+      return this.dictMap.get(type)?.byValue.get(String(value))
     },
     /**
      * 切换租户或退出时使旧请求失效，清除会话及内存中的字典。
@@ -194,7 +136,7 @@ export const useDictStore = defineStore('dict', {
     clearDict() {
       ++dictLoadSeq
       wsCache.delete(CACHE_KEY.DICT_CACHE)
-      this.dictMap = new Map<string, any>()
+      this.dictMap = new Map<string, DictGroup>()
       this.scope = ''
       this.isSetDict = false
     },
@@ -217,7 +159,7 @@ export const useDictStore = defineStore('dict', {
     async loadDictMap(allowEmpty: boolean) {
       const scope = dictScope()
       const seq = ++dictLoadSeq
-      const res: DictDataVO[] | undefined = await getSimpleDictDataList()
+      const res = await getSimpleDictDataList(true)
       if (seq !== dictLoadSeq || scope !== dictScope()) {
         return
       }
@@ -228,7 +170,7 @@ export const useDictStore = defineStore('dict', {
       this.scope = scope
       this.dictMap = dictDataMap
       this.isSetDict = true
-      wsCache.set(CACHE_KEY.DICT_CACHE, { scope, data: dictDataMap }, { exp: 60 }) // 60 秒 过期
+      wsCache.set(CACHE_KEY.DICT_CACHE, { scope, rows: res || [] }, { exp: 60 }) // 60 秒 过期
     }
   }
 })

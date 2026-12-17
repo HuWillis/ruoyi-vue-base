@@ -1,16 +1,17 @@
 package com.ruoyi.system.dict.controller.admin;
 
-import com.ruoyi.framework.apilog.core.annotation.ApiAccessLog;
 import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.common.model.PageParam;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.object.BeanUtils;
+import com.ruoyi.framework.apilog.core.annotation.ApiAccessLog;
 import com.ruoyi.framework.excel.core.util.ExcelUtils;
+import com.ruoyi.system.dict.model.entity.DictTypeDO;
 import com.ruoyi.system.dict.model.vo.type.DictTypePageReqVO;
 import com.ruoyi.system.dict.model.vo.type.DictTypeRespVO;
 import com.ruoyi.system.dict.model.vo.type.DictTypeSaveReqVO;
 import com.ruoyi.system.dict.model.vo.type.DictTypeSimpleRespVO;
-import com.ruoyi.system.dict.model.entity.DictTypeDO;
+import com.ruoyi.system.dict.service.DictCatalog;
 import com.ruoyi.system.dict.service.DictTypeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,8 +26,8 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.util.List;
 
-import static com.ruoyi.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.ruoyi.common.model.CommonResult.success;
+import static com.ruoyi.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 
 /**
  * 管理端字典类型接口。
@@ -47,6 +48,9 @@ public class AdminDictTypeController {
      */
     @Resource
     private DictTypeService dictTypeService;
+    /** 分类仅在接口返回时计算。 */
+    @Resource
+    private DictCatalog catalog;
 
     /**
      * 创建字典类型。
@@ -122,7 +126,8 @@ public class AdminDictTypeController {
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<PageResult<DictTypeRespVO>> pageDictTypes(@Valid DictTypePageReqVO pageReqVO) {
         PageResult<DictTypeDO> pageResult = dictTypeService.getDictTypePage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, DictTypeRespVO.class));
+        return success(BeanUtils.toBean(pageResult, DictTypeRespVO.class,
+                row -> row.setCategory(catalog.category(row.getType()).name())));
     }
 
     /**
@@ -138,7 +143,8 @@ public class AdminDictTypeController {
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<DictTypeRespVO> getDictType(@RequestParam("id") Long id) {
         DictTypeDO dictType = dictTypeService.getDictType(id);
-        return success(BeanUtils.toBean(dictType, DictTypeRespVO.class));
+        return success(BeanUtils.toBean(dictType, DictTypeRespVO.class,
+                row -> row.setCategory(catalog.category(row.getType()).name())));
     }
 
     /**
@@ -152,7 +158,8 @@ public class AdminDictTypeController {
     // 无需添加权限认证，因为前端全局都需要
     public CommonResult<List<DictTypeSimpleRespVO>> getSimpleDictTypeList() {
         List<DictTypeDO> list = dictTypeService.getDictTypeList();
-        return success(BeanUtils.toBean(list, DictTypeSimpleRespVO.class));
+        return success(BeanUtils.toBean(list, DictTypeSimpleRespVO.class,
+                row -> row.setCategory(catalog.category(row.getType()).name())));
     }
 
     /**

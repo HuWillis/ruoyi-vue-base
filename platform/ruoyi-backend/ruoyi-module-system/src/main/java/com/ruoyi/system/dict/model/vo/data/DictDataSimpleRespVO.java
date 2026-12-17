@@ -53,4 +53,8 @@ public class DictDataSimpleRespVO {
     @Schema(description = "css 样式", example = "btn-visible")
     private String cssClass;
 
+    /** 停用项仅供历史记录回显。 */
+    @Schema(description = "状态，0 启用，1 停用")
+    private Integer status;
+
 }

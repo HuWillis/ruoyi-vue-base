@@ -1,15 +1,11 @@
 package com.ruoyi.system.tenant.service;
 
-import org.springframework.test.util.ReflectionTestUtils;
-import com.google.common.collect.ImmutableList;
-import com.ruoyi.framework.dict.spi.DictDataCommonApi;
-import com.ruoyi.framework.dict.core.DictFrameworkUtils;
-import com.ruoyi.framework.dict.spi.dto.DictDataRespDTO;
-import com.ruoyi.system.dict.service.DictDataApiImpl;
-import org.mybatis.spring.MyBatisSystemException;
-import org.springframework.context.annotation.Lazy;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerInterceptor;
+import com.google.common.collect.ImmutableList;
+import com.ruoyi.framework.dict.core.DictFrameworkUtils;
+import com.ruoyi.framework.dict.spi.DictDataCommonApi;
+import com.ruoyi.framework.dict.spi.dto.DictDataRespDTO;
 import com.ruoyi.framework.tenant.config.RuoyiTenantAutoConfiguration;
 import com.ruoyi.framework.tenant.config.TenantProperties;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
@@ -19,10 +15,18 @@ import com.ruoyi.system.dept.mapper.UserPostMapper;
 import com.ruoyi.system.dept.model.entity.UserPostDO;
 import com.ruoyi.system.dict.mapper.DictTypeMapper;
 import com.ruoyi.system.dict.model.entity.DictTypeDO;
+import com.ruoyi.system.dict.model.vo.data.DictDataSaveReqVO;
+import com.ruoyi.system.dict.service.DictCatalog;
+import com.ruoyi.system.dict.service.DictDataApiImpl;
+import com.ruoyi.system.dict.service.DictDataServiceImpl;
+import com.ruoyi.system.dict.service.DictTypeServiceImpl;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
+import org.mybatis.spring.MyBatisSystemException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 
@@ -34,7 +38,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * @author HuWillis
  * @since 1.0.0
  */
-@Import({TenantIsolationTest.IsolationConfiguration.class, TenantDefaultsInitializer.class})
+@Import({TenantIsolationTest.IsolationConfiguration.class, TenantDefaultsInitializer.class, DictCatalog.class,
+        DictDataServiceImpl.class, DictTypeServiceImpl.class, DictDataApiImpl.class})
 class TenantIsolationTest extends BaseDbUnitTest {
 
     /**
@@ -180,6 +185,49 @@ class TenantIsolationTest extends BaseDbUnitTest {
                 assertEquals("0", DictFrameworkUtils.parseDictDataValue("status", "生效"));
                 assertNull(DictFrameworkUtils.parseDictDataValue("status", "启用"));
             });
+        } finally {
+            DictFrameworkUtils.init(previous);
+        }
+    }
+
+    /** 走实际租户拦截器和字典服务。 */
+    @Resource
+    private DictDataServiceImpl dictionaries;
+    /** Excel 查询的真实 SPI。 */
+    @Resource
+    private DictDataApiImpl dictionaryApi;
+
+    /**
+     * 两个租户同一标准键独立设置和恢复，开户不复制平台展示差异。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void standardDictionaryOverridesAreTenantScoped() {
+        String type = "system_role_type";
+        DictDataCommonApi previous = (DictDataCommonApi) ReflectionTestUtils.getField(DictFrameworkUtils.class, "dictDataApi");
+        DictFrameworkUtils.init(dictionaryApi);
+        try {
+            DictDataSaveReqVO request = new DictDataSaveReqVO().setDictType(type).setValue("2").setStatus(0).setSort(2);
+            TenantUtils.execute(0L, () -> dictionaries.saveDisplay(request.setLabel("平台角色")));
+            TenantUtils.execute(11L, () -> {
+                defaults.initialize();
+                assertEquals(0, dictionaries.getDictDataCountByDictType(type));
+                assertEquals("自定义", DictFrameworkUtils.parseDictDataLabel(type, "2"));
+                dictionaries.saveDisplay(request.setLabel("甲角色"));
+                assertEquals("甲角色", DictFrameworkUtils.parseDictDataLabel(type, "2"));
+            });
+            TenantUtils.execute(12L, () -> {
+                assertEquals("自定义", dictionaries.getDictData(type, "2").getLabel());
+                dictionaries.saveDisplay(request.setLabel("乙角色"));
+                assertEquals("乙角色", DictFrameworkUtils.parseDictDataLabel(type, "2"));
+            });
+            TenantUtils.execute(11L, () -> {
+                assertEquals("甲角色", DictFrameworkUtils.parseDictDataLabel(type, "2"));
+                dictionaries.resetDisplay(type, "2");
+                assertEquals("自定义", DictFrameworkUtils.parseDictDataLabel(type, "2"));
+            });
+            TenantUtils.execute(12L, () -> assertEquals("乙角色", DictFrameworkUtils.parseDictDataLabel(type, "2")));
         } finally {
             DictFrameworkUtils.init(previous);
         }

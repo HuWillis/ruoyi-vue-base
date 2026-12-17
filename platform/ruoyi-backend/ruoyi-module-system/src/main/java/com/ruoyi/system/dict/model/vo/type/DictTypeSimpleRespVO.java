@@ -18,7 +18,7 @@ public class DictTypeSimpleRespVO {
      *
      * @since 1.0.0
      */
-    @Schema(description = "字典类型编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @Schema(description = "字典类型编号，标准默认项为空", example = "1024")
     private Long id;
 
     /**
@@ -36,5 +36,9 @@ public class DictTypeSimpleRespVO {
      */
     @Schema(description = "字典类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "sys_common_sex")
     private String type;
+
+    /** 字典来源，由枚举声明推导。 */
+    @Schema(description = "字典分类 SYSTEM / BUSINESS / DYNAMIC")
+    private String category;
 
 }

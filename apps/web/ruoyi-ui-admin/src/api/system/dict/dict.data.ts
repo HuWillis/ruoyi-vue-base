@@ -1,4 +1,5 @@
 import request from '@/config/axios'
+import type { StringDictDataType } from '@/utils/dict'
 
 /**
  * 字典数据数据。
@@ -13,6 +14,8 @@ export interface DictDataVO {
    * @since 1.0.0
    */
   id?: EntityId
+  /** 标准项允许编辑展示，未注册的历史编码只读。 */
+  standard?: boolean
   /**
    * 排序值。
    *
@@ -75,8 +78,8 @@ export interface DictDataVO {
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
-export const getSimpleDictDataList = () => {
-  return request.get({ url: '/system/dict-data/simple-list' })
+export const getSimpleDictDataList = (includeDisabled = false): Promise<StringDictDataType[]> => {
+  return request.get({ url: '/system/dict-data/simple-list', params: { includeDisabled } })
 }
 
 /**
@@ -166,3 +169,11 @@ export const deleteDictDataList = (ids: EntityId[]) => {
 export const exportDictData = (params: any) => {
   return request.download({ url: '/system/dict-data/export-excel', params })
 }
+
+/** 以类型和键值定位标准项，不依赖数据库主键。 */
+export const saveDisplay = (data: DictDataVO) =>
+  request.put({ url: '/system/dict-data/display', data })
+
+/** 恢复当前租户的标准展示。 */
+export const resetDisplay = (dictType: string, value: string) =>
+  request.delete({ url: '/system/dict-data/display', params: { dictType, value } })

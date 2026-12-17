@@ -3,7 +3,6 @@ package com.ruoyi.framework.excel.core.convert;
 import cn.hutool.core.convert.Convert;
 import com.ruoyi.framework.dict.core.DictFrameworkUtils;
 import com.ruoyi.framework.excel.core.annotations.DictFormat;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fesod.sheet.converters.Converter;
 import org.apache.fesod.sheet.enums.CellDataTypeEnum;
 import org.apache.fesod.sheet.metadata.GlobalConfiguration;
@@ -17,7 +16,6 @@ import org.apache.fesod.sheet.metadata.property.ExcelContentProperty;
  * @author HuWillis
  * @since 1.0.0
  */
-@Slf4j
 public class DictConvert implements Converter<Object> {
 
     /**
@@ -51,10 +49,12 @@ public class DictConvert implements Converter<Object> {
         // 使用字典解析
         String type = getType(contentProperty);
         String label = readCellData.getStringValue();
-        String value = DictFrameworkUtils.parseDictDataValue(type, label);
-        if (value == null) {
-            log.error("[convertToJavaData][type({}) 解析不掉 label({})]", type, label);
+        if (label == null || label.trim().isEmpty()) {
             return null;
+        }
+        String value = DictFrameworkUtils.parseDictDataValue(type, label.trim());
+        if (value == null) {
+            throw new IllegalArgumentException("字典 " + type + " 的标签不存在、已停用或不唯一：" + label);
         }
         // 将 String 的 value 转换成对应的属性
         Class<?> fieldClazz = contentProperty.getField().getType();
@@ -78,12 +78,8 @@ public class DictConvert implements Converter<Object> {
         String type = getType(contentProperty);
         String value = String.valueOf(object);
         String label = DictFrameworkUtils.parseDictDataLabel(type, value);
-        if (label == null) {
-            log.error("[convertToExcelData][type({}) 转换不了 label({})]", type, value);
-            return new WriteCellData<>("");
-        }
         // 生成 Excel 小表格
-        return new WriteCellData<>(label);
+        return new WriteCellData<>(label != null ? label : value);
     }
 
     /**

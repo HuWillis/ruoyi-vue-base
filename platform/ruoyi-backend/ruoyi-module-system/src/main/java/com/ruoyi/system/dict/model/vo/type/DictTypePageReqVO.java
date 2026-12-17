@@ -56,4 +56,8 @@ public class DictTypePageReqVO extends PageParam {
     @Schema(description = "创建时间")
     private LocalDateTime[] createTime;
 
+    /** 字典来源，由枚举声明推导。 */
+    @Schema(description = "字典分类 SYSTEM / BUSINESS / DYNAMIC")
+    private String category;
+
 }

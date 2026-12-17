@@ -589,7 +589,7 @@ const mapValueWithLabelMap = (value: unknown, labelMap: Map<string, string>, sep
 }
 
 /**
- * 读取 TypedDictOptions 信息。
+ * 打印历史流程时包含已停用的选项，避免将历史标签替换成原始编码。
  *
  * @param dictType - 字典类型
  * @param valueType - 值类型
@@ -599,15 +599,15 @@ const getTypedDictOptions = (dictType: string, valueType: string) => {
   switch (valueType) {
     case 'bool':
     case 'boolean':
-      return getBoolDictOptions(dictType)
+      return getBoolDictOptions(dictType, true)
     case 'int':
     case 'number':
-      return getIntDictOptions(dictType)
+      return getIntDictOptions(dictType, true)
     case 'str':
     case 'string':
-      return getStrDictOptions(dictType)
+      return getStrDictOptions(dictType, true)
     default:
-      return getDictOptions(dictType)
+      return getDictOptions(dictType, true)
   }
 }
 

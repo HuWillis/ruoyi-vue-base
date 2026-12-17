@@ -1,28 +1,29 @@
 package com.ruoyi.system.tenant.service;
 
-import org.junit.jupiter.api.AfterEach;
 import cn.hutool.core.util.ReflectUtil;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.framework.tenant.config.TenantProperties;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
-import com.ruoyi.system.tenant.model.vo.TenantPageReqVO;
-import com.ruoyi.system.tenant.model.vo.TenantSaveReqVO;
+import com.ruoyi.system.dict.service.DictCatalog;
 import com.ruoyi.system.permission.model.entity.MenuDO;
 import com.ruoyi.system.permission.model.entity.RoleDO;
-import com.ruoyi.system.tenant.model.entity.TenantDO;
-import com.ruoyi.system.tenant.model.entity.TenantPackageDO;
-import com.ruoyi.system.tenant.mapper.TenantMapper;
 import com.ruoyi.system.permission.model.enums.RoleCodeEnum;
 import com.ruoyi.system.permission.model.enums.RoleTypeEnum;
 import com.ruoyi.system.permission.service.MenuService;
 import com.ruoyi.system.permission.service.PermissionService;
 import com.ruoyi.system.permission.service.RoleService;
+import com.ruoyi.system.tenant.mapper.TenantMapper;
+import com.ruoyi.system.tenant.model.entity.TenantDO;
+import com.ruoyi.system.tenant.model.entity.TenantPackageDO;
+import com.ruoyi.system.tenant.model.vo.TenantPageReqVO;
+import com.ruoyi.system.tenant.model.vo.TenantSaveReqVO;
 import com.ruoyi.system.tenant.service.handler.TenantInfoHandler;
 import com.ruoyi.system.tenant.service.handler.TenantMenuHandler;
 import com.ruoyi.system.user.service.AdminUserService;
 import jakarta.annotation.Resource;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
@@ -40,8 +41,8 @@ import static com.ruoyi.common.util.object.ObjectUtils.cloneIgnoreId;
 import static com.ruoyi.framework.test.core.util.AssertUtils.assertPojoEquals;
 import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceException;
 import static com.ruoyi.framework.test.core.util.RandomUtils.*;
-import static com.ruoyi.system.tenant.model.entity.TenantDO.PACKAGE_ID_SYSTEM;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
+import static com.ruoyi.system.tenant.model.entity.TenantDO.PACKAGE_ID_SYSTEM;
 import static java.util.Arrays.asList;
 import static java.util.Collections.singleton;
 import static java.util.Collections.singletonList;
@@ -54,7 +55,7 @@ import static org.mockito.Mockito.*;
  * @author HuWillis
  * @since 1.0.0
  */
-@Import({TenantServiceImpl.class, TenantDefaultsInitializer.class})
+@Import({TenantServiceImpl.class, TenantDefaultsInitializer.class, DictCatalog.class})
 public class TenantServiceImplTest extends BaseDbUnitTest {
 
     /**

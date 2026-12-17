@@ -1,5 +1,7 @@
 package com.ruoyi.system.mail.model.enums;
 
+import com.ruoyi.common.dict.DictEnum;
+import com.ruoyi.common.dict.DictItem;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -13,6 +15,8 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
+@DictEnum(type = "system_mail_send_status", name = "邮件发送状态",
+        category = DictEnum.Category.BUSINESS, code = "status")
 public enum MailSendStatusEnum {
 
     /**
@@ -20,24 +24,28 @@ public enum MailSendStatusEnum {
      *
      * @since 1.0.0
      */
+    @DictItem(label = "初始化", color = "primary", sort = 0)
     INIT(0),
     /**
      * 发送成功。
      *
      * @since 1.0.0
      */
+    @DictItem(label = "发送成功", color = "success", sort = 10)
     SUCCESS(10),
     /**
      * 发送失败。
      *
      * @since 1.0.0
      */
+    @DictItem(label = "发送失败", color = "danger", sort = 20)
     FAILURE(20),
     /**
      * 忽略，即不发送。
      *
      * @since 1.0.0
      */
+    @DictItem(label = "不发送", color = "info", sort = 30)
     IGNORE(30),
     ;
 

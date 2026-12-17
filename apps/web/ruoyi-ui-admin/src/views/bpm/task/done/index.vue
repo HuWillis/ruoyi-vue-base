@@ -58,7 +58,7 @@
           @change="handleQuery"
         >
           <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.BPM_TASK_STATUS)"
+            v-for="dict in getIntDictOptions(DICT_TYPE.BPM_TASK_STATUS, true)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

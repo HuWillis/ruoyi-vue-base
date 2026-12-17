@@ -1,5 +1,7 @@
 package com.ruoyi.system.social.model.enums;
 
+import com.ruoyi.common.dict.DictEnum;
+import com.ruoyi.common.dict.DictItem;
 import cn.hutool.core.util.ArrayUtil;
 import com.ruoyi.common.core.ArrayValuable;
 import lombok.AllArgsConstructor;
@@ -15,6 +17,8 @@ import java.util.Arrays;
  */
 @Getter
 @AllArgsConstructor
+@DictEnum(type = "system_social_type", name = "社交类型",
+        code = "type")
 public enum SocialTypeEnum implements ArrayValuable<Integer> {
 
     /**
@@ -23,6 +27,7 @@ public enum SocialTypeEnum implements ArrayValuable<Integer> {
      * @see <a href="https://gitee.com/api/v5/oauth_doc#/">接入文档</a>
      * @since 1.0.0
      */
+    @DictItem(label = "Gitee", sort = 10)
     GITEE(10, "GITEE"),
     /**
      * 钉钉。
@@ -32,6 +37,7 @@ public enum SocialTypeEnum implements ArrayValuable<Integer> {
      * @see <a href="https://open.dingtalk.com/document/app/obtain-identity-credentials">接入文档</a>
      * @since 1.0.0
      */
+    @DictItem(label = "钉钉", sort = 20)
     DINGTALK(20, "DINGTALK_V2"),
 
     /**
@@ -40,6 +46,7 @@ public enum SocialTypeEnum implements ArrayValuable<Integer> {
      * @see <a href="https://xkcoding.com/2019/08/06/use-justauth-integration-wechat-enterprise.html">接入文档</a>
      * @since 1.0.0
      */
+    @DictItem(label = "企业微信", sort = 30)
     WECHAT_ENTERPRISE(30, "WECHAT_ENTERPRISE"),
     /**
      * 微信公众平台 - 移动端 H5。
@@ -47,6 +54,7 @@ public enum SocialTypeEnum implements ArrayValuable<Integer> {
      * @see <a href="https://www.cnblogs.com/juewuzhe/p/11905461.html">接入文档</a>
      * @since 1.0.0
      */
+    @DictItem(label = "微信公众平台", sort = 31)
     WECHAT_MP(31, "WECHAT_MP"),
     /**
      * 微信开放平台 - 网站应用 PC 端扫码授权登录。
@@ -54,6 +62,7 @@ public enum SocialTypeEnum implements ArrayValuable<Integer> {
      * @see <a href="https://justauth.wiki/guide/oauth/wechat_open/#_2-%E7%94%B3%E8%AF%B7%E5%BC%80%E5%8F%91%E8%80%85%E8%B5%84%E8%B4%A8%E8%AE%A4%E8%AF%81">接入文档</a>
      * @since 1.0.0
      */
+    @DictItem(label = "微信开放平台", sort = 32)
     WECHAT_OPEN(32, "WECHAT_OPEN"),
     /**
      * 微信小程序。
@@ -61,6 +70,7 @@ public enum SocialTypeEnum implements ArrayValuable<Integer> {
      * @see <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/login.html">接入文档</a>
      * @since 1.0.0
      */
+    @DictItem(label = "微信小程序", sort = 34)
     WECHAT_MINI_PROGRAM(34, "WECHAT_MINI_PROGRAM"),
     /**
      * 支付宝小程序。
@@ -68,6 +78,7 @@ public enum SocialTypeEnum implements ArrayValuable<Integer> {
      * @see <a href="https://opendocs.alipay.com/mini/05dxgc?pathHash=1a3ecb13">接入文档</a>
      * @since 1.0.0
      */
+    @DictItem(label = "支付宝小程序", sort = 40)
     ALIPAY_MINI_PROGRAM(40, "ALIPAY"),
 
     /**
@@ -76,6 +87,7 @@ public enum SocialTypeEnum implements ArrayValuable<Integer> {
      * @see <a href="https://wiki.connect.qq.com/%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C_oauth2-0">接入文档</a>
      * @since 1.0.0
      */
+    @DictItem(label = "QQ", sort = 50)
     QQ(50, "QQ"),
     /**
      * 微博 - 网站应用授权登录。
@@ -83,6 +95,7 @@ public enum SocialTypeEnum implements ArrayValuable<Integer> {
      * @see <a href="https://open.weibo.com/wiki/%E6%8E%88%E6%9D%83%E6%9C%BA%E5%88%B6%E8%AF%B4%E6%98%8E">接入文档</a>
      * @since 1.0.0
      */
+    @DictItem(label = "微博", sort = 60)
     WEIBO(60, "WEIBO"),
     ;
 

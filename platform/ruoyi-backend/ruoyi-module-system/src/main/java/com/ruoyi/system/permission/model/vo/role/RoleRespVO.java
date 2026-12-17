@@ -76,6 +76,8 @@ public class RoleRespVO {
      * @since 1.0.0
      */
     @Schema(description = "角色类型，参见 RoleTypeEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @ExcelProperty(value = "角色类型", converter = DictConvert.class)
+    @DictFormat(DictTypeConstants.ROLE_TYPE)
     private Integer type;
 
     /**

@@ -41,7 +41,7 @@ public class DictTypeSaveReqVO {
      * @since 1.0.0
      */
     @Schema(description = "字典类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "sys_common_sex")
-    @NotNull(message = "字典类型不能为空")
+    @NotBlank(message = "字典类型不能为空")
     @Size(max = 100, message = "字典类型类型长度不能超过 100 个字符")
     private String type;
 

@@ -74,4 +74,7 @@ public interface DictTypeConstants {
      */
     String SMS_RECEIVE_STATUS = "system_sms_receive_status";
 
+    /** 角色类型。 */
+    String ROLE_TYPE = "system_role_type";
+
 }

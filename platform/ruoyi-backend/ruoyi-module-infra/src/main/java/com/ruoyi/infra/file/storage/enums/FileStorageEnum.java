@@ -1,5 +1,7 @@
 package com.ruoyi.infra.file.storage.enums;
 
+import com.ruoyi.common.dict.DictEnum;
+import com.ruoyi.common.dict.DictItem;
 import cn.hutool.core.util.ArrayUtil;
 import com.ruoyi.infra.file.storage.client.FileClient;
 import com.ruoyi.infra.file.storage.client.FileClientConfig;
@@ -24,6 +26,8 @@ import lombok.Getter;
  */
 @AllArgsConstructor
 @Getter
+@DictEnum(type = "infra_file_storage", name = "文件存储器",
+        code = "storage")
 public enum FileStorageEnum {
 
     /**
@@ -31,6 +35,7 @@ public enum FileStorageEnum {
      *
      * @since 1.0.0
      */
+    @DictItem(label = "数据库", color = "default", sort = 1)
     DB(1, DBFileClientConfig.class, DBFileClient.class),
 
     /**
@@ -38,18 +43,21 @@ public enum FileStorageEnum {
      *
      * @since 1.0.0
      */
+    @DictItem(label = "本地磁盘", color = "default", sort = 10)
     LOCAL(10, LocalFileClientConfig.class, LocalFileClient.class),
     /**
      * 通过FTP读写远程文件。
      *
      * @since 1.0.0
      */
+    @DictItem(label = "FTP 服务器", color = "default", sort = 11)
     FTP(11, FtpFileClientConfig.class, FtpFileClient.class),
     /**
      * 通过SFTP读写远程文件。
      *
      * @since 1.0.0
      */
+    @DictItem(label = "SFTP 服务器", color = "default", sort = 12)
     SFTP(12, SftpFileClientConfig.class, SftpFileClient.class),
 
     /**
@@ -57,6 +65,7 @@ public enum FileStorageEnum {
      *
      * @since 1.0.0
      */
+    @DictItem(label = "S3 对象存储", color = "default", sort = 20)
     S3(20, S3FileClientConfig.class, S3FileClient.class),
     ;
 

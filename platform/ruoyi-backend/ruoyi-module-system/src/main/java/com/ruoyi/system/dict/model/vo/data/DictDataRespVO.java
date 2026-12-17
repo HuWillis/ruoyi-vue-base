@@ -26,7 +26,7 @@ public class DictDataRespVO {
      *
      * @since 1.0.0
      */
-    @Schema(description = "字典数据编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @Schema(description = "字典数据编号，标准默认项为空", example = "1024")
     @ExcelProperty("字典编码")
     private Long id;
 
@@ -105,7 +105,11 @@ public class DictDataRespVO {
      *
      * @since 1.0.0
      */
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED, example = "时间戳格式")
+    @Schema(description = "创建时间，标准默认项为空", example = "时间戳格式")
     private LocalDateTime createTime;
+
+    /** 仅已登记的标准编码可修改或恢复展示。 */
+    @Schema(description = "是否为已登记的标准项")
+    private Boolean standard;
 
 }

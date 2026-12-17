@@ -1,5 +1,7 @@
 package com.ruoyi.common.enums;
 
+import com.ruoyi.common.dict.DictEnum;
+import com.ruoyi.common.dict.DictItem;
 import cn.hutool.core.util.ObjUtil;
 import com.ruoyi.common.core.ArrayValuable;
 import lombok.AllArgsConstructor;
@@ -15,6 +17,8 @@ import java.util.Arrays;
  */
 @Getter
 @AllArgsConstructor
+@DictEnum(type = "common_status", name = "系统状态",
+        code = "status", label = "name")
 public enum CommonStatusEnum implements ArrayValuable<Integer> {
 
     /**
@@ -22,12 +26,14 @@ public enum CommonStatusEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
+    @DictItem(color = "primary", sort = 1)
     ENABLE(0, "开启"),
     /**
      * 关闭。
      *
      * @since 1.0.0
      */
+    @DictItem(color = "info", sort = 2)
     DISABLE(1, "关闭");
 
     /**

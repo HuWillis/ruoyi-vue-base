@@ -1,5 +1,7 @@
 package com.ruoyi.common.enums;
 
+import com.ruoyi.common.dict.DictEnum;
+import com.ruoyi.common.dict.DictItem;
 import cn.hutool.core.util.ArrayUtil;
 import com.ruoyi.common.core.ArrayValuable;
 import lombok.AllArgsConstructor;
@@ -15,6 +17,8 @@ import java.util.Arrays;
  */
 @AllArgsConstructor
 @Getter
+@DictEnum(type = "user_type", name = "用户类型",
+        label = "name")
 public enum UserTypeEnum implements ArrayValuable<Integer> {
 
     /**
@@ -22,12 +26,14 @@ public enum UserTypeEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
+    @DictItem(selectable = false)
     MEMBER(1, "会员"),
     /**
      * 面向 b 端，管理后台。
      *
      * @since 1.0.0
      */
+    @DictItem(color = "success", sort = 1)
     ADMIN(2, "管理员");
 
     /**

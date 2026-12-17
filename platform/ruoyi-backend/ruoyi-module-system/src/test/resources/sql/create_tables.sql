@@ -18,13 +18,13 @@ CREATE TABLE IF NOT EXISTS "system_dept" (
 
 CREATE TABLE IF NOT EXISTS "system_dict_data" (
     "dict_data_id" bigint NOT NULL,
-    "sort" int NOT NULL DEFAULT '0',
-    "label" varchar(100) NOT NULL DEFAULT '',
+    "sort" int DEFAULT NULL,
+    "label" varchar(100) DEFAULT NULL,
     "value" varchar(100) NOT NULL DEFAULT '',
     "dict_type" varchar(100) NOT NULL DEFAULT '',
     "status" tinyint NOT NULL DEFAULT '0',
-    "color_type" varchar(100) NOT NULL DEFAULT '',
-    "css_class" varchar(100) NOT NULL DEFAULT '',
+    "color_type" varchar(100) DEFAULT NULL,
+    "css_class" varchar(100) DEFAULT NULL,
     "remark" varchar(500) DEFAULT NULL,
     "creator" varchar(64) DEFAULT '',
     "create_time" timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,

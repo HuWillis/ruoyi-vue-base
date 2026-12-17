@@ -1,5 +1,7 @@
 package com.ruoyi.workflow.task.model.enums;
 
+import com.ruoyi.common.dict.DictEnum;
+import com.ruoyi.common.dict.DictItem;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjUtil;
 import com.ruoyi.common.core.ArrayValuable;
@@ -17,6 +19,9 @@ import java.util.Arrays;
  */
 @Getter
 @AllArgsConstructor
+@DictEnum(type = "bpm_task_status", name = "流程任务状态",
+        category = DictEnum.Category.BUSINESS, code = "status", label = "name",
+        history = @DictItem(color = "primary", code = "6", label = "委派中", sort = 6))
 public enum BpmTaskStatusEnum implements ArrayValuable<Integer> {
 
     /**
@@ -28,6 +33,7 @@ public enum BpmTaskStatusEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
+    @DictItem(color = "info", sort = 8)
     SKIP(-2, "跳过"),
     /**
      * 未开始。
@@ -37,6 +43,7 @@ public enum BpmTaskStatusEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
+    @DictItem(selectable = false)
     NOT_START(-1, "未开始"),
     /**
      * 审批中。
@@ -46,6 +53,7 @@ public enum BpmTaskStatusEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
+    @DictItem(color = "primary", sort = 1)
     RUNNING(1, "审批中"),
     /**
      * 审批通过。
@@ -55,6 +63,7 @@ public enum BpmTaskStatusEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
+    @DictItem(color = "success", sort = 2)
     APPROVE(2, "审批通过"),
     /**
      * 审批不通过。
@@ -64,6 +73,7 @@ public enum BpmTaskStatusEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
+    @DictItem(color = "danger", sort = 3)
     REJECT(3, "审批不通过"),
     /**
      * 已取消。
@@ -73,6 +83,7 @@ public enum BpmTaskStatusEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
+    @DictItem(color = "info", sort = 4)
     CANCEL(4, "已取消"),
 
     /**
@@ -83,6 +94,7 @@ public enum BpmTaskStatusEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
+    @DictItem(color = "warning", sort = 5)
     RETURN(5, "已退回"),
 
     /**
@@ -104,6 +116,7 @@ public enum BpmTaskStatusEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
+    @DictItem(color = "success", sort = 7)
     APPROVING(7, "审批通过中"),
     /**
      * 待审批。
@@ -114,6 +127,7 @@ public enum BpmTaskStatusEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
+    @DictItem(color = "info", sort = 0)
     WAIT(0, "待审批");
 
     /**
