@@ -184,6 +184,18 @@ router.beforeEach(async (to, from, next) => {
             : to.fullPath
         // 并发跳转时，共用同一次加载，避免先后返回的成功、失败结果互相覆盖登录状态
         if (!bootstrapTask || bootstrapTask.epoch !== epoch) {
+          // 登录后利用权限初始化的等待时间并行加载首页代码，不挂载页面或提前请求业务数据。
+          if (/^\/(?:index)?(?:[?#]|$)/.test(redirect)) {
+            const preload = () => {
+              if (isCurrentSession(epoch) && getAccessToken()) {
+                import('@/views/Home/Index.vue').catch((error) =>
+                  console.warn('首页预加载失败', error)
+                )
+              }
+            }
+            if ('requestIdleCallback' in window) window.requestIdleCallback(preload)
+            else setTimeout(preload, 0)
+          }
           const promise: Promise<BootstrapResult> = bootstrap(epoch).finally(() => {
             if (bootstrapTask?.promise === promise) bootstrapTask = undefined
           })

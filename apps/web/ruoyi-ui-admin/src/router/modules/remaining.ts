@@ -1,3 +1,4 @@
+import Login from '@/views/Login/Login.vue'
 import { Layout } from '@/utils/routerHelper'
 
 // 静态路由 meta.title 直接写语言 key，由菜单、页签、面包屑、页面标题展示时再翻译，
@@ -219,13 +220,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
   },
   {
     path: '/login',
-    /**
-     * 按需加载路由对应的页面组件。
-     *
-     * @returns 异步加载的页面组件
-     * @since 1.0.0
-     */
-    component: () => import('@/views/Login/Login.vue'),
+    component: Login,
     name: 'Login',
     meta: {
       hidden: true,
@@ -235,13 +230,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
   },
   {
     path: '/sso',
-    /**
-     * 按需加载路由对应的页面组件。
-     *
-     * @returns 异步加载的页面组件
-     * @since 1.0.0
-     */
-    component: () => import('@/views/Login/Login.vue'),
+    component: Login,
     name: 'SSOLogin',
     meta: {
       hidden: true,

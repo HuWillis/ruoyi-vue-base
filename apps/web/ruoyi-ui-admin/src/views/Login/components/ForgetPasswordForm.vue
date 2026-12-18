@@ -119,14 +119,14 @@ import { useIcon } from '@/hooks/web/useIcon'
 
 import { sendSmsCode, smsResetPassword } from '@/api/login'
 import LoginFormTitle from './LoginFormTitle.vue'
-import { LoginStateEnum, useFormValid, useLoginState } from './useLogin'
+import { useLoginTenant, LoginStateEnum, useFormValid, useLoginState } from './useLogin'
 import { ElLoading } from 'element-plus'
 import * as authUtil from '@/utils/auth'
-import * as LoginApi from '@/api/login'
 defineOptions({ name: 'ForgetPasswordForm' })
 const verify = ref()
 
 const { t } = useI18n()
+const { name: tenantName, resolveId } = useLoginTenant()
 const message = useMessage()
 const { currentRoute } = useRouter()
 const formSmsResetPassword = ref()
@@ -181,7 +181,7 @@ const rules = {
 const resetPasswordData = reactive({
   captchaEnable: import.meta.env.VITE_APP_CAPTCHA_ENABLE,
   tenantEnable: import.meta.env.VITE_APP_TENANT_ENABLE,
-  tenantName: '',
+  tenantName,
   username: '',
   password: '',
   check_password: '',
@@ -255,7 +255,7 @@ watch(
  */
 const getTenantId = async () => {
   if (resetPasswordData.tenantEnable === 'true') {
-    const res = await LoginApi.getTenantIdByName(resetPasswordData.tenantName)
+    const res = await resolveId()
     if (res == null) {
       message.error(t('login.invalidTenantName'))
       throw t('login.invalidTenantName')

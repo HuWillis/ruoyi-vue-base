@@ -21,6 +21,14 @@
       <img
         class="cloud-base"
         src="@/assets/imgs/login-cloud-base.webp"
+        srcset="
+          @/assets/imgs/login-cloud-base-small.webp   448w,
+          @/assets/imgs/login-cloud-base-medium.webp  832w,
+          @/assets/imgs/login-cloud-base.webp        1500w
+        "
+        sizes="(max-width: 685px) min(44vw, 223px), min(55vw, 830px)"
+        decoding="async"
+        fetchpriority="low"
         width="1500"
         height="925"
         alt=""

@@ -1,22 +1,21 @@
 import { existsSync, readdirSync, readFileSync } from 'fs'
 import { createRequire } from 'module'
-import { dirname, extname, join, resolve } from 'path'
+import { basename, dirname, extname, join, resolve } from 'path'
 import type { Plugin, ResolvedConfig } from 'vite'
 
 // 离线图标子集：
 // 仅 VITE_USE_ONLINE_ICON=false 时，构建期扫描 src 中以字面量出现的 `prefix:name`（兼容 vi- 前缀）
 // 及 VITE_OFFLINE_ICONS 显式配置的名称，从 @iconify/json 中取出这些图标组成子集，由 virtual:offline-icons
-// 输出给 src/plugins/svgIcon 同步注册。不使用 Uno presetIcons，避免整集合打包与业务图标改名。
+// 区分登录页及延迟注册的业务图标。不使用 Uno presetIcons，避免整集合打包与业务图标改名。
 // dev 下子集在启动时生成，新增源码图标需重启 dev 才会包含。
 
 const VIRTUAL_ID = 'virtual:offline-icons'
-const RESOLVED_VIRTUAL_ID = '\0' + VIRTUAL_ID
+const DEFERRED_ID = 'virtual:offline-icons/deferred'
+// 图标选择器支持这三个完整集合，除登录页使用的图标外，按集合异步注册。
+const LOCAL_PACKS = new Set(['ep', 'fa', 'fa-solid'])
 
 // 图标名前缀，与 Icon.vue 的解析规则一致
 const ICON_PREFIX = 'vi-'
-
-// 已由 src/plugins/svgIcon 全量注册的集合，不再重复打包（两处需保持一致）
-const FULL_COLLECTIONS = ['ep', 'fa', 'fa-solid']
 
 // 扫描的源码类型
 const SCAN_EXTENSIONS = ['.vue', '.ts', '.tsx', '.js', '.jsx']
@@ -80,6 +79,8 @@ interface OfflineIconsResult {
    * @since 1.0.0
    */
   collections: IconifyCollection[]
+  /** 账号登录和语言切换在首屏使用的图标。 */
+  initial: IconifyCollection[]
   /**
    * 图标数量。
    *
@@ -179,20 +180,28 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
 
     // prefix -> 图标名称集合
     const picked = new Map<string, Set<string>>()
-    const pick = (prefix: string, name: string) => {
-      if (FULL_COLLECTIONS.includes(prefix)) return
-      let names = picked.get(prefix)
-      if (!names) picked.set(prefix, (names = new Set()))
+    const initial = new Map<string, Set<string>>()
+    const pick = (prefix: string, name: string, first = false) => {
+      if (!first && LOCAL_PACKS.has(prefix)) return
+      const target = first ? initial : picked
+      let names = target.get(prefix)
+      if (!names) target.set(prefix, (names = new Set()))
       names.add(name)
     }
 
     // 1. 源码字面量：集合与图标都存在才收录，其它形如 a:b 的字符串忽略
     const srcDir = resolve(root, 'src')
     for (const file of existsSync(srcDir) ? listFiles(srcDir) : []) {
+      const first = [
+        'LoginForm.vue',
+        'LoginLayout.vue',
+        'LocaleDropdown.vue',
+        'ThemeSwitch.vue'
+      ].includes(basename(file))
       const content = readFileSync(file, 'utf-8')
       for (const match of content.matchAll(ICON_NAME_REG)) {
         const prefix = normalizePrefix(match[1], available)
-        if (available.has(prefix) && hasIcon(prefix, match[2])) pick(prefix, match[2])
+        if (available.has(prefix) && hasIcon(prefix, match[2])) pick(prefix, match[2], first)
       }
     }
 
@@ -223,9 +232,8 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
     }
 
     // 3. 生成子集：图标本身、别名及其父级链（保留别名上的 rotate/hFlip/vFlip 等变换），以及集合级默认尺寸
-    const collections: IconifyCollection[] = []
     let iconCount = 0
-    for (const [prefix, names] of [...picked].sort(([a], [b]) => a.localeCompare(b))) {
+    const subsetFor = ([prefix, names]: [string, Set<string>]) => {
       const data = loadCollection(prefix)
       const subset: IconifyCollection = { prefix, icons: {} }
       for (const key of COLLECTION_PROPS) {
@@ -251,9 +259,11 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
       }
       for (const name of [...names].sort()) addName(name)
       iconCount += names.size
-      collections.push(subset)
+      return subset
     }
-    return { collections, iconCount, extraCount }
+    const loginIcons = [...initial].map(subsetFor)
+    const collections = [...picked].sort(([a], [b]) => a.localeCompare(b)).map(subsetFor)
+    return { initial: loginIcons, collections, iconCount, extraCount }
   }
 
   return {
@@ -276,8 +286,8 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
       if (!enabled || result) return
       result = generate()
       config?.logger.info(
-        `[offline-icons] 离线图标子集：${result.collections.length} 个图标集，${result.iconCount} 个图标` +
-          `（VITE_OFFLINE_ICONS 有效项 ${result.extraCount} 个），${FULL_COLLECTIONS.join('/')} 全量注册`
+        `[offline-icons] 离线图标子集：${result.iconCount} 个图标` +
+          `（VITE_OFFLINE_ICONS 有效项 ${result.extraCount} 个）`
       )
     },
     /**
@@ -288,7 +298,7 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
      * @since 1.0.0
      */
     resolveId(id) {
-      return id === VIRTUAL_ID ? RESOLVED_VIRTUAL_ID : undefined
+      return id === VIRTUAL_ID || id === DEFERRED_ID ? '\0' + id : undefined
     },
     /**
      * 加载当前视图需要的数据。
@@ -298,10 +308,12 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
      * @since 1.0.0
      */
     load(id) {
-      if (id !== RESOLVED_VIRTUAL_ID) return
+      const deferred = id === '\0' + DEFERRED_ID
+      if (!deferred && id !== '\0' + VIRTUAL_ID) return
       if (!enabled) return 'export const offline = false\nexport const collections = []\n'
       if (!result) result = generate()
-      return `export const offline = true\nexport const collections = ${JSON.stringify(result.collections)}\n`
+      const icons = deferred ? result.collections : result.initial
+      return `export const offline = true\nexport const collections = ${JSON.stringify(icons)}\n`
     }
   }
 }

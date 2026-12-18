@@ -51,7 +51,7 @@
       {{ t('login.login') }}
     </el-button>
     <Verify
-      v-if="loginData.captchaEnable === 'true'"
+      v-if="Verify"
       ref="verify"
       :captchaType="captchaType"
       :imgSize="{ width: '400px', height: '200px' }"
@@ -96,11 +96,18 @@ import { useIcon } from '@/hooks/web/useIcon'
 import * as authUtil from '@/utils/auth'
 import { buildSocialRedirectUri } from '@/utils/social'
 import * as LoginApi from '@/api/login'
-import { LoginStateEnum, resolveLoginRedirect, useFormValid, useLoginState } from './useLogin'
+import {
+  useLoginTenant,
+  LoginStateEnum,
+  resolveLoginRedirect,
+  useFormValid,
+  useLoginState
+} from './useLogin'
 
 defineOptions({ name: 'LoginForm' })
 
 const { t } = useI18n()
+const { name: tenantName, resolveId } = useLoginTenant()
 const message = useMessage()
 const iconHouse = useIcon({ icon: 'ep:house' })
 const iconAvatar = useIcon({ icon: 'ep:avatar' })
@@ -111,6 +118,7 @@ const { setLoginState, getLoginState } = useLoginState()
 const { currentRoute, push, resolve } = useRouter()
 const redirect = ref<string>('')
 const loginLoading = ref(false)
+const Verify = shallowRef<(typeof import('@/components/Verifition/src/Verify.vue'))['default']>()
 const verify = ref()
 /**
  * blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码。
@@ -131,7 +139,7 @@ const loginData = reactive({
   captchaEnable: import.meta.env.VITE_APP_CAPTCHA_ENABLE,
   tenantEnable: import.meta.env.VITE_APP_TENANT_ENABLE,
   loginForm: {
-    tenantName: import.meta.env.VITE_APP_DEFAULT_LOGIN_TENANT || '',
+    tenantName,
     username: import.meta.env.VITE_APP_DEFAULT_LOGIN_USERNAME || '',
     password: import.meta.env.VITE_APP_DEFAULT_LOGIN_PASSWORD || '',
     captchaVerification: '',
@@ -172,9 +180,23 @@ const getCode = async () => {
   if (loginData.captchaEnable === 'false') {
     await handleLogin({})
   } else {
-    // 情况二，已开启：则展示验证码；只有完成验证码的情况，才进行登录
-    // 弹出验证码
-    verify.value.show()
+    // 仅在启用验证码并提交后加载，等待实例挂载再打开。
+    if (!Verify.value) {
+      loginPending = true
+      loginLoading.value = true
+      try {
+        Verify.value = (await import('@/components/Verifition/src/Verify.vue')).default
+        await nextTick()
+      } catch (error) {
+        console.error('验证码加载失败', error)
+        message.error(t('sys.api.networkExceptionMsg'))
+        return
+      } finally {
+        loginLoading.value = false
+        loginPending = false
+      }
+    }
+    verify.value?.show()
   }
 }
 /**
@@ -184,7 +206,7 @@ const getCode = async () => {
  */
 const getTenantId = async () => {
   if (loginData.tenantEnable === 'true') {
-    const res = await LoginApi.getTenantIdByName(loginData.loginForm.tenantName)
+    const res = await resolveId()
     authUtil.setTenantId(res)
   }
 }
@@ -205,27 +227,8 @@ const handleQrcodeLogin = async () => {
 const getLoginFormCache = () => {
   const loginForm = authUtil.getLoginForm()
   if (loginForm) {
-    loginData.loginForm = {
-      ...loginData.loginForm,
-      username: loginForm.username ? loginForm.username : loginData.loginForm.username,
-      rememberMe: loginForm.rememberMe,
-      tenantName: loginForm.tenantName ? loginForm.tenantName : loginData.loginForm.tenantName
-    }
-  }
-}
-/**
- * 根据域名，获得租户信息。
- *
- * @since 1.0.0
- */
-const getTenantByWebsite = async () => {
-  if (loginData.tenantEnable === 'true') {
-    const website = location.host
-    const res = await LoginApi.getTenantByWebsite(website)
-    if (res) {
-      loginData.loginForm.tenantName = res.name
-      authUtil.setTenantId(res.id)
-    }
+    if (loginForm.username) loginData.loginForm.username = loginForm.username
+    loginData.loginForm.rememberMe = loginForm.rememberMe
   }
 }
 /**
@@ -346,10 +349,7 @@ watch(
     immediate: true
   }
 )
-onMounted(() => {
-  getLoginFormCache()
-  getTenantByWebsite()
-})
+onMounted(getLoginFormCache)
 </script>
 
 <style lang="scss" scoped>

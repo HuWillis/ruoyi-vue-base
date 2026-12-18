@@ -117,9 +117,9 @@ export function createVitePlugins(isBuild = false, env: Record<string, string> =
     isBuild &&
       compressTypes.includes('brotli') &&
       viteCompression({
-        verbose: true,
-        disable: false,
-        threshold: 10240,
+        verbose: false,
+        filter: /\.(js|css)$/,
+        threshold: 1024,
         algorithm: 'brotliCompress',
         ext: '.br',
         deleteOriginFile: false

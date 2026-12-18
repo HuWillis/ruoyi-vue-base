@@ -100,11 +100,18 @@ import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { useIcon } from '@/hooks/web/useIcon'
 import * as authUtil from '@/utils/auth'
 import * as LoginApi from '@/api/login'
-import { LoginStateEnum, resolveLoginRedirect, useLoginState, useFormValid } from './useLogin'
+import {
+  useLoginTenant,
+  LoginStateEnum,
+  resolveLoginRedirect,
+  useLoginState,
+  useFormValid
+} from './useLogin'
 
 defineOptions({ name: 'RegisterForm' })
 
 const { t } = useI18n()
+const { name: tenantName, resolveId } = useLoginTenant()
 const iconHouse = useIcon({ icon: 'ep:house' })
 const iconAvatar = useIcon({ icon: 'ep:avatar' })
 const iconLock = useIcon({ icon: 'ep:lock' })
@@ -168,7 +175,7 @@ const registerData = reactive({
   captchaEnable: import.meta.env.VITE_APP_CAPTCHA_ENABLE,
   tenantEnable: import.meta.env.VITE_APP_TENANT_ENABLE,
   registerForm: {
-    tenantName: import.meta.env.VITE_APP_DEFAULT_LOGIN_TENANT || '',
+    tenantName,
     nickname: '',
     tenantId: 0,
     username: '',
@@ -271,24 +278,8 @@ const getCode = async () => {
  */
 const getTenantId = async () => {
   if (registerData.tenantEnable === 'true') {
-    const res = await LoginApi.getTenantIdByName(registerData.registerForm.tenantName)
+    const res = await resolveId()
     authUtil.setTenantId(res)
-  }
-}
-
-/**
- * 根据域名，获得租户信息。
- *
- * @since 1.0.0
- */
-const getTenantByWebsite = async () => {
-  if (registerData.tenantEnable === 'true') {
-    const website = location.host
-    const res = await LoginApi.getTenantByWebsite(website)
-    if (res) {
-      registerData.registerForm.tenantName = res.name
-      authUtil.setTenantId(res.id)
-    }
   }
 }
 
@@ -301,10 +292,6 @@ watch(
     immediate: true
   }
 )
-onMounted(() => {
-  // getCookie()
-  getTenantByWebsite()
-})
 </script>
 
 <style lang="scss" scoped>

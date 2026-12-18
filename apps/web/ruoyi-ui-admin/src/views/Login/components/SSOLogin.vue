@@ -48,7 +48,7 @@ defineOptions({ name: 'SSOLogin' })
 
 const route = useRoute() // 路由
 const { currentRoute } = useRouter() // 路由
-const { getLoginState, setLoginState } = useLoginState()
+const { getLoginState } = useLoginState()
 
 const client = ref({
   // 客户端信息
@@ -274,7 +274,6 @@ watch(
   () => currentRoute.value,
   (route: RouteLocationNormalizedLoaded) => {
     if (route.name === 'SSOLogin') {
-      setLoginState(LoginStateEnum.SSO)
       init()
     }
   },

@@ -222,6 +222,10 @@ declare module 'virtual:offline-icons' {
   export const collections: IconifyJSON[]
 }
 
+declare module 'virtual:offline-icons/deferred' {
+  export { collections } from 'virtual:offline-icons'
+}
+
 // Element Plus 全量样式（build/vite/elementPlusStyle.ts 生成），仅作副作用导入
 declare module 'virtual:element-plus-style' {}
 

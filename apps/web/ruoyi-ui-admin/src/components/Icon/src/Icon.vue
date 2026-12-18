@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { Icon as IconifyIcon } from '@iconify/vue'
 import { useDesign } from '@/hooks/web/useDesign'
-import { isIconAvailable, isOfflineIcon, warnUnavailableIcon } from '@/plugins/svgIcon'
+import { loadLocalIcon, needsLocalIcon } from '@/plugins/svgIcon'
 import { isNumber, isString } from '@/utils/is'
 
 defineOptions({ name: 'Icon' })
@@ -78,11 +78,15 @@ const symbolId = computed(() => {
  * @since 1.0.0
  */
 const isUnavailable = computed(
-  () => !!props.icon && isOfflineIcon && !unref(isLocal) && !isIconAvailable(unref(symbolId))
+  () => !!props.icon && !unref(isLocal) && needsLocalIcon(unref(symbolId))
 )
 
 watchEffect(() => {
-  if (unref(isUnavailable)) warnUnavailableIcon(unref(symbolId))
+  if (isLocal.value) {
+    import('virtual:svg-icons-register').catch((error) => console.error('本地 SVG 加载失败', error))
+  } else if (isUnavailable.value && symbolId.value) {
+    void loadLocalIcon(symbolId.value)
+  }
 })
 
 /**

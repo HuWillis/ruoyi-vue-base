@@ -1,30 +1,84 @@
-import 'virtual:svg-icons-register'
-
 import { addCollection, iconLoaded } from '@iconify/vue'
 import { collections, offline } from 'virtual:offline-icons'
-import epIcons from '@iconify/json/json/ep.json'
-import faIcons from '@iconify/json/json/fa.json'
-import faSolidIcons from '@iconify/json/json/fa-solid.json'
+import { reactive } from 'vue'
 
-addCollection(epIcons)
-addCollection(faIcons)
-addCollection(faSolidIcons)
-
-// 离线图标（VITE_USE_ONLINE_ICON=false）：构建期按源码字面量与 VITE_OFFLINE_ICONS 生成的子集，
-// 在首次渲染前同步注册；在线模式下为空，图标仍按需请求 Iconify API
 collections.forEach((collection) => addCollection(collection))
 
-// 是否为离线图标模式
 export const isOfflineIcon = offline
 
+// 内置菜单图标按集合加载。离线模式下其余图标只读取构建期生成的本地子集。
+const loaders = new Map<string, () => Promise<void>>([
+  [
+    'ep',
+    async () => {
+      addCollection((await import('@iconify/json/json/ep.json')).default)
+    }
+  ],
+  [
+    'fa',
+    async () => {
+      addCollection((await import('@iconify/json/json/fa.json')).default)
+    }
+  ],
+  [
+    'fa-solid',
+    async () => {
+      addCollection((await import('@iconify/json/json/fa-solid.json')).default)
+    }
+  ],
+  [
+    'offline',
+    async () => {
+      const icons = await import('virtual:offline-icons/deferred')
+      icons.collections.forEach((collection) => addCollection(collection))
+    }
+  ]
+])
+const loaded = reactive(new Set<string>())
+const pending = new Map<string, Promise<void>>()
+
+const getPack = (name: string) => {
+  const prefix = name.split(':', 1)[0]
+  return loaders.has(prefix) && prefix !== 'offline' ? prefix : offline ? 'offline' : undefined
+}
+
 /**
- * 图标数据是否已注册（含别名）；离线模式下未注册的图标不能交给 IconifyIcon，否则会请求 Iconify API。
+ * 等待本地图标注册期间保留占位，避免 Iconify 向公网发起请求。
  *
- * @param name - 名称
- * @returns 满足条件时返回 true，否则返回 false
+ * @param name - 去除组件前缀的图标名
+ * @returns 是否显示同尺寸的占位
  * @since 1.0.0
  */
-export const isIconAvailable = (name?: string) => !!name && iconLoaded(name)
+export const needsLocalIcon = (name?: string) => {
+  if (!name || iconLoaded(name)) return false
+  const pack = getPack(name)
+  return !!pack && (!loaded.has(pack) || offline)
+}
+
+/**
+ * 合并同一集合的并发请求。加载失败不阻断菜单，下次挂载时允许重试。
+ *
+ * @param name - 去除组件前缀的图标名
+ * @since 1.0.0
+ */
+export const loadLocalIcon = async (name: string) => {
+  const pack = getPack(name)
+  if (!pack) return
+  const load = loaders.get(pack)
+  if (load && !loaded.has(pack)) {
+    if (!pending.has(pack)) {
+      const task = load()
+        .then(() => {
+          loaded.add(pack)
+        })
+        .catch((error) => console.error('本地图标集加载失败', pack, error))
+        .finally(() => pending.delete(pack))
+      pending.set(pack, task)
+    }
+    await pending.get(pack)
+  }
+  if (offline && !iconLoaded(name)) warnUnavailableIcon(name)
+}
 
 const warnedIcons = new Set<string>()
 

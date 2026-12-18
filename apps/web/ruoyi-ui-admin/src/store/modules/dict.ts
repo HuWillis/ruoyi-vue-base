@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { store } from '../index'
 import type { StringDictDataType } from '@/utils/dict'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
-import { getTenantId, getVisitTenantId } from '@/utils/auth'
+import { getAccessToken, getTenantId, getVisitTenantId } from '@/utils/auth'
 import { getSimpleDictDataList } from '@/api/system/dict/dict.data'
 
 const { wsCache } = useCache('sessionStorage')
@@ -97,6 +97,8 @@ export const useDictStore = defineStore('dict', {
      * @since 1.0.0
      */
     async setDictMap() {
+      // 登出会先清空字典。旧页面卸载前的响应式读取不能再发起受保护的请求。
+      if (!getAccessToken()) return
       const scope = dictScope()
       if (this.scope && this.scope !== scope) this.clearDict()
       const cached = wsCache.get(CACHE_KEY.DICT_CACHE)

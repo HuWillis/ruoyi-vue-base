@@ -5,22 +5,22 @@
 - `svg-icon:xxx`：`src/assets/svgs` 下的本地 svg（始终离线）。
 - `prefix:name`：Iconify 图标，如 `ep:edit`、`mdi:home`；兼容上游 `vi-` 前缀（`vi-ep:edit` 等同 `ep:edit`）。
 
-## 默认：在线
+## 在线模式
 
 未配置 `VITE_USE_ONLINE_ICON`（或为 `false` 以外的值）时，行为与原来一致：
 
-- `ep`、`fa`、`fa-solid` 三个图标集已全量本地注册（即 IconSelect 可选范围）；
+- `ep`、`fa`、`fa-solid` 三个内置图标集在首次使用时按集合从本站加载，支持 IconSelect 全部选项。
 - 其它图标集在运行时按需请求 Iconify API，内网环境可能缺图标。
 
-## 可选：离线
+## 离线模式（本项目默认）
 
 在构建使用的环境中设置 `VITE_USE_ONLINE_ICON=false`，构建时会生成离线图标子集（`build/vite/offlineIcons.ts`）：
 
 - 扫描 `src` 下以字面量出现的 `prefix:name`（含 `vi-` 前缀、三元表达式的各分支），只收录 `@iconify/json` 中实际存在的图标集与图标（含别名及其旋转、翻转变换）；
-- `ep`、`fa`、`fa-solid` 仍为全量注册，不重复打包；
-- 子集在应用启动时同步注册，图标首次渲染即可用，不发起网络请求。
+- 账号登录页所需的图标随入口同步注册。其余内置图标按集合加载，其他图标按离线子集加载，本地 SVG 首次使用时加载。
+- 图标文件均由本站提供。加载完成后自动更新已渲染的菜单，不向外部图标服务发起请求。
 
-源码中没有字面量的图标（如后台菜单配置的图标、运行时拼接的名称）需通过 `VITE_OFFLINE_ICONS` 显式声明，逗号分隔：
+三个内置图标集以外，源码中没有字面量的图标（如后台菜单配置的图标、运行时拼接的名称）需通过 `VITE_OFFLINE_ICONS` 显式声明，逗号分隔：
 
 ```
 VITE_USE_ONLINE_ICON=false

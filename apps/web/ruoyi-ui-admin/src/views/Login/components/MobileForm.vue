@@ -91,14 +91,21 @@ import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { useIcon } from '@/hooks/web/useIcon'
 
 import { setTenantId, setToken } from '@/utils/auth'
-import { getTenantIdByName, sendSmsCode, smsLogin } from '@/api/login'
+import { sendSmsCode, smsLogin } from '@/api/login'
 import LoginFormTitle from './LoginFormTitle.vue'
-import { LoginStateEnum, resolveLoginRedirect, useFormValid, useLoginState } from './useLogin'
+import {
+  useLoginTenant,
+  LoginStateEnum,
+  resolveLoginRedirect,
+  useFormValid,
+  useLoginState
+} from './useLogin'
 import { ElLoading } from 'element-plus'
 
 defineOptions({ name: 'MobileForm' })
 
 const { t } = useI18n()
+const { name: tenantName, resolveId } = useLoginTenant()
 const message = useMessage()
 const { currentRoute, push } = useRouter()
 const formSmsLogin = ref()
@@ -124,7 +131,7 @@ const loginData = reactive({
   },
   loginForm: {
     uuid: '',
-    tenantName: 'RuoYi',
+    tenantName,
     mobileNumber: '',
     code: ''
   }
@@ -177,7 +184,7 @@ watch(
  */
 const getTenantId = async () => {
   if (loginData.tenantEnable === 'true') {
-    const res = await getTenantIdByName(loginData.loginForm.tenantName)
+    const res = await resolveId()
     setTenantId(res)
   }
 }
