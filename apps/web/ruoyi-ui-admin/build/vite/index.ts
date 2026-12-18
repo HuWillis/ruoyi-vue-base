@@ -97,6 +97,8 @@ export function createVitePlugins(isBuild = false, env: Record<string, string> =
       globs: ['src/components/**/**.{vue, md}', '!src/components/DiyEditor/components/mobile/**']
     }),
     createSvgIconsPlugin({
+      // 本地 SVG 由 Icon 首次使用时注册，避免登录 HTML 内联整套图标。
+      htmlMode: 'none',
       iconDirs: [pathResolve('src/assets/svgs')],
       symbolId: 'icon-[dir]-[name]'
     }),
