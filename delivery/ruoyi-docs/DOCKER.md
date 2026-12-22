@@ -77,9 +77,13 @@ docker compose up -d --build --wait --no-deps backend
 - 在已有环境中切换模式需要同时重建前后端，执行 `docker compose up -d --build --wait --no-deps backend frontend`。前端开关在构建时生效，单独重启不会更新页面。重新登录并核对字典、角色、附件和审批。切回多租户时设置 `RUOYI_TENANT_ENABLE=true` 并再次重建。
 - 本机 Vite 预览需在 `apps/web/ruoyi-ui-admin/.env.development.local` 同步设置 `VITE_APP_TENANT_ENABLE=false` 或 `true` 并重启开发服务器。单独启动后端时对应 Spring 配置为 `ruoyi.tenant.enable`。
 
+## App 字典查询
+
+默认要求登录。需要在登录页展示的类型可在本机 `.env` 设置 `RUOYI_DICT_ANONYMOUS_TYPES=common_status`，多个编码使用英文逗号分隔，修改后重建后端容器。该设置对所有租户生效，各租户仍只返回自己的选项。
+
 ## 已有环境更新
 
-已有库先按[数据库升级步骤](../../platform/ruoyi-database/AGENTS.md#升级已有数据库)核对已执行的迁移。首次启用枚举字典时，完成业务主键迁移后，按[字典升级说明](1.0.md#字典升级)在副本演练，停写备份后执行[字典迁移](../../platform/ruoyi-database/mysql/migrations/20261217-dictionary.sql)，再同步更新前后端。全新安装跳过增量。
+已有库先按[数据库升级步骤](../../platform/ruoyi-database/AGENTS.md#升级已有数据库)核对已执行的迁移。首次启用枚举字典时，完成业务主键迁移后，按[字典升级说明](1.0.md#字典升级)在副本演练，停写备份后执行[字典迁移](../../platform/ruoyi-database/mysql/migrations/20261217-dictionary.sql)。已完成字典迁移的库跳过旧脚本。若缺少 `system_dict_type.category` 列，执行一次[字典分类迁移](../../platform/ruoyi-database/mysql/migrations/20261221-dictionary-category.sql)。缺少 `uk_tenant_dict_name_active` 时，再按升级说明检查重名并执行[字典名称迁移](../../platform/ruoyi-database/mysql/migrations/20261221-dictionary-name.sql)，随后同步更新前后端。全新安装跳过增量。
 
 单实例默认使用节点 `(0, 0)`。多实例写入同一数据集时，在各自的 `.env` 设置不同的 `RUOYI_SNOWFLAKE_DATACENTER_ID` 和 `RUOYI_SNOWFLAKE_WORKER_ID` 组合，两项各取 0 到 31。不同实例也包括可能同时写入该库的开发服务。保持时钟同步，时钟回拨时先排查校时，避免重复使用同一节点和时间段。
 

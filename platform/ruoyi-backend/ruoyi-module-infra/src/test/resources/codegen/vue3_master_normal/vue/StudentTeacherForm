@@ -23,7 +23,7 @@
     <el-form-item label="性别" prop="sex">
       <el-select v-model="formData.sex" placeholder="请选择性别">
         <el-option
-          v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
+          v-for="dict in getIntDictOptions('system_user_sex')"
           :key="dict.value"
           :label="dict.label"
           :value="dict.value"
@@ -33,7 +33,7 @@
     <el-form-item label="是否有效" prop="enabled">
       <el-radio-group v-model="formData.enabled">
         <el-radio
-          v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
+          v-for="dict in getBoolDictOptions('infra_boolean_string')"
           :key="String(dict.value)"
           :value="dict.value"
           >
@@ -53,7 +53,7 @@
   </el-form>
 </template>
 <script setup lang="ts">
-import { getIntDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
+import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
 import type { FormRules } from 'element-plus'
 import { StudentApi } from '@/api/infra/demo'
 

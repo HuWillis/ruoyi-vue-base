@@ -135,8 +135,8 @@ public class BpmFormServiceImpl implements BpmFormService {
      *
      * <p>
      * 表单项是 form-create 的组件规则（JSON）：字段名为 field，标题为 title，布局组件的字段在 children 中，
-     * 解析方式与审批时一致，见 {@link FlowableUtils#parseFormFieldRules(JsonNode, java.util.function.BiConsumer)}；
-     * 另外，联动规则新增的字段也参与校验，见 {@link #validateFieldRules(JsonNode, Map)}。
+     * 与字典校验共用 {@link FlowableUtils#parseFormFieldRulesWithControls(JsonNode, java.util.function.BiConsumer)}，
+     * 联动规则新增的字段也参与校验。
      * 子表单（表格表单、子表单）的子字段属于子表单的值，与顶层字段的作用域不同，所以不参与校验
      *
      * @param fields field 数组
@@ -167,23 +167,12 @@ public class BpmFormServiceImpl implements BpmFormService {
      * @since 1.0.0
      */
     private static void validateFieldRules(JsonNode rule, Map<String, JsonNode> fieldRules) {
-        FlowableUtils.parseFormFieldRules(rule, (fieldName, fieldRule) -> {
+        FlowableUtils.parseFormFieldRulesWithControls(rule, (fieldName, fieldRule) -> {
             JsonNode oldRule = fieldRules.putIfAbsent(fieldName, fieldRule);
             if (oldRule != null) {
                 throw exception(ErrorCodeConstants.FORM_FIELD_REPEAT, JsonUtils.getText(oldRule, "title"),
                         JsonUtils.getText(fieldRule, "title"), fieldName);
             }
-            // 联动规则：只有字段组件，才能按值联动
-            JsonNode controls = fieldRule.get("control");
-            if (controls == null || !controls.isArray()) {
-                return;
-            }
-            controls.forEach(control -> {
-                JsonNode controlRules = control.get("rule");
-                if (controlRules != null && controlRules.isArray() && !controlRules.path(0).isTextual()) {
-                    controlRules.forEach(controlRule -> validateFieldRules(controlRule, fieldRules));
-                }
-            });
         });
     }
 

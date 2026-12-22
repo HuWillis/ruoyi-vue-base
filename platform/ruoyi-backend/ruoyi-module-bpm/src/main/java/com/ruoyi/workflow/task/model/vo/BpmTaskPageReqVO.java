@@ -1,14 +1,17 @@
 package com.ruoyi.workflow.task.model.vo;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.ruoyi.common.dict.DictEnum;
 import com.ruoyi.common.model.PageParam;
 import com.ruoyi.common.util.date.DateUtils;
-import com.ruoyi.common.validation.InEnum;
 import com.ruoyi.workflow.task.model.enums.BpmTaskStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.AssertTrue;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 
 /**
  * 管理端流程任务的分页。
@@ -50,8 +53,21 @@ public class BpmTaskPageReqVO extends PageParam {
      * @since 1.0.0
      */
     @Schema(description = "审批状态", example = "1")
-    @InEnum(BpmTaskStatusEnum.class)
     private Integer status; // 仅【已办】使用
+
+    /**
+     * 已办筛选可读取历史状态，流程状态迁移仍只使用当前枚举。
+     *
+     * @return 未筛选或状态已登记时返回 true
+     * @since 1.0.0
+     */
+    @JsonIgnore
+    @AssertTrue(message = "审批状态未登记")
+    public boolean isStatusValid() {
+        return status == null || Arrays.asList(BpmTaskStatusEnum.ARRAYS).contains(status)
+                || Arrays.stream(BpmTaskStatusEnum.class.getAnnotation(DictEnum.class).history())
+                .anyMatch(item -> item.code().equals(status.toString()));
+    }
 
     /**
      * 创建时间。

@@ -114,7 +114,7 @@
           <el-option
             v-for="dict in dictOptions"
             :key="dict.type"
-            :label="dict.name"
+            :label="`${dict.name}（${dict.type}）`"
             :value="dict.type"
           />
         </el-select>

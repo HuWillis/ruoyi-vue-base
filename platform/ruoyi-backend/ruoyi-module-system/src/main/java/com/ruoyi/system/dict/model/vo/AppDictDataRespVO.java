@@ -22,7 +22,8 @@ public class AppDictDataRespVO {
      *
      * @since 1.0.0
      */
-    @Schema(description = "字典数据编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @Schema(description = "租户记录编号，标准项可为空。按 dictType 和 value 标识选项",
+            requiredMode = Schema.RequiredMode.NOT_REQUIRED, example = "1024")
     private Long id;
 
     /**

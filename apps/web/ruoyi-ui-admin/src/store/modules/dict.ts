@@ -8,6 +8,8 @@ import { getSimpleDictDataList } from '@/api/system/dict/dict.data'
 const { wsCache } = useCache('sessionStorage')
 // 初次加载、强制刷新和切换租户共用序号，只接受最近一次请求。
 let dictLoadSeq = 0
+// 只合并同一租户的在途请求，强制刷新始终覆盖旧请求。
+let pendingLoad: { scope: string; force: boolean; promise: Promise<void> } | undefined
 
 /**
  * 以实际访问的租户区分字典，平台代访和本租户使用各自的标签。
@@ -79,20 +81,9 @@ export const useDictStore = defineStore('dict', {
     isSetDict: false,
     scope: ''
   }),
-  getters: {
-    /**
-     * 获取是否已初始化字典缓存。
-     *
-     * @returns 满足条件时返回 true，否则返回 false
-     * @since 1.0.0
-     */
-    getIsSetDict(): boolean {
-      return this.isSetDict && this.scope === dictScope()
-    }
-  },
   actions: {
     /**
-     * 设置字典映射表。
+     * 每次导航直接核对当前租户。浏览器存储变化不会使 Pinia 计算属性自动失效。
      *
      * @since 1.0.0
      */
@@ -100,7 +91,9 @@ export const useDictStore = defineStore('dict', {
       // 登出会先清空字典。旧页面卸载前的响应式读取不能再发起受保护的请求。
       if (!getAccessToken()) return
       const scope = dictScope()
+      if (this.isSetDict && this.scope === scope) return
       if (this.scope && this.scope !== scope) this.clearDict()
+      if (pendingLoad?.scope === scope) return pendingLoad.force ? undefined : pendingLoad.promise
       const cached = wsCache.get(CACHE_KEY.DICT_CACHE)
       if (cached?.scope === scope && Array.isArray(cached.rows)) {
         this.scope = scope
@@ -109,6 +102,28 @@ export const useDictStore = defineStore('dict', {
       } else {
         await this.loadDictMap(false)
       }
+    },
+    /**
+     * 打印等一次性生成内容的调用方要等当前租户的刷新完成，避免把临时编码写入成品。
+     *
+     * @returns 当前租户选项已就绪时返回 true，加载失败或请求被替换时返回 false
+     * @since 1.0.0
+     */
+    async waitForDict(): Promise<boolean> {
+      const scope = dictScope()
+      try {
+        await (pendingLoad?.scope === scope ? pendingLoad.promise : this.setDictMap())
+      } catch {
+        // 强制刷新失败由保存页面提示，打印页面保留重试入口。
+        return false
+      }
+      return (
+        !!getAccessToken() &&
+        scope === dictScope() &&
+        this.scope === scope &&
+        this.isSetDict &&
+        pendingLoad?.scope !== scope
+      )
     },
     /**
      * 按类型获取字典选项。
@@ -127,7 +142,7 @@ export const useDictStore = defineStore('dict', {
     },
     /** 按原始编码回显，即使该选项已经停用。 */
     getDictItem(type: string, value: unknown) {
-      if (!this.getIsSetDict) this.setDictMap()
+      if (!this.isSetDict || this.scope !== dictScope()) this.setDictMap()
       return this.dictMap.get(type)?.byValue.get(String(value))
     },
     /**
@@ -137,6 +152,7 @@ export const useDictStore = defineStore('dict', {
      */
     clearDict() {
       ++dictLoadSeq
+      pendingLoad = undefined
       wsCache.delete(CACHE_KEY.DICT_CACHE)
       this.dictMap = new Map<string, DictGroup>()
       this.scope = ''
@@ -153,26 +169,40 @@ export const useDictStore = defineStore('dict', {
       await this.loadDictMap(true)
     },
     /**
-     * 请求字典数据并写入；请求失败或已有更新的请求时不写入，保留原有数据。
+     * 加载历史与可选项。旧请求不能覆盖新租户、刷新结果或退出后的状态。
      *
-     * @param allowEmpty - 是否接受空值
+     * @param force - 强制刷新时接受空数组，失败时向保存页面报告
+     * @returns 最新请求完成后更新索引，普通预加载失败时允许后续读取重试
      * @since 1.0.0
      */
-    async loadDictMap(allowEmpty: boolean) {
+    loadDictMap(force: boolean): Promise<void> {
+      if (!getAccessToken()) return Promise.resolve()
       const scope = dictScope()
       const seq = ++dictLoadSeq
-      const res = await getSimpleDictDataList(true)
-      if (seq !== dictLoadSeq || scope !== dictScope()) {
-        return
-      }
-      if (!allowEmpty && (!res || res.length === 0)) {
-        return
-      }
-      const dictDataMap = buildDictMap(res || [])
-      this.scope = scope
-      this.dictMap = dictDataMap
-      this.isSetDict = true
-      wsCache.set(CACHE_KEY.DICT_CACHE, { scope, rows: res || [] }, { exp: 60 }) // 60 秒 过期
+      const promise = getSimpleDictDataList(true)
+        .then((rows) => {
+          if (seq !== dictLoadSeq || scope !== dictScope() || !getAccessToken()) return
+          if (!force && !rows?.length) return
+          this.scope = scope
+          this.dictMap = buildDictMap(rows)
+          this.isSetDict = true
+          wsCache.set(CACHE_KEY.DICT_CACHE, { scope, rows }, { exp: 60 })
+        })
+        .catch((error) => {
+          if (seq !== dictLoadSeq || scope !== dictScope()) return
+          if (force) {
+            // 保存已成功，旧选项可能已经停用。下一次读取或导航发起重试。
+            this.clearDict()
+            throw error
+          }
+          console.error('[dict] 加载字典失败，下次读取时将重试')
+        })
+        .finally(() => {
+          if (seq === dictLoadSeq) pendingLoad = undefined
+        })
+      // 强刷由发起保存的页面处理失败，渲染期间的读取继续使用原有数据。
+      pendingLoad = { scope, force, promise }
+      return promise
     }
   }
 })

@@ -9,7 +9,11 @@ import com.ruoyi.workflow.instance.service.BpmProcessInstanceUpdateService;
 
 import cn.hutool.core.io.resource.ResourceUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.framework.test.core.ut.BaseMockitoUnitTest;
+import com.ruoyi.system.dict.api.DictDataApi;
+import com.ruoyi.workflow.form.model.entity.BpmFormDO;
+import com.ruoyi.workflow.form.service.BpmFormService;
 import com.ruoyi.workflow.model.vo.BpmModelMetaInfoVO;
 import com.ruoyi.workflow.task.model.vo.BpmTaskSignDeleteReqVO;
 import com.ruoyi.workflow.task.model.vo.BpmTaskDelegateReqVO;
@@ -72,6 +76,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceException;
+import static com.ruoyi.system.common.constants.ErrorCodeConstants.DICT_DATA_NOT_EXISTS;
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -91,6 +96,13 @@ public class BpmTaskUpdateServiceImplTest extends BaseMockitoUnitTest {
      */
     @InjectMocks
     private BpmTaskUpdateServiceImpl taskService;
+
+    /** 任务节点关联的表单。 */
+    @Mock
+    private BpmFormService formService;
+    /** 字典校验跨模块边界。 */
+    @Mock
+    private DictDataApi dictDataApi;
 
     /**
      * 操作 Flowable 运行时任务。
@@ -1197,4 +1209,66 @@ public class BpmTaskUpdateServiceImplTest extends BaseMockitoUnitTest {
         return reqVOCaptor.getValue();
     }
 
+    /**
+     * 审批节点独立绑定的表单也要使用服务端定义校验，不能只检查发起表单。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void rejectInvalidTaskFormOption() {
+        BpmTaskUpdateServiceImpl service = spy(taskService);
+        mockApproveTaskSuccess(service, BpmTaskCandidateStrategyEnum.START_USER_SELECT, Collections.emptyMap());
+        when(task.getFormKey()).thenReturn("23");
+        String rule = "{\"type\":\"DictSelect\",\"key\":\"region\",\"dictType\":\"region\"}";
+        when(formService.getForm(23L)).thenReturn(new BpmFormDO().setFields(Collections.singletonList(rule)));
+        doThrow(new ServiceException(DICT_DATA_NOT_EXISTS)).when(dictDataApi)
+                .validateDictDataList(eq("region"), argThat(values -> values.contains("old")));
+        BpmTaskApproveReqVO request = new BpmTaskApproveReqVO().setId(task.getId()).setReason("同意")
+                .setVariables(Collections.singletonMap("region", "old"));
+        assertServiceException(() -> service.approveTask(1L, request), DICT_DATA_NOT_EXISTS);
+        verify(flowableTaskService, never()).complete(anyString(), anyMap(), anyBoolean());
+    }
+
+    /**
+     * 主表单同名输入框的值不能充当独立节点已保存的字典值。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void rejectInvalidFirstSubmissionWithMatchingProcessVariable() {
+        BpmTaskUpdateServiceImpl service = spy(taskService);
+        mockApproveTaskSuccess(service, BpmTaskCandidateStrategyEnum.APPROVE_USER_SELECT,
+                Collections.singletonMap("region", "old"));
+        when(task.getFormKey()).thenReturn("23");
+        String rule = "{\"type\":\"DictSelect\",\"field\":\"region\",\"props\":{\"dictType\":\"region\"}}";
+        when(formService.getForm(23L)).thenReturn(new BpmFormDO().setFields(Collections.singletonList(rule)));
+        doThrow(new ServiceException(DICT_DATA_NOT_EXISTS)).when(dictDataApi)
+                .validateDictDataList(eq("region"), argThat(values -> values.contains("old")));
+        BpmTaskApproveReqVO request = new BpmTaskApproveReqVO().setId(task.getId()).setReason("同意")
+                .setVariables(Collections.singletonMap("region", "old"))
+                .setNextAssignees(Collections.singletonMap("task2", Collections.singletonList(2L)));
+        assertServiceException(() -> service.approveTask(1L, request), DICT_DATA_NOT_EXISTS);
+        verify(flowableTaskService, never()).complete(anyString(), anyMap(), anyBoolean());
+    }
+
+    /**
+     * 节点自身保存的历史值不变时，允许完成审批。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void retainExistingTaskFormValue() {
+        BpmTaskUpdateServiceImpl service = spy(taskService);
+        mockApproveTaskSuccess(service, BpmTaskCandidateStrategyEnum.APPROVE_USER_SELECT, Collections.emptyMap());
+        when(task.getFormKey()).thenReturn("23");
+        when(task.getTaskLocalVariables()).thenReturn(Collections.singletonMap("region", "old"));
+        String rule = "{\"type\":\"DictSelect\",\"field\":\"region\",\"props\":{\"dictType\":\"region\"}}";
+        when(formService.getForm(23L)).thenReturn(new BpmFormDO().setFields(Collections.singletonList(rule)));
+        BpmTaskApproveReqVO request = new BpmTaskApproveReqVO().setId(task.getId()).setReason("同意")
+                .setVariables(Collections.singletonMap("region", "old"))
+                .setNextAssignees(Collections.singletonMap("task2", Collections.singletonList(2L)));
+        service.approveTask(1L, request);
+        verify(dictDataApi, never()).validateDictDataList(anyString(), any());
+        verify(flowableTaskService).complete("task-1", Collections.singletonMap("region", "old"), true);
+    }
 }

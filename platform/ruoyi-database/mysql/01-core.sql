@@ -299,6 +299,7 @@ CREATE TABLE `system_dict_type`  (
   `dict_type_id` bigint NOT NULL COMMENT '字典主键',
   `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '字典名称',
   `type` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '字典类型',
+  `category` varchar(16) NOT NULL DEFAULT 'DYNAMIC' COMMENT '字典分类 SYSTEM、BUSINESS、DYNAMIC',
   `status` tinyint NOT NULL DEFAULT 0 COMMENT '状态（0正常 1停用）',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   `creator` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '创建者',
@@ -309,6 +310,7 @@ CREATE TABLE `system_dict_type`  (
   `deleted_time` datetime NULL DEFAULT NULL COMMENT '删除时间',
   `tenant_id` bigint NOT NULL DEFAULT 0 COMMENT '租户编号',
   UNIQUE INDEX uk_tenant_dict_type_active (tenant_id, `type`, (IF(deleted = 0, 1, NULL))),
+  UNIQUE INDEX uk_tenant_dict_name_active (tenant_id, `name`, (IF(deleted = 0, 1, NULL))),
   PRIMARY KEY (`dict_type_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '字典类型表';
 

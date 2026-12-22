@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
 import java.lang.reflect.Field;
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -348,9 +349,7 @@ public class MultiDictConvertTest extends BaseMockitoUnitTest {
      * @since 1.0.0
      */
     private static ReadCellData<?> mockReadCellData(String value) {
-        ReadCellData<?> readCellData = mock(ReadCellData.class);
-        when(readCellData.getStringValue()).thenReturn(value);
-        return readCellData;
+        return new ReadCellData<>(value);
     }
 
     /**
@@ -375,6 +374,14 @@ public class MultiDictConvertTest extends BaseMockitoUnitTest {
      * @since 1.0.0
      */
     static class TestExcelVO {
+
+        /** 带编码的整数模板列。 */
+        @DictFormat(value = DICT_TYPE, includeCode = true)
+        private Integer code;
+
+        /** 布尔字段仅接受原始 true 或 false。 */
+        @DictFormat(DICT_TYPE)
+        private Boolean flag;
 
         /**
          * 字符串值。
@@ -418,4 +425,119 @@ public class MultiDictConvertTest extends BaseMockitoUnitTest {
 
     }
 
+    /**
+     * 多选字段不能将非文本输入当作清空选择。
+     *
+     * @throws NoSuchFieldException 测试模型缺少多选字段
+     * @since 1.0.0
+     */
+    @Test
+    public void rejectNonTextChoices() throws NoSuchFieldException {
+        ExcelContentProperty property = mockContentProperty("listValues");
+        assertThrows(IllegalArgumentException.class, () -> convert.convertToJavaData(
+                new ReadCellData<>(BigDecimal.ONE), property, null));
+        assertThrows(IllegalArgumentException.class, () -> convert.convertToJavaData(
+                new ReadCellData<>(Boolean.TRUE), property, null));
+    }
+
+    /**
+     * 区分一个组合标签与两个独立选项，拒绝语义不明确的旧单元格。
+     *
+     * @throws NoSuchFieldException 测试字段不存在
+     * @since 1.0.0
+     */
+    @Test
+    public void roundTripQuotedLabels() throws NoSuchFieldException {
+        when(dictDataApi.getDictDataList(DICT_TYPE)).thenReturn(ListUtil.of(
+                new DictDataRespDTO().setValue("A").setLabel("华东、华南").setStatus(0),
+                new DictDataRespDTO().setValue("B").setLabel("华东").setStatus(0),
+                new DictDataRespDTO().setValue("C").setLabel("华南").setStatus(0),
+                new DictDataRespDTO().setValue("D").setLabel("仓库,\"一\"，二").setStatus(0)));
+        ExcelContentProperty property = mockContentProperty("stringValues");
+        for (String codes : Arrays.asList("A", "B,C", "D,A,B", "C,B,C")) {
+            String cell = convert.convertToExcelData(codes, property, null).getStringValue();
+            assertEquals(codes, convert.convertToJavaData(mockReadCellData(cell), property, null));
+        }
+        assertEquals("B,A", convert.convertToJavaData(mockReadCellData("华东, \"华东、华南\""), property, null));
+        for (String cell : Arrays.asList("华东、华南", "华南、华东、华南", "华南、 华东、华南",
+                "华东、华南　，华东", "\"华东", "\"华东\"错")) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> convert.convertToJavaData(mockReadCellData(cell), property, null));
+        }
+    }
+
+    /**
+     * 旧字典的含逗号编码不能与逗号拼接的字符串多选混用，数组可以无损传递。
+     *
+     * @throws NoSuchFieldException 测试字段不存在
+     * @since 1.0.0
+     */
+    @Test
+    public void rejectAmbiguousStringCodes() throws NoSuchFieldException {
+        when(dictDataApi.getDictDataList(DICT_TYPE)).thenReturn(ListUtil.of(
+                new DictDataRespDTO().setValue("A,B").setLabel("组合").setStatus(0),
+                new DictDataRespDTO().setValue("A").setLabel("甲").setStatus(0),
+                new DictDataRespDTO().setValue("B").setLabel("乙").setStatus(0)));
+        ExcelContentProperty property = mockContentProperty("stringValues");
+        assertThrows(IllegalArgumentException.class, () -> convert.convertToExcelData("A,B", property, null));
+        assertThrows(IllegalArgumentException.class, () -> convert.convertToJavaData(mockReadCellData("组合"), property, null));
+        assertThrows(IllegalArgumentException.class, () -> convert.convertToJavaData(mockReadCellData("甲、乙"), property, null));
+        assertEquals("组合", convert.convertToExcelData(new String[]{"A,B"}, property, null).getStringValue());
+    }
+
+    /** 校验通过的编码仍须能用单值、数组和集合的目标类型无损存储。 */
+    @Test
+    void rejectLossyCodeConversions() throws NoSuchFieldException {
+        when(dictDataApi.getDictDataList(DICT_TYPE)).thenReturn(ListUtil.of(
+                new DictDataRespDTO().setValue("001").setLabel("甲").setStatus(0),
+                new DictDataRespDTO().setValue("1").setLabel("乙").setStatus(0),
+                new DictDataRespDTO().setValue("false").setLabel("否").setStatus(0)));
+        DictConvert single = new DictConvert();
+        assertThrows(IllegalArgumentException.class, () -> single.convertToJavaData(
+                mockReadCellData("【编码=001】甲"), mockContentProperty("code"), null));
+        assertThrows(IllegalArgumentException.class, () -> single.convertToJavaData(
+                mockReadCellData("乙"), mockContentProperty("flag"), null));
+        assertEquals(false, single.convertToJavaData(mockReadCellData("否"), mockContentProperty("flag"), null));
+        for (String field : Arrays.asList("arrayValues", "listValues", "setValues")) {
+            assertThrows(IllegalArgumentException.class, () -> convert.convertToJavaData(
+                    mockReadCellData("甲、乙"), mockContentProperty(field), null));
+        }
+        assertEquals("001,1", convert.convertToJavaData(mockReadCellData("甲、乙"),
+                mockContentProperty("stringValues"), null));
+    }
+
+    /** 旧文件的引号可能属于原标签，不能把停用内容解释为新编码。 */
+    @Test
+    void rejectAmbiguousAndMissingTokens() throws NoSuchFieldException {
+        when(dictDataApi.getDictDataList(DICT_TYPE)).thenReturn(ListUtil.of(
+                new DictDataRespDTO().setValue("A").setLabel("\"华东\"").setStatus(1),
+                new DictDataRespDTO().setValue("B").setLabel("华东").setStatus(0),
+                new DictDataRespDTO().setValue("C").setLabel("华北").setStatus(0),
+                new DictDataRespDTO().setValue("D").setLabel("华东、\"华北\"").setStatus(1)));
+        ExcelContentProperty field = mockContentProperty("stringValues");
+        for (String text : Arrays.asList("\"华东\"", "华北、\"华东\"", "华东、\"华北\"", "，、,", "华东、、华北", "华东,",
+                "，华北", "\"华北\",", "华北, ,华东")) {
+            assertThrows(IllegalArgumentException.class, () -> convert.convertToJavaData(
+                    mockReadCellData(text), field, null), text);
+        }
+        assertEquals("B,C", convert.convertToJavaData(mockReadCellData("华东、华北"), field, null));
+    }
+
+    /** 模板不能将空白标签、旧前缀或未知编码误认为另一项。 */
+    @Test
+    void rejectAmbiguousFallbackLabels() throws NoSuchFieldException {
+        when(dictDataApi.getDictDataList(DICT_TYPE)).thenReturn(ListUtil.of(
+                new DictDataRespDTO().setValue("0").setLabel("　").setStatus(0),
+                new DictDataRespDTO().setValue("1").setLabel("A2").setStatus(0),
+                new DictDataRespDTO().setValue("2").setLabel("【编码=1】A2").setStatus(0)));
+        ExcelContentProperty single = mockContentProperty("code");
+        for (String text : Arrays.asList("【编码=0】", "【编码=1】A2")) {
+            assertThrows(IllegalArgumentException.class, () -> new DictConvert().convertToJavaData(
+                    mockReadCellData(text), single, null));
+        }
+        ExcelContentProperty field = mockContentProperty("stringValues");
+        String exported = convert.convertToExcelData("A2", field, null).getStringValue();
+        assertThrows(IllegalArgumentException.class, () -> convert.convertToJavaData(
+                mockReadCellData(exported), field, null));
+    }
 }

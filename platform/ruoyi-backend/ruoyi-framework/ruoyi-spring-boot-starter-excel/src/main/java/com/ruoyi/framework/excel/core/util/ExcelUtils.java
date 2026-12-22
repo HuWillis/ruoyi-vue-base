@@ -1,11 +1,16 @@
 package com.ruoyi.framework.excel.core.util;
 
+import com.ruoyi.common.exception.util.ServiceExceptionUtil;
 import com.ruoyi.common.util.http.HttpUtils;
+import com.ruoyi.framework.dict.core.DictFrameworkUtils;
+import com.ruoyi.framework.excel.core.annotations.DictFormat;
 import com.ruoyi.framework.excel.core.handler.ColumnWidthMatchStyleStrategy;
 import com.ruoyi.framework.excel.core.handler.SelectSheetWriteHandler;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.fesod.sheet.FesodSheet;
+import org.apache.fesod.sheet.annotation.ExcelProperty;
 import org.apache.fesod.sheet.context.AnalysisContext;
+import org.apache.fesod.sheet.exception.ExcelDataConvertException;
 import org.apache.fesod.sheet.converters.Converter;
 import org.apache.fesod.sheet.converters.longconverter.LongStringConverter;
 import org.apache.fesod.sheet.enums.CellDataTypeEnum;
@@ -14,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -115,9 +121,10 @@ public class ExcelUtils {
         }
         // 参考 https://t.zsxq.com/zM77F 帖子，增加 try 处理，兼容 windows 场景
         try (InputStream inputStream = file.getInputStream()) {
-            return FesodSheet.read(inputStream, head, null)
-                    .autoCloseStream(false) // 不要自动关闭，交给 Servlet 自己处理
-                    .doReadAllSync();
+            return DictFrameworkUtils.withImportSnapshot(() -> FesodSheet.read(inputStream, head, null)
+                    .autoCloseStream(false).doReadAllSync());
+        } catch (ExcelDataConvertException ex) {
+            throw importError(ex);
         }
     }
 
@@ -141,7 +148,7 @@ public class ExcelUtils {
         }
         List<T> rows = new ArrayList<>(Math.min(maxRowCount, 1024));
         try (InputStream inputStream = file.getInputStream()) {
-            FesodSheet.read(inputStream, head, new ReadListener<T>() {
+            ReadListener<T> listener = new ReadListener<T>() {
 
                 /**
                  * {@inheritDoc}
@@ -173,9 +180,14 @@ public class ExcelUtils {
                     return rows.size() < maxRowCount;
                 }
 
-            }).autoCloseStream(false).doReadAll();
+            };
+            return DictFrameworkUtils.withImportSnapshot(() -> {
+                FesodSheet.read(inputStream, head, listener).autoCloseStream(false).doReadAll();
+                return rows;
+            });
+        } catch (ExcelDataConvertException ex) {
+            throw importError(ex);
         }
-        return rows;
     }
 
     /**
@@ -198,6 +210,27 @@ public class ExcelUtils {
                     .sheet()
                     .doReadSync();
         }
+    }
+
+    /**
+     * 字典输入错误用表头和从一开始的行列定位，响应中不返回单元格原文。
+     *
+     * @param ex Fesod 包装后的转换异常
+     * @return 字典输入错误或原始转换异常
+     * @since 1.0.0
+     */
+    private static RuntimeException importError(ExcelDataConvertException ex) {
+        Field field = ex.getExcelContentProperty() == null ? null : ex.getExcelContentProperty().getField();
+        if (field == null || !field.isAnnotationPresent(DictFormat.class)
+                || !(ex.getCause() instanceof IllegalArgumentException)) {
+            return ex;
+        }
+        ExcelProperty header = field.getAnnotation(ExcelProperty.class);
+        String name = header == null || header.value().length == 0 ? field.getName()
+                : header.value()[header.value().length - 1];
+        return ServiceExceptionUtil.invalidParamException(
+                "Excel 第 {} 行第 {} 列（{}）请填写已启用且唯一的字典文本标签，并确认编码与字段类型匹配",
+                ex.getRowIndex() + 1, ex.getColumnIndex() + 1, name);
     }
 
 }

@@ -67,8 +67,7 @@
           重置
         </el-button>
         <el-button
-          v-if="dynamic"
-          v-hasPermi="['system:dict:create']"
+          v-if="dynamic && checkPermi(['system:dict:create'])"
           plain
           type="primary"
           @click="openForm('create')"
@@ -77,7 +76,7 @@
           新增
         </el-button>
         <el-button
-          v-hasPermi="['system:dict:export']"
+          v-if="checkPermi(['system:dict:export'])"
           :loading="exportLoading"
           plain
           type="success"
@@ -87,8 +86,7 @@
           导出
         </el-button>
         <el-button
-          v-hasPermi="['system:dict:delete']"
-          v-if="dynamic"
+          v-if="dynamic && checkPermi(['system:dict:delete'])"
           :disabled="checkedIds.length === 0"
           plain
           type="danger"
@@ -103,7 +101,11 @@
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
+    <el-alert v-if="loadFailed" type="error" :closable="false" show-icon>
+      字典类型加载失败
+      <el-button link type="primary" @click="getList">重新加载</el-button>
+    </el-alert>
+    <el-table v-else v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
       <el-table-column v-if="dynamic" type="selection" width="55" />
       <el-table-column v-if="dynamic" align="center" label="字典编号" prop="id" />
       <el-table-column align="center" label="字典名称" prop="name" show-overflow-tooltip />
@@ -129,11 +131,11 @@
             v-if="scope.row.category === 'DYNAMIC'"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="openForm('update', scope.row)"
           >
             修改
           </el-button>
-          <router-link :to="'/dict/type/data/' + scope.row.type">
+          <router-link :to="{ name: 'SystemDictData', params: { dictType: scope.row.type } }">
             <el-button link type="primary">数据</el-button>
           </router-link>
           <el-button
@@ -141,15 +143,16 @@
             v-if="scope.row.category === 'DYNAMIC'"
             link
             type="danger"
-            @click="handleDelete(scope.row.id)"
+            @click="handleDelete(scope.row)"
           >
             删除
           </el-button>
         </template>
       </el-table-column>
     </el-table>
-    <!-- 分页 -->
+    <!-- 查询失败时卸载分页，避免总数清零触发页码回退并覆盖重试入口。 -->
     <Pagination
+      v-if="total > 0"
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
@@ -158,13 +161,15 @@
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <DictTypeForm ref="formRef" @success="handleFormSuccess" />
+  <DictTypeForm ref="formRef" :tenant-scope="tenantScope" @success="getList" />
 </template>
 
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { useDictStore } from '@/store/modules/dict'
+import { useDictCacheRefresh } from './useDictEditor'
+import { getTenantContext } from '@/utils/auth'
+import { checkPermi } from '@/utils/permission'
 import * as DictTypeApi from '@/api/system/dict/dict.type'
 import DictTypeForm from './DictTypeForm.vue'
 import download from '@/utils/download'
@@ -173,7 +178,9 @@ defineOptions({ name: 'SystemDictType' })
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
-const dictStore = useDictStore() // 字典缓存
+// 页面与其编辑弹窗共享同一份租户快照，切换后需重新加载。
+const tenantScope = getTenantContext().scope
+const refreshDictCache = useDictCacheRefresh(tenantScope)
 
 /**
  * 等待请求完成时显示加载状态。
@@ -192,7 +199,8 @@ const total = ref(0)
  *
  * @since 1.0.0
  */
-const list = ref([])
+const list = ref<DictTypeApi.DictTypeVO[]>([])
+const loadFailed = ref(false)
 /**
  * 列表查询使用的筛选和分页条件。
  *
@@ -221,19 +229,31 @@ const queryFormRef = ref()
  */
 const exportLoading = ref(false)
 
+// 切换分页或筛选条件后，只有最后一次请求可以更新表格和加载状态。
+let querySeq = 0
+
 /**
  * 按当前条件加载列表数据。
  *
  * @since 1.0.0
  */
 const getList = async () => {
+  const seq = ++querySeq
   loading.value = true
+  loadFailed.value = false
+  list.value = []
+  checkedIds.value = []
   try {
-    const data = await DictTypeApi.getDictTypePage(queryParams)
+    const data = await DictTypeApi.getDictTypePage({ ...queryParams }, tenantScope)
+    if (seq !== querySeq) return
     list.value = data.list
     total.value = data.total
+  } catch {
+    if (seq !== querySeq) return
+    total.value = 0
+    loadFailed.value = true
   } finally {
-    loading.value = false
+    if (seq === querySeq) loading.value = false
   }
 }
 
@@ -244,7 +264,6 @@ const getList = async () => {
  */
 const handleQuery = () => {
   if (!dynamic.value) queryParams.createTime = []
-  checkedIds.value = []
   queryParams.pageNo = 1
   getList()
 }
@@ -260,53 +279,38 @@ const resetQuery = () => {
 }
 
 /**
- * 刷新字典缓存：字典变更后，让其它页面（如 BPM 流程表单的字典选择器）读取到最新数据。刷新失败不影响本次操作结果。
- *
- * @since 1.0.0
- */
-const refreshDictCache = () => {
-  dictStore.resetDict().catch((error) => console.error('[dict] 刷新字典缓存失败', error))
-}
-
-/**
  * 表单实例，用于校验和重置字段。
  *
  * @since 1.0.0
  */
 const formRef = ref()
+/** 分类或分页变化后，旧行及其确认框不再拥有操作目标。 */
+const isCurrentRow = (row: DictTypeApi.DictTypeVO) =>
+  dynamic.value && row.category === 'DYNAMIC' && row.id != null && list.value.includes(row)
 /**
  * 根据操作类型打开新增或编辑表单。
  *
  * @param type - 类型标识
- * @param id - 记录编号
+ * @param row - 修改时选中的动态类型
  * @since 1.0.0
  */
-const openForm = (type: string, id?: EntityId) => {
-  formRef.value.open(type, id)
-}
-
-/**
- * 添加/修改成功。
- *
- * @since 1.0.0
- */
-const handleFormSuccess = () => {
-  refreshDictCache()
-  getList()
+const openForm = (type: string, row?: DictTypeApi.DictTypeVO) => {
+  if (!dynamic.value || (row && !isCurrentRow(row))) return
+  formRef.value.open(type, row?.id)
 }
 
 /**
  * 确认后删除选中的记录。
  *
- * @param id - 记录编号
+ * @param row - 待删除的动态类型
  * @since 1.0.0
  */
-const handleDelete = async (id: EntityId) => {
+const handleDelete = async (row: DictTypeApi.DictTypeVO) => {
+  if (!isCurrentRow(row) || row.id == null) return
   try {
-    // 删除的二次确认
     await message.delConfirm()
-    // 发起删除
-    await DictTypeApi.deleteDictType(id)
+    if (!isCurrentRow(row)) return
+    await DictTypeApi.deleteDictType(row.id, tenantScope)
     message.success(t('common.delSuccess'))
     refreshDictCache()
     await getList()
@@ -326,9 +330,7 @@ const checkedIds = ref<EntityId[]>([])
  * @since 1.0.0
  */
 const handleRowCheckboxChange = (rows: DictTypeApi.DictTypeVO[]) => {
-  checkedIds.value = rows.flatMap((row) =>
-    row.category === 'DYNAMIC' && row.id != null ? [row.id] : []
-  )
+  checkedIds.value = rows.flatMap((row) => (isCurrentRow(row) && row.id != null ? [row.id] : []))
 }
 
 /**
@@ -337,11 +339,13 @@ const handleRowCheckboxChange = (rows: DictTypeApi.DictTypeVO[]) => {
  * @since 1.0.0
  */
 const handleDeleteBatch = async () => {
+  const seq = querySeq
+  const ids = checkedIds.value
+  if (!dynamic.value || !ids.length) return
   try {
-    // 删除的二次确认
     await message.delConfirm()
-    // 发起批量删除
-    await DictTypeApi.deleteDictTypeList(checkedIds.value)
+    if (seq !== querySeq || ids !== checkedIds.value || !dynamic.value) return
+    await DictTypeApi.deleteDictTypeList(ids, tenantScope)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     refreshDictCache()
@@ -360,7 +364,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await DictTypeApi.exportDictType(queryParams)
+    const data = await DictTypeApi.exportDictType(queryParams, tenantScope)
     download.excel(data, '字典类型.xls')
   } catch {
   } finally {

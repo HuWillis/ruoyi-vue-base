@@ -144,6 +144,7 @@ CREATE TABLE IF NOT EXISTS "system_user_role" (
 
 CREATE TABLE IF NOT EXISTS "system_dict_type" (
     "dict_type_id" bigint NOT NULL,
+    "category" varchar(16) NOT NULL DEFAULT 'DYNAMIC',
     "name" varchar(100) NOT NULL DEFAULT '',
     "type" varchar(100) NOT NULL DEFAULT '',
     "status" tinyint NOT NULL DEFAULT '0',

@@ -166,11 +166,8 @@ router.beforeEach(async (to, from, next) => {
     } else {
       const dictStore = useDictStoreWithOut()
       const userStore = useUserStoreWithOut()
-      // 异步加载字典
-      // 另外，间接 issue：https://gitee.com/yudaocode/yudao-ui-admin-vue3/issues/ID9FLI
-      if (!dictStore.getIsSetDict) {
-        dictStore.setDictMap().then()
-      }
+      // 每次导航核对实际租户，同租户已有字典或在途请求时直接复用。
+      void dictStore.setDictMap()
       const epoch = getSessionEpoch()
       // 当前会话的加载进行中时，即使用户信息已写入（菜单路由尚未注册），也等待同一次加载
       if (!userStore.getIsSetUser || bootstrapTask?.epoch === epoch) {

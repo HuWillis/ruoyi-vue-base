@@ -1,17 +1,21 @@
 package com.ruoyi.framework.excel.core.util;
 
 import cn.hutool.core.collection.ListUtil;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.framework.dict.spi.DictDataCommonApi;
 import com.ruoyi.framework.dict.spi.dto.DictDataRespDTO;
 import com.ruoyi.framework.dict.core.DictFrameworkUtils;
 import com.ruoyi.framework.excel.core.annotations.DictFormat;
 import com.ruoyi.framework.excel.core.annotations.ExcelColumnSelect;
 import com.ruoyi.framework.excel.core.convert.DictConvert;
+import com.ruoyi.framework.excel.core.convert.MultiDictConvert;
 import com.ruoyi.framework.test.core.ut.BaseMockitoUnitTest;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.apache.fesod.sheet.FesodSheet;
 import org.apache.fesod.sheet.annotation.ExcelProperty;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -32,7 +36,12 @@ import java.util.List;
 import static com.ruoyi.framework.test.core.util.RandomUtils.randomPojo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -282,4 +291,187 @@ public class ExcelUtilsTest extends BaseMockitoUnitTest {
 
     }
 
+    /**
+     * 两种文件格式均须区分空白和非法单元格，防止数字状态被当作未填写。
+     *
+     * @throws Exception 测试文件读写失败
+     * @since 1.0.0
+     */
+    @Test
+    public void testDictionaryInput() throws Exception {
+        mockDictDatas();
+        for (boolean xlsx : new boolean[]{true, false}) {
+            assertEquals(1, ExcelUtils.read(statusFile(xlsx, " 关闭 "), TestUser.class).get(0).getStatus());
+            assertNull(ExcelUtils.read(statusFile(xlsx, null), TestUser.class).get(0).getStatus());
+            for (Object invalid : Arrays.asList(1, true, "1", "未知状态")) {
+                MockMultipartFile file = statusFile(xlsx, invalid);
+                ServiceException error = assertThrows(ServiceException.class, () -> ExcelUtils.read(file, TestUser.class));
+                assertEquals(400, error.getCode());
+                assertTrue(error.getMessage().contains("第 2 行第 3 列（状态）"), error.getMessage());
+                assertThrows(ServiceException.class, () -> ExcelUtils.read(file, TestUser.class, 1));
+            }
+        }
+    }
+
+    /**
+     * 保留单元格的真实数据类型，避免测试预先把数值转成文本。
+     *
+     * @param xlsx 为 true 时生成 XLSX，否则生成 XLS
+     * @param value 原始单元格值
+     * @return 可通过导入接口读取的工作簿
+     * @throws Exception 文件读写失败
+     * @since 1.0.0
+     */
+    private MockMultipartFile statusFile(boolean xlsx, Object value) throws Exception {
+        try (Workbook book = xlsx ? new XSSFWorkbook() : new HSSFWorkbook()) {
+            Sheet sheet = book.createSheet();
+            sheet.createRow(0).createCell(2).setCellValue("状态");
+            sheet.createRow(1).createCell(0).setCellValue("1");
+            Cell cell = sheet.getRow(1).createCell(2);
+            if (value instanceof Integer) {
+                cell.setCellValue((Integer) value);
+            } else if (value instanceof Boolean) {
+                cell.setCellValue((Boolean) value);
+            } else if (value != null) {
+                cell.setCellValue((String) value);
+            }
+            ByteArrayOutputStream stream = new ByteArrayOutputStream();
+            book.write(stream);
+            return new MockMultipartFile("file", xlsx ? "status.xlsx" : "status.xls", null, stream.toByteArray());
+        }
+    }
+
+    /**
+     * 验证真实工作簿往返后，组合标签与两个独立选项仍能区分。
+     *
+     * @throws Exception 工作簿读写失败
+     * @since 1.0.0
+     */
+    @Test
+    public void roundTripMultiSelectWorkbook() throws Exception {
+        when(dictDataApi.getDictDataList(DICT_TYPE)).thenReturn(ListUtil.of(
+                new DictDataRespDTO().setValue("A").setLabel("华东、华南").setStatus(0),
+                new DictDataRespDTO().setValue("B").setLabel("华东").setStatus(0),
+                new DictDataRespDTO().setValue("C").setLabel("华南").setStatus(0)));
+        List<RegionRow> rows = Arrays.asList(new RegionRow().setCodes("A"), new RegionRow().setCodes("B,C"));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        ExcelUtils.write(response, "区域.xlsx", "区域", RegionRow.class, rows);
+        MockMultipartFile file = new MockMultipartFile("file", "区域.xlsx", null, response.getContentAsByteArray());
+        assertEquals(rows, ExcelUtils.read(file, RegionRow.class));
+    }
+
+    /**
+     * 区域多选列。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
+    @Data
+    @Accessors(chain = true)
+    public static class RegionRow {
+
+        /** 按选择顺序保存的区域编码。 */
+        @ExcelProperty(value = "区域", converter = MultiDictConvert.class)
+        @DictFormat(DICT_TYPE)
+        private String codes;
+    }
+
+    /**
+     * 停用与启用标签重名时，导出的历史值不得被导入为另一编码。
+     *
+     * @throws Exception 测试工作簿读写失败
+     * @since 1.0.0
+     */
+    @Test
+    public void rejectHistoricalLabelCollision() throws Exception {
+        when(dictDataApi.getDictDataList(DICT_TYPE)).thenReturn(ListUtil.of(
+                new DictDataRespDTO().setValue("0").setLabel("未知").setStatus(1),
+                new DictDataRespDTO().setValue("1").setLabel("未知").setStatus(0),
+                new DictDataRespDTO().setValue("2").setLabel("　正常　").setStatus(0)));
+        for (boolean xlsx : new boolean[]{true, false}) {
+            MockMultipartFile file = statusFile(xlsx, DictFrameworkUtils.parseDictDataLabel(DICT_TYPE, "0"));
+            ServiceException error = assertThrows(ServiceException.class, () -> ExcelUtils.read(file, TestUser.class));
+            assertTrue(error.getMessage().contains("第 2 行第 3 列（状态）"), error.getMessage());
+            assertEquals(2, ExcelUtils.read(statusFile(xlsx, " 正常 "), TestUser.class).get(0).getStatus());
+        }
+    }
+
+    /**
+     * 数组中的历史原始编码须按完整键查询，不得套用另一项的标签。
+     *
+     * @throws Exception 工作簿读写失败
+     * @since 1.0.0
+     */
+    @Test
+    public void preserveWhitespaceInArrayCodes() throws Exception {
+        when(dictDataApi.getDictDataList(DICT_TYPE)).thenReturn(Arrays.asList(
+                new DictDataRespDTO().setValue(" A").setLabel("甲区").setStatus(0),
+                new DictDataRespDTO().setValue("A").setLabel("乙区").setStatus(0)));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        AreaRow row = new AreaRow().setCodes(new String[]{" A", "A"});
+        ExcelUtils.write(response, "区域.xlsx", "区域", AreaRow.class, Collections.singletonList(row));
+        MockMultipartFile file = new MockMultipartFile("file", response.getContentAsByteArray());
+        assertEquals(Arrays.asList(" A", "A"), Arrays.asList(ExcelUtils.read(file, AreaRow.class).get(0).getCodes()));
+    }
+
+    /**
+     * 保留历史编码的区域数组。
+     *
+     * @author HuWillis
+     * @since 1.0.0
+     */
+    @Data
+    @Accessors(chain = true)
+    public static class AreaRow {
+
+        /** 每项独立保存原始编码。 */
+        @ExcelProperty(value = "区域", converter = MultiDictConvert.class)
+        @DictFormat(DICT_TYPE)
+        private String[] codes;
+    }
+
+    /**
+     * 同一工作簿复用本次读取的索引，热缓存和失败文件都不能影响下一个文件。
+     *
+     * @throws Exception 工作簿读写失败
+     * @since 1.0.0
+     */
+    @Test
+    public void readFreshDictionaryOncePerFile() throws Exception {
+        when(dictDataApi.getDictTenantId()).thenReturn(11L);
+        DictDataRespDTO enabled = new DictDataRespDTO().setValue("0").setLabel("开启").setStatus(0);
+        DictDataRespDTO renamed = new DictDataRespDTO().setValue("1").setLabel("开启").setStatus(0);
+        when(dictDataApi.getDictDataList(DICT_TYPE)).thenReturn(Collections.singletonList(enabled))
+                .thenReturn(Arrays.asList(enabled, renamed)).thenReturn(Collections.singletonList(renamed));
+        TestUser user = new TestUser().setStatus(0);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        ExcelUtils.write(response, "状态.xlsx", "状态", TestUser.class, Arrays.asList(user, user));
+        MockMultipartFile file = new MockMultipartFile("file", response.getContentAsByteArray());
+        assertThrows(ServiceException.class, () -> ExcelUtils.read(file, TestUser.class));
+        List<TestUser> rows = ExcelUtils.read(file, TestUser.class, 2);
+        assertEquals(2, rows.size());
+        assertEquals(1, rows.get(0).getStatus());
+        assertEquals(1, rows.get(1).getStatus());
+        assertEquals("0", DictFrameworkUtils.parseDictDataValue(DICT_TYPE, "开启"));
+        verify(dictDataApi, times(3)).getDictDataList(DICT_TYPE);
+    }
+
+    /** 导入整数字段时，编码不能因前导零丢失或溢出而指向另一项。 */
+    @Test
+    void rejectLossyIntegerCodes() throws Exception {
+        when(dictDataApi.getDictDataList(DICT_TYPE)).thenReturn(ListUtil.of(
+                new DictDataRespDTO().setValue("001").setLabel("甲").setStatus(0),
+                new DictDataRespDTO().setValue("1").setLabel("乙").setStatus(0),
+                new DictDataRespDTO().setValue("4294967297").setLabel("丙").setStatus(0)));
+        for (boolean xlsx : new boolean[]{true, false}) {
+            for (String label : Arrays.asList("甲", "丙")) {
+                MockMultipartFile file = statusFile(xlsx, label);
+                ServiceException error = assertThrows(ServiceException.class,
+                        () -> ExcelUtils.read(file, TestUser.class));
+                assertTrue(error.getMessage().contains("第 2 行第 3 列（状态）"));
+                assertTrue(error.getMessage().contains("编码"));
+            }
+            assertEquals(1, ExcelUtils.read(statusFile(xlsx, "乙"), TestUser.class).get(0).getStatus());
+        }
+    }
 }

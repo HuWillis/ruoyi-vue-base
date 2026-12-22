@@ -35,7 +35,7 @@
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
+            v-for="dict in getIntDictOptions('system_user_sex')"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -50,7 +50,7 @@
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
+            v-for="dict in getBoolDictOptions('infra_boolean_string')"
             :key="String(dict.value)"
             :label="dict.label"
             :value="dict.value"
@@ -137,12 +137,12 @@
       />
       <el-table-column label="性别" align="center" prop="sex">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="scope.row.sex" />
+          <dict-tag :type="'system_user_sex'" :value="scope.row.sex" />
         </template>
       </el-table-column>
       <el-table-column label="是否有效" align="center" prop="enabled">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.enabled" />
+          <dict-tag :type="'infra_boolean_string'" :value="scope.row.enabled" />
         </template>
       </el-table-column>
       <el-table-column label="头像" align="center" prop="avatar" />
@@ -190,7 +190,7 @@
 </template>
 
 <script setup lang="ts">
-import { getIntDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
+import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { isEmpty } from '@/utils/is'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'

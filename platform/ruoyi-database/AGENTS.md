@@ -61,7 +61,7 @@
 - 正常租户编号必须为正，系统租户也有自己的正编号。系统租户的 `package_id = 0` 与内部基线 `tenant_id = 0` 含义不同。`-1` 仅用于隔离待确认的历史数据。缺失身份不得视作平台。
 - `system_role`、`system_user_role`、`system_role_menu` 均归租户。分配角色、菜单和部门范围前核验全部关联对象，不能只校验关系表上的租户编号。套餐调整只同步标准菜单，各角色原有的自建导航授权保持独立。套餐收缩后，旧授权和缓存不得继续赋权。
 - `system_tenant_menu_config` 仅保存标准菜单的名称、排序、图标和可见性覆盖。`system_tenant_menu` 保存租户自建目录和页面，通过来源表和服务端 `tenantNavigation` 标记区分自建导航与标准菜单。自建项可以分配给本租户角色，不能定义权限标识或加入平台套餐。隐藏导航不代表撤销接口权限。
-- 开户只复制动态字典类型及其选项和站内信模板。系统、业务字典由枚举提供，`system_dict_data` 只保存本租户的展示差异和历史项。`infra_config` 按键、`infra_file_config` 按主存储优先取本租户，无值才由服务端读取基线。租户不得修改基线或列出平台密钥。
+- 开户只复制动态字典类型及其选项和站内信模板。系统、业务字典由枚举提供，启动时将标准类型和选项同步到 `tenant_id = 0`，用 `system_dict_type.category` 区分分类。普通租户只保存展示差异和历史项。`infra_config` 按键、`infra_file_config` 按主存储优先取本租户，无值才由服务端读取基线。租户不得修改基线或列出平台密钥。
 - `system_oauth2_client` 按租户管理，只有内置登录客户端 `default` 从基线读取，禁止租户覆盖。授权码、授权记录和会话归租户。
 - `system_sms_channel` 和 `system_sms_template` 由各租户独立配置。回执依据渠道编码、供应商流水号和可用的本地日志编号定位发送记录，无法唯一确定时不得写入。
 - `infra_data_source_config`、`infra_codegen_table`、`infra_codegen_column` 同属一个租户。编号为 0 的虚拟主库仅供平台使用。普通租户在连接测试和代码生成前必须命中服务端 `ruoyi.tenant.datasource-targets.<tenantId>` 中的完整 JDBC 地址，多个地址用逗号分隔。仅登记该租户的独立库，地址中不得夹带凭证。
@@ -74,6 +74,8 @@
 3. 按关联组核实并迁移隔离区的记录及文件路径，保留审计和回退映射。不得将历史数据统一归给第一个租户。通过 Quartz API 移除旧处理器名调度，再按 `ruoyi-job-<id>` 同步已确认归属和执行范围的任务。未核实的任务保持隔离。
 4. 仍在使用自增 `id` 的已有库执行[业务主键迁移](mysql/migrations/20261214-snowflake-primary-keys.sql)。使用 MySQL 8.0.16 或以上版本，客户端遇错即停。脚本检查旧主键及菜单重号，不重排任何历史编号。变更前后按表核对行数及全部主键值，检查用户岗位、菜单授权、租户归属和审批表单关联。失败时停止升级，恢复备份及对应版本的应用。
 5. 已有库在首次启用枚举字典前执行[字典迁移](mysql/migrations/20261217-dictionary.sql)。仅适用于已完成业务主键迁移的旧结构。先在副本核对类型和编码冲突，使用同一 MySQL 连接、遇错即停，核对各租户保留的展示差异及历史数据。已迁移和全新安装跳过，详见[字典升级说明](../../delivery/ruoyi-docs/1.0.md#字典升级)。
+6. 完成第 5 步且缺少 `system_dict_type.category` 的旧库执行一次[字典分类迁移](mysql/migrations/20261221-dictionary-category.sql)。新库跳过。启动后核对平台标准项及租户差异，重复启动不应重建主键。
+7. 已完成分类迁移但缺少 `uk_tenant_dict_name_active` 的旧库执行[字典名称迁移](mysql/migrations/20261221-dictionary-name.sql)。先核实同租户有效名称无重复，停用记录仍占用名称。新库跳过。
 6. 升级外部 SQL、报表和 Java 扩展中的列名与访问器，同时更新前后端。新旧应用不能共享同一升级后的库。多实例启动前按 [Docker 部署指南](../../delivery/ruoyi-docs/DOCKER.md#已有环境更新) 分配不同节点组合。
 
 ### 关系、索引与删除

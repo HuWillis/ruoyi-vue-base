@@ -43,11 +43,11 @@ public class ${sceneEnum.prefixClass}${table.className}ImportExcelVO {
 #if ($codegenHelper.isCollection($column))## 集合字段：设置数据字典时，使用 MultiDictConvert 双向转换
     @ExcelProperty(value = "${column.columnComment}", converter = ${codegenHelper.getExcelConverter($column)}.class)
 #if ("$!column.dictType" != "")
-    @DictFormat("${column.dictType}")
+    @DictFormat(value = "${column.dictType}", includeCode = true)
 #end
 #elseif ("$!column.dictType" != "")
     @ExcelProperty(value = "${column.columnComment}", converter = DictConvert.class)
-    @DictFormat("${column.dictType}")
+    @DictFormat(value = "${column.dictType}", includeCode = true)
 #else
     @ExcelProperty("${column.columnComment}")
 #end

@@ -14,7 +14,7 @@ export interface ${subSimpleClassName} {
       #if ($codegenHelper.isCollection($column))## 集合字段
           ${column.javaField}#if($column.updateOperation && !$column.primaryKey && !$column.nullable)?#end: ${codegenHelper.getCollectionTsType($column)}; // ${column.columnComment}
       #elseif(${column.javaType.toLowerCase()} == "long" || ${column.javaType.toLowerCase()} == "integer" || ${column.javaType.toLowerCase()} == "short" || ${column.javaType.toLowerCase()} == "double" || ${column.javaType.toLowerCase()} == "bigdecimal")
-          ${column.javaField}#if($column.updateOperation && !$column.primaryKey && !$column.nullable)?#end: #if($column.primaryKey || ($column.javaType == "Long" && $column.javaField.endsWith("Id")))${idType}#{else}number#end; // ${column.columnComment}
+          ${column.javaField}#if($column.updateOperation && !$column.primaryKey && !$column.nullable)?#end: #if($codegenHelper.isLongDictScalar($column))number | string#elseif($column.primaryKey || ($column.javaType == "Long" && $column.javaField.endsWith("Id")))${idType}#{else}number#end; // ${column.columnComment}
       #elseif(${column.javaType.toLowerCase()} == "date" || ${column.javaType.toLowerCase()} == "localdate" || ${column.javaType.toLowerCase()} == "localdatetime")
           ${column.javaField}#if($column.updateOperation && !$column.primaryKey && !$column.nullable)?#end: string | Dayjs; // ${column.columnComment}
       #else
@@ -32,7 +32,7 @@ export interface ${simpleClassName} {
       #if ($codegenHelper.isCollection($column))## 集合字段
           ${column.javaField}#if($column.updateOperation && !$column.primaryKey && !$column.nullable)?#end: ${codegenHelper.getCollectionTsType($column)}; // ${column.columnComment}
       #elseif(${column.javaType.toLowerCase()} == "long" || ${column.javaType.toLowerCase()} == "integer" || ${column.javaType.toLowerCase()} == "short" || ${column.javaType.toLowerCase()} == "double" || ${column.javaType.toLowerCase()} == "bigdecimal")
-          ${column.javaField}#if($column.updateOperation && !$column.primaryKey && !$column.nullable)?#end: #if($column.primaryKey || ($column.javaType == "Long" && $column.javaField.endsWith("Id")))${idType}#{else}number#end; // ${column.columnComment}
+          ${column.javaField}#if($column.updateOperation && !$column.primaryKey && !$column.nullable)?#end: #if($codegenHelper.isLongDictScalar($column))number | string#elseif($column.primaryKey || ($column.javaType == "Long" && $column.javaField.endsWith("Id")))${idType}#{else}number#end; // ${column.columnComment}
       #elseif(${column.javaType.toLowerCase()} == "date" || ${column.javaType.toLowerCase()} == "localdate" || ${column.javaType.toLowerCase()} == "localdatetime")
           ${column.javaField}#if($column.updateOperation && !$column.primaryKey && !$column.nullable)?#end: string | Dayjs; // ${column.columnComment}
       #else

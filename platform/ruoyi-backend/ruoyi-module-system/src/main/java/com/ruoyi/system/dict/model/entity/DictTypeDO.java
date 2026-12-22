@@ -47,6 +47,14 @@ public class DictTypeDO extends TenantBaseDO {
      * @since 1.0.0
      */
     private String type;
+
+    /**
+     * 平台标准类型按枚举记录 SYSTEM 或 BUSINESS，动态模板及租户类型为 DYNAMIC。
+     *
+     * @since 1.0.0
+     */
+    private String category;
+
     /**
      * 状态。
      * <p>

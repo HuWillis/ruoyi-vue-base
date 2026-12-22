@@ -1,6 +1,6 @@
 package com.ruoyi.framework.excel.core.convert;
 
-import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.CharUtil;
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.framework.dict.core.DictFrameworkUtils;
 import com.ruoyi.framework.excel.core.annotations.DictFormat;
@@ -21,12 +21,13 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Excel 多值数据字典转换器。
  * <p>
  * 数据库存储值使用半角逗号分隔，例如 {@code 1,2}
- * Excel 展示使用顿号分隔，例如 {@code 男、女}
+ * Excel 使用顿号分隔。组合标签用双引号包裹，标签内双引号写两次。
  * 使用时，需要在字段上同时配置
  * {@code @ExcelProperty(converter = MultiDictConvert.class)} 和 {@link DictFormat}
  *
@@ -48,11 +49,11 @@ public class MultiDictConvert implements Converter<Object> {
      */
     private static final String DB_SEPARATOR = ",";
     /**
-     * 拆分单元格多值内容的正则表达式。
+     * 旧版工作簿支持的多值分隔符。
      *
      * @since 1.0.0
      */
-    private static final String EXCEL_SEPARATOR_REGEX = "[、,，]";
+    private static final String SEPARATORS = "、,，";
 
     /**
      * {@inheritDoc}
@@ -84,27 +85,25 @@ public class MultiDictConvert implements Converter<Object> {
                                     GlobalConfiguration globalConfiguration) {
         // 空时，返回空值
         Field field = contentProperty.getField();
-        String labels = readCellData.getStringValue();
+        String labels = DictConvert.readLabel(readCellData);
         if (StrUtil.isBlank(labels)) {
             return convertToFieldValue(field, new ArrayList<>());
         }
 
         // 使用字典解析
-        String type = getType(contentProperty);
-        String[] labelArray = labels.split(EXCEL_SEPARATOR_REGEX);
-        List<String> values = new ArrayList<>(labelArray.length);
-        for (String item : labelArray) {
-            String label = item.trim();
-            if (StrUtil.isBlank(label)) {
-                continue;
-            }
-            String value = DictFrameworkUtils.parseDictDataValue(type, label);
+        DictFormat format = contentProperty.getField().getAnnotation(DictFormat.class);
+        String type = format.value();
+        List<String> values = new ArrayList<>();
+        for (String label : splitLabels(type, StrUtil.trim(labels))) {
+            String value = DictConvert.parseValue(format, label);
             if (value == null) {
                 throw new IllegalArgumentException("字典 " + type + " 的标签不存在、已停用或不唯一：" + label);
             }
             values.add(value);
         }
-        // 将 String 的 value 转换成对应的属性
+        if (field.getType() == String.class) {
+            checkStringCodes(type, String.join(DB_SEPARATOR, values));
+        }
         return convertToFieldValue(field, values);
     }
 
@@ -122,15 +121,108 @@ public class MultiDictConvert implements Converter<Object> {
         }
 
         // 使用字典格式化
-        String type = getType(contentProperty);
+        DictFormat format = contentProperty.getField().getAnnotation(DictFormat.class);
+        String type = format.value();
+        if (object instanceof String) {
+            checkStringCodes(type, (String) object);
+        }
         List<String> values = convertToStringList(object);
         List<String> labels = new ArrayList<>(values.size());
         for (String value : values) {
-            String label = DictFrameworkUtils.parseDictDataLabel(type, value);
-            labels.add(label != null ? label : value);
+            labels.add(DictConvert.formatLabel(format, value));
         }
-        // 生成 Excel 小表格
-        return new WriteCellData<>(String.join(EXCEL_SEPARATOR, labels));
+        String text = String.join(EXCEL_SEPARATOR, labels);
+        if (labels.stream().anyMatch(MultiDictConvert::needsQuotes)
+                || (labels.size() > 1 && DictFrameworkUtils.containsCompoundLabel(type, text))) {
+            text = labels.stream().map(label -> "\"" + label.replace("\"", "\"\"") + "\"")
+                    .collect(Collectors.joining(EXCEL_SEPARATOR));
+        }
+        return new WriteCellData<>(text);
+    }
+
+    /** 数组和集合保留原有边界，只有逗号拼接的字符串可能丢失编码含义。 */
+    private static void checkStringCodes(String type, String codes) {
+        if (DictFrameworkUtils.containsCompoundCode(type, codes)) {
+            throw new IllegalArgumentException("字典 " + type + " 的多选编码存在歧义，请使用数组或集合");
+        }
+    }
+
+    /** 引号与分隔符须转义，其余标签保持原有可读格式。 */
+    private static boolean needsQuotes(String label) {
+        return label.indexOf('"') >= 0 || label.chars().anyMatch(ch -> SEPARATORS.indexOf(ch) >= 0);
+    }
+
+    /** 按带引号字段和普通字段分段读取。原始多选文本有两种解释时要求显式加引号。 */
+    private static List<String> splitLabels(String type, String text) {
+        if (text.indexOf('"') >= 0 && DictFrameworkUtils.hasLabel(type, text)) {
+            throw new IllegalArgumentException("多选文本与已有组合标签冲突，请核对标签和引号");
+        }
+        List<String> labels = new ArrayList<>();
+        int offset = 0;
+        while (offset < text.length()) {
+            int start = offset;
+            if (text.charAt(start) == '"') {
+                offset = readQuoted(type, text, start, labels);
+            } else {
+                int quote = text.indexOf('"', start);
+                offset = quote < 0 ? text.length() : quote;
+                String plain = StrUtil.trim(text.substring(start, offset));
+                if (quote >= 0) {
+                    if (plain.isEmpty() || SEPARATORS.indexOf(plain.charAt(plain.length() - 1)) < 0) {
+                        throw new IllegalArgumentException("多选标签的引号位置不正确");
+                    }
+                    plain = plain.substring(0, plain.length() - 1);
+                }
+                if (needsQuotes(plain) && DictFrameworkUtils.containsCompoundLabel(type, plain)) {
+                    throw new IllegalArgumentException("多选标签存在歧义，请分别用双引号包裹");
+                }
+                for (String label : plain.split("[" + SEPARATORS + "]", -1)) {
+                    if (StrUtil.isBlank(label)) {
+                        throw new IllegalArgumentException("多选标签不能为空");
+                    }
+                    labels.add(StrUtil.trim(label));
+                }
+            }
+        }
+        return labels;
+    }
+
+    /** 成对双引号表示标签内的一个引号，结束引号后仅允许空白、分隔符或单元格结束。 */
+    private static int readQuoted(String type, String text, int start, List<String> labels) {
+        StringBuilder label = new StringBuilder();
+        for (int i = start + 1; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (ch != '"') {
+                label.append(ch);
+            } else if (i + 1 < text.length() && text.charAt(i + 1) == '"') {
+                label.append('"');
+                i++;
+            } else {
+                int next = i + 1;
+                while (next < text.length() && CharUtil.isBlankChar(text.charAt(next))) {
+                    next++;
+                }
+                if (StrUtil.isBlank(label) || (next < text.length() && SEPARATORS.indexOf(text.charAt(next)) < 0)) {
+                    throw new IllegalArgumentException("多选标签为空或缺少分隔符");
+                }
+                if (DictFrameworkUtils.hasLabel(type, text.substring(start, i + 1))) {
+                    throw new IllegalArgumentException("双引号与已有标签冲突，请重新下载导入模板");
+                }
+                labels.add(label.toString());
+                if (next == text.length()) {
+                    return next;
+                }
+                next++;
+                while (next < text.length() && CharUtil.isBlankChar(text.charAt(next))) {
+                    next++;
+                }
+                if (next == text.length()) {
+                    throw new IllegalArgumentException("多选标签不能为空");
+                }
+                return next;
+            }
+        }
+        throw new IllegalArgumentException("多选标签缺少结束引号");
     }
 
     /**
@@ -152,7 +244,7 @@ public class MultiDictConvert implements Converter<Object> {
         if (Collection.class.isAssignableFrom(fieldClazz)) {
             return convertToCollection(field, values);
         }
-        return Convert.convert(fieldClazz, String.join(DB_SEPARATOR, values));
+        return values.isEmpty() ? null : DictConvert.convertCode(fieldClazz, String.join(DB_SEPARATOR, values));
     }
 
     /**
@@ -166,7 +258,7 @@ public class MultiDictConvert implements Converter<Object> {
     private static Object convertToArray(Class<?> componentType, List<String> values) {
         Object array = Array.newInstance(componentType, values.size());
         for (int i = 0; i < values.size(); i++) {
-            Array.set(array, i, Convert.convert(componentType, values.get(i)));
+            Array.set(array, i, DictConvert.convertCode(componentType, values.get(i)));
         }
         return array;
     }
@@ -183,7 +275,7 @@ public class MultiDictConvert implements Converter<Object> {
         Class<?> elementClazz = getCollectionElementClazz(field);
         Collection<Object> result = createCollection(field.getType());
         for (String value : values) {
-            result.add(Convert.convert(elementClazz, value));
+            result.add(DictConvert.convertCode(elementClazz, value));
         }
         return result;
     }
@@ -274,22 +366,11 @@ public class MultiDictConvert implements Converter<Object> {
         if (value == null) {
             return;
         }
-        String str = String.valueOf(value).trim();
+        // 编码可能来自旧库，首尾空白属于键的一部分。只在解析标签时去除空白。
+        String str = String.valueOf(value);
         if (StrUtil.isBlank(str)) {
             return;
         }
         values.add(str);
     }
-
-    /**
-     * 读取当前对象的类型标识。
-     *
-     * @param contentProperty 内容属性
-     * @return 当前对象的类型标识
-     * @since 1.0.0
-     */
-    private static String getType(ExcelContentProperty contentProperty) {
-        return contentProperty.getField().getAnnotation(DictFormat.class).value();
-    }
-
 }

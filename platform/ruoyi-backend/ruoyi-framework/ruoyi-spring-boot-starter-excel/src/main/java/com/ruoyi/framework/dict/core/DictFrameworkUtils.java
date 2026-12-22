@@ -1,5 +1,8 @@
 package com.ruoyi.framework.dict.core;
 
+import cn.hutool.core.util.CharUtil;
+import cn.hutool.core.util.StrUtil;
+import com.google.common.base.Suppliers;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.ruoyi.common.enums.CommonStatusEnum;
@@ -13,7 +16,10 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * 字典工具类。
@@ -59,8 +65,33 @@ public class DictFrameworkUtils {
      *
      * @since 1.0.0
      */
-    private static final Cache<DictKey, DictIndex> GET_DICT_DATA_CACHE = CacheBuilder.newBuilder()
+    private static final Cache<DictKey, Supplier<DictIndex>> GET_DICT_DATA_CACHE = CacheBuilder.newBuilder()
             .maximumSize(2048).expireAfterWrite(Duration.ofMinutes(1)).build();
+
+    /** Fesod 在读取线程同步转换单元格，每个文件独立建立索引。 */
+    private static final ThreadLocal<Map<DictKey, DictIndex>> IMPORT_INDEXES = new ThreadLocal<>();
+
+    /**
+     * 在文件解析期间按租户和类型读取一次最新字典。解析结束或抛错时恢复外层读取上下文。
+     *
+     * @param reader 当前文件的同步解析操作
+     * @param <T> 解析结果类型
+     * @return 文件解析结果
+     * @since 1.0.0
+     */
+    public static <T> T withImportSnapshot(Supplier<T> reader) {
+        Map<DictKey, DictIndex> previous = IMPORT_INDEXES.get();
+        IMPORT_INDEXES.set(new LinkedHashMap<>());
+        try {
+            return reader.get();
+        } finally {
+            if (previous == null) {
+                IMPORT_INDEXES.remove();
+            } else {
+                IMPORT_INDEXES.set(previous);
+            }
+        }
+    }
 
     /**
      * 在当前租户范围内读取字典项。
@@ -72,10 +103,20 @@ public class DictFrameworkUtils {
     @SneakyThrows
     private static DictIndex getDictData(String type) {
         Long tenantId = dictDataApi.getDictTenantId();
-        if (tenantId == null) {
+        Map<DictKey, DictIndex> indexes = IMPORT_INDEXES.get();
+        if (indexes != null && tenantId != null) {
+            return indexes.computeIfAbsent(new DictKey(tenantId, type),
+                    key -> new DictIndex(dictDataApi.getDictDataList(type)));
+        }
+        // 旧动态编码可能包含空格或大小写差异，按原值查询，不与规范键共享索引。
+        if (tenantId == null || type == null || !type.equals(type.trim().toLowerCase(Locale.ROOT))) {
             return new DictIndex(dictDataApi.getDictDataList(type));
         }
-        return GET_DICT_DATA_CACHE.get(new DictKey(tenantId, type), () -> new DictIndex(dictDataApi.getDictDataList(type)));
+        DictKey key = new DictKey(tenantId, type);
+        // 先缓存每个键独立的加载器，再同步读库。失效会移除整个加载器，旧请求只能填充自己的实例。
+        Supplier<DictIndex> loader = GET_DICT_DATA_CACHE.get(key,
+                () -> Suppliers.memoize(() -> new DictIndex(dictDataApi.getDictDataList(type))));
+        return loader.get();
     }
 
     /**
@@ -97,6 +138,19 @@ public class DictFrameworkUtils {
      */
     public static void clearCache() {
         GET_DICT_DATA_CACHE.invalidateAll();
+    }
+
+    /**
+     * 仅失效当前租户对应的字典。无租户上下文时查询不使用进程缓存。
+     *
+     * @param type 变更的字典类型
+     * @since 1.0.0
+     */
+    public static void invalidate(String type) {
+        Long tenantId = dictDataApi == null ? null : dictDataApi.getDictTenantId();
+        if (tenantId != null) {
+            GET_DICT_DATA_CACHE.invalidate(new DictKey(tenantId, type.trim().toLowerCase(Locale.ROOT)));
+        }
     }
 
     /**
@@ -137,7 +191,9 @@ public class DictFrameworkUtils {
      */
     @SneakyThrows
     public static List<String> getDictDataLabelList(String dictType) {
-        return new ArrayList<>(getDictData(dictType).values.keySet());
+        return getDictData(dictType).values.entrySet().stream()
+                .filter(entry -> entry.getValue() != null)
+                .map(Map.Entry::getKey).collect(Collectors.toList());
     }
 
     /**
@@ -150,7 +206,73 @@ public class DictFrameworkUtils {
      */
     @SneakyThrows
     public static String parseDictDataValue(String dictType, String label) {
-        return label == null ? null : getDictData(dictType).values.get(label.trim());
+        return StrUtil.isBlank(label) ? null : getDictData(dictType).values.get(StrUtil.trim(label));
+    }
+
+    /**
+     * 判断文本是否已被标签占用，包括停用和重名项，供导入时识别旧格式歧义。
+     *
+     * @param dictType 字典类型
+     * @param label 原始文本
+     * @return 是否已登记
+     * @since 1.0.0
+     */
+    public static boolean hasLabel(String dictType, String label) {
+        return getDictData(dictType).values.containsKey(StrUtil.trim(label));
+    }
+
+    /**
+     * 识别旧表格中可能被误拆的组合标签，包含历史值以避免把停用项解释成其他可选值。
+     *
+     * @param type 字典类型
+     * @param text 未加引号的多选文本
+     * @return 是否存在与标签边界重合的组合标签
+     * @since 1.0.0
+     */
+    public static boolean containsCompoundLabel(String type, String text) {
+        for (String label : getDictData(type).compoundLabels) {
+            for (int i = text.indexOf(label); i >= 0; i = text.indexOf(label, i + 1)) {
+                int end = i + label.length();
+                // 与逐项去空白的规则一致，避免“华北、 华东、华南”被当作三个独立选项。
+                int left = i - 1;
+                while (left >= 0 && CharUtil.isBlankChar(text.charAt(left))) {
+                    left--;
+                }
+                while (end < text.length() && CharUtil.isBlankChar(text.charAt(end))) {
+                    end++;
+                }
+                if ((left < 0 || isSeparator(text.charAt(left)))
+                        && (end == text.length() || isSeparator(text.charAt(end)))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 检查逗号拼接的多选值是否也能解释为一个旧编码，包含停用项。
+     *
+     * @param type 字典类型
+     * @param codes 以英文逗号分隔的编码
+     * @return 至少一个旧编码与一段连续的多选值相同
+     * @since 1.0.0
+     */
+    public static boolean containsCompoundCode(String type, String codes) {
+        if (!codes.contains(",")) {
+            return false;
+        }
+        for (String code : getDictData(type).compoundCodes) {
+            if (("," + codes + ",").contains("," + code + ",")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 多值表格兼容中文顿号及中英文逗号。 */
+    private static boolean isSeparator(char ch) {
+        return ch == '、' || ch == ',' || ch == '，';
     }
 
     /**
@@ -176,20 +298,35 @@ public class DictFrameworkUtils {
         private final Map<String, String> labels = new LinkedHashMap<>();
         /** 标签重复时存入 null，禁止按排序碰巧选中第一项。 */
         private final Map<String, String> values = new LinkedHashMap<>();
+        /** 仅索引含分隔符的标签，普通字典无需逐项检查。 */
+        private final List<String> compoundLabels = new ArrayList<>();
+        /** 旧库允许逗号充当键值的一部分，不能按普通字符串多选拆分。 */
+        private final List<String> compoundCodes = new ArrayList<>();
         /** 校验使用编码，重名不影响编码有效性。 */
         private final List<String> enabled = new ArrayList<>();
 
         /** 保留服务端已经排好的选项顺序。 */
         private DictIndex(List<DictDataRespDTO> rows) {
             for (DictDataRespDTO row : rows) {
-                labels.put(row.getValue(), row.getLabel());
-                if (!CommonStatusEnum.isDisable(row.getStatus())) {
-                    enabled.add(row.getValue());
-                    String label = row.getLabel().trim();
-                    values.put(label, values.containsKey(label) ? null : row.getValue());
+                if (row.getValue().contains(",")) {
+                    compoundCodes.add(row.getValue());
                 }
+                // 旧 SPI 仅返回可选项，未提供 status 时沿用原有语义。
+                boolean selectable = !CommonStatusEnum.isDisable(row.getStatus());
+                if (selectable) {
+                    enabled.add(row.getValue());
+                }
+                if (StrUtil.isBlank(row.getLabel())) {
+                    continue;
+                }
+                labels.put(row.getValue(), row.getLabel());
+                String label = StrUtil.trim(row.getLabel());
+                if (label.chars().anyMatch(ch -> isSeparator((char) ch))) {
+                    compoundLabels.add(label);
+                }
+                // 停用标签也占用反查键，避免导出后原样导入却变成另一个编码。
+                values.put(label, selectable && !values.containsKey(label) ? row.getValue() : null);
             }
-            values.values().removeIf(java.util.Objects::isNull);
         }
     }
 

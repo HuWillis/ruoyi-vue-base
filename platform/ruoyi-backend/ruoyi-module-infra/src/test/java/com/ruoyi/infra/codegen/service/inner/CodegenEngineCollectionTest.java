@@ -27,6 +27,7 @@ import com.baomidou.mybatisplus.core.toolkit.GlobalConfigUtils;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import org.apache.fesod.sheet.FesodSheet;
@@ -324,7 +325,8 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 assertTrue(form.contains("tags: [{ required: true, type: 'array', message: '标签不能为空', trigger: 'change' }]"));
                 assertTrue(form.contains("formData.value.tags = formData.value.tags ?? []"));
                 assertTrue(form.contains("formData.value.refIds = (formData.value.refIds ?? []).map(String)"));
-                assertTrue(form.contains("getStrDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"));
+                assertTrue(form.contains("getStrDictOptions('system_user_sex')"));
+                assertTrue(form.contains("getLongDictOptions('system_user_sex')"));
                 break;
             }
             case VUE3_VBEN5_ANTD_SCHEMA:
@@ -476,8 +478,11 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
             Class<?> doClass = classLoader.loadClass(findClassName(sources, "/InfraCodegenCollectionDO.java"));
             Class<?> mapperClass = classLoader.loadClass(findClassName(sources, "/InfraCodegenCollectionMapper.java"));
             Class<?> pageReqVOClass = classLoader.loadClass(findClassName(sources, "/InfraCodegenCollectionPageReqVO.java"));
+            Class<?> saveClass = voType == CodegenVOTypeEnum.VO
+                    ? classLoader.loadClass(findClassName(sources, "/InfraCodegenCollectionSaveReqVO.java")) : doClass;
+            assertSaveReqVOJson(saveClass);
             if (voType == CodegenVOTypeEnum.VO) {
-                assertSaveReqVOJson(classLoader.loadClass(findClassName(sources, "/InfraCodegenCollectionSaveReqVO.java")));
+                assertNotNull(saveClass.getDeclaredField("tags").getAnnotation(jakarta.validation.constraints.NotEmpty.class));
             }
             // 断言：数据库的保存、读取、查询、更新
             DataSource dataSource = createDataSource(voType.name().toLowerCase(), h2Sql);
@@ -558,12 +563,18 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
      */
     private static void assertSaveReqVOJson(Class<?> saveReqVOClass) throws Exception {
         Object reqVO = JsonUtils.parseObject("{\"name\":\"a\",\"tags\":[\"1\"],\"levels\":[1,2],\"refIds\":[\""
-                + BIG_LONG + "\",3]}", saveReqVOClass);
+                + BIG_LONG + "\",3],\"region\":\"" + BIG_LONG + "\"}", saveReqVOClass);
         assertNotNull(reqVO);
         assertEquals(Collections.singletonList("1"), get(reqVO, "tags"));
         assertEquals(ImmutableList.of(1, 2), get(reqVO, "levels"));
         assertEquals(ImmutableList.of(BIG_LONG, 3L), get(reqVO, "refIds"));
-        assertNotNull(saveReqVOClass.getDeclaredField("tags").getAnnotation(jakarta.validation.constraints.NotEmpty.class));
+        assertEquals(BIG_LONG, get(reqVO, "region"));
+        for (String input : Arrays.asList("\"001\"", "\"-0\"", "1.5", "\"9223372036854775808\"")) {
+            assertThrows(JsonProcessingException.class, () -> JsonUtils.getObjectMapper()
+                    .readValue("{\"refIds\":[" + input + "]}", saveReqVOClass), input);
+            assertThrows(JsonProcessingException.class, () -> JsonUtils.getObjectMapper()
+                    .readValue("{\"region\":" + input + "}", saveReqVOClass), input);
+        }
     }
 
     /**
@@ -585,7 +596,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         set(row, "levels", Collections.singletonList(2));
         set(row, "refIds", ImmutableList.of(1L, BIG_LONG));
         byte[] excel = writeExcel(importExcelVOClass, Collections.singletonList(row));
-        assertEquals("男、女", readExcelRows(excel).get(0).get("标签"));
+        assertEquals("【编码=1】男、【编码=2】女", readExcelRows(excel).get(0).get("标签"));
         List<?> list = ExcelUtils.read(new MockMultipartFile("file", "import.xlsx", null, excel), importExcelVOClass);
         assertEquals(1, list.size());
         assertEquals(ImmutableList.of("1", "2"), get(list.get(0), "tags"));
@@ -650,6 +661,8 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         columns.add(buildScalarColumn("name", "name", "String", "input", "名字")
                 .setNullable(false).setCreateOperation(true).setUpdateOperation(true)
                 .setListOperation(true).setListOperationCondition("LIKE").setListOperationResult(true));
+        columns.add(buildScalarColumn("region", "region", "Long", "select", "区域").setDictType("regions")
+                .setCreateOperation(true).setUpdateOperation(true));
         columns.addAll(buildCollectionColumns(Collections.emptyList()));
         // BaseDO 的字段：不会生成到 DO 中，但需要生成到 H2 建表语句中
         columns.add(buildScalarColumn("creator", "creator", "String", "input", "创建者"));

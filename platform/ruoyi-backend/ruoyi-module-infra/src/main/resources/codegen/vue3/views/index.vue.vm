@@ -10,16 +10,15 @@
     >
     #foreach($column in $columns)
         #if ($column.listOperation)
-            #set ($dictType = $column.dictType)
             #set ($javaField = $column.javaField)
             #set ($javaType = $column.javaType)
             #set ($AttrName = $column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
             #set ($comment = $column.columnComment)
             #set ($dictMethod = "getDictOptions")## 计算使用哪个 dict 字典方法
-            #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
-                #set ($dictMethod = "getStrDictOptions")
-            #elseif ($javaType == "Integer" || $javaType == "Long" || $javaType == "Byte" || $javaType == "Short")
+            #if ($javaType == "Integer" || $javaType == "Byte" || $javaType == "Short")
                 #set ($dictMethod = "getIntDictOptions")
+            #elseif ($javaType == "Long")
+                #set ($dictMethod = "getLongDictOptions")
             #elseif ($javaType == "String")
                 #set ($dictMethod = "getStrDictOptions")
             #elseif ($javaType == "Boolean")
@@ -43,9 +42,9 @@
           clearable
           class="!w-240px"
         >
-                #if ("" != $dictType)## 设置了 dictType 数据字典的情况
+                #if ($column.dictType && "" != $column.dictType)## 设置了 dictType 数据字典的情况
           <el-option
-            v-for="dict in $dictMethod(DICT_TYPE.$dictType.toUpperCase())"
+            v-for="dict in $dictMethod('$codegenHelper.vueDictType($column.dictType)')"
             :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
             :label="dict.label"
             :value="dict.value"
@@ -197,7 +196,6 @@
 #end
       #foreach($column in $columns)
       #if ($column.listOperationResult)
-        #set ($dictType=$column.dictType)
         #set ($javaField = $column.javaField)
         #set ($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
         #set ($comment=$column.columnComment)
@@ -212,7 +210,7 @@
         #elseif($column.dictType && "" != $column.dictType)## 数据字典
       <el-table-column label="${comment}" align="center" prop="${javaField}">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.$dictType.toUpperCase()" :value="scope.row.${column.javaField}" />
+          <dict-tag :type="'$codegenHelper.vueDictType($column.dictType)'" :value="scope.row.${column.javaField}" />
         </template>
       </el-table-column>
         #else
@@ -277,7 +275,7 @@
 </template>
 
 <script setup lang="ts">
-import { getIntDictOptions, getStrDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
+import { getDictOptions, getIntDictOptions, getStrDictOptions, getLongDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { isEmpty } from '@/utils/is'
 import { dateFormatter } from '@/utils/formatTime'
 #if ($importEnable)

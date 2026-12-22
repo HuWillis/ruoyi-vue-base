@@ -22,15 +22,12 @@
         </el-radio-group>
       </el-form-item>
       <el-form-item label="用户类型" prop="userType">
-        <el-radio-group v-model="formData.userType">
-          <el-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.USER_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
+        <DictSelect
+          v-model="formData.userType"
+          :dict-type="DICT_TYPE.USER_TYPE"
+          value-type="int"
+          select-type="radio"
+        />
       </el-form-item>
       <el-form-item label="客户端编号" prop="clientId">
         <el-input v-model="formData.clientId" placeholder="请输入客户端编号,对应各平台的appKey" />
@@ -70,6 +67,7 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import DictSelect from '@/components/DictSelect/index.vue'
 import * as SocialClientApi from '@/api/system/social/client'
 
 const { t } = useI18n() // 国际化

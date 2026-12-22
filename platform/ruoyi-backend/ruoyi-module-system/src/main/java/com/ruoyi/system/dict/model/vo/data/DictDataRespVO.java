@@ -112,4 +112,8 @@ public class DictDataRespVO {
     @Schema(description = "是否为已登记的标准项")
     private Boolean standard;
 
+    /** 未定制的标准项也有版本，动态项和未登记的历史编码为空。 */
+    @Schema(description = "标准项的展示版本，保存和恢复默认时原样传回")
+    private String displayVersion;
+
 }

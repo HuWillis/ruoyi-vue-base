@@ -1,6 +1,7 @@
 package com.ruoyi.system.dict.service;
 
 import com.ruoyi.common.enums.CommonStatusEnum;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.collection.ArrayUtils;
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
@@ -13,7 +14,9 @@ import com.ruoyi.system.dict.model.vo.type.DictTypeSaveReqVO;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -134,7 +137,7 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
     public void testCreateDictType_success() {
         DictTypeSaveReqVO reqVO = randomPojo(DictTypeSaveReqVO.class,
                 o -> o.setStatus(randomEle(CommonStatusEnum.values()).getStatus()))
-                .setId(null); // 避免 id 被赋值
+                .setType("custom_type").setId(null);
 
         Long dictTypeId = dictTypeService.createDictType(reqVO);
         assertNotNull(dictTypeId);
@@ -351,4 +354,78 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
                 DICT_CODE_READ_ONLY);
     }
 
+    /**
+     * 后一类型有子项时回滚前一类型的删除，清空后重复编号只删除一次。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testBatchDeleteAtomic() {
+        DictTypeDO first = randomDictTypeDO(o -> o.setDictTypeId(101L));
+        DictTypeDO second = randomDictTypeDO(o -> o.setDictTypeId(102L));
+        dictTypeMapper.insert(first);
+        dictTypeMapper.insert(second);
+        DictDataDO child = new DictDataDO().setDictType(second.getType()).setLabel("选项").setValue("1").setSort(1);
+        dictDataMapper.insert(child);
+        List<Long> ids = Arrays.asList(102L, 101L, 101L);
+        assertServiceException(() -> dictTypeService.deleteDictTypeList(ids), DICT_TYPE_HAS_CHILDREN);
+        assertNotNull(dictTypeMapper.selectById(101L));
+        assertNotNull(dictTypeMapper.selectById(102L));
+
+        dictDataMapper.deleteById(child.getDictDataId());
+        dictTypeService.deleteDictTypeList(ids);
+        assertNull(dictTypeMapper.selectById(101L));
+        assertNull(dictTypeMapper.selectById(102L));
+    }
+
+    /**
+     * 按类型定位的锁只返回仍存在的记录，不能锁到已删除的历史版本。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    @Transactional
+    public void testLockDynamicType() {
+        DictTypeDO row = randomDictTypeDO();
+        dictTypeMapper.insert(row);
+        assertEquals(row.getDictTypeId(), dictTypeService.lockDynamicType(row.getType()).getDictTypeId());
+        dictTypeService.deleteDictType(row.getDictTypeId());
+        assertNull(dictTypeService.lockDynamicType(row.getType()));
+    }
+
+    /**
+     * 新增时约束编码，已有非规范编码仍可按原值维护名称。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void validateNewTypeOnly() {
+        DictTypeSaveReqVO request = new DictTypeSaveReqVO().setName("配送区域").setStatus(0);
+        for (String type : Arrays.asList(" area", "Area", "area/a", "area#x", "9area")) {
+            assertEquals(400, assertThrows(ServiceException.class,
+                    () -> dictTypeService.createDictType(request.setType(type))).getCode().intValue());
+        }
+        DictTypeDO legacy = randomDictTypeDO(o -> o.setType("area/a"));
+        dictTypeMapper.insert(legacy);
+        dictTypeService.updateDictType(request.setId(legacy.getDictTypeId()).setType(legacy.getType()));
+        assertEquals("配送区域", dictTypeMapper.selectById(legacy.getDictTypeId()).getName());
+    }
+
+    /** 动态类型不能使用枚举已占用的名称，创建与修改共用此校验。 */
+    @Test
+    void rejectStandardName() {
+        assertServiceException(() -> dictTypeService.validateDictTypeNameUnique(null, "角色类型"), DICT_TYPE_NAME_DUPLICATE);
+        assertServiceException(() -> dictTypeService.validateDictTypeNameUnique(5L, " 角色类型 "), DICT_TYPE_NAME_DUPLICATE);
+    }
+
+
+    /** Unicode 换行符也属于数据库会去除的边界空白，不能让同名类型先保存后冲突。 */
+    @Test
+    void normalizeUnicodeWhitespaceBeforeWrite() {
+        DictTypeSaveReqVO request = new DictTypeSaveReqVO().setType("custom_area").setStatus(0)
+                .setName("\u0085角色类型");
+        assertServiceException(() -> dictTypeService.createDictType(request), DICT_TYPE_NAME_DUPLICATE);
+        Long id = dictTypeService.createDictType(request.setName("\u0085配送区域　"));
+        assertEquals("配送区域", dictTypeMapper.selectById(id).getName());
+    }
 }

@@ -3,16 +3,11 @@ import * as ProcessInstanceApi from '@/api/bpm/processInstance'
 import * as AreaApi from '@/api/system/area'
 import * as DeptApi from '@/api/system/dept'
 import * as UserApi from '@/api/system/user'
+import { useDictStore } from '@/store/modules/dict'
+import { getTenantContext } from '@/utils/auth'
 import { useUserStore } from '@/store/modules/user'
 import { formatDate } from '@/utils/formatTime'
-import {
-  DICT_TYPE,
-  getBoolDictOptions,
-  getDictLabel,
-  getDictOptions,
-  getIntDictOptions,
-  getStrDictOptions
-} from '@/utils/dict'
+import { DICT_TYPE, getDictLabel, getDictOptions } from '@/utils/dict'
 import { decodeFields } from '@/utils/formCreate'
 import { collectFieldRules, isSubForm, parseSubFormFields } from '@/components/FormCreate/src/utils'
 import { getApiSelectOptions } from '@/components/FormCreate/src/components/useApiSelect'
@@ -180,6 +175,8 @@ interface PrintLookupMaps {
 }
 
 const userStore = useUserStore()
+const dictStore = useDictStore()
+const message = useMessage()
 
 const visible = ref(false)
 /**
@@ -202,6 +199,27 @@ const printDataMap = ref<Record<string, string>>({})
 const fieldsPermission = ref<Record<string, string>>()
 const BusinessFormComponent = shallowRef<any>()
 
+// 关闭旧预览并作废在途请求，即使快速切回原租户也不能复用旧打印内容。
+let printSession = 0
+const clearPreview = () => {
+  visible.value = false
+  printData.value = undefined
+  printDataMap.value = {}
+  formFields.value = []
+  fieldsPermission.value = undefined
+  BusinessFormComponent.value = undefined
+}
+
+watch(
+  () => dictStore.scope,
+  (_, previous) => {
+    if (!previous) return
+    ++printSession
+    clearPreview()
+  },
+  { flush: 'sync' }
+)
+
 /**
  * 打开当前面板并准备展示数据。
  *
@@ -210,10 +228,16 @@ const BusinessFormComponent = shallowRef<any>()
  * @since 1.0.0
  */
 const open = async (id: string, formFieldsPermission?: Record<string, string>) => {
+  if (loading.value) return
+  const tenantScope = getTenantContext().scope
+  const session = ++printSession
+  const isCurrent = () => session === printSession && tenantScope === getTenantContext().scope
+  clearPreview()
   loading.value = true
   fieldsPermission.value = formFieldsPermission
   try {
     const data = await ProcessInstanceApi.getProcessInstancePrintData(id)
+    if (!isCurrent()) return
     // 打印使用独立副本，避免浏览器打开打印窗口后再发起未认证的图片请求。
     const tasks = await Promise.all(
       (data.tasks ?? []).map(async (item: { signPicUrl?: string }) => {
@@ -222,15 +246,25 @@ const open = async (id: string, formFieldsPermission?: Record<string, string>) =
         return { ...item, signPicUrl, signPicUnavailable: !signPicUrl }
       })
     )
+    // 模板和默认打印页都把标签写入静态内容，不能在字典未到达时先用编码占位。
+    if (!isCurrent()) return
+    const ready = await dictStore.waitForDict()
+    if (!isCurrent()) return
+    if (!ready) {
+      message.error('打印所需的字典加载失败，请重新点击打印')
+      return
+    }
     printData.value = { ...data, tasks }
     printTime.value = formatDate(new Date(), 'YYYY-MM-DD HH:mm')
     initPrintDataMap()
     await parseFormFields()
+    if (!isCurrent()) return
     initBusinessFormComponent()
+    visible.value = true
   } finally {
+    if (!visible.value) clearPreview()
     loading.value = false
   }
-  visible.value = true
 }
 defineExpose({ open })
 
@@ -259,12 +293,7 @@ const parseFormFields = async () => {
   // 布局组件（栅格、卡片等）中的字段，同样需要打印
   const fieldRules = collectFieldRules(formFieldsObj) as FormFieldRule[]
   const processVariables = printData.value.processInstance.formVariables ?? {}
-  // 子表单的子字段，也需要加载用户、部门、地区等名称
-  const lookupMaps = await loadPrintLookupMaps(
-    fieldRules.flatMap((item) =>
-      isSubForm(item) ? [item, ...parseSubFormFields(item).map((field) => field.rule)] : [item]
-    )
-  )
+  const lookupMaps = await loadPrintLookupMaps(fieldRules.flatMap(collectPrintFields))
   const res: FormFieldItem[] = []
 
   for (const item of fieldRules) {
@@ -280,9 +309,7 @@ const parseFormFields = async () => {
     const id = fieldKey
     const name = String(item.title ?? fieldKey)
     const variable = processVariables[fieldKey]
-    const html = isSubForm(item)
-      ? await formatSubFormField(item, variable, lookupMaps)
-      : await formatPrintField(item, variable, lookupMaps)
+    const html = await formatPrintField(item, variable, lookupMaps)
 
     printDataMap.value[fieldKey] = html
     res.push({ id, name, html })
@@ -589,29 +616,6 @@ const mapValueWithLabelMap = (value: unknown, labelMap: Map<string, string>, sep
 }
 
 /**
- * 打印历史流程时包含已停用的选项，避免将历史标签替换成原始编码。
- *
- * @param dictType - 字典类型
- * @param valueType - 值类型
- * @since 1.0.0
- */
-const getTypedDictOptions = (dictType: string, valueType: string) => {
-  switch (valueType) {
-    case 'bool':
-    case 'boolean':
-      return getBoolDictOptions(dictType, true)
-    case 'int':
-    case 'number':
-      return getIntDictOptions(dictType, true)
-    case 'str':
-    case 'string':
-      return getStrDictOptions(dictType, true)
-    default:
-      return getDictOptions(dictType, true)
-  }
-}
-
-/**
  * 加载打印字段所需的值和标签映射。
  *
  * @param formFieldsObj - 表单字段Obj
@@ -698,7 +702,8 @@ const formatPrintField = async (
   rule: FormFieldRule,
   value: unknown,
   lookupMaps: PrintLookupMaps
-) => {
+): Promise<string> => {
+  if (isPrintGroup(rule)) return formatSubFormField(rule, value, lookupMaps)
   const type = String(rule.type ?? '')
 
   switch (type) {
@@ -745,8 +750,8 @@ const formatPrintField = async (
       if (typeof dictType !== 'string' || !dictType) {
         return formatPrimitiveValue(value)
       }
-      const valueType = String(getRuleProp(rule, 'valueType') ?? '')
-      return mapValuesWithOptions(value, getTypedDictOptions(dictType, valueType))
+      // 打印按原始编码匹配，历史表单的字段类型可能已经调整。
+      return mapValuesWithOptions(value, getDictOptions(dictType, true))
     }
     case 'FileUpload':
     case 'UploadFile':
@@ -785,37 +790,40 @@ const formatPrintField = async (
   }
 }
 
-/**
- * 获得子表单可打印的子字段：隐藏的子字段不打印。
- *
- * @param rule - 校验规则
- * @returns 子表单可打印的子字段：隐藏的子字段不打印
- * @since 1.0.0
- */
+// subForm 保存单个对象，group 保存多行或指定列的值，两者都从 props.rule 读取子字段。
+const isPrintGroup = (rule: FormFieldRule) => isSubForm(rule) || rule.type === 'subForm'
+
+const getGroupColumn = (rule: FormFieldRule) =>
+  rule.type === 'group' && typeof rule.props?.field === 'string' ? rule.props.field : ''
+
+/** 子字段读取数据用本级键，递归检查权限时使用完整字段路径。 */
 const getPrintSubFormFields = (rule: FormFieldRule) => {
-  const subFormField = String(rule.field ?? '')
-  return parseSubFormFields(rule).filter(
-    (item) =>
-      getSubFieldPermission(
-        fieldsPermission.value?.[subFormField],
-        fieldsPermission.value?.[getSubFieldPermissionField(subFormField, item.field)]
-      ) !== FieldPermissionType.NONE
-  )
+  const parent = String(rule.field ?? '')
+  const singleColumn = getGroupColumn(rule)
+  const config = rule.type === 'subForm' ? { ...rule, type: 'group' } : rule
+  return parseSubFormFields(config).flatMap((column) => {
+    if (singleColumn && column.field !== singleColumn) return []
+    const path = getSubFieldPermissionField(parent, column.field)
+    const permission = getSubFieldPermission(
+      fieldsPermission.value?.[parent],
+      fieldsPermission.value?.[path]
+    )
+    if (permission === FieldPermissionType.NONE) return []
+    const child = { ...column.rule, field: path }
+    if (isSubFormFieldsHidden(child)) return []
+    return [{ ...column, rule: child }]
+  })
 }
 
-/**
- * 子表单的子字段，是否都已隐藏。
- *
- * @param rule - 校验规则
- * @returns 满足条件时返回 true，否则返回 false
- * @since 1.0.0
- */
-const isSubFormFieldsHidden = (rule: FormFieldRule) => {
-  return (
-    isSubForm(rule) &&
-    parseSubFormFields(rule).length > 0 &&
-    getPrintSubFormFields(rule).length === 0
-  )
+const isSubFormFieldsHidden = (rule: FormFieldRule): boolean =>
+  isPrintGroup(rule) && getPrintSubFormFields(rule).length === 0
+
+/** 只为可见叶子字段加载用户、部门和远程选项。 */
+const collectPrintFields = (rule: FormFieldRule): FormFieldRule[] => {
+  if (fieldsPermission.value?.[String(rule.field ?? '')] === FieldPermissionType.NONE) return []
+  return isPrintGroup(rule)
+    ? getPrintSubFormFields(rule).flatMap((column) => collectPrintFields(column.rule))
+    : [rule]
 }
 
 /**
@@ -833,7 +841,10 @@ const formatSubFormField = async (
   lookupMaps: PrintLookupMaps
 ) => {
   const columns = getPrintSubFormFields(rule)
-  const rows = toValueArray(value).filter(isPrintableRecord)
+  const singleColumn = getGroupColumn(rule)
+  const rows = singleColumn
+    ? toValueArray(value).map((item) => ({ [singleColumn]: item }))
+    : toValueArray(value).filter(isPrintableRecord)
   if (columns.length === 0 || rows.length === 0) {
     return ''
   }
@@ -950,7 +961,7 @@ const printObj = ref({
 
 <template>
   <el-dialog v-loading="loading" v-model="visible" :show-close="false">
-    <div id="printDivTag" style="word-break: break-all">
+    <div v-if="visible && printData" id="printDivTag" style="word-break: break-all">
       <div v-if="printData.printTemplateEnable" v-html="getPrintTemplateHTML()"></div>
       <div v-else>
         <h2 class="text-center">{{ printData.processInstance.name }}</h2>
@@ -972,12 +983,7 @@ const printObj = ref({
               <td class="p-5px w-25%">{{ printData.processInstance.startUser.deptName }}</td>
               <td class="p-5px w-25%">流程状态</td>
               <td class="p-5px w-25%">
-                {{
-                  getDictLabel(
-                    DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-                    printData.processInstance.status
-                  )
-                }}
+                {{ printDataMap.processStatus }}
               </td>
             </tr>
             <tr>

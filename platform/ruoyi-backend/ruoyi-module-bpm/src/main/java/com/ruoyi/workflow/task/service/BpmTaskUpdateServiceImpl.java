@@ -56,6 +56,10 @@ import com.ruoyi.workflow.definition.service.BpmProcessDefinitionService;
 import com.ruoyi.workflow.message.service.BpmMessageService;
 import com.ruoyi.workflow.message.model.dto.BpmMessageSendWhenTaskTimeoutReqDTO;
 import com.ruoyi.system.dept.api.DeptApi;
+import com.ruoyi.system.dict.api.DictDataApi;
+import com.ruoyi.workflow.form.model.entity.BpmFormDO;
+import com.ruoyi.workflow.form.service.BpmFormDictValidator;
+import com.ruoyi.workflow.form.service.BpmFormService;
 import com.ruoyi.system.dept.api.dto.DeptRespDTO;
 import com.ruoyi.system.user.api.AdminUserApi;
 import com.ruoyi.system.user.api.dto.AdminUserRespDTO;
@@ -167,6 +171,12 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
      */
     @Resource
     private BpmProcessDefinitionService bpmProcessDefinitionService;
+    /** 审批与退回修改统一使用当前租户的可选字典项。 */
+    @Resource
+    private DictDataApi dictDataApi;
+    /** 与待办详情读取同一份节点表单定义。 */
+    @Resource
+    private BpmFormService formService;
     /**
      * 流程抄送服务接口。
      *
@@ -286,6 +296,21 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
             return;
         }
 
+        // 只有普通审批会提交变量。写任务状态和评论前先校验，避免推进无效流程。
+        if (CollUtil.isNotEmpty(reqVO.getVariables())) {
+            BpmFormDictValidator.validate(dictDataApi,
+                    bpmProcessDefinitionService.getProcessDefinitionInfo(task.getProcessDefinitionId()),
+                    reqVO.getVariables(), instance.getProcessVariables());
+            if (StrUtil.isNotBlank(task.getFormKey())) {
+                BpmFormDO form = formService.getForm(NumberUtils.parseLong(task.getFormKey()));
+                if (form == null) {
+                    throw exception(FORM_NOT_EXISTS);
+                }
+                // 独立表单的历史值来自本任务，流程中同名变量不能免除首次提交校验。
+                BpmFormDictValidator.validateFields(dictDataApi, form.getFields(),
+                        reqVO.getVariables(), task.getTaskLocalVariables());
+            }
+        }
         // 情况三：审批普通的任务。大多数情况下，都是这样
         // 2.1 更新 task 状态、原因、签字
         updateTaskStatusAndReason(task.getId(), BpmTaskStatusEnum.APPROVE.getStatus(), reqVO.getReason());
@@ -989,6 +1014,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
             }
             validateRevisionSubFormValue(field, fieldRule, value, processVariables.get(field), fieldsPermission);
         });
+        // 先检查退回批次和字段权限，字典校验不能放宽可编辑范围。
+        BpmFormDictValidator.validate(dictDataApi, processDefinitionInfo, variables, processVariables);
     }
 
     /**

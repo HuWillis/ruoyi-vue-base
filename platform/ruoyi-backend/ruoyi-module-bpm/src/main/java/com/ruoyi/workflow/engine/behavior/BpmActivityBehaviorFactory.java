@@ -1,19 +1,21 @@
 package com.ruoyi.workflow.engine.behavior;
 
+import com.ruoyi.system.dict.api.DictDataApi;
+import com.ruoyi.workflow.definition.service.BpmProcessDefinitionService;
 import com.ruoyi.workflow.engine.candidate.BpmTaskCandidateInvoker;
 import lombok.Setter;
 import org.flowable.bpmn.model.Activity;
+import org.flowable.bpmn.model.CallActivity;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.impl.bpmn.behavior.AbstractBpmnActivityBehavior;
+import org.flowable.engine.impl.bpmn.behavior.CallActivityBehavior;
 import org.flowable.engine.impl.bpmn.behavior.ParallelMultiInstanceBehavior;
 import org.flowable.engine.impl.bpmn.behavior.SequentialMultiInstanceBehavior;
 import org.flowable.engine.impl.bpmn.behavior.UserTaskActivityBehavior;
 import org.flowable.engine.impl.bpmn.parser.factory.DefaultActivityBehaviorFactory;
 
 /**
- * 自定义的 ActivityBehaviorFactory 实现类，目的如下：
- * <p>
- * 1. 自定义 {@link #createUserTaskActivityBehavior(UserTask)}：实现自定义的流程任务的 assignee 负责人的分配
+ * 为用户任务、多实例审批和主子流程变量传递装配节点行为。
  *
  * @author HuWillis
  * @since 1.0.0
@@ -27,6 +29,22 @@ public class BpmActivityBehaviorFactory extends DefaultActivityBehaviorFactory {
      * @since 1.0.0
      */
     private BpmTaskCandidateInvoker taskCandidateInvoker;
+
+    /** 查询主子流程各自的发布快照。 */
+    private BpmProcessDefinitionService definitionService;
+
+    /** 按目标租户校验表单中的字典编码。 */
+    private DictDataApi dictDataApi;
+
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
+    @Override
+    public CallActivityBehavior createCallActivityBehavior(CallActivity activity) {
+        return new BpmCallActivityBehavior(activity, definitionService, dictDataApi);
+    }
 
     /**
      * {@inheritDoc}

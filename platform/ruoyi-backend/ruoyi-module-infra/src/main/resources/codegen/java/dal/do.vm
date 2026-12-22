@@ -105,6 +105,13 @@ public class ${table.className}DO extends ${entityBaseName} {
 #end
 #end
 ## 3. 处理字段定义
+#if ($voType == 20)
+#if ($codegenHelper.isLongDictScalar($column))
+    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = ${LongDictDeserializerClassName}.class)
+#elseif ($codegenHelper.isLongCollection($column) && "$!column.dictType" != "")
+    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(contentUsing = ${LongDictDeserializerClassName}.class)
+#end
+#end
 #if ($codegenHelper.isCollection($column))## 集合字段：JSON 数组存储
     @TableField(typeHandler = JacksonTypeHandler.class)
 #end

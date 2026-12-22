@@ -173,6 +173,9 @@ aj:
     req-check-minute-limit: 60
     req-verify-minute-limit: 60
 ruoyi:
+  dict:
+    # App 允许匿名查询的字典类型，多个编码用英文逗号分隔，默认全部要求登录。
+    anonymous-types: ${RUOYI_DICT_ANONYMOUS_TYPES:}
   info:
     version: 1.0.0
     base-package: com.ruoyi

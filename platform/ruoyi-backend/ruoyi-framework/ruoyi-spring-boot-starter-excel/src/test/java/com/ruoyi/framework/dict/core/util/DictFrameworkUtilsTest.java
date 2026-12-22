@@ -10,10 +10,15 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static com.ruoyi.framework.test.core.util.RandomUtils.randomPojo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
@@ -99,4 +104,71 @@ public class DictFrameworkUtilsTest extends BaseMockitoUnitTest {
         assertEquals("申请", DictFrameworkUtils.parseDictDataLabel("state", "1"));
     }
 
+    /**
+     * 租户的标签变更不得清空其他租户或其他字典的索引。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void invalidateOnlyChangedType() {
+        when(dictDataApi.getDictTenantId()).thenReturn(11L);
+        when(dictDataApi.getDictDataList("state")).thenReturn(
+                ListUtil.of(new DictDataRespDTO().setValue("1").setLabel("原标签").setStatus(0)));
+        assertEquals("原标签", DictFrameworkUtils.parseDictDataLabel("state", "1"));
+        when(dictDataApi.getDictTenantId()).thenReturn(22L);
+        assertEquals("原标签", DictFrameworkUtils.parseDictDataLabel("state", "1"));
+        when(dictDataApi.getDictDataList("state")).thenReturn(
+                ListUtil.of(new DictDataRespDTO().setValue("1").setLabel("新标签").setStatus(0)));
+        DictFrameworkUtils.invalidate("other");
+        assertEquals("原标签", DictFrameworkUtils.parseDictDataLabel("state", "1"));
+        DictFrameworkUtils.invalidate("STATE");
+        assertEquals("新标签", DictFrameworkUtils.parseDictDataLabel("state", "1"));
+        when(dictDataApi.getDictTenantId()).thenReturn(11L);
+        assertEquals("原标签", DictFrameworkUtils.parseDictDataLabel("state", "1"));
+    }
+
+    /**
+     * 存量类型可能只有前导空格不同，缓存命中时也须按原始类型取值。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void keepLegacyKeysDistinct() {
+        when(dictDataApi.getDictTenantId()).thenReturn(11L);
+        when(dictDataApi.getDictDataList("price")).thenReturn(
+                ListUtil.of(new DictDataRespDTO().setValue("1").setLabel("普通").setStatus(0)));
+        when(dictDataApi.getDictDataList(" price")).thenReturn(
+                ListUtil.of(new DictDataRespDTO().setValue("1").setLabel("紧急").setStatus(0)));
+        assertEquals("普通", DictFrameworkUtils.parseDictDataLabel("price", "1"));
+        assertEquals("紧急", DictFrameworkUtils.parseDictDataLabel(" price", "1"));
+        assertEquals("普通", DictFrameworkUtils.parseDictDataLabel("price", "1"));
+    }
+
+    /** 提交后失效时，已获取旧标签的首次导出不能再污染下一次导出。 */
+    @Test
+    void invalidateDuringInitialLoad() throws Exception {
+        CountDownLatch read = new CountDownLatch(1);
+        CountDownLatch resume = new CountDownLatch(1);
+        AtomicReference<String> label = new AtomicReference<>("旧标签");
+        when(dictDataApi.getDictTenantId()).thenReturn(11L);
+        when(dictDataApi.getDictDataList("state")).thenAnswer(invocation -> {
+            String snapshot = label.get();
+            read.countDown();
+            assertTrue(resume.await(5, TimeUnit.SECONDS));
+            return ListUtil.of(new DictDataRespDTO().setValue("1").setLabel(snapshot).setStatus(0));
+        });
+        CompletableFuture<String> first = CompletableFuture.supplyAsync(() ->
+                DictFrameworkUtils.parseDictDataLabel("state", "1"));
+        try {
+            assertTrue(read.await(5, TimeUnit.SECONDS));
+            label.set("新标签");
+            DictFrameworkUtils.invalidate("state");
+        } finally {
+            resume.countDown();
+        }
+        assertEquals("旧标签", first.get(5, TimeUnit.SECONDS));
+        assertEquals("新标签", DictFrameworkUtils.parseDictDataLabel("state", "1"));
+        assertEquals("新标签", DictFrameworkUtils.withImportSnapshot(() ->
+                DictFrameworkUtils.parseDictDataLabel("state", "1")));
+    }
 }

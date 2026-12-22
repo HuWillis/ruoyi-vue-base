@@ -3,6 +3,7 @@ package com.ruoyi.infra.codegen.service.inner;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HtmlUtil;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ruoyi.common.util.object.BeanUtils;
 import com.ruoyi.framework.excel.core.convert.JsonConvert;
@@ -235,6 +236,29 @@ public class CodegenHelper {
         return isFormColumn(column) && isCollection(column);
     }
 
+    /**
+     * Long 单选值可能以安全整数或十进制字符串返回。编辑时统一为字符串，与选项严格匹配。
+     *
+     * @param column 字段定义
+     * @return 是否为标量 Long 字典字段
+     * @since 1.0.0
+     */
+    public boolean isLongDictScalar(CodegenColumnDO column) {
+        return "Long".equals(column.getJavaType()) && StrUtil.isNotBlank(column.getDictType())
+                && !isCollection(column) && !BooleanUtil.isTrue(column.getPrimaryKey());
+    }
+
+    /**
+     * Vue 3 编辑回显时需要转换的集合或 Long 字典字段。
+     *
+     * @param columns 表字段
+     * @return 参与表单且需转换的字段
+     * @since 1.0.0
+     */
+    public List<CodegenColumnDO> getNormalizedFormColumns(Collection<CodegenColumnDO> columns) {
+        return filterList(columns, column -> isFormColumn(column) && (isCollection(column) || isLongDictScalar(column)));
+    }
+
     // ==================== 集合字段：类型 ====================
 
     /**
@@ -426,6 +450,18 @@ public class CodegenHelper {
      */
     private static boolean isFormColumn(CodegenColumnDO column) {
         return BooleanUtil.isTrue(column.getCreateOperation()) || BooleanUtil.isTrue(column.getUpdateOperation());
+    }
+
+    /**
+     * 将字典编码写入 Vue 双引号属性内的单引号字符串，保留大小写和分隔符。
+     *
+     * @param type 字典类型编码
+     * @return 已按 JavaScript 字符串和 HTML 属性两层转义的内容
+     * @since 1.0.0
+     */
+    public String vueDictType(String type) {
+        return HtmlUtil.escape(type.replace("\\", "\\\\").replace("'", "\\'")
+                .replace("\r", "\\r").replace("\n", "\\n"));
     }
 
 }

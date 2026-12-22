@@ -1,5 +1,7 @@
 package com.ruoyi.system.dict.model.vo.type;
 
+import com.ruoyi.common.enums.CommonStatusEnum;
+import com.ruoyi.common.validation.InEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -52,6 +54,7 @@ public class DictTypeSaveReqVO {
      */
     @Schema(description = "状态，参见 CommonStatusEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     @NotNull(message = "状态不能为空")
+    @InEnum(value = CommonStatusEnum.class, message = "字典状态必须是 {value}")
     private Integer status;
 
     /**

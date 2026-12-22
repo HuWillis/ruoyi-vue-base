@@ -20,6 +20,7 @@ import com.ruoyi.workflow.instance.service.BpmProcessInstanceUpdateServiceImpl;
 import com.ruoyi.workflow.task.service.BpmTaskQueryServiceImpl;
 import com.ruoyi.workflow.task.service.BpmTaskUpdateServiceImpl;
 import com.ruoyi.system.dept.api.DeptApi;
+import com.ruoyi.system.dict.api.DictDataApi;
 import com.ruoyi.system.user.api.AdminUserApi;
 import com.ruoyi.system.user.api.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
@@ -66,6 +67,10 @@ import static org.mockito.Mockito.*;
         "flowable.async-executor-activate=false"
 })
 public abstract class BaseFlowableUnitTest {
+
+    /** 字典校验经 system 模块 API 执行，流程测试只隔离这一跨模块调用。 */
+    @MockitoBean
+    protected DictDataApi dictDataApi;
 
     /**
      * 模拟流程定义接口的调用结果。

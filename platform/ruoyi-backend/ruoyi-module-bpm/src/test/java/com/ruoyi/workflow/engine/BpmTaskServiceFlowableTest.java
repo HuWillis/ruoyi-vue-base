@@ -3,6 +3,7 @@ package com.ruoyi.workflow.engine;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.framework.tenant.core.util.TenantUtils;
 import com.ruoyi.workflow.instance.api.event.BpmProcessInstanceStatusEvent;
@@ -81,6 +82,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceException;
+import static com.ruoyi.system.common.constants.ErrorCodeConstants.DICT_DATA_NOT_EXISTS;
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -2378,4 +2380,82 @@ public class BpmTaskServiceFlowableTest extends BaseFlowableUnitTest {
         return processInstanceQueryService.getHistoricProcessInstance(processInstanceId).getProcessVariables().get(name);
     }
 
+    /**
+     * 以服务端发布的控件类型和字典为准，拒绝布局内多选字段的失效值。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void rejectUnknownDictValueBeforeStart() {
+        String definitionId = repositoryService.createProcessDefinitionQuery()
+                .deploymentId(deployment.getId()).singleResult().getId();
+        String rule = "{\"type\":\"row\",\"children\":[{\"type\":\"DictSelect\",\"field\":\"area\","
+                + "\"props\":{\"dictType\":\"region\",\"multiple\":true}}]}";
+        useDictForm(rule);
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("area", Arrays.asList("valid", "old"));
+        FlowableUtils.executeAuthenticatedUserId(1L, () -> {
+            assertServiceException(() -> processInstanceUpdateService.createProcessInstance(1L,
+                    new BpmProcessInstanceCreateReqVO().setProcessDefinitionId(definitionId).setVariables(variables)),
+                    DICT_DATA_NOT_EXISTS);
+            return null;
+        });
+        assertEquals(0L, runtimeService.createProcessInstanceQuery().processDefinitionId(definitionId).count());
+    }
+
+    /** 模拟已发布的动态表单，旧选项无法重新选择。 */
+    private void useDictForm(String rule) {
+        doAnswer(call -> new BpmProcessDefinitionInfoDO().setProcessDefinitionId(call.getArgument(0))
+                .setModelType(BpmModelTypeEnum.BPMN.getType()).setFormType(BpmModelFormTypeEnum.NORMAL.getType())
+                .setFormFields(Collections.singletonList(rule)))
+                .when(processDefinitionService).getProcessDefinitionInfo(anyString());
+        doThrow(new ServiceException(DICT_DATA_NOT_EXISTS)).when(dictDataApi)
+                .validateDictDataList(eq("region"), argThat(values -> values.contains("old")));
+    }
+
+    /**
+     * 审批修改字典值失败时保留任务、原变量和修订批次，原样提交历史值仍可通过。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void validateDictBeforeApprovalAndRevision() {
+        String id = startRevisionProcessInstance(BpmModelFormTypeEnum.NORMAL);
+        String taskId = getRunningTask(id).getId();
+        useDictForm("{\"type\":\"DictSelect\",\"field\":\"amount\",\"props\":{\"dictType\":\"region\"}}");
+        Map<String, Object> changes = Collections.singletonMap("amount", "old");
+        assertServiceException(() -> taskUpdateService.approveTask(3L, new BpmTaskApproveReqVO()
+                .setId(taskId).setReason("同意").setVariables(changes)), DICT_DATA_NOT_EXISTS);
+        assertEquals(taskId, getRunningTask(id).getId());
+        assertEquals(100, runtimeService.getVariable(id, "amount"));
+        taskUpdateService.rejectTask(3L, new BpmTaskRejectReqVO().setId(taskId).setReason("修改"));
+        String revision = getRevisionId(taskId);
+        BpmTaskResubmitReqVO request = new BpmTaskResubmitReqVO().setTaskId(taskId).setRevisionId(revision);
+        assertServiceException(() -> taskUpdateService.resubmitTask(2L, request.setVariables(changes)),
+                DICT_DATA_NOT_EXISTS);
+        assertEquals(revision, getRevisionId(taskId));
+        assertEquals(100, runtimeService.getVariable(id, "amount"));
+        taskUpdateService.resubmitTask(2L, request.setVariables(Collections.singletonMap("amount", 100)));
+        assertEquals(BpmTaskStatusEnum.RUNNING.getStatus(), getTaskStatus(taskId));
+        verify(dictDataApi, never()).validateDictDataList(eq("region"), argThat(values -> values.contains("100")));
+    }
+
+    /**
+     * 流程回调也须按已发布子表单逐行校验，新行不能复用上一行的历史编码。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void validateNestedDictOnVariableUpdate() {
+        String id = startRevisionProcessInstance(BpmModelFormTypeEnum.NORMAL);
+        useDictForm("{\"type\":\"group\",\"field\":\"items\",\"props\":{\"rule\":["
+                + "{\"type\":\"DictSelect\",\"field\":\"name\",\"props\":{\"dictType\":\"region\"}}]}}");
+        List<?> original = (List<?>) runtimeService.getVariable(id, "items");
+        Map<String, Object> changes = Collections.singletonMap("items", Arrays.asList(
+                Collections.singletonMap("name", "a"), Collections.singletonMap("name", "old")));
+        assertServiceException(() -> processInstanceUpdateService.updateProcessInstanceVariables(id, changes),
+                DICT_DATA_NOT_EXISTS);
+        assertEquals(original, runtimeService.getVariable(id, "items"));
+        verify(dictDataApi).validateDictDataList(eq("region"), eq(Collections.singleton("old")));
+    }
 }

@@ -353,7 +353,7 @@ public interface ErrorCodeConstants {
     /** 保护字典类型及字典键值的原有语义。 */
     ErrorCode DICT_CODE_READ_ONLY = new ErrorCode(1_002_007_004, "不可变更字典编码，内置项仅支持调整展示");
     /** 导入时同名标签无法确定唯一编码。 */
-    ErrorCode DICT_LABEL_AMBIGUOUS = new ErrorCode(1_002_007_005, "字典标签对应多个启用值，请检查字典配置");
+    ErrorCode DICT_LABEL_AMBIGUOUS = new ErrorCode(1_002_007_005, "字典标签对应多个编码，请检查启用项和历史项");
     /** 同一标准项的展示设置被另一个请求新建或恢复。 */
     ErrorCode DICT_DISPLAY_CONFLICT = new ErrorCode(1_002_007_006, "字典展示设置已变化，请刷新后重试");
     ErrorCode DICT_DATA_VALUE_DUPLICATE = new ErrorCode(1_002_007_003, "已经存在该值的字典数据");

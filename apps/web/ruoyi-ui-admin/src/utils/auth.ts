@@ -224,3 +224,15 @@ export const setVisitTenantId = (visitTenantId?: EntityId) => {
     wsCache.set(CACHE_KEY.VisitTenantId, visitTenantId)
   }
 }
+
+/**
+ * 同一次读取的登录租户与代访租户。字典管理页保留 scope，发送及重试时校验草稿归属。
+ *
+ * @returns 请求使用的两个租户编号及仅供本地比较的标识
+ * @since 1.0.0
+ */
+export const getTenantContext = () => {
+  const tenantId = getTenantId()
+  const visitTenantId = getVisitTenantId()
+  return { tenantId, visitTenantId, scope: [tenantId, visitTenantId].join('/') }
+}

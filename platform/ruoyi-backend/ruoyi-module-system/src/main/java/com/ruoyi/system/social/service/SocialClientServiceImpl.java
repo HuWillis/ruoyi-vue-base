@@ -21,6 +21,8 @@ import com.ruoyi.system.social.api.dto.SocialWxQrcodeReqDTO;
 import com.ruoyi.system.social.api.dto.SocialWxaSubscribeMessageSendReqDTO;
 import com.ruoyi.system.social.model.vo.client.SocialClientPageReqVO;
 import com.ruoyi.system.social.model.vo.client.SocialClientSaveReqVO;
+import com.ruoyi.system.common.constants.DictTypeConstants;
+import com.ruoyi.system.dict.api.DictDataApi;
 import com.ruoyi.system.social.model.entity.SocialClientDO;
 import com.ruoyi.system.social.mapper.SocialClientMapper;
 import com.ruoyi.system.common.constants.RedisKeyConstants;
@@ -208,6 +210,10 @@ public class SocialClientServiceImpl implements SocialClientService {
      */
     @Resource
     private SocialClientMapper socialClientMapper;
+
+    /** 校验当前租户新选的用户类型。 */
+    @Resource
+    private DictDataApi dictDataApi;
 
     /**
      * JustAuth 全局配置；配置类不受 justauth.enabled 控制，始终存在。按请求合并配置时只读取，不修改。
@@ -612,7 +618,7 @@ public class SocialClientServiceImpl implements SocialClientService {
      */
     @Override
     public Long createSocialClient(SocialClientSaveReqVO createReqVO) {
-        // 校验重复
+        validateUserType(createReqVO.getUserType());
         validateSocialClientUnique(null, createReqVO.getUserType(), createReqVO.getSocialType());
 
         SocialClientDO client = BeanUtils.toBean(createReqVO, SocialClientDO.class);
@@ -627,7 +633,10 @@ public class SocialClientServiceImpl implements SocialClientService {
      */
     @Override
     public void updateSocialClient(SocialClientSaveReqVO updateReqVO) {
-        validateSocialClientExists(updateReqVO.getId());
+        SocialClientDO current = validateSocialClientExists(updateReqVO.getId());
+        if (!Objects.equals(current.getUserType(), updateReqVO.getUserType())) {
+            validateUserType(updateReqVO.getUserType());
+        }
         // 校验重复
         validateSocialClientUnique(updateReqVO.getId(), updateReqVO.getUserType(), updateReqVO.getSocialType());
 
@@ -660,12 +669,20 @@ public class SocialClientServiceImpl implements SocialClientService {
      * 校验第三方应用是否存在。
      *
      * @param id 编号
+     * @return 当前租户已有的客户端配置
      * @since 1.0.0
      */
-    private void validateSocialClientExists(Long id) {
-        if (socialClientMapper.selectById(id) == null) {
+    private SocialClientDO validateSocialClientExists(Long id) {
+        SocialClientDO current = socialClientMapper.selectById(id);
+        if (current == null) {
             throw exception(SOCIAL_CLIENT_NOT_EXISTS);
         }
+        return current;
+    }
+
+    /** 修改其他配置时允许保留停用的用户类型。 */
+    private void validateUserType(Integer userType) {
+        dictDataApi.validateDictDataList(DictTypeConstants.USER_TYPE, Collections.singleton(String.valueOf(userType)));
     }
 
     /**

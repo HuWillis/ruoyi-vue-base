@@ -58,33 +58,26 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import type { FormRules } from 'element-plus'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as DictDataApi from '@/api/system/dict/dict.data'
+import { useDictEditor } from '../useDictEditor'
 import { CommonStatusEnum } from '@/utils/constants'
 
 defineOptions({ name: 'SystemDictDataForm' })
 
+/** 由列表传入，打开和提交表单时不能重新读取其他标签页的租户。 */
+const props = defineProps<{ tenantScope: string }>()
+
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
-/**
- * 控制对话框的显示和隐藏。
- *
- * @since 1.0.0
- */
-const dialogVisible = ref(false)
 /**
  * 对话框标题。
  *
  * @since 1.0.0
  */
 const dialogTitle = ref('')
-/**
- * 加载或提交表单时阻止重复操作。
- *
- * @since 1.0.0
- */
-const formLoading = ref(false)
 /**
  * 当前表单的操作类型。
  *
@@ -107,14 +100,32 @@ const formData = ref<DictDataApi.DictDataVO>({
   cssClass: '',
   remark: ''
 })
+const { dialogVisible, formLoading, openEditor, submitEditor } = useDictEditor(
+  formData,
+  props.tenantScope
+)
 /**
  * 按字段配置的表单校验规则。
  *
  * @since 1.0.0
  */
-const formRules = reactive({
-  label: [{ required: true, message: '数据标签不能为空', trigger: 'blur' }],
-  value: [{ required: true, message: '数据键值不能为空', trigger: 'blur' }],
+const formRules = reactive<FormRules>({
+  label: [{ required: true, whitespace: true, message: '数据标签不能为空', trigger: 'blur' }],
+  value: [
+    { required: true, message: '数据键值不能为空', trigger: 'blur' },
+    {
+      validator: (_rule, value: string, callback) => {
+        if (formType.value === 'create' && value !== value?.trim()) {
+          callback(new Error('字典键值不能包含首尾空白'))
+        } else if (formType.value === 'create' && value?.includes(',')) {
+          callback(new Error('字典键值不能包含英文逗号，请使用独立编码'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
+  ],
   sort: [{ required: true, message: '数据顺序不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
@@ -162,24 +173,19 @@ const colorTypeOptions = readonly([
  * @since 1.0.0
  */
 const open = async (type: string, row?: DictDataApi.DictDataVO, dictType?: string) => {
-  dialogVisible.value = true
   dialogTitle.value = type === 'display' ? '修改展示' : t('action.' + type)
   formType.value = type
   resetForm()
   if (dictType) {
     formData.value.dictType = dictType
   }
-  // 修改时，设置数据
   if (type === 'display' && row) {
     formData.value = { ...row }
-  } else if (row?.id) {
-    formLoading.value = true
-    try {
-      formData.value = await DictDataApi.getDictData(row.id)
-    } finally {
-      formLoading.value = false
-    }
   }
+  await openEditor(
+    row?.id,
+    type === 'update' ? (id) => DictDataApi.getDictData(id, props.tenantScope) : undefined
+  )
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -188,38 +194,37 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
  *
  * @since 1.0.0
  */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success', 'reload'])
 /**
  * 校验并提交表单。
  *
  * @since 1.0.0
  */
 const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value
-    if (formType.value === 'create') {
-      await DictDataApi.createDictData(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      if (formType.value === 'display') {
-        await DictDataApi.saveDisplay(data)
+  if (!formRef.value) return
+  await submitEditor(
+    () => formRef.value.validate(),
+    async (data) => {
+      if (formType.value === 'create') {
+        await DictDataApi.createDictData(data, props.tenantScope)
+        message.success(t('common.createSuccess'))
       } else {
-        await DictDataApi.updateDictData(data)
+        if (formType.value === 'display') {
+          try {
+            await DictDataApi.saveDisplay(data, props.tenantScope)
+          } catch (error) {
+            // 保留本次草稿和原版本。重新打开时从列表获取新版本，禁止自动重放旧草稿。
+            if (dialogVisible.value && data === formData.value) emit('reload')
+            throw error
+          }
+        } else {
+          await DictDataApi.updateDictData(data, props.tenantScope)
+        }
+        message.success(t('common.updateSuccess'))
       }
-      message.success(t('common.updateSuccess'))
+      emit('success')
     }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
+  )
 }
 
 /**

@@ -50,7 +50,7 @@ public class InfraStudentImportExcelVO {
      * @since 1.0.0
      */
     @ExcelProperty(value = "性别", converter = DictConvert.class)
-    @DictFormat("system_user_sex")
+    @DictFormat(value = "system_user_sex", includeCode = true)
     private Integer sex;
 
     /**
@@ -59,7 +59,7 @@ public class InfraStudentImportExcelVO {
      * @since 1.0.0
      */
     @ExcelProperty(value = "是否有效", converter = DictConvert.class)
-    @DictFormat("infra_boolean_string")
+    @DictFormat(value = "infra_boolean_string", includeCode = true)
     private Boolean enabled;
 
     /**

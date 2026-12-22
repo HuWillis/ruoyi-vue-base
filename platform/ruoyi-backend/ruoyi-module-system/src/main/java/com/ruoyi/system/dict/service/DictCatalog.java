@@ -1,11 +1,13 @@
 package com.ruoyi.system.dict.service;
 
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.crypto.digest.DigestUtil;
 import com.ruoyi.common.dict.DictEnum;
 import com.ruoyi.common.dict.DictItem;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.model.PageParam;
 import com.ruoyi.common.model.PageResult;
+import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.system.dict.model.entity.DictDataDO;
 import com.ruoyi.system.dict.model.entity.DictTypeDO;
 import org.springframework.beans.BeanWrapper;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.ClassUtils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Set;
 import java.util.LinkedHashMap;
@@ -36,6 +39,9 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.DICT_CODE_REA
  */
 @Component
 public class DictCatalog {
+
+    /** 新类型与枚举共用命名规则，存量动态类型按原始编码读取。 */
+    static final String TYPE_PATTERN = "[a-z][a-z0-9_]{0,99}";
 
     /** 按类型编码排序，保证各模块加载顺序不影响管理端分页。 */
     private final Map<String, DictEnum> types = new TreeMap<>();
@@ -59,7 +65,7 @@ public class DictCatalog {
         DictEnum definition = source.getAnnotation(DictEnum.class);
         String type = definition.type();
         if (!source.isEnum() || definition.category() == DictEnum.Category.DYNAMIC
-                || !type.matches("[a-z][a-z0-9_]*") || types.putIfAbsent(type, definition) != null) {
+                || !type.matches(TYPE_PATTERN) || types.putIfAbsent(type, definition) != null) {
             throw new IllegalStateException("字典定义无效或重复：" + source.getName());
         }
         Map<String, DictDataDO> items = new LinkedHashMap<>();
@@ -124,11 +130,17 @@ public class DictCatalog {
         return category(type) == DictEnum.Category.DYNAMIC ? type : type.trim().toLowerCase(Locale.ROOT);
     }
 
+    /** 标准名称由枚举提供，不能只查询当前租户的动态类型表。 */
+    boolean hasStandardName(String name) {
+        return types.values().stream().anyMatch(type -> type.name().equalsIgnoreCase(StrUtil.trim(name)));
+    }
+
     /** 标准类型没有租户主键。 */
     DictTypeDO type(String type) {
         String key = resolveType(type);
         DictEnum definition = key == null ? null : types.get(key);
         return definition == null ? null : new DictTypeDO().setType(key).setName(definition.name())
+                .setCategory(definition.category().name())
                 .setStatus(CommonStatusEnum.ENABLE.getStatus());
     }
 
@@ -172,7 +184,7 @@ public class DictCatalog {
     }
 
     /** 只合并展示字段。旧的未知编码可回显，不能进入新表单。 */
-    private static void inherit(DictDataDO row, DictDataDO base) {
+    static void inherit(DictDataDO row, DictDataDO base) {
         if (base == null) {
             row.setStatus(CommonStatusEnum.DISABLE.getStatus());
             row.setLabel(Objects.toString(row.getLabel(), row.getValue()));
@@ -198,6 +210,19 @@ public class DictCatalog {
      */
     public boolean isStandardItem(String type, String value) {
         return entries.containsKey(type) && entries.get(type).containsKey(value);
+    }
+
+    /**
+     * 生成标准项的展示版本。使用生效字段区分同一秒的修改，使用租户记录编号识别恢复后重建。
+     *
+     * @param row 已合并默认值的标准项
+     * @return 供保存和恢复默认时比较的内容摘要，不用于授权
+     * @since 1.0.0
+     */
+    public static String displayVersion(DictDataDO row) {
+        return DigestUtil.sha256Hex(JsonUtils.toJsonString(Arrays.asList(row.getDictType(), row.getValue(),
+                row.getDictDataId(), row.getStatus(), row.getLabel(), row.getSort(),
+                row.getColorType(), row.getCssClass(), row.getRemark())));
     }
 
     /** 已注册类型用于在数据库端排除展示差异，避免把它们当作动态选项分页。 */

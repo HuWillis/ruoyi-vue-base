@@ -31,7 +31,9 @@ import com.ruoyi.workflow.engine.util.BpmHttpRequestUtils;
 import com.ruoyi.workflow.engine.util.FlowableUtils;
 import com.ruoyi.workflow.definition.service.BpmProcessDefinitionService;
 import com.ruoyi.workflow.message.service.BpmMessageService;
+import com.ruoyi.system.dict.api.DictDataApi;
 import com.ruoyi.system.user.api.AdminUserApi;
+import com.ruoyi.workflow.form.service.BpmFormDictValidator;
 import com.ruoyi.system.user.api.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -80,6 +82,9 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
      */
     @Resource
     private BpmProcessDefinitionService processDefinitionService;
+    /** 按发起人所在租户校验动态表单的字典值。 */
+    @Resource
+    private DictDataApi dictDataApi;
     /**
      * 流程实例查询服务。
      *
@@ -248,6 +253,7 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
         if (!processDefinitionService.canUserStartProcessDefinition(processDefinitionInfo, userId)) {
             throw exception(PROCESS_INSTANCE_START_USER_CAN_START);
         }
+        BpmFormDictValidator.validate(dictDataApi, processDefinitionInfo, variables, null);
         // 1.3 校验发起人自选审批人
         validateStartUserSelectAssignees(userId, definition, startUserSelectAssignees, variables);
 
@@ -461,6 +467,15 @@ public class BpmProcessInstanceUpdateServiceImpl implements BpmProcessInstanceUp
      */
     @Override
     public void updateProcessInstanceVariables(String id, Map<String, Object> variables) {
+        if (CollUtil.isNotEmpty(variables)) {
+            ProcessInstance instance = processInstanceQueryService.getProcessInstance(id);
+            if (instance == null) {
+                throw exception(PROCESS_INSTANCE_NOT_EXISTS);
+            }
+            BpmFormDictValidator.validate(dictDataApi,
+                    processDefinitionService.getProcessDefinitionInfo(instance.getProcessDefinitionId()),
+                    variables, instance.getProcessVariables());
+        }
         runtimeService.setVariables(id, variables);
     }
 

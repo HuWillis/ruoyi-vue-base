@@ -13,7 +13,8 @@ import { cloneDeep } from 'lodash-es'
 export const useDictSelectRule = () => {
   const label = '字典选择器'
   const name = 'DictSelect'
-  const rules = cloneDeep(selectRule)
+  // 字典选项由服务端维护，普通下拉框仍可独立配置自建选项。
+  const rules = cloneDeep(selectRule.filter((rule) => rule.field !== 'allowCreate'))
   const dictOptions = ref<
     {
       /**
@@ -37,7 +38,7 @@ export const useDictSelectRule = () => {
     }
     dictOptions.value =
       data?.map((item: DictDataApi.DictTypeVO) => ({
-        label: item.name,
+        label: `${item.name}（${item.type}）`,
         value: item.type
       })) ?? []
   })

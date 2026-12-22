@@ -23,4 +23,11 @@ public @interface DictFormat {
      */
     String value();
 
+    /**
+     * 导入模板同时写入编码和标签，回读时两者必须匹配。普通报表默认只展示标签。
+     *
+     * @return 是否携带编码
+     * @since 1.0.0
+     */
+    boolean includeCode() default false;
 }

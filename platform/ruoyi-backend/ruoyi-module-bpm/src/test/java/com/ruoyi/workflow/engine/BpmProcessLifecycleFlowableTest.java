@@ -1,5 +1,7 @@
 package com.ruoyi.workflow.engine;
 
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.workflow.model.enums.BpmModelFormTypeEnum;
 import com.ruoyi.workflow.instance.api.dto.BpmProcessInstanceCreateReqDTO;
 import com.ruoyi.workflow.model.vo.BpmModelMetaInfoVO;
 import com.ruoyi.workflow.definition.model.entity.BpmProcessDefinitionInfoDO;
@@ -33,8 +35,10 @@ import org.springframework.context.annotation.AnnotationBeanNameGenerator;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 
+import static com.ruoyi.system.common.constants.ErrorCodeConstants.DICT_DATA_NOT_ENABLE;
 import static com.ruoyi.workflow.engine.enums.BpmnModelConstants.START_USER_NODE_ID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -283,6 +287,99 @@ public class BpmProcessLifecycleFlowableTest extends BaseFlowableUnitTest {
         Task childTask = getRunningTask(child.getId());
         assertEquals("task", childTask.getTaskDefinitionKey());
         assertEquals("子流程审批", childTask.getName());
+    }
+
+    /** 对象型分组内的新编码也必须在发起时校验，拒绝后不能留下流程实例。 */
+    @Test
+    void rejectDisabledDictionaryInObjectGroup() {
+        deploy("bpmn/lifecycle/child.bpmn20.xml");
+        String id = repositoryService.createProcessDefinitionQuery().processDefinitionKey("lifecycleChild")
+                .singleResult().getId();
+        String field = "{\"type\":\"subForm\",\"field\":\"department\",\"props\":{\"rule\":["
+                + "{\"type\":\"DictSelect\",\"field\":\"priority\",\"props\":{\"dictType\":\"level\"}}]}}";
+        when(processDefinitionService.getProcessDefinitionInfo(id)).thenReturn(new BpmProcessDefinitionInfoDO()
+                .setProcessDefinitionId(id).setModelType(BpmModelTypeEnum.BPMN.getType())
+                .setFormType(BpmModelFormTypeEnum.NORMAL.getType()).setFormFields(Collections.singletonList(field)));
+        doThrow(new ServiceException(DICT_DATA_NOT_ENABLE)).when(dictDataApi)
+                .validateDictDataList("level", Collections.singleton("retired"));
+
+        BpmProcessInstanceCreateReqDTO request = new BpmProcessInstanceCreateReqDTO()
+                .setProcessDefinitionKey("lifecycleChild").setBusinessKey("business-1")
+                .setVariables(new HashMap<>(Collections.singletonMap("department",
+                        Collections.singletonMap("priority", "retired"))));
+        RuntimeException failure = assertThrows(RuntimeException.class, () ->
+                processInstanceUpdateService.createProcessInstance(2L, request));
+        ServiceException rejected = assertInstanceOf(ServiceException.class, failure.getCause());
+        assertEquals(DICT_DATA_NOT_ENABLE.getCode(), rejected.getCode());
+        assertEquals(0, runtimeService.createProcessInstanceQuery().processDefinitionKey("lifecycleChild").count());
+    }
+
+    /** 子流程创建和同步回传均按目标表单校验，失败时保留可重试的原任务。 */
+    @Test
+    void validateMappedDictionaryInBothDirections() {
+        deploy("bpmn/lifecycle/child.bpmn20.xml");
+        deploy("bpmn/lifecycle/child-parent.bpmn20.xml");
+        bindPriorityForm("childParent", "parent_level");
+        bindPriorityForm("lifecycleChild", "child_level");
+        doThrow(new ServiceException(DICT_DATA_NOT_ENABLE)).when(dictDataApi)
+                .validateDictDataList("child_level", Collections.singleton("retired"));
+        doThrow(new ServiceException(DICT_DATA_NOT_ENABLE)).when(dictDataApi)
+                .validateDictDataList("parent_level", Collections.singleton("closed"));
+
+        // 内部发起接口的身份回调统一包装业务异常，错误码保留在原始异常中。
+        RuntimeException failure = assertThrows(RuntimeException.class, () -> startMappedParent("retired"));
+        ServiceException rejected = assertInstanceOf(ServiceException.class, failure.getCause());
+        assertEquals(DICT_DATA_NOT_ENABLE.getCode(), rejected.getCode());
+        assertEquals(0, runtimeService.createProcessInstanceQuery().processDefinitionKey("lifecycleChild").count());
+
+        String parent = startMappedParent("normal");
+        String child = runtimeService.createProcessInstanceQuery().superProcessInstanceId(parent).singleResult().getId();
+        assertEquals("normal", runtimeService.getVariable(child, "priority"));
+        // 模拟主流程中已有的编码，回传失败时不能丢失它。
+        runtimeService.setVariable(parent, "priority", "previous");
+        String task = getRunningTask(child).getId();
+        ServiceException returned = assertThrows(ServiceException.class, () ->
+                flowableTaskService.complete(task, Collections.singletonMap("outputText", "closed")));
+        assertEquals(DICT_DATA_NOT_ENABLE.getCode(), returned.getCode());
+        assertEquals(task, getRunningTask(child).getId());
+        assertEquals("previous", runtimeService.getVariable(parent, "priority"));
+
+        flowableTaskService.complete(task, Collections.singletonMap("outputText", "urgent"));
+        assertEquals("urgent", runtimeService.getVariable(parent, "priority"));
+    }
+
+    /** 同步回传只保留主流程原有的历史值，不应要求重新选择已停用选项。 */
+    @Test
+    void preserveParentHistoricalDictionaryValue() {
+        deploy("bpmn/lifecycle/child.bpmn20.xml");
+        deploy("bpmn/lifecycle/child-parent.bpmn20.xml");
+        bindPriorityForm("childParent", "parent_level");
+        String parent = startMappedParent("normal");
+        String child = runtimeService.createProcessInstanceQuery().superProcessInstanceId(parent).singleResult().getId();
+        runtimeService.setVariable(parent, "priority", "previous");
+        doThrow(new ServiceException(DICT_DATA_NOT_ENABLE)).when(dictDataApi)
+                .validateDictDataList("parent_level", Collections.singleton("previous"));
+
+        flowableTaskService.complete(getRunningTask(child).getId(), Collections.singletonMap("outputText", "previous"));
+
+        assertEquals("previous", runtimeService.getVariable(parent, "priority"));
+        assertEquals("afterChild", getRunningTask(parent).getTaskDefinitionKey());
+    }
+
+    /** 主子流程同名字段来自不同字典，必须使用接收方关联的定义版本。 */
+    private void bindPriorityForm(String key, String type) {
+        String id = repositoryService.createProcessDefinitionQuery().processDefinitionKey(key).singleResult().getId();
+        String field = "{\"field\":\"priority\",\"type\":\"DictSelect\",\"props\":{\"dictType\":\"" + type + "\"}}";
+        when(processDefinitionService.getProcessDefinitionInfo(id)).thenReturn(new BpmProcessDefinitionInfoDO()
+                .setProcessDefinitionId(id).setModelType(BpmModelTypeEnum.BPMN.getType())
+                .setFormType(BpmModelFormTypeEnum.NORMAL.getType()).setFormFields(Collections.singletonList(field)));
+    }
+
+    /** 发起普通文本字段映射到子流程字典控件的主流程。 */
+    private String startMappedParent(String text) {
+        return processInstanceUpdateService.createProcessInstance(2L, new BpmProcessInstanceCreateReqDTO()
+                .setProcessDefinitionKey("childParent").setBusinessKey("business-1")
+                .setVariables(new HashMap<>(Collections.singletonMap("inputText", text))));
     }
 
     // ========== 私有方法 ==========

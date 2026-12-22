@@ -1,6 +1,5 @@
 package com.ruoyi.system.user.service;
 
-import cn.hutool.core.util.RandomUtil;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.ruoyi.common.enums.CommonStatusEnum;
@@ -26,6 +25,10 @@ import com.ruoyi.system.user.model.entity.AdminUserDO;
 import com.ruoyi.system.dept.mapper.UserPostMapper;
 import com.ruoyi.system.user.mapper.AdminUserMapper;
 import com.ruoyi.system.common.model.SexEnum;
+import com.ruoyi.system.dict.service.DictCatalog;
+import com.ruoyi.system.dict.service.DictDataApiImpl;
+import com.ruoyi.system.dict.service.DictDataServiceImpl;
+import com.ruoyi.system.dict.service.DictTypeServiceImpl;
 import com.ruoyi.system.permission.model.enums.RoleCodeEnum;
 import com.ruoyi.system.user.messaging.producer.AdminUserProducer;
 import com.ruoyi.system.dept.service.DeptService;
@@ -70,7 +73,8 @@ import static org.mockito.Mockito.*;
  * @author HuWillis
  * @since 1.0.0
  */
-@Import(AdminUserServiceImpl.class)
+@Import({AdminUserServiceImpl.class, DictDataApiImpl.class, DictDataServiceImpl.class,
+        DictTypeServiceImpl.class, DictCatalog.class})
 public class AdminUserServiceImplTest extends BaseDbUnitTest {
 
     /**
@@ -186,7 +190,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testCreatUser_success() {
         UserSaveReqVO reqVO = randomPojo(UserSaveReqVO.class, o -> {
-            o.setSex(RandomUtil.randomEle(SexEnum.values()).getSex());
+            o.setSex(SexEnum.FEMALE.getSex());
             o.setMobile(randomString());
             o.setPostIds(asSet(1L, 2L));
         }).setId(123L); // 客户端的编号不能覆盖服务端的雪花主键
@@ -255,7 +259,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         userPostMapper.insert(new UserPostDO().setUserId(dbUser.getUserId()).setPostId(2L));
         UserSaveReqVO reqVO = randomPojo(UserSaveReqVO.class, o -> {
             o.setId(dbUser.getUserId());
-            o.setSex(RandomUtil.randomEle(SexEnum.values()).getSex());
+            o.setSex(SexEnum.FEMALE.getSex());
             o.setMobile(randomString());
             o.setPostIds(asSet(2L, 3L));
         });
@@ -312,7 +316,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         Long userId = dbUser.getUserId();
         UserProfileUpdateReqVO reqVO = randomPojo(UserProfileUpdateReqVO.class, o -> {
             o.setMobile(randomString());
-            o.setSex(RandomUtil.randomEle(SexEnum.values()).getSex());
+            o.setSex(SexEnum.FEMALE.getSex());
             o.setAvatar(randomURL());
         });
 
@@ -664,7 +668,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testImportUserList_02() {
         UserImportExcelVO importUser = randomPojo(UserImportExcelVO.class, o -> {
             o.setStatus(randomEle(CommonStatusEnum.values()).getStatus()); // 保证 status 的范围
-            o.setSex(randomEle(SexEnum.values()).getSex()); // 保证 sex 的范围
+            o.setSex(SexEnum.FEMALE.getSex());
             o.setEmail(randomEmail());
             o.setMobile(randomMobile());
         });
@@ -697,7 +701,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         userMapper.insert(dbUser);
         UserImportExcelVO importUser = randomPojo(UserImportExcelVO.class, o -> {
             o.setStatus(randomEle(CommonStatusEnum.values()).getStatus()); // 保证 status 的范围
-            o.setSex(randomEle(SexEnum.values()).getSex()); // 保证 sex 的范围
+            o.setSex(SexEnum.FEMALE.getSex());
             o.setUsername(dbUser.getUsername());
             o.setEmail(randomEmail());
             o.setMobile(randomMobile());
@@ -727,7 +731,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         userMapper.insert(dbUser);
         UserImportExcelVO importUser = randomPojo(UserImportExcelVO.class, o -> {
             o.setStatus(CommonStatusEnum.DISABLE.getStatus());
-            o.setSex(randomEle(SexEnum.values()).getSex()); // 保证 sex 的范围
+            o.setSex(SexEnum.FEMALE.getSex());
             o.setUsername(dbUser.getUsername());
             o.setEmail(randomEmail());
             o.setMobile(randomMobile());
@@ -798,7 +802,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         UserImportExcelVO importUser = randomPojo(UserImportExcelVO.class, o -> {
             o.setUsername(dbUser.getUsername());
             o.setStatus(CommonStatusEnum.DISABLE.getStatus());
-            o.setSex(randomEle(SexEnum.values()).getSex());
+            o.setSex(SexEnum.FEMALE.getSex());
             o.setEmail(randomEmail());
             o.setMobile(randomMobile());
         });
@@ -1144,6 +1148,44 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
             o.setSex(randomEle(SexEnum.values()).getSex()); // 保证 sex 的范围
         };
         return randomPojo(AdminUserDO.class, ArrayUtils.append(consumer, consumers));
+    }
+
+    /**
+     * 历史性别可原样保留或省略，新增和改值时只能提交当前可选编码。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testSexWriteBoundary() {
+        AdminUserDO user = randomAdminUserDO(o -> o.setSex(0));
+        userMapper.insert(user);
+        Long id = user.getUserId();
+        userService.updateUserProfile(id, new UserProfileUpdateReqVO().setSex(0).setNickname("修改昵称"));
+        userService.updateUserProfile(id, new UserProfileUpdateReqVO().setNickname("再次修改"));
+        assertEquals(0, userMapper.selectById(id).getSex());
+        assertEquals("再次修改", userMapper.selectById(id).getNickname());
+        assertServiceException(() -> userService.createUser(new UserSaveReqVO().setUsername("dictuser").setSex(0)),
+                DICT_DATA_NOT_ENABLE, "未知");
+        assertServiceException(() -> userService.updateUser(new UserSaveReqVO().setId(id).setSex(9)),
+                DICT_DATA_NOT_EXISTS);
+        userService.updateUserProfile(id, new UserProfileUpdateReqVO().setSex(1));
+        assertServiceException(() -> userService.updateUserProfile(id, new UserProfileUpdateReqVO().setSex(0)),
+                DICT_DATA_NOT_ENABLE, "未知");
+        assertEquals(1, userMapper.selectById(id).getSex());
+    }
+
+    /**
+     * 批量导入的单行校验失败不能写入用户，也不能让后续相同非法值通过。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testImportUnknownSex() {
+        UserImportExcelVO row = UserImportExcelVO.builder().username("dictuser").nickname("导入测试")
+                .sex(9).status(0).build();
+        UserImportRespVO result = userService.importUserList(newArrayList(row, row), true);
+        assertEquals(DICT_DATA_NOT_EXISTS.getMsg(), result.getFailureUsernames().get("dictuser"));
+        assertNull(userMapper.selectByUsername("dictuser"));
     }
 
 }

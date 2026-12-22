@@ -58,14 +58,12 @@
       <el-row>
         <el-col :span="12">
           <el-form-item label="用户性别">
-            <el-select v-model="formData.sex" placeholder="请选择">
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
+            <DictSelect
+              v-model="formData.sex"
+              :dict-type="DICT_TYPE.SYSTEM_USER_SEX"
+              value-type="int"
+              placeholder="请选择"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -96,7 +94,8 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/dict'
+import DictSelect from '@/components/DictSelect/index.vue'
 import { CommonStatusEnum } from '@/utils/constants'
 import { defaultProps, handleTree } from '@/utils/tree'
 import * as PostApi from '@/api/system/post'

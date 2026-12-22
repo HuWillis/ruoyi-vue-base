@@ -84,4 +84,20 @@ public interface DictDataMapper extends BaseMapperX<DictDataDO> {
     @Select("SELECT COUNT(*) FROM system_dict_data WHERE dict_type = #{type} AND `value` = #{value}")
     long countUsedCode(@Param("type") String type, @Param("value") String value);
 
+    /**
+     * 仅供平台启动时检查非空的新增编码清单。包含逻辑删除记录，不返回租户身份或展示内容。
+     *
+     * @param additions 待加入标准基线的类型和编码
+     * @return 首个已占用的类型及编码，无冲突时返回 null
+     * @since 1.0.0
+     */
+    @Select({"<script>",
+            "SELECT CONCAT(dict_type, '/', `value`) FROM system_dict_data",
+            "WHERE tenant_id != 0 AND (dict_type, `value`) IN",
+            "<foreach collection='additions' item='row' open='(' separator=',' close=')'>",
+            "(#{row.dictType}, #{row.value})",
+            "</foreach> LIMIT 1",
+            "</script>"})
+    String findOccupiedStandardCode(@Param("additions") List<DictDataDO> additions);
+
 }

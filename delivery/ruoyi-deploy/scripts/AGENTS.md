@@ -6,7 +6,7 @@
 
 | 脚本 | 行为与边界 |
 | --- | --- |
-| [check-architecture.py](check-architecture.py) | 读取 Java 源码，检查包路径、依赖边界、VO 包及 Controller 命名；不改业务数据 |
+| [check-architecture.py](check-architecture.py) | 读取 Java 源码，检查包路径、依赖边界、VO 包、Controller 命名、租户归属和管理端标准字典编码；不改业务数据 |
 | [init-local.py](init-local.py) | 生成本地凭据、渲染初始化 SQL 和必要前端覆盖配置；已有初始化则拒绝覆盖 |
 | [run-backend.py](run-backend.py) | 读取本地环境并运行已有后端 JAR，不负责构建 |
 | [smoke-local.py](smoke-local.py) | 调用本地 HTTP 验证工作流，创建并保留 Validation 表单、模型、部署和实例等记录 |
@@ -34,7 +34,7 @@ python3 delivery/ruoyi-deploy/scripts/check-architecture.py
 
 ## 4. 本工程关键事实
 
-- 架构检查针对 Java 源码声明/import，不完整覆盖反射、配置、间接调用及运行时注册。
+- 架构检查读取 Java 源码声明/import、管理端 `src/dict` 常量与应用表 DDL，不完整覆盖反射、配置、间接调用及运行时注册。
 - 初始化只复制顶层 SQL 并渲染种子，既有数据库的增量迁移另行执行。
 - 本地烟测覆盖部分工作流与通知链路；其中拒绝错误租户请求头不能代表两个有效租户的全量隔离测试。
 - 缓存迁移只处理支持的 Redis 类型和匹配 JSON 元数据，基于旧值比较更新并保留 TTL；并非任意缓存格式或 Redis 集群迁移工具。

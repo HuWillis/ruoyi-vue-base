@@ -28,6 +28,7 @@ import java.io.IOException;
 import java.util.List;
 
 import static com.ruoyi.common.model.CommonResult.success;
+import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 import static com.ruoyi.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 
 /**
@@ -119,6 +120,7 @@ public class AdminDictDataController {
      * 获取全部字典数据列表。
      *
      * @param includeDisabled 是否包括仅供回显的停用项，默认不包括
+     * @param dictType 按类型读取，省略时加载当前租户全部字典
      * @return 管理端数据字典精简列表
      * @since 1.0.0
      */
@@ -126,42 +128,55 @@ public class AdminDictDataController {
     @Operation(summary = "获得全部字典数据列表", description = "一般用于管理后台缓存字典数据在本地")
     // 无需添加权限认证，因为前端全局都需要
     public CommonResult<List<DictDataSimpleRespVO>> getSimpleDictDataList(
-            @RequestParam(value = "includeDisabled", defaultValue = "false") boolean includeDisabled) {
+            @RequestParam(value = "includeDisabled", defaultValue = "false") boolean includeDisabled,
+            @RequestParam(value = "dictType", required = false) String dictType) {
         List<DictDataDO> list = dictDataService.getDictDataList(
-                includeDisabled ? null : CommonStatusEnum.ENABLE.getStatus(), null);
+                includeDisabled ? null : CommonStatusEnum.ENABLE.getStatus(), dictType);
         return success(BeanUtils.toBean(list, DictDataSimpleRespVO.class));
     }
 
     /**
-     * 获取字典类型的分页。
+     * 获取字典项分页，标准项同时返回当前展示版本。
      *
-     * @param pageReqVO 管理端字典类型分页列表
+     * @param pageReqVO 管理端字典项筛选及分页条件
      * @return 当前页记录及满足条件的总记录数
      * @since 1.0.0
      */
     @GetMapping("/page")
-    @Operation(summary = "获得字典类型的分页")
+    @Operation(summary = "获得字典项分页")
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<PageResult<DictDataRespVO>> getDictTypePage(@Valid DictDataPageReqVO pageReqVO) {
         PageResult<DictDataDO> pageResult = dictDataService.getDictDataPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, DictDataRespVO.class,
-                row -> row.setStandard(catalog.isStandardItem(row.getDictType(), row.getValue()))));
+        return success(new PageResult<>(convertList(pageResult.getList(), this::toResponse), pageResult.getTotal()));
     }
 
     /**
-     * /查询字典数据详细。
+     * 查询字典数据详情。
      *
      * @param id 编号
      * @return 管理端字典数据信息
      * @since 1.0.0
      */
     @GetMapping(value = "/get")
-    @Operation(summary = "/查询字典数据详细")
+    @Operation(summary = "查询字典数据详情")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<DictDataRespVO> getDictData(@RequestParam("id") Long id) {
         DictDataDO dictData = dictDataService.getDictData(id);
-        return success(BeanUtils.toBean(dictData, DictDataRespVO.class));
+        return success(toResponse(dictData));
+    }
+
+    /** 分页和详情按同一份标准定义识别编码，查不到租户记录时仍返回空详情。 */
+    private DictDataRespVO toResponse(DictDataDO row) {
+        if (row == null) {
+            return null;
+        }
+        DictDataRespVO response = BeanUtils.toBean(row, DictDataRespVO.class);
+        response.setStandard(catalog.isStandardItem(row.getDictType(), row.getValue()));
+        if (response.getStandard()) {
+            response.setDisplayVersion(DictCatalog.displayVersion(row));
+        }
+        return response;
     }
 
     /**
@@ -187,7 +202,7 @@ public class AdminDictDataController {
     /**
      * 按类型和编码保存当前租户的标准项展示差异。
      *
-     * @param request 标准编码和完整展示配置
+     * @param request 标准编码、完整展示配置及查询时的展示版本
      * @return 保存成功返回 true
      *
      * @since 1.0.0
@@ -205,6 +220,7 @@ public class AdminDictDataController {
      *
      * @param dictType 标准字典类型
      * @param value 标准编码
+     * @param displayVersion 页面读取的展示版本，旧调用方可省略
      * @return 操作成功或已使用默认值时返回 true
      *
      * @since 1.0.0
@@ -212,9 +228,10 @@ public class AdminDictDataController {
     @DeleteMapping("/display")
     @Operation(summary = "恢复标准字典展示")
     @PreAuthorize("@ss.hasPermission('system:dict:update')")
-    public CommonResult<Boolean> resetDisplay(@RequestParam("dictType") String dictType,
-                                              @RequestParam("value") String value) {
-        dictDataService.resetDisplay(dictType, value);
+    public CommonResult<Boolean> resetDisplay(
+            @RequestParam("dictType") String dictType, @RequestParam("value") String value,
+            @RequestParam(value = "displayVersion", required = false) String displayVersion) {
+        dictDataService.resetDisplay(dictType, value, displayVersion);
         return success(true);
     }
 

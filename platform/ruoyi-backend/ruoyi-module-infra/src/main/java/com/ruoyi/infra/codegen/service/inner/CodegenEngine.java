@@ -19,6 +19,7 @@ import com.ruoyi.common.util.collection.CollectionUtils;
 import com.ruoyi.common.util.date.DateUtils;
 import com.ruoyi.common.util.date.LocalDateTimeUtils;
 import com.ruoyi.common.util.json.JsonUtils;
+import com.ruoyi.common.util.json.databind.LongDictDeserializer;
 import com.ruoyi.common.util.object.BeanUtils;
 import com.ruoyi.common.util.object.ObjectUtils;
 import com.ruoyi.common.util.string.StrUtils;
@@ -375,6 +376,7 @@ public class CodegenEngine {
         // VO 类，独有字段
         globalBindingMap.put("PageParamClassName", PageParam.class.getName());
         globalBindingMap.put("DictFormatClassName", DictFormat.class.getName());
+        globalBindingMap.put("LongDictDeserializerClassName", LongDictDeserializer.class.getName());
         // DO 类，独有字段
         globalBindingMap.put("BaseDOClassName", BaseDO.class.getName());
         globalBindingMap.put("baseDOFields", CodegenBuilder.BASE_DO_FIELDS);
@@ -555,6 +557,14 @@ public class CodegenEngine {
         // Vue2 界面：修正 $refs
         if (StrUtil.count(content, "this.refs") >= 1) {
             content = content.replace("this.refs", "this.$refs");
+        }
+        // Element Plus 直接传类型编码，仅按实际使用的选项函数保留导入。
+        if (vmPath.startsWith("codegen/vue3/")) {
+            String helpers = "getDictOptions, getIntDictOptions, getStrDictOptions, getLongDictOptions, getBoolDictOptions";
+            String template = content;
+            String used = Arrays.stream(helpers.split(", ")).filter(name -> template.contains(name + "("))
+                    .collect(Collectors.joining(", "));
+            return used.isEmpty() ? StrUtils.removeLineContains(content, helpers) : content.replace(helpers, used);
         }
         // Vue 界面：去除多的 dict 相关，只有一个的情况下，说明没使用到
         if (StrUtil.count(content, "getIntDictOptions") == 1) {

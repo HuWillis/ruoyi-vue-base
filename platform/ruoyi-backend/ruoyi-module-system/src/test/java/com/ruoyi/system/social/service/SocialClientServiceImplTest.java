@@ -8,6 +8,10 @@ import cn.hutool.core.util.ReflectUtil;
 import com.google.common.collect.ImmutableList;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.enums.UserTypeEnum;
+import com.ruoyi.system.dict.service.DictCatalog;
+import com.ruoyi.system.dict.service.DictDataApiImpl;
+import com.ruoyi.system.dict.service.DictDataServiceImpl;
+import com.ruoyi.system.dict.service.DictTypeServiceImpl;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
@@ -60,7 +64,8 @@ import static org.mockito.Mockito.*;
  * @author HuWillis
  * @since 1.0.0
  */
-@Import({SocialClientServiceImpl.class, SocialClientServiceImplTest.JustAuthTestConfiguration.class})
+@Import({SocialClientServiceImpl.class, SocialClientServiceImplTest.JustAuthTestConfiguration.class,
+        DictCatalog.class, DictDataServiceImpl.class, DictTypeServiceImpl.class, DictDataApiImpl.class})
 public class SocialClientServiceImplTest extends BaseDbUnitTest {
 
     /**
@@ -718,7 +723,7 @@ public class SocialClientServiceImplTest extends BaseDbUnitTest {
     public void testCreateSocialClient_success() {
         SocialClientSaveReqVO reqVO = randomPojo(SocialClientSaveReqVO.class,
                 o -> o.setSocialType(randomEle(SocialTypeEnum.values()).getType())
-                        .setUserType(randomEle(UserTypeEnum.values()).getValue())
+                        .setUserType(UserTypeEnum.ADMIN.getValue())
                         .setStatus(randomCommonStatus()))
                 .setId(null); // 防止 id 被赋值
 
@@ -740,7 +745,7 @@ public class SocialClientServiceImplTest extends BaseDbUnitTest {
         SocialClientSaveReqVO reqVO = randomPojo(SocialClientSaveReqVO.class, o -> {
             o.setId(dbSocialClient.getSocialClientId()); // 设置更新的 ID
             o.setSocialType(randomEle(SocialTypeEnum.values()).getType())
-                    .setUserType(randomEle(UserTypeEnum.values()).getValue())
+                    .setUserType(UserTypeEnum.ADMIN.getValue())
                     .setStatus(randomCommonStatus());
         });
 
@@ -893,4 +898,20 @@ public class SocialClientServiceImplTest extends BaseDbUnitTest {
 
     }
 
+    /** 会员类型只供旧客户端保留，不能创建或切换到停用类型。 */
+    @Test
+    void validateOnlyChangedClientType() {
+        Integer member = UserTypeEnum.MEMBER.getValue();
+        SocialClientSaveReqVO row = randomPojo(SocialClientSaveReqVO.class).setId(null)
+                .setUserType(member).setSocialType(SocialTypeEnum.GITEE.getType()).setStatus(0);
+        assertServiceException(() -> socialClientService.createSocialClient(row), DICT_DATA_NOT_ENABLE, "会员");
+        Long id = socialClientService.createSocialClient(row.setUserType(UserTypeEnum.ADMIN.getValue()));
+        row.setId(id).setUserType(member);
+        assertServiceException(() -> socialClientService.updateSocialClient(row), DICT_DATA_NOT_ENABLE, "会员");
+        SocialClientDO old = socialClientMapper.selectById(id);
+        assertEquals(UserTypeEnum.ADMIN.getValue(), old.getUserType());
+        socialClientMapper.updateById(old.setUserType(member));
+        socialClientService.updateSocialClient(row.setName("历史配置"));
+        assertEquals("历史配置", socialClientMapper.selectById(id).getName());
+    }
 }

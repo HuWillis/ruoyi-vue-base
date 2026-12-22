@@ -67,7 +67,7 @@ public class UserImportExcelVO {
      * @since 1.0.0
      */
     @ExcelProperty(value = "用户性别", converter = DictConvert.class)
-    @DictFormat(DictTypeConstants.USER_SEX)
+    @DictFormat(value = DictTypeConstants.USER_SEX, includeCode = true)
     private Integer sex;
 
     /**
@@ -76,7 +76,7 @@ public class UserImportExcelVO {
      * @since 1.0.0
      */
     @ExcelProperty(value = "账号状态", converter = DictConvert.class)
-    @DictFormat(DictTypeConstants.COMMON_STATUS)
+    @DictFormat(value = DictTypeConstants.COMMON_STATUS, includeCode = true)
     private Integer status;
 
 }

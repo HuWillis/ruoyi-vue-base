@@ -7,7 +7,7 @@ import {
   getAccessToken,
   getRefreshToken,
   getTenantId,
-  getVisitTenantId,
+  getTenantContext,
   removeToken,
   setToken
 } from '@/utils/auth'
@@ -83,7 +83,7 @@ const service: AxiosInstance = axios.create({
 
 // request拦截器
 service.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
+  (config: InternalAxiosRequestConfig & { expectedTenantScope?: string }) => {
     // 是否需要设置访问租户；该配置仅供前端请求拦截器使用，Axios 不会发送值为 false 的请求头
     const isVisitTenant = config.headers.get('isVisitTenant') !== false
     if (isVisitTenant) {
@@ -100,10 +100,12 @@ service.interceptors.request.use(
     }
     // 设置租户
     if (tenantEnable && tenantEnable === 'true') {
-      const tenantId = getTenantId()
+      const { tenantId, visitTenantId, scope } = getTenantContext()
+      // 请求重放仍校验原页面归属，禁止把旧草稿写入另一标签页刚切换的租户。
+      if (config.expectedTenantScope !== undefined && config.expectedTenantScope !== scope) {
+        throw new Error('访问租户已变更，请刷新页面后重新操作')
+      }
       if (tenantId) config.headers['tenant-id'] = tenantId
-      // 只有登录时，才设置 visit-tenant-id 访问租户
-      const visitTenantId = getVisitTenantId()
       if (config.headers.Authorization && visitTenantId && isVisitTenant) {
         config.headers['visit-tenant-id'] = visitTenantId
       }

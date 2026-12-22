@@ -100,6 +100,8 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       CAPTCHA_ENABLE: ${CAPTCHA_ENABLE:-false}
       RUOYI_TENANT_ENABLE: ${RUOYI_TENANT_ENABLE:-true}
+      # App 匿名可读的字典类型，留空时全部需要登录。
+      RUOYI_DICT_ANONYMOUS_TYPES: "${RUOYI_DICT_ANONYMOUS_TYPES:-}"
       ADMIN_UI_URL: ${ADMIN_UI_URL:-http://localhost:15173}
     ports:
       - '127.0.0.1:48080:48080'

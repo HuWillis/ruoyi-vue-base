@@ -22,10 +22,17 @@
       />
     </el-form-item>
     <el-form-item :label="t('profile.user.sex')" prop="sex">
-      <el-radio-group v-model="formData.sex">
-        <el-radio :value="1">{{ t('profile.user.man') }}</el-radio>
-        <el-radio :value="2">{{ t('profile.user.woman') }}</el-radio>
-      </el-radio-group>
+      <el-button v-if="sexLoadFailed" link type="primary" @click="loadSexOptions">
+        性别选项加载失败，点击重试
+      </el-button>
+      <DictSelect
+        v-else
+        v-model="formData.sex"
+        :dict-type="DICT_TYPE.SYSTEM_USER_SEX"
+        :options="sexOptions"
+        value-type="int"
+        select-type="radio"
+      />
     </el-form-item>
   </el-form>
   <div style="text-align: center">
@@ -41,6 +48,9 @@ import {
   updateUserProfile,
   UserProfileUpdateReqVO
 } from '@/api/system/user/profile'
+import { DICT_TYPE, type StringDictDataType } from '@/utils/dict'
+import { getDictDataByType } from '@/api/system/dict/dict.data'
+import DictSelect from '@/components/DictSelect/index.vue'
 import { useUserStore } from '@/store/modules/user'
 
 defineOptions({ name: 'BasicInfo' })
@@ -48,6 +58,9 @@ defineOptions({ name: 'BasicInfo' })
 const { t } = useI18n()
 const message = useMessage() // 消息弹窗
 const userStore = useUserStore()
+// 个人资料始终属于登录租户。加载期间也传空数组，禁止回退到其他标签页切换后的代访选项。
+const sexOptions = ref<StringDictDataType[]>([])
+const sexLoadFailed = ref(false)
 
 /**
  * 向父组件发送状态变更和操作结果。
@@ -135,7 +148,7 @@ const formData = ref<Recordable>({
   nickname: '',
   mobile: '',
   email: '',
-  sex: 0
+  sex: undefined
 })
 /**
  * 表单实例，用于校验和重置字段。
@@ -188,7 +201,18 @@ const init = async () => {
   return res
 }
 
+/** 重试时只刷新登录租户的选项，保留用户正在编辑的资料。 */
+const loadSexOptions = async () => {
+  sexLoadFailed.value = false
+  try {
+    const options = await getDictDataByType(DICT_TYPE.SYSTEM_USER_SEX, false)
+    sexOptions.value = options
+  } catch {
+    sexLoadFailed.value = true
+  }
+}
+
 onMounted(async () => {
-  await init()
+  await Promise.all([init(), loadSexOptions()])
 })
 </script>

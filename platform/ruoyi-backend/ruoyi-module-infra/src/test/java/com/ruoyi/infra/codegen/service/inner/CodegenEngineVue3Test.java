@@ -185,4 +185,62 @@ public class CodegenEngineVue3Test extends CodegenEngineAbstractTest {
         assertTrue(entity.contains("extends TenantBaseDO"));
         assertFalse(entity.contains("private Long tenantId"));
     }
+
+    /**
+     * 自定义类型无需向前端添加同名常量，表单和列表都使用原编码。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testDynamicDictType() {
+        CodegenTableDO table = getTable("student").setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
+                .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
+        List<CodegenColumnDO> columns = getColumnList("student");
+        columns.stream().filter(column -> "sex".equals(column.getJavaField()))
+                .forEach(column -> column.setDictType("custom-Grade.v2"));
+        String code = String.join("\n", codegenEngine.execute(DbType.MYSQL, table, columns, null, null).values());
+        assertTrue(code.contains("getIntDictOptions('custom-Grade.v2')"));
+        assertTrue(code.contains("<dict-tag :type=\"'custom-Grade.v2'\""));
+        assertTrue(code.contains("import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'"));
+        assertFalse(code.contains("DICT_TYPE."));
+    }
+
+    /**
+     * 未绑定字典的字段不能沿用前一列的类型或残留未解析的模板引用。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testEmptyDictType() {
+        CodegenTableDO table = getTable("student").setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
+                .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
+        List<CodegenColumnDO> columns = getColumnList("student");
+        columns.forEach(column -> column.setDictType(null));
+        String code = String.join("\n", codegenEngine.execute(DbType.MYSQL, table, columns, null, null).values());
+        assertFalse(code.contains("from '@/utils/dict'"));
+        assertFalse(code.contains("$codegenHelper"));
+        assertFalse(code.contains("getIntDictOptions("));
+        assertTrue(code.contains("请选择字典生成"));
+    }
+
+    /**
+     * Long 单选字段回显和查询都使用字符串，避免大于安全整数的编码被取整。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testLongDictScalar() {
+        CodegenTableDO table = getTable("student").setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
+                .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
+        List<CodegenColumnDO> columns = getColumnList("student");
+        columns.stream().filter(column -> "sex".equals(column.getJavaField()))
+                .forEach(column -> column.setJavaType("Long").setDictType("delivery_zone"));
+        String code = String.join("\n", codegenEngine.execute(DbType.MYSQL, table, columns, null, null).values());
+        assertTrue(code.contains("getLongDictOptions('delivery_zone')"));
+        assertTrue(code.contains("LongDictDeserializer.class"));
+        assertFalse(code.contains("getIntDictOptions('delivery_zone')"));
+        assertTrue(code.contains("if (formData.value.sex != null) formData.value.sex = String(formData.value.sex)"));
+        assertTrue(code.matches("(?s).*sex\\??: number \\| string;.*"));
+    }
+
 }

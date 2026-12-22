@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import { useEventListener } from '@vueuse/core'
+import { useDictStore } from '@/store/modules/dict'
 import { isDark } from '@/utils/is'
 import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
@@ -13,6 +15,20 @@ const appStore = useAppStore()
 const currentSize = computed(() => appStore.getCurrentSize)
 const greyMode = computed(() => appStore.getGreyMode)
 const { wsCache } = useCache()
+const dictStore = useDictStore()
+
+// 其他标签页切换租户时，已挂载的表单也要立即丢弃原租户选项。
+useEventListener(window, 'storage', (event) => {
+  if (event.storageArea !== localStorage) return
+  if (
+    event.key === null ||
+    event.key === CACHE_KEY.TenantId ||
+    event.key === CACHE_KEY.VisitTenantId
+  ) {
+    dictStore.clearDict()
+    void dictStore.setDictMap()
+  }
+})
 
 /**
  * 根据浏览器当前主题设置系统主题色。

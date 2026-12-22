@@ -27,6 +27,11 @@ public class DictDataSaveReqVO {
     @Schema(description = "字典数据编号", example = "1024")
     private Long id;
 
+    /** 编辑时从标准项读取的展示版本，旧调用方可省略。 */
+    @Schema(description = "保存标准展示时原样传回的版本标识")
+    @Size(max = 64)
+    private String displayVersion;
+
     /**
      * 排序值。
      *

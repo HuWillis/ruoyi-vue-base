@@ -14,7 +14,8 @@
         <el-input
           v-model="formData.type"
           :disabled="typeof formData.id !== 'undefined'"
-          placeholder="请输入参数名称"
+          placeholder="例如 delivery_area"
+          maxlength="100"
         />
       </el-form-item>
       <el-form-item label="状态" prop="status">
@@ -41,31 +42,23 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as DictTypeApi from '@/api/system/dict/dict.type'
+import { useDictEditor } from './useDictEditor'
 import { CommonStatusEnum } from '@/utils/constants'
 
 defineOptions({ name: 'SystemDictTypeForm' })
 
+/** 由列表传入，打开和提交表单时不能重新读取其他标签页的租户。 */
+const props = defineProps<{ tenantScope: string }>()
+
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
-/**
- * 控制对话框的显示和隐藏。
- *
- * @since 1.0.0
- */
-const dialogVisible = ref(false)
 /**
  * 对话框标题。
  *
  * @since 1.0.0
  */
 const dialogTitle = ref('')
-/**
- * 加载或提交表单时阻止重复操作。
- *
- * @since 1.0.0
- */
-const formLoading = ref(false)
 /**
  * 当前表单的操作类型。
  *
@@ -84,16 +77,27 @@ const formData = ref<DictTypeApi.DictTypeVO>({
   status: CommonStatusEnum.ENABLE,
   remark: ''
 })
+const { dialogVisible, formLoading, openEditor, submitEditor } = useDictEditor(
+  formData,
+  props.tenantScope
+)
 /**
  * 按字段配置的表单校验规则。
  *
  * @since 1.0.0
  */
-const formRules = reactive({
+const formRules = computed(() => ({
   name: [{ required: true, message: '字典名称不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '字典类型不能为空', trigger: 'blur' }],
+  type: [
+    { required: true, message: '字典类型不能为空', trigger: 'blur' },
+    {
+      pattern: formType.value === 'create' ? /^[a-z][a-z0-9_]{0,99}$/ : undefined,
+      message: '以小写字母开头，仅支持小写字母、数字和下划线',
+      trigger: 'blur'
+    }
+  ],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
-})
+}))
 /**
  * 表单实例，用于校验和重置字段。
  *
@@ -109,19 +113,10 @@ const formRef = ref()
  * @since 1.0.0
  */
 const open = async (type: string, id?: EntityId) => {
-  dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await DictTypeApi.getDictType(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
+  await openEditor(id, (key) => DictTypeApi.getDictType(key, props.tenantScope))
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -137,27 +132,20 @@ const emit = defineEmits(['success']) // 定义 success 事件，用于操作成
  * @since 1.0.0
  */
 const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value
-    if (formType.value === 'create') {
-      await DictTypeApi.createDictType(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await DictTypeApi.updateDictType(data)
-      message.success(t('common.updateSuccess'))
+  if (!formRef.value) return
+  await submitEditor(
+    () => formRef.value.validate(),
+    async (data) => {
+      if (formType.value === 'create') {
+        await DictTypeApi.createDictType(data, props.tenantScope)
+        message.success(t('common.createSuccess'))
+      } else {
+        await DictTypeApi.updateDictType(data, props.tenantScope)
+        message.success(t('common.updateSuccess'))
+      }
+      emit('success')
     }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
+  )
 }
 
 /**

@@ -458,6 +458,30 @@ public class FlowableUtils {
     }
 
     /**
+     * 在当前表单作用域内同时遍历布局和联动新增的字段。字符串数组只引用已有组件，
+     * 不引入新字段。退回时的字段权限仍使用原有解析入口，不因联动而扩大可写范围。
+     *
+     * @param rule 当前组件规则
+     * @param consumer 字段名与组件规则的回调
+     * @since 1.0.0
+     */
+    public static void parseFormFieldRulesWithControls(JsonNode rule, BiConsumer<String, JsonNode> consumer) {
+        parseFormFieldRules(rule, (name, field) -> {
+            consumer.accept(name, field);
+            JsonNode controls = field.path("control");
+            if (!controls.isArray()) {
+                return;
+            }
+            controls.forEach(control -> {
+                JsonNode rules = control.path("rule");
+                if (rules.isArray() && !rules.path(0).isTextual()) {
+                    rules.forEach(child -> parseFormFieldRulesWithControls(child, consumer));
+                }
+            });
+        });
+    }
+
+    /**
      * 获取子表单的子字段规则，与 ruoyi-ui-admin-vue3 的 parseSubFormFields 一致：表格表单在 props.columns[].rule，子表单在 props.rule。
      *
      * @param rule 组件的生成规则

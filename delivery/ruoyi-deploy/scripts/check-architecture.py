@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""检查 Java 包路径、模块依赖、控制器命名和应用表租户归属，仅读取源码及 DDL。
+"""检查 Java 包路径、模块依赖、控制器命名、标准字典及应用表租户归属，仅读取源码及 DDL。
 
 @author HuWillis
 @since 1.0.0
@@ -58,6 +58,31 @@ def check_tenant_tables(errors):
         errors.append(f'{name}: missing entity mapping')
 
 
+def check_dict_codes(backend_codes, errors):
+    """核对管理端汇总的标准类型与已声明枚举，动态字典不进入常量表。
+
+    @since 1.0.0
+    """
+    folder = ROOT / 'apps/web/ruoyi-ui-admin/src/dict'
+    index = (folder / 'index.ts').read_text()
+    frontend_codes = set()
+    for path in sorted(folder.glob('*.ts')):
+        if path.name == 'index.ts':
+            continue
+        source = path.read_text()
+        for name, body in re.findall(r'export\s+const\s+(\w+_DICT)\s*=\s*\{([^}]*)}', source):
+            if not re.search(r'\.\.\.' + re.escape(name) + r'\b', index):
+                errors.append(f'{path.name}: {name} missing from DICT_TYPE')
+            for key, code in re.findall(r"""^\s*(\w+)\s*:\s*['"]([^'"]+)['"]""", body, re.MULTILINE):
+                if code in frontend_codes or key != code.upper():
+                    errors.append(f'{path.name}: duplicate or mismatched dictionary entry {key} = {code}')
+                frontend_codes.add(code)
+    for code in sorted(backend_codes - frontend_codes):
+        errors.append(f'{code}: missing from admin DICT_TYPE')
+    for code in sorted(frontend_codes - backend_codes):
+        errors.append(f'{code}: missing backend @DictEnum')
+
+
 def check():
     """汇总源码中违反工程边界的声明。符合规范时返回 0，存在违规时返回 1。
 
@@ -65,6 +90,7 @@ def check():
     """
     errors = []
     check_tenant_tables(errors)
+    dict_codes = set()
     count = 0
     for path in sorted(BACKEND.rglob('*.java')):
         relative = path.relative_to(BACKEND)
@@ -90,6 +116,15 @@ def check():
             errors.append(f'{relative}: controller class name must identify its channel')
         if 'main' not in relative.parts:
             continue
+        for declaration in re.findall(r'^\s*@DictEnum\s*\((.*?)\)\s*(?=@|public|enum)', source, re.MULTILINE | re.DOTALL):
+            type_match = re.search(r'\btype\s*=\s*"([^"]+)"', declaration)
+            if not type_match:
+                errors.append(f'{relative}: expected a literal @DictEnum type')
+                continue
+            code = type_match[1]
+            if code in dict_codes:
+                errors.append(f'{relative}: duplicate @DictEnum type {code}')
+            dict_codes.add(code)
         namespace = 'framework' if relative.parts[0] == 'ruoyi-framework' else MODULES.get(relative.parts[0])
         if package == 'org.springframework.messaging.handler.invocation' and path.name == 'InvocableHandlerMethod.java':
             # 兼容上游 Spring 的覆盖类必须保留框架原有包名。
@@ -113,6 +148,7 @@ def check():
                     errors.append(f'{relative}: API depends on implementation {imported}')
         if '.api' in package and path.stem.endswith('Impl'):
             errors.append(f'{relative}: API implementation belongs inside the owning feature')
+    check_dict_codes(dict_codes, errors)
     if errors:
         print(f'Architecture check failed: {len(errors)} violations in {count} Java files.')
         for error in errors[:30]:
@@ -120,7 +156,7 @@ def check():
         if len(errors) > 30:
             print(f' ... {len(errors) - 30} additional violations')
         return 1
-    print(f'Architecture check passed: {count} Java files; package paths, dependency boundaries and Snowflake primary key and tenant mappings are consistent.')
+    print(f'Architecture check passed: {count} Java files, {len(dict_codes)} standard dictionaries; package paths, dependency boundaries and Snowflake primary key and tenant mappings are consistent.')
     return 0
 
 

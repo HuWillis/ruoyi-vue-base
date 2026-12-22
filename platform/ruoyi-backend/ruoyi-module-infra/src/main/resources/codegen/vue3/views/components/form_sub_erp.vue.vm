@@ -12,16 +12,15 @@
     >
 #foreach($column in $subColumns)
     #if ($column.createOperation || $column.updateOperation)
-        #set ($dictType = $column.dictType)
         #set ($javaField = $column.javaField)
         #set ($javaType = $column.javaType)
         #set ($AttrName = $column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
         #set ($comment = $column.columnComment)
         #set ($dictMethod = "getDictOptions")## 计算使用哪个 dict 字典方法
-        #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
-            #set ($dictMethod = "getStrDictOptions")
-        #elseif ($javaType == "Integer" || $javaType == "Long" || $javaType == "Byte" || $javaType == "Short")
+        #if ($javaType == "Integer" || $javaType == "Byte" || $javaType == "Short")
             #set ($dictMethod = "getIntDictOptions")
+        #elseif ($javaType == "Long")
+            #set ($dictMethod = "getLongDictOptions")
         #elseif ($javaType == "String")
             #set ($dictMethod = "getStrDictOptions")
         #elseif ($javaType == "Boolean")
@@ -47,9 +46,9 @@
         #elseif($column.htmlType == "select")## 下拉框
       <el-form-item label="${comment}" prop="${javaField}">
         <el-select v-model="formData.${javaField}" placeholder="请选择${comment}">
-                #if ("" != $dictType)## 有数据字典
+                #if ($column.dictType && "" != $column.dictType)## 有数据字典
           <el-option
-            v-for="dict in $dictMethod(DICT_TYPE.$dictType.toUpperCase())"
+            v-for="dict in $dictMethod('$codegenHelper.vueDictType($column.dictType)')"
             :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
             :label="dict.label"
             :value="dict.value"
@@ -62,9 +61,9 @@
         #elseif($column.htmlType == "checkbox")## 多选框
       <el-form-item label="${comment}" prop="${javaField}">
         <el-checkbox-group v-model="formData.${javaField}">
-                #if ("" != $dictType)## 有数据字典
+                #if ($column.dictType && "" != $column.dictType)## 有数据字典
           <el-checkbox
-            v-for="dict in $dictMethod(DICT_TYPE.$dictType.toUpperCase())"
+            v-for="dict in $dictMethod('$codegenHelper.vueDictType($column.dictType)')"
             :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
             :label="dict.label"
             :value="dict.value"
@@ -77,9 +76,9 @@
         #elseif($column.htmlType == "radio")## 单选框
       <el-form-item label="${comment}" prop="${javaField}">
         <el-radio-group v-model="formData.${javaField}">
-                #if ("" != $dictType)## 有数据字典
+                #if ($column.dictType && "" != $column.dictType)## 有数据字典
           <el-radio
-            v-for="dict in $dictMethod(DICT_TYPE.$dictType.toUpperCase())"
+            v-for="dict in $dictMethod('$codegenHelper.vueDictType($column.dictType)')"
             :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
             :value="dict.value"
           >
@@ -114,7 +113,7 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import { getIntDictOptions, getStrDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
+import { getDictOptions, getIntDictOptions, getStrDictOptions, getLongDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { ${simpleClassName}Api, ${subSimpleClassName} } from '@/api/${table.moduleName}/${table.businessName}'
 
 const { t } = useI18n() // 国际化
@@ -129,6 +128,8 @@ const formData = ref({
     #if ($column.createOperation || $column.updateOperation)
       #if ($codegenHelper.isLongCollection($column))## Long 集合：元素使用字符串，需要声明类型，避免推断为 never[]
   $column.javaField: [] as string[],
+      #elseif ($codegenHelper.isLongDictScalar($column))
+  $column.javaField: undefined as string | undefined,
       #elseif ($column.htmlType == "checkbox")
   $column.javaField: [],
       #elseif ($column.htmlType == "fileUpload")## UploadFile 的 modelValue 不允许 undefined，使用空字符串
@@ -165,8 +166,10 @@ const open = async (type: string, id?: ${idType}, ${subJoinColumn.javaField}?: n
     formLoading.value = true
     try {
       formData.value = await ${simpleClassName}Api.get${subSimpleClassName}(id)
-#foreach ($column in $codegenHelper.getCollectionFormColumns($subColumns))
-#if ($codegenHelper.isLongCollection($column))## Long 集合：转换为字符串，与字符串的字典值一致，避免精度丢失
+#foreach ($column in $codegenHelper.getNormalizedFormColumns($subColumns))
+#if ($codegenHelper.isLongDictScalar($column))
+      if (formData.value.${column.javaField} != null) formData.value.${column.javaField} = String(formData.value.${column.javaField})
+#elseif ($codegenHelper.isLongCollection($column))## Long 集合：转换为字符串，与字符串的字典值一致，避免精度丢失
       formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String) // 多选字段：历史数据可能为 null
 #else
       formData.value.${column.javaField} = formData.value.${column.javaField} ?? [] // 多选字段：历史数据可能为 null

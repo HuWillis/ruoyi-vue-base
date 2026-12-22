@@ -53,6 +53,11 @@ public class ${sceneEnum.prefixClass}${table.className}SaveReqVO {
 #end
 #end
 ## 3. 处理字段定义
+#if ($codegenHelper.isLongDictScalar($column))
+    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = ${LongDictDeserializerClassName}.class)
+#elseif ($codegenHelper.isLongCollection($column) && "$!column.dictType" != "")
+    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(contentUsing = ${LongDictDeserializerClassName}.class)
+#end
     private ${codegenHelper.getJavaType($column)} ${column.javaField};
 
 #end

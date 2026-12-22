@@ -6,6 +6,10 @@ import com.ruoyi.workflow.engine.util.FlowableUtils;
 import org.flowable.engine.HistoryService;
 import org.flowable.engine.history.HistoricProcessInstanceQuery;
 import com.ruoyi.framework.test.core.ut.BaseMockitoUnitTest;
+import com.ruoyi.workflow.task.model.vo.BpmTaskPageReqVO;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 
 
 import com.ruoyi.workflow.task.model.enums.BpmAttachmentTypeEnum;
@@ -259,4 +263,15 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
         return attachment;
     }
 
+    /** 历史查询接受已退役的委派状态，未登记的状态仍拒绝。 */
+    @Test
+    void allowRegisteredTaskStatusForSearch() {
+        try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
+            Validator validator = factory.getValidator();
+            BpmTaskPageReqVO query = new BpmTaskPageReqVO();
+            assertTrue(validator.validate(query.setStatus(2)).isEmpty());
+            assertTrue(validator.validate(query.setStatus(6)).isEmpty());
+            assertFalse(validator.validate(query.setStatus(999)).isEmpty());
+        }
+    }
 }

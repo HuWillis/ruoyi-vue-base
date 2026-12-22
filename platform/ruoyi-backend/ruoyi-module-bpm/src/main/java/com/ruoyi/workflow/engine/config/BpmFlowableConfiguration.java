@@ -3,6 +3,8 @@ package com.ruoyi.workflow.engine.config;
 import cn.hutool.core.collection.ListUtil;
 import com.ruoyi.common.util.object.ObjectUtils;
 import com.ruoyi.framework.mybatis.core.enums.DbTypeEnum;
+import com.ruoyi.system.dict.api.DictDataApi;
+import com.ruoyi.workflow.definition.service.BpmProcessDefinitionService;
 import com.ruoyi.workflow.engine.behavior.BpmActivityBehaviorFactory;
 import com.ruoyi.workflow.engine.candidate.BpmTaskCandidateInvoker;
 import com.ruoyi.workflow.engine.candidate.BpmTaskCandidateStrategy;
@@ -20,6 +22,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
@@ -130,13 +133,19 @@ public class BpmFlowableConfiguration {
      * 配置流程引擎创建活动节点行为的方式。
      *
      * @param bpmTaskCandidateInvoker 流程任务候选人调用器
+     * @param definitionService 目标流程的发布快照，延迟获取以免提前创建引擎
+     * @param dictDataApi 当前租户的字典校验接口
      * @return 交由 Spring 管理的 BpmActivityBehaviorFactory 实例
      * @since 1.0.0
      */
     @Bean
-    public BpmActivityBehaviorFactory bpmActivityBehaviorFactory(BpmTaskCandidateInvoker bpmTaskCandidateInvoker) {
+    public BpmActivityBehaviorFactory bpmActivityBehaviorFactory(
+            BpmTaskCandidateInvoker bpmTaskCandidateInvoker, @Lazy BpmProcessDefinitionService definitionService,
+            @Lazy DictDataApi dictDataApi) {
         BpmActivityBehaviorFactory bpmActivityBehaviorFactory = new BpmActivityBehaviorFactory();
         bpmActivityBehaviorFactory.setTaskCandidateInvoker(bpmTaskCandidateInvoker);
+        bpmActivityBehaviorFactory.setDefinitionService(definitionService);
+        bpmActivityBehaviorFactory.setDictDataApi(dictDataApi);
         return bpmActivityBehaviorFactory;
     }
 

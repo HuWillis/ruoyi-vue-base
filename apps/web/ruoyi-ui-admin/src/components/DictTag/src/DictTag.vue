@@ -40,8 +40,15 @@ export default defineComponent({
       if (isNumber(props.value) || isBoolean(props.value)) {
         return [String(props.value)]
       }
-      // 2. 是字符串（进一步判断是否有包含分隔符号 -> props.sepSymbol ）
+      // 优先识别完整的旧编码。只有未命中时才兼容分隔符拼接的多选值。
       else if (isString(props.value)) {
+        if (
+          !props.separator ||
+          !props.value.includes(props.separator) ||
+          getDictObj(props.type, props.value)
+        ) {
+          return [props.value]
+        }
         return props.value.split(props.separator)
       }
       // 3. 数组

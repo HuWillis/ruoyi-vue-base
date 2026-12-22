@@ -10,6 +10,8 @@
             <extensionElements>
                 <flowable:nodeType>20</flowable:nodeType>
                 <flowable:in source="PROCESS_STATUS" target="PROCESS_STATUS"/>
+                <flowable:in source="inputText" target="priority"/>
+                <flowable:out source="outputText" target="priority"/>
                 <flowable:executionListener event="start" delegateExpression="${bpmCallActivityListener}">
                     <flowable:field name="listenerConfig">
                         <flowable:string><![CDATA[{"type":1,"emptyType":1}]]></flowable:string>

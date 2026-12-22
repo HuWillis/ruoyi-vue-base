@@ -15,6 +15,8 @@ import com.ruoyi.common.util.validation.ValidationUtils;
 import com.ruoyi.framework.datapermission.core.util.DataPermissionUtils;
 import com.ruoyi.infra.config.api.ConfigApi;
 import com.ruoyi.system.auth.model.vo.AuthRegisterReqVO;
+import com.ruoyi.system.common.constants.DictTypeConstants;
+import com.ruoyi.system.dict.api.DictDataApi;
 import com.ruoyi.system.user.model.vo.profile.UserProfileUpdatePasswordReqVO;
 import com.ruoyi.system.user.model.vo.profile.UserProfileUpdateReqVO;
 import com.ruoyi.system.user.model.vo.UserImportExcelVO;
@@ -88,6 +90,14 @@ public class AdminUserServiceImpl implements AdminUserService {
      */
     @Resource
     private AdminUserMapper userMapper;
+
+    /**
+     * 按当前租户校验用户可选的字典编码。
+     *
+     * @since 1.0.0
+     */
+    @Resource
+    private DictDataApi dictDataApi;
 
     /**
      * 部门服务接口。
@@ -185,6 +195,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         // 1.2 校验正确性
         validateUserForCreateOrUpdate(null, createReqVO.getUsername(),
                 createReqVO.getMobile(), createReqVO.getEmail(), createReqVO.getDeptId(), createReqVO.getPostIds());
+        validateSexChange(null, createReqVO.getSex());
         // 2.1 插入用户
         AdminUserDO user = BeanUtils.toBean(createReqVO, AdminUserDO.class);
         user.setStatus(CommonStatusEnum.ENABLE.getStatus()); // 默认开启
@@ -244,6 +255,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         // 1. 校验正确性
         AdminUserDO oldUser = validateUserForCreateOrUpdate(updateReqVO.getId(), updateReqVO.getUsername(),
                 updateReqVO.getMobile(), updateReqVO.getEmail(), updateReqVO.getDeptId(), updateReqVO.getPostIds());
+        validateSexChange(oldUser, updateReqVO.getSex());
 
         // 2.1 更新用户
         AdminUserDO updateObj = BeanUtils.toBean(updateReqVO, AdminUserDO.class);
@@ -303,6 +315,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         AdminUserDO oldUser = validateUserExists(id);
         validateEmailUnique(id, reqVO.getEmail());
         validateMobileUnique(id, reqVO.getMobile());
+        validateSexChange(oldUser, reqVO.getSex());
 
         // 2. 执行更新
         userMapper.updateById(BeanUtils.toBean(reqVO, AdminUserDO.class).setUserId(id));
@@ -814,6 +827,7 @@ public class AdminUserServiceImpl implements AdminUserService {
                 .updateUsernames(new ArrayList<>()).failureUsernames(new LinkedHashMap<>()).build();
         AtomicInteger index = new AtomicInteger(1);
         Set<Long> disabledUserIds = new LinkedHashSet<>();
+        Set<Integer> validatedSexCodes = new HashSet<>();
         importUsers.forEach(importUser -> {
             int currentIndex = index.getAndIncrement();
             // 2.1.1 校验字段是否符合要求
@@ -834,6 +848,11 @@ public class AdminUserServiceImpl implements AdminUserService {
                 Long userId = existUser == null ? null : existUser.getUserId();
                 validateUserForCreateOrUpdate(userId, null, importUser.getMobile(), importUser.getEmail(),
                         importUser.getDeptId(), null);
+                Integer sex = importUser.getSex();
+                // 只复用已通过校验的编码，保留历史值的行不能为后续新增行放行。
+                if (!validatedSexCodes.contains(sex) && validateSexChange(existUser, sex)) {
+                    validatedSexCodes.add(sex);
+                }
             } catch (ServiceException ex) {
                 respVO.getFailureUsernames().put(importUser.getUsername(), ex.getMessage());
                 return;
@@ -907,6 +926,22 @@ public class AdminUserServiceImpl implements AdminUserService {
      */
     private String encodePassword(String password) {
         return passwordEncoder.encode(password);
+    }
+
+    /**
+     * 仅在明确提交新值时校验。更新其他资料时允许沿用历史编码。
+     *
+     * @param current 原用户，新增时为空
+     * @param sex 待写入的性别编码
+     * @return 本次是否通过了字典校验
+     * @since 1.0.0
+     */
+    private boolean validateSexChange(AdminUserDO current, Integer sex) {
+        if (sex == null || (current != null && sex.equals(current.getSex()))) {
+            return false;
+        }
+        dictDataApi.validateDictDataList(DictTypeConstants.USER_SEX, Collections.singleton(sex.toString()));
+        return true;
     }
 
 }
