@@ -99,12 +99,15 @@ public class InfraCategoryServiceImpl implements InfraCategoryService {
      * 校验目标记录是否存在。
      *
      * @param id 当前记录编号
+     * @return 当前租户可访问的原记录
      * @since 1.0.0
      */
-    private void validateCategoryExists(Long id) {
-        if (categoryMapper.selectById(id) == null) {
+    private InfraCategoryDO validateCategoryExists(Long id) {
+        InfraCategoryDO persistedRow = categoryMapper.selectById(id);
+        if (persistedRow == null) {
             throw exception(CATEGORY_NOT_EXISTS);
         }
+        return persistedRow;
     }
 
     /**

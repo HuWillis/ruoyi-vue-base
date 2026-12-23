@@ -44,6 +44,10 @@ public class InfraStudentServiceImplTest extends BaseDbUnitTest {
     @Resource
     private InfraStudentServiceImpl studentService;
 
+    /** 隔离系统模块的租户字典查询。 */
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private com.ruoyi.framework.dict.spi.DictDataValidator dictDataValidator;
+
     /**
      * 学生数据访问接口。
      *

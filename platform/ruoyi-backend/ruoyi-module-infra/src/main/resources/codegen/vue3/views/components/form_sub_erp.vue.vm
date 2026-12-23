@@ -45,49 +45,49 @@
       </el-form-item>
         #elseif($column.htmlType == "select")## 下拉框
       <el-form-item label="${comment}" prop="${javaField}">
+        #if ($column.dictType && "" != $column.dictType)
+        <DictSelect
+          v-model="formData.${javaField}"
+          :dict-type="'$codegenHelper.vueDictType($column.dictType)'"
+          :options="$dictMethod('$codegenHelper.vueDictType($column.dictType)', true#if ($dictMethod == 'getIntDictOptions'), '${javaType}'#end)"
+          select-type="select"
+          placeholder="请选择${comment}"
+        />
+        #else
         <el-select v-model="formData.${javaField}" placeholder="请选择${comment}">
-                #if ($column.dictType && "" != $column.dictType)## 有数据字典
-          <el-option
-            v-for="dict in $dictMethod('$codegenHelper.vueDictType($column.dictType)')"
-            :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
-            :label="dict.label"
-            :value="dict.value"
-          />
-                #else##没数据字典
           <el-option label="请选择字典生成" value="" />
-                #end
         </el-select>
+        #end
       </el-form-item>
         #elseif($column.htmlType == "checkbox")## 多选框
       <el-form-item label="${comment}" prop="${javaField}">
+        #if ($column.dictType && "" != $column.dictType)
+        <DictSelect
+          v-model="formData.${javaField}"
+          :dict-type="'$codegenHelper.vueDictType($column.dictType)'"
+          :options="$dictMethod('$codegenHelper.vueDictType($column.dictType)', true#if ($dictMethod == 'getIntDictOptions'), '${javaType}'#end)"
+          select-type="checkbox"
+        />
+        #else
         <el-checkbox-group v-model="formData.${javaField}">
-                #if ($column.dictType && "" != $column.dictType)## 有数据字典
-          <el-checkbox
-            v-for="dict in $dictMethod('$codegenHelper.vueDictType($column.dictType)')"
-            :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
-            :label="dict.label"
-            :value="dict.value"
-          />
-                #else##没数据字典
           <el-checkbox label="请选择字典生成" />
-                #end
         </el-checkbox-group>
+        #end
       </el-form-item>
         #elseif($column.htmlType == "radio")## 单选框
       <el-form-item label="${comment}" prop="${javaField}">
+        #if ($column.dictType && "" != $column.dictType)
+        <DictSelect
+          v-model="formData.${javaField}"
+          :dict-type="'$codegenHelper.vueDictType($column.dictType)'"
+          :options="$dictMethod('$codegenHelper.vueDictType($column.dictType)', true#if ($dictMethod == 'getIntDictOptions'), '${javaType}'#end)"
+          select-type="radio"
+        />
+        #else
         <el-radio-group v-model="formData.${javaField}">
-                #if ($column.dictType && "" != $column.dictType)## 有数据字典
-          <el-radio
-            v-for="dict in $dictMethod('$codegenHelper.vueDictType($column.dictType)')"
-            :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </el-radio>
-                #else##没数据字典
           <el-radio value="1">请选择字典生成</el-radio>
-                #end
         </el-radio-group>
+        #end
       </el-form-item>
         #elseif($column.htmlType == "datetime")## 时间框
       <el-form-item label="${comment}" prop="${javaField}">
@@ -113,6 +113,9 @@
   </Dialog>
 </template>
 <script setup lang="ts">
+#if ($codegenHelper.hasFormDict($subColumns))
+import DictSelect from '@/components/DictSelect/index.vue'
+#end
 import { getDictOptions, getIntDictOptions, getStrDictOptions, getLongDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { ${simpleClassName}Api, ${subSimpleClassName} } from '@/api/${table.moduleName}/${table.businessName}'
 

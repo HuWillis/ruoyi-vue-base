@@ -21,7 +21,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 #if ($importEnable)
-import java.util.concurrent.atomic.AtomicInteger;
+import ${jakartaPackage}.validation.ConstraintViolation;
+import ${jakartaPackage}.validation.Validator;
+import ${ServiceExceptionClassName};
+import lombok.extern.slf4j.Slf4j;
 #end
 import ${basePackage}.${javaModuleName}.${table.businessName}.model.vo.*;
 import ${basePackage}.${javaModuleName}.${table.businessName}.model.entity.${table.className}DO;
@@ -32,6 +35,10 @@ import ${basePackage}.${javaModuleName}.${table.businessName}.model.entity.${sub
 import ${PageResultClassName};
 import ${PageParamClassName};
 import ${BeanUtils};
+#if ($hasDictWrites)
+import ${baseFrameworkPackage}.dict.core.DictChanges;
+import ${baseFrameworkPackage}.dict.spi.DictDataValidator;
+#end
 
 import ${basePackage}.${javaModuleName}.${table.businessName}.mapper.${table.className}Mapper;
 ## 特殊：主子表专属逻辑
@@ -51,6 +58,9 @@ import static ${basePackage}.${javaModuleName}.common.constants.ErrorCodeConstan
  * @author HuWillis
  * @since 1.0.0
  */
+#if ($importEnable)
+@Slf4j
+#end
 @Service
 @Validated
 public class ${table.className}ServiceImpl implements ${table.className}Service {
@@ -62,6 +72,18 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
      */
     @Resource
     private ${table.className}Mapper ${classNameVar}Mapper;
+#if ($importEnable)
+
+    /** 复用应用的校验器，仅检查当前导入模板实际包含的列。 */
+    @Resource
+    private Validator importValidator;
+#end
+#if ($hasDictWrites)
+
+    /** 按当前租户校验新写入的字典编码。 */
+    @Resource
+    private DictDataValidator dictDataValidator;
+#end
 ## 特殊：主子表专属逻辑
 #foreach ($subTable in $subTables)
 #set ($index = $foreach.count - 1)
@@ -85,6 +107,25 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
     @Transactional(rollbackFor = Exception.class)
 #end
     public ${primaryColumn.javaType} create${simpleClassName}(${saveReqVOClass} ${saveReqVOVar}) {
+#if (!$dictColumns.isEmpty())
+#if ($importEnable)
+        return create${simpleClassName}(${saveReqVOVar}, dictDataValidator);
+    }
+
+    /** 直接新增和批量导入共用写入逻辑，校验器仅在同一导入批次内复用。 */
+    private ${primaryColumn.javaType} create${simpleClassName}(${saveReqVOClass} ${saveReqVOVar}, DictDataValidator validator) {
+#end
+        DictChanges dictChanges = new DictChanges();
+#foreach ($dictColumn in $dictColumns)
+#set ($getter = $dictColumn.javaField.substring(0,1).toUpperCase() + $dictColumn.javaField.substring(1))
+        dictChanges.add("${dictColumn.dictType}", ${saveReqVOVar}.get${getter}(), null);
+#end
+#if ($importEnable)
+        dictChanges.validate(validator);
+#else
+        dictChanges.validate(dictDataValidator);
+#end
+#end
 ## 特殊：树表专属逻辑
 #if ( $table.templateType == 2 )
 #set ($TreeParentJavaField = $treeParentColumn.javaField.substring(0,1).toUpperCase() + ${treeParentColumn.javaField.substring(1)})##首字母大写
@@ -137,25 +178,41 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
      * @since 1.0.0
      */
     @Override
-    @Transactional(rollbackFor = Exception.class) // 添加事务，异常则回滚所有导入
+    @Transactional(rollbackFor = Exception.class)
     public ${sceneEnum.prefixClass}${table.className}ImportRespVO import${simpleClassName}List(List<${sceneEnum.prefixClass}${table.className}ImportExcelVO> importList) {
         if (CollUtil.isEmpty(importList)) {
             return ${sceneEnum.prefixClass}${table.className}ImportRespVO.builder()
                     .successCount(0).failureCount(0).failureRows(new LinkedHashMap<>()).build();
         }
-        // 遍历，逐个创建
+#if (!$dictColumns.isEmpty())
+        DictDataValidator batchValidator = dictDataValidator.forImport();
+#end
         ${sceneEnum.prefixClass}${table.className}ImportRespVO respVO = ${sceneEnum.prefixClass}${table.className}ImportRespVO.builder()
                 .successCount(0).failureCount(0).failureRows(new LinkedHashMap<>()).build();
-        AtomicInteger index = new AtomicInteger(1);
-        importList.forEach(importItem -> {
-            int currentIndex = index.getAndIncrement();
+        int currentIndex = 0;
+        for (${sceneEnum.prefixClass}${table.className}ImportExcelVO importItem : importList) {
+            currentIndex++;
             try {
+                // 必填规则须在转换为保存对象之前执行，空集合不能依赖数据库的非空约束。
+                Set<ConstraintViolation<${sceneEnum.prefixClass}${table.className}ImportExcelVO>> errors = importValidator.validate(importItem);
+                if (!errors.isEmpty()) {
+                    respVO.getFailureRows().put(currentIndex, errors.iterator().next().getMessage());
+                    continue;
+                }
+#if (!$dictColumns.isEmpty())
+                create${simpleClassName}(BeanUtils.toBean(importItem, ${saveReqVOClass}.class), batchValidator);
+#else
                 create${simpleClassName}(BeanUtils.toBean(importItem, ${saveReqVOClass}.class));
+#end
                 respVO.setSuccessCount(respVO.getSuccessCount() + 1);
-            } catch (Exception ex) {
+            } catch (ServiceException ex) {
                 respVO.getFailureRows().put(currentIndex, ex.getMessage());
+            } catch (RuntimeException ex) {
+                // 驱动异常可能包含 SQL 和行数据，仅记录定位信息。
+                log.error("[import${simpleClassName}List][第 {} 行写入失败，异常类型 {}]", currentIndex, ex.getClass().getName());
+                respVO.getFailureRows().put(currentIndex, "导入失败，请联系管理员");
             }
-        });
+        }
         respVO.setFailureCount(respVO.getFailureRows().size());
         return respVO;
     }
@@ -173,7 +230,19 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
 #end
     public void update${simpleClassName}(${updateReqVOClass} ${updateReqVOVar}) {
 
+#if (!$dictColumns.isEmpty())
+        ${table.className}DO persistedRow = validate${simpleClassName}Exists(${updateReqVOVar}.get${requestKey}());
+#else
         validate${simpleClassName}Exists(${updateReqVOVar}.get${requestKey}());
+#end
+#if (!$dictColumns.isEmpty())
+        DictChanges dictChanges = new DictChanges();
+#foreach ($dictColumn in $dictColumns)
+#set ($getter = $dictColumn.javaField.substring(0,1).toUpperCase() + $dictColumn.javaField.substring(1))
+        dictChanges.add("${dictColumn.dictType}", ${updateReqVOVar}.get${getter}(), persistedRow.get${getter}());
+#end
+        dictChanges.validate(dictDataValidator);
+#end
 ## 特殊：树表专属逻辑
 #if ( $table.templateType == 2 )
 #set ($TreeParentJavaField = $treeParentColumn.javaField.substring(0,1).toUpperCase() + ${treeParentColumn.javaField.substring(1)})##首字母大写
@@ -281,12 +350,15 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
      * 校验目标记录是否存在。
      *
      * @param id 当前记录编号
+     * @return 当前租户可访问的原记录
      * @since 1.0.0
      */
-    private void validate${simpleClassName}Exists(${primaryColumn.javaType} id) {
-        if (${classNameVar}Mapper.selectById(id) == null) {
+    private ${table.className}DO validate${simpleClassName}Exists(${primaryColumn.javaType} id) {
+        ${table.className}DO persistedRow = ${classNameVar}Mapper.selectById(id);
+        if (persistedRow == null) {
             throw exception(${simpleClassName_underlineCase.toUpperCase()}_NOT_EXISTS);
         }
+        return persistedRow;
     }
 
 ## 特殊：树表专属逻辑
@@ -399,6 +471,7 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
 #set ($subJoinColumn = $subJoinColumns.get($index))##当前 join 字段
 #set ($SubJoinColumnName = $subJoinColumn.javaField.substring(0,1).toUpperCase() + ${subJoinColumn.javaField.substring(1)})##首字母大写
 #set ($subClassNameVar = $subClassNameVars.get($index))
+#set ($childDicts = $subDictColumns.get($index))
     // ==================== 子表（$subTable.classComment） ====================
 
 ## 情况一：MASTER_ERP 时，需要分查询页子表
@@ -448,6 +521,14 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
      */
     @Override
     public ${subPrimaryColumn.javaType} create${subSimpleClassName}(${subTable.className}DO ${subClassNameVar}) {
+#if (!$childDicts.isEmpty())
+        DictChanges dictChanges = new DictChanges();
+#foreach ($dictColumn in $childDicts)
+#set ($getter = $dictColumn.javaField.substring(0,1).toUpperCase() + $dictColumn.javaField.substring(1))
+        dictChanges.add("${dictColumn.dictType}", ${subClassNameVar}.get${getter}(), null);
+#end
+        dictChanges.validate(dictDataValidator);
+#end
 ## 特殊：一对一时，需要保证只有一条，不能重复插入
 #if ( !$subTable.subJoinMany)
         // 校验是否已经存在
@@ -472,7 +553,19 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
     @Override
     public void update${subSimpleClassName}(${subTable.className}DO ${subClassNameVar}) {
 
+#if (!$childDicts.isEmpty())
+        ${subTable.className}DO persistedRow = validate${subSimpleClassName}Exists(${subClassNameVar}.get${codegenHelper.keySuffix($subPrimaryColumn)}());
+#else
         validate${subSimpleClassName}Exists(${subClassNameVar}.get${codegenHelper.keySuffix($subPrimaryColumn)}());
+#end
+#if (!$childDicts.isEmpty())
+        DictChanges dictChanges = new DictChanges();
+#foreach ($dictColumn in $childDicts)
+#set ($getter = $dictColumn.javaField.substring(0,1).toUpperCase() + $dictColumn.javaField.substring(1))
+        dictChanges.add("${dictColumn.dictType}", ${subClassNameVar}.get${getter}(), persistedRow.get${getter}());
+#end
+        dictChanges.validate(dictDataValidator);
+#end
 
         ${subClassNameVar}.clean(); // 解决更新情况下：updateTime 不更新
         ${subClassNameVars.get($index)}Mapper.updateById(${subClassNameVar});
@@ -516,12 +609,15 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
      * 校验目标记录是否存在。
      *
      * @param id 当前记录编号
+     * @return 当前租户可访问的原记录
      * @since 1.0.0
      */
-    private void validate${subSimpleClassName}Exists(${subPrimaryColumn.javaType} id) {
-        if (${subClassNameVar}Mapper.selectById(id) == null) {
+    private ${subTable.className}DO validate${subSimpleClassName}Exists(${subPrimaryColumn.javaType} id) {
+        ${subTable.className}DO persistedRow = ${subClassNameVar}Mapper.selectById(id);
+        if (persistedRow == null) {
             throw exception(${simpleClassNameUnderlineCase.toUpperCase()}_NOT_EXISTS);
         }
+        return persistedRow;
     }
 
 ## 情况二：非 MASTER_ERP 时，支持批量的新增、修改操作
@@ -539,6 +635,16 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
             return;
         }
         list.forEach(o -> o.set${SubJoinColumnName}(${subJoinColumn.javaField}).clean());
+#if (!$childDicts.isEmpty())
+        DictChanges dictChanges = new DictChanges();
+        for (${subTable.className}DO row : list) {
+#foreach ($dictColumn in $childDicts)
+#set ($getter = $dictColumn.javaField.substring(0,1).toUpperCase() + $dictColumn.javaField.substring(1))
+            dictChanges.add("${dictColumn.dictType}", row.get${getter}(), null);
+#end
+        }
+        dictChanges.validate(dictDataValidator);
+#end
         ${subClassNameVars.get($index)}Mapper.insertBatch(list);
     }
 
@@ -552,14 +658,30 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
     private void update${subSimpleClassName}List(${primaryColumn.javaType} ${subJoinColumn.javaField}, List<${subTable.className}DO> list) {
 	    list.forEach(o -> o.set${SubJoinColumnName}(${subJoinColumn.javaField}).clean());
 	    List<${subTable.className}DO> oldList = ${subClassNameVar}Mapper.selectListBy${SubJoinColumnName}(${subJoinColumn.javaField});
+#if (!$childDicts.isEmpty())
+        DictChanges dictChanges = new DictChanges();
+#end
 	    List<List<${subTable.className}DO>> diffList = diffList(oldList, list, (oldVal, newVal) -> {
             boolean same = ObjectUtil.equal(oldVal.get${codegenHelper.keySuffix($subPrimaryColumn)}(), newVal.get${codegenHelper.keySuffix($subPrimaryColumn)}());
             if (same) {
+#foreach ($dictColumn in $childDicts)
+#set ($getter = $dictColumn.javaField.substring(0,1).toUpperCase() + $dictColumn.javaField.substring(1))
+                dictChanges.add("${dictColumn.dictType}", newVal.get${getter}(), oldVal.get${getter}());
+#end
                 newVal.set${codegenHelper.keySuffix($subPrimaryColumn)}(oldVal.get${codegenHelper.keySuffix($subPrimaryColumn)}()).clean(); // 解决更新情况下：updateTime 不更新
             }
             return same;
 	    });
 
+#if (!$childDicts.isEmpty())
+        for (${subTable.className}DO row : diffList.get(0)) {
+#foreach ($dictColumn in $childDicts)
+#set ($getter = $dictColumn.javaField.substring(0,1).toUpperCase() + $dictColumn.javaField.substring(1))
+            dictChanges.add("${dictColumn.dictType}", row.get${getter}(), null);
+#end
+        }
+        dictChanges.validate(dictDataValidator);
+#end
 	    // 第二步，批量添加、修改、删除
 	    if (CollUtil.isNotEmpty(diffList.get(0))) {
 	        ${subClassNameVar}Mapper.insertBatch(diffList.get(0));
@@ -585,6 +707,14 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
             return;
         }
         ${subClassNameVar}.set$SubJoinColumnName(${subJoinColumn.javaField});
+#if (!$childDicts.isEmpty())
+        DictChanges dictChanges = new DictChanges();
+#foreach ($dictColumn in $childDicts)
+#set ($getter = $dictColumn.javaField.substring(0,1).toUpperCase() + $dictColumn.javaField.substring(1))
+        dictChanges.add("${dictColumn.dictType}", ${subClassNameVar}.get${getter}(), null);
+#end
+        dictChanges.validate(dictDataValidator);
+#end
 #if ($codegenHelper.isSnowflakeKey($subPrimaryColumn))
         ${subClassNameVar}.set${codegenHelper.keySuffix($subPrimaryColumn)}(null);
 #end
@@ -603,6 +733,18 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
 			return;
         }
         ${subClassNameVar}.set$SubJoinColumnName(${subJoinColumn.javaField}).clean();// 解决更新情况下：updateTime 不更新
+#if (!$childDicts.isEmpty())
+        ${subTable.className}DO persistedRow = ${subClassNameVar}Mapper.selectBy${SubJoinColumnName}(${subJoinColumn.javaField});
+        // 关联同一主表的新子记录不能沿用原子记录的停用值。
+        boolean sameRow = persistedRow != null && Objects.equals(persistedRow.get${codegenHelper.keySuffix($subPrimaryColumn)}(),
+                ${subClassNameVar}.get${codegenHelper.keySuffix($subPrimaryColumn)}());
+        DictChanges dictChanges = new DictChanges();
+#foreach ($dictColumn in $childDicts)
+#set ($getter = $dictColumn.javaField.substring(0,1).toUpperCase() + $dictColumn.javaField.substring(1))
+        dictChanges.add("${dictColumn.dictType}", ${subClassNameVar}.get${getter}(), sameRow ? persistedRow.get${getter}() : null);
+#end
+        dictChanges.validate(dictDataValidator);
+#end
         ${subClassNameVars.get($index)}Mapper.insertOrUpdate(${subClassNameVar});
     }
 

@@ -360,6 +360,33 @@ public class ExcelUtilsTest extends BaseMockitoUnitTest {
         assertEquals(rows, ExcelUtils.read(file, RegionRow.class));
     }
 
+    /** 旧标签可跨越带引号的选项边界，不能绕过停用校验或被拆成其他编码。 */
+    @Test
+    void rejectAmbiguousQuotedFragmentsInWorkbook() throws Exception {
+        when(dictDataApi.getDictDataList(DICT_TYPE)).thenReturn(ListUtil.of(
+                new DictDataRespDTO().setValue("B").setLabel("华东").setStatus(0),
+                new DictDataRespDTO().setValue("C").setLabel("华北").setStatus(0),
+                new DictDataRespDTO().setValue("D").setLabel("华东、\"华北\"").setStatus(1),
+                new DictDataRespDTO().setValue("E").setLabel("甲、乙、丙、丁").setStatus(0),
+                new DictDataRespDTO().setValue("F").setLabel("乙、丙").setStatus(1)));
+        for (String text : Arrays.asList("华北、华东、\"华北\"", "华东、\"华北\"、华北",
+                "华北， 华东、\"华北\"　,华东")) {
+            MockMultipartFile file = regionFile(text);
+            assertThrows(ServiceException.class, () -> ExcelUtils.read(file, RegionRow.class), text);
+        }
+        assertEquals("E,C", ExcelUtils.read(regionFile("\"甲、乙、丙、丁\"、华北"), RegionRow.class)
+                .get(0).getCodes());
+        assertEquals("B,C", ExcelUtils.read(regionFile("\"华东\"、\"华北\""), RegionRow.class).get(0).getCodes());
+    }
+
+    /** 直接写入旧格式单元格，避免新导出器预先转义输入。 */
+    private MockMultipartFile regionFile(String text) {
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        FesodSheet.write(stream).sheet().doWrite(Arrays.asList(
+                Collections.singletonList("区域"), Collections.singletonList(text)));
+        return new MockMultipartFile("file", "区域.xlsx", null, stream.toByteArray());
+    }
+
     /**
      * 区域多选列。
      *

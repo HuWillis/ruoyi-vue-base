@@ -6,7 +6,6 @@ import com.google.common.annotations.VisibleForTesting;
 import com.ruoyi.common.dict.DictEnum;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.model.PageResult;
-import com.ruoyi.common.util.collection.CollectionUtils;
 import com.ruoyi.common.util.object.BeanUtils;
 import com.ruoyi.common.util.object.PageUtils;
 import com.ruoyi.framework.dict.core.DictFrameworkUtils;
@@ -83,16 +82,7 @@ public class DictDataServiceImpl implements DictDataService {
         String type = catalog.resolveType(StrUtil.blankToDefault(dictType, null));
         List<DictDataDO> list = catalog.merge(type, dictDataMapper.selectListByType(type));
         if (type == null) {
-            Map<String, DictTypeDO> parents = new HashMap<>();
-            dictTypeService.getDictTypeList().forEach(parent -> parents.put(parent.getType(), parent));
-            for (DictDataDO row : list) {
-                String stored = row.getDictType();
-                // 旧库可能按不同大小写保存父子编码。只对未命中的旧编码按数据库排序规则补查一次。
-                if (!parents.containsKey(stored)) {
-                    parents.put(stored, dictTypeService.getDictType(stored));
-                }
-                applyParent(row, parents.get(stored));
-            }
+            normalizeParentTypes(list, true);
         } else if (catalog.category(type) == DictEnum.Category.DYNAMIC) {
             DictTypeDO parent = dictTypeService.getDictType(type);
             list.forEach(row -> applyParent(row, parent));
@@ -114,7 +104,7 @@ public class DictDataServiceImpl implements DictDataService {
         String type = catalog.resolveType(StrUtil.blankToDefault(pageReqVO.getDictType(), null));
         if (StrUtil.isNotBlank(type) && catalog.category(type) == DictEnum.Category.DYNAMIC) {
             PageResult<DictDataDO> page = dictDataMapper.selectDynamicPage(pageReqVO, catalog.codes());
-            if (page.getList().stream().anyMatch(row -> !type.equals(row.getDictType()))) {
+            if (!page.getList().isEmpty()) {
                 DictTypeDO parent = dictTypeService.getDictType(type);
                 if (parent != null) {
                     page.getList().forEach(row -> row.setDictType(parent.getType()));
@@ -135,8 +125,9 @@ public class DictDataServiceImpl implements DictDataService {
             list.removeIf(row -> !StrUtil.containsIgnoreCase(row.getLabel(), pageReqVO.getLabel()));
         }
         if (type == null) {
-            return DictCatalog.appendStandardPage(pageReqVO,
-                    dictDataMapper.selectDynamicPage(pageReqVO, catalog.codes()), list);
+            PageResult<DictDataDO> page = dictDataMapper.selectDynamicPage(pageReqVO, catalog.codes());
+            normalizeParentTypes(page.getList(), false);
+            return DictCatalog.appendStandardPage(pageReqVO, page, list);
         }
         return PageUtils.buildPageResult(pageReqVO, list);
     }
@@ -333,7 +324,29 @@ public class DictDataServiceImpl implements DictDataService {
         return dictType;
     }
 
-    /** 按父类型的原始编码分组。缺失或停用的类型只能回显，管理页仍展示选项本身的状态。 */
+    /** 合并分页和精简列表共用父类型拼写。仅选择列表叠加父类型的停用状态。 */
+    private void normalizeParentTypes(List<DictDataDO> rows, boolean checkStatus) {
+        if (rows.isEmpty()) {
+            return;
+        }
+        Map<String, DictTypeDO> parents = new HashMap<>();
+        dictTypeService.getDictTypeList().forEach(parent -> parents.put(parent.getType(), parent));
+        for (DictDataDO row : rows) {
+            String stored = row.getDictType();
+            // 仅对旧库的不同拼写按数据库排序规则补查一次，缺失的父类型也缓存到本次查询结束。
+            if (!parents.containsKey(stored)) {
+                parents.put(stored, dictTypeService.getDictType(stored));
+            }
+            DictTypeDO parent = parents.get(stored);
+            if (checkStatus) {
+                applyParent(row, parent);
+            } else if (parent != null) {
+                row.setDictType(parent.getType());
+            }
+        }
+    }
+
+    /** 缺失或停用的类型只能回显，管理页仍展示选项本身的状态。 */
     private static void applyParent(DictDataDO row, DictTypeDO parent) {
         if (parent != null) {
             row.setDictType(parent.getType());
@@ -360,17 +373,7 @@ public class DictDataServiceImpl implements DictDataService {
         if (CollUtil.isEmpty(values)) {
             return;
         }
-        Map<String, DictDataDO> dictDataMap = CollectionUtils.convertMap(
-                getDictDataListByDictType(dictType), DictDataDO::getValue);
-        values.forEach(value -> {
-            DictDataDO dictData = dictDataMap.get(value);
-            if (dictData == null) {
-                throw exception(DICT_DATA_NOT_EXISTS);
-            }
-            if (!CommonStatusEnum.ENABLE.getStatus().equals(dictData.getStatus())) {
-                throw exception(DICT_DATA_NOT_ENABLE, dictData.getLabel());
-            }
-        });
+        new DictValueIndex(getDictDataListByDictType(dictType)).validate(values);
     }
 
     /**

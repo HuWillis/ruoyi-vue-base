@@ -15,7 +15,8 @@ const searchVal = ref('')
  *
  * @since 1.0.0
  */
-const list = ref([
+const formFields = inject<Ref<Array<{ field: string; title: string }>>>('formFieldsObj')
+const list = computed(() => [
   { id: 'startUser', name: '发起人' },
   { id: 'startUserDept', name: '发起人部门' },
   { id: 'processName', name: '流程名称' },
@@ -24,7 +25,8 @@ const list = ref([
   { id: 'endTime', name: '结束时间' },
   { id: 'processStatus', name: '流程状态' },
   { id: 'printUser', name: '打印人' },
-  { id: 'printTime', name: '打印时间' }
+  { id: 'printTime', name: '打印时间' },
+  ...(formFields?.value ?? []).map((item) => ({ name: '[表单]' + item.title, id: item.field }))
 ])
 const searchedList = computed(() => {
   const searchValStr = searchVal.value.trim().toLowerCase()
@@ -63,17 +65,7 @@ const insertMentionHandler = (id: any, name: any) => {
   emit('hideMentionModal')
 }
 
-const formFields = inject<any>('formFieldsObj')
 onMounted(() => {
-  if (formFields.value && formFields.value.length > 0) {
-    const cloneFormField = formFields.value.map((item) => {
-      return {
-        name: '[表单]' + item.title,
-        id: item.field
-      }
-    })
-    list.value.push(...cloneFormField)
-  }
   const domSelection = document.getSelection()
   const domRange = domSelection?.getRangeAt(0)
   if (domRange == null) return
@@ -102,7 +94,7 @@ onMounted(() => {
     <ul id="mention-list" class="m-0 p-0">
       <li
         v-for="item in searchedList"
-        :key="item.id"
+        :key="[item.id, item.name].join('/')"
         class="cursor-pointer list-none py-3px text-left hover:underline"
         @click="insertMentionHandler(item.id, item.name)"
       >

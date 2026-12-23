@@ -47,7 +47,7 @@ const insertMention = (id: any, name: any) => {
   const mentionNode = {
     type: 'mention',
     value: name,
-    info: { id },
+    info: { id, source: name.startsWith('[表单]') ? 'form' : 'process' },
     children: [{ text: '' }]
   }
   const editor = editorRef.value

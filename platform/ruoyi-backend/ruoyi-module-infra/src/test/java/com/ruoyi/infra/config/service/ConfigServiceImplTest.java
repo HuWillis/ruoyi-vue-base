@@ -80,6 +80,8 @@ public class ConfigServiceImplTest extends BaseDbUnitTest {
             o.setId(dbConfig.getConfigId()); // 设置更新的 ID
         });
 
+        assertServiceException(() -> configService.updateConfig(new ConfigSaveReqVO().setKey("missing-id")),
+                CONFIG_NOT_EXISTS);
         configService.updateConfig(reqVO);
         ConfigDO config = configMapper.selectById(reqVO.getId()); // 获取最新的
         assertPojoEquals(reqVO, config);

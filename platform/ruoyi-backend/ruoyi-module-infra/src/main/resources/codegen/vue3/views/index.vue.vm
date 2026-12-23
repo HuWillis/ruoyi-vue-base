@@ -44,7 +44,7 @@
         >
                 #if ($column.dictType && "" != $column.dictType)## 设置了 dictType 数据字典的情况
           <el-option
-            v-for="dict in $dictMethod('$codegenHelper.vueDictType($column.dictType)')"
+            v-for="dict in $dictMethod('$codegenHelper.vueDictType($column.dictType)'#if ($dictMethod == 'getIntDictOptions'), false, '${javaType}'#end)"
             :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
             :label="dict.label"
             :value="dict.value"

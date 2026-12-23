@@ -154,14 +154,15 @@ public class BpmFlowableConfiguration {
      *
      * @param strategyList 策略列表
      * @param adminUserApi 后台用户跨模块接口
+     * @param dictDataApi 候选策略字典接口
      * @return 交由 Spring 管理的 BpmTaskCandidateInvoker 实例
      * @since 1.0.0
      */
     @Bean
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection") // adminUserApi 可以注入成功
     public BpmTaskCandidateInvoker bpmTaskCandidateInvoker(List<BpmTaskCandidateStrategy> strategyList,
-                                                           AdminUserApi adminUserApi) {
-        return new BpmTaskCandidateInvoker(strategyList, adminUserApi);
+                                                           AdminUserApi adminUserApi, @Lazy DictDataApi dictDataApi) {
+        return new BpmTaskCandidateInvoker(strategyList, adminUserApi, dictDataApi);
     }
 
     // =========== 自己拓展的 Bean ==========

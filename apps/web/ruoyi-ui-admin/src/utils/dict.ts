@@ -2,7 +2,7 @@
  * 数据字典工具类
  */
 import { useDictStoreWithOut } from '@/store/modules/dict'
-import { ElementPlusInfoType } from '@/types/elementPlus'
+import type { ElementPlusInfoType } from '@/types/elementPlus'
 
 const dictStore = useDictStoreWithOut()
 
@@ -101,6 +101,35 @@ export const getDictOptions = (dictType: string, includeDisabled = false): Strin
   dictStore.getDictByType(dictType, includeDisabled) ?? []
 
 /**
+ * 补齐已选但已从选项移除的编码。保留原类型供控件匹配，禁止重新选入。
+ *
+ * @param rows - 当前控件可展示的选项
+ * @param selected - 表单当前值
+ * @returns 附带历史值的选项，不修改缓存
+ * @since 1.0.0
+ */
+export const withSelectedDictValues = (rows: DictDataType[], selected: unknown): DictDataType[] => {
+  const result = [...rows]
+  const keys = new Set(rows.map((item) => String(item.value)))
+  for (const value of Array.isArray(selected) ? selected : [selected]) {
+    if (typeof value !== 'string' && typeof value !== 'boolean' && typeof value !== 'number')
+      continue
+    const code = String(value)
+    if (!code.trim() || keys.has(code)) continue
+    keys.add(code)
+    result.push({
+      value,
+      label: code,
+      status: 1,
+      dictType: rows[0]?.dictType ?? '',
+      colorType: '',
+      cssClass: ''
+    })
+  }
+  return result
+}
+
+/**
  * 将可无损往返的编码转为整数，保留顺序，排除前导零、非整数和超出安全范围的编码。
  *
  * @param rows - 原始字典选项
@@ -115,11 +144,28 @@ export const toIntDictOptions = (rows: DictDataType[]): NumberDictDataType[] =>
       : []
   })
 
-/** 数字编码用于数值表单。 */
+// 生成表单受 Java 字段范围约束，动态流程的 int 仍遵循 JavaScript 安全整数契约。
+const integerMax = { Byte: 127, Short: 32767, Integer: 2147483647 }
+
+/**
+ * 按目标整型范围返回可无损提交的选项，省略类型时沿用安全整数范围。
+ *
+ * @param dictType - 字典类型
+ * @param includeDisabled - 是否保留历史项
+ * @param javaType - 生成字段声明的整数类型
+ * @returns 保留原排序且满足目标整数范围的选项
+ * @since 1.0.0
+ */
 export const getIntDictOptions = (
   dictType: string,
-  includeDisabled = false
-): NumberDictDataType[] => toIntDictOptions(getDictOptions(dictType, includeDisabled))
+  includeDisabled = false,
+  javaType?: keyof typeof integerMax
+): NumberDictDataType[] => {
+  const rows = toIntDictOptions(getDictOptions(dictType, includeDisabled))
+  if (!javaType) return rows
+  const max = integerMax[javaType]
+  return rows.filter(({ value }) => value >= -max - 1 && value <= max)
+}
 
 /** 保留字符串编码的前导零。 */
 export const getStrDictOptions = (

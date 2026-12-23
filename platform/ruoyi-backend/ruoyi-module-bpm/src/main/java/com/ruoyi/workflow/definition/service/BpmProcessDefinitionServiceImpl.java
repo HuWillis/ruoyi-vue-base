@@ -2,6 +2,7 @@ package com.ruoyi.workflow.definition.service;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.object.BeanUtils;
 import com.ruoyi.common.util.object.PageUtils;
@@ -27,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.common.util.collection.CollectionUtils.addIfNotNull;
@@ -350,6 +352,21 @@ public class BpmProcessDefinitionServiceImpl implements BpmProcessDefinitionServ
         // 执行查询
         query.processDefinitionTenantId(FlowableUtils.getTenantId());
         return query.list();
+    }
+
+
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
+    @Override
+    public List<String> getDefinitionIdsByModelId(String modelId) {
+        return processDefinitionMapper.selectList(new LambdaQueryWrapper<BpmProcessDefinitionInfoDO>()
+                        .select(BpmProcessDefinitionInfoDO::getProcessDefinitionId)
+                        .eq(BpmProcessDefinitionInfoDO::getModelId, modelId)).stream()
+                .map(BpmProcessDefinitionInfoDO::getProcessDefinitionId)
+                .filter(StrUtil::isNotBlank).distinct().collect(Collectors.toList());
     }
 
 }

@@ -110,7 +110,7 @@ public interface FileService {
     void deleteFile(Long id) throws Exception;
 
     /**
-     * 批量删除文件。
+     * 批量删除文件。逐条提交，遇到存储失败时保留失败项并停止，已删除项不回滚。
      *
      * @param ids 编号列表
      * @throws Exception 底层调用失败时向调用方传递异常

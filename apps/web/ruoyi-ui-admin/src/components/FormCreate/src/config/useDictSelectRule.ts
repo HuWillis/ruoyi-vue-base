@@ -29,6 +29,8 @@ export const useDictSelectRule = () => {
        * @since 1.0.0
        */
       value: string
+      /** 已停用的类型只能回显。 */
+      disabled: boolean
     }[]
   >([]) // 字典类型下拉数据
   onMounted(async () => {
@@ -39,7 +41,8 @@ export const useDictSelectRule = () => {
     dictOptions.value =
       data?.map((item: DictDataApi.DictTypeVO) => ({
         label: `${item.name}（${item.type}）`,
-        value: item.type
+        value: item.type,
+        disabled: item.status === 1
       })) ?? []
   })
   return {

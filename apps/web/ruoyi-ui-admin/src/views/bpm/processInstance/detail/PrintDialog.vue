@@ -9,7 +9,12 @@ import { useUserStore } from '@/store/modules/user'
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE, getDictLabel, getDictOptions } from '@/utils/dict'
 import { decodeFields } from '@/utils/formCreate'
-import { collectFieldRules, isSubForm, parseSubFormFields } from '@/components/FormCreate/src/utils'
+import {
+  collectPrintFieldRules,
+  formatPrintCell,
+  isSubForm,
+  parseSubFormFields
+} from '@/components/FormCreate/src/utils'
 import { getApiSelectOptions } from '@/components/FormCreate/src/components/useApiSelect'
 import { FieldPermissionType } from '@/components/SimpleProcessDesignerV2/src/consts'
 import {
@@ -190,7 +195,7 @@ const printData = ref()
 const userName = computed(() => userStore.user.nickname ?? '')
 const printTime = ref(formatDate(new Date(), 'YYYY-MM-DD HH:mm'))
 const formFields = ref<FormFieldItem[]>([])
-const printDataMap = ref<Record<string, string>>({})
+const printMetadata = ref<Record<string, string>>({})
 /**
  * 表单字段权限，沿用审批详情的计算结果。
  *
@@ -204,7 +209,7 @@ let printSession = 0
 const clearPreview = () => {
   visible.value = false
   printData.value = undefined
-  printDataMap.value = {}
+  printMetadata.value = {}
   formFields.value = []
   fieldsPermission.value = undefined
   BusinessFormComponent.value = undefined
@@ -256,7 +261,7 @@ const open = async (id: string, formFieldsPermission?: Record<string, string>) =
     }
     printData.value = { ...data, tasks }
     printTime.value = formatDate(new Date(), 'YYYY-MM-DD HH:mm')
-    initPrintDataMap()
+    initPrintMetadata()
     await parseFormFields()
     if (!isCurrent()) return
     initBusinessFormComponent()
@@ -291,9 +296,11 @@ const parseFormFields = async () => {
     printData.value.processInstance.processDefinition?.formFields || []
   ) as FormFieldRule[]
   // 布局组件（栅格、卡片等）中的字段，同样需要打印
-  const fieldRules = collectFieldRules(formFieldsObj) as FormFieldRule[]
   const processVariables = printData.value.processInstance.formVariables ?? {}
-  const lookupMaps = await loadPrintLookupMaps(fieldRules.flatMap(collectPrintFields))
+  const fieldRules = collectPrintFieldRules(formFieldsObj, processVariables) as FormFieldRule[]
+  const lookupMaps = await loadPrintLookupMaps(
+    fieldRules.flatMap((rule) => collectPrintFields(rule, [processVariables[String(rule.field)]]))
+  )
   const res: FormFieldItem[] = []
 
   for (const item of fieldRules) {
@@ -301,9 +308,8 @@ const parseFormFields = async () => {
     // 隐藏的字段不打印；子表单的子字段都隐藏时，与审批页一致，整个子表单不打印
     if (
       fieldsPermission.value?.[fieldKey] === FieldPermissionType.NONE ||
-      isSubFormFieldsHidden(item)
+      isSubFormFieldsHidden(item, [processVariables[fieldKey]])
     ) {
-      printDataMap.value[fieldKey] = ''
       continue
     }
     const id = fieldKey
@@ -311,7 +317,6 @@ const parseFormFields = async () => {
     const variable = processVariables[fieldKey]
     const html = await formatPrintField(item, variable, lookupMaps)
 
-    printDataMap.value[fieldKey] = html
     res.push({ id, name, html })
   }
   formFields.value = res
@@ -796,12 +801,23 @@ const isPrintGroup = (rule: FormFieldRule) => isSubForm(rule) || rule.type === '
 const getGroupColumn = (rule: FormFieldRule) =>
   rule.type === 'group' && typeof rule.props?.field === 'string' ? rule.props.field : ''
 
+/** 单列分组存标量数组，普通子表按行保存对象。 */
+const printRows = (rule: FormFieldRule, value: unknown): PrintableRecord[] => {
+  const column = getGroupColumn(rule)
+  return column
+    ? toValueArray(value).map((item) => ({ [column]: item }))
+    : toValueArray(value).filter(isPrintableRecord)
+}
+
 /** 子字段读取数据用本级键，递归检查权限时使用完整字段路径。 */
-const getPrintSubFormFields = (rule: FormFieldRule) => {
+const getPrintSubFormFields = (rule: FormFieldRule, values: unknown[]) => {
   const parent = String(rule.field ?? '')
   const singleColumn = getGroupColumn(rule)
   const config = rule.type === 'subForm' ? { ...rule, type: 'group' } : rule
-  return parseSubFormFields(config).flatMap((column) => {
+  const rows = values.flatMap((value) => printRows(rule, value))
+  const submitted = (key: string) =>
+    rows.some((row) => Object.prototype.hasOwnProperty.call(row, key))
+  return parseSubFormFields(config, submitted).flatMap((column) => {
     if (singleColumn && column.field !== singleColumn) return []
     const path = getSubFieldPermissionField(parent, column.field)
     const permission = getSubFieldPermission(
@@ -810,19 +826,22 @@ const getPrintSubFormFields = (rule: FormFieldRule) => {
     )
     if (permission === FieldPermissionType.NONE) return []
     const child = { ...column.rule, field: path }
-    if (isSubFormFieldsHidden(child)) return []
-    return [{ ...column, rule: child }]
+    const childValues = rows.map((row) => row[column.field])
+    if (isSubFormFieldsHidden(child, childValues)) return []
+    return [{ ...column, rule: child, values: childValues }]
   })
 }
 
-const isSubFormFieldsHidden = (rule: FormFieldRule): boolean =>
-  isPrintGroup(rule) && getPrintSubFormFields(rule).length === 0
+const isSubFormFieldsHidden = (rule: FormFieldRule, values: unknown[]): boolean =>
+  isPrintGroup(rule) && getPrintSubFormFields(rule, values).length === 0
 
 /** 只为可见叶子字段加载用户、部门和远程选项。 */
-const collectPrintFields = (rule: FormFieldRule): FormFieldRule[] => {
+const collectPrintFields = (rule: FormFieldRule, values: unknown[]): FormFieldRule[] => {
   if (fieldsPermission.value?.[String(rule.field ?? '')] === FieldPermissionType.NONE) return []
   return isPrintGroup(rule)
-    ? getPrintSubFormFields(rule).flatMap((column) => collectPrintFields(column.rule))
+    ? getPrintSubFormFields(rule, values).flatMap((column) =>
+        collectPrintFields(column.rule, column.values)
+      )
     : [rule]
 }
 
@@ -840,11 +859,8 @@ const formatSubFormField = async (
   value: unknown,
   lookupMaps: PrintLookupMaps
 ) => {
-  const columns = getPrintSubFormFields(rule)
-  const singleColumn = getGroupColumn(rule)
-  const rows = singleColumn
-    ? toValueArray(value).map((item) => ({ [singleColumn]: item }))
-    : toValueArray(value).filter(isPrintableRecord)
+  const columns = getPrintSubFormFields(rule, [value])
+  const rows = printRows(rule, value)
   if (columns.length === 0 || rows.length === 0) {
     return ''
   }
@@ -864,7 +880,9 @@ const formatSubFormField = async (
     for (const column of columns) {
       const td = document.createElement('td')
       td.setAttribute('style', 'padding:5px;')
-      td.innerHTML = await formatPrintField(column.rule, row[column.field], lookupMaps)
+      td.innerHTML = await formatPrintCell(row, column.field, (value) =>
+        formatPrintField(column.rule, value, lookupMaps)
+      )
       tr.appendChild(td)
     }
     tableEl.appendChild(tr)
@@ -877,21 +895,21 @@ const formatSubFormField = async (
  *
  * @since 1.0.0
  */
-const initPrintDataMap = () => {
+const initPrintMetadata = () => {
   if (!printData.value) return
 
-  printDataMap.value['startUser'] = printData.value.processInstance.startUser?.nickname || ''
-  printDataMap.value['startUserDept'] = printData.value.processInstance.startUser?.deptName || ''
-  printDataMap.value['processName'] = printData.value.processInstance.name
-  printDataMap.value['processNum'] = String(printData.value.processInstance.id ?? '')
-  printDataMap.value['startTime'] = formatDate(printData.value.processInstance.startTime)
-  printDataMap.value['endTime'] = formatDate(printData.value.processInstance.endTime)
-  printDataMap.value['processStatus'] = String(
+  printMetadata.value['startUser'] = printData.value.processInstance.startUser?.nickname || ''
+  printMetadata.value['startUserDept'] = printData.value.processInstance.startUser?.deptName || ''
+  printMetadata.value['processName'] = printData.value.processInstance.name
+  printMetadata.value['processNum'] = String(printData.value.processInstance.id ?? '')
+  printMetadata.value['startTime'] = formatDate(printData.value.processInstance.startTime)
+  printMetadata.value['endTime'] = formatDate(printData.value.processInstance.endTime)
+  printMetadata.value['processStatus'] = String(
     getDictLabel(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS, printData.value.processInstance.status) ??
       ''
   )
-  printDataMap.value['printUser'] = userName.value
-  printDataMap.value['printTime'] = printTime.value
+  printMetadata.value['printUser'] = userName.value
+  printMetadata.value['printTime'] = printTime.value
 }
 
 /**
@@ -913,9 +931,20 @@ const getPrintTemplateHTML = () => {
   })
   // 替换 mentions
   const mentions = doc.querySelectorAll('[data-w-e-type="mention"]')
+  // 旧模板用 [表单] 标识业务字段。未标识的内置字段始终读取打开预览时的流程信息。
+  const fields = new Map(formFields.value.map(({ id, html }) => [id, html]))
   mentions.forEach((item) => {
-    const mentionId = JSON.parse(decodeURIComponent(item.getAttribute('data-info') ?? ''))['id']
-    item.innerHTML = printDataMap.value[mentionId] ?? ''
+    const info = JSON.parse(decodeURIComponent(item.getAttribute('data-info') ?? '{}'))
+    const name = item.getAttribute('data-value') ?? ''
+    const formField =
+      info.source === 'form' ||
+      name.startsWith('[表单]') ||
+      name.startsWith(encodeURIComponent('[表单]'))
+    if (!formField && Object.prototype.hasOwnProperty.call(printMetadata.value, info.id)) {
+      item.textContent = printMetadata.value[info.id]
+    } else {
+      item.innerHTML = fields.get(info.id) ?? ''
+    }
   })
   // 替换流程记录
   const processRecords = doc.querySelectorAll('[data-w-e-type="process-record"]')
@@ -983,7 +1012,7 @@ const printObj = ref({
               <td class="p-5px w-25%">{{ printData.processInstance.startUser.deptName }}</td>
               <td class="p-5px w-25%">流程状态</td>
               <td class="p-5px w-25%">
-                {{ printDataMap.processStatus }}
+                {{ printMetadata.processStatus }}
               </td>
             </tr>
             <tr>

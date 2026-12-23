@@ -30,14 +30,15 @@ public class PageUtils {
     private static final Object[] ORDER_TYPES = new String[]{SortingField.ORDER_ASC, SortingField.ORDER_DESC};
 
     /**
-     * 获取起始位置。
+     * 计算分页起始位置。超过整型查询接口可表示的范围时取最大偏移，避免溢出后再次读取首页。
      *
      * @param pageParam 分页参数
      * @return 起始位置
      * @since 1.0.0
      */
     public static int getStart(PageParam pageParam) {
-        return (pageParam.getPageNo() - 1) * pageParam.getPageSize();
+        long offset = (pageParam.getPageNo() - 1L) * pageParam.getPageSize();
+        return (int) Math.min(offset, Integer.MAX_VALUE);
     }
 
     /**

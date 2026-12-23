@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -225,12 +226,27 @@ public class DictFrameworkUtils {
      * 识别旧表格中可能被误拆的组合标签，包含历史值以避免把停用项解释成其他可选值。
      *
      * @param type 字典类型
-     * @param text 未加引号的多选文本
+     * @param text 尚未拆分和反转义的多选文本
      * @return 是否存在与标签边界重合的组合标签
      * @since 1.0.0
      */
     public static boolean containsCompoundLabel(String type, String text) {
-        for (String label : getDictData(type).compoundLabels) {
+        List<String> candidates = getDictData(type).compoundLabels;
+        if (candidates.isEmpty()) {
+            return false;
+        }
+        // 只允许完整选项作为歧义片段的起止边界。成对转义的引号连续切换两次，状态不变。
+        BitSet separators = new BitSet(text.length());
+        boolean quoted = false;
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (ch == '"') {
+                quoted = !quoted;
+            } else if (!quoted && isSeparator(ch)) {
+                separators.set(i);
+            }
+        }
+        for (String label : candidates) {
             for (int i = text.indexOf(label); i >= 0; i = text.indexOf(label, i + 1)) {
                 int end = i + label.length();
                 // 与逐项去空白的规则一致，避免“华北、 华东、华南”被当作三个独立选项。
@@ -241,8 +257,8 @@ public class DictFrameworkUtils {
                 while (end < text.length() && CharUtil.isBlankChar(text.charAt(end))) {
                     end++;
                 }
-                if ((left < 0 || isSeparator(text.charAt(left)))
-                        && (end == text.length() || isSeparator(text.charAt(end)))) {
+                if ((left < 0 || separators.get(left))
+                        && (end == text.length() || separators.get(end))) {
                     return true;
                 }
             }

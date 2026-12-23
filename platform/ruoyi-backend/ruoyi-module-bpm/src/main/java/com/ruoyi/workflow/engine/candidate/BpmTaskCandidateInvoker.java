@@ -11,9 +11,11 @@ import com.ruoyi.framework.datapermission.core.annotation.DataPermission;
 import com.ruoyi.workflow.model.enums.BpmUserTaskApproveTypeEnum;
 import com.ruoyi.workflow.model.enums.BpmUserTaskAssignStartUserHandlerTypeEnum;
 import com.ruoyi.workflow.engine.enums.BpmTaskCandidateStrategyEnum;
+import com.ruoyi.workflow.engine.listener.BpmCopyTaskDelegate;
 import com.ruoyi.workflow.engine.util.BpmnModelUtils;
 import com.ruoyi.workflow.engine.util.FlowableUtils;
 import com.ruoyi.workflow.instance.service.BpmProcessInstanceQueryService;
+import com.ruoyi.system.dict.api.DictDataApi;
 import com.ruoyi.system.user.api.AdminUserApi;
 import com.ruoyi.system.user.api.dto.AdminUserRespDTO;
 import com.google.common.annotations.VisibleForTesting;
@@ -51,19 +53,28 @@ public class BpmTaskCandidateInvoker {
     private final AdminUserApi adminUserApi;
 
     /**
+     * 发布时读取当前租户的候选策略，已发布实例仍按原模型执行。
+     *
+     * @since 1.0.0
+     */
+    private final DictDataApi dictDataApi;
+
+    /**
      * 创建 BpmTaskCandidateInvoker 实例并初始化策略列表、后台用户接口。
      *
      * @param strategyList 策略列表
      * @param adminUserApi 后台用户跨模块接口
+     * @param dictDataApi 发布时校验可选的候选策略
      * @since 1.0.0
      */
     public BpmTaskCandidateInvoker(List<BpmTaskCandidateStrategy> strategyList,
-                                   AdminUserApi adminUserApi) {
+                                   AdminUserApi adminUserApi, DictDataApi dictDataApi) {
         strategyList.forEach(strategy -> {
             BpmTaskCandidateStrategy oldStrategy = strategyMap.put(strategy.getStrategy(), strategy);
             Assert.isNull(oldStrategy, "策略(%s) 重复", strategy.getStrategy());
         });
         this.adminUserApi = adminUserApi;
+        this.dictDataApi = dictDataApi;
     }
 
     /**
@@ -77,29 +88,40 @@ public class BpmTaskCandidateInvoker {
     public void validateBpmnConfig(byte[] bpmnBytes) {
         BpmnModel bpmnModel = BpmnModelUtils.getBpmnModel(bpmnBytes);
         assert bpmnModel != null;
-        List<UserTask> userTaskList = BpmnModelUtils.getBpmnModelElements(bpmnModel, UserTask.class);
-        // 遍历所有的 UserTask，校验审批人配置
-        userTaskList.forEach(userTask -> {
-            // 1.1 非人工审批，无需校验审批人配置
-            Integer approveType = BpmnModelUtils.parseApproveType(userTask);
-            if (ObjectUtils.equalsAny(approveType,
-                    BpmUserTaskApproveTypeEnum.AUTO_APPROVE.getType(),
+        Set<String> strategies = new LinkedHashSet<>();
+        for (UserTask task : BpmnModelUtils.getBpmnModelElements(bpmnModel, UserTask.class)) {
+            Integer approveType = BpmnModelUtils.parseApproveType(task);
+            if (!ObjectUtils.equalsAny(approveType, BpmUserTaskApproveTypeEnum.AUTO_APPROVE.getType(),
                     BpmUserTaskApproveTypeEnum.AUTO_REJECT.getType())) {
-                return;
+                strategies.add(validateCandidate(task));
             }
-            // 1.2 非空校验
-            Integer strategy = BpmnModelUtils.parseCandidateStrategy(userTask);
-            String param = BpmnModelUtils.parseCandidateParam(userTask);
-            if (strategy == null) {
-                throw exception(MODEL_DEPLOY_FAIL_TASK_CANDIDATE_NOT_CONFIG, userTask.getName());
+        }
+        // 抄送由服务任务执行，其他委托不使用人员分配策略。
+        for (ServiceTask task : BpmnModelUtils.getBpmnModelElements(bpmnModel, ServiceTask.class)) {
+            if (ImplementationType.IMPLEMENTATION_TYPE_DELEGATEEXPRESSION.equals(task.getImplementationType())
+                    && BpmCopyTaskDelegate.EXPRESSION.equals(task.getImplementation())) {
+                strategies.add(validateCandidate(task));
             }
-            BpmTaskCandidateStrategy candidateStrategy = getCandidateStrategy(strategy);
-            if (candidateStrategy.isParamRequired() && StrUtil.isBlank(param)) {
-                throw exception(MODEL_DEPLOY_FAIL_TASK_CANDIDATE_NOT_CONFIG, userTask.getName());
-            }
-            // 2. 具体策略校验
-            getCandidateStrategy(strategy).validateParam(param);
-        });
+        }
+        if (!strategies.isEmpty()) {
+            dictDataApi.validateDictDataList("bpm_task_candidate_strategy", strategies);
+        }
+    }
+
+    /** 先逐节点校验策略及参数，再按去重后的策略编码一次性校验租户可选性。 */
+    private String validateCandidate(FlowElement task) {
+        Integer strategy = BpmnModelUtils.parseCandidateStrategy(task);
+        if (BpmTaskCandidateStrategyEnum.valueOf(strategy) == null
+                || BpmTaskCandidateStrategyEnum.ASSIGN_EMPTY.getStrategy().equals(strategy)) {
+            throw exception(MODEL_DEPLOY_FAIL_TASK_CANDIDATE_NOT_CONFIG, task.getName());
+        }
+        BpmTaskCandidateStrategy candidateStrategy = getCandidateStrategy(strategy);
+        String param = BpmnModelUtils.parseCandidateParam(task);
+        if (candidateStrategy.isParamRequired() && StrUtil.isBlank(param)) {
+            throw exception(MODEL_DEPLOY_FAIL_TASK_CANDIDATE_NOT_CONFIG, task.getName());
+        }
+        candidateStrategy.validateParam(param);
+        return String.valueOf(strategy);
     }
 
     /**

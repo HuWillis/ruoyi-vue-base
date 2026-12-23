@@ -33,7 +33,7 @@ import static org.mockito.Mockito.*;
  * @author HuWillis
  * @since 1.0.0
  */
-@Import(InfraStudentServiceImpl.class)
+@Import({InfraStudentServiceImpl.class, org.springframework.validation.beanvalidation.LocalValidatorFactoryBean.class})
 public class InfraStudentServiceImplTest extends BaseDbUnitTest {
 
     /**
@@ -43,6 +43,10 @@ public class InfraStudentServiceImplTest extends BaseDbUnitTest {
      */
     @Resource
     private InfraStudentServiceImpl studentService;
+
+    /** 隔离系统模块的租户字典查询。 */
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private com.ruoyi.framework.dict.spi.DictDataValidator dictDataValidator;
 
     /**
      * 学生数据访问接口。

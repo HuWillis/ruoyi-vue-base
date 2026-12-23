@@ -132,6 +132,10 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
             o.setConfig(config);
         });
 
+        reqVO.setStorage(FileStorageEnum.S3.getStorage());
+        assertThrows(com.ruoyi.common.exception.ServiceException.class, () -> fileConfigService.updateFileConfig(reqVO));
+        assertEquals(FileStorageEnum.LOCAL.getStorage(), fileConfigMapper.selectById(reqVO.getId()).getStorage());
+        reqVO.setStorage(FileStorageEnum.LOCAL.getStorage());
         fileConfigService.updateFileConfig(reqVO);
         FileConfigDO fileConfig = fileConfigMapper.selectById(reqVO.getId()); // 获取最新的
         assertPojoEquals(reqVO, fileConfig, "config");

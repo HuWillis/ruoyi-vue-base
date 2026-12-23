@@ -55,7 +55,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="类路径" prop="value" v-if="formData.type == 'class'">
+      <el-form-item label="类路径" prop="value" v-if="formData.valueType === 'class'">
         <el-input v-model="formData.value" placeholder="请输入类路径" />
       </el-form-item>
       <el-form-item label="表达式" prop="value" v-else>

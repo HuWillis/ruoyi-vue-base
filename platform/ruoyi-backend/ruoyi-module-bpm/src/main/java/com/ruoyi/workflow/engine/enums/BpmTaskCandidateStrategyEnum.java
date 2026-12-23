@@ -49,7 +49,7 @@ public enum BpmTaskCandidateStrategyEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
-    @DictItem(selectable = false)
+    @DictItem(sort = 23)
     MULTI_DEPT_LEADER_MULTI(23, "连续多级部门的负责人"),
     /**
      * 岗位。
@@ -70,7 +70,7 @@ public enum BpmTaskCandidateStrategyEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
-    @DictItem(selectable = false)
+    @DictItem(sort = 34)
     APPROVE_USER_SELECT(34, "审批人自选"),
     /**
      * 申请人自己，可在提交申请时，选择此节点的审批人。
@@ -84,21 +84,21 @@ public enum BpmTaskCandidateStrategyEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
-    @DictItem(selectable = false)
+    @DictItem(sort = 36)
     START_USER(36, "发起人自己"),
     /**
      * 发起人部门负责人。
      *
      * @since 1.0.0
      */
-    @DictItem(selectable = false)
+    @DictItem(sort = 37)
     START_USER_DEPT_LEADER(37, "发起人部门负责人"),
     /**
      * 发起人连续多级部门的负责人。
      *
      * @since 1.0.0
      */
-    @DictItem(selectable = false)
+    @DictItem(sort = 38)
     START_USER_DEPT_LEADER_MULTI(38, "发起人连续多级部门的负责人"),
     /**
      * 用户组。
@@ -112,14 +112,14 @@ public enum BpmTaskCandidateStrategyEnum implements ArrayValuable<Integer> {
      *
      * @since 1.0.0
      */
-    @DictItem(selectable = false)
+    @DictItem(sort = 50)
     FORM_USER(50, "表单内用户字段"),
     /**
      * 表单内部门负责人。
      *
      * @since 1.0.0
      */
-    @DictItem(selectable = false)
+    @DictItem(sort = 51)
     FORM_DEPT_LEADER(51, "表单内部门负责人"),
     /**
      * 表达式 ExpressionManager。

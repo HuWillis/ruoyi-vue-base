@@ -125,10 +125,19 @@ public class ApiErrorLogServiceImplTest extends BaseDbUnitTest {
                 o -> o.setProcessStatus(ApiErrorLogProcessStatusEnum.INIT.getStatus()));
         apiErrorLogMapper.insert(apiErrorLogDO);
         Long id = apiErrorLogDO.getApiErrorLogId();
-        Integer processStatus = randomEle(ApiErrorLogProcessStatusEnum.values()).getStatus();
+        Integer processStatus = ApiErrorLogProcessStatusEnum.IGNORE.getStatus();
         Long processUserId = randomLongId();
 
+        for (Integer invalid : java.util.Arrays.asList(null, 0, 3)) {
+            com.ruoyi.common.exception.ServiceException error = org.junit.jupiter.api.Assertions.assertThrows(
+                    com.ruoyi.common.exception.ServiceException.class,
+                    () -> apiErrorLogService.updateApiErrorLogProcess(id, invalid, processUserId));
+            assertEquals(400, error.getCode());
+            assertEquals(ApiErrorLogProcessStatusEnum.INIT.getStatus(), apiErrorLogMapper.selectById(id).getProcessStatus());
+        }
         apiErrorLogService.updateApiErrorLogProcess(id, processStatus, processUserId);
+        assertServiceException(() -> apiErrorLogService.updateApiErrorLogProcess(id,
+                ApiErrorLogProcessStatusEnum.DONE.getStatus(), randomLongId()), API_ERROR_LOG_PROCESSED);
         ApiErrorLogDO dbApiErrorLogDO = apiErrorLogMapper.selectById(apiErrorLogDO.getApiErrorLogId());
         assertEquals(processStatus, dbApiErrorLogDO.getProcessStatus());
         assertEquals(processUserId, dbApiErrorLogDO.getProcessUserId());
@@ -146,7 +155,7 @@ public class ApiErrorLogServiceImplTest extends BaseDbUnitTest {
                 o -> o.setProcessStatus(ApiErrorLogProcessStatusEnum.DONE.getStatus()));
         apiErrorLogMapper.insert(apiErrorLogDO);
         Long id = apiErrorLogDO.getApiErrorLogId();
-        Integer processStatus = randomEle(ApiErrorLogProcessStatusEnum.values()).getStatus();
+        Integer processStatus = ApiErrorLogProcessStatusEnum.IGNORE.getStatus();
         Long processUserId = randomLongId();
 
         assertServiceException(() ->
@@ -162,7 +171,7 @@ public class ApiErrorLogServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testUpdateApiErrorLogProcess_notFound() {
         Long id = randomLongId();
-        Integer processStatus = randomEle(ApiErrorLogProcessStatusEnum.values()).getStatus();
+        Integer processStatus = ApiErrorLogProcessStatusEnum.IGNORE.getStatus();
         Long processUserId = randomLongId();
 
         assertServiceException(() ->

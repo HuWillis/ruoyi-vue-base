@@ -26,6 +26,7 @@ import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /**
@@ -177,7 +178,14 @@ public class JobServiceImplTest extends BaseDbUnitTest {
             jobService.updateJob(updateReqVO);
             JobDO updateJob = jobMapper.selectById(updateReqVO.getId());
             assertPojoEquals(updateReqVO, updateJob);
-            verify(schedulerManager).updateJob(eq(SchedulerManager.scheduleKey(job.getJobId())), eq(updateReqVO.getHandlerParam()),
+            String firstParam = updateReqVO.getHandlerParam();
+            jobService.updateJob(updateReqVO.setHandlerParam(null));
+            assertEquals(firstParam, jobMapper.selectById(job.getJobId()).getHandlerParam());
+            verify(schedulerManager, times(2)).updateJob(eq(SchedulerManager.scheduleKey(job.getJobId())), eq(firstParam),
+                    eq(updateReqVO.getCronExpression()), eq(updateReqVO.getRetryCount()), eq(updateReqVO.getRetryInterval()));
+            jobService.updateJob(updateReqVO.setHandlerParam(""));
+            assertEquals("", jobMapper.selectById(job.getJobId()).getHandlerParam());
+            verify(schedulerManager).updateJob(eq(SchedulerManager.scheduleKey(job.getJobId())), eq(""),
                     eq(updateReqVO.getCronExpression()), eq(updateReqVO.getRetryCount()), eq(updateReqVO.getRetryInterval()));
         }
     }

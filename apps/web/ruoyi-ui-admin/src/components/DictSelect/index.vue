@@ -51,19 +51,26 @@
     />
   </el-checkbox-group>
   <el-button v-if="canRemoveDisabled()" type="primary" link size="small" @click="removeDisabled">
-    移除已停用选项
+    移除已停用或失效选项
   </el-button>
 </template>
 
 <script lang="ts" setup>
 import { useFormDisabled } from 'element-plus'
 import type { DictDataType } from '@/utils/dict'
-import { getDictOptions, toBoolDictOptions, toIntDictOptions } from '@/utils/dict'
+import { useDictStore } from '@/store/modules/dict'
+import {
+  getDictOptions,
+  toBoolDictOptions,
+  toIntDictOptions,
+  withSelectedDictValues
+} from '@/utils/dict'
 
 defineOptions({ name: 'DictSelect' })
 
 const attrs = useAttrs()
 const formDisabled = useFormDisabled()
+const dictStore = useDictStore()
 
 /**
  * 接受父组件参数。
@@ -153,14 +160,15 @@ const hasIncompatibleCodes = computed(() => typedRows.value.length !== visibleRo
 
 /** 类型配置不匹配时只回显原编码对应的标签，禁止把它作为另一项提交。 */
 const displayOptions = computed(() => {
-  if (!hasIncompatibleCodes.value) return typedRows.value
+  if (!hasIncompatibleCodes.value)
+    return withSelectedDictValues(typedRows.value, selectedValue.value)
   const valid = new Set(typedRows.value.map((row) => String(row.value)))
   const value = selectedValue.value
   const selected = new Set(Array.isArray(value) ? value : [value])
   const historical = visibleRows.value
     .filter((row) => !valid.has(String(row.value)) && selected.has(row.value))
     .map((row) => ({ ...row, status: 1 }))
-  return [...typedRows.value, ...historical]
+  return withSelectedDictValues([...typedRows.value, ...historical], value)
 })
 
 /**
@@ -179,6 +187,8 @@ const disabledValues = computed(
 )
 
 const canRemoveDisabled = () =>
+  // 生成表单在预加载期间也会传入空 options，不能据此判定已有值失效。
+  dictStore.isDictReady() &&
   !formDisabled.value &&
   !('disabled' in attrs && attrs.disabled !== false && attrs.disabled != null) &&
   (props.selectType === 'checkbox' ||

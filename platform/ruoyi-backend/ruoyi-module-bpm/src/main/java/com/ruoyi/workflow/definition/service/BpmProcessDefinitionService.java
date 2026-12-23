@@ -208,4 +208,14 @@ public interface BpmProcessDefinitionService {
      */
     Deployment getDeployment(String id);
 
+
+    /**
+     * 获取当前租户下该模型历次发布的定义编号，供按模型清理流程数据。
+     *
+     * @param modelId 模型编号
+     * @return 该模型的定义编号，未发布时返回空列表
+     * @since 1.0.0
+     */
+    List<String> getDefinitionIdsByModelId(String modelId);
+
 }

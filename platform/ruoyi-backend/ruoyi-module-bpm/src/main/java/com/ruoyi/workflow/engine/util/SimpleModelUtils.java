@@ -763,7 +763,7 @@ public class SimpleModelUtils {
             serviceTask.setId(node.getId());
             serviceTask.setName(node.getName());
             serviceTask.setImplementationType(ImplementationType.IMPLEMENTATION_TYPE_DELEGATEEXPRESSION);
-            serviceTask.setImplementation("${" + BpmCopyTaskDelegate.BEAN_NAME + "}");
+            serviceTask.setImplementation(BpmCopyTaskDelegate.EXPRESSION);
 
             // 添加抄送候选人元素
             addCandidateElements(node.getCandidateStrategy(), node.getCandidateParam(), serviceTask);

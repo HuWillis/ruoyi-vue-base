@@ -4,6 +4,7 @@ import cn.hutool.core.util.RandomUtil;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.model.PageResult;
+import com.ruoyi.system.dict.api.DictDataApi;
 import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
 import com.ruoyi.workflow.form.model.vo.BpmFormSaveReqVO;
@@ -12,6 +13,7 @@ import com.ruoyi.workflow.form.model.entity.BpmFormDO;
 import com.ruoyi.workflow.form.mapper.BpmFormMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import jakarta.annotation.Resource;
 import java.util.List;
@@ -26,6 +28,8 @@ import static com.ruoyi.framework.test.core.util.RandomUtils.randomPojo;
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.FORM_FIELD_REPEAT;
 import static com.ruoyi.workflow.common.constants.ErrorCodeConstants.FORM_NOT_EXISTS;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
  * {@link BpmFormServiceImpl} 的单元测试类
@@ -50,6 +54,45 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
      */
     @Resource
     private BpmFormMapper formMapper;
+
+    /** 表单服务只负责识别新绑定，启停状态由系统模块判定。 */
+    @MockitoBean
+    private DictDataApi dictDataApi;
+
+    /** 旧表单保留原绑定，新增联动字段时仍须检查字典类型。 */
+    @Test
+    void checkLinkedBindingOnLegacyTrigger() {
+        String legacy = "{\"type\":\"switch\",\"key\":\"flag\",\"control\":[{\"value\":true,\"rule\":["
+                + "{\"type\":\"DictSelect\",\"field\":\"priority\",\"props\":{\"dictType\":\"old\"}}]}]}";
+        BpmFormDO original = randomPojo(BpmFormDO.class, row -> row.setFields(ImmutableList.of(legacy)));
+        formMapper.insert(original);
+        doThrow(new IllegalArgumentException("停用")).when(dictDataApi).validateDictTypeEnabled("old");
+        formService.updateForm(buildFormSaveReqVO(legacy.replace("\"key\"", "\"field\"")).setId(original.getFormId()));
+        String layout = "{\"type\":\"fcRow\",\"key\":\"note\",\"children\":[{\"field\":\"note\"}]}";
+        formService.updateForm(buildFormSaveReqVO(legacy, layout).setId(original.getFormId()));
+        verifyNoInteractions(dictDataApi);
+        assertThrows(IllegalArgumentException.class, () -> formService.createForm(buildFormSaveReqVO(legacy)));
+    }
+
+    /** 新绑定要校验，原字段绑定停用后仍能维护表单的其他内容。 */
+    @Test
+    void checkNewLinkedBindingsByFieldPath() {
+        String priority = "{\"type\":\"DictSelect\",\"field\":\"priority\",\"props\":{\"dictType\":\"old\"}}";
+        String linked = "{\"type\":\"group\",\"field\":\"items\",\"props\":{\"rule\":["
+                + "{\"field\":\"flag\",\"control\":[{\"rule\":[" + priority + "]}]}]}}";
+        BpmFormDO original = randomPojo(BpmFormDO.class, row -> row.setFields(ImmutableList.of(priority)));
+        formMapper.insert(original);
+        doThrow(new IllegalArgumentException("停用")).when(dictDataApi).validateDictTypeEnabled("old");
+        String legacy = priority.replace("\"field\"", "\"key\"");
+        formService.updateForm(buildFormSaveReqVO(legacy).setId(original.getFormId()));
+        formService.updateForm(buildFormSaveReqVO(priority).setId(original.getFormId()));
+        verifyNoInteractions(dictDataApi);
+        assertThrows(IllegalArgumentException.class, () -> formService.createForm(buildFormSaveReqVO(legacy)));
+        assertThrows(IllegalArgumentException.class, () -> formService.createForm(buildFormSaveReqVO(linked)));
+        assertThrows(IllegalArgumentException.class, () -> formService.updateForm(
+                buildFormSaveReqVO(priority, linked).setId(original.getFormId())));
+        assertEquals(ImmutableList.of(priority), formMapper.selectById(original.getFormId()).getFields());
+    }
 
     /**
      * 验证 createForm 正常输入时的处理结果。
@@ -81,6 +124,11 @@ public class BpmFormServiceTest extends BaseDbUnitTest {
         // 调用，并断言异常：顶层字段重复
         assertServiceException(() -> formService.createForm(buildFormSaveReqVO(
                         "{\"type\":\"input\",\"field\":\"amount\",\"title\":\"金额\"}",
+                        "{\"type\":\"inputNumber\",\"field\":\"amount\",\"title\":\"数量\"}")),
+                FORM_FIELD_REPEAT, "金额", "数量", "amount");
+        // 新旧设计器中同名字段共享一个流程变量。
+        assertServiceException(() -> formService.createForm(buildFormSaveReqVO(
+                        "{\"type\":\"input\",\"key\":\"amount\",\"title\":\"金额\"}",
                         "{\"type\":\"inputNumber\",\"field\":\"amount\",\"title\":\"数量\"}")),
                 FORM_FIELD_REPEAT, "金额", "数量", "amount");
         // 调用，并断言异常：布局组件 children 中的字段，与顶层字段重复

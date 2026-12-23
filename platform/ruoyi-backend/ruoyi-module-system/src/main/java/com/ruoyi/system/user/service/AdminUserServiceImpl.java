@@ -181,17 +181,11 @@ public class AdminUserServiceImpl implements AdminUserService {
      * @since 1.0.0
      */
     @Override
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_CREATE_SUB_TYPE, bizNo = "{{#user.userId}}",
             success = SYSTEM_USER_CREATE_SUCCESS)
     public Long createUser(UserSaveReqVO createReqVO) {
-        // 1.1 校验账户配合
-        tenantService.handleTenantInfo(tenant -> {
-            long count = userMapper.selectCount();
-            if (count >= tenant.getAccountCount()) {
-                throw exception(USER_COUNT_MAX, tenant.getAccountCount());
-            }
-        });
+        loadAccountQuota().check(0);
         // 1.2 校验正确性
         validateUserForCreateOrUpdate(null, createReqVO.getUsername(),
                 createReqVO.getMobile(), createReqVO.getEmail(), createReqVO.getDeptId(), createReqVO.getPostIds());
@@ -218,18 +212,13 @@ public class AdminUserServiceImpl implements AdminUserService {
      * @since 1.0.0
      */
     @Override
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public AdminUserDO registerUser(AuthRegisterReqVO registerReqVO) {
         // 1.1 校验是否开启注册
         if (ObjUtil.notEqual(configApi.getConfigValueByKey(USER_REGISTER_ENABLED_KEY), "true")) {
             throw exception(USER_REGISTER_DISABLED);
         }
-        // 1.2 校验账户配合
-        tenantService.handleTenantInfo(tenant -> {
-            long count = userMapper.selectCount();
-            if (count >= tenant.getAccountCount()) {
-                throw exception(USER_COUNT_MAX, tenant.getAccountCount());
-            }
-        });
+        loadAccountQuota().check(0);
         // 1.3 校验正确性
         validateUserForCreateOrUpdate(null, registerReqVO.getUsername(), null, null, null, null);
 
@@ -259,9 +248,13 @@ public class AdminUserServiceImpl implements AdminUserService {
 
         // 2.1 更新用户
         AdminUserDO updateObj = BeanUtils.toBean(updateReqVO, AdminUserDO.class);
-        userMapper.updateById(updateObj);
-        // 2.2 更新岗位
-        updateUserPost(updateReqVO, updateObj);
+        if (userMapper.updateById(updateObj) == 0) {
+            throw exception(USER_NOT_EXISTS);
+        }
+        // 省略或 null 保留原岗位，显式空集合同时清空岗位快照与关联。
+        if (updateObj.getPostIds() != null) {
+            updateUserPost(updateReqVO, updateObj);
+        }
         // 2.3 昵称 / 头像变化时，发送消息供下游订阅（如 IM 模块推 FRIEND_INFO_UPDATED）
         publishUserProfileUpdatedIfChanged(oldUser, updateReqVO.getNickname(), updateReqVO.getAvatar());
 
@@ -281,7 +274,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         Long userId = reqVO.getId();
         Set<Long> dbPostIds = convertSet(userPostMapper.selectListByUserId(userId), UserPostDO::getPostId);
         // 计算新增和删除的岗位编号
-        Set<Long> postIds = CollUtil.emptyIfNull(updateObj.getPostIds());
+        Set<Long> postIds = updateObj.getPostIds();
         Collection<Long> createPostIds = CollUtil.subtract(postIds, dbPostIds);
         Collection<Long> deletePostIds = CollUtil.subtract(dbPostIds, postIds);
         // 执行新增和删除。对于已经授权的岗位，不用做任何处理
@@ -427,9 +420,10 @@ public class AdminUserServiceImpl implements AdminUserService {
         validateUserNotAdmin(id, USER_ADMIN_NOT_ALLOW_DELETE);
 
         // 2.1 删除用户
-        if (userMapper.deleteById(id) > 0) {
-            oauth2TokenService.removeAdminUserTokens(Collections.singletonList(id));
+        if (userMapper.deleteById(id) == 0) {
+            throw exception(USER_NOT_EXISTS);
         }
+        oauth2TokenService.removeAdminUserTokens(Collections.singletonList(id));
         // 2.2 删除用户关联数据
         permissionService.processUserDeleted(id);
         // 2.2 删除用户岗位
@@ -462,7 +456,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         oauth2TokenService.removeAdminUserTokens(deletedUserIds);
 
         // 3. 批量删除用户关联数据
-        ids.forEach(id -> {
+        deletedUserIds.forEach(id -> {
             permissionService.processUserDeleted(id);
             userPostMapper.deleteByUserId(id);
         });
@@ -827,6 +821,7 @@ public class AdminUserServiceImpl implements AdminUserService {
                 .updateUsernames(new ArrayList<>()).failureUsernames(new LinkedHashMap<>()).build();
         AtomicInteger index = new AtomicInteger(1);
         Set<Long> disabledUserIds = new LinkedHashSet<>();
+        AccountQuota quota = loadAccountQuota();
         Set<Integer> validatedSexCodes = new HashSet<>();
         importUsers.forEach(importUser -> {
             int currentIndex = index.getAndIncrement();
@@ -845,6 +840,9 @@ public class AdminUserServiceImpl implements AdminUserService {
                 return;
             }
             try {
+                if (existUser == null) {
+                    quota.check(respVO.getCreateUsernames().size());
+                }
                 Long userId = existUser == null ? null : existUser.getUserId();
                 validateUserForCreateOrUpdate(userId, null, importUser.getMobile(), importUser.getEmail(),
                         importUser.getDeptId(), null);
@@ -877,14 +875,43 @@ public class AdminUserServiceImpl implements AdminUserService {
             // 2.2.3 更新用户
             AdminUserDO updateUser = BeanUtils.toBean(importUser, AdminUserDO.class);
             updateUser.setUserId(existUser.getUserId());
-            int updated = userMapper.updateById(updateUser);
-            if (updated > 0 && CommonStatusEnum.isDisable(importUser.getStatus())) {
+            if (userMapper.updateById(updateUser) == 0) {
+                respVO.getFailureUsernames().put(importUser.getUsername(), USER_NOT_EXISTS.getMsg());
+                return;
+            }
+            if (CommonStatusEnum.isDisable(importUser.getStatus())) {
                 disabledUserIds.add(existUser.getUserId());
             }
             respVO.getUpdateUsernames().add(importUser.getUsername());
         });
         oauth2TokenService.removeAdminUserTokens(disabledUserIds);
         return respVO;
+    }
+
+    /** 在租户行锁内统计整个租户的账号数，忽略部门可见范围，保留租户过滤。 */
+    private AccountQuota loadAccountQuota() {
+        AccountQuota quota = new AccountQuota();
+        tenantService.handleTenantInfo(tenant -> {
+            quota.limit = tenant.getAccountCount();
+            quota.used = DataPermissionUtils.executeIgnore(() -> userMapper.selectCount());
+        });
+        return quota;
+    }
+
+    /** 同一事务内的账号额度快照，批量导入只统计一次。 */
+    private static final class AccountQuota {
+
+        /** 单租户关闭配额时不设上限。 */
+        private Integer limit;
+        /** 本次写入之前已占用的名额。 */
+        private long used;
+
+        /** 更新已有账号和失败行不占用新名额。 */
+        private void check(int created) {
+            if (limit != null && used + created >= limit) {
+                throw exception(USER_COUNT_MAX, limit);
+            }
+        }
     }
 
     /**

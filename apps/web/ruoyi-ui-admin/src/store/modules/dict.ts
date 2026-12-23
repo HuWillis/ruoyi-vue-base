@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { shallowRef } from 'vue'
 import { store } from '../index'
 import type { StringDictDataType } from '@/utils/dict'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
@@ -9,7 +10,7 @@ const { wsCache } = useCache('sessionStorage')
 // 初次加载、强制刷新和切换租户共用序号，只接受最近一次请求。
 let dictLoadSeq = 0
 // 只合并同一租户的在途请求，强制刷新始终覆盖旧请求。
-let pendingLoad: { scope: string; force: boolean; promise: Promise<void> } | undefined
+const pendingLoad = shallowRef<{ scope: string; force: boolean; promise: Promise<void> }>()
 
 /**
  * 以实际访问的租户区分字典，平台代访和本租户使用各自的标签。
@@ -18,6 +19,19 @@ let pendingLoad: { scope: string; force: boolean; promise: Promise<void> } | und
  * @since 1.0.0
  */
 const dictScope = () => String(getVisitTenantId() || getTenantId() || 'single')
+
+// 只跨标签页传递变更标识，每个标签页仍使用自己的登录凭证读取数据。
+const revisionKey = (scope: string) => CACHE_KEY.DICT_CACHE + ':revision:' + scope
+
+// null 表示尚无变更记录，undefined 表示无法核实版本，此时只用接口结果。
+const readRevision = (scope: string) => {
+  try {
+    return localStorage.getItem(revisionKey(scope))
+  } catch {
+    console.warn('[dict] 浏览器存储不可读，跳过会话缓存')
+    return undefined
+  }
+}
 
 /** 选项和历史回显共用同一批记录，保留后端返回的排序。 */
 interface DictGroup {
@@ -93,9 +107,16 @@ export const useDictStore = defineStore('dict', {
       const scope = dictScope()
       if (this.isSetDict && this.scope === scope) return
       if (this.scope && this.scope !== scope) this.clearDict()
-      if (pendingLoad?.scope === scope) return pendingLoad.force ? undefined : pendingLoad.promise
+      if (pendingLoad.value?.scope === scope)
+        return pendingLoad.value.force ? undefined : pendingLoad.value.promise
       const cached = wsCache.get(CACHE_KEY.DICT_CACHE)
-      if (cached?.scope === scope && Array.isArray(cached.rows)) {
+      const revision = readRevision(scope)
+      if (
+        cached?.scope === scope &&
+        Array.isArray(cached.rows) &&
+        revision !== undefined &&
+        cached.revision === revision
+      ) {
         this.scope = scope
         this.dictMap = buildDictMap(cached.rows)
         this.isSetDict = true
@@ -112,17 +133,26 @@ export const useDictStore = defineStore('dict', {
     async waitForDict(): Promise<boolean> {
       const scope = dictScope()
       try {
-        await (pendingLoad?.scope === scope ? pendingLoad.promise : this.setDictMap())
+        await (pendingLoad.value?.scope === scope ? pendingLoad.value.promise : this.setDictMap())
       } catch {
         // 强制刷新失败由保存页面提示，打印页面保留重试入口。
         return false
       }
+      return scope === dictScope() && this.isDictReady()
+    },
+    /**
+     * 只有当前租户的选项已加载且没有刷新请求时，才可根据缺失编码清理历史值。
+     *
+     * @returns 当前选项是否可用于判断失效编码
+     * @since 1.0.0
+     */
+    isDictReady(): boolean {
+      const scope = dictScope()
       return (
         !!getAccessToken() &&
-        scope === dictScope() &&
         this.scope === scope &&
         this.isSetDict &&
-        pendingLoad?.scope !== scope
+        pendingLoad.value?.scope !== scope
       )
     },
     /**
@@ -152,7 +182,7 @@ export const useDictStore = defineStore('dict', {
      */
     clearDict() {
       ++dictLoadSeq
-      pendingLoad = undefined
+      pendingLoad.value = undefined
       wsCache.delete(CACHE_KEY.DICT_CACHE)
       this.dictMap = new Map<string, DictGroup>()
       this.scope = ''
@@ -164,8 +194,27 @@ export const useDictStore = defineStore('dict', {
      * @since 1.0.0
      */
     async resetDict() {
+      // 仅在本页写入成功后发送。刷新请求失败也要让其他标签页及时失效。
+      try {
+        localStorage.setItem(revisionKey(dictScope()), String(Date.now()) + '-' + Math.random())
+      } catch {
+        console.warn('[dict] 浏览器存储不可写，仅刷新当前页面')
+      }
       wsCache.delete(CACHE_KEY.DICT_CACHE)
       // 强制刷新时，返回空列表同样覆盖，清除旧的字典数据
+      await this.loadDictMap(true)
+    },
+    /**
+     * 同一租户其他标签页已写入，直接重新读取并覆盖在途请求，避免互相广播。
+     *
+     * @param key - 浏览器存储变化的键
+     * @returns 非当前租户的通知直接忽略，否则等当前刷新完成
+     * @throws 刷新失败时清空旧缓存并向监听方报告
+     * @since 1.0.0
+     */
+    async onDictStorageChange(key: string) {
+      if (key !== revisionKey(dictScope()) || !getAccessToken()) return
+      wsCache.delete(CACHE_KEY.DICT_CACHE)
       await this.loadDictMap(true)
     },
     /**
@@ -178,6 +227,7 @@ export const useDictStore = defineStore('dict', {
     loadDictMap(force: boolean): Promise<void> {
       if (!getAccessToken()) return Promise.resolve()
       const scope = dictScope()
+      const revision = readRevision(scope)
       const seq = ++dictLoadSeq
       const promise = getSimpleDictDataList(true)
         .then((rows) => {
@@ -186,7 +236,9 @@ export const useDictStore = defineStore('dict', {
           this.scope = scope
           this.dictMap = buildDictMap(rows)
           this.isSetDict = true
-          wsCache.set(CACHE_KEY.DICT_CACHE, { scope, rows }, { exp: 60 })
+          if (revision !== undefined) {
+            wsCache.set(CACHE_KEY.DICT_CACHE, { scope, rows, revision }, { exp: 60 })
+          }
         })
         .catch((error) => {
           if (seq !== dictLoadSeq || scope !== dictScope()) return
@@ -198,10 +250,10 @@ export const useDictStore = defineStore('dict', {
           console.error('[dict] 加载字典失败，下次读取时将重试')
         })
         .finally(() => {
-          if (seq === dictLoadSeq) pendingLoad = undefined
+          if (seq === dictLoadSeq) pendingLoad.value = undefined
         })
       // 强刷由发起保存的页面处理失败，渲染期间的读取继续使用原有数据。
-      pendingLoad = { scope, force, promise }
+      pendingLoad.value = { scope, force, promise }
       return promise
     }
   }

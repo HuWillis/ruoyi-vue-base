@@ -80,10 +80,14 @@ public class ${subTable.className}DO extends BaseDO {
     @Schema(description = "${column.columnComment}"#if (!${column.nullable}), requiredMode = Schema.RequiredMode.REQUIRED#end#if ("$!column.example" != ""), example = "${column.example}"#end)
 #end
 ## 2. 处理字段定义
-#if ($codegenHelper.isLongDictScalar($column))
-    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = ${LongDictDeserializerClassName}.class)
-#elseif ($codegenHelper.isLongCollection($column) && "$!column.dictType" != "")
-    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(contentUsing = ${LongDictDeserializerClassName}.class)
+#set ($dictReader = $codegenHelper.dictDeserializer($column))
+#if ($dictReader != "")
+#if ($codegenHelper.isCollection($column))
+    @com.fasterxml.jackson.annotation.JsonSetter(contentNulls = com.fasterxml.jackson.annotation.Nulls.FAIL)
+    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(contentUsing = ${dictReader}.class)
+#else
+    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = ${dictReader}.class)
+#end
 #end
 #if ($codegenHelper.isCollection($column))## 集合字段：JSON 数组存储
     @TableField(typeHandler = JacksonTypeHandler.class)

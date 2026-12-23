@@ -35,6 +35,7 @@
                 <el-radio
                   v-for="(dict, index) in copyUserStrategies"
                   :key="index"
+                  :disabled="dict.status === 1"
                   :value="dict.value"
                   :label="dict.value"
                 >
@@ -207,11 +208,11 @@
   </el-drawer>
 </template>
 <script setup lang="ts">
+import { getCandidateStrategies } from '../candidate'
 import {
   SimpleFlowNode,
   CandidateStrategy,
   NodeType,
-  CANDIDATE_STRATEGY,
   FieldPermissionType,
   MULTI_LEVEL_DEPT
 } from '../consts'
@@ -325,12 +326,14 @@ const {
 } = useNodeForm(NodeType.COPY_TASK_NODE)
 const configForm = tempConfigForm as Ref<CopyTaskFormType>
 /**
- * 抄送人策略， 去掉发起人自选 和 发起人自己。
+ * 抄送人策略排除发起人本人。
  *
  * @since 1.0.0
  */
 const copyUserStrategies = computed(() => {
-  return CANDIDATE_STRATEGY.filter((item) => item.value !== CandidateStrategy.START_USER)
+  return getCandidateStrategies(configForm.value.candidateStrategy).filter(
+    (item) => item.value !== CandidateStrategy.START_USER
+  )
 })
 /**
  * 改变抄送人设置策略。

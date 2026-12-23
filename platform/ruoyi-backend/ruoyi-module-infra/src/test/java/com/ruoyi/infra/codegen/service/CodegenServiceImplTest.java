@@ -2,7 +2,9 @@ package com.ruoyi.infra.codegen.service;
 
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.map.MapUtil;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.model.PageResult;
+import com.ruoyi.common.util.object.BeanUtils;
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
 import com.ruoyi.infra.codegen.model.vo.CodegenCreateListReqVO;
 import com.ruoyi.infra.codegen.model.vo.CodegenUpdateReqVO;
@@ -29,6 +31,7 @@ import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import com.ruoyi.framework.dict.spi.DictDataValidator;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -55,6 +58,10 @@ import static org.mockito.Mockito.when;
  */
 @Import(CodegenServiceImpl.class)
 public class CodegenServiceImplTest extends BaseDbUnitTest {
+
+    /** 隔离系统模块字典服务。 */
+    @MockitoBean
+    private DictDataValidator dictDataValidator;
 
     /**
      * 代码生成服务。
@@ -274,15 +281,64 @@ public class CodegenServiceImplTest extends BaseDbUnitTest {
                 o -> o.setId(column01.getCodegenColumnId()).setTableId(table.getCodegenTableId()));
         CodegenColumnSaveReqVO columnVO02 = randomPojo(CodegenColumnSaveReqVO.class,
                 o -> o.setId(column02.getCodegenColumnId()).setTableId(table.getCodegenTableId()));
+        updateReqVO.getTable().setTableName(table.getTableName());
+        columnVO01.setColumnName(column01.getColumnName()).setDictType(column01.getDictType());
+        columnVO02.setColumnName(column02.getColumnName()).setDictType("new_type");
         updateReqVO.setColumns(Arrays.asList(columnVO01, columnVO02));
 
         codegenService.updateCodegen(updateReqVO);
+        org.mockito.Mockito.verify(dictDataValidator).validateDictTypeEnabled("new_type");
+        org.mockito.Mockito.verifyNoMoreInteractions(dictDataValidator);
         CodegenTableDO dbTable = codegenTableMapper.selectById(table.getCodegenTableId());
         assertPojoEquals(updateReqVO.getTable(), dbTable);
         List<CodegenColumnDO> dbColumns = codegenColumnMapper.selectList();
         assertEquals(2, dbColumns.size());
         assertPojoEquals(columnVO01, dbColumns.get(0));
         assertPojoEquals(columnVO02, dbColumns.get(1));
+    }
+
+    /** 仅原表原列能沿用旧绑定，拒绝换表、混入外表列、改物理列名或重复提交。 */
+    @Test
+    void rejectMismatchedColumnIdentityBeforeWriting() {
+        CodegenTableDO table = randomPojo(CodegenTableDO.class, t -> t.setTableName("demo_source")
+                .setScene(CodegenSceneEnum.ADMIN.getScene()).setTemplateType(CodegenTemplateTypeEnum.ONE.getType()));
+        CodegenTableDO other = randomPojo(CodegenTableDO.class, t -> t.setTableName("demo_target")
+                .setScene(CodegenSceneEnum.ADMIN.getScene()).setTemplateType(CodegenTemplateTypeEnum.ONE.getType()));
+        codegenTableMapper.insert(table);
+        codegenTableMapper.insert(other);
+        CodegenColumnDO original = randomPojo(CodegenColumnDO.class, c -> c.setTableId(table.getCodegenTableId())
+                .setColumnName("priority").setDictType("retired"));
+        CodegenColumnDO foreign = randomPojo(CodegenColumnDO.class, c -> c.setTableId(other.getCodegenTableId())
+                .setColumnName("priority").setDictType("retired"));
+        codegenColumnMapper.insert(original);
+        codegenColumnMapper.insert(foreign);
+        CodegenUpdateReqVO request = randomPojo(CodegenUpdateReqVO.class, r -> r.getTable()
+                .setId(table.getCodegenTableId()).setTableName(table.getTableName())
+                .setTemplateType(CodegenTemplateTypeEnum.ONE.getType()).setTableComment("不应写入")
+                .setScene(CodegenSceneEnum.ADMIN.getScene()).setModuleName("infra").setBusinessName("demo")
+                .setClassName("Demo"));
+        CodegenColumnSaveReqVO column = BeanUtils.toBean(original, CodegenColumnSaveReqVO.class)
+                .setId(original.getCodegenColumnId());
+        request.setColumns(Collections.singletonList(column));
+        column.setTableId(other.getCodegenTableId());
+        assertThrows(ServiceException.class, () -> codegenService.updateCodegen(request));
+        column.setTableId(table.getCodegenTableId()).setId(foreign.getCodegenColumnId());
+        assertThrows(ServiceException.class, () -> codegenService.updateCodegen(request));
+        column.setId(original.getCodegenColumnId()).setColumnName("moved");
+        assertThrows(ServiceException.class, () -> codegenService.updateCodegen(request));
+        column.setColumnName(original.getColumnName());
+        request.setColumns(Arrays.asList(column, column));
+        assertThrows(ServiceException.class, () -> codegenService.updateCodegen(request));
+        org.mockito.Mockito.verifyNoInteractions(dictDataValidator);
+        request.getTable().setTableName("new_table");
+        request.setColumns(Collections.emptyList());
+        org.mockito.Mockito.doThrow(new ServiceException(400, "字典已停用"))
+                .when(dictDataValidator).validateDictTypeEnabled("retired");
+        assertThrows(ServiceException.class, () -> codegenService.updateCodegen(request));
+        org.mockito.Mockito.verify(dictDataValidator).validateDictTypeEnabled("retired");
+        assertEquals(table.getTableComment(), codegenTableMapper.selectById(table.getCodegenTableId()).getTableComment());
+        assertEquals(table.getCodegenTableId(), codegenColumnMapper.selectById(column.getId()).getTableId());
+        assertEquals(other.getCodegenTableId(), codegenColumnMapper.selectById(foreign.getCodegenColumnId()).getTableId());
     }
 
     /**

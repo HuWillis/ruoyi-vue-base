@@ -23,7 +23,7 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
       - run: mvn -B -ntp -f platform/ruoyi-backend/pom.xml verify
-  # 使用锁文件安装依赖，再检查生产构建、类型和代码风格。
+  # 使用锁文件安装依赖，运行字典测试并检查生产构建、类型和代码风格。
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -40,6 +40,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: apps/web/ruoyi-ui-admin/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - run: node --test tests/dict.test.mjs
       - run: pnpm build
       - run: pnpm ts:check
       - run: pnpm lint

@@ -22,25 +22,21 @@
         />
       </el-form-item>
       <el-form-item label="性别" prop="sex">
-        <el-select v-model="formData.sex" placeholder="请选择性别">
-          <el-option
-            v-for="dict in getIntDictOptions('system_user_sex')"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
+        <DictSelect
+          v-model="formData.sex"
+          :dict-type="'system_user_sex'"
+          :options="getIntDictOptions('system_user_sex', true, 'Integer')"
+          select-type="select"
+          placeholder="请选择性别"
+        />
       </el-form-item>
       <el-form-item label="是否有效" prop="enabled">
-        <el-radio-group v-model="formData.enabled">
-          <el-radio
-            v-for="dict in getBoolDictOptions('infra_boolean_string')"
-            :key="String(dict.value)"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
+        <DictSelect
+          v-model="formData.enabled"
+          :dict-type="'infra_boolean_string'"
+          :options="getBoolDictOptions('infra_boolean_string', true)"
+          select-type="radio"
+        />
       </el-form-item>
       <el-form-item label="头像" prop="avatar">
         <UploadImg v-model="formData.avatar" />
@@ -59,6 +55,7 @@
   </Dialog>
 </template>
 <script setup lang="ts">
+import DictSelect from '@/components/DictSelect/index.vue'
 import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { StudentApi, StudentContact } from '@/api/infra/demo'
 

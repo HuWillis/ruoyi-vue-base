@@ -8,8 +8,9 @@
         @change="changeCandidateStrategy"
       >
         <el-option
-          v-for="(dict, index) in CANDIDATE_STRATEGY"
+          v-for="(dict, index) in getCandidateStrategies(userTaskForm.candidateStrategy)"
           :key="index"
+          :disabled="dict.status === 1"
           :label="dict.label"
           :value="dict.value"
         />
@@ -211,8 +212,8 @@
 </template>
 
 <script lang="ts" setup>
+import { getCandidateStrategies } from '@/components/SimpleProcessDesignerV2/src/candidate'
 import {
-  CANDIDATE_STRATEGY,
   CandidateStrategy,
   FieldPermissionType,
   MULTI_LEVEL_DEPT

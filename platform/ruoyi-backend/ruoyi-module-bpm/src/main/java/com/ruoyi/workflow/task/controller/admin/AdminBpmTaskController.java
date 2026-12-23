@@ -132,7 +132,7 @@ public class AdminBpmTaskController {
     public CommonResult<PageResult<BpmTaskRespVO>> getTaskTodoPage(@Valid BpmTaskPageReqVO pageVO) {
         PageResult<Task> pageResult = taskQueryService.getTaskTodoPage(getLoginUserId(), pageVO);
         if (CollUtil.isEmpty(pageResult.getList())) {
-            return success(PageResult.empty());
+            return success(PageResult.empty(pageResult.getTotal()));
         }
 
         Map<String, ProcessInstance> processInstanceMap = processInstanceQueryService.getProcessInstanceMap(
@@ -157,7 +157,7 @@ public class AdminBpmTaskController {
     public CommonResult<PageResult<BpmTaskRespVO>> getTaskDonePage(@Valid BpmTaskPageReqVO pageVO) {
         PageResult<HistoricTaskInstance> pageResult = taskQueryService.getTaskDonePage(getLoginUserId(), pageVO);
         if (CollUtil.isEmpty(pageResult.getList())) {
-            return success(PageResult.empty());
+            return success(PageResult.empty(pageResult.getTotal()));
         }
 
         Map<String, HistoricProcessInstance> processInstanceMap = processInstanceQueryService.getHistoricProcessInstanceMap(
@@ -184,7 +184,7 @@ public class AdminBpmTaskController {
     public CommonResult<PageResult<BpmTaskRespVO>> getTaskManagerPage(@Valid BpmTaskPageReqVO pageVO) {
         PageResult<HistoricTaskInstance> pageResult = taskQueryService.getTaskPage(getLoginUserId(), pageVO);
         if (CollUtil.isEmpty(pageResult.getList())) {
-            return success(PageResult.empty());
+            return success(PageResult.empty(pageResult.getTotal()));
         }
 
         Map<String, HistoricProcessInstance> processInstanceMap = processInstanceQueryService.getHistoricProcessInstanceMap(

@@ -12,6 +12,9 @@ import com.ruoyi.workflow.engine.enums.BpmTaskCandidateStrategyEnum;
 import com.ruoyi.workflow.engine.enums.BpmnModelConstants;
 import com.ruoyi.workflow.engine.util.BpmnModelUtils;
 import com.ruoyi.workflow.instance.service.BpmProcessInstanceQueryService;
+import com.ruoyi.system.dict.api.DictDataApi;
+import com.ruoyi.workflow.engine.candidate.strategy.user.BpmTaskCandidateStartUserStrategy;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.system.user.api.AdminUserApi;
 import com.ruoyi.system.user.api.dto.AdminUserRespDTO;
 import org.flowable.bpmn.model.BpmnModel;
@@ -27,6 +30,7 @@ import org.mockito.MockedStatic;
 import org.mockito.Spy;
 import org.mockito.internal.util.collections.Sets;
 
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import static com.ruoyi.common.util.collection.SetUtils.asSet;
@@ -35,6 +39,7 @@ import static com.ruoyi.framework.test.core.util.RandomUtils.randomString;
 import static org.flowable.bpmn.constants.BpmnXMLConstants.FLOWABLE_EXTENSIONS_NAMESPACE;
 import static org.flowable.bpmn.constants.BpmnXMLConstants.FLOWABLE_EXTENSIONS_PREFIX;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 /**
@@ -59,6 +64,10 @@ public class BpmTaskCandidateInvokerTest extends BaseMockitoUnitTest {
      */
     @Mock
     private AdminUserApi adminUserApi;
+
+    /** 当前租户的字典接口。 */
+    @Mock
+    private DictDataApi dictDataApi;
     /**
      * 模拟流程实例查询服务的调用结果。
      *
@@ -100,8 +109,61 @@ public class BpmTaskCandidateInvokerTest extends BaseMockitoUnitTest {
     public void setUp() {
         userStrategy = new BpmTaskCandidateUserStrategy(); // 创建 strategy 实例
         when(emptyStrategy.getStrategy()).thenReturn(BpmTaskCandidateStrategyEnum.ASSIGN_EMPTY);
-        strategyList = ListUtil.of(userStrategy, emptyStrategy); // 创建 strategyList
-        taskCandidateInvoker = new BpmTaskCandidateInvoker(strategyList, adminUserApi);
+        strategyList = ListUtil.of(userStrategy, emptyStrategy, new BpmTaskCandidateStartUserStrategy());
+        taskCandidateInvoker = new BpmTaskCandidateInvoker(strategyList, adminUserApi, dictDataApi);
+    }
+
+    /** 发布使用真实 BPMN 的策略编码，租户停用后拒绝发布，空人兜底也不能直接选用。 */
+    @Test
+    void validatePublishedStrategies() {
+        String xml = cn.hutool.core.io.resource.ResourceUtil.readUtf8Str("bpmn/simple-approve.bpmn20.xml");
+        byte[] bytes = xml.getBytes(StandardCharsets.UTF_8);
+        taskCandidateInvoker.validateBpmnConfig(bytes);
+        verify(dictDataApi).validateDictDataList("bpm_task_candidate_strategy", Collections.singleton("36"));
+        doThrow(new ServiceException(400, "策略已停用")).when(dictDataApi)
+                .validateDictDataList("bpm_task_candidate_strategy", Collections.singleton("36"));
+        assertThrows(ServiceException.class, () -> taskCandidateInvoker.validateBpmnConfig(bytes));
+        byte[] internal = xml.replace(">36<", ">1<").getBytes(StandardCharsets.UTF_8);
+        assertThrows(ServiceException.class, () -> taskCandidateInvoker.validateBpmnConfig(internal));
+    }
+
+    /**
+     * 子流程内只配置了停用策略时，也必须在部署前失败。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void rejectDisabledStrategyInSubprocess() {
+        String xml = cn.hutool.core.io.resource.ResourceUtil.readUtf8Str("bpmn/simple-approve.bpmn20.xml")
+                .replace("<startEvent", "<subProcess id=\"child\"><startEvent")
+                .replace("</process>", "</subProcess></process>");
+        doThrow(new ServiceException(400, "策略已停用")).when(dictDataApi)
+                .validateDictDataList("bpm_task_candidate_strategy", Collections.singleton("36"));
+        ServiceException failure = assertThrows(ServiceException.class,
+                () -> taskCandidateInvoker.validateBpmnConfig(xml.getBytes(StandardCharsets.UTF_8)));
+        assertEquals("策略已停用", failure.getMessage());
+    }
+
+    /**
+     * 抄送节点与人工审批复用策略校验，不要求普通服务任务配置候选人。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void validateCopyTaskOnlyForCopyDelegate() {
+        String xml = cn.hutool.core.io.resource.ResourceUtil.readUtf8Str("bpmn/simple-approve.bpmn20.xml")
+                .replace("userTask", "serviceTask")
+                .replace("flowable:assignee=\"${startUserId}\"", "flowable:delegateExpression=\"${bpmCopyTaskDelegate}\"");
+        taskCandidateInvoker.validateBpmnConfig(xml.getBytes(StandardCharsets.UTF_8));
+        verify(dictDataApi).validateDictDataList("bpm_task_candidate_strategy", Collections.singleton("36"));
+        for (String code : Arrays.asList("999", "1", "30")) { // 未注册、内部策略、缺少指定用户
+            String invalid = xml.replace(">36<", ">" + code + "<");
+            assertThrows(ServiceException.class,
+                    () -> taskCandidateInvoker.validateBpmnConfig(invalid.getBytes(StandardCharsets.UTF_8)));
+        }
+        String otherTask = xml.replace("bpmCopyTaskDelegate", "otherDelegate").replace(">36<", ">999<");
+        taskCandidateInvoker.validateBpmnConfig(otherTask.getBytes(StandardCharsets.UTF_8));
+        verifyNoMoreInteractions(dictDataApi);
     }
 
     /**

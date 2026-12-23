@@ -27,6 +27,10 @@ useEventListener(window, 'storage', (event) => {
   ) {
     dictStore.clearDict()
     void dictStore.setDictMap()
+  } else {
+    dictStore.onDictStorageChange(event.key).catch(() => {
+      console.warn('[dict] 其他标签页更新后的字典加载失败，下次读取时重试')
+    })
   }
 })
 

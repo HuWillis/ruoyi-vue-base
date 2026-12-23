@@ -5,6 +5,7 @@ import cn.hutool.core.lang.Assert;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.common.util.object.BeanUtils;
+import com.ruoyi.system.dict.api.DictDataApi;
 import com.ruoyi.workflow.form.model.vo.BpmFormPageReqVO;
 import com.ruoyi.workflow.form.model.vo.BpmFormSaveReqVO;
 import com.ruoyi.workflow.form.model.entity.BpmFormDO;
@@ -38,6 +39,10 @@ public class BpmFormServiceImpl implements BpmFormService {
     @Resource
     private BpmFormMapper formMapper;
 
+    /** 校验新增的主表、子表及联动字典绑定。 */
+    @Resource
+    private DictDataApi dictDataApi;
+
     /**
      * {@inheritDoc}
      *
@@ -45,7 +50,7 @@ public class BpmFormServiceImpl implements BpmFormService {
      */
     @Override
     public Long createForm(BpmFormSaveReqVO createReqVO) {
-        this.validateFields(createReqVO.getFields());
+        validateFields(createReqVO.getFields(), null);
         BpmFormDO form = BeanUtils.toBean(createReqVO, BpmFormDO.class);
         formMapper.insert(form.setFormId(null));
         return form.getFormId();
@@ -58,8 +63,8 @@ public class BpmFormServiceImpl implements BpmFormService {
      */
     @Override
     public void updateForm(BpmFormSaveReqVO updateReqVO) {
-        validateFields(updateReqVO.getFields());
-        validateFormExists(updateReqVO.getId());
+        BpmFormDO previous = validateFormExists(updateReqVO.getId());
+        validateFields(updateReqVO.getFields(), previous.getFields());
         BpmFormDO updateObj = BeanUtils.toBean(updateReqVO, BpmFormDO.class);
         formMapper.updateById(updateObj);
     }
@@ -79,12 +84,15 @@ public class BpmFormServiceImpl implements BpmFormService {
      * 校验表单是否存在。
      *
      * @param id 编号
+     * @return 当前租户的原表单
      * @since 1.0.0
      */
-    private void validateFormExists(Long id) {
-        if (formMapper.selectById(id) == null) {
+    private BpmFormDO validateFormExists(Long id) {
+        BpmFormDO form = formMapper.selectById(id);
+        if (form == null) {
             throw exception(ErrorCodeConstants.FORM_NOT_EXISTS);
         }
+        return form;
     }
 
     /**
@@ -131,49 +139,76 @@ public class BpmFormServiceImpl implements BpmFormService {
     }
 
     /**
-     * 校验 Field，避免 field 重复。
+     * 表单保存只校验新增的字典绑定。原有类型停用后，其他字段仍可修改。
      *
-     * <p>
-     * 表单项是 form-create 的组件规则（JSON）：字段名为 field，标题为 title，布局组件的字段在 children 中，
-     * 与字典校验共用 {@link FlowableUtils#parseFormFieldRulesWithControls(JsonNode, java.util.function.BiConsumer)}，
-     * 联动规则新增的字段也参与校验。
-     * 子表单（表格表单、子表单）的子字段属于子表单的值，与顶层字段的作用域不同，所以不参与校验
-     *
-     * @param fields field 数组
+     * @param fields 新表单的字段规则
+     * @param previous 原表单的字段规则，新增时为空
      * @since 1.0.0
      */
-    private void validateFields(List<String> fields) {
-        if (CollUtil.isEmpty(fields)) {
+    private void validateFields(List<String> fields, List<String> previous) {
+        Map<String, Set<List<String>>> bindings = readBindings(fields, true);
+        if (bindings.isEmpty()) {
             return;
         }
-        // key 是 field，value 是组件规则。已经存在时，说明 field 重复
+        Map<String, Set<List<String>>> original = readBindings(previous, false);
+        bindings.forEach((type, paths) -> {
+            if (!original.getOrDefault(type, Collections.emptySet()).containsAll(paths)) {
+                dictDataApi.validateDictTypeEnabled(type);
+            }
+        });
+    }
+
+    /**
+     * 每个类型记录所有绑定路径。联动新增的字段与触发字段同属一个作用域，
+     * 子表字段不参与顶层表单的重名检查。
+     *
+     * @param fields 表单字段规则
+     * @param checkDuplicates 仅对本次提交执行顶层字段重名检查
+     * @return 按字典类型聚合的绑定路径
+     * @since 1.0.0
+     */
+    private static Map<String, Set<List<String>>> readBindings(List<String> fields, boolean checkDuplicates) {
+        if (CollUtil.isEmpty(fields)) {
+            return Collections.emptyMap();
+        }
+        Map<String, Set<List<String>>> bindings = new LinkedHashMap<>();
         Map<String, JsonNode> fieldRules = new HashMap<>();
         for (String field : fields) {
             JsonNode rule = JsonUtils.parseTree(field);
             Assert.notNull(rule);
-            validateFieldRules(rule, fieldRules);
+            BpmFormDictValidator.visitFields(rule, (name, child) -> {
+                if (checkDuplicates) {
+                    JsonNode oldRule = fieldRules.putIfAbsent(name, child);
+                    if (oldRule != null) {
+                        throw exception(ErrorCodeConstants.FORM_FIELD_REPEAT, JsonUtils.getText(oldRule, "title"),
+                                JsonUtils.getText(child, "title"), name);
+                    }
+                }
+                collectBindings(bindings, Collections.singletonList(name), child);
+            });
         }
+        return bindings;
     }
 
-    /**
-     * 校验组件规则中的字段，与已有的字段不重复。
-     *
-     * <p>
-     * 联动规则 control[].rule 中的组件，由 form-create 插入到当前组件之后（默认）、指定组件的前后（prepend、append）或 children 中（child），
-     * 按与当前组件属于同一个作用域校验；第一个元素为字符串时，整组为已有组件的引用（只控制显示、禁用等），不需要校验
-     *
-     * @param rule 组件规则
-     * @param fieldRules 已有的字段规则，key 是 field
-     * @since 1.0.0
-     */
-    private static void validateFieldRules(JsonNode rule, Map<String, JsonNode> fieldRules) {
-        FlowableUtils.parseFormFieldRulesWithControls(rule, (fieldName, fieldRule) -> {
-            JsonNode oldRule = fieldRules.putIfAbsent(fieldName, fieldRule);
-            if (oldRule != null) {
-                throw exception(ErrorCodeConstants.FORM_FIELD_REPEAT, JsonUtils.getText(oldRule, "title"),
-                        JsonUtils.getText(fieldRule, "title"), fieldName);
-            }
-        });
+    /** 使用完整字段路径区分主表与不同子表的同名绑定，避免字段名中含点时发生碰撞。 */
+    private static void collectBindings(Map<String, Set<List<String>>> bindings, List<String> path, JsonNode rule) {
+        if ("DictSelect".equalsIgnoreCase(rule.path("type").asText())) {
+            String type = rule.path("dictType").asText(rule.path("props").path("dictType").asText());
+            bindings.computeIfAbsent(type, key -> new LinkedHashSet<>()).add(path);
+            return;
+        }
+        Iterable<JsonNode> children = "subForm".equalsIgnoreCase(rule.path("type").asText())
+                ? rule.path("props").path("rule") : FlowableUtils.getSubFormFieldRules(rule);
+        if (children == null) {
+            return;
+        }
+        for (JsonNode child : children) {
+            FlowableUtils.parseFormFieldRulesWithControls(child, (key, nested) -> {
+                List<String> nestedPath = new ArrayList<>(path);
+                nestedPath.add(key);
+                collectBindings(bindings, nestedPath, nested);
+            });
+        }
     }
 
 }

@@ -72,7 +72,10 @@ public class BpmCategoryServiceImpl implements BpmCategoryService {
      */
     @Override
     public void updateCategory(BpmCategorySaveReqVO updateReqVO) {
-        validateCategoryExists(updateReqVO.getId());
+        BpmCategoryDO current = validateCategoryExists(updateReqVO.getId());
+        if (!current.getCode().equals(updateReqVO.getCode()) && modelService.getModelCountByCategory(current.getCode()) > 0) {
+            throw com.ruoyi.common.exception.util.ServiceExceptionUtil.invalidParamException("分类已被流程模型使用，不能修改编码");
+        }
         validateCategoryNameUnique(updateReqVO);
         validateCategoryCodeUnique(updateReqVO);
         BpmCategoryDO updateObj = BeanUtils.toBean(updateReqVO, BpmCategoryDO.class);

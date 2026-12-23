@@ -71,6 +71,33 @@ class BpmFormDictValidatorTest extends BaseMockitoUnitTest {
                 Collections.singletonMap("priority", "old")));
     }
 
+    /** 旧设计器的顶层 key 也能触发内联控件。 */
+    @Test
+    void validateLinkedDictionaryOnLegacyTrigger() {
+        String rule = "{\"type\":\"switch\",\"key\":\"flag\",\"control\":[{\"value\":true,\"rule\":["
+                + "{\"type\":\"DictSelect\",\"field\":\"priority\",\"props\":{\"dictType\":\"level\"}}]}]}";
+        Map<String, Object> input = new HashMap<>();
+        input.put("flag", true);
+        input.put("priority", "old");
+        BpmFormDictValidator.validateFields(api, Collections.singletonList(rule), input, null);
+        verify(api).validateDictDataList("level", Collections.singleton("old"));
+    }
+
+    /** 多选重排、删除旧值不重新校验，额外追加的副本必须重新检查。 */
+    @Test
+    void validateOnlyExcessCopiesOfHistoricalCodes() {
+        String rule = "{\"type\":\"DictSelect\",\"field\":\"area\",\"props\":{\"dictType\":\"region\",\"multiple\":true}}";
+        Map<String, Object> old = Collections.singletonMap("area", Arrays.asList(1, 1, 2));
+        BpmFormDictValidator.validateFields(api, Collections.singletonList(rule),
+                Collections.singletonMap("area", Arrays.asList("2", "1", "1")), old);
+        BpmFormDictValidator.validateFields(api, Collections.singletonList(rule),
+                Collections.singletonMap("area", Arrays.asList(2, 1)), old);
+        verifyNoInteractions(api);
+        BpmFormDictValidator.validateFields(api, Collections.singletonList(rule),
+                Collections.singletonMap("area", Arrays.asList(1, 1, 2, "1")), old);
+        verify(api).validateDictDataList("region", Collections.singleton("1"));
+    }
+
     /** 多选保留自身的历史编码，新增项按原始文本去重后批量校验。 */
     @Test
     void validateNewOptionsOnly() {

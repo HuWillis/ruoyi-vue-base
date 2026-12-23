@@ -250,6 +250,9 @@ public class BpmModelServiceImpl implements BpmModelService {
     public void updateModel(Long userId, BpmModelSaveReqVO updateReqVO) {
         // 1. 校验流程模型存在
         Model model = validateModelManager(updateReqVO.getId(), userId);
+        if (!Objects.equals(model.getKey(), updateReqVO.getKey())) {
+            throw com.ruoyi.common.exception.util.ServiceExceptionUtil.invalidParamException("已创建模型的流程标识不可修改");
+        }
 
         // 2. 填充 Model 信息
         BpmModelConvert.INSTANCE.copyToModel(model, updateReqVO);
@@ -461,31 +464,33 @@ public class BpmModelServiceImpl implements BpmModelService {
      * @since 1.0.0
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void cleanModel(Long userId, String id) {
-        // 1. 校验流程模型存在
         Model model = validateModelManager(id, userId);
+        // 删除过的模型允许复用标识。只能以当前模型历次部署的定义编号确定清理范围。
+        for (String definitionId : processDefinitionService.getDefinitionIdsByModelId(model.getId())) {
+            cleanDefinitionInstances(definitionId);
+        }
+    }
 
-        // 2. 清理所有流程数据
-        // 2.1 先取消所有正在运行的流程
-        List<ProcessInstance> processInstances = runtimeService.createProcessInstanceQuery().processInstanceTenantId(FlowableUtils.getTenantId())
-                .processDefinitionKey(model.getKey()).list();
-        processInstances.forEach(processInstance -> {
-            runtimeService.deleteProcessInstance(processInstance.getId(),
-                    BpmReasonEnum.CANCEL_BY_SYSTEM.getReason());
-            historyService.deleteHistoricProcessInstance(processInstance.getId());
-            processInstanceCopyService.deleteProcessInstanceCopy(processInstance.getId());
-        });
-        // 2.2 再从历史中删除所有相关的流程数据
-        List<HistoricProcessInstance> historicProcessInstances = historyService.createHistoricProcessInstanceQuery().processInstanceTenantId(FlowableUtils.getTenantId())
-                .processDefinitionKey(model.getKey()).list();
-        historicProcessInstances.forEach(historicProcessInstance -> {
-            historyService.deleteHistoricProcessInstance(historicProcessInstance.getId());
-            processInstanceCopyService.deleteProcessInstanceCopy(historicProcessInstance.getId());
-        });
-        // 2.3 清理所有 Task
-        List<Task> tasks = taskService.createTaskQuery().taskTenantId(FlowableUtils.getTenantId())
-                .processDefinitionKey(model.getKey()).list();
-        tasks.forEach(task -> taskService.deleteTask(task.getId(),BpmReasonEnum.CANCEL_BY_PROCESS_CLEAN.getReason()));
+    /** 在同一事务内清理指定版本的运行数据、历史和抄送，任一步失败均回滚。 */
+    private void cleanDefinitionInstances(String definitionId) {
+        String tenantId = FlowableUtils.getTenantId();
+        List<ProcessInstance> running = runtimeService.createProcessInstanceQuery().processInstanceTenantId(tenantId)
+                .processDefinitionId(definitionId).list();
+        for (ProcessInstance instance : running) {
+            runtimeService.deleteProcessInstance(instance.getId(), BpmReasonEnum.CANCEL_BY_SYSTEM.getReason());
+            processInstanceCopyService.deleteProcessInstanceCopy(instance.getId());
+            historyService.deleteHistoricProcessInstance(instance.getId());
+        }
+        List<HistoricProcessInstance> history = historyService.createHistoricProcessInstanceQuery()
+                .processInstanceTenantId(tenantId).processDefinitionId(definitionId).list();
+        for (HistoricProcessInstance instance : history) {
+            processInstanceCopyService.deleteProcessInstanceCopy(instance.getId());
+            historyService.deleteHistoricProcessInstance(instance.getId());
+        }
+        List<Task> tasks = taskService.createTaskQuery().taskTenantId(tenantId).processDefinitionId(definitionId).list();
+        tasks.forEach(task -> taskService.deleteTask(task.getId(), BpmReasonEnum.CANCEL_BY_PROCESS_CLEAN.getReason()));
     }
 
     /**

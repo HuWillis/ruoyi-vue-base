@@ -65,7 +65,11 @@ import static org.mockito.Mockito.*;
  * @author HuWillis
  * @since 1.0.0
  */
+#if ($importEnable)
+@Import({${table.className}ServiceImpl.class, org.springframework.validation.beanvalidation.LocalValidatorFactoryBean.class})
+#else
 @Import(${table.className}ServiceImpl.class)
+#end
 public class ${table.className}ServiceImplTest extends BaseDbUnitTest {
 
     /**
@@ -75,6 +79,12 @@ public class ${table.className}ServiceImplTest extends BaseDbUnitTest {
      */
     @Resource
     private ${table.className}ServiceImpl ${classNameVar}Service;
+#if ($hasDictWrites)
+
+    /** 隔离系统模块的租户字典查询。 */
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private ${baseFrameworkPackage}.dict.spi.DictDataValidator dictDataValidator;
+#end
 
     /**
      * ${table.classComment}数据访问接口。

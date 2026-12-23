@@ -86,6 +86,10 @@ public class BpmCategoryServiceImplTest extends BaseDbUnitTest {
             o.setStatus(randomCommonStatus());
         });
 
+        org.mockito.Mockito.when(modelService.getModelCountByCategory(dbCategory.getCode())).thenReturn(1L, 0L);
+        org.junit.jupiter.api.Assertions.assertThrows(com.ruoyi.common.exception.ServiceException.class,
+                () -> categoryService.updateCategory(updateReqVO));
+        assertEquals(dbCategory.getCode(), categoryMapper.selectById(dbCategory.getCategoryId()).getCode());
         categoryService.updateCategory(updateReqVO);
         BpmCategoryDO category = categoryMapper.selectById(updateReqVO.getId()); // 获取最新的
         assertPojoEquals(updateReqVO, category);

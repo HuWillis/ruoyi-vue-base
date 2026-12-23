@@ -59,6 +59,7 @@ public class InfraStudentSaveReqVO {
      */
     @Schema(description = "性别", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     @NotNull(message = "性别不能为空")
+    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = com.ruoyi.common.util.json.databind.DictCodeDeserializer.class)
     private Integer sex;
 
     /**
@@ -68,6 +69,7 @@ public class InfraStudentSaveReqVO {
      */
     @Schema(description = "是否有效", requiredMode = Schema.RequiredMode.REQUIRED, example = "true")
     @NotNull(message = "是否有效不能为空")
+    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = com.ruoyi.common.util.json.databind.DictCodeDeserializer.class)
     private Boolean enabled;
 
     /**

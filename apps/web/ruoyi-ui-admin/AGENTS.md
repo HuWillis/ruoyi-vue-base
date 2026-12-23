@@ -74,6 +74,6 @@ pnpm lint
 | 快速切换筛选或分页、退出页面 | 旧响应不覆盖新查询，取消请求不产生误报，加载状态能结束。 |
 | 表单校验失败、连续点击或保存失败 | 不重复写入，不误报成功，按契约保留可重试的输入，成功后列表与详情一致。 |
 | 登录过期、切换账号或撤权 | 核对路由刷新、菜单与操作入口，直接发起受限请求也由后端拒绝。 |
-| 上传、登记、取消或重试 | 对照 [useUpload](src/components/UploadFile/src/useUpload.ts) 和[文件 API](src/api/infra/file/index.ts)区分后端上传和预签名直传。直传默认异步登记，`waitForFileRecord` 打开时须等登记成功。分别验证上传失败、登记失败和成功提示的时机。 |
+| 上传、登记、取消或重试 | 对照 [useUpload](src/components/UploadFile/src/useUpload.ts) 和[文件 API](src/api/infra/file/index.ts)区分后端上传和预签名直传。直传需等待对象上传和服务端登记均成功后才向表单返回地址，登记失败须传递给调用方。分别验证上传失败、登记失败和成功提示的时机。 |
 
 按改动选择场景。`pnpm build`、`pnpm ts:check`、`pnpm lint` 分别验证打包、类型和静态规则。另行核对中文注释、浏览器交互与真实 HTTP 结果，模拟请求的覆盖范围单独报告。提交排除构建产物、日志和本地覆盖配置。

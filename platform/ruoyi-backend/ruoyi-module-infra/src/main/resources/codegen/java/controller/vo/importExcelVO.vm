@@ -1,10 +1,23 @@
 package ${basePackage}.${javaModuleName}.${table.businessName}.model.vo;
 
 import org.apache.fesod.sheet.annotation.ExcelProperty;
+import ${jakartaPackage}.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+#foreach ($column in $columns)
+#if ($column.createOperation && $column.javaType == "LocalDateTime")
+import java.time.LocalDateTime;
+#break
+#end
+#end
+#foreach ($column in $columns)
+#if ($column.createOperation && $column.javaType == "BigDecimal")
+import java.math.BigDecimal;
+#break
+#end
+#end
 #foreach ($column in $columns)
 #if (${column.createOperation} && "$!column.dictType" != "")
 import ${DictFormatClassName};
@@ -40,6 +53,15 @@ public class ${sceneEnum.prefixClass}${table.className}ImportExcelVO {
      *
      * @since 1.0.0
      */
+#if (!${column.nullable} && !${column.primaryKey})
+#if ($codegenHelper.isCollection($column))
+    @NotEmpty(message = "${column.columnComment}不能为空")
+#elseif (${column.javaType} == "String")
+    @NotBlank(message = "${column.columnComment}不能为空")
+#else
+    @NotNull(message = "${column.columnComment}不能为空")
+#end
+#end
 #if ($codegenHelper.isCollection($column))## 集合字段：设置数据字典时，使用 MultiDictConvert 双向转换
     @ExcelProperty(value = "${column.columnComment}", converter = ${codegenHelper.getExcelConverter($column)}.class)
 #if ("$!column.dictType" != "")

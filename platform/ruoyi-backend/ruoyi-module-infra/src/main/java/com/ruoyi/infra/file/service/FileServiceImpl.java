@@ -9,9 +9,9 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.digest.DigestUtil;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.http.HttpUtils;
 import com.ruoyi.common.util.object.BeanUtils;
@@ -132,12 +132,11 @@ public class FileServiceImpl implements FileService {
     /**
      * 上传文件的后缀，是否启用。
      * <p>
-     * 算法：当前时间戳（毫秒）+ 5 位随机数；目的是保证文件的唯一性，避免覆盖
-     * 定制：可按需调整成 UUID、或者其他方式
+     * 默认按雪花编号分隔同名上传，避免原文件被覆盖。
      *
      * @since 1.0.0
      */
-    static boolean PATH_SUFFIX_TIMESTAMP_ENABLE = false;
+    static boolean PATH_SUFFIX_TIMESTAMP_ENABLE = true;
     /**
      * 后缀是否作为上级目录。
      * <p>
@@ -163,6 +162,10 @@ public class FileServiceImpl implements FileService {
      */
     @Resource
     private FileMapper fileMapper;
+
+    /** 单条引用的加锁与删除交给独立事务处理，批量删除时逐条提交。 */
+    @Resource
+    private FileReferenceService fileReferenceService;
 
     /**
      * {@inheritDoc}
@@ -204,10 +207,7 @@ public class FileServiceImpl implements FileService {
         Assert.notNull(client, "客户端(master) 不能为空");
         String url = client.upload(content, path, type);
 
-        // 3. 保存到数据库
-        fileMapper.insert(new FileDO().setConfigId(client.getId())
-                .setName(name).setPath(path).setUrl(HttpUtils.removeUrlQuery(url))
-                .setType(type).setSize((long) content.length));
+        registerUpload(client, name, path, url, type, (long) content.length);
         return url;
     }
 
@@ -273,11 +273,25 @@ public class FileServiceImpl implements FileService {
         Assert.notNull(client, "客户端(master) 不能为空");
         String url = client.upload(content, size, path, type);
 
-        // 3. 保存到数据库
-        fileMapper.insert(new FileDO().setConfigId(client.getId())
-                .setName(name).setPath(path).setUrl(HttpUtils.removeUrlQuery(url))
-                .setType(type).setSize(size));
+        registerUpload(client, name, path, url, type, size);
         return url;
+    }
+
+    /** 仅补偿本次服务端新建的独立对象。直传和旧共享路径不在失败时删除。 */
+    private void registerUpload(FileClient client, String name, String path, String url, String type, long size) {
+        try {
+            fileMapper.insert(new FileDO().setConfigId(client.getId()).setName(name).setPath(path)
+                    .setUrl(HttpUtils.removeUrlQuery(url)).setType(type).setSize(size));
+        } catch (RuntimeException failure) {
+            if (PATH_SUFFIX_TIMESTAMP_ENABLE) {
+                try {
+                    client.delete(path);
+                } catch (Exception cleanup) {
+                    failure.addSuppressed(cleanup);
+                }
+            }
+            throw failure;
+        }
     }
 
     /**
@@ -334,8 +348,7 @@ public class FileServiceImpl implements FileService {
         }
         String suffix = null;
         if (PATH_SUFFIX_TIMESTAMP_ENABLE) {
-            // 5 位随机数，避免同一毫秒内的重复
-            suffix = String.valueOf(System.currentTimeMillis()) + RandomUtil.randomInt(10000, 100000);
+            suffix = IdWorker.getIdStr();
         }
 
         // 2.1 先拼接 suffix 后缀
@@ -516,16 +529,8 @@ public class FileServiceImpl implements FileService {
     @Override
     public void deleteFile(Long id) throws Exception {
         FileDO file = validateFileExists(id);
-        // 1.2 校验路径合法性，避免误删文件存储器中的其他文件
         validateObjectPath(file.getPath());
-
-        // 2.1 从文件存储器中删除
-        FileClient client = fileConfigService.getFileClient(file.getConfigId());
-        Assert.notNull(client, "客户端({}) 不能为空", file.getConfigId());
-        client.delete(file.getPath());
-
-        // 2.2 删除记录
-        fileMapper.deleteById(id);
+        fileReferenceService.remove(file);
     }
 
     /**
@@ -534,21 +539,16 @@ public class FileServiceImpl implements FileService {
      * @since 1.0.0
      */
     @Override
-    @SneakyThrows
-    public void deleteFileList(List<Long> ids) {
-        // 删除文件
-        List<FileDO> files = fileMapper.selectByIds(ids);
-        for (FileDO file : files) {
-            validateObjectPath(file.getPath());
-            // 获取客户端
-            FileClient client = fileConfigService.getFileClient(file.getConfigId());
-            Assert.notNull(client, "客户端({}) 不能为空", file.getPath());
-            // 删除文件
-            client.delete(file.getPath());
+    public void deleteFileList(List<Long> ids) throws Exception {
+        if (CollUtil.isEmpty(ids)) {
+            return;
         }
-
-        // 删除记录
-        fileMapper.deleteByIds(ids);
+        List<FileDO> files = fileMapper.selectByIds(ids);
+        files.forEach(file -> validateObjectPath(file.getPath()));
+        // 每个对象单独提交，后续存储失败不能回滚已成功删除的文件记录。
+        for (FileDO file : files) {
+            fileReferenceService.remove(file);
+        }
     }
 
     /**

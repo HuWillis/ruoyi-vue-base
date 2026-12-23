@@ -56,49 +56,49 @@
       </el-form-item>
         #elseif($column.htmlType == "select")## 下拉框
       <el-form-item label="${comment}" prop="${javaField}">
+        #if ($column.dictType && "" != $column.dictType)
+        <DictSelect
+          v-model="formData.${javaField}"
+          :dict-type="'$codegenHelper.vueDictType($column.dictType)'"
+          :options="$dictMethod('$codegenHelper.vueDictType($column.dictType)', true#if ($dictMethod == 'getIntDictOptions'), '${javaType}'#end)"
+          select-type="select"
+          placeholder="请选择${comment}"
+        />
+        #else
         <el-select v-model="formData.${javaField}" placeholder="请选择${comment}">
-                #if ($column.dictType && "" != $column.dictType)## 有数据字典
-          <el-option
-            v-for="dict in $dictMethod('$codegenHelper.vueDictType($column.dictType)')"
-            :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
-            :label="dict.label"
-            :value="dict.value"
-          />
-                #else##没数据字典
           <el-option label="请选择字典生成" value="" />
-                #end
         </el-select>
+        #end
       </el-form-item>
         #elseif($column.htmlType == "checkbox")## 多选框
       <el-form-item label="${comment}" prop="${javaField}">
+        #if ($column.dictType && "" != $column.dictType)
+        <DictSelect
+          v-model="formData.${javaField}"
+          :dict-type="'$codegenHelper.vueDictType($column.dictType)'"
+          :options="$dictMethod('$codegenHelper.vueDictType($column.dictType)', true#if ($dictMethod == 'getIntDictOptions'), '${javaType}'#end)"
+          select-type="checkbox"
+        />
+        #else
         <el-checkbox-group v-model="formData.${javaField}">
-                #if ($column.dictType && "" != $column.dictType)## 有数据字典
-          <el-checkbox
-            v-for="dict in $dictMethod('$codegenHelper.vueDictType($column.dictType)')"
-            :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
-            :label="dict.label"
-            :value="dict.value"
-          />
-                #else##没数据字典
           <el-checkbox label="请选择字典生成" />
-                #end
         </el-checkbox-group>
+        #end
       </el-form-item>
         #elseif($column.htmlType == "radio")## 单选框
       <el-form-item label="${comment}" prop="${javaField}">
+        #if ($column.dictType && "" != $column.dictType)
+        <DictSelect
+          v-model="formData.${javaField}"
+          :dict-type="'$codegenHelper.vueDictType($column.dictType)'"
+          :options="$dictMethod('$codegenHelper.vueDictType($column.dictType)', true#if ($dictMethod == 'getIntDictOptions'), '${javaType}'#end)"
+          select-type="radio"
+        />
+        #else
         <el-radio-group v-model="formData.${javaField}">
-                #if ($column.dictType && "" != $column.dictType)## 有数据字典
-          <el-radio
-            v-for="dict in $dictMethod('$codegenHelper.vueDictType($column.dictType)')"
-            :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </el-radio>
-                #else##没数据字典
           <el-radio value="1">请选择字典生成</el-radio>
-                #end
         </el-radio-group>
+        #end
       </el-form-item>
         #elseif($column.htmlType == "datetime")## 时间框
       <el-form-item label="${comment}" prop="${javaField}">
@@ -139,6 +139,9 @@
   </Dialog>
 </template>
 <script setup lang="ts">
+#if ($codegenHelper.hasFormDict($columns))
+import DictSelect from '@/components/DictSelect/index.vue'
+#end
 import { getDictOptions, getIntDictOptions, getStrDictOptions, getLongDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { ${simpleClassName}Api, ${simpleClassName} } from '@/api/${table.moduleName}/${table.businessName}'
 ## 特殊：树表专属逻辑
@@ -223,9 +226,9 @@ const open = async (type: string, id?: ${idType}) => {
 #if ($codegenHelper.isLongDictScalar($column))
       if (formData.value.${column.javaField} != null) formData.value.${column.javaField} = String(formData.value.${column.javaField})
 #elseif ($codegenHelper.isLongCollection($column))## Long 集合：转换为字符串，与字符串的字典值一致，避免精度丢失
-      formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String) // 多选字段：历史数据可能为 null
+      if (formData.value.${column.javaField} !== undefined) formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String)
 #else
-      formData.value.${column.javaField} = formData.value.${column.javaField} ?? [] // 多选字段：历史数据可能为 null
+      if (formData.value.${column.javaField} !== undefined) formData.value.${column.javaField} = formData.value.${column.javaField} ?? []
 #end
 #end
     } finally {

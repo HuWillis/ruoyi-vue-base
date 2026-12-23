@@ -207,6 +207,10 @@ public class MailAccountServiceImplTest extends BaseDbUnitTest {
         MailAccountPageReqVO reqVO = new MailAccountPageReqVO();
         reqVO.setMail("768");
         reqVO.setUsername("yu");
+        java.time.LocalDateTime created = mailAccountMapper.selectById(dbMailAccount.getMailAccountId()).getCreateTime();
+        reqVO.setCreateTime(new java.time.LocalDateTime[]{created.plusSeconds(1), created.plusDays(1)});
+        assertEquals(0, mailAccountService.getMailAccountPage(reqVO).getTotal());
+        reqVO.setCreateTime(new java.time.LocalDateTime[]{created, created});
 
         PageResult<MailAccountDO> pageResult = mailAccountService.getMailAccountPage(reqVO);
         assertEquals(1, pageResult.getTotal());

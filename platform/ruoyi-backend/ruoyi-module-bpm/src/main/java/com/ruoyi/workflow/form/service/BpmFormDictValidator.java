@@ -3,7 +3,9 @@ package com.ruoyi.workflow.form.service;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ruoyi.common.util.json.JsonUtils;
+import com.ruoyi.framework.dict.core.DictChanges;
 import com.ruoyi.system.dict.api.DictDataApi;
 import com.ruoyi.workflow.definition.model.entity.BpmProcessDefinitionInfoDO;
 import com.ruoyi.workflow.engine.util.FlowableUtils;
@@ -20,6 +22,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.invalidParamException;
 
@@ -70,15 +73,32 @@ public final class BpmFormDictValidator {
         }
         Map<String, Set<String>> changes = new LinkedHashMap<>();
         for (String raw : fields) {
-            JsonNode rule = JsonUtils.parseTree(raw);
-            FlowableUtils.parseFormFieldRulesWithControls(rule, (field, child) -> collect(changes, child, submitted.get(field),
+            visitFields(JsonUtils.parseTree(raw), (field, child) -> collect(changes, child, submitted.get(field),
                     previous == null ? null : previous.get(field)));
-            if (rule != null && !rule.hasNonNull("field") && rule.hasNonNull("key")) {
-                String field = rule.path("key").asText();
-                collect(changes, rule, submitted.get(field), previous == null ? null : previous.get(field));
-            }
         }
         changes.forEach((type, values) -> api.validateDictDataList(type, values));
+    }
+
+    /**
+     * 表单保存和流程提交共用字段解析，旧设计器在顶层使用 key 代替 field。
+     *
+     * @param rule 顶层规则
+     * @param consumer 字段名称与对应的控件
+     * @since 1.0.0
+     */
+    static void visitFields(JsonNode rule, BiConsumer<String, JsonNode> consumer) {
+        if (rule == null || !rule.isObject()) {
+            return;
+        }
+        // 普通布局的 key 仅标识组件，不能占用子字段的流程变量名。
+        boolean layout = rule.path("children").size() > 0 && rule.path("control").size() == 0
+                && !"DictSelect".equalsIgnoreCase(rule.path("type").asText());
+        if (!layout && !rule.hasNonNull("field") && rule.hasNonNull("key")) {
+            ObjectNode legacy = rule.deepCopy();
+            legacy.put("field", rule.path("key").asText());
+            rule = legacy;
+        }
+        FlowableUtils.parseFormFieldRulesWithControls(rule, consumer);
     }
 
     /** 只提交新增编码，未变更的历史值可继续回显。 */
@@ -113,10 +133,7 @@ public final class BpmFormDictValidator {
         if (StrUtil.isBlank(type)) {
             throw invalidParamException("流程表单的字典选择器未配置字典类型");
         }
-        Set<String> added = codes(value);
-        if (previous != null) {
-            added.removeAll(codes(previous));
-        }
+        Set<String> added = DictChanges.addedCodes(codes(value), previous == null ? null : codes(previous));
         if (!added.isEmpty()) {
             String valueType = rule.path("valueType").asText(props.path("valueType").asText());
             validateValueType(valueType, added);
@@ -224,9 +241,9 @@ public final class BpmFormDictValidator {
     }
 
     /** 数字、布尔值按其文本编码校验，字符串不去空白、不拆逗号。 */
-    private static Set<String> codes(Object value) {
+    private static List<String> codes(Object value) {
         Collection<?> values = value instanceof Collection<?> ? (Collection<?>) value : Collections.singleton(value);
-        Set<String> result = new LinkedHashSet<>();
+        List<String> result = new ArrayList<>(values.size());
         for (Object item : values) {
             if (!(item instanceof String || item instanceof Number || item instanceof Boolean)) {
                 throw invalidParamException("流程表单的字典值格式不正确");

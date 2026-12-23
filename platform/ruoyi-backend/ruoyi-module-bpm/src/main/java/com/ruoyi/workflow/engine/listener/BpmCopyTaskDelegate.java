@@ -34,6 +34,13 @@ public class BpmCopyTaskDelegate implements JavaDelegate {
     public static final String BEAN_NAME = "bpmCopyTaskDelegate";
 
     /**
+     * 简易设计器生成抄送任务和发布校验共用的委托表达式。
+     *
+     * @since 1.0.0
+     */
+    public static final String EXPRESSION = "${" + BEAN_NAME + "}";
+
+    /**
      * 根据节点配置选择候选人计算策略。
      *
      * @since 1.0.0

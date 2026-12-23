@@ -177,6 +177,7 @@ CREATE TABLE `infra_file`  (
   `deleted` bit(1) NOT NULL DEFAULT b'0' COMMENT '是否删除',
   `tenant_id` bigint NOT NULL DEFAULT 0 COMMENT '租户编号',
   INDEX `idx_tenant_config_id` (`tenant_id`, `config_id`),
+  INDEX `idx_config_id_path` (`config_id`, `path`),
   PRIMARY KEY (`file_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '文件表';
 

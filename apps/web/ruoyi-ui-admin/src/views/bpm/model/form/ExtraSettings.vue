@@ -258,7 +258,7 @@
 import dayjs from 'dayjs'
 import { BpmAutoApproveType, BpmModelFormType } from '@/utils/constants'
 import * as FormApi from '@/api/bpm/form'
-import { parseFormFields } from '@/components/FormCreate/src/utils'
+import { collectPrintFieldRules, parseFormFields } from '@/components/FormCreate/src/utils'
 import { ProcessVariableEnum } from '@/components/SimpleProcessDesignerV2/src/consts'
 import HttpRequestSetting from '@/components/SimpleProcessDesignerV2/src/nodes-config/components/HttpRequestSetting.vue'
 import PrintTemplate from './PrintTemplate/Index.vue'
@@ -482,7 +482,9 @@ const formFieldOptions4Summary = computed(() => {
 const unParsedFormFields = ref<string[]>([])
 /** 暴露给子组件 HttpRequestSetting 使用 */
 provide('formFields', unParsedFormFields)
-provide('formFieldsObj', formFields)
+// 打印模板可引用联动字段，标题和摘要仍使用原有表单字段范围。
+const printFields = ref<typeof formFields.value>([])
+provide('formFieldsObj', printFields)
 
 /**
  * 兼容以前未配置更多设置的流程。
@@ -537,37 +539,30 @@ const initData = () => {
 }
 defineExpose({ initData })
 
-/** 监听表单 ID 变化，加载表单数据 */
+/** 切换表单时清除旧候选，迟到的响应不能覆盖当前模板。 */
 watch(
-  () => modelData.value.formId,
-  async (newFormId) => {
-    if (newFormId && modelData.value.formType === BpmModelFormType.NORMAL) {
-      const data = await FormApi.getForm(newFormId)
-      const result: Array<{
-        /**
-         * 绑定的数据字段。
-         *
-         * @since 1.0.0
-         */
-        field: string
-        /**
-         * 显示标题。
-         *
-         * @since 1.0.0
-         */
-        title: string
-      }> = []
-      if (data.fields) {
-        unParsedFormFields.value = data.fields
-        data.fields.forEach((fieldStr: string) => {
-          parseFormFields(JSON.parse(fieldStr), result)
-        })
-      }
-      formFields.value = result
-    } else {
-      formFields.value = []
-      unParsedFormFields.value = []
-    }
+  () => [modelData.value.formId, modelData.value.formType] as const,
+  async ([newFormId, formType], _, onCleanup) => {
+    let current = true
+    onCleanup(() => {
+      current = false
+    })
+    formFields.value = []
+    unParsedFormFields.value = []
+    printFields.value = []
+    if (!newFormId || formType !== BpmModelFormType.NORMAL) return
+    const data = await FormApi.getForm(newFormId)
+    if (!current) return
+    const fields: string[] = data.fields ?? []
+    const rules = fields.map((field) => JSON.parse(field))
+    const result: typeof formFields.value = []
+    rules.forEach((rule) => parseFormFields(rule, result))
+    unParsedFormFields.value = fields
+    formFields.value = result
+    printFields.value = collectPrintFieldRules(rules).map(({ field, title }) => ({
+      field: String(field),
+      title: String(title || field)
+    }))
   },
   { immediate: true }
 )

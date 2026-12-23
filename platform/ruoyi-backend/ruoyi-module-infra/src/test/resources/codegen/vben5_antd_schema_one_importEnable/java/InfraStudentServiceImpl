@@ -7,12 +7,17 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
+import com.ruoyi.common.exception.ServiceException;
+import lombok.extern.slf4j.Slf4j;
 import com.ruoyi.infra.demo.model.vo.*;
 import com.ruoyi.infra.demo.model.entity.InfraStudentDO;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.model.PageParam;
 import com.ruoyi.common.util.object.BeanUtils;
+import com.ruoyi.framework.dict.core.DictChanges;
+import com.ruoyi.framework.dict.spi.DictDataValidator;
 
 import com.ruoyi.infra.demo.mapper.InfraStudentMapper;
 
@@ -27,6 +32,7 @@ import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
  * @author HuWillis
  * @since 1.0.0
  */
+@Slf4j
 @Service
 @Validated
 public class InfraStudentServiceImpl implements InfraStudentService {
@@ -39,6 +45,14 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     @Resource
     private InfraStudentMapper studentMapper;
 
+    /** 复用应用的校验器，仅检查当前导入模板实际包含的列。 */
+    @Resource
+    private Validator importValidator;
+
+    /** 按当前租户校验新写入的字典编码。 */
+    @Resource
+    private DictDataValidator dictDataValidator;
+
     /**
      * {@inheritDoc}
      *
@@ -46,6 +60,15 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      */
     @Override
     public Long createStudent(InfraStudentSaveReqVO createReqVO) {
+        return createStudent(createReqVO, dictDataValidator);
+    }
+
+    /** 直接新增和批量导入共用写入逻辑，校验器仅在同一导入批次内复用。 */
+    private Long createStudent(InfraStudentSaveReqVO createReqVO, DictDataValidator validator) {
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", createReqVO.getSex(), null);
+        dictChanges.add("infra_boolean_string", createReqVO.getEnabled(), null);
+        dictChanges.validate(validator);
 
         InfraStudentDO student = BeanUtils.toBean(createReqVO, InfraStudentDO.class);
         studentMapper.insert(student);
@@ -60,25 +83,35 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      * @since 1.0.0
      */
     @Override
-    @Transactional(rollbackFor = Exception.class) // 添加事务，异常则回滚所有导入
+    @Transactional(rollbackFor = Exception.class)
     public InfraStudentImportRespVO importStudentList(List<InfraStudentImportExcelVO> importList) {
         if (CollUtil.isEmpty(importList)) {
             return InfraStudentImportRespVO.builder()
                     .successCount(0).failureCount(0).failureRows(new LinkedHashMap<>()).build();
         }
-        // 遍历，逐个创建
+        DictDataValidator batchValidator = dictDataValidator.forImport();
         InfraStudentImportRespVO respVO = InfraStudentImportRespVO.builder()
                 .successCount(0).failureCount(0).failureRows(new LinkedHashMap<>()).build();
-        AtomicInteger index = new AtomicInteger(1);
-        importList.forEach(importItem -> {
-            int currentIndex = index.getAndIncrement();
+        int currentIndex = 0;
+        for (InfraStudentImportExcelVO importItem : importList) {
+            currentIndex++;
             try {
-                createStudent(BeanUtils.toBean(importItem, InfraStudentSaveReqVO.class));
+                // 必填规则须在转换为保存对象之前执行，空集合不能依赖数据库的非空约束。
+                Set<ConstraintViolation<InfraStudentImportExcelVO>> errors = importValidator.validate(importItem);
+                if (!errors.isEmpty()) {
+                    respVO.getFailureRows().put(currentIndex, errors.iterator().next().getMessage());
+                    continue;
+                }
+                createStudent(BeanUtils.toBean(importItem, InfraStudentSaveReqVO.class), batchValidator);
                 respVO.setSuccessCount(respVO.getSuccessCount() + 1);
-            } catch (Exception ex) {
+            } catch (ServiceException ex) {
                 respVO.getFailureRows().put(currentIndex, ex.getMessage());
+            } catch (RuntimeException ex) {
+                // 驱动异常可能包含 SQL 和行数据，仅记录定位信息。
+                log.error("[importStudentList][第 {} 行写入失败，异常类型 {}]", currentIndex, ex.getClass().getName());
+                respVO.getFailureRows().put(currentIndex, "导入失败，请联系管理员");
             }
-        });
+        }
         respVO.setFailureCount(respVO.getFailureRows().size());
         return respVO;
     }
@@ -91,7 +124,11 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     @Override
     public void updateStudent(InfraStudentSaveReqVO updateReqVO) {
 
-        validateStudentExists(updateReqVO.getId());
+        InfraStudentDO persistedRow = validateStudentExists(updateReqVO.getId());
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", updateReqVO.getSex(), persistedRow.getSex());
+        dictChanges.add("infra_boolean_string", updateReqVO.getEnabled(), persistedRow.getEnabled());
+        dictChanges.validate(dictDataValidator);
 
         InfraStudentDO updateObj = BeanUtils.toBean(updateReqVO, InfraStudentDO.class);
         studentMapper.updateById(updateObj);
@@ -126,12 +163,15 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      * 校验目标记录是否存在。
      *
      * @param id 当前记录编号
+     * @return 当前租户可访问的原记录
      * @since 1.0.0
      */
-    private void validateStudentExists(Long id) {
-        if (studentMapper.selectById(id) == null) {
+    private InfraStudentDO validateStudentExists(Long id) {
+        InfraStudentDO persistedRow = studentMapper.selectById(id);
+        if (persistedRow == null) {
             throw exception(STUDENT_NOT_EXISTS);
         }
+        return persistedRow;
     }
 
     /**

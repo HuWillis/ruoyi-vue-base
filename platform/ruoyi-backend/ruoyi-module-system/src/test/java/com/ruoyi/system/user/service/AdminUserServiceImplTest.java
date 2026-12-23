@@ -284,6 +284,14 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         List<UserPostDO> userPosts = userPostMapper.selectListByUserId(user.getUserId());
         assertEquals(2L, userPosts.get(0).getPostId());
         assertEquals(3L, userPosts.get(1).getPostId());
+
+        // 只改资料时，详情的岗位快照与按岗位查人必须一致。
+        userService.updateUser(reqVO.setPostIds(null));
+        assertEquals(asSet(2L, 3L), userMapper.selectById(reqVO.getId()).getPostIds());
+        assertEquals(2, userPostMapper.selectListByUserId(reqVO.getId()).size());
+        userService.updateUser(reqVO.setPostIds(Collections.emptySet()));
+        assertTrue(userMapper.selectById(reqVO.getId()).getPostIds().isEmpty());
+        assertTrue(userPostMapper.selectListByUserId(reqVO.getId()).isEmpty());
     }
 
     /**
@@ -504,8 +512,12 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         AdminUserDO dbUser = randomAdminUserDO();
         userMapper.insert(dbUser);
         Long missingUserId = randomLongId();
+        userPostMapper.insert(new UserPostDO().setUserId(missingUserId).setPostId(7L));
 
-        userService.deleteUserList(ImmutableList.of(dbUser.getUserId(), missingUserId));
+        userService.deleteUserList(ImmutableList.of(dbUser.getUserId(), missingUserId, dbUser.getUserId()));
+        verify(permissionService, never()).processUserDeleted(missingUserId);
+        verify(permissionService).processUserDeleted(dbUser.getUserId());
+        assertEquals(1, userPostMapper.selectListByUserId(missingUserId).size());
         assertNull(userMapper.selectById(dbUser.getUserId()));
         verify(oauth2TokenService).removeAdminUserTokens(ImmutableList.of(dbUser.getUserId()));
     }
@@ -688,6 +700,26 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         assertEquals("java", user.getPassword());
         assertEquals(0, respVO.getUpdateUsernames().size());
         assertEquals(0, respVO.getFailureUsernames().size());
+    }
+
+    /** 本批只剩一个名额，超额行失败，更新已有账号不消耗名额。 */
+    @Test
+    void importRespectsTenantLimit() {
+        TenantDO tenant = new TenantDO().setAccountCount(1);
+        doAnswer(call -> {
+            com.ruoyi.system.tenant.service.handler.TenantInfoHandler handler = call.getArgument(0);
+            handler.handle(tenant);
+            return null;
+        }).when(tenantService).handleTenantInfo(any());
+        UserImportExcelVO first = new UserImportExcelVO().setUsername("first").setNickname("甲")
+                .setStatus(CommonStatusEnum.ENABLE.getStatus()).setSex(SexEnum.FEMALE.getSex());
+        UserImportExcelVO second = new UserImportExcelVO().setUsername("second").setNickname("乙")
+                .setStatus(CommonStatusEnum.ENABLE.getStatus()).setSex(SexEnum.FEMALE.getSex());
+        UserImportRespVO result = userService.importUserList(newArrayList(first, second, first), true);
+        assertEquals(singletonList("first"), result.getCreateUsernames());
+        assertEquals(singletonList("first"), result.getUpdateUsernames());
+        assertEquals(singleton("second"), result.getFailureUsernames().keySet());
+        assertNull(userMapper.selectByUsername("second"));
     }
 
     /**

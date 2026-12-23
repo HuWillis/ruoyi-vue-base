@@ -18,25 +18,13 @@ export const getUploadUrl = (): string => {
 
 /**
  * 提供文件上传设置。
- *                          上传后马上查文件列表的调用方需要开启。默认不等待，后端上传模式不受影响
+ * 直传和后端上传均在服务端登记成功后通知表单，避免保存无记录的附件。
  *
  * @param directory - 目录
  * @returns 供组件使用的状态和操作方法
  * @since 1.0.0
  */
-export const useUpload = (
-  directory?: string,
-  {
-    waitForFileRecord = false
-  }: {
-    /**
-     * 是否启用 waitForFileRecord。
-     *
-     * @since 1.0.0
-     */
-    waitForFileRecord?: boolean
-  } = {}
-) => {
+export const useUpload = (directory?: string) => {
   // 后端上传地址
   const uploadUrl = getUploadUrl()
   // 是否使用前端直连上传
@@ -45,6 +33,7 @@ export const useUpload = (
   const httpRequest = async (options: UploadRequestOptions) => {
     // 文件上传进度监听
     const uploadProgressHandler = (evt: AxiosProgressEvent) => {
+      if (!evt.event) return
       const upEvt: UploadProgressEvent = Object.assign(evt.event)
       upEvt.percent = evt.progress ? evt.progress * 100 : 0
       options.onProgress?.(upEvt) // 触发 el-upload 的 on-progress
@@ -65,11 +54,8 @@ export const useUpload = (
           onUploadProgress: uploadProgressHandler
         })
         .then(async () => {
-          // 1.4. 记录文件信息到后端（默认异步；waitForFileRecord 时等登记完成）
-          const record = createFile(presignedInfo, options.file, fileName)
-          if (waitForFileRecord) {
-            await record
-          }
+          // 对象存储写入和文件登记均成功后才返回 URL。
+          await createFile(presignedInfo, options.file, fileName)
           // 通知成功，数据格式保持与后端上传的返回结果一致
           return { data: presignedInfo.url }
         })

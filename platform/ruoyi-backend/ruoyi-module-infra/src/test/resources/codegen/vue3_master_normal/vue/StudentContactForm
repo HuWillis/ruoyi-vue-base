@@ -38,29 +38,25 @@
       <el-table-column label="性别" min-width="150">
         <template #default="{ row, $index }">
           <el-form-item :prop="`${$index}.sex`" :rules="formRules.sex" class="mb-0px!">
-            <el-select v-model="row.sex" placeholder="请选择性别">
-                <el-option
-                  v-for="dict in getIntDictOptions('system_user_sex')"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                />
-            </el-select>
+            <DictSelect
+              v-model="row.sex"
+              :dict-type="'system_user_sex'"
+              :options="getIntDictOptions('system_user_sex', true, 'Integer')"
+              select-type="select"
+              placeholder="请选择性别"
+            />
           </el-form-item>
         </template>
       </el-table-column>
       <el-table-column label="是否有效" min-width="150">
         <template #default="{ row, $index }">
           <el-form-item :prop="`${$index}.enabled`" :rules="formRules.enabled" class="mb-0px!">
-            <el-radio-group v-model="row.enabled">
-                <el-radio
-                  v-for="dict in getBoolDictOptions('infra_boolean_string')"
-                  :key="String(dict.value)"
-                  :value="dict.value"
-                >
-                  {{ dict.label }}
-                </el-radio>
-            </el-radio-group>
+            <DictSelect
+              v-model="row.enabled"
+              :dict-type="'infra_boolean_string'"
+              :options="getBoolDictOptions('infra_boolean_string', true)"
+              select-type="radio"
+            />
           </el-form-item>
         </template>
       </el-table-column>
@@ -97,6 +93,7 @@
   </el-row>
 </template>
 <script setup lang="ts">
+import DictSelect from '@/components/DictSelect/index.vue'
 import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
 import type { FormRules } from 'element-plus'
 import { StudentApi } from '@/api/infra/demo'

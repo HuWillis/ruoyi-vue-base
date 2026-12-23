@@ -56,6 +56,17 @@
 
 不包含商城、支付、会员中心、CRM、ERP、WMS、MES、HRM、FMS、PMS、OA、IM、AI、IoT、业务报表，以及请假、学生等业务示例。保留生成器测试和基础组件的技术示例。
 
+## 模块接入指南
+
+| 模块 | 从这里开始 |
+| --- | --- |
+| [字典](platform/ruoyi-backend/ruoyi-module-system/docs/字典设计与接入.md) | 系统、业务和动态字典选型，租户展示、前端取值、后端校验与 Excel 导入导出 |
+| [系统管理](platform/ruoyi-backend/ruoyi-module-system/docs/系统管理设计与接入.md) | 登录、菜单和数据权限，账号额度、用户导入与岗位维护 |
+| [基础设施](platform/ruoyi-backend/ruoyi-module-infra/docs/基础设施设计与接入.md) | 文件上传、任务调度、异常日志处理和代码生成 |
+| [工作流](platform/ruoyi-backend/ruoyi-module-bpm/docs/工作流设计与接入.md) | 模型部署、审批策略、业务发起、任务分页和表单打印 |
+
+各指南包含前后端时序图、调用示例和回归验收步骤。已有环境先核对[字典升级步骤](delivery/ruoyi-docs/1.0.md#字典升级)。
+
 ## 本地启动
 
 默认 Docker 部署包含 MySQL、Redis、Java 后端和 Web 管理端。日常开发用[本机 Vite 前端](http://127.0.0.1:5173)连接 Docker 后端，保留 [Docker 前端](http://localhost:15173) 查看已部署版本。首次部署用方式一，后续按[日常开发与更新步骤](delivery/ruoyi-docs/DOCKER.md#日常开发)操作。
@@ -111,6 +122,7 @@ cd apps/web/ruoyi-ui-admin
 pnpm build
 pnpm ts:check
 pnpm lint
+node --test tests/dict.test.mjs
 ```
 
 后端启动后，可运行 `python3 delivery/ruoyi-deploy/scripts/smoke-local.py` 验证真实登录与工作流审批；脚本仅访问本机，使用初始化管理员，并保留明确标注为 Validation 的测试表单、模型和流程记录。仅用于本地测试数据库。

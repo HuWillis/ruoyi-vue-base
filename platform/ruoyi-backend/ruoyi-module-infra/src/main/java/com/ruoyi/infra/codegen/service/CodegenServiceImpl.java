@@ -4,9 +4,11 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.object.BeanUtils;
+import com.ruoyi.framework.dict.spi.DictDataValidator;
 import com.ruoyi.framework.mybatis.core.util.JdbcUtils;
 import com.ruoyi.infra.codegen.model.vo.CodegenCreateListReqVO;
 import com.ruoyi.infra.codegen.model.vo.CodegenUpdateReqVO;
+import com.ruoyi.infra.codegen.model.vo.column.CodegenColumnSaveReqVO;
 import com.ruoyi.infra.codegen.model.vo.table.CodegenTablePageReqVO;
 import com.ruoyi.infra.codegen.model.vo.table.DatabaseTableRespVO;
 import com.ruoyi.infra.codegen.model.entity.CodegenColumnDO;
@@ -35,6 +37,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
+import static com.ruoyi.common.exception.util.ServiceExceptionUtil.invalidParamException;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertMap;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
@@ -47,6 +50,10 @@ import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
  */
 @Service
 public class CodegenServiceImpl implements CodegenService {
+
+    /** 新增或变更绑定时按当前租户校验，保留已有的历史绑定。 */
+    @Resource
+    private DictDataValidator dictDataValidator;
 
     /**
      * 数据库表服务接口。
@@ -200,7 +207,8 @@ public class CodegenServiceImpl implements CodegenService {
     @Transactional(rollbackFor = Exception.class)
     public void updateCodegen(CodegenUpdateReqVO updateReqVO) {
         // 校验是否已经存在
-        if (codegenTableMapper.selectById(updateReqVO.getTable().getId()) == null) {
+        CodegenTableDO table = codegenTableMapper.selectById(updateReqVO.getTable().getId());
+        if (table == null) {
             throw exception(CODEGEN_TABLE_NOT_EXISTS);
         }
         // 校验主表字段存在
@@ -209,10 +217,12 @@ public class CodegenServiceImpl implements CodegenService {
                 throw exception(CODEGEN_MASTER_TABLE_NOT_EXISTS, updateReqVO.getTable().getMasterTableId());
             }
             if (CollUtil.findOne(updateReqVO.getColumns(),  // 关联主表的字段不存在
-                    column -> column.getId().equals(updateReqVO.getTable().getSubJoinColumnId())) == null) {
+                    column -> column != null && Objects.equals(column.getId(), updateReqVO.getTable().getSubJoinColumnId())) == null) {
                 throw exception(CODEGEN_SUB_COLUMN_NOT_EXISTS, updateReqVO.getTable().getSubJoinColumnId());
             }
         }
+
+        validateColumnBindings(table, updateReqVO);
 
         // 更新 table 表定义
         CodegenTableDO updateTableObj = BeanUtils.toBean(updateReqVO.getTable(), CodegenTableDO.class);
@@ -220,6 +230,32 @@ public class CodegenServiceImpl implements CodegenService {
         // 更新 column 字段定义
         List<CodegenColumnDO> updateColumnObjs = BeanUtils.toBean(updateReqVO.getColumns(), CodegenColumnDO.class);
         updateColumnObjs.forEach(updateColumnObj -> codegenColumnMapper.updateById(updateColumnObj));
+    }
+
+    /** 表单仅可修改本表已有列的生成配置。字段结构变更走同步，避免历史绑定随列迁移。 */
+    private void validateColumnBindings(CodegenTableDO table, CodegenUpdateReqVO request) {
+        Long tableId = table.getCodegenTableId();
+        Map<Long, CodegenColumnDO> remaining = convertMap(
+                codegenColumnMapper.selectListByTableId(tableId), CodegenColumnDO::getCodegenColumnId);
+        boolean renamed = !Objects.equals(table.getTableName(), request.getTable().getTableName());
+        Set<String> types = new LinkedHashSet<>();
+        for (CodegenColumnSaveReqVO column : request.getColumns()) {
+            // 每条旧记录只能匹配一次，重复编号同样拒绝。
+            CodegenColumnDO old = column == null ? null : remaining.remove(column.getId());
+            if (old == null || !tableId.equals(column.getTableId())
+                    || !Objects.equals(old.getColumnName(), column.getColumnName())) {
+                throw invalidParamException("字段与当前表结构不匹配或重复，请刷新生成配置");
+            }
+            String type = column.getDictType() == null ? old.getDictType() : column.getDictType();
+            if (renamed || !Objects.equals(type, old.getDictType())) {
+                types.add(type);
+            }
+        }
+        // 表名可编辑。指向新表时，未出现在本次请求里的列也不能沿用已停用的绑定。
+        if (renamed) {
+            remaining.values().forEach(column -> types.add(column.getDictType()));
+        }
+        types.stream().filter(StrUtil::isNotBlank).forEach(dictDataValidator::validateDictTypeEnabled);
     }
 
     /**

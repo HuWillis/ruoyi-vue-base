@@ -12,6 +12,8 @@ import com.ruoyi.infra.demo.model.entity.InfraStudentDO;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.model.PageParam;
 import com.ruoyi.common.util.object.BeanUtils;
+import com.ruoyi.framework.dict.core.DictChanges;
+import com.ruoyi.framework.dict.spi.DictDataValidator;
 
 import com.ruoyi.infra.demo.mapper.InfraStudentMapper;
 
@@ -38,6 +40,10 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     @Resource
     private InfraStudentMapper studentMapper;
 
+    /** 按当前租户校验新写入的字典编码。 */
+    @Resource
+    private DictDataValidator dictDataValidator;
+
     /**
      * {@inheritDoc}
      *
@@ -45,6 +51,10 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      */
     @Override
     public Long createStudent(InfraStudentSaveReqVO createReqVO) {
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", createReqVO.getSex(), null);
+        dictChanges.add("infra_boolean_string", createReqVO.getEnabled(), null);
+        dictChanges.validate(dictDataValidator);
 
         InfraStudentDO student = BeanUtils.toBean(createReqVO, InfraStudentDO.class);
         studentMapper.insert(student);
@@ -61,7 +71,11 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     @Override
     public void updateStudent(InfraStudentSaveReqVO updateReqVO) {
 
-        validateStudentExists(updateReqVO.getId());
+        InfraStudentDO persistedRow = validateStudentExists(updateReqVO.getId());
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", updateReqVO.getSex(), persistedRow.getSex());
+        dictChanges.add("infra_boolean_string", updateReqVO.getEnabled(), persistedRow.getEnabled());
+        dictChanges.validate(dictDataValidator);
 
         InfraStudentDO updateObj = BeanUtils.toBean(updateReqVO, InfraStudentDO.class);
         studentMapper.updateById(updateObj);
@@ -96,12 +110,15 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      * 校验目标记录是否存在。
      *
      * @param id 当前记录编号
+     * @return 当前租户可访问的原记录
      * @since 1.0.0
      */
-    private void validateStudentExists(Long id) {
-        if (studentMapper.selectById(id) == null) {
+    private InfraStudentDO validateStudentExists(Long id) {
+        InfraStudentDO persistedRow = studentMapper.selectById(id);
+        if (persistedRow == null) {
             throw exception(STUDENT_NOT_EXISTS);
         }
+        return persistedRow;
     }
 
     /**

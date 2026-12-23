@@ -1,5 +1,6 @@
 package com.ruoyi.infra.logger.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ruoyi.framework.apilog.spi.dto.ApiErrorLogCreateReqDTO;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.object.BeanUtils;
@@ -18,6 +19,7 @@ import org.springframework.validation.annotation.Validated;
 import java.time.LocalDateTime;
 
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
+import static com.ruoyi.common.exception.util.ServiceExceptionUtil.invalidParamException;
 import static com.ruoyi.infra.logger.model.entity.ApiErrorLogDO.REQUEST_PARAMS_MAX_LENGTH;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.API_ERROR_LOG_NOT_FOUND;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.API_ERROR_LOG_PROCESSED;
@@ -91,16 +93,18 @@ public class ApiErrorLogServiceImpl implements ApiErrorLogService {
      */
     @Override
     public void updateApiErrorLogProcess(Long id, Integer processStatus, Long processUserId) {
-        ApiErrorLogDO errorLog = apiErrorLogMapper.selectById(id);
-        if (errorLog == null) {
-            throw exception(API_ERROR_LOG_NOT_FOUND);
+        if (!ApiErrorLogProcessStatusEnum.DONE.getStatus().equals(processStatus)
+                && !ApiErrorLogProcessStatusEnum.IGNORE.getStatus().equals(processStatus)) {
+            throw invalidParamException("处理状态只能为已处理或已忽略");
         }
-        if (!ApiErrorLogProcessStatusEnum.INIT.getStatus().equals(errorLog.getProcessStatus())) {
-            throw exception(API_ERROR_LOG_PROCESSED);
+        // 只有第一次处理可以写入结果，避免覆盖另一位处理人的时间和身份。
+        int affected = apiErrorLogMapper.update(ApiErrorLogDO.builder().processStatus(processStatus)
+                .processUserId(processUserId).processTime(LocalDateTime.now()).build(),
+                new LambdaQueryWrapper<ApiErrorLogDO>().eq(ApiErrorLogDO::getApiErrorLogId, id)
+                        .eq(ApiErrorLogDO::getProcessStatus, ApiErrorLogProcessStatusEnum.INIT.getStatus()));
+        if (affected == 0) {
+            throw exception(apiErrorLogMapper.selectById(id) == null ? API_ERROR_LOG_NOT_FOUND : API_ERROR_LOG_PROCESSED);
         }
-        // 标记处理
-        apiErrorLogMapper.updateById(ApiErrorLogDO.builder().apiErrorLogId(id).processStatus(processStatus)
-                .processUserId(processUserId).processTime(LocalDateTime.now()).build());
     }
 
     /**

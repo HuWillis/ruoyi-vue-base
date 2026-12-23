@@ -199,7 +199,8 @@ public class CodegenEngineVue3Test extends CodegenEngineAbstractTest {
         columns.stream().filter(column -> "sex".equals(column.getJavaField()))
                 .forEach(column -> column.setDictType("custom-Grade.v2"));
         String code = String.join("\n", codegenEngine.execute(DbType.MYSQL, table, columns, null, null).values());
-        assertTrue(code.contains("getIntDictOptions('custom-Grade.v2')"));
+        assertTrue(code.contains("getIntDictOptions('custom-Grade.v2', true, 'Integer')"));
+        assertTrue(code.contains("getIntDictOptions('custom-Grade.v2', false, 'Integer')"));
         assertTrue(code.contains("<dict-tag :type=\"'custom-Grade.v2'\""));
         assertTrue(code.contains("import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'"));
         assertFalse(code.contains("DICT_TYPE."));
@@ -238,7 +239,8 @@ public class CodegenEngineVue3Test extends CodegenEngineAbstractTest {
         String code = String.join("\n", codegenEngine.execute(DbType.MYSQL, table, columns, null, null).values());
         assertTrue(code.contains("getLongDictOptions('delivery_zone')"));
         assertTrue(code.contains("LongDictDeserializer.class"));
-        assertFalse(code.contains("getIntDictOptions('delivery_zone')"));
+        assertTrue(code.contains("getLongDictOptions('delivery_zone', true)"));
+        assertFalse(code.contains("getIntDictOptions('delivery_zone'"));
         assertTrue(code.contains("if (formData.value.sex != null) formData.value.sex = String(formData.value.sex)"));
         assertTrue(code.matches("(?s).*sex\\??: number \\| string;.*"));
     }

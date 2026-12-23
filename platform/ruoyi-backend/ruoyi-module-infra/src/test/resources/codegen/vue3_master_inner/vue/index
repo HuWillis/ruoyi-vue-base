@@ -35,7 +35,7 @@
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getIntDictOptions('system_user_sex')"
+            v-for="dict in getIntDictOptions('system_user_sex', false, 'Integer')"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

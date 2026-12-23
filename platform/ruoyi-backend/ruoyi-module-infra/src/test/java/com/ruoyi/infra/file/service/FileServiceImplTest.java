@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
 import org.springframework.lang.NonNull;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.util.StreamUtils;
 
 import javax.imageio.ImageIO;
@@ -33,6 +34,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -52,7 +54,7 @@ import static org.mockito.Mockito.*;
  * @author HuWillis
  * @since 1.0.0
  */
-@Import({FileServiceImpl.class})
+@Import({FileServiceImpl.class, FileReferenceService.class})
 public class FileServiceImplTest extends BaseDbUnitTest {
 
     /**
@@ -568,9 +570,39 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         when(fileConfigService.getFileClient(eq(10L))).thenReturn(client);
         Long id = dbFile.getFileId();
 
+        FileDO reference = randomPojo(FileDO.class, o -> o.setConfigId(10L).setPath("tudou.jpg"));
+        fileMapper.insert(reference);
         fileService.deleteFile(id);
         assertNull(fileMapper.selectById(id));
+        verify(client, never()).delete("tudou.jpg");
+        assertNotNull(fileMapper.selectById(reference.getFileId()));
+        fileService.deleteFileList(Collections.singletonList(reference.getFileId()));
         verify(client).delete(eq("tudou.jpg"));
+    }
+
+    /**
+     * 批量删除的每次物理删除均受事务保护。存储失败后保留引用供重试。
+     *
+     * @throws Exception 文件客户端调用失败
+     * @since 1.0.0
+     */
+    @Test
+    void keepReferenceOnStorageFailure() throws Exception {
+        FileDO file = randomPojo(FileDO.class, row -> row.setConfigId(10L).setPath("document.pdf"));
+        fileMapper.insert(file);
+        FileClient client = mock(FileClient.class);
+        when(fileConfigService.getFileClient(10L)).thenReturn(client);
+        doAnswer(invocation -> {
+            assertTrue(TransactionSynchronizationManager.isActualTransactionActive());
+            throw new IOException("存储暂时不可用");
+        }).when(client).delete("document.pdf");
+
+        assertThrows(IOException.class,
+                () -> fileService.deleteFileList(Collections.singletonList(file.getFileId())));
+        assertNotNull(fileMapper.selectById(file.getFileId()));
+        doNothing().when(client).delete("document.pdf");
+        fileService.deleteFile(file.getFileId());
+        assertNull(fileMapper.selectById(file.getFileId()));
     }
 
     /**
@@ -771,6 +803,31 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         assertServiceException(() -> fileService.createFile(reqVO), FILE_PATH_INVALID);
     }
 
+    /** 同一文件连续上传必须隔离，登记失败只回收本次对象。 */
+    @Test
+    void compensateFailedUpload() throws Exception {
+        byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
+        FileClient client = mock(FileClient.class);
+        when(fileConfigService.getMasterFileClient()).thenReturn(client);
+        when(client.getId()).thenReturn(10L);
+        when(client.upload(same(content), anyString(), eq("image/jpeg")))
+                .thenAnswer(call -> "https://example.test/" + call.getArgument(1));
+        String first = fileService.createFile(content, "same.jpg", "avatar", "image/jpeg");
+        String next = fileService.createFile(content, "same.jpg", "avatar", "image/jpeg");
+        assertNotEquals(first, next);
+
+        // 让实际数据库的 URL 长度约束拒绝登记，验证补偿路径。
+        AtomicReference<String> failedPath = new AtomicReference<>();
+        when(client.upload(same(content), anyString(), eq("image/jpeg"))).thenAnswer(call -> {
+            failedPath.set(call.getArgument(1));
+            return "https://example.test/" + String.join("", Collections.nCopies(8192, "x"));
+        });
+        assertThrows(org.springframework.dao.DataAccessException.class,
+                () -> fileService.createFile(content, "same.jpg", "avatar", "image/jpeg"));
+        verify(client).delete(failedPath.get());
+        assertEquals(2, fileMapper.selectCount());
+    }
+
     /**
      * 验证 generateUploadPath 在 AllEnabled 场景下的成立条件。
      *
@@ -785,7 +842,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
 
         String path = fileService.generateUploadPath(name, directory);
 
-        // 格式为：avatar/yyyyMMdd/{时间戳+随机数}/test.jpg
+        // 格式为：avatar/yyyyMMdd/{雪花编号}/test.jpg
         assertTrue(path.startsWith(directory + "/"));
         // 包含日期格式：8 位数字，如 20240517
         assertTrue(path.matches(directory + "/\\d{8}/\\d+/test\\.jpg"));
@@ -825,7 +882,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
 
         String path = fileService.generateUploadPath(name, directory);
 
-        // 格式为：avatar/{时间戳+随机数}/test.jpg
+        // 格式为：avatar/{雪花编号}/test.jpg
         assertTrue(path.startsWith(directory + "/"));
         assertTrue(path.matches(directory + "/\\d+/test\\.jpg"));
     }
@@ -862,7 +919,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
 
         String path = fileService.generateUploadPath(name, directory);
 
-        // 格式为：avatar/yyyyMMdd/{时间戳+随机数}/test
+        // 格式为：avatar/yyyyMMdd/{雪花编号}/test
         assertTrue(path.startsWith(directory + "/"));
         assertTrue(path.matches(directory + "/\\d{8}/\\d+/test"));
     }
@@ -881,7 +938,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
 
         String path = fileService.generateUploadPath(name, directory);
 
-        // 格式为：yyyyMMdd/{时间戳+随机数}/test.jpg
+        // 格式为：yyyyMMdd/{雪花编号}/test.jpg
         assertTrue(path.matches("\\d{8}/\\d+/test\\.jpg"));
     }
 
@@ -900,7 +957,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
 
         String path = fileService.generateUploadPath(name, directory);
 
-        // 格式为：avatar/yyyyMMdd/test_{时间戳+随机数}.jpg
+        // 格式为：avatar/yyyyMMdd/test_{雪花编号}.jpg
         assertTrue(path.matches(directory + "/\\d{8}/test_\\d+\\.jpg"));
     }
 
@@ -919,7 +976,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
 
         String path = fileService.generateUploadPath(name, directory);
 
-        // 格式为：avatar/test_{时间戳+随机数}.jpg
+        // 格式为：avatar/test_{雪花编号}.jpg
         assertTrue(path.matches(directory + "/test_\\d+\\.jpg"));
     }
 
@@ -938,7 +995,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
 
         String path = fileService.generateUploadPath(name, directory);
 
-        // 格式为：avatar/yyyyMMdd/test_{时间戳+随机数}
+        // 格式为：avatar/yyyyMMdd/test_{雪花编号}
         assertTrue(path.matches(directory + "/\\d{8}/test_\\d+"));
     }
 
@@ -984,7 +1041,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
 
         String path = fileService.generateUploadPath(name, directory);
 
-        // 格式为：yyyyMMdd/{时间戳+随机数}/test.jpg
+        // 格式为：yyyyMMdd/{雪花编号}/test.jpg
         assertTrue(path.matches("\\d{8}/\\d+/test\\.jpg"));
     }
 

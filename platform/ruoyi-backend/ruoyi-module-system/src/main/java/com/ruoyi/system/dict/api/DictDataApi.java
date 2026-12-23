@@ -1,8 +1,7 @@
 package com.ruoyi.system.dict.api;
 
 import com.ruoyi.framework.dict.spi.DictDataCommonApi;
-
-import java.util.Collection;
+import com.ruoyi.framework.dict.spi.DictDataValidator;
 
 /**
  * 字典数据跨模块接口。
@@ -10,19 +9,7 @@ import java.util.Collection;
  * @author HuWillis
  * @since 1.0.0
  */
-public interface DictDataApi extends DictDataCommonApi {
-
-    /**
-     * 校验字典数据们是否有效。如下情况，视为无效：
-     * <p>
-     * 1. 字典数据不存在
-     * 2. 字典数据被禁用
-     *
-     * @param dictType 字典类型
-     * @param values 字典数据值的数组
-     * @since 1.0.0
-     */
-    void validateDictDataList(String dictType, Collection<String> values);
+public interface DictDataApi extends DictDataCommonApi, DictDataValidator {
 
     /**
      * 校验字典类型是否存在。

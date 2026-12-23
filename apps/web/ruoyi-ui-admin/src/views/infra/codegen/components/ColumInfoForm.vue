@@ -116,6 +116,7 @@
             :key="dict.type"
             :label="`${dict.name}（${dict.type}）`"
             :value="dict.type"
+            :disabled="dict.status === 1"
           />
         </el-select>
       </template>

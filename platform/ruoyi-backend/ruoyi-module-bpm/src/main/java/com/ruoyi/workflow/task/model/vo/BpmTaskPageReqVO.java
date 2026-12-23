@@ -78,4 +78,17 @@ public class BpmTaskPageReqVO extends PageParam {
     @DateTimeFormat(pattern = DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
 
+    /**
+     * 校验查询区间，避免只提交一端时访问不存在的下标。
+     *
+     * @return 未筛选或起止时刻完整且有序时返回 true
+     * @since 1.0.0
+     */
+    @JsonIgnore
+    @AssertTrue(message = "创建时间需包含有效的开始和结束时间")
+    public boolean isCreateTimeValid() {
+        return createTime == null || createTime.length == 0 || (createTime.length == 2
+                && createTime[0] != null && createTime[1] != null && !createTime[0].isAfter(createTime[1]));
+    }
+
 }

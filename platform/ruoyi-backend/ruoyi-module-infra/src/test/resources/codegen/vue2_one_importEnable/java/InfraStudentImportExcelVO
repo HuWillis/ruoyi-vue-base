@@ -1,10 +1,12 @@
 package com.ruoyi.infra.demo.model.vo;
 
 import org.apache.fesod.sheet.annotation.ExcelProperty;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.time.LocalDateTime;
 import com.ruoyi.framework.excel.core.annotations.DictFormat;
 import com.ruoyi.framework.excel.core.convert.DictConvert;
 
@@ -25,6 +27,7 @@ public class InfraStudentImportExcelVO {
      *
      * @since 1.0.0
      */
+    @NotBlank(message = "名字不能为空")
     @ExcelProperty("名字")
     private String name;
 
@@ -33,6 +36,7 @@ public class InfraStudentImportExcelVO {
      *
      * @since 1.0.0
      */
+    @NotBlank(message = "简介不能为空")
     @ExcelProperty("简介")
     private String description;
 
@@ -41,6 +45,7 @@ public class InfraStudentImportExcelVO {
      *
      * @since 1.0.0
      */
+    @NotNull(message = "出生日期不能为空")
     @ExcelProperty("出生日期")
     private LocalDateTime birthday;
 
@@ -49,6 +54,7 @@ public class InfraStudentImportExcelVO {
      *
      * @since 1.0.0
      */
+    @NotNull(message = "性别不能为空")
     @ExcelProperty(value = "性别", converter = DictConvert.class)
     @DictFormat(value = "system_user_sex", includeCode = true)
     private Integer sex;
@@ -58,6 +64,7 @@ public class InfraStudentImportExcelVO {
      *
      * @since 1.0.0
      */
+    @NotNull(message = "是否有效不能为空")
     @ExcelProperty(value = "是否有效", converter = DictConvert.class)
     @DictFormat(value = "infra_boolean_string", includeCode = true)
     private Boolean enabled;
@@ -67,6 +74,7 @@ public class InfraStudentImportExcelVO {
      *
      * @since 1.0.0
      */
+    @NotBlank(message = "头像不能为空")
     @ExcelProperty("头像")
     private String avatar;
 
@@ -75,6 +83,7 @@ public class InfraStudentImportExcelVO {
      *
      * @since 1.0.0
      */
+    @NotBlank(message = "附件不能为空")
     @ExcelProperty("附件")
     private String video;
 
@@ -83,6 +92,7 @@ public class InfraStudentImportExcelVO {
      *
      * @since 1.0.0
      */
+    @NotBlank(message = "备注不能为空")
     @ExcelProperty("备注")
     private String memo;
 

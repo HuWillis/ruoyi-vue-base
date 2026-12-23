@@ -11,6 +11,7 @@ import cn.hutool.extra.template.engine.velocity.VelocityEngine;
 import cn.hutool.system.SystemUtil;
 import com.ruoyi.framework.apilog.core.annotation.ApiAccessLog;
 import com.ruoyi.framework.apilog.core.enums.OperateTypeEnum;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.exception.util.ServiceExceptionUtil;
 import com.ruoyi.common.model.CommonResult;
 import com.ruoyi.common.model.PageParam;
@@ -19,7 +20,6 @@ import com.ruoyi.common.util.collection.CollectionUtils;
 import com.ruoyi.common.util.date.DateUtils;
 import com.ruoyi.common.util.date.LocalDateTimeUtils;
 import com.ruoyi.common.util.json.JsonUtils;
-import com.ruoyi.common.util.json.databind.LongDictDeserializer;
 import com.ruoyi.common.util.object.BeanUtils;
 import com.ruoyi.common.util.object.ObjectUtils;
 import com.ruoyi.common.util.string.StrUtils;
@@ -376,13 +376,13 @@ public class CodegenEngine {
         // VO 类，独有字段
         globalBindingMap.put("PageParamClassName", PageParam.class.getName());
         globalBindingMap.put("DictFormatClassName", DictFormat.class.getName());
-        globalBindingMap.put("LongDictDeserializerClassName", LongDictDeserializer.class.getName());
         // DO 类，独有字段
         globalBindingMap.put("BaseDOClassName", BaseDO.class.getName());
         globalBindingMap.put("baseDOFields", CodegenBuilder.BASE_DO_FIELDS);
         globalBindingMap.put("QueryWrapperClassName", LambdaQueryWrapperX.class.getName());
         globalBindingMap.put("BaseMapperClassName", BaseMapperX.class.getName());
         // Util 工具类
+        globalBindingMap.put("ServiceExceptionClassName", ServiceException.class.getName());
         globalBindingMap.put("ServiceExceptionUtilClassName", ServiceExceptionUtil.class.getName());
         globalBindingMap.put("DateUtilsClassName", DateUtils.class.getName());
         globalBindingMap.put("ExcelUtilsClassName", ExcelUtils.class.getName());
@@ -700,18 +700,37 @@ public class CodegenEngine {
             bindingMap.put("subSimpleClassName_strikeCases", subSimpleClassNameStrikeCases);
         }
 
+        List<CodegenColumnDO> dictColumns = CodegenHelper.writableDicts(columns,
+                Objects.equals(codegenProperties.getVoType(), CodegenVOTypeEnum.DO.getType()));
+        List<List<CodegenColumnDO>> subDictColumns = new ArrayList<>();
+        if (CollUtil.isNotEmpty(subColumnsList)) {
+            subColumnsList.forEach(items -> subDictColumns.add(CodegenHelper.writableDicts(items, true)));
+        }
+        bindingMap.put("dictColumns", dictColumns);
+        bindingMap.put("subDictColumns", subDictColumns);
+        bindingMap.put("hasDictWrites", !dictColumns.isEmpty() || subDictColumns.stream().anyMatch(CollUtil::isNotEmpty));
+
         // 多个 vm 公用的 VO 变量
         if (ObjectUtil.equal(codegenProperties.getVoType(), CodegenVOTypeEnum.VO.getType())) {
             String prefixClass = CodegenSceneEnum.valueOf(table.getScene()).getPrefixClass();
             bindingMap.put("saveReqVOClass", prefixClass + className + "SaveReqVO");
             bindingMap.put("updateReqVOClass", prefixClass + className + "SaveReqVO");
-            bindingMap.put("respVOClass", prefixClass + className + "RespVO");
+            String responseClass = prefixClass + className + "RespVO";
+            bindingMap.put("respVOClass", responseClass);
+            // 编辑时需要原值，不能为回填表单而把非列表字段加入分页和导出。
+            List<CodegenColumnDO> detailDictColumns = dictColumns.stream()
+                    .filter(column -> Boolean.TRUE.equals(column.getUpdateOperation())
+                            && !Boolean.TRUE.equals(column.getListOperationResult()))
+                    .collect(Collectors.toList());
+            bindingMap.put("detailDictColumns", detailDictColumns);
+            bindingMap.put("detailClass", detailDictColumns.isEmpty() ? responseClass : responseClass + ".Detail");
             bindingMap.put("saveReqVOVar", "createReqVO");
             bindingMap.put("updateReqVOVar", "updateReqVO");
         } else if (ObjectUtil.equal(codegenProperties.getVoType(), CodegenVOTypeEnum.DO.getType())) {
             bindingMap.put("saveReqVOClass", className + "DO");
             bindingMap.put("updateReqVOClass", className + "DO");
             bindingMap.put("respVOClass", className + "DO");
+            bindingMap.put("detailClass", className + "DO");
             bindingMap.put("saveReqVOVar", classNameVar);
             bindingMap.put("updateReqVOVar", classNameVar);
         }

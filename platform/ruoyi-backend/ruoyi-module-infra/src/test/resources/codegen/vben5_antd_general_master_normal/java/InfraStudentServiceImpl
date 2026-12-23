@@ -15,6 +15,8 @@ import com.ruoyi.infra.demo.model.entity.InfraStudentTeacherDO;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.model.PageParam;
 import com.ruoyi.common.util.object.BeanUtils;
+import com.ruoyi.framework.dict.core.DictChanges;
+import com.ruoyi.framework.dict.spi.DictDataValidator;
 
 import com.ruoyi.infra.demo.mapper.InfraStudentMapper;
 import com.ruoyi.infra.demo.mapper.InfraStudentContactMapper;
@@ -42,6 +44,10 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      */
     @Resource
     private InfraStudentMapper studentMapper;
+
+    /** 按当前租户校验新写入的字典编码。 */
+    @Resource
+    private DictDataValidator dictDataValidator;
     /**
      * 学生联系人数据访问接口。
      *
@@ -65,6 +71,10 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createStudent(InfraStudentSaveReqVO createReqVO) {
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", createReqVO.getSex(), null);
+        dictChanges.add("infra_boolean_string", createReqVO.getEnabled(), null);
+        dictChanges.validate(dictDataValidator);
 
         InfraStudentDO student = BeanUtils.toBean(createReqVO, InfraStudentDO.class);
         studentMapper.insert(student);
@@ -86,7 +96,11 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     @Transactional(rollbackFor = Exception.class)
     public void updateStudent(InfraStudentSaveReqVO updateReqVO) {
 
-        validateStudentExists(updateReqVO.getId());
+        InfraStudentDO persistedRow = validateStudentExists(updateReqVO.getId());
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", updateReqVO.getSex(), persistedRow.getSex());
+        dictChanges.add("infra_boolean_string", updateReqVO.getEnabled(), persistedRow.getEnabled());
+        dictChanges.validate(dictDataValidator);
 
         InfraStudentDO updateObj = BeanUtils.toBean(updateReqVO, InfraStudentDO.class);
         studentMapper.updateById(updateObj);
@@ -135,12 +149,15 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      * 校验目标记录是否存在。
      *
      * @param id 当前记录编号
+     * @return 当前租户可访问的原记录
      * @since 1.0.0
      */
-    private void validateStudentExists(Long id) {
-        if (studentMapper.selectById(id) == null) {
+    private InfraStudentDO validateStudentExists(Long id) {
+        InfraStudentDO persistedRow = studentMapper.selectById(id);
+        if (persistedRow == null) {
             throw exception(STUDENT_NOT_EXISTS);
         }
+        return persistedRow;
     }
 
     /**
@@ -187,6 +204,12 @@ public class InfraStudentServiceImpl implements InfraStudentService {
             return;
         }
         list.forEach(o -> o.setStudentId(studentId).clean());
+        DictChanges dictChanges = new DictChanges();
+        for (InfraStudentContactDO row : list) {
+            dictChanges.add("system_user_sex", row.getSex(), null);
+            dictChanges.add("infra_boolean_string", row.getEnabled(), null);
+        }
+        dictChanges.validate(dictDataValidator);
         studentContactMapper.insertBatch(list);
     }
 
@@ -200,14 +223,22 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     private void updateStudentContactList(Long studentId, List<InfraStudentContactDO> list) {
 	    list.forEach(o -> o.setStudentId(studentId).clean());
 	    List<InfraStudentContactDO> oldList = studentContactMapper.selectListByStudentId(studentId);
+        DictChanges dictChanges = new DictChanges();
 	    List<List<InfraStudentContactDO>> diffList = diffList(oldList, list, (oldVal, newVal) -> {
             boolean same = ObjectUtil.equal(oldVal.getId(), newVal.getId());
             if (same) {
+                dictChanges.add("system_user_sex", newVal.getSex(), oldVal.getSex());
+                dictChanges.add("infra_boolean_string", newVal.getEnabled(), oldVal.getEnabled());
                 newVal.setId(oldVal.getId()).clean(); // 解决更新情况下：updateTime 不更新
             }
             return same;
 	    });
 
+        for (InfraStudentContactDO row : diffList.get(0)) {
+            dictChanges.add("system_user_sex", row.getSex(), null);
+            dictChanges.add("infra_boolean_string", row.getEnabled(), null);
+        }
+        dictChanges.validate(dictDataValidator);
 	    // 第二步，批量添加、修改、删除
 	    if (CollUtil.isNotEmpty(diffList.get(0))) {
 	        studentContactMapper.insertBatch(diffList.get(0));
@@ -264,6 +295,10 @@ public class InfraStudentServiceImpl implements InfraStudentService {
             return;
         }
         studentTeacher.setStudentId(studentId);
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", studentTeacher.getSex(), null);
+        dictChanges.add("infra_boolean_string", studentTeacher.getEnabled(), null);
+        dictChanges.validate(dictDataValidator);
         studentTeacherMapper.insert(studentTeacher);
     }
 
@@ -279,6 +314,14 @@ public class InfraStudentServiceImpl implements InfraStudentService {
 			return;
         }
         studentTeacher.setStudentId(studentId).clean();// 解决更新情况下：updateTime 不更新
+        InfraStudentTeacherDO persistedRow = studentTeacherMapper.selectByStudentId(studentId);
+        // 关联同一主表的新子记录不能沿用原子记录的停用值。
+        boolean sameRow = persistedRow != null && Objects.equals(persistedRow.getId(),
+                studentTeacher.getId());
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", studentTeacher.getSex(), sameRow ? persistedRow.getSex() : null);
+        dictChanges.add("infra_boolean_string", studentTeacher.getEnabled(), sameRow ? persistedRow.getEnabled() : null);
+        dictChanges.validate(dictDataValidator);
         studentTeacherMapper.insertOrUpdate(studentTeacher);
     }
 

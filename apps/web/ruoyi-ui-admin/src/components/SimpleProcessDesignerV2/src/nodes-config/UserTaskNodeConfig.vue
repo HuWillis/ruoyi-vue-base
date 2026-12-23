@@ -48,8 +48,12 @@
                 @change="changeCandidateStrategy"
               >
                 <el-row>
-                  <el-col v-for="(dict, index) in CANDIDATE_STRATEGY" :key="index" :span="8">
-                    <el-radio :value="dict.value" :label="dict.value">
+                  <el-col
+                    v-for="(dict, index) in getCandidateStrategies(configForm.candidateStrategy)"
+                    :key="index"
+                    :span="8"
+                  >
+                    <el-radio :value="dict.value" :label="dict.value" :disabled="dict.status === 1">
                       {{ dict.label }}
                     </el-radio>
                   </el-col>
@@ -541,6 +545,7 @@
 </template>
 
 <script setup lang="ts">
+import { getCandidateStrategies } from '../candidate'
 import {
   SimpleFlowNode,
   APPROVE_TYPE,
@@ -561,7 +566,6 @@ import {
   OPERATION_BUTTON_NAME,
   ButtonSetting,
   MULTI_LEVEL_DEPT,
-  CANDIDATE_STRATEGY,
   ASSIGN_START_USER_HANDLER_TYPES,
   TimeoutHandlerType,
   ASSIGN_EMPTY_HANDLER_TYPES,

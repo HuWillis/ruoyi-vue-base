@@ -5,6 +5,8 @@ import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HtmlUtil;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.ruoyi.common.util.json.databind.DictCodeDeserializer;
+import com.ruoyi.common.util.json.databind.LongDictDeserializer;
 import com.ruoyi.common.util.object.BeanUtils;
 import com.ruoyi.framework.excel.core.convert.JsonConvert;
 import com.ruoyi.framework.excel.core.convert.MultiDictConvert;
@@ -109,6 +111,31 @@ public class CodegenHelper {
      */
     public long nextMenuId() {
         return IdWorker.getId();
+    }
+
+    /**
+     * 字典整型和布尔字段禁用有损转换，字符串保留原编码。
+     *
+     * @param column 字段定义
+     * @return Jackson 反序列化器全名，空字符串表示使用默认处理
+     * @since 1.0.0
+     */
+    public String dictDeserializer(CodegenColumnDO column) {
+        if (Boolean.TRUE.equals(column.getPrimaryKey()) || StrUtil.isBlank(column.getDictType())) {
+            return "";
+        }
+        if ("Long".equals(column.getJavaType())) {
+            return LongDictDeserializer.class.getName();
+        }
+        return StrUtil.equalsAny(column.getJavaType(), "Integer", "Byte", "Short", "Boolean")
+                ? DictCodeDeserializer.class.getName() : "";
+    }
+
+    /** 请求中能写入的字典列。子表和实体入参还需覆盖未在表单中展示的字段。 */
+    static List<CodegenColumnDO> writableDicts(List<CodegenColumnDO> columns, boolean entity) {
+        return filterList(columns, column -> (entity || isFormColumn(column))
+                && StrUtil.isNotBlank(column.getDictType()) && !Boolean.TRUE.equals(column.getPrimaryKey())
+                && !CodegenBuilder.BASE_DO_FIELDS.contains(column.getJavaField()));
     }
 
     // ==================== 集合字段：判断 ====================

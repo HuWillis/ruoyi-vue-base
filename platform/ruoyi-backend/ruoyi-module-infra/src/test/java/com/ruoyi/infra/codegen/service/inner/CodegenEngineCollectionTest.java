@@ -1,10 +1,13 @@
 package com.ruoyi.infra.codegen.service.inner;
 
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.ruoyi.framework.dict.spi.DictDataCommonApi;
+import com.ruoyi.framework.dict.spi.DictDataValidator;
 import com.ruoyi.framework.dict.spi.dto.DictDataRespDTO;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.common.util.json.databind.NumberSerializer;
@@ -36,6 +39,13 @@ import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -52,9 +62,11 @@ import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.URI;
 import java.net.URL;
@@ -68,6 +80,7 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -81,6 +94,14 @@ import java.util.jar.Manifest;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.springframework.test.util.ReflectionTestUtils.setField;
 
 /**
  * {@link CodegenEngine} 的集合（多选 checkbox）字段测试
@@ -238,6 +259,20 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 + "    private List<Long> scores;"));
     }
 
+    /** 编译包含日期和金额的导入行及对应服务，确保模板能直接使用。 */
+    @Test
+    void compileImportServiceWithDateAndAmount() throws Exception {
+        codegenProperties.setImportEnable(true);
+        codegenEngine.initGlobalBindingMap();
+        CodegenTableDO table = getTable("student").setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
+                .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
+        List<CodegenColumnDO> columns = getColumnList("student");
+        columns.stream().filter(column -> "memo".equals(column.getJavaField())).findFirst()
+                .orElseThrow(AssertionError::new).setJavaType("BigDecimal");
+        Map<String, String> sources = filterJavaSources(codegenEngine.execute(DbType.MYSQL, table, columns, null, null));
+        compile(sources);
+    }
+
     /**
      * 验证启用导入时生成的集合字段与 Excel 转换器匹配。
      *
@@ -289,6 +324,103 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         assertTrue(teacherDO.contains("@TableField(typeHandler = JacksonTypeHandler.class)\n    private List<Integer> levels;"));
     }
 
+    /**
+     * 一对一子表按主键沿用历史值，仅关联同一主表不足以证明是同一条记录。
+     *
+     * @throws Exception 生成源码编译或反射调用失败
+     * @since 1.0.0
+     */
+    @Test
+    void checkSingleChildDictionaryHistory() throws Exception {
+        Map<String, String> sources = filterJavaSources(generateSubTable(
+                CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS, CodegenTemplateTypeEnum.MASTER_NORMAL));
+        runWithClassLoader(compile(sources), loader -> {
+            Class<?> serviceClass = loader.loadClass(findClassName(sources, "/InfraStudentServiceImpl.java"));
+            Class<?> teacherClass = loader.loadClass(findClassName(sources, "/InfraStudentTeacherDO.java"));
+            Class<?> mapperClass = loader.loadClass(findClassName(sources, "/InfraStudentTeacherMapper.java"));
+            Object service = newInstance(serviceClass);
+            Object stored = newInstance(teacherClass);
+            set(stored, "id", 10L);
+            set(stored, "studentId", 5L);
+            set(stored, "levels", Collections.singletonList(1));
+            Object mapper = mock(mapperClass);
+            mapperClass.getMethod("selectByStudentId", Long.class).invoke(doReturn(stored).when(mapper), 5L);
+            setField(service, "studentTeacherMapper", mapper);
+            DictDataValidator validator = mock(DictDataValidator.class);
+            doThrow(new IllegalArgumentException("等级已停用")).when(validator)
+                    .validateDictDataList(eq("system_user_sex"), anyCollection());
+            setField(service, "dictDataValidator", validator);
+
+            Class<?> studentClass = loader.loadClass(findClassName(sources, "/InfraStudentDO.java"));
+            Class<?> studentMapperClass = loader.loadClass(findClassName(sources, "/InfraStudentMapper.java"));
+            Object studentMapper = mock(studentMapperClass);
+            Object student = newInstance(studentClass);
+            set(student, "id", 5L);
+            studentMapperClass.getMethod("selectById", java.io.Serializable.class)
+                    .invoke(doReturn(student).when(studentMapper), 5L);
+            setField(service, "studentMapper", studentMapper);
+            setField(service, "studentContactMapper",
+                    mock(loader.loadClass(findClassName(sources, "/InfraStudentContactMapper.java"))));
+            Class<?> saveClass = loader.loadClass(findClassName(sources, "/InfraStudentSaveReqVO.java"));
+            Method update = serviceClass.getMethod("updateStudent", saveClass);
+            Object request = newInstance(saveClass);
+            set(request, "id", 5L);
+            set(request, "studentContacts", Collections.emptyList());
+            Object submitted = newInstance(teacherClass);
+            set(submitted, "id", 10L);
+            set(submitted, "levels", Collections.singletonList(1));
+            set(request, "studentTeacher", submitted);
+            update.invoke(service, request);
+            for (Long id : Arrays.asList(11L, null)) {
+                set(submitted, "id", id);
+                InvocationTargetException failure = assertThrows(InvocationTargetException.class,
+                        () -> update.invoke(service, request));
+                assertInstanceOf(IllegalArgumentException.class, failure.getCause());
+            }
+        });
+    }
+
+    /** 关联列配置字典时，一对一和一对多在新增、编辑时均按最终写入的主表编号校验。 */
+    @Test
+    void validateAssignedJoinValuesBeforeInsertAndUpdate() throws Exception {
+        Map<String, String> sources = filterJavaSources(generateSubTable(
+                CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS, CodegenTemplateTypeEnum.MASTER_NORMAL, true));
+        runWithClassLoader(compile(sources), loader -> {
+            Class<?> serviceClass = loader.loadClass(findClassName(sources, "/InfraStudentServiceImpl.java"));
+            Class<?> studentClass = loader.loadClass(findClassName(sources, "/InfraStudentDO.java"));
+            Class<?> mapperClass = loader.loadClass(findClassName(sources, "/InfraStudentMapper.java"));
+            Class<?> saveClass = loader.loadClass(findClassName(sources, "/InfraStudentSaveReqVO.java"));
+            Class<?> teacherClass = loader.loadClass(findClassName(sources, "/InfraStudentTeacherDO.java"));
+            Class<?> contactClass = loader.loadClass(findClassName(sources, "/InfraStudentContactDO.java"));
+            Object service = newInstance(serviceClass);
+            Object mapper = mock(mapperClass);
+            Object student = newInstance(studentClass);
+            set(student, "id", 5L);
+            mapperClass.getMethod("selectById", java.io.Serializable.class).invoke(doReturn(student).when(mapper), 5L);
+            setField(service, "studentMapper", mapper);
+            setField(service, "studentTeacherMapper",
+                    mock(loader.loadClass(findClassName(sources, "/InfraStudentTeacherMapper.java"))));
+            setField(service, "studentContactMapper",
+                    mock(loader.loadClass(findClassName(sources, "/InfraStudentContactMapper.java"))));
+            DictDataValidator validator = mock(DictDataValidator.class);
+            setField(service, "dictDataValidator", validator);
+            for (String method : Arrays.asList("createStudent", "updateStudent")) {
+                Object request = newInstance(saveClass);
+                set(request, "id", 5L);
+                Object teacher = newInstance(teacherClass);
+                Object contact = newInstance(contactClass);
+                set(teacher, "studentId", 99L);
+                set(request, "studentTeacher", teacher);
+                set(request, "studentContacts", Collections.singletonList(contact));
+                serviceClass.getMethod(method, saveClass).invoke(service, request);
+                verify(validator).validateDictDataList("teacher_student", Collections.singleton("5"));
+                verify(validator).validateDictDataList("contact_student", Collections.singleton("5"));
+                org.mockito.Mockito.verifyNoMoreInteractions(validator);
+                org.mockito.Mockito.clearInvocations(validator);
+            }
+        });
+    }
+
     // ==================== 前端 ====================
 
     /**
@@ -323,10 +455,13 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 String form = findFile(result, "/StudentForm.vue");
                 // 注意：tags 是最后一个必填规则，末尾逗号会被 prettyCode 去除
                 assertTrue(form.contains("tags: [{ required: true, type: 'array', message: '标签不能为空', trigger: 'change' }]"));
-                assertTrue(form.contains("formData.value.tags = formData.value.tags ?? []"));
+                assertTrue(form.contains("if (formData.value.tags !== undefined) formData.value.tags = formData.value.tags ?? []"));
                 assertTrue(form.contains("formData.value.refIds = (formData.value.refIds ?? []).map(String)"));
-                assertTrue(form.contains("getStrDictOptions('system_user_sex')"));
-                assertTrue(form.contains("getLongDictOptions('system_user_sex')"));
+                assertTrue(form.contains("import DictSelect from '@/components/DictSelect/index.vue'"));
+                assertTrue(form.contains("select-type=\"checkbox\""));
+                assertTrue(form.contains("getStrDictOptions('system_user_sex', true)"));
+                assertTrue(form.contains("getIntDictOptions('system_user_sex', true, 'Integer')"));
+                assertTrue(form.contains("getLongDictOptions('system_user_sex', true)"));
                 break;
             }
             case VUE3_VBEN5_ANTD_SCHEMA:
@@ -484,6 +619,19 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
             if (voType == CodegenVOTypeEnum.VO) {
                 assertNotNull(saveClass.getDeclaredField("tags").getAnnotation(jakarta.validation.constraints.NotEmpty.class));
             }
+            Class<?> importExcelVOClass = classLoader.loadClass(findClassName(sources, "/InfraCodegenCollectionImportExcelVO.java"));
+            assertNotNull(importExcelVOClass.getDeclaredField("tags").getAnnotation(jakarta.validation.constraints.NotEmpty.class));
+            if (voType == CodegenVOTypeEnum.VO) {
+                // 详情要回填未勾选列表的多选值，列表和导出仍然不能包含该列。
+                Class<?> response = classLoader.loadClass(findClassName(sources, "/InfraCodegenCollectionRespVO.java"));
+                assertThrows(NoSuchFieldException.class, () -> response.getDeclaredField("levels"));
+                Class<?> detail = classLoader.loadClass(response.getName() + "$Detail");
+                Object entity = newInstance(doClass);
+                set(entity, "levels", Collections.singletonList(2));
+                assertEquals(Collections.singletonList(2),
+                        get(com.ruoyi.common.util.object.BeanUtils.toBean(entity, detail), "levels"));
+                assertTrue(findFile(result, "Controller.java").contains("InfraCodegenCollectionRespVO.Detail.class"));
+            }
             // 断言：数据库的保存、读取、查询、更新
             DataSource dataSource = createDataSource(voType.name().toLowerCase(), h2Sql);
             try (SqlSession sqlSession = createSqlSessionFactory(dataSource, mapperClass).openSession(true)) {
@@ -491,9 +639,13 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 BaseMapperX<Object> mapper = (BaseMapperX<Object>) sqlSession.getMapper(mapperClass);
                 assertCrudAndQuery(mapper, doClass, mapperClass.getMethod("selectPage", pageReqVOClass),
                         pageReqVOClass, dataSource);
+                Class<?> service = classLoader.loadClass(findClassName(sources, "/InfraCodegenCollectionServiceImpl.java"));
+                assertServiceWrites(service, saveClass, mapper);
+                try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
+                    assertImportWrites(service, importExcelVOClass, mapper, factory.getValidator(), dataSource);
+                }
             }
             // 断言：基于真实 Excel 文件的导入、导出
-            Class<?> importExcelVOClass = classLoader.loadClass(findClassName(sources, "/InfraCodegenCollectionImportExcelVO.java"));
             Class<?> exportClass = voType == CodegenVOTypeEnum.VO
                     ? classLoader.loadClass(findClassName(sources, "/InfraCodegenCollectionRespVO.java")) : doClass;
             runWithDictData(() -> assertExcel(importExcelVOClass, exportClass));
@@ -569,6 +721,13 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         assertEquals(ImmutableList.of(1, 2), get(reqVO, "levels"));
         assertEquals(ImmutableList.of(BIG_LONG, 3L), get(reqVO, "refIds"));
         assertEquals(BIG_LONG, get(reqVO, "region"));
+        for (String input : Arrays.asList("\"001\"", "\"-0\"", "1.9", "2147483648", "true", "null")) {
+            assertThrows(JsonProcessingException.class, () -> JsonUtils.getObjectMapper()
+                    .readValue("{\"levels\":[" + input + "]}", saveReqVOClass), input);
+        }
+        Object limits = JsonUtils.getObjectMapper().readValue(
+                "{\"levels\":[\"-2147483648\",2147483647]}", saveReqVOClass);
+        assertEquals(Arrays.asList(Integer.MIN_VALUE, Integer.MAX_VALUE), get(limits, "levels"));
         for (String input : Arrays.asList("\"001\"", "\"-0\"", "1.5", "\"9223372036854775808\"")) {
             assertThrows(JsonProcessingException.class, () -> JsonUtils.getObjectMapper()
                     .readValue("{\"refIds\":[" + input + "]}", saveReqVOClass), input);
@@ -641,6 +800,136 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         return names;
     }
 
+    /**
+     * 通过生成的公开服务和真实 Mapper 执行新增与更新，隔离系统模块的字典查询。
+     *
+     * @param serviceClass 动态编译的服务实现
+     * @param saveClass 保存入参类型
+     * @param mapper 对应 H2 表的 Mapper
+     * @throws Exception 反射调用或数据库操作失败
+     * @since 1.0.0
+     */
+    private static void assertServiceWrites(Class<?> serviceClass, Class<?> saveClass, BaseMapperX<Object> mapper)
+            throws Exception {
+        Object service = newInstance(serviceClass);
+        DictDataValidator validator = mock(DictDataValidator.class);
+        setField(service, "codegenCollectionMapper", mapper);
+        setField(service, "dictDataValidator", validator);
+        Set<String> enabled = new LinkedHashSet<>(Arrays.asList("1", "2"));
+        doAnswer(call -> {
+            Collection<String> values = call.getArgument(1);
+            if (!enabled.containsAll(values)) {
+                throw new IllegalArgumentException("编码未启用");
+            }
+            return null;
+        }).when(validator).validateDictDataList(eq("system_user_sex"), anyCollection());
+
+        Method create = serviceClass.getMethod("createCodegenCollection", saveClass);
+        Method update = serviceClass.getMethod("updateCodegenCollection", saveClass);
+        Object request = newInstance(saveClass);
+        set(request, "name", "generated");
+        set(request, "tags", Collections.singletonList("1"));
+        set(request, "levels", Collections.singletonList(999));
+        InvocationTargetException unknown = assertThrows(InvocationTargetException.class, () -> create.invoke(service, request));
+        assertInstanceOf(IllegalArgumentException.class, unknown.getCause());
+        set(request, "levels", Collections.singletonList(1));
+        Long id = (Long) create.invoke(service, request);
+        enabled.remove("1");
+        set(request, "id", id);
+        set(request, "name", "modified");
+        set(request, "levels", Arrays.asList(1, 2));
+        update.invoke(service, request);
+        assertEquals("modified", get(mapper.selectById(id), "name"));
+        set(request, "levels", Arrays.asList(1, 1, 2));
+        InvocationTargetException duplicate = assertThrows(InvocationTargetException.class, () -> update.invoke(service, request));
+        assertInstanceOf(IllegalArgumentException.class, duplicate.getCause());
+        assertEquals(Arrays.asList(1, 2), get(mapper.selectById(id), "levels"));
+    }
+
+    /** 同一批使用一个校验器，错误行不落库且不影响后续行。 */
+    private static void assertImportWrites(Class<?> serviceClass, Class<?> rowClass, BaseMapperX<Object> mapper,
+                                           Validator importValidator, DataSource dataSource) throws Exception {
+        Object service = newInstance(serviceClass);
+        setField(service, "importValidator", importValidator);
+        DictDataValidator validator = mock(DictDataValidator.class);
+        DictDataValidator batch = mock(DictDataValidator.class);
+        doReturn(batch).when(validator).forImport();
+        doAnswer(call -> {
+            Collection<String> values = call.getArgument(1);
+            if (!Arrays.asList("1", "2").containsAll(values)) {
+                throw new ServiceException(400, "编码未启用");
+            }
+            return null;
+        }).when(batch).validateDictDataList(eq("system_user_sex"), anyCollection());
+        setField(service, "codegenCollectionMapper", mapper);
+        setField(service, "dictDataValidator", validator);
+        List<Object> rows = new ArrayList<>();
+        for (String code : Arrays.asList("1", "9", "2")) {
+            Object row = newInstance(rowClass);
+            set(row, "name", "import-" + code);
+            set(row, "tags", Collections.singletonList(code));
+            rows.add(row);
+        }
+        Object result = serviceClass.getMethod("importCodegenCollectionList", List.class).invoke(service, rows);
+        assertEquals(2, get(result, "successCount"), String.valueOf(get(result, "failureRows")));
+        assertEquals(1, get(result, "failureCount"));
+        assertEquals(Collections.singletonMap(2, "编码未启用"), get(result, "failureRows"));
+        verify(validator).forImport();
+        List<Object> stored = mapper.selectList(new QueryWrapper<>()
+                .likeRight("name", "import-").orderByAsc("name"));
+        assertEquals(2, stored.size());
+        assertEquals("import-1", get(stored.get(0), "name"));
+        assertEquals("import-2", get(stored.get(1), "name"));
+        runWithDictData(() -> assertRequiredImportValues(service, rowClass, mapper));
+
+        // 触发真实的数据库约束错误，验证错误明细不会回传 SQL 或行内容。
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("ALTER TABLE infra_codegen_collection ADD CONSTRAINT reject_row CHECK (name <> 'reject-row')");
+        }
+        set(rows.get(0), "name", "reject-row");
+        Object failed = serviceClass.getMethod("importCodegenCollectionList", List.class)
+                .invoke(service, rows.subList(0, 1));
+        assertEquals(Collections.singletonMap(1, "导入失败，请联系管理员"), get(failed, "failureRows"));
+    }
+
+    /** 真实文件中的空格可能解析成 null 或空集合，两者都必须在写库前返回列名。 */
+    private static void assertRequiredImportValues(Object service, Class<?> rowClass, BaseMapperX<Object> mapper)
+            throws Exception {
+        Object row = newInstance(rowClass);
+        set(row, "name", "empty-required");
+        set(row, "tags", Collections.singletonList("1"));
+        byte[] template = writeExcel(rowClass, Arrays.asList(row, row, row));
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(template))) {
+            Sheet sheet = workbook.getSheetAt(0);
+            int tags = -1;
+            for (Cell cell : sheet.getRow(0)) {
+                if ("标签".equals(cell.getStringCellValue())) {
+                    tags = cell.getColumnIndex();
+                }
+            }
+            assertTrue(tags >= 0);
+            sheet.getRow(1).createCell(tags).setCellValue("   ");
+            sheet.getRow(2).createCell(tags).setCellValue("\u3000");
+            workbook.write(bytes);
+        }
+        List<?> rows = ExcelUtils.read(new MockMultipartFile("file", "blank.xlsx", null, bytes.toByteArray()), rowClass);
+        assertEquals(3, rows.size());
+        for (int index = 0; index < 2; index++) {
+            Object tagsValue = get(rows.get(index), "tags");
+            assertTrue(tagsValue == null || ((List<?>) tagsValue).isEmpty(), String.valueOf(tagsValue));
+        }
+        Object result = service.getClass().getMethod("importCodegenCollectionList", List.class).invoke(service, rows);
+        assertEquals(1, get(result, "successCount"));
+        assertEquals(2, get(result, "failureCount"));
+        Map<?, ?> failures = (Map<?, ?>) get(result, "failureRows");
+        assertEquals("标签不能为空", failures.get(1));
+        assertEquals("标签不能为空", failures.get(2));
+        List<Object> saved = mapper.selectList(new QueryWrapper<>().eq("name", "empty-required"));
+        assertEquals(1, saved.size());
+        assertEquals(Collections.singletonList("1"), get(saved.get(0), "tags"));
+    }
+
     // ==================== 运行时：准备数据 ====================
 
     /**
@@ -664,6 +953,8 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         columns.add(buildScalarColumn("region", "region", "Long", "select", "区域").setDictType("regions")
                 .setCreateOperation(true).setUpdateOperation(true));
         columns.addAll(buildCollectionColumns(Collections.emptyList()));
+        columns.stream().filter(column -> "levels".equals(column.getJavaField()))
+                .forEach(column -> column.setListOperationResult(false));
         // BaseDO 的字段：不会生成到 DO 中，但需要生成到 H2 建表语句中
         columns.add(buildScalarColumn("creator", "creator", "String", "input", "创建者"));
         columns.add(buildScalarColumn("create_time", "createTime", "LocalDateTime", "datetime", "创建时间")
@@ -719,17 +1010,24 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     // ==================== 运行时：编译、数据库、Excel ====================
 
     /**
-     * 获取需要编译的 Java 代码：DO、Mapper、VO。
+     * 编译生成的持久化对象、Mapper、请求响应对象和服务。
      *
      * @param result 处理结果
      * @return 匹配记录的键值映射
      * @since 1.0.0
      */
     private static Map<String, String> filterJavaSources(Map<String, String> result) {
-        return result.entrySet().stream()
+        Map<String, String> sources = result.entrySet().stream()
                 .filter(entry -> entry.getKey().endsWith(".java") && entry.getKey().contains(JAVA_SOURCE_ROOT))
-                .filter(entry -> (entry.getKey().contains("/model/entity/") || entry.getKey().contains("/mapper/")) || entry.getKey().contains("/vo/"))
+                .filter(entry -> entry.getKey().contains("/model/entity/") || entry.getKey().contains("/mapper/")
+                        || entry.getKey().contains("/vo/") || entry.getKey().contains("/service/"))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a, LinkedHashMap::new));
+        String errorPath = result.keySet().stream().filter(key -> key.endsWith("/ErrorCodeConstants_手动操作.java"))
+                .findFirst().orElseThrow(AssertionError::new);
+        sources.put(errorPath.replace("_手动操作", ""), "package com.ruoyi.infra.common.constants;\n"
+                + "import com.ruoyi.common.exception.ErrorCode;\npublic interface ErrorCodeConstants {\n"
+                + result.get(errorPath).replace("TODO 补充编号", "1000000001") + "\n}");
+        return sources;
     }
 
     /**
@@ -1102,6 +1400,12 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
      * @since 1.0.0
      */
     private Map<String, String> generateSubTable(CodegenFrontTypeEnum frontType, CodegenTemplateTypeEnum templateType) {
+        return generateSubTable(frontType, templateType, false);
+    }
+
+    /** 按需给两个关联列绑定不同的字典，以独立验证两种子表。 */
+    private Map<String, String> generateSubTable(CodegenFrontTypeEnum frontType, CodegenTemplateTypeEnum templateType,
+                                                  boolean bindJoinColumns) {
         CodegenTableDO table = getTable("student").setFrontType(frontType.getType())
                 .setTemplateType(templateType.getType());
         CodegenTableDO contact = getTable("contact").setFrontType(frontType.getType())
@@ -1114,6 +1418,12 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         contactColumns.add(buildColumn("ref_ids", "refIds", "Long", "system_user_sex", "关联编号", true)
                 .setListOperation(true).setListOperationCondition("="));
         List<CodegenColumnDO> teacherColumns = getColumnList("teacher");
+        if (bindJoinColumns) {
+            contactColumns.stream().filter(c -> "studentId".equals(c.getJavaField())).findFirst()
+                    .orElseThrow(AssertionError::new).setDictType("contact_student");
+            teacherColumns.stream().filter(c -> "studentId".equals(c.getJavaField())).findFirst()
+                    .orElseThrow(AssertionError::new).setDictType("teacher_student");
+        }
         teacherColumns.add(buildColumn("levels", "levels", "Integer", "system_user_sex", "等级", false));
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"),
                 ImmutableList.of(contact, teacher), ImmutableList.of(contactColumns, teacherColumns));

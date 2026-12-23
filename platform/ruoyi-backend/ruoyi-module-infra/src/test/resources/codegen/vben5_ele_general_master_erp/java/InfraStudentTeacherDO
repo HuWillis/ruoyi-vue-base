@@ -61,6 +61,7 @@ public class InfraStudentTeacherDO extends BaseDO {
      *
      * @since 1.0.0
      */
+    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = com.ruoyi.common.util.json.databind.DictCodeDeserializer.class)
     private Integer sex;
     /**
      * 是否有效
@@ -69,6 +70,7 @@ public class InfraStudentTeacherDO extends BaseDO {
      *
      * @since 1.0.0
      */
+    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = com.ruoyi.common.util.json.databind.DictCodeDeserializer.class)
     private Boolean enabled;
     /**
      * 头像

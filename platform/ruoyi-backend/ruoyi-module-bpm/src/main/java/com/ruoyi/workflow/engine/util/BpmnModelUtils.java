@@ -716,22 +716,17 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 获取 BPMN 流程中，指定的元素们。
+     * 递归收集流程和内嵌子流程中的指定节点，发布校验与引擎执行范围一致。
      *
-     * @param <T> 数据类型
-     * @param model 模型
-     * @param clazz 指定元素。例如，{@link UserTask}、{@link Gateway} 等等
-     * @return 元素们
+     * @param <T> 流程元素类型
+     * @param model 流程模型
+     * @param clazz 需要查找的节点类型
+     * @return 各流程中匹配的节点，无匹配时返回空列表
      * @since 1.0.0
      */
-    @SuppressWarnings("unchecked")
     public static <T extends FlowElement> List<T> getBpmnModelElements(BpmnModel model, Class<T> clazz) {
         List<T> result = new ArrayList<>();
-        model.getProcesses().forEach(process -> process.getFlowElements().forEach(flowElement -> {
-            if (flowElement.getClass().isAssignableFrom(clazz)) {
-                result.add((T) flowElement);
-            }
-        }));
+        model.getProcesses().forEach(process -> result.addAll(process.findFlowElementsOfType(clazz, true)));
         return result;
     }
 

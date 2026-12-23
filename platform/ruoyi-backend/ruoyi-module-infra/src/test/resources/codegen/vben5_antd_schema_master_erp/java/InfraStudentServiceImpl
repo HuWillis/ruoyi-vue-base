@@ -14,6 +14,8 @@ import com.ruoyi.infra.demo.model.entity.InfraStudentTeacherDO;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.model.PageParam;
 import com.ruoyi.common.util.object.BeanUtils;
+import com.ruoyi.framework.dict.core.DictChanges;
+import com.ruoyi.framework.dict.spi.DictDataValidator;
 
 import com.ruoyi.infra.demo.mapper.InfraStudentMapper;
 import com.ruoyi.infra.demo.mapper.InfraStudentContactMapper;
@@ -41,6 +43,10 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      */
     @Resource
     private InfraStudentMapper studentMapper;
+
+    /** 按当前租户校验新写入的字典编码。 */
+    @Resource
+    private DictDataValidator dictDataValidator;
     /**
      * 学生联系人数据访问接口。
      *
@@ -63,6 +69,10 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      */
     @Override
     public Long createStudent(InfraStudentSaveReqVO createReqVO) {
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", createReqVO.getSex(), null);
+        dictChanges.add("infra_boolean_string", createReqVO.getEnabled(), null);
+        dictChanges.validate(dictDataValidator);
 
         InfraStudentDO student = BeanUtils.toBean(createReqVO, InfraStudentDO.class);
         studentMapper.insert(student);
@@ -79,7 +89,11 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     @Override
     public void updateStudent(InfraStudentSaveReqVO updateReqVO) {
 
-        validateStudentExists(updateReqVO.getId());
+        InfraStudentDO persistedRow = validateStudentExists(updateReqVO.getId());
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", updateReqVO.getSex(), persistedRow.getSex());
+        dictChanges.add("infra_boolean_string", updateReqVO.getEnabled(), persistedRow.getEnabled());
+        dictChanges.validate(dictDataValidator);
 
         InfraStudentDO updateObj = BeanUtils.toBean(updateReqVO, InfraStudentDO.class);
         studentMapper.updateById(updateObj);
@@ -124,12 +138,15 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      * 校验目标记录是否存在。
      *
      * @param id 当前记录编号
+     * @return 当前租户可访问的原记录
      * @since 1.0.0
      */
-    private void validateStudentExists(Long id) {
-        if (studentMapper.selectById(id) == null) {
+    private InfraStudentDO validateStudentExists(Long id) {
+        InfraStudentDO persistedRow = studentMapper.selectById(id);
+        if (persistedRow == null) {
             throw exception(STUDENT_NOT_EXISTS);
         }
+        return persistedRow;
     }
 
     /**
@@ -171,6 +188,10 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      */
     @Override
     public Long createStudentContact(InfraStudentContactDO studentContact) {
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", studentContact.getSex(), null);
+        dictChanges.add("infra_boolean_string", studentContact.getEnabled(), null);
+        dictChanges.validate(dictDataValidator);
         studentContact.clean(); // 清理掉创建、更新时间等相关属性值
         studentContactMapper.insert(studentContact);
         return studentContact.getId();
@@ -184,7 +205,11 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     @Override
     public void updateStudentContact(InfraStudentContactDO studentContact) {
 
-        validateStudentContactExists(studentContact.getId());
+        InfraStudentContactDO persistedRow = validateStudentContactExists(studentContact.getId());
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", studentContact.getSex(), persistedRow.getSex());
+        dictChanges.add("infra_boolean_string", studentContact.getEnabled(), persistedRow.getEnabled());
+        dictChanges.validate(dictDataValidator);
 
         studentContact.clean(); // 解决更新情况下：updateTime 不更新
         studentContactMapper.updateById(studentContact);
@@ -226,12 +251,15 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      * 校验目标记录是否存在。
      *
      * @param id 当前记录编号
+     * @return 当前租户可访问的原记录
      * @since 1.0.0
      */
-    private void validateStudentContactExists(Long id) {
-        if (studentContactMapper.selectById(id) == null) {
+    private InfraStudentContactDO validateStudentContactExists(Long id) {
+        InfraStudentContactDO persistedRow = studentContactMapper.selectById(id);
+        if (persistedRow == null) {
             throw exception(STUDENT_CONTACT_NOT_EXISTS);
         }
+        return persistedRow;
     }
 
     /**
@@ -273,6 +301,10 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      */
     @Override
     public Long createStudentTeacher(InfraStudentTeacherDO studentTeacher) {
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", studentTeacher.getSex(), null);
+        dictChanges.add("infra_boolean_string", studentTeacher.getEnabled(), null);
+        dictChanges.validate(dictDataValidator);
         // 校验是否已经存在
         if (studentTeacherMapper.selectByStudentId(studentTeacher.getStudentId()) != null) {
             throw exception(STUDENT_TEACHER_EXISTS);
@@ -291,7 +323,11 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     @Override
     public void updateStudentTeacher(InfraStudentTeacherDO studentTeacher) {
 
-        validateStudentTeacherExists(studentTeacher.getId());
+        InfraStudentTeacherDO persistedRow = validateStudentTeacherExists(studentTeacher.getId());
+        DictChanges dictChanges = new DictChanges();
+        dictChanges.add("system_user_sex", studentTeacher.getSex(), persistedRow.getSex());
+        dictChanges.add("infra_boolean_string", studentTeacher.getEnabled(), persistedRow.getEnabled());
+        dictChanges.validate(dictDataValidator);
 
         studentTeacher.clean(); // 解决更新情况下：updateTime 不更新
         studentTeacherMapper.updateById(studentTeacher);
@@ -333,12 +369,15 @@ public class InfraStudentServiceImpl implements InfraStudentService {
      * 校验目标记录是否存在。
      *
      * @param id 当前记录编号
+     * @return 当前租户可访问的原记录
      * @since 1.0.0
      */
-    private void validateStudentTeacherExists(Long id) {
-        if (studentTeacherMapper.selectById(id) == null) {
+    private InfraStudentTeacherDO validateStudentTeacherExists(Long id) {
+        InfraStudentTeacherDO persistedRow = studentTeacherMapper.selectById(id);
+        if (persistedRow == null) {
             throw exception(STUDENT_TEACHER_NOT_EXISTS);
         }
+        return persistedRow;
     }
 
     /**

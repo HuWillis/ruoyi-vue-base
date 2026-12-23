@@ -125,11 +125,14 @@ public class JobServiceImpl implements JobService {
         // 2. 更新 JobDO
         JobDO updateObj = BeanUtils.toBean(updateReqVO, JobDO.class);
         fillJobMonitorTimeoutEmpty(updateObj);
-        jobMapper.updateById(updateObj);
+        if (jobMapper.updateById(updateObj) == 0) {
+            throw exception(JOB_NOT_EXISTS);
+        }
 
-        // 3. 更新 Job 到 Quartz 中
-        schedulerManager.updateJob(SchedulerManager.scheduleKey(job.getJobId()), updateReqVO.getHandlerParam(), updateReqVO.getCronExpression(),
-                updateReqVO.getRetryCount(), updateReqVO.getRetryInterval());
+        // 省略参数时 MyBatis 保留旧值，显式空串表示清空。触发器必须使用实际持久化的参数。
+        JobDO saved = validateJobExists(job.getJobId());
+        schedulerManager.updateJob(SchedulerManager.scheduleKey(saved.getJobId()), saved.getHandlerParam(),
+                saved.getCronExpression(), saved.getRetryCount(), saved.getRetryInterval());
     }
 
     /**

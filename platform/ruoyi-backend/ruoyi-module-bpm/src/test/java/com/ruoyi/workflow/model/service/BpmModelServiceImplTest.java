@@ -331,6 +331,21 @@ public class BpmModelServiceImplTest extends BaseMockitoUnitTest {
         verify(repositoryService).addModelEditorSourceExtra(eq(MODEL_ID), aryEq(JsonUtils.toJsonByte(simpleModel)));
     }
 
+    /** 旧模型已删除后标识可能复用，未部署的新模型不能清理旧模型的流程。 */
+    @Test
+    void protectReusedKey() {
+        Model model = mockSortableModel(MODEL_ID);
+        when(model.getKey()).thenReturn("reused");
+        mockGetModel(model);
+        BpmModelSaveReqVO request = new BpmModelSaveReqVO();
+        request.setId(MODEL_ID);
+        request.setKey("renamed");
+        assertThrows(com.ruoyi.common.exception.ServiceException.class, () -> modelService.updateModel(1L, request));
+        verify(repositoryService, never()).saveModel(any());
+        modelService.cleanModel(1L, MODEL_ID);
+        verify(processDefinitionService).getDefinitionIdsByModelId(MODEL_ID);
+    }
+
     /**
      * 验证 updateModelSortBatch 正常输入时的处理结果。
      *

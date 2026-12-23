@@ -192,6 +192,55 @@ public class BpmTaskPageFlowableTest extends BaseFlowableUnitTest {
                 convertList(pageResult.getList(), Task::getId));
     }
 
+    /** 构建一个带自动发起节点的已办流程，确保首页被真实审批任务填满。 */
+    @Test
+    void omitStartNodeBeforeCounting() {
+        String xml = cn.hutool.core.io.resource.ResourceUtil.readUtf8Str("bpmn/simple-approve.bpmn20.xml")
+                .replace("simpleApprove", "simpleStart")
+                .replace("approve", "StartUserNode");
+        String extra = repositoryService.createDeployment().addString("simple-start.bpmn20.xml", xml).deploy().getId();
+        try {
+            processEngineConfiguration.getClock().setCurrentTime(DateUtils.of(END.plusHours(1)));
+            String instanceId = processInstanceUpdateService.createProcessInstance(1L,
+                    new BpmProcessInstanceCreateReqDTO().setProcessDefinitionKey("simpleStart"));
+            Task task = flowableTaskService.createTaskQuery().processInstanceId(instanceId).singleResult();
+            if (task != null) {
+                taskUpdateService.approveTask(USER_ID, new BpmTaskApproveReqVO().setId(task.getId()).setReason("同意"));
+            }
+            assertEquals(8, taskQueryService.getTaskPage(USER_ID, buildPageReqVO(1, 2, null)).getTotal());
+            assertPage(taskQueryService.getTaskDonePage(USER_ID, buildPageReqVO(1, 2, null)), 7, "newer", "end");
+            assertPage(taskQueryService.getTaskDonePage(USER_ID, buildPageReqVO(4, 2, null)), 7, "older");
+        } finally {
+            repositoryService.deleteDeployment(extra, true);
+        }
+    }
+
+    /**
+     * 超出整数偏移范围的合法页码仍应返回空页，不能绕回首页。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void preserveTotalsBeyondIntegerOffset() {
+        BpmTaskPageReqVO page = buildPageReqVO(1_073_741_825, 4, null);
+        assertPage(taskQueryService.getTaskDonePage(USER_ID, page), 7);
+        assertPage(taskQueryService.getTaskPage(USER_ID, page), 7);
+    }
+
+    /** 已办和管理页均须在统计总数前应用分类和流程标识。 */
+    @Test
+    void filterBeforePaging() {
+        BpmTaskPageReqVO req = buildPageReqVO(1, 2, null);
+        req.setCategory("absent-category");
+        assertEquals(0, taskQueryService.getTaskDonePage(USER_ID, req).getTotal());
+        req.setCategory(null);
+        req.setProcessDefinitionKey("missing-definition");
+        assertEquals(0, taskQueryService.getTaskDonePage(USER_ID, req).getTotal());
+        assertEquals(0, taskQueryService.getTaskPage(USER_ID, req).getTotal());
+        req.setProcessDefinitionKey("simpleApprove");
+        assertEquals(7, taskQueryService.getTaskDonePage(USER_ID, req).getTotal());
+    }
+
     /**
      * 验证 getTaskDonePage 在 noCreateTime 场景下的处理行为。
      *

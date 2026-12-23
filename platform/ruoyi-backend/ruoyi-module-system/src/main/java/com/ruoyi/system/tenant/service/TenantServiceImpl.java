@@ -36,6 +36,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.Collections;
@@ -439,14 +440,17 @@ public class TenantServiceImpl implements TenantService {
      * @since 1.0.0
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void handleTenantInfo(TenantInfoHandler handler) {
         // 如果禁用，则不执行逻辑
         if (isTenantDisable()) {
             return;
         }
-        // 获得租户
-        TenantDO tenant = getTenant(TenantContextHolder.getRequiredTenantId());
-        // 执行处理器
+        // 创建、注册和导入在各自写事务内共用此入口，按租户串行检查账号额度。
+        TenantDO tenant = tenantMapper.selectOneForUpdate(TenantDO::getTenantId, TenantContextHolder.getRequiredTenantId());
+        if (tenant == null) {
+            throw exception(TENANT_NOT_EXISTS);
+        }
         handler.handle(tenant);
     }
 

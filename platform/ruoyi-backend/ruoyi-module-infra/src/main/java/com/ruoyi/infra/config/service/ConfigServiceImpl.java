@@ -70,7 +70,9 @@ public class ConfigServiceImpl implements ConfigService {
 
         // 更新参数配置
         ConfigDO updateObj = ConfigConvert.INSTANCE.convert(updateReqVO);
-        configMapper.updateById(updateObj);
+        if (configMapper.updateById(updateObj) == 0) {
+            throw exception(CONFIG_NOT_EXISTS);
+        }
     }
 
     /**
@@ -148,13 +150,13 @@ public class ConfigServiceImpl implements ConfigService {
      * 校验配置是否存在。
      *
      * @param id 编号
-     * @return 参数配置表，无结果时为 null
+     * @return 现存的配置，编号缺失或记录不存在时拒绝操作
      * @since 1.0.0
      */
     @VisibleForTesting
     public ConfigDO validateConfigExists(Long id) {
         if (id == null) {
-            return null;
+            throw exception(CONFIG_NOT_EXISTS);
         }
         ConfigDO config = configMapper.selectById(id);
         if (config == null) {

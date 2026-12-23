@@ -26,7 +26,8 @@ public interface FileContentMapper extends BaseMapper<FileContentDO> {
     default void deleteByConfigIdAndPath(Long configId, String path) {
         this.delete(new LambdaQueryWrapper<FileContentDO>()
                 .eq(FileContentDO::getConfigId, configId)
-                .eq(FileContentDO::getPath, path));
+                .eq(FileContentDO::getPath, path)
+                .apply("CAST(path AS BINARY) = CAST({0} AS BINARY)", path));
     }
 
     /**
@@ -40,7 +41,8 @@ public interface FileContentMapper extends BaseMapper<FileContentDO> {
     default List<FileContentDO> selectListByConfigIdAndPath(Long configId, String path) {
         return selectList(new LambdaQueryWrapper<FileContentDO>()
                 .eq(FileContentDO::getConfigId, configId)
-                .eq(FileContentDO::getPath, path));
+                .eq(FileContentDO::getPath, path)
+                .apply("CAST(path AS BINARY) = CAST({0} AS BINARY)", path));
     }
 
 }

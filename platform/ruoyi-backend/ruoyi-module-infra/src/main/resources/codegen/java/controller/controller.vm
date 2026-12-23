@@ -142,10 +142,10 @@ public class ${controllerPrefix}${table.className}Controller {
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:query')")
 #end
-    public CommonResult<${respVOClass}> get${simpleClassName}(@RequestParam("id") ${primaryColumn.javaType} id) {
+    public CommonResult<${detailClass}> get${simpleClassName}(@RequestParam("id") ${primaryColumn.javaType} id) {
         ${table.className}DO ${classNameVar} = ${classNameVar}Service.get${simpleClassName}(id);
 #if ($voType == 10)
-        return success(BeanUtils.toBean(${classNameVar}, ${respVOClass}.class));
+        return success(BeanUtils.toBean(${classNameVar}, ${detailClass}.class));
 #else
         return success(${classNameVar});
 #end

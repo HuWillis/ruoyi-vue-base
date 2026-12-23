@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
+import static com.ruoyi.common.exception.util.ServiceExceptionUtil.invalidParamException;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.FILE_CONFIG_DELETE_FAIL_MASTER;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.FILE_CONFIG_NOT_EXISTS;
 
@@ -112,6 +113,9 @@ public class FileConfigServiceImpl implements FileConfigService {
     @Override
     public void updateFileConfig(FileConfigSaveReqVO updateReqVO) {
         FileConfigDO config = validateFileConfigExists(updateReqVO.getId());
+        if (!config.getStorage().equals(updateReqVO.getStorage())) {
+            throw invalidParamException("已有文件配置不能更换存储器类型");
+        }
         FileConfigDO updateObj = FileConfigConvert.INSTANCE.convert(updateReqVO)
                 .setConfig(parseClientConfig(config.getStorage(), updateReqVO.getConfig()));
         fileConfigMapper.updateById(updateObj);

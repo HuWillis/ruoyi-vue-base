@@ -104,6 +104,7 @@ import static org.mockito.AdditionalAnswers.delegatesTo;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -382,6 +383,24 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         verify(processInstanceCopyService).deleteProcessInstanceCopy(finishedId);
         assertNotNull(repositoryService.getModel(modelId));
         assertNotNull(getActiveProcessDefinition());
+    }
+
+    /** 删除模型后复用相同标识，只清理新模型自己的定义和实例。 */
+    @Test
+    void cleanOnlyRecreatedModel() {
+        String oldModelId = createModel();
+        modelServiceImpl.deployModel(1L, oldModelId);
+        String retained = startProcessInstance();
+        modelServiceImpl.deleteModel(1L, oldModelId);
+        String currentModelId = createModel();
+        modelServiceImpl.deployModel(1L, currentModelId);
+        String removed = startProcessInstance();
+        modelServiceImpl.cleanModel(1L, currentModelId);
+        assertNotNull(getRunningTask(retained));
+        assertEquals(1, historyService.createHistoricProcessInstanceQuery().processInstanceId(retained).count());
+        assertEquals(0, historyService.createHistoricProcessInstanceQuery().processInstanceId(removed).count());
+        verify(processInstanceCopyService, never()).deleteProcessInstanceCopy(retained);
+        verify(processInstanceCopyService).deleteProcessInstanceCopy(removed);
     }
 
     /**

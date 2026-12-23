@@ -6,6 +6,7 @@ import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.collection.ArrayUtils;
 import com.ruoyi.framework.dict.core.DictFrameworkUtils;
 import com.ruoyi.framework.dict.spi.DictDataCommonApi;
+import com.ruoyi.framework.dict.spi.DictDataValidator;
 import com.ruoyi.framework.excel.core.util.ExcelUtils;
 import com.ruoyi.framework.tenant.core.util.TenantUtils;
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
@@ -38,6 +39,8 @@ import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static java.util.Collections.singletonList;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -466,6 +469,55 @@ public class DictDataServiceImplTest extends BaseDbUnitTest {
     @Resource
     private DictDataApiImpl dictDataApi;
 
+    /** 同批各类型只加载一次，停用、未知值仍报原业务错误。切换租户和重新导入均读取新状态。 */
+    @Test
+    void reuseDictionaryOnlyWithinImportAndTenant() {
+        String first = "import_area";
+        String second = "import_level";
+        for (String type : Arrays.asList(first, second)) {
+            dictDataMapper.insert(randomDictDataDO().setDictType(type).setValue("A").setStatus(0).setLabel("甲"));
+            when(dictTypeService.getDictType(type)).thenReturn(randomDictTypeDO(type));
+        }
+        dictDataMapper.insert(randomDictDataDO().setDictType(first).setValue("B").setStatus(1).setLabel("乙"));
+        TenantUtils.execute(11L, () -> {
+            DictDataValidator batch = dictDataApi.forImport();
+            for (int row = 0; row < 1000; row++) {
+                batch.validateDictDataList(first, singletonList("A"));
+                batch.validateDictDataList(second, singletonList("A"));
+            }
+            assertServiceException(() -> batch.validateDictDataList(first, singletonList("B")), DICT_DATA_NOT_ENABLE, "乙");
+            assertServiceException(() -> batch.validateDictDataList(first, singletonList("C")), DICT_DATA_NOT_EXISTS);
+            verify(dictTypeService).getDictType(first);
+            verify(dictTypeService).getDictType(second);
+
+            when(dictTypeService.getDictType(first)).thenReturn(randomDictTypeDO(first).setStatus(1));
+            TenantUtils.execute(22L, () -> {
+                assertServiceException(() -> batch.validateDictDataList(first, singletonList("A")), DICT_DATA_NOT_ENABLE, "甲");
+            });
+            TenantUtils.executeIgnore(() -> {
+                assertServiceException(() -> batch.validateDictDataList(first, singletonList("A")), DICT_DATA_NOT_ENABLE, "甲");
+            });
+            batch.validateDictDataList(first, singletonList("A"));
+            assertServiceException(() -> dictDataApi.forImport().validateDictDataList(first, singletonList("A")),
+                    DICT_DATA_NOT_ENABLE, "甲");
+            verify(dictTypeService, times(4)).getDictType(first);
+        });
+    }
+
+    /** 字典类型仅在存在且启用时允许建立新绑定。 */
+    @Test
+    void validateNewTypeBinding() {
+        DictTypeDO enabled = new DictTypeDO().setType("enabled").setStatus(0);
+        when(dictTypeService.getDictType("enabled")).thenReturn(enabled);
+        when(dictTypeService.getDictType("ENABLED")).thenReturn(enabled);
+        when(dictTypeService.getDictType("disabled")).thenReturn(new DictTypeDO().setType("disabled").setStatus(1));
+        assertServiceException(() -> dictDataApi.validateDictTypeEnabled("ENABLED"), DICT_TYPE_NOT_EXISTS);
+        assertServiceException(() -> dictDataApi.validateDictTypeEnabled(" "), DICT_TYPE_NOT_EXISTS);
+        dictDataApi.validateDictTypeEnabled("enabled");
+        assertServiceException(() -> dictDataApi.validateDictTypeEnabled("disabled"), DICT_TYPE_NOT_ENABLE);
+        assertServiceException(() -> dictDataApi.validateDictTypeEnabled("missing"), DICT_TYPE_NOT_EXISTS);
+    }
+
     /**
      * 未改动字段继续继承标准值，列表、反查、校验和导出读取同一份展示差异。
      *
@@ -695,6 +747,15 @@ public class DictDataServiceImplTest extends BaseDbUnitTest {
                 .anyMatch(item -> "area".equals(item.getDictType()) && "east".equals(item.getValue())));
         assertEquals("area", dictDataService.getDictData(row.getDictDataId()).getDictType());
         parent.setStatus(1);
+        // 项本身启用，管理页按项筛选。父级停用只影响选择，不能改变管理页的状态。
+        DictDataPageReqVO page = new DictDataPageReqVO().setDictType("AREA").setStatus(0);
+        DictDataDO filtered = dictDataService.getDictDataPage(page).getList().get(0);
+        assertEquals("area", filtered.getDictType());
+        assertEquals(0, filtered.getStatus());
+        page.setDictType(null);
+        assertEquals("area", dictDataService.getDictDataPage(page).getList().get(0).getDictType());
+        page.setPageSize(com.ruoyi.common.model.PageParam.PAGE_SIZE_NONE);
+        assertEquals("area", dictDataService.getDictDataPage(page).getList().get(0).getDictType());
         assertTrue(dictDataService.getDictDataList(0, null).stream()
                 .noneMatch(item -> row.getDictDataId().equals(item.getDictDataId())));
     }

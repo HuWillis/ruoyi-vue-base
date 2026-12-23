@@ -154,7 +154,8 @@ public class MultiDictConvert implements Converter<Object> {
 
     /** 按带引号字段和普通字段分段读取。原始多选文本有两种解释时要求显式加引号。 */
     private static List<String> splitLabels(String type, String text) {
-        if (text.indexOf('"') >= 0 && DictFrameworkUtils.hasLabel(type, text)) {
+        // 先在原始单元格中查找历史组合标签，分段后会丢失跨引号的边界。
+        if (DictFrameworkUtils.containsCompoundLabel(type, text)) {
             throw new IllegalArgumentException("多选文本与已有组合标签冲突，请核对标签和引号");
         }
         List<String> labels = new ArrayList<>();
@@ -172,9 +173,6 @@ public class MultiDictConvert implements Converter<Object> {
                         throw new IllegalArgumentException("多选标签的引号位置不正确");
                     }
                     plain = plain.substring(0, plain.length() - 1);
-                }
-                if (needsQuotes(plain) && DictFrameworkUtils.containsCompoundLabel(type, plain)) {
-                    throw new IllegalArgumentException("多选标签存在歧义，请分别用双引号包裹");
                 }
                 for (String label : plain.split("[" + SEPARATORS + "]", -1)) {
                     if (StrUtil.isBlank(label)) {

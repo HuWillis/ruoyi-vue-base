@@ -76,7 +76,8 @@
 5. 已有库在首次启用枚举字典前执行[字典迁移](mysql/migrations/20261217-dictionary.sql)。仅适用于已完成业务主键迁移的旧结构。先在副本核对类型和编码冲突，使用同一 MySQL 连接、遇错即停，核对各租户保留的展示差异及历史数据。已迁移和全新安装跳过，详见[字典升级说明](../../delivery/ruoyi-docs/1.0.md#字典升级)。
 6. 完成第 5 步且缺少 `system_dict_type.category` 的旧库执行一次[字典分类迁移](mysql/migrations/20261221-dictionary-category.sql)。新库跳过。启动后核对平台标准项及租户差异，重复启动不应重建主键。
 7. 已完成分类迁移但缺少 `uk_tenant_dict_name_active` 的旧库执行[字典名称迁移](mysql/migrations/20261221-dictionary-name.sql)。先核实同租户有效名称无重复，停用记录仍占用名称。新库跳过。
-6. 升级外部 SQL、报表和 Java 扩展中的列名与访问器，同时更新前后端。新旧应用不能共享同一升级后的库。多实例启动前按 [Docker 部署指南](../../delivery/ruoyi-docs/DOCKER.md#已有环境更新) 分配不同节点组合。
+8. 已有库在副本验证[文件路径索引迁移](mysql/migrations/20261224-file-object-index.sql)。确认 `infra_file` 缺少以 `config_id, path` 开头的完整列索引后执行一次。新装库和已有等价索引的库跳过。
+9. 升级外部 SQL、报表和 Java 扩展中的列名与访问器，同时更新前后端。新旧应用不能共享同一升级后的库。多实例启动前按 [Docker 部署指南](../../delivery/ruoyi-docs/DOCKER.md#已有环境更新) 分配不同节点组合。
 
 ### 关系、索引与删除
 
