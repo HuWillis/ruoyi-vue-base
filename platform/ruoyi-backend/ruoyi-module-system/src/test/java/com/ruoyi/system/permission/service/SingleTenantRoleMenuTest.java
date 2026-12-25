@@ -2,6 +2,7 @@ package com.ruoyi.system.permission.service;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.google.common.collect.ImmutableSet;
+import com.ruoyi.system.common.constants.RedisKeyConstants;
 import com.ruoyi.system.permission.mapper.UserRoleMapper;
 import com.ruoyi.system.permission.model.entity.UserRoleDO;
 import org.mockito.MockedStatic;
@@ -18,18 +19,23 @@ import com.ruoyi.system.tenant.service.TenantService;
 import com.ruoyi.system.user.service.AdminUserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.Cache;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Objects;
 
 import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceException;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.MENU_NOT_EXISTS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.mockStatic;
@@ -41,11 +47,39 @@ import static org.mockito.Mockito.when;
  * @author HuWillis
  * @since 1.0.0
  */
-@Import({PermissionServiceImpl.class, MenuServiceImpl.class})
+@Import({ConcurrentMapCacheManager.class, PermissionServiceImpl.class, MenuServiceImpl.class})
 @TestPropertySource(properties = {"ruoyi.tenant.enable=false", "spring.main.allow-circular-references=true"})
 @MockitoBean(types = {RoleService.class, DeptService.class, AdminUserService.class,
         TenantService.class, TenantNavigationService.class})
 class SingleTenantRoleMenuTest extends BaseDbUnitTest {
+
+    /**
+     * 批量删除只撤销所选菜单的授权和缓存，重复菜单编号不影响其他菜单。
+     *
+     * @param service 菜单删除入口
+     * @param menus 标准菜单
+     * @param grants 角色菜单授权
+     * @param caches 本地缓存，验证失效范围
+     * @since 1.0.0
+     */
+    @Test
+    void batchDeleteOnlySelectedGrants(@Autowired MenuService service, @Autowired MenuMapper menus,
+                                        @Autowired RoleMenuMapper grants, @Autowired ConcurrentMapCacheManager caches) {
+        Cache cache = Objects.requireNonNull(caches.getCache(RedisKeyConstants.MENU_ROLE_ID_LIST));
+        for (long id = 11L; id <= 13L; id++) {
+            menus.insert(new MenuDO().setMenuId(id).setName("菜单" + id).setType(MenuTypeEnum.MENU.getType()));
+            grants.insert(new RoleMenuDO().setRoleId(7L).setMenuId(id));
+            cache.put(id, Collections.singleton(7L));
+        }
+
+        service.deleteMenuList(Arrays.asList(11L, 12L, 11L));
+        assertEquals(Collections.singleton(13L), convertSet(menus.selectList(), MenuDO::getMenuId));
+        assertEquals(Collections.singleton(13L), convertSet(grants.selectListByRoleId(7L), RoleMenuDO::getMenuId));
+        assertNull(cache.get(11L));
+        assertNull(cache.get(12L));
+        assertEquals(Collections.singleton(7L), cache.get(13L, Object.class));
+        cache.evict(13L);
+    }
 
     /**
      * 角色已有代访和查询权限，清空可见菜单只撤销查询权限，也不能额外授予隐藏权限。

@@ -247,9 +247,8 @@ const open = async (type: string, id?: EntityId, parentId?: EntityId) => {
         message.error('菜单不存在或已不可见，请刷新列表')
         return
       }
-      const { tenantNavigation, createTime: _createTime, ...fields } = menu
-      presentationOnly.value = !props.platform && !tenantNavigation
-      formData.value = fields
+      presentationOnly.value = !props.platform && !menu.tenantNavigation
+      formData.value = MenuApi.toMenuUpdate(menu)
     }
     // 租户只修改平台菜单的展示信息时无需加载父级选项。
     if (!presentationOnly.value) await getTree(id)

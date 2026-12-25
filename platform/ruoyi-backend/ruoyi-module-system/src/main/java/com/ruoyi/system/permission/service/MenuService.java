@@ -30,7 +30,7 @@ public interface MenuService {
      * 在当前租户的写事务中校验上级再保存。普通租户修改标准菜单时只能覆盖展示属性。
      *
      * @param updateReqVO 菜单编号和修改后的配置
-     * @throws ServiceException 菜单不存在、上级无效、出现环路或修改超出可维护范围
+     * @throws ServiceException 菜单不存在、上级无效、出现环路、将有下级的菜单改为按钮或修改超出可维护范围
      * @since 1.0.0
      */
     void updateMenu(MenuSaveVO updateReqVO);

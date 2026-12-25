@@ -77,6 +77,14 @@ public interface PermissionService {
     void processMenuDeleted(Long menuId);
 
     /**
+     * 在菜单删除事务中批量撤销当前租户的关联授权，只失效本批菜单的角色缓存。
+     *
+     * @param menuIds 已删除的菜单编号，空集合不做处理
+     * @since 1.0.0
+     */
+    void processMenusDeleted(Set<Long> menuIds);
+
+    /**
      * 读取角色的菜单授权，用于角色编辑时回显。
      *
      * @param roleId 当前租户的角色编号

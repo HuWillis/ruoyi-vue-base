@@ -133,9 +133,12 @@ export const parseSubFormFields = (
     })
   }
   if (rule.type === TABLE_FORM_TYPE) {
-    rule.props?.columns?.forEach((column: Record<string, any>) =>
-      addFields(column.rule, column.label)
-    )
+    const columns: unknown = rule.props?.columns
+    if (!Array.isArray(columns)) return fields
+    for (const column of columns) {
+      if (!column || typeof column !== 'object' || !Array.isArray(column.rule)) continue
+      addFields(column.rule, typeof column.label === 'string' ? column.label : undefined)
+    }
   } else if (rule.type === GROUP_FORM_TYPE) {
     addFields(rule.props?.rule)
   }

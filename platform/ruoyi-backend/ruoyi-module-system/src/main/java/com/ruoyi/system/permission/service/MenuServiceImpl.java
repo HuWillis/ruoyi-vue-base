@@ -122,8 +122,14 @@ public class MenuServiceImpl implements MenuService {
             return;
         }
         // 校验更新的菜单是否存在
-        if (menuMapper.selectById(updateReqVO.getId()) == null) {
+        MenuDO original = menuMapper.selectById(updateReqVO.getId());
+        if (original == null) {
             throw exception(MENU_NOT_EXISTS);
+        }
+        // 按钮不会出现在路由树。转换父节点类型前，在同一租户锁内确认不会丢失下级。
+        if (!Objects.equals(original.getType(), updateReqVO.getType()) && !canHaveChildren(updateReqVO.getType())
+                && menuMapper.existsByParentIds(Collections.singleton(original.getMenuId()))) {
+            throw exception(MENU_PARENT_NOT_DIR_OR_MENU);
         }
         // 校验父菜单存在
         validateParentMenu(updateReqVO.getParentId(), updateReqVO.getId());
@@ -176,20 +182,21 @@ public class MenuServiceImpl implements MenuService {
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
             allEntries = true) // allEntries 清空所有缓存，因为 Spring Cache 不支持按照 ids 批量删除
     public void deleteMenuList(List<Long> ids) {
-        if (lockMenuOwner()) {
-            for (Long id : ids) {
-                navigation.remove(id);
-                permissionService.processMenuDeleted(id);
-            }
+        if (CollUtil.isEmpty(ids)) {
             return;
         }
-        // 校验是否还有子菜单
-        if (menuMapper.existsByParentIds(ids)) {
-            throw exception(MENU_EXISTS_CHILDREN);
+        if (lockMenuOwner()) {
+            // 沿用租户导航逐项校验的顺序，全部成功后再统一撤销授权。
+            for (Long id : ids) {
+                navigation.remove(id);
+            }
+        } else {
+            if (menuMapper.existsByParentIds(ids)) {
+                throw exception(MENU_EXISTS_CHILDREN);
+            }
+            menuMapper.deleteByIds(ids);
         }
-        menuMapper.deleteByIds(ids);
-        // 删除授予给角色的权限
-        ids.forEach(id -> permissionService.processMenuDeleted(id));
+        permissionService.processMenusDeleted(new LinkedHashSet<>(ids));
     }
 
     /**
@@ -398,10 +405,14 @@ public class MenuServiceImpl implements MenuService {
             throw exception(MENU_PARENT_NOT_EXISTS);
         }
         // 父菜单必须是目录或者菜单类型
-        if (!MenuTypeEnum.DIR.getType().equals(menu.getType())
-                && !MenuTypeEnum.MENU.getType().equals(menu.getType())) {
+        if (!canHaveChildren(menu.getType())) {
             throw exception(MENU_PARENT_NOT_DIR_OR_MENU);
         }
+    }
+
+    /** 选上级和变更当前菜单类型时使用相同的父节点规则。 */
+    private static boolean canHaveChildren(Integer type) {
+        return MenuTypeEnum.DIR.getType().equals(type) || MenuTypeEnum.MENU.getType().equals(type);
     }
 
     /**

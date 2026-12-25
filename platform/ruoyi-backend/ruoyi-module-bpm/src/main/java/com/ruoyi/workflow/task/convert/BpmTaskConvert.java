@@ -62,6 +62,7 @@ public interface BpmTaskConvert {
                                                         Map<String, ProcessInstance> processInstanceMap,
                                                         Map<Long, AdminUserRespDTO> userMap,
                                                         Map<String, BpmProcessDefinitionInfoDO> processDefinitionInfoMap) {
+        FlowableUtils.SummaryBuilder summaries = new FlowableUtils.SummaryBuilder();
         return BeanUtils.toBean(pageResult, BpmTaskRespVO.class, taskVO -> {
             ProcessInstance processInstance = processInstanceMap.get(taskVO.getProcessInstanceId());
             if (processInstance == null) {
@@ -72,7 +73,7 @@ public interface BpmTaskConvert {
             taskVO.getProcessInstance().setStartUser(BeanUtils.toBean(startUser, UserSimpleBaseVO.class));
             taskVO.getProcessInstance().setCreateTime(DateUtils.of(processInstance.getStartTime()));
             // 摘要
-            taskVO.getProcessInstance().setSummary(FlowableUtils.getSummary(processDefinitionInfoMap.get(processInstance.getProcessDefinitionId()),
+            taskVO.getProcessInstance().setSummary(summaries.build(processDefinitionInfoMap.get(processInstance.getProcessDefinitionId()),
                     processInstance.getProcessVariables()));
         });
     }
@@ -95,6 +96,7 @@ public interface BpmTaskConvert {
                                                     Map<Long, DeptRespDTO> deptMap,
                                                     Map<String, BpmProcessDefinitionInfoDO> processDefinitionInfoMap,
                                                     Map<String, List<Attachment>> taskAttachmentMap) {
+        FlowableUtils.SummaryBuilder summaries = new FlowableUtils.SummaryBuilder();
         List<BpmTaskRespVO> taskVOList = CollectionUtils.convertList(pageResult.getList(), task -> {
             BpmTaskRespVO taskVO = BeanUtils.toBean(task, BpmTaskRespVO.class);
             taskVO.setStatus(FlowableUtils.getTaskStatus(task)).setReason(FlowableUtils.getTaskReason(task));
@@ -113,7 +115,7 @@ public interface BpmTaskConvert {
                 taskVO.getProcessInstance().setStartUser(BeanUtils.toBean(startUser, UserSimpleBaseVO.class))
                         .setCreateTime(DateUtils.of(processInstance.getStartTime()));
                 // 摘要
-                taskVO.getProcessInstance().setSummary(FlowableUtils.getSummary(processDefinitionInfoMap.get(processInstance.getProcessDefinitionId()),
+                taskVO.getProcessInstance().setSummary(summaries.build(processDefinitionInfoMap.get(processInstance.getProcessDefinitionId()),
                         processInstance.getProcessVariables()));
             }
             return taskVO;

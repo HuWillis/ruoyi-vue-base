@@ -34,6 +34,7 @@ import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.TaskInfo;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -342,50 +343,67 @@ public class FlowableUtils {
     }
 
     /**
-     * 获取流程实例的摘要。
-     * <p>
-     * 仅有 {@link BpmModelFormTypeEnum#getType()} 表单，才有摘要。
-     * 原因是，只有它才有表单项的配置，从而可以根据配置，展示摘要。
+     * 获取单个流程实例的摘要。列表转换使用同一个 {@link SummaryBuilder} 复用本页的字段配置。
      *
-     * @param processDefinitionInfo 流程定义
-     * @param processVariables 流程实例的 variables
-     * @return 摘要
+     * @param processDefinitionInfo 流程定义快照，缺失时不生成摘要
+     * @param processVariables 当前实例的变量，缺失或值为空的字段显示为空字符串
+     * @return 流程表单返回摘要列表，无可展示字段时为空列表。其他表单返回 null
      * @since 1.0.0
      */
     public static List<KeyValue<String, String>> getSummary(BpmProcessDefinitionInfoDO processDefinitionInfo,
                                                             Map<String, Object> processVariables) {
-        // 只有流程表单才会显示摘要！
-        if (ObjectUtil.isNull(processDefinitionInfo)
-                || !BpmModelFormTypeEnum.NORMAL.getType().equals(processDefinitionInfo.getFormType())) {
-            return null;
-        }
+        return new SummaryBuilder().build(processDefinitionInfo, processVariables);
+    }
 
-        // 解析表单配置
-        Map<String, BpmFormFieldVO> formFieldsMap = new LinkedHashMap<>();
-        processDefinitionInfo.getFormFields().forEach(formFieldStr -> {
-            JsonNode formFieldNode = JsonUtils.parseObject(formFieldStr, JsonNode.class);
-            parseFormField(formFieldNode, formFieldsMap);
-        });
+    /**
+     * 每页创建一次，仅按已发布的流程定义编号复用摘要字段，不保存实例值或跨请求共享。
+     *
+     * @since 1.0.0
+     */
+    public static final class SummaryBuilder {
 
-        // 情况一：当自定义了摘要
-        if (ObjectUtil.isNotNull(processDefinitionInfo.getSummarySetting())
-                && Boolean.TRUE.equals(processDefinitionInfo.getSummarySetting().getEnable())) {
-            return convertList(processDefinitionInfo.getSummarySetting().getSummary(), item -> {
-                BpmFormFieldVO formField = formFieldsMap.get(item);
-                if (formField != null) {
-                    return new KeyValue<>(formField.getTitle(),
-                            processVariables.getOrDefault(item, "").toString());
-                }
+        /** 每个流程版本按显示顺序选出的字段。 */
+        private final Map<String, List<BpmFormFieldVO>> fieldsByDefinition = new HashMap<>();
+
+        /**
+         * 根据当前行的流程变量生成独立摘要。自定义摘要遵循配置顺序，默认取表单前三个字段。
+         *
+         * @param definition 流程定义快照，无编号时直接解析
+         * @param variables 本行实例变量，未填或显式清空的字段显示为空字符串
+         * @return 摘要列表，无定义或非流程表单时返回 null
+         * @since 1.0.0
+         */
+        public List<KeyValue<String, String>> build(BpmProcessDefinitionInfoDO definition, Map<String, Object> variables) {
+            if (definition == null || !BpmModelFormTypeEnum.NORMAL.getType().equals(definition.getFormType())) {
                 return null;
-            });
+            }
+            boolean custom = definition.getSummarySetting() != null
+                    && Boolean.TRUE.equals(definition.getSummarySetting().getEnable());
+            String id = definition.getProcessDefinitionId();
+            List<BpmFormFieldVO> fields = id == null ? summaryFields(definition, custom)
+                    : fieldsByDefinition.computeIfAbsent(id, key -> summaryFields(definition, custom));
+            Map<String, Object> values = variables == null ? Collections.emptyMap() : variables;
+            // 保留自定义和默认摘要原有的日期、集合等非空值格式。
+            return convertList(fields, field -> new KeyValue<>(field.getTitle(), custom
+                    ? Objects.toString(values.get(field.getField()), "")
+                    : MapUtil.getStr(values, field.getField(), "")));
         }
 
-        // 情况二：默认摘要展示前三个表单字段
-        return formFieldsMap.entrySet().stream()
-                .limit(3)
-                .map(entry -> new KeyValue<>(entry.getValue().getTitle(),
-                        MapUtil.getStr(processVariables, entry.getValue().getField(), "")))
-                .collect(Collectors.toList());
+        /** 只保留本页需要显示的字段，同名字段沿用表单中最后一次定义的标题。 */
+        private static List<BpmFormFieldVO> summaryFields(BpmProcessDefinitionInfoDO definition, boolean custom) {
+            Map<String, BpmFormFieldVO> fields = new LinkedHashMap<>();
+            List<String> rules = definition.getFormFields();
+            if (rules == null) {
+                return Collections.emptyList();
+            }
+            for (String rule : rules) {
+                parseFormField(JsonUtils.parseObject(rule, JsonNode.class), fields);
+            }
+            if (custom) {
+                return convertList(definition.getSummarySetting().getSummary(), fields::get);
+            }
+            return fields.values().stream().limit(3).collect(Collectors.toList());
+        }
     }
 
     /**

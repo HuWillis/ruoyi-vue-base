@@ -75,6 +75,23 @@ class FlowableUtilsTest {
     }
 
     /**
+     * 自定义摘要按配置保留空字段。显式清空和未填写的值都展示为空字符串。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void customSummaryKeepsNullAndMissingFields() {
+        BpmProcessDefinitionInfoDO definition = processDefinitionInfo(dbFormFields(),
+                summarySetting(true, "reason", "days", "remark"));
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("reason", null);
+        variables.put("days", 0);
+
+        assertEquals(Arrays.asList(new KeyValue<>("请假原因", ""), new KeyValue<>("请假天数", "0"),
+                new KeyValue<>("备注", "")), FlowableUtils.getSummary(definition, variables));
+    }
+
+    /**
      * 核对 getSummary 在 defaultSummary_parseFirstThreeFieldsByFormOrder 场景下的返回值。
      *
      * @since 1.0.0

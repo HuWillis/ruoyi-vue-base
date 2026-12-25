@@ -28,7 +28,7 @@ public interface BpmTaskQueryService {
     // ========== Query 查询相关方法 ==========
 
     /**
-     * 获取待办的流程任务分页。
+     * 获取待办的流程任务分页。流程变量由调用方按本页实例编号批量查询。
      *
      * @param userId 用户编号
      * @param pageReqVO 分页请求

@@ -26,6 +26,8 @@ import com.ruoyi.system.permission.model.vo.menu.MenuListReqVO;
 import com.ruoyi.system.user.service.AdminUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
@@ -67,6 +69,10 @@ public class PermissionServiceImpl implements PermissionService {
      */
     @Resource
     private RoleMenuMapper roleMenuMapper;
+
+    /** 使用与单条删除相同的租户隔离和事务感知缓存。 */
+    @Resource
+    private CacheManager cacheManager;
 
     /**
      * 锁定角色行，使首次分配菜单也能按角色串行保存。
@@ -315,6 +321,20 @@ public class PermissionServiceImpl implements PermissionService {
     @CacheEvict(value = RedisKeyConstants.MENU_ROLE_ID_LIST, key = "#menuId")
     public void processMenuDeleted(Long menuId) {
         roleMenuMapper.deleteListByMenuId(menuId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void processMenusDeleted(Set<Long> menuIds) {
+        if (CollUtil.isEmpty(menuIds)) {
+            return;
+        }
+        roleMenuMapper.deleteBatch(RoleMenuDO::getMenuId, menuIds);
+        // Spring Cache 的单个注解无法逐键失效。事务感知缓存会将 evict 延迟到提交之后。
+        Cache cache = Objects.requireNonNull(cacheManager.getCache(RedisKeyConstants.MENU_ROLE_ID_LIST));
+        menuIds.forEach(cache::evict);
     }
 
     /**

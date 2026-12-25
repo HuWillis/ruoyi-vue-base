@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.framework.dict.core.DictChanges;
 import com.ruoyi.system.dict.api.DictDataApi;
@@ -48,6 +49,7 @@ public final class BpmFormDictValidator {
      * @param definition 流程定义快照
      * @param submitted 本次提交的变量
      * @param previous 修改前的变量，发起时为空
+     * @throws ServiceException 字典配置或提交值格式不符，或新增编码无效、已停用。未变更的历史编码可保留
      * @since 1.0.0
      */
     public static void validate(DictDataApi api, BpmProcessDefinitionInfoDO definition,
@@ -64,6 +66,7 @@ public final class BpmFormDictValidator {
      * @param fields 服务端表单字段定义
      * @param submitted 提交的字段
      * @param previous 已保存的字段
+     * @throws ServiceException 字典配置或提交值格式不符，或新增编码无效、已停用。未变更的历史编码可保留
      * @since 1.0.0
      */
     public static void validateFields(DictDataApi api, List<String> fields, Map<String, Object> submitted,

@@ -147,6 +147,27 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
+     * 父菜单变为按钮会使下级从导航消失。保留原层级，仍允许把叶子改为按钮。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void onlyLeafCanBecomeButton() {
+        MenuDO child = createParentAndSonMenu();
+        Long parentId = child.getParentId();
+        MenuSaveVO change = new MenuSaveVO().setId(parentId).setParentId(ID_ROOT)
+                .setName("操作").setType(MenuTypeEnum.BUTTON.getType()).setSort(1)
+                .setStatus(CommonStatusEnum.ENABLE.getStatus());
+
+        assertServiceException(() -> menuService.updateMenu(change), MENU_PARENT_NOT_DIR_OR_MENU);
+        assertEquals(MenuTypeEnum.MENU.getType(), menuMapper.selectById(parentId).getType());
+        assertEquals(parentId, menuMapper.selectById(child.getMenuId()).getParentId());
+
+        menuService.updateMenu(change.setId(child.getMenuId()).setParentId(parentId));
+        assertEquals(MenuTypeEnum.BUTTON.getType(), menuMapper.selectById(child.getMenuId()).getType());
+    }
+
+    /**
      * 验证 updateMenu 在 sonIdNotExist 场景下的处理行为。
      *
      * @since 1.0.0
@@ -536,7 +557,7 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
         menuMapper.insert(parentMenuDO);
         // 构建子菜单
         MenuDO sonMenuDO = buildMenuDO(MenuTypeEnum.MENU, "testSonName",
-                parentMenuDO.getParentId());
+                parentMenuDO.getMenuId());
         menuMapper.insert(sonMenuDO);
         return sonMenuDO;
     }

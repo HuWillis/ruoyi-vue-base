@@ -82,6 +82,7 @@ public interface BpmProcessInstanceConvert {
                                                                           Map<Long, AdminUserRespDTO> userMap,
                                                                           Map<Long, DeptRespDTO> deptMap,
                                                                           Map<String, BpmProcessDefinitionInfoDO> processDefinitionInfoMap) {
+        FlowableUtils.SummaryBuilder summaries = new FlowableUtils.SummaryBuilder();
         PageResult<BpmProcessInstanceRespVO> vpPageResult = BeanUtils.toBean(pageResult, BpmProcessInstanceRespVO.class);
         for (int i = 0; i < pageResult.getList().size(); i++) {
             BpmProcessInstanceRespVO respVO = vpPageResult.getList().get(i);
@@ -108,11 +109,9 @@ public interface BpmProcessInstanceConvert {
                     });
                 }
             }
-            // 摘要
-            respVO.setSummary(FlowableUtils.getSummary(processDefinitionInfoMap.get(respVO.getProcessDefinitionId()),
-                    pageResult.getList().get(i).getProcessVariables()));
-            // 表单
-            respVO.setFormVariables(pageResult.getList().get(i).getProcessVariables());
+            Map<String, Object> variables = pageResult.getList().get(i).getProcessVariables();
+            respVO.setSummary(summaries.build(processDefinitionInfoMap.get(respVO.getProcessDefinitionId()), variables));
+            respVO.setFormVariables(variables);
         }
         return vpPageResult;
     }

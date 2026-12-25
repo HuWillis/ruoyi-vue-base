@@ -103,6 +103,7 @@ public class AdminBpmProcessInstanceCopyController {
                 copy -> Stream.of(copy.getStartUserId(), copy.getUserId())));
         Map<String, BpmProcessDefinitionInfoDO> processDefinitionInfoMap = processDefinitionService.getProcessDefinitionInfoMap(
                 convertSet(pageResult.getList(), BpmProcessInstanceCopyDO::getProcessDefinitionId));
+        FlowableUtils.SummaryBuilder summaries = new FlowableUtils.SummaryBuilder();
         return success(convertPage(pageResult, copy -> {
             BpmProcessInstanceCopyRespVO copyVO = BeanUtils.toBean(copy, BpmProcessInstanceCopyRespVO.class);
             MapUtils.findAndThen(userMap, copy.getUserId(),
@@ -111,7 +112,7 @@ public class AdminBpmProcessInstanceCopyController {
                     user -> copyVO.setStartUser(BeanUtils.toBean(user, UserSimpleBaseVO.class)));
             MapUtils.findAndThen(processInstanceMap, copyVO.getProcessInstanceId(),
                     processInstance -> {
-                        copyVO.setSummary(FlowableUtils.getSummary(
+                        copyVO.setSummary(summaries.build(
                                 processDefinitionInfoMap.get(processInstance.getProcessDefinitionId()),
                                 processInstance.getProcessVariables()));
                         copyVO.setProcessInstanceStartTime(DateUtils.of(processInstance.getStartTime()));

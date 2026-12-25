@@ -28,6 +28,7 @@ import com.ruoyi.system.user.service.AdminUserService;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -51,7 +52,7 @@ import static org.mockito.Mockito.*;
  * @author HuWillis
  * @since 1.0.0
  */
-@Import({PermissionServiceImpl.class})
+@Import({ConcurrentMapCacheManager.class, PermissionServiceImpl.class})
 public class PermissionServiceTest extends BaseDbUnitTest {
 
     /**

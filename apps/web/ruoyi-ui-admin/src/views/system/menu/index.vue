@@ -97,7 +97,7 @@ import DictTag from '@/components/DictTag/src/DictTag.vue'
 import { Icon } from '@/components/Icon'
 import { ElButton, TableV2FixedDir, ElSwitch, type Column } from 'element-plus'
 import { checkPermi } from '@/utils/permission'
-import { CommonStatusEnum } from '@/utils/constants'
+import { CommonStatusEnum, SystemMenuTypeEnum } from '@/utils/constants'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import type { VNode } from 'vue'
 
@@ -184,12 +184,9 @@ const columns: Column<MenuVO[keyof MenuVO]>[] = [
           v-model={rowData.status}
           active-value={CommonStatusEnum.ENABLE}
           inactive-value={CommonStatusEnum.DISABLE}
-          loading={menuStatusUpdating.value[rowData.id]}
+          loading={menuStatusUpdating.has(rowData.id)}
           class="ml-4px"
-          onChange={(val) => {
-            // active/inactive-value 均为数字状态（0 开启、1 禁用），收窄 change 的联合类型
-            if (typeof val === 'number') handleStatusChanged(rowData, val)
-          }}
+          beforeChange={() => saveMenuStatus(rowData)}
         />
       )
     }
@@ -218,7 +215,7 @@ const columns: Column<MenuVO[keyof MenuVO]>[] = [
           </ElButton>
         )
       }
-      if (checkPermi(['system:menu:create'])) {
+      if (rowData.type !== SystemMenuTypeEnum.BUTTON && checkPermi(['system:menu:create'])) {
         buttons.push(
           <ElButton
             key="create"
@@ -262,7 +259,7 @@ const loading = ref(true)
  *
  * @since 1.0.0
  */
-const list = ref<any[]>([])
+const list = ref<MenuVO[]>([])
 /**
  * 列表查询使用的筛选和分页条件。
  *
@@ -393,29 +390,28 @@ const handleDelete = async (id: EntityId) => {
   } catch {}
 }
 
+/** 正在保存的菜单编号，互不阻塞其他行。 */
+const menuStatusUpdating = reactive(new Set<EntityId>())
+
 /**
- * 开启/关闭菜单的状态。
+ * 由开关在切换前调用。服务端保存成功后才允许更新行状态，失败时保留原值并允许重试。
  *
+ * @param menu - 当前菜单行
+ * @returns 保存成功时返回 true，同一行重复提交返回 false
+ * @throws 保存失败时透传请求异常，开关取消本次切换
  * @since 1.0.0
  */
-const menuStatusUpdating = ref({}) // 菜单状态更新中的 menu 映射。key：菜单编号，value：是否更新中
-/**
- * 处理状态已变更。
- *
- * @param menu - 菜单
- * @param val - 输入值
- * @since 1.0.0
- */
-const handleStatusChanged = async (menu: MenuVO, val: number) => {
-  // 1. 标记 menu.id 更新中
-  menuStatusUpdating.value[menu.id] = true
+const saveMenuStatus = async (menu: MenuVO) => {
+  if (menuStatusUpdating.has(menu.id)) return false
+  menuStatusUpdating.add(menu.id)
   try {
-    // 2. 发起更新状态
-    menu.status = val
-    await MenuApi.updateMenu(menu)
+    const status =
+      menu.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    const saved = await MenuApi.updateMenu({ ...MenuApi.toMenuUpdate(menu), status })
+    if (saved) wsCache.delete(CACHE_KEY.ROLE_ROUTERS)
+    return saved
   } finally {
-    // 3. 标记 menu.id 更新完成
-    menuStatusUpdating.value[menu.id] = false
+    menuStatusUpdating.delete(menu.id)
   }
 }
 

@@ -113,6 +113,30 @@ export interface MenuVO {
 export type MenuSaveVO = Omit<MenuVO, 'id' | 'tenantNavigation' | 'createTime'>
 
 /**
+ * 从详情或树表行中提取可修改字段，排除下级树和服务端只读属性。
+ *
+ * @param menu - 菜单详情或列表中的节点
+ * @returns 已有菜单的编号及保存字段，保留原始编号精度
+ * @since 1.0.0
+ */
+export const toMenuUpdate = (menu: MenuVO): MenuSaveVO & { id: EntityId } => ({
+  id: menu.id,
+  name: menu.name,
+  permission: menu.permission,
+  type: menu.type,
+  sort: menu.sort,
+  parentId: menu.parentId,
+  path: menu.path,
+  icon: menu.icon,
+  component: menu.component,
+  componentName: menu.componentName,
+  status: menu.status,
+  visible: menu.visible,
+  keepAlive: menu.keepAlive,
+  alwaysShow: menu.alwaysShow
+})
+
+/**
  * 查询当前租户的精简菜单，排除停用菜单及其下级。
  *
  * @returns 请求成功后返回符合条件的记录列表
@@ -132,7 +156,7 @@ export const getSimpleMenusList = () => {
  * @since 1.0.0
  */
 export const getMenuList = (params) => {
-  return request.get({ url: '/system/menu/list', params })
+  return request.get<MenuVO[]>({ url: '/system/menu/list', params })
 }
 
 /**

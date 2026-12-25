@@ -1,9 +1,15 @@
 package com.ruoyi.workflow.engine;
 
+import com.ruoyi.common.core.KeyValue;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.date.DateUtils;
 import com.ruoyi.framework.tenant.core.util.TenantUtils;
+import com.ruoyi.workflow.definition.model.entity.BpmProcessDefinitionInfoDO;
 import com.ruoyi.workflow.engine.enums.BpmnVariableConstants;
+import com.ruoyi.workflow.instance.service.BpmProcessInstanceQueryService;
+import com.ruoyi.workflow.model.enums.BpmModelFormTypeEnum;
+import com.ruoyi.workflow.task.convert.BpmTaskConvert;
+import com.ruoyi.workflow.task.model.vo.BpmTaskRespVO;
 import com.ruoyi.workflow.task.model.enums.BpmTaskStatusEnum;
 import com.ruoyi.workflow.instance.api.dto.BpmProcessInstanceCreateReqDTO;
 import com.ruoyi.workflow.task.model.vo.BpmTaskApproveReqVO;
@@ -15,6 +21,7 @@ import jakarta.annotation.Resource;
 import org.flowable.engine.ProcessEngineConfiguration;
 import org.flowable.engine.RepositoryService;
 import org.flowable.engine.TaskService;
+import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.history.HistoricTaskInstance;
 import org.junit.jupiter.api.AfterEach;
@@ -29,8 +36,12 @@ import java.util.Map;
 import java.util.function.Function;
 
 import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
+import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -99,6 +110,10 @@ public class BpmTaskPageFlowableTest extends BaseFlowableUnitTest {
      */
     @Resource
     private BpmTaskUpdateServiceImpl taskUpdateService;
+    /** 按待办页的实例编号批量读取流程变量。 */
+    @Resource
+    private BpmProcessInstanceQueryService processInstanceQueryService;
+
     /**
      * 流程实例更新服务。
      *
@@ -193,6 +208,39 @@ public class BpmTaskPageFlowableTest extends BaseFlowableUnitTest {
         assertEquals(2, pageResult.getTotal().longValue());
         assertEquals(Arrays.asList(taskIds.get("todoEnd"), taskIds.get("todoStart")),
                 convertList(pageResult.getList(), Task::getId));
+    }
+
+    /**
+     * 同一流程定义下的待办共用字段配置，摘要值分别取自各自实例，任务查询无需再带回流程变量。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void todoPageReusesFormFieldsButKeepsInstanceValuesSeparate() {
+        Task first = createTodoTask("first", START);
+        Task second = createTodoTask("second", END);
+        processInstanceUpdateService.updateProcessInstanceVariables(first.getProcessInstanceId(),
+                Collections.singletonMap("reason", "调休"));
+        processInstanceUpdateService.updateProcessInstanceVariables(second.getProcessInstanceId(),
+                Collections.singletonMap("reason", "出差"));
+        String definitionId = first.getProcessDefinitionId();
+        BpmProcessDefinitionInfoDO definition = spy(BpmProcessDefinitionInfoDO.builder()
+                .processDefinitionId(definitionId).formType(BpmModelFormTypeEnum.NORMAL.getType())
+                .formFields(Collections.singletonList("{\"field\":\"reason\",\"title\":\"事由\"}")).build());
+
+        PageResult<Task> page = taskQueryService.getTaskTodoPage(USER_ID, buildPageReqVO(1, 2, null));
+        Map<String, ProcessInstance> instances = processInstanceQueryService.getProcessInstanceMap(
+                convertSet(page.getList(), Task::getProcessInstanceId));
+        PageResult<BpmTaskRespVO> result = BpmTaskConvert.INSTANCE.buildTodoTaskPage(page, instances,
+                Collections.emptyMap(), Collections.singletonMap(definitionId, definition));
+
+        assertEquals(2L, result.getTotal());
+        assertEquals(Collections.singletonList(new KeyValue<>("事由", "出差")),
+                result.getList().get(0).getProcessInstance().getSummary());
+        assertEquals(Collections.singletonList(new KeyValue<>("事由", "调休")),
+                result.getList().get(1).getProcessInstance().getSummary());
+        verify(definition).getFormFields();
+        assertTrue(page.getList().stream().allMatch(task -> task.getProcessVariables().isEmpty()));
     }
 
     /** 构建一个带自动发起节点的已办流程，确保首页被真实审批任务填满。 */

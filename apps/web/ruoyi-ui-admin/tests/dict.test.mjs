@@ -269,3 +269,12 @@ test('字典删项后原值只读回显，保留 0 和 false，移除后不再�
   assert.deepEqual(withSelectedDictValues(active, ['A']), active)
   assert.equal(active.length, 1)
 })
+
+test('打印表格子表单时忽略无效列配置，保留后续有效列的标题和字段', () => {
+  const field = { field: 'reason', title: '事由' }
+  const parse = (columns) => parseSubFormFields({ type: 'tableForm', props: { columns } })
+  assert.deepEqual(parse({}), [])
+  assert.deepEqual(parse([null, {}, { label: '申请原因', rule: [field] }]), [
+    { field: 'reason', title: '申请原因', rule: field }
+  ])
+})

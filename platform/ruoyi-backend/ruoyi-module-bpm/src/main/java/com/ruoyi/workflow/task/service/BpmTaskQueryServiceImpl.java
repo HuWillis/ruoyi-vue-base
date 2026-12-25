@@ -126,7 +126,7 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
                 .active()
                 // 排除退回修改中的任务：等待修改人重新提交，审批人暂时不能处理。在查询条件中排除，保证分页准确
                 .taskVariableValueNotEquals(BpmnVariableConstants.TASK_VARIABLE_STATUS, BpmTaskStatusEnum.WAIT_REVISION.getStatus())
-                .includeProcessVariables()
+                // 列表摘要从本页的流程实例批量取值，任务查询无需重复关联流程变量。
                 .taskTenantId(FlowableUtils.getTenantId())
                 .orderByTaskCreateTime().desc().orderByTaskId().desc();
         if (StrUtil.isNotBlank(pageVO.getName())) {
