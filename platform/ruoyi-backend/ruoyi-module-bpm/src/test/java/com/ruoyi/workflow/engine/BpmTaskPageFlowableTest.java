@@ -2,6 +2,9 @@ package com.ruoyi.workflow.engine;
 
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.date.DateUtils;
+import com.ruoyi.framework.tenant.core.util.TenantUtils;
+import com.ruoyi.workflow.engine.enums.BpmnVariableConstants;
+import com.ruoyi.workflow.task.model.enums.BpmTaskStatusEnum;
 import com.ruoyi.workflow.instance.api.dto.BpmProcessInstanceCreateReqDTO;
 import com.ruoyi.workflow.task.model.vo.BpmTaskApproveReqVO;
 import com.ruoyi.workflow.task.model.vo.BpmTaskPageReqVO;
@@ -331,6 +334,27 @@ public class BpmTaskPageFlowableTest extends BaseFlowableUnitTest {
         assertEquals(total, pageResult.getTotal().longValue());
         assertEquals(convertList(Arrays.asList(keys), taskIds::get),
                 convertList(pageResult.getList(), HistoricTaskInstance::getId));
+    }
+
+    /**
+     * 已办分页必须同时满足租户、办理人、任务状态和流程标识，且只为当前页带回任务变量。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void filterDoneTasksBeforeLoadingVariables() {
+        BpmTaskPageReqVO page = buildPageReqVO(2, 2, new LocalDateTime[]{START, END});
+        page.setProcessDefinitionKey("simpleApprove");
+        page.setStatus(BpmTaskStatusEnum.APPROVE.getStatus());
+        PageResult<HistoricTaskInstance> result = taskQueryService.getTaskDonePage(USER_ID, page);
+        assertPage(result, 5, "in2", "in1");
+        for (HistoricTaskInstance task : result.getList()) {
+            assertEquals(page.getStatus(), task.getTaskLocalVariables().get(BpmnVariableConstants.TASK_VARIABLE_STATUS));
+        }
+        assertPage(taskQueryService.getTaskDonePage(USER_ID + 1, page), 0);
+        TenantUtils.execute(9898L, () -> assertPage(taskQueryService.getTaskDonePage(USER_ID, page), 0));
+        page.setStatus(BpmTaskStatusEnum.REJECT.getStatus());
+        assertPage(taskQueryService.getTaskDonePage(USER_ID, page), 0);
     }
 
 }

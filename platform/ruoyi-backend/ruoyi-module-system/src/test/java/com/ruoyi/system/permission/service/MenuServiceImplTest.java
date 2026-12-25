@@ -12,10 +12,11 @@ import com.ruoyi.system.permission.model.entity.MenuDO;
 import com.ruoyi.system.permission.mapper.MenuMapper;
 import com.ruoyi.system.permission.model.enums.MenuTypeEnum;
 import com.ruoyi.system.permission.model.enums.RoleCodeEnum;
+import com.ruoyi.system.tenant.model.entity.TenantDO;
 import com.ruoyi.system.tenant.service.TenantService;
-import com.ruoyi.system.tenant.service.handler.TenantMenuHandler;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -25,6 +26,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -78,6 +80,16 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
      */
     @MockitoBean
     private TenantService tenantService;
+
+    /**
+     * 平台菜单写入由系统租户执行，普通租户的查询范围在各用例中单独指定。
+     *
+     * @since 1.0.0
+     */
+    @BeforeEach
+    void useSystemTenantForWrites() {
+        when(tenantService.lockCurrentTenant()).thenReturn(new TenantDO().setPackageId(TenantDO.PACKAGE_ID_SYSTEM));
+    }
 
     /**
      * 清理安全上下文。
@@ -239,12 +251,7 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
         menuMapper.insert(menu101);
         MenuDO menu102 = randomPojo(MenuDO.class, o -> o.setTenantNavigation(false).setMenuId(102L).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         menuMapper.insert(menu102);
-        // mock 过滤菜单
-        Set<Long> menuIds = asSet(100L, 101L);
-        doNothing().when(tenantService).handleTenantMenu(argThat(handler -> {
-            handler.handle(menuIds);
-            return true;
-        }));
+        when(tenantService.getCurrentPackageMenuIds()).thenReturn(Optional.of(asSet(100L, 101L)));
         MenuListReqVO reqVO = new MenuListReqVO().setStatus(CommonStatusEnum.ENABLE.getStatus());
 
         List<MenuDO> result = menuService.getMenuListByTenant(reqVO);
@@ -263,8 +270,7 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
         menuMapper.insert(menu100);
         MenuDO menu101 = randomPojo(MenuDO.class, o -> o.setTenantNavigation(false).setMenuId(101L).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         menuMapper.insert(menu101);
-        // mock 禁用多租户：TenantService 不执行过滤处理器
-        doNothing().when(tenantService).handleTenantMenu(any());
+        when(tenantService.getCurrentPackageMenuIds()).thenReturn(Optional.empty());
         MenuListReqVO reqVO = new MenuListReqVO().setStatus(CommonStatusEnum.ENABLE.getStatus());
 
         List<MenuDO> result = menuService.getMenuListByTenant(reqVO);
@@ -283,11 +289,7 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
         menuMapper.insert(menu100);
         MenuDO menu101 = randomPojo(MenuDO.class, o -> o.setTenantNavigation(false).setMenuId(101L).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         menuMapper.insert(menu101);
-        // mock 系统租户：处理器得到全量菜单编号
-        doNothing().when(tenantService).handleTenantMenu(argThat(handler -> {
-            handler.handle(asSet(100L, 101L));
-            return true;
-        }));
+        when(tenantService.getCurrentPackageMenuIds()).thenReturn(Optional.empty());
         MenuListReqVO reqVO = new MenuListReqVO();
 
         List<MenuDO> result = menuService.getMenuListByTenant(reqVO);
@@ -310,11 +312,10 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
         menuMapper.insert(randomPojo(MenuDO.class, o -> o.setTenantNavigation(false).setMenuId(101L).setStatus(status)));
         menuMapper.insert(randomPojo(MenuDO.class,
                 o -> o.setMenuId(102L).setStatus(CommonStatusEnum.DISABLE.getStatus())));
-        doAnswer(invocation -> {
+        when(tenantService.getCurrentPackageMenuIds()).thenAnswer(invocation -> {
             assertEquals(121L, TenantContextHolder.getTenantId());
-            invocation.<TenantMenuHandler>getArgument(0).handle(asSet(100L));
-            return null;
-        }).when(tenantService).handleTenantMenu(any());
+            return Optional.of(asSet(100L));
+        });
         // mock 方法：在登录租户查询用户角色
         SecurityFrameworkUtils.setLoginUser(new LoginUser().setId(10L).setTenantId(1L).setVisitTenantId(121L),
                 new MockHttpServletRequest());
@@ -330,6 +331,8 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
             assertEquals(asSet(100L), convertSet(result, MenuDO::getMenuId));
             assertEquals(121L, TenantContextHolder.getTenantId());
         });
+        verify(tenantService).getCurrentPackageMenuIds();
+        verify(tenantService, never()).getTenant(any());
         verify(permissionService, never()).hasAnyRoles(10L, RoleCodeEnum.SUPER_ADMIN.getCode());
     }
 
@@ -564,6 +567,53 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
     private MenuDO buildMenuDO(MenuTypeEnum type, String name, Long parentId, Integer status) {
         return randomPojo(MenuDO.class, o -> o.setTenantNavigation(false).setMenuId(null).setName(name).setParentId(parentId)
                 .setType(type.getType()).setStatus(status));
+    }
+
+    /**
+     * 平台菜单不能挂到自身后代下，避免破坏所有租户共用的导航。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testCannotMoveMenuUnderDescendant() {
+        MenuDO root = randomPojo(MenuDO.class, row -> row.setParentId(ID_ROOT).setType(MenuTypeEnum.DIR.getType()));
+        menuMapper.insert(root);
+        MenuDO child = randomPojo(MenuDO.class, row -> row.setParentId(root.getMenuId()).setType(MenuTypeEnum.DIR.getType()));
+        menuMapper.insert(child);
+        assertServiceException(() -> menuService.validateParentMenu(child.getMenuId(), root.getMenuId()), MENU_PARENT_ERROR);
+    }
+
+    /**
+     * 不可达的历史菜单不得阻断正常分支，结果仍按传入顺序排列。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testEnabledMenuOrderWithCycleAndMissingParent() {
+        MenuDO parent = new MenuDO().setMenuId(1L).setParentId(ID_ROOT).setStatus(0);
+        MenuDO child = new MenuDO().setMenuId(2L).setParentId(1L).setStatus(0);
+        MenuDO orphan = new MenuDO().setMenuId(3L).setParentId(99L).setStatus(0);
+        MenuDO cycle = new MenuDO().setMenuId(4L).setParentId(5L).setStatus(0);
+        MenuDO reverse = new MenuDO().setMenuId(5L).setParentId(4L).setStatus(0);
+        MenuDO disabled = new MenuDO().setMenuId(6L).setParentId(ID_ROOT).setStatus(1);
+        MenuDO hidden = new MenuDO().setMenuId(7L).setParentId(6L).setStatus(0);
+        assertEquals(Arrays.asList(child, parent), menuService.filterDisableMenus(
+                Arrays.asList(child, orphan, cycle, reverse, hidden, parent, disabled)));
+    }
+
+    /**
+     * 普通租户的空套餐不能退化为平台全量菜单。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    @Transactional
+    public void testEmptyPackageHidesStandardMenus() {
+        menuMapper.insert(randomPojo(MenuDO.class, menu -> menu.setMenuId(100L).setTenantNavigation(false)));
+        when(tenantService.getCurrentPackageMenuIds()).thenReturn(Optional.of(Collections.emptySet()));
+
+        assertTrue(menuService.getMenuListByTenant(new MenuListReqVO()).isEmpty());
+        assertEquals(asSet(100L), convertSet(menuService.getMenuList(), MenuDO::getMenuId));
     }
 
 }

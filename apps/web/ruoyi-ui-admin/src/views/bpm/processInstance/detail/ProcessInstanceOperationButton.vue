@@ -1359,16 +1359,29 @@ const handleReCreate = async () => {
 }
 
 /**
- * 获取减签人员标签。
+ * 加签任务列表仅使用人员的展示信息。
  *
- * @param task - 任务信息
- * @returns 处理后的文本
  * @since 1.0.0
  */
-const getDeleteSignUserLabel = (task: any): string => {
-  const deptName = task?.assigneeUser?.deptName || task?.ownerUser?.deptName
-  const nickname = task?.assigneeUser?.nickname || task?.ownerUser?.nickname
-  return `${nickname} ( 所属部门：${deptName} )`
+type SignUser = Pick<ProcessInstanceApi.User, 'nickname'> & {
+  /** 未关联部门时省略。 */
+  deptName?: string
+}
+
+/**
+ * 优先显示当前办理人，其次显示原归属人。
+ *
+ * @param task - 候选减签任务，前后加签可能只提供其中一位用户
+ * @returns 有部门时显示“昵称（部门）”，没有昵称时显示“原审批人”
+ * @since 1.0.0
+ */
+const getDeleteSignUserLabel = (task: {
+  assigneeUser?: SignUser
+  ownerUser?: SignUser
+}): string => {
+  const user = task.assigneeUser ?? task.ownerUser
+  const name = user?.nickname || '原审批人'
+  return user?.deptName ? `${name}（${user.deptName}）` : name
 }
 /**
  * 处理减签。
@@ -1406,66 +1419,47 @@ const reload = () => {
 }
 
 /**
- * 任务是否为处理中状态。
+ * 判断当前任务能否展示办理操作。
  *
- * @returns 满足条件时返回 true，否则返回 false
+ * @returns 仅运行中的任务返回 true，未加载任务时返回 false
  * @since 1.0.0
  */
-const isHandleTaskStatus = () => {
-  let canHandle = false
-  if (TaskApi.TaskStatusEnum.RUNNING === runningTask.value?.status) {
-    canHandle = true
-  }
-  return canHandle
-}
+const isHandleTaskStatus = () => runningTask.value?.status === TaskApi.TaskStatusEnum.RUNNING
 
 /**
- * 流程状态是否为结束状态。
+ * 判断流程是否已结束。
  *
- * @param status - 当前状态
- * @returns 满足条件时返回 true，否则返回 false
+ * @param status - 流程实例状态，区别于单个任务的审批状态
+ * @returns 已通过、已拒绝或已取消时返回 true
  * @since 1.0.0
  */
-const isEndProcessStatus = (status: number) => {
-  let isEndStatus = false
-  if (
-    BpmProcessInstanceStatus.APPROVE === status ||
-    BpmProcessInstanceStatus.REJECT === status ||
-    BpmProcessInstanceStatus.CANCEL === status
-  ) {
-    isEndStatus = true
-  }
-  return isEndStatus
-}
+const isEndProcessStatus = (status: number) =>
+  status === BpmProcessInstanceStatus.APPROVE ||
+  status === BpmProcessInstanceStatus.REJECT ||
+  status === BpmProcessInstanceStatus.CANCEL
 
 /**
- * 是否显示按钮。
+ * 读取当前节点的按钮开关。
  *
- * @param btnType - btn类型
- * @returns 满足条件时返回 true，否则返回 false
+ * @param btnType - 审批操作类型
+ * @returns 节点未配置该按钮时默认显示，明确关闭时隐藏
  * @since 1.0.0
  */
 const isShowButton = (btnType: OperationButtonType): boolean => {
-  let isShow = true
-  if (runningTask.value?.buttonsSetting && runningTask.value?.buttonsSetting[btnType]) {
-    isShow = runningTask.value.buttonsSetting[btnType].enable
-  }
-  return isShow
+  const setting = runningTask.value?.buttonsSetting?.[btnType]
+  return setting ? setting.enable : true
 }
 
 /**
- * 获取按钮的显示名称。
+ * 读取审批操作的显示名称。
  *
- * @param btnType - btn类型
- * @returns 按钮的显示名称
+ * @param btnType - 审批操作类型
+ * @returns 节点自定义文案，未配置该按钮时使用默认文案
  * @since 1.0.0
  */
 const getButtonDisplayName = (btnType: OperationButtonType) => {
-  let displayName = OPERATION_BUTTON_NAME.get(btnType)
-  if (runningTask.value?.buttonsSetting && runningTask.value?.buttonsSetting[btnType]) {
-    displayName = runningTask.value.buttonsSetting[btnType].displayName
-  }
-  return displayName
+  const setting = runningTask.value?.buttonsSetting?.[btnType]
+  return setting ? setting.displayName : OPERATION_BUTTON_NAME.get(btnType)
 }
 
 /**

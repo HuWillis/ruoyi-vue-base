@@ -367,68 +367,80 @@ export const eachTree = (treeDatas: any[], callBack: Fn, parentNode = {}) => {
 }
 
 /**
- * 构造树型结构数据。
+ * 将扁平记录组装成树。父节点未出现在当前可见范围时，子节点作为根展示。
  *
- * @param data - 当前数据项
- * @param id - 记录编号
- * @param parentId - 上级节点编号
- * @param children - 下级节点列表
- * @returns 按输入顺序生成的结果列表
+ * @param data - 已按业务顺序排列的记录
+ * @param id - 编号字段名
+ * @param parentId - 父编号字段名
+ * @param children - 子节点字段名
+ * @returns 不修改原始记录的树
  * @since 1.0.0
  */
-export const handleTree = (data: any[], id?: string, parentId?: string, children?: string) => {
-  if (!Array.isArray(data)) {
-    console.warn('data must be an array')
-    return []
-  }
-  const config = {
-    id: id || 'id',
-    parentId: parentId || 'parentId',
-    childrenList: children || 'children'
+export const handleTree = (data: any[], id?: string, parentId?: string, children?: string) =>
+  buildTree(data, { id, parentId, children })
+
+/**
+ * 上级选择器保留原始节点字段。手工添加的根选项只需编号和名称。
+ *
+ * @typeParam T - 接口返回的节点类型
+ * @since 1.0.0
+ */
+export type ParentOption<T = { id: EntityId; name: string }> = T & {
+  /** 叶子节点不创建空数组，避免选择器显示多余的展开按钮。 */
+  children?: ParentOption<T>[]
+}
+
+/**
+ * 编辑菜单或部门时，父级选项排除当前节点及可见的下级分支。
+ *
+ * @typeParam T - 含编号和上级编号的菜单或部门
+ * @param data - 接口返回的可见节点
+ * @param currentId - 当前节点编号，新增时省略
+ * @returns 可作为上级的节点树
+ * @since 1.0.0
+ */
+export const parentOptions = <T extends { id: EntityId; parentId: EntityId | null }>(
+  data: readonly T[],
+  currentId?: EntityId
+): ParentOption<T>[] => buildTree(data, { currentId })
+
+/**
+ * 两次扫描分别创建节点和连接父子关系，层级深度不占用调用栈。
+ *
+ * @typeParam T - 原始记录类型
+ * @param data - 扁平记录
+ * @param options - 字段映射和需要排除的当前节点
+ * @returns 保持接口顺序的节点树
+ * @since 1.0.0
+ */
+function buildTree<T extends object>(
+  data: readonly T[],
+  options: { id?: string; parentId?: string; children?: string; currentId?: EntityId }
+): T[] {
+  if (!Array.isArray(data)) return []
+  const { id = 'id', parentId = 'parentId', children = 'children', currentId } = options
+  // 仅用字符串关联父子键，保留原始长编号和小编号的类型。
+  const excluded = currentId == null ? undefined : String(currentId)
+  const nodes = new Map<string, T & Record<string, unknown>>()
+  for (const row of data) {
+    nodes.set(String(row[id]), { ...row, [children]: undefined })
   }
 
-  const childrenListMap = {}
-  const nodeIds = {}
-  const tree: any[] = []
-
-  for (const d of data) {
-    const parentId = d[config.parentId]
-    if (childrenListMap[parentId] == null) {
-      childrenListMap[parentId] = []
+  const roots: T[] = []
+  for (const [key, node] of nodes) {
+    // 精简列表会过滤停用节点。即使当前节点缺席，也不能把它的直接下级提升为可选根。
+    const parentKey = String(node[parentId])
+    if (key === excluded || parentKey === excluded) continue
+    const parent: Record<string, unknown> | undefined = nodes.get(parentKey)
+    if (!parent) {
+      roots.push(node)
+      continue
     }
-    nodeIds[d[config.id]] = d
-    childrenListMap[parentId].push(d)
+    const siblings = parent[children]
+    if (Array.isArray(siblings)) siblings.push(node)
+    else parent[children] = [node]
   }
-
-  for (const d of data) {
-    const parentId = d[config.parentId]
-    if (nodeIds[parentId] == null) {
-      tree.push(d)
-    }
-  }
-
-  for (const t of tree) {
-    adaptToChildrenList(t)
-  }
-
-  /**
-   * 整理节点的子级列表。
-   *
-   * @param o - 待处理对象
-   * @since 1.0.0
-   */
-  function adaptToChildrenList(o) {
-    if (childrenListMap[o[config.id]] !== null) {
-      o[config.childrenList] = childrenListMap[o[config.id]]
-    }
-    if (o[config.childrenList]) {
-      for (const c of o[config.childrenList]) {
-        adaptToChildrenList(c)
-      }
-    }
-  }
-
-  return tree
+  return roots
 }
 
 /**

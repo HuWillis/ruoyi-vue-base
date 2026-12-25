@@ -1,6 +1,7 @@
 package com.ruoyi.infra.job.service;
 
 import com.ruoyi.common.model.PageResult;
+import com.ruoyi.infra.common.LogCleanup;
 import com.ruoyi.infra.job.model.vo.log.JobLogPageReqVO;
 import com.ruoyi.infra.job.model.entity.JobLogDO;
 import com.ruoyi.infra.job.mapper.JobLogMapper;
@@ -72,20 +73,8 @@ public class JobLogServiceImpl implements JobLogService {
      * @since 1.0.0
      */
     @Override
-    @SuppressWarnings("DuplicatedCode")
     public Integer cleanJobLog(Integer exceedDay, Integer deleteLimit) {
-        int count = 0;
-        LocalDateTime expireDate = LocalDateTime.now().minusDays(exceedDay);
-        // 循环删除，直到没有满足条件的数据
-        for (int i = 0; i < Short.MAX_VALUE; i++) {
-            int deleteCount = jobLogMapper.deleteByCreateTimeLt(expireDate, deleteLimit);
-            count += deleteCount;
-            // 达到删除预期条数，说明到底了
-            if (deleteCount < deleteLimit) {
-                break;
-            }
-        }
-        return count;
+        return LogCleanup.deleteExpired(exceedDay, deleteLimit, jobLogMapper::deleteByCreateTimeLt);
     }
 
     /**

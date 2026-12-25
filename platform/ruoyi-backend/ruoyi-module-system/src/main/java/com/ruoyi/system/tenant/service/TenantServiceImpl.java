@@ -1,34 +1,26 @@
 package com.ruoyi.system.tenant.service;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.lang.Assert;
-import cn.hutool.core.util.ObjectUtil;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.model.PageResult;
-import com.ruoyi.common.util.collection.CollectionUtils;
 import com.ruoyi.common.util.date.DateUtils;
 import com.ruoyi.common.util.object.BeanUtils;
 import com.ruoyi.framework.datapermission.core.annotation.DataPermission;
 import com.ruoyi.framework.tenant.config.TenantProperties;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import com.ruoyi.framework.tenant.core.util.TenantUtils;
-import com.ruoyi.system.permission.model.vo.menu.MenuListReqVO;
 import com.ruoyi.system.permission.model.vo.role.RoleSaveReqVO;
 import com.ruoyi.system.tenant.model.vo.TenantPageReqVO;
 import com.ruoyi.system.tenant.model.vo.TenantSaveReqVO;
 import com.ruoyi.system.tenant.convert.TenantConvert;
-import com.ruoyi.system.permission.model.entity.MenuDO;
-import com.ruoyi.system.permission.model.entity.RoleDO;
 import com.ruoyi.system.tenant.model.entity.TenantDO;
 import com.ruoyi.system.tenant.model.entity.TenantPackageDO;
 import com.ruoyi.system.tenant.mapper.TenantMapper;
 import com.ruoyi.system.permission.model.enums.RoleCodeEnum;
 import com.ruoyi.system.permission.model.enums.RoleTypeEnum;
-import com.ruoyi.system.permission.service.MenuService;
 import com.ruoyi.system.permission.service.PermissionService;
 import com.ruoyi.system.permission.service.RoleService;
 import com.ruoyi.system.tenant.service.handler.TenantInfoHandler;
-import com.ruoyi.system.tenant.service.handler.TenantMenuHandler;
 import com.ruoyi.system.user.service.AdminUserService;
 import com.baomidou.dynamic.datasource.annotation.DSTransactional;
 import jakarta.annotation.Resource;
@@ -36,17 +28,23 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
+import static com.ruoyi.common.util.collection.CollectionUtils.convertMap;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static java.util.Collections.singleton;
 
@@ -100,13 +98,6 @@ public class TenantServiceImpl implements TenantService {
      */
     @Resource
     private RoleService roleService;
-    /**
-     * 菜单服务接口。
-     *
-     * @since 1.0.0
-     */
-    @Resource
-    private MenuService menuService;
     /**
      * 权限服务接口。
      *
@@ -166,12 +157,12 @@ public class TenantServiceImpl implements TenantService {
     @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
     @DataPermission(enable = false)
     public Long createTenant(TenantSaveReqVO createReqVO) {
+        // 先锁定目标套餐，避免初始化管理员时读取旧菜单。
+        TenantPackageDO tenantPackage = tenantPackageService.validTenantPackage(createReqVO.getPackageId());
         // 校验租户名称是否重复
         validTenantNameDuplicate(createReqVO.getName(), null);
         // 校验租户域名是否重复
         validTenantWebsiteDuplicate(createReqVO.getWebsites(), null);
-        // 校验套餐被禁用
-        TenantPackageDO tenantPackage = tenantPackageService.validTenantPackage(createReqVO.getPackageId());
 
         // 创建租户
         TenantDO tenant = BeanUtils.toBean(createReqVO, TenantDO.class);
@@ -231,40 +222,34 @@ public class TenantServiceImpl implements TenantService {
     @Override
     @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
     public void updateTenant(TenantSaveReqVO updateReqVO) {
-        TenantDO tenant = validateUpdateTenant(updateReqVO.getId());
+        // 套餐同步和切换套餐都按套餐、租户、角色的顺序锁定，按最新绑定计算差异。
+        TenantPackageDO tenantPackage = tenantPackageService.validTenantPackage(updateReqVO.getPackageId());
+        TenantDO tenant = requireEditableTenant(
+                tenantMapper.selectOneForUpdate(TenantDO::getTenantId, updateReqVO.getId()));
         // 校验租户名称是否重复
         validTenantNameDuplicate(updateReqVO.getName(), updateReqVO.getId());
         // 校验租户域名是否重复
         validTenantWebsiteDuplicate(updateReqVO.getWebsites(), updateReqVO.getId());
-        // 校验套餐被禁用
-        TenantPackageDO tenantPackage = tenantPackageService.validTenantPackage(updateReqVO.getPackageId());
 
         // 更新租户
         TenantDO updateObj = BeanUtils.toBean(updateReqVO, TenantDO.class);
         tenantMapper.updateById(updateObj);
         // 如果套餐发生变化，则修改其角色的权限
-        if (ObjectUtil.notEqual(tenant.getPackageId(), updateReqVO.getPackageId())) {
+        if (!Objects.equals(tenant.getPackageId(), updateReqVO.getPackageId())) {
             updateTenantRoleMenu(tenant.getTenantId(), tenantPackage.getMenuIds());
         }
     }
 
     /**
-     * 检查租户名称是否重复。
+     * 新建时名称必须未被占用，编辑时允许沿用自己的名称。
      *
-     * @param name 名称
-     * @param id 编号
+     * @param name 待保存的租户名称
+     * @param id 编辑中的租户编号，新建时为 null
      * @since 1.0.0
      */
     private void validTenantNameDuplicate(String name, Long id) {
         TenantDO tenant = tenantMapper.selectByName(name);
-        if (tenant == null) {
-            return;
-        }
-        // 如果 id 为空，说明不用比较是否为相同名字的租户
-        if (id == null) {
-            throw exception(TENANT_NAME_DUPLICATE, name);
-        }
-        if (!tenant.getTenantId().equals(id)) {
+        if (tenant != null && !tenant.getTenantId().equals(id)) {
             throw exception(TENANT_NAME_DUPLICATE, name);
         }
     }
@@ -280,15 +265,12 @@ public class TenantServiceImpl implements TenantService {
         if (CollUtil.isEmpty(websites)) {
             return;
         }
-        websites.forEach(website -> {
-            List<TenantDO> tenants = tenantMapper.selectListByWebsite(website);
-            if (excludeId != null) {
-                tenants.removeIf(tenant -> tenant.getTenantId().equals(excludeId));
-            }
-            if (CollUtil.isNotEmpty(tenants)) {
+        for (String website : new LinkedHashSet<>(websites)) {
+            if (tenantMapper.selectListByWebsite(website).stream()
+                    .anyMatch(tenant -> !tenant.getTenantId().equals(excludeId))) {
                 throw exception(TENANT_WEBSITE_DUPLICATE, website);
             }
-        });
+        }
     }
 
     /**
@@ -299,25 +281,7 @@ public class TenantServiceImpl implements TenantService {
     @Override
     @DSTransactional
     public void updateTenantRoleMenu(Long tenantId, Set<Long> menuIds) {
-        TenantUtils.execute(tenantId, () -> {
-            // 获得所有角色
-            List<RoleDO> roles = roleService.getRoleList();
-            roles.forEach(role -> Assert.isTrue(tenantId.equals(role.getTenantId()), "角色({}/{}) 租户不匹配",
-                    role.getRoleId(), role.getTenantId(), tenantId)); // 兜底校验
-            // 套餐只调整标准菜单，所有角色均保留自己原有且仍有效的自建导航授权。
-            Set<Long> allowed = new HashSet<>(menuIds);
-            allowed.addAll(CollectionUtils.convertSet(menuService.getMenuListByTenant(new MenuListReqVO()),
-                    MenuDO::getMenuId, MenuDO::isTenantNavigation));
-            for (RoleDO role : roles) {
-                Set<Long> grants = new HashSet<>(permissionService.getRoleMenuListByRoleId(role.getRoleId()));
-                grants.retainAll(allowed);
-                if (Objects.equals(role.getCode(), RoleCodeEnum.TENANT_ADMIN.getCode())) {
-                    grants.addAll(menuIds);
-                }
-                permissionService.assignRoleMenu(role.getRoleId(), grants);
-                log.info("[updateTenantRoleMenu][角色({}/{}) 的权限修改为({})]", role.getRoleId(), tenantId, grants);
-            }
-        });
+        TenantUtils.execute(tenantId, () -> permissionService.syncTenantRoleMenus(menuIds));
     }
 
     /**
@@ -326,8 +290,9 @@ public class TenantServiceImpl implements TenantService {
      * @since 1.0.0
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteTenant(Long id) {
-        validateUpdateTenant(id);
+        requireEditableTenant(tenantMapper.selectOneForUpdate(TenantDO::getTenantId, id));
         tenantMapper.deleteById(id);
     }
 
@@ -337,26 +302,32 @@ public class TenantServiceImpl implements TenantService {
      * @since 1.0.0
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteTenantList(List<Long> ids) {
-        ids.forEach(this::validateUpdateTenant);
-
-        // 2. 批量删除
-        tenantMapper.deleteByIds(ids);
+        if (CollUtil.isEmpty(ids)) {
+            return;
+        }
+        // 一次锁定整批记录。按请求顺序校验，保持缺失编号与系统租户同时出现时的报错顺序。
+        Set<Long> uniqueIds = new LinkedHashSet<>(ids);
+        Map<Long, TenantDO> tenants = convertMap(
+                tenantMapper.selectListForUpdate(TenantDO::getTenantId, uniqueIds), TenantDO::getTenantId);
+        for (Long id : uniqueIds) {
+            requireEditableTenant(tenants.get(id));
+        }
+        tenantMapper.deleteByIds(uniqueIds);
     }
 
     /**
-     * 校验更新租户。
+     * 修改和删除都只允许操作存在的非系统租户。
      *
-     * @param id 编号
-     * @return 租户持久化对象
+     * @param tenant 查询得到的租户
+     * @return 可编辑的租户
      * @since 1.0.0
      */
-    private TenantDO validateUpdateTenant(Long id) {
-        TenantDO tenant = tenantMapper.selectById(id);
+    private TenantDO requireEditableTenant(TenantDO tenant) {
         if (tenant == null) {
             throw exception(TENANT_NOT_EXISTS);
         }
-        // 内置租户，不允许删除
         if (isSystemTenant(tenant)) {
             throw exception(TENANT_CAN_NOT_UPDATE_SYSTEM);
         }
@@ -420,6 +391,16 @@ public class TenantServiceImpl implements TenantService {
      * @since 1.0.0
      */
     @Override
+    public boolean hasTenantWithAnyPackage(Collection<Long> packageIds) {
+        return tenantMapper.existsByPackageIds(packageIds);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
+    @Override
     public List<TenantDO> getTenantListByPackageId(Long packageId) {
         return tenantMapper.selectListByPackageId(packageId);
     }
@@ -446,12 +427,7 @@ public class TenantServiceImpl implements TenantService {
         if (isTenantDisable()) {
             return;
         }
-        // 创建、注册和导入在各自写事务内共用此入口，按租户串行检查账号额度。
-        TenantDO tenant = tenantMapper.selectOneForUpdate(TenantDO::getTenantId, TenantContextHolder.getRequiredTenantId());
-        if (tenant == null) {
-            throw exception(TENANT_NOT_EXISTS);
-        }
-        handler.handle(tenant);
+        handler.handle(lockCurrentTenant());
     }
 
     /**
@@ -460,21 +436,38 @@ public class TenantServiceImpl implements TenantService {
      * @since 1.0.0
      */
     @Override
-    public void handleTenantMenu(TenantMenuHandler handler) {
-        // 如果禁用，则不执行逻辑
+    @Transactional(propagation = Propagation.MANDATORY)
+    public TenantDO lockCurrentTenant() {
+        TenantDO tenant = tenantMapper.selectOneForUpdate(TenantDO::getTenantId, TenantContextHolder.getRequiredTenantId());
+        if (tenant == null) {
+            throw exception(TENANT_NOT_EXISTS);
+        }
+        return tenant;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
+    @Override
+    public Optional<Set<Long>> getCurrentPackageMenuIds() {
         if (isTenantDisable()) {
-            return;
+            return Optional.empty();
         }
-        // 获得租户，然后获得菜单
         TenantDO tenant = getTenant(TenantContextHolder.getRequiredTenantId());
-        Set<Long> menuIds;
-        if (isSystemTenant(tenant)) { // 系统租户，菜单是全量的
-            menuIds = CollectionUtils.convertSet(menuService.getMenuList(), MenuDO::getMenuId);
-        } else {
-            menuIds = tenantPackageService.getTenantPackage(tenant.getPackageId()).getMenuIds();
+        if (tenant == null) {
+            throw exception(TENANT_NOT_EXISTS);
         }
-        // 执行处理器
-        handler.handle(menuIds);
+        if (isSystemTenant(tenant)) {
+            return Optional.empty();
+        }
+        TenantPackageDO tenantPackage = tenantPackageService.getTenantPackage(tenant.getPackageId());
+        if (tenantPackage == null || tenantPackage.getMenuIds() == null) {
+            throw exception(TENANT_PACKAGE_NOT_EXISTS);
+        }
+        // MyBatis 在同一事务内可能复用套餐对象，调用者筛选菜单不能改写后续鉴权的依据。
+        return Optional.of(Collections.unmodifiableSet(new HashSet<>(tenantPackage.getMenuIds())));
     }
 
     /**
@@ -489,13 +482,29 @@ public class TenantServiceImpl implements TenantService {
     }
 
     /**
-     * 判断是否为租户停用。
+     * 判断应用是否关闭多租户功能，与单个租户的启停状态无关。
      *
-     * @return 符合“租户停用”条件时为 true，否则为 false
+     * @return 未装配租户配置或显式关闭时返回 true
      * @since 1.0.0
      */
     private boolean isTenantDisable() {
         return tenantProperties == null || Boolean.FALSE.equals(tenantProperties.getEnable());
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
+    @Override
+    @DSTransactional
+    public List<Long> lockTenantIdsByPackageId(Long packageId) {
+        // 套餐列没有索引。先查候选编号，再按主键加锁，跳过等待期间已切换套餐的租户。
+        List<Long> ids = tenantMapper.selectIdsByPackageId(packageId);
+        return tenantMapper.selectListForUpdate(TenantDO::getTenantId, ids).stream()
+                .filter(tenant -> Objects.equals(packageId, tenant.getPackageId()))
+                .map(TenantDO::getTenantId)
+                .collect(Collectors.toList());
     }
 
 }

@@ -1,16 +1,13 @@
 package com.ruoyi.system.tenant.service;
 
-import com.ruoyi.system.permission.mapper.MenuMapper;
-import static com.ruoyi.system.common.constants.ErrorCodeConstants.MENU_NOT_EXISTS;
-import java.util.Set;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.object.BeanUtils;
+import com.ruoyi.system.permission.mapper.MenuMapper;
 import com.ruoyi.system.tenant.model.vo.packages.TenantPackagePageReqVO;
 import com.ruoyi.system.tenant.model.vo.packages.TenantPackageSaveReqVO;
-import com.ruoyi.system.tenant.model.entity.TenantDO;
 import com.ruoyi.system.tenant.model.entity.TenantPackageDO;
 import com.ruoyi.system.tenant.mapper.TenantPackageMapper;
 import com.baomidou.dynamic.datasource.annotation.DSTransactional;
@@ -21,8 +18,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
+import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 
 /**
@@ -68,7 +68,6 @@ public class TenantPackageServiceImpl implements TenantPackageService {
     @Override
     public Long createTenantPackage(TenantPackageSaveReqVO createReqVO) {
         validatePlatformMenus(createReqVO.getMenuIds());
-        // 校验套餐名是否重复
         validateTenantPackageNameUnique(null, createReqVO.getName());
         TenantPackageDO tenantPackage = BeanUtils.toBean(createReqVO, TenantPackageDO.class);
         tenantPackageMapper.insert(tenantPackage.setTenantPackageId(null));
@@ -83,16 +82,16 @@ public class TenantPackageServiceImpl implements TenantPackageService {
     @Override
     @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
     public void updateTenantPackage(TenantPackageSaveReqVO updateReqVO) {
-        TenantPackageDO tenantPackage = validateTenantPackageExists(updateReqVO.getId());
-        // 校验套餐名是否重复
+        // 等待上次保存提交，再比较菜单集合，避免恢复原套餐时漏掉授权同步。
+        TenantPackageDO tenantPackage = lockPackage(updateReqVO.getId());
         validateTenantPackageNameUnique(updateReqVO.getId(), updateReqVO.getName());
         validatePlatformMenus(updateReqVO.getMenuIds());
         TenantPackageDO updateObj = BeanUtils.toBean(updateReqVO, TenantPackageDO.class);
         tenantPackageMapper.updateById(updateObj);
-        // 如果菜单发生变化，则修改每个租户的菜单
-        if (!CollUtil.isEqualList(tenantPackage.getMenuIds(), updateReqVO.getMenuIds())) {
-            List<TenantDO> tenants = tenantService.getTenantListByPackageId(tenantPackage.getTenantPackageId());
-            tenants.forEach(tenant -> tenantService.updateTenantRoleMenu(tenant.getTenantId(), updateReqVO.getMenuIds()));
+        if (!Objects.equals(tenantPackage.getMenuIds(), updateReqVO.getMenuIds())) {
+            for (Long tenantId : tenantService.lockTenantIdsByPackageId(tenantPackage.getTenantPackageId())) {
+                tenantService.updateTenantRoleMenu(tenantId, updateReqVO.getMenuIds());
+            }
         }
     }
 
@@ -102,10 +101,12 @@ public class TenantPackageServiceImpl implements TenantPackageService {
      * @since 1.0.0
      */
     @Override
+    @DSTransactional
     public void deleteTenantPackage(Long id) {
-        validateTenantPackageExists(id);
-        // 校验正在使用
-        validateTenantUsed(id);
+        lockPackage(id);
+        if (tenantService.getTenantCountByPackageId(id) > 0) {
+            throw exception(TENANT_PACKAGE_USED);
+        }
         tenantPackageMapper.deleteById(id);
     }
 
@@ -115,43 +116,33 @@ public class TenantPackageServiceImpl implements TenantPackageService {
      * @since 1.0.0
      */
     @Override
+    @DSTransactional
     public void deleteTenantPackageList(List<Long> ids) {
-        // 1. 校验是否有租户正在使用该套餐
-        for (Long id : ids) {
-            if (tenantService.getTenantCountByPackageId(id) > 0) {
-                throw exception(TENANT_PACKAGE_USED);
-            }
+        List<TenantPackageDO> packages = tenantPackageMapper.selectListForUpdate(TenantPackageDO::getTenantPackageId, ids);
+        if (packages.isEmpty()) {
+            return;
         }
-
-        // 2. 批量删除
-        tenantPackageMapper.deleteByIds(ids);
+        // 只删除实际锁住且检查过的套餐，避免请求中的缺失编号在等待期间被新建。
+        Set<Long> lockedIds = convertSet(packages, TenantPackageDO::getTenantPackageId);
+        if (tenantService.hasTenantWithAnyPackage(lockedIds)) {
+            throw exception(TENANT_PACKAGE_USED);
+        }
+        tenantPackageMapper.deleteByIds(lockedIds);
     }
 
     /**
-     * 校验租户套餐是否存在。
+     * 锁定套餐，使套餐修改、删除和租户绑定读取相同的当前版本。
      *
-     * @param id 编号
-     * @return 租户套餐持久化对象
+     * @param id 套餐编号
+     * @return 当前事务锁定的套餐
      * @since 1.0.0
      */
-    private TenantPackageDO validateTenantPackageExists(Long id) {
-        TenantPackageDO tenantPackage = tenantPackageMapper.selectById(id);
+    private TenantPackageDO lockPackage(Long id) {
+        TenantPackageDO tenantPackage = tenantPackageMapper.selectOneForUpdate(TenantPackageDO::getTenantPackageId, id);
         if (tenantPackage == null) {
             throw exception(TENANT_PACKAGE_NOT_EXISTS);
         }
         return tenantPackage;
-    }
-
-    /**
-     * 校验租户是否仍被使用。
-     *
-     * @param id 编号
-     * @since 1.0.0
-     */
-    private void validateTenantUsed(Long id) {
-        if (tenantService.getTenantCountByPackageId(id) > 0) {
-            throw exception(TENANT_PACKAGE_USED);
-        }
     }
 
     /**
@@ -180,11 +171,9 @@ public class TenantPackageServiceImpl implements TenantPackageService {
      * @since 1.0.0
      */
     @Override
+    @DSTransactional
     public TenantPackageDO validTenantPackage(Long id) {
-        TenantPackageDO tenantPackage = tenantPackageMapper.selectById(id);
-        if (tenantPackage == null) {
-            throw exception(TENANT_PACKAGE_NOT_EXISTS);
-        }
+        TenantPackageDO tenantPackage = lockPackage(id);
         if (tenantPackage.getStatus().equals(CommonStatusEnum.DISABLE.getStatus())) {
             throw exception(TENANT_PACKAGE_DISABLE, tenantPackage.getName());
         }
@@ -205,8 +194,8 @@ public class TenantPackageServiceImpl implements TenantPackageService {
     /**
      * 校验租户套餐名称是否唯一。
      *
-     * @param id 编号
-     * @param name 名称
+     * @param id 编辑中的套餐编号，新增时为 null
+     * @param name 待保存的套餐名称
      * @since 1.0.0
      */
     @VisibleForTesting
@@ -215,14 +204,7 @@ public class TenantPackageServiceImpl implements TenantPackageService {
             return;
         }
         TenantPackageDO tenantPackage = tenantPackageMapper.selectByName(name);
-        if (tenantPackage == null) {
-            return;
-        }
-        // 如果 id 为空，说明不用比较是否为相同 id 的用户
-        if (id == null) {
-            throw exception(TENANT_PACKAGE_NAME_DUPLICATE);
-        }
-        if (!tenantPackage.getTenantPackageId().equals(id)) {
+        if (tenantPackage != null && !Objects.equals(tenantPackage.getTenantPackageId(), id)) {
             throw exception(TENANT_PACKAGE_NAME_DUPLICATE);
         }
     }

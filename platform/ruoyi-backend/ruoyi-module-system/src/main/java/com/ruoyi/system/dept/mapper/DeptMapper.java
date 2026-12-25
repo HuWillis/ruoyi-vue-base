@@ -66,6 +66,16 @@ public interface DeptMapper extends BaseMapperX<DeptDO> {
     }
 
     /**
+     * 仅读取校验部门层级所需的两个编号，避免在写事务中逐级查询部门详情。
+     *
+     * @return 当前租户范围内未删除的部门与上级编号，没有记录时返回空列表
+     * @since 1.0.0
+     */
+    default List<DeptDO> selectHierarchy() {
+        return selectList(new LambdaQueryWrapperX<DeptDO>().select(DeptDO::getDeptId, DeptDO::getParentId));
+    }
+
+    /**
      * 按负责人用户编号查询记录列表。
      *
      * @param id 部门编号
@@ -74,6 +84,17 @@ public interface DeptMapper extends BaseMapperX<DeptDO> {
      */
     default List<DeptDO> selectListByLeaderUserId(Long id) {
         return selectList(DeptDO::getLeaderUserId, id);
+    }
+
+    /**
+     * 批量删除前检查任一节点是否仍有下级。
+     *
+     * @param ids 待删除编号
+     * @return 存在下级时返回 true
+     * @since 1.0.0
+     */
+    default boolean existsByParentIds(Collection<Long> ids) {
+        return !ids.isEmpty() && exists(new LambdaQueryWrapperX<DeptDO>().in(DeptDO::getParentId, ids));
     }
 
 }

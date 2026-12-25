@@ -13,11 +13,13 @@ import com.ruoyi.system.dept.model.vo.DeptSaveReqVO;
 import com.ruoyi.system.dept.model.entity.DeptDO;
 import com.ruoyi.system.dept.mapper.DeptMapper;
 import com.ruoyi.system.permission.service.PermissionService;
+import com.ruoyi.system.tenant.service.TenantService;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import jakarta.annotation.Resource;
 import java.util.Arrays;
@@ -39,6 +41,7 @@ import static org.mockito.Mockito.*;
  * @author HuWillis
  * @since 1.0.0
  */
+@MockitoBean(types = TenantService.class)
 @Import(DeptServiceImpl.class)
 public class DeptServiceImplTest extends BaseDbUnitTest {
 
@@ -54,7 +57,7 @@ public class DeptServiceImplTest extends BaseDbUnitTest {
      *
      * @since 1.0.0
      */
-    @Resource
+    @MockitoSpyBean
     private DeptMapper deptMapper;
 
     /**
@@ -326,6 +329,19 @@ public class DeptServiceImplTest extends BaseDbUnitTest {
         verify(permissionService, never()).getDeptDataPermission(anyLong());
     }
 
+    /** 校验深层父链时只按主键读取一次可见上级，不能在持有租户锁期间逐级查库。 */
+    @Test
+    void validateDeepParentChainWithoutRepeatedLookups() {
+        for (long id = 1; id <= 64; id++) {
+            deptMapper.insert(new DeptDO().setDeptId(id).setParentId(id - 1).setName("部门" + id)
+                    .setSort(0).setStatus(CommonStatusEnum.ENABLE.getStatus()));
+        }
+
+        assertServiceException(() -> deptService.validateParentDept(1L, 64L), DEPT_PARENT_IS_CHILD);
+        verify(deptMapper).selectById(anyLong());
+        verify(deptMapper).selectHierarchy();
+    }
+
     /**
      * 验证 validateParentDept 在 parentError 场景下的处理行为。
      *
@@ -527,6 +543,25 @@ public class DeptServiceImplTest extends BaseDbUnitTest {
         List<Long> ids = singletonList(deptDO.getDeptId());
 
         assertServiceException(() -> deptService.validateDeptList(ids), DEPT_NOT_ENABLE, deptDO.getName());
+    }
+
+    /**
+     * 历史部门形成环路时不能反复查询父子节点或把起点放回子部门列表。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testDepartmentCycleIsBounded() {
+        DeptDO first = randomPojo(DeptDO.class, row -> row.setDeptId(71L).setParentId(72L));
+        DeptDO second = randomPojo(DeptDO.class, row -> row.setDeptId(72L).setParentId(71L));
+        deptMapper.insert(first);
+        deptMapper.insert(second);
+
+        List<DeptDO> children = deptService.getChildDeptList(71L);
+        assertEquals(1, children.size());
+        assertEquals(72L, children.get(0).getDeptId());
+        assertEquals(1, deptService.getParentDeptList(71L).size());
+        assertServiceException(() -> deptService.validateParentDept(73L, 71L), DEPT_PARENT_IS_CHILD);
     }
 
 }

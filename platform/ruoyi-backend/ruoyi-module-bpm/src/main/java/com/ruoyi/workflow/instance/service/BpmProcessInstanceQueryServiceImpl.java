@@ -1,6 +1,7 @@
 package com.ruoyi.workflow.instance.service;
 
 import com.ruoyi.workflow.task.service.BpmTaskQueryService;
+import com.ruoyi.workflow.task.service.BpmTaskTree;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
@@ -14,7 +15,6 @@ import com.ruoyi.common.util.date.DateUtils;
 import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.common.util.number.NumberUtils;
 import com.ruoyi.common.util.object.ObjectUtils;
-import com.ruoyi.common.util.object.PageUtils;
 import com.ruoyi.workflow.model.vo.simple.BpmSimpleModelNodeVO;
 import com.ruoyi.workflow.instance.model.vo.BpmProcessInstanceBpmnModelViewRespVO;
 import com.ruoyi.workflow.instance.model.vo.BpmProcessInstancePageReqVO;
@@ -516,7 +516,7 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
         HistoricProcessInstanceQuery processInstanceQuery = historyService.createHistoricProcessInstanceQuery()
                 .includeProcessVariables()
                 .processInstanceTenantId(FlowableUtils.getTenantId())
-                .orderByProcessInstanceStartTime().desc();
+                .orderByProcessInstanceStartTime().desc().orderByProcessInstanceId().desc();
         if (userId != null) { // 【我的流程】菜单时，需要传递该字段
             processInstanceQuery.startedBy(String.valueOf(userId));
         } else if (pageReqVO.getStartUserId() != null) { // 【管理流程】菜单时，才会传递该字段
@@ -549,14 +549,7 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
             formFieldsParams.forEach((key, value) -> buildFormFieldQuery(processInstanceQuery, key, value));
         }
 
-        // 2.1 查询数量
-        long processInstanceCount = processInstanceQuery.count();
-        if (processInstanceCount == 0) {
-            return PageResult.empty(processInstanceCount);
-        }
-        List<HistoricProcessInstance> processInstanceList = processInstanceQuery.listPage(PageUtils.getStart(pageReqVO),
-                pageReqVO.getPageSize());
-        return new PageResult<>(processInstanceList, processInstanceCount);
+        return FlowableUtils.queryPage(processInstanceQuery, pageReqVO);
     }
 
     /**
@@ -900,6 +893,7 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
 
         // 按照 activityId 分组，构建 ApprovalNodeInfo 节点
         Map<String, HistoricTaskInstance> taskMap = convertMap(tasks, HistoricTaskInstance::getId);
+        BpmTaskTree<HistoricTaskInstance> taskTree = new BpmTaskTree<>(tasks);
         return convertList(runningTaskMap.entrySet(), entry -> {
             String activityId = entry.getKey();
             List<HistoricActivityInstance> taskActivities = entry.getValue();
@@ -934,7 +928,7 @@ public class BpmProcessInstanceQueryServiceImpl implements BpmProcessInstanceQue
                 activityNode.getTasks().add(taskInfo);
                 // 加签子任务，需要过滤掉已经完成的加签子任务
                 List<HistoricTaskInstance> childrenTasks = filterList(
-                        taskQueryService.getAllChildrenTaskListByParentTaskId(activity.getTaskId(), tasks),
+                        taskTree.descendantsOf(activity.getTaskId()),
                         childTask -> childTask.getEndTime() == null);
                 if (CollUtil.isNotEmpty(childrenTasks)) {
                     activityNode.getTasks().addAll(

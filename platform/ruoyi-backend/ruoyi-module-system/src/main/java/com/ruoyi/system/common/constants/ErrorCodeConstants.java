@@ -80,7 +80,7 @@ public interface ErrorCodeConstants {
      *
      * @since 1.0.0
      */
-    ErrorCode MENU_PARENT_ERROR = new ErrorCode(1_002_001_002, "不能设置自己为父菜单");
+    ErrorCode MENU_PARENT_ERROR = new ErrorCode(1_002_001_002, "上级菜单不能选择自身或下级菜单");
     /**
      * 错误码，表示菜单不存在。
      *

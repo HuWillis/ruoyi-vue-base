@@ -29,13 +29,17 @@ import org.flowable.engine.HistoryService;
 import org.flowable.engine.ManagementService;
 import org.flowable.engine.TaskService;
 import org.flowable.engine.history.HistoricActivityInstance;
+import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.task.Attachment;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.TaskInfo;
 import org.flowable.task.api.TaskQuery;
 import org.flowable.task.api.history.HistoricTaskInstance;
 import org.flowable.task.api.history.HistoricTaskInstanceQuery;
+import org.flowable.task.service.history.NativeHistoricTaskInstanceQuery;
 import org.flowable.task.service.impl.persistence.entity.TaskEntity;
+import org.flowable.variable.api.history.HistoricVariableInstance;
+import org.flowable.variable.service.impl.types.IntegerType;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -124,7 +128,7 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
                 .taskVariableValueNotEquals(BpmnVariableConstants.TASK_VARIABLE_STATUS, BpmTaskStatusEnum.WAIT_REVISION.getStatus())
                 .includeProcessVariables()
                 .taskTenantId(FlowableUtils.getTenantId())
-                .orderByTaskCreateTime().desc(); // 创建时间倒序
+                .orderByTaskCreateTime().desc().orderByTaskId().desc();
         if (StrUtil.isNotBlank(pageVO.getName())) {
             taskQuery.taskNameLike("%" + pageVO.getName() + "%");
         }
@@ -139,12 +143,7 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
             taskQuery.taskCreatedAfter(new Date(DateUtils.of(pageVO.getCreateTime()[0]).getTime() - 1));
             taskQuery.taskCreatedBefore(new Date(DateUtils.of(pageVO.getCreateTime()[1]).getTime() + 1));
         }
-        long count = taskQuery.count();
-        if (count == 0) {
-            return PageResult.empty();
-        }
-        List<Task> tasks = taskQuery.listPage(PageUtils.getStart(pageVO), pageVO.getPageSize());
-        return new PageResult<>(tasks, count);
+        return FlowableUtils.queryPage(taskQuery, pageVO);
     }
 
     /**
@@ -154,20 +153,19 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
      */
     @Override
     public BpmTaskRespVO getTodoTask(Long userId, String taskId, String processInstanceId) {
-        // 1.1 获取指定的用户待办任务
-        Task todoTask = getMyTodoTask(userId, taskId, processInstanceId);
-        // 1.2 获取不到，则获取该流程实例下，第一个用户的待办任务
-        if (todoTask == null) {
-            todoTask = getMyFirstTodoTask(userId, processInstanceId);
+        if (StrUtil.isBlank(processInstanceId)) {
+            return null;
         }
+        // 指定任务和默认待办必须从同一租户、同一实例的运行任务中选择。
+        List<Task> tasks = taskService.createTaskQuery().taskTenantId(FlowableUtils.getTenantId())
+                .processInstanceId(processInstanceId).active().includeTaskLocalVariables()
+                .orderByTaskCreateTime().asc().orderByTaskId().asc().list();
+        Task todoTask = findTodoTask(tasks, userId, taskId);
         if (todoTask == null) {
             return null;
         }
+        List<Task> childrenTasks = getAllChildrenTaskListByParentTaskId(todoTask.getId(), tasks);
 
-        // 2. 查询该任务的子任务
-        List<Task> childrenTasks = getAllChildrenTaskListByParentTaskId(todoTask.getId(), CollUtil.newArrayList(todoTask));
-
-        // 3. 转换返回
         BpmnModel bpmnModel = bpmProcessDefinitionService.getProcessDefinitionBpmnModel(todoTask.getProcessDefinitionId());
         Map<Integer, BpmTaskRespVO.OperationButtonSetting> buttonsSetting = BpmnModelUtils.parseButtonsSetting(
                 bpmnModel, todoTask.getTaskDefinitionKey());
@@ -175,7 +173,7 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         Boolean reasonRequire = parseReasonRequire(bpmnModel, todoTask.getTaskDefinitionKey());
         Integer nodeType = parseNodeType(BpmnModelUtils.getFlowElementById(bpmnModel, todoTask.getTaskDefinitionKey()));
 
-        // 4. 任务表单
+        // 任务表单
         BpmFormDO taskForm = null;
         if (StrUtil.isNotBlank(todoTask.getFormKey())) {
             taskForm = formService.getForm(NumberUtils.parseLong(todoTask.getFormKey()));
@@ -187,65 +185,28 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
     }
 
     /**
-     * 获取用户指定 taskId 任务编号的“待办”（未审批、且可审核）的任务。
+     * 优先使用本人能处理的指定任务，否则返回最早的待办。退回修改中的任务不参与兜底。
      *
-     * @param userId 用户编号
-     * @param taskId 任务编号
-     * @param processInstanceId 流程编号
-     * @return 任务
+     * @param tasks 按创建时间和编号排序的运行任务
+     * @param userId 登录用户编号
+     * @param taskId 指定任务编号，可为空
+     * @return 当前用户的待办，没有时返回 null
      * @since 1.0.0
      */
-    private Task getMyTodoTask(Long userId, String taskId, String processInstanceId) {
-        if (StrUtil.isEmpty(taskId)) {
-            return null;
-        }
-        Task task = getTask(taskId);
-        if (task == null) {
-            return null;
-        }
-        // 校验任务属于该流程实例，避免使用其它流程实例的任务
-        if (ObjectUtil.notEqual(task.getProcessInstanceId(), processInstanceId)) {
-            return null;
-        }
-        if (!isAssignUserTask(userId, task) && !isAddSignUserTask(userId, task)) {
-            return null;
-        }
-        // 退回修改中的任务，审批人暂时不能处理，所以不是待办
-        if (isWaitRevisionTask(task)) {
-            return null;
-        }
-        return task;
-    }
-
-    /**
-     * 获取用户指定 processInstanceId 流程编号下的首个“待办”（未审批、且可审核）的任务。
-     *
-     * @param userId 用户编号
-     * @param processInstanceId 流程编号
-     * @return 任务
-     * @since 1.0.0
-     */
-    private Task getMyFirstTodoTask(Long userId, String processInstanceId) {
-        if (processInstanceId == null) {
-            return null;
-        }
-        // 1. 查询所有任务
-        List<Task> tasks = taskService.createTaskQuery().taskTenantId(FlowableUtils.getTenantId())
-                .active()
-                .processInstanceId(processInstanceId)
-                .includeTaskLocalVariables()
-                .includeProcessVariables()
-                .orderByTaskCreateTime().asc() // 按创建时间升序
-                .list();
-
-        // 2. 查询我的首个任务
-        return CollUtil.findOne(tasks, task -> {
-            if (isWaitRevisionTask(task)) { // 退回修改中的任务，不是待办
-                return false;
+    private Task findTodoTask(List<Task> tasks, Long userId, String taskId) {
+        Task first = null;
+        for (Task task : tasks) {
+            if (isWaitRevisionTask(task) || !(isAssignUserTask(userId, task) || isAddSignUserTask(userId, task))) {
+                continue;
             }
-            return isAssignUserTask(userId, task) // 当前用户为审批人
-                    || isAddSignUserTask(userId, task); // 当前用户为加签人（为了减签）
-        });
+            if (StrUtil.isBlank(taskId) || taskId.equals(task.getId())) {
+                return task;
+            }
+            if (first == null) {
+                first = task;
+            }
+        }
+        return first;
     }
 
     /**
@@ -279,12 +240,7 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
         TaskQuery taskQuery = buildRevisionTaskQuery(userId)
                 .orderByTaskCreateTime().desc() // 创建时间倒序
                 .orderByTaskId().desc(); // 创建时间相同时，按编号排序，保证分页稳定
-        long count = taskQuery.count();
-        if (count == 0) {
-            return PageResult.empty();
-        }
-        List<Task> tasks = taskQuery.listPage(PageUtils.getStart(pageVO), pageVO.getPageSize());
-        return new PageResult<>(tasks, count);
+        return FlowableUtils.queryPage(taskQuery, pageVO);
     }
 
     /**
@@ -313,56 +269,70 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
      */
     @Override
     public PageResult<HistoricTaskInstance> getTaskDonePage(Long userId, BpmTaskPageReqVO pageVO) {
-        HistoricTaskInstanceQuery query = buildDoneQuery(userId, pageVO);
-        long total = query.count();
-        if (total == 0) {
-            return PageResult.empty();
-        }
-        // Flowable 的任务查询仅支持按定义键等值匹配。先扣除同条件下的发起节点，再定位有效页。
-        long excluded = buildDoneQuery(userId, pageVO).taskDefinitionKey(START_USER_NODE_ID).count();
-        long visible = Math.max(0L, total - excluded);
+        // Flowable 的历史任务 API 没有排除指定节点的条件。先在数据库排除发起节点，再按可见任务分页。
+        NativeHistoricTaskInstanceQuery query = historyService.createNativeHistoricTaskInstanceQuery();
+        String filter = doneTaskFilter(query, userId, pageVO);
+        long total = query.sql("SELECT COUNT(*)" + filter).count();
         int offset = PageUtils.getStart(pageVO);
-        if (offset >= visible) {
-            return PageResult.empty(visible);
+        if (offset >= total) {
+            return PageResult.empty(total);
         }
-        int size = pageVO.getPageSize();
-        if (excluded == 0) {
-            return new PageResult<>(query.includeTaskLocalVariables().listPage(offset, size), visible);
+
+        // 一个任务有多个局部变量。先按任务编号取一页，避免变量联表后把同一个任务拆到两页。
+        List<HistoricTaskInstance> page = query.sql("SELECT T.ID_" + filter + " ORDER BY T.END_TIME_ DESC, T.ID_ DESC")
+                .listPage(offset, pageVO.getPageSize());
+        if (page.isEmpty()) {
+            return PageResult.empty(total);
         }
-        List<HistoricTaskInstance> result = new ArrayList<>(size);
-        int skipped = 0;
-        int cursor = 0;
-        while (cursor < total && result.size() < size) {
-            List<HistoricTaskInstance> batch = query.listPage(cursor, 200);
-            if (batch.isEmpty()) {
-                break;
-            }
-            cursor += batch.size();
-            for (HistoricTaskInstance task : batch) {
-                if (START_USER_NODE_ID.equals(task.getTaskDefinitionKey()) || skipped++ < offset) {
-                    continue;
-                }
-                result.add(task);
-                if (result.size() == size) {
-                    break;
-                }
-            }
-        }
-        // 跳过的历史任务无需装载变量。按原顺序返回这一页，并保留租户和经办人条件。
-        if (!result.isEmpty()) {
-            result = buildDoneQuery(userId, pageVO).taskIds(convertList(result, HistoricTaskInstance::getId))
-                    .includeTaskLocalVariables().list();
-        }
-        return new PageResult<>(result, visible);
+        List<HistoricTaskInstance> tasks = historyService.createHistoricTaskInstanceQuery()
+                .taskTenantId(FlowableUtils.getTenantId()).taskAssignee(String.valueOf(userId)).finished()
+                .taskIds(convertList(page, HistoricTaskInstance::getId)).includeTaskLocalVariables()
+                .orderByHistoricTaskInstanceEndTime().desc().orderByTaskId().desc().list();
+        return new PageResult<>(tasks, total);
     }
 
-    /** 已办列表与发起节点计数共用同一组筛选条件。 */
-    private HistoricTaskInstanceQuery buildDoneQuery(Long userId, BpmTaskPageReqVO pageVO) {
-        HistoricTaskInstanceQuery query = buildHistoryQuery(pageVO).finished().taskAssignee(String.valueOf(userId));
-        if (pageVO.getStatus() != null) {
-            query.taskVariableValueEquals(BpmnVariableConstants.TASK_VARIABLE_STATUS, pageVO.getStatus());
+    /**
+     * 总数和页内编号共用筛选条件。表名由引擎解析，租户、办理人和所有用户输入都通过参数绑定。
+     *
+     * @param query 本次查询的参数载体
+     * @param userId 当前办理人编号
+     * @param page 已办筛选条件，创建时间包含两个端点
+     * @return 带表名和筛选条件的 SQL 片段，不包含排序或分页
+     * @since 1.0.0
+     */
+    private String doneTaskFilter(NativeHistoricTaskInstanceQuery query, Long userId, BpmTaskPageReqVO page) {
+        StringBuilder sql = new StringBuilder(" FROM ").append(managementService.getTableName(HistoricTaskInstance.class))
+                .append(" T WHERE T.TENANT_ID_ = #{tenant} AND T.ASSIGNEE_ = #{assignee} AND T.END_TIME_ IS NOT NULL")
+                .append(" AND (T.TASK_DEF_KEY_ IS NULL OR T.TASK_DEF_KEY_ <> #{startNode})");
+        query.parameter("tenant", FlowableUtils.getTenantId()).parameter("assignee", String.valueOf(userId))
+                .parameter("startNode", START_USER_NODE_ID);
+        if (StrUtil.isNotBlank(page.getName())) {
+            sql.append(" AND T.NAME_ LIKE #{taskName}");
+            query.parameter("taskName", "%" + page.getName() + "%");
         }
-        return query;
+        if (StrUtil.isNotBlank(page.getCategory())) {
+            sql.append(" AND T.CATEGORY_ = #{category}");
+            query.parameter("category", page.getCategory());
+        }
+        if (StrUtil.isNotBlank(page.getProcessDefinitionKey())) {
+            sql.append(" AND EXISTS (SELECT 1 FROM ").append(managementService.getTableName(ProcessDefinition.class))
+                    .append(" D WHERE D.ID_ = T.PROC_DEF_ID_ AND D.KEY_ = #{definitionKey})");
+            query.parameter("definitionKey", page.getProcessDefinitionKey());
+        }
+        if (ArrayUtil.isNotEmpty(page.getCreateTime())) {
+            sql.append(" AND T.START_TIME_ BETWEEN #{startTime} AND #{endTime}");
+            query.parameter("startTime", DateUtils.of(page.getCreateTime()[0]))
+                    .parameter("endTime", DateUtils.of(page.getCreateTime()[1]));
+        }
+        if (page.getStatus() != null) {
+            // 审批状态是任务局部整型变量，不能匹配同名流程变量。
+            sql.append(" AND EXISTS (SELECT 1 FROM ").append(managementService.getTableName(HistoricVariableInstance.class))
+                    .append(" V WHERE V.TASK_ID_ = T.ID_ AND V.NAME_ = #{statusName}")
+                    .append(" AND V.VAR_TYPE_ = #{statusType} AND V.LONG_ = #{status})");
+            query.parameter("statusName", BpmnVariableConstants.TASK_VARIABLE_STATUS)
+                    .parameter("statusType", IntegerType.TYPE_NAME).parameter("status", page.getStatus());
+        }
+        return sql.toString();
     }
 
     /**
@@ -373,14 +343,16 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
     @Override
     public PageResult<HistoricTaskInstance> getTaskPage(Long userId, BpmTaskPageReqVO pageVO) {
         HistoricTaskInstanceQuery query = buildHistoryQuery(pageVO).includeTaskLocalVariables();
-        long count = query.count();
-        if (count == 0) {
-            return PageResult.empty();
-        }
-        return new PageResult<>(query.listPage(PageUtils.getStart(pageVO), pageVO.getPageSize()), count);
+        return FlowableUtils.queryPage(query, pageVO);
     }
 
-    /** 管理页可查在途任务，已办页另加完成状态与办理人约束。 */
+    /**
+     * 管理页同时包含在途和已结束的任务，不限定办理人。
+     *
+     * @param pageVO 任务名称、分类、流程标识和创建时间范围
+     * @return 限定当前租户、按结束时间和任务编号倒序的历史查询
+     * @since 1.0.0
+     */
     private HistoricTaskInstanceQuery buildHistoryQuery(BpmTaskPageReqVO pageVO) {
         HistoricTaskInstanceQuery query = historyService.createHistoricTaskInstanceQuery()
                 .taskTenantId(FlowableUtils.getTenantId())
@@ -580,34 +552,7 @@ public class BpmTaskQueryServiceImpl implements BpmTaskQueryService {
      */
     @Override
     public <T extends TaskInfo> List<T> getAllChildrenTaskListByParentTaskId(String parentTaskId, List<T> tasks) {
-        if (CollUtil.isEmpty(tasks)) {
-            return Collections.emptyList();
-        }
-        Map<String, List<T>> parentTaskMap = convertMultiMap(
-                filterList(tasks, task -> StrUtil.isNotEmpty(task.getParentTaskId())), TaskInfo::getParentTaskId);
-        if (CollUtil.isEmpty(parentTaskMap)) {
-            return Collections.emptyList();
-        }
-
-        List<T> result = new ArrayList<>();
-        // 1. 递归获取子级
-        Stack<String> stack = new Stack<>();
-        stack.push(parentTaskId);
-        // 2. 递归遍历
-        for (int i = 0; i < Short.MAX_VALUE; i++) {
-            if (stack.isEmpty()) {
-                break;
-            }
-            // 2.1 获取子任务们
-            String taskId = stack.pop();
-            List<T> childTaskList = filterList(tasks, task -> StrUtil.equals(task.getParentTaskId(), taskId));
-            // 2.2 如果非空，则添加到 stack 进一步递归
-            if (CollUtil.isNotEmpty(childTaskList)) {
-                stack.addAll(convertList(childTaskList, TaskInfo::getId));
-                result.addAll(childTaskList);
-            }
-        }
-        return result;
+        return new BpmTaskTree<>(tasks).descendantsOf(parentTaskId);
     }
 
     /**

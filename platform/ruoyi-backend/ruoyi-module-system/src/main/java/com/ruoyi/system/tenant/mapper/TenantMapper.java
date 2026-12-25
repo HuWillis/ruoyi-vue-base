@@ -8,6 +8,7 @@ import com.ruoyi.system.tenant.model.vo.TenantPageReqVO;
 import com.ruoyi.system.tenant.model.entity.TenantDO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -90,6 +91,31 @@ public interface TenantMapper extends BaseMapperX<TenantDO> {
      */
     default List<TenantDO> selectListByStatus(Integer status) {
         return selectList(TenantDO::getStatus, status);
+    }
+
+    /**
+     * 批量同步授权只需候选租户编号，无需加载联系方式、域名等配置。
+     *
+     * @param packageId 套餐编号
+     * @return 正在使用套餐的租户编号
+     * @since 1.0.0
+     */
+    default List<Long> selectIdsByPackageId(Long packageId) {
+        return selectObjs(new LambdaQueryWrapperX<TenantDO>()
+                .select(TenantDO::getTenantId)
+                .eq(TenantDO::getPackageId, packageId));
+    }
+
+    /**
+     * 在租户表中一次检查整批套餐的引用，避免为每个套餐单独统计。
+     *
+     * @param packageIds 套餐编号，空集合不执行查询
+     * @return 任一套餐仍被租户引用时返回 true
+     * @since 1.0.0
+     */
+    default boolean existsByPackageIds(Collection<Long> packageIds) {
+        return packageIds != null && !packageIds.isEmpty()
+                && exists(new LambdaQueryWrapperX<TenantDO>().in(TenantDO::getPackageId, packageIds));
     }
 
 }

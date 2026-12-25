@@ -32,11 +32,13 @@ public interface JobLogService extends JobLogFrameworkService {
     PageResult<JobLogDO> getJobLogPage(JobLogPageReqVO pageReqVO);
 
     /**
-     * 清理 exceedDay 天前的任务日志。
+     * 分批清理过期任务日志，所有批次共用本轮开始时计算的截止时间。
      *
-     * @param exceedDay 超过多少天就进行清理
-     * @param deleteLimit 清理的间隔条数
-     * @return 本次清理的任务日志条数
+     * @param exceedDay 保留天数，0 表示清理本轮开始前的日志
+     * @param deleteLimit 每批最多删除的条数，必须大于 0
+     * @return 本轮实际删除的任务日志总数，无过期记录时为 0
+     * @throws IllegalArgumentException 保留天数为负数或每批条数不为正数
+     * @throws ArithmeticException 累计删除条数超出整数范围
      * @since 1.0.0
      */
     Integer cleanJobLog(Integer exceedDay, Integer deleteLimit);

@@ -225,11 +225,15 @@ public class BpmProcessDefinitionServiceImplTest extends BaseMockitoUnitTest {
         BpmProcessDefinitionPageReqVO pageVO = new BpmProcessDefinitionPageReqVO();
         when(repositoryService.createProcessDefinitionQuery()).thenReturn(processDefinitionQuery);
         when(processDefinitionQuery.processDefinitionTenantId(anyString())).thenReturn(processDefinitionQuery);
+        when(processDefinitionQuery.orderByProcessDefinitionVersion()).thenReturn(processDefinitionQuery);
+        when(processDefinitionQuery.desc()).thenReturn(processDefinitionQuery);
+        when(processDefinitionQuery.orderByProcessDefinitionId()).thenReturn(processDefinitionQuery);
         when(processDefinitionQuery.count()).thenReturn(0L);
 
         PageResult<ProcessDefinition> result = processDefinitionService.getProcessDefinitionPage(pageVO);
         assertEquals(0L, result.getTotal());
         assertTrue(result.getList().isEmpty());
+        verify(processDefinitionQuery, never()).listPage(anyInt(), anyInt());
     }
 
 }

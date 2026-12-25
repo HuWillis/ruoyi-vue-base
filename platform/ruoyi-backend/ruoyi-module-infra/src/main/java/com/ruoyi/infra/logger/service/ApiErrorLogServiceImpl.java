@@ -7,6 +7,7 @@ import com.ruoyi.common.util.object.BeanUtils;
 import com.ruoyi.common.util.string.StrUtils;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import com.ruoyi.framework.tenant.core.util.TenantUtils;
+import com.ruoyi.infra.common.LogCleanup;
 import com.ruoyi.infra.logger.model.vo.apierrorlog.ApiErrorLogPageReqVO;
 import com.ruoyi.infra.logger.model.entity.ApiErrorLogDO;
 import com.ruoyi.infra.logger.mapper.ApiErrorLogMapper;
@@ -113,20 +114,8 @@ public class ApiErrorLogServiceImpl implements ApiErrorLogService {
      * @since 1.0.0
      */
     @Override
-    @SuppressWarnings("DuplicatedCode")
     public Integer cleanErrorLog(Integer exceedDay, Integer deleteLimit) {
-        int count = 0;
-        LocalDateTime expireDate = LocalDateTime.now().minusDays(exceedDay);
-        // 循环删除，直到没有满足条件的数据
-        for (int i = 0; i < Short.MAX_VALUE; i++) {
-            int deleteCount = apiErrorLogMapper.deleteByCreateTimeLt(expireDate, deleteLimit);
-            count += deleteCount;
-            // 达到删除预期条数，说明到底了
-            if (deleteCount < deleteLimit) {
-                break;
-            }
-        }
-        return count;
+        return LogCleanup.deleteExpired(exceedDay, deleteLimit, apiErrorLogMapper::deleteByCreateTimeLt);
     }
 
 }

@@ -1573,7 +1573,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         Assert.notNull(cancelUser, "任务中没有所有者和审批人，数据错误");
 
         // 2.1 获得子任务列表，包括子任务的子任务
-        List<Task> childTaskList = getAllChildTaskList(task);
+        List<Task> tasks = taskQueryService.getRunningTaskListByProcessInstanceId(task.getProcessInstanceId(), null, null);
+        List<Task> childTaskList = new BpmTaskTree<>(tasks).descendantsOf(task.getId());
         childTaskList.add(task);
         // 2.2 更新子任务为已取消
         String cancelReason = StrUtil.format("任务被取消，原因：由于[{}]操作[减签]，", cancelUser.getNickname());
@@ -1712,7 +1713,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
             return false;
         }
         Task task = parentTask;
-        for (int i = 0; i < Short.MAX_VALUE && task != null; i++) {
+        Set<String> visited = new HashSet<>();
+        while (task != null && visited.add(task.getId())) {
             if (isSignTaskUser(userId, task)) {
                 return true;
             }
@@ -1756,35 +1758,6 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
     }
 
     /**
-     * 获取所有子任务列表。
-     *
-     * @param parentTask 父任务
-     * @return 所有子任务列表
-     * @since 1.0.0
-     */
-    private List<Task> getAllChildTaskList(Task parentTask) {
-        List<Task> result = new ArrayList<>();
-        // 1. 递归获取子级
-        Stack<Task> stack = new Stack<>();
-        stack.push(parentTask);
-        // 2. 递归遍历
-        for (int i = 0; i < Short.MAX_VALUE; i++) {
-            if (stack.isEmpty()) {
-                break;
-            }
-            // 2.1 获取子任务们
-            Task task = stack.pop();
-            List<Task> childTaskList = taskQueryService.getTaskListByParentTaskId(task.getId());
-            // 2.2 如果非空，则添加到 stack 进一步递归
-            if (CollUtil.isNotEmpty(childTaskList)) {
-                stack.addAll(childTaskList);
-                result.addAll(childTaskList);
-            }
-        }
-        return result;
-    }
-
-    /**
      * 获取任务根任务的父任务编号。
      *
      * @param task 任务
@@ -1795,7 +1768,8 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
         if (task == null || task.getParentTaskId() == null) {
             return null;
         }
-        for (int i = 0; i < Short.MAX_VALUE; i++) {
+        Set<String> visited = new HashSet<>();
+        while (visited.add(task.getId())) {
             Task parentTask = taskQueryService.getTask(task.getParentTaskId());
             if (parentTask == null) {
                 return null;
@@ -1805,7 +1779,7 @@ public class BpmTaskUpdateServiceImpl implements BpmTaskUpdateService {
             }
             task = parentTask;
         }
-        throw new IllegalArgumentException(String.format("Task(%s) 层级过深，无法获取父节点编号", task.getId()));
+        throw new IllegalArgumentException(String.format("Task(%s) 存在循环加签关系，无法获取根任务编号", task.getId()));
     }
 
     // ========== Event 事件相关方法 ==========

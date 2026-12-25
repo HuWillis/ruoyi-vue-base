@@ -15,7 +15,7 @@
           check-strictly
           default-expand-all
           placeholder="请选择上级部门"
-          value-key="deptId"
+          node-key="id"
         />
       </el-form-item>
       <el-form-item label="部门名称" prop="name">
@@ -52,18 +52,19 @@
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { validateForSubmit } from '@/utils/formRules'
+import { defaultProps, parentOptions, type ParentOption } from '@/utils/tree'
 import * as DeptApi from '@/api/system/dept'
 import * as UserApi from '@/api/system/user'
 import { CommonStatusEnum } from '@/utils/constants'
-import { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'SystemDeptForm' })
 
@@ -99,17 +100,11 @@ const formType = ref('')
  *
  * @since 1.0.0
  */
-const formData = ref({
-  id: undefined,
-  title: '',
-  parentId: undefined,
-  name: undefined,
-  sort: undefined,
-  leaderUserId: undefined,
-  phone: undefined,
-  email: undefined,
-  status: CommonStatusEnum.ENABLE
-})
+type DeptDraft = Omit<DeptApi.DeptSaveVO, 'sort'> & { id?: EntityId; sort?: number }
+
+/** 新建时排序留空，避免把尚未填写的值当作 0 提交。 */
+const emptyDraft = (): DeptDraft => ({ name: '', status: CommonStatusEnum.ENABLE })
+const formData = ref(emptyDraft())
 /**
  * 按字段配置的表单校验规则。
  *
@@ -128,13 +123,13 @@ const formRules = reactive<FormRules>({
  *
  * @since 1.0.0
  */
-const formRef = ref()
+const formRef = ref<FormInstance>()
 /**
- * 树形结构。
+ * 可见的上级部门。仅在当前用户可见顶层或还没有部门时提供顶级选项。
  *
  * @since 1.0.0
  */
-const deptTree = ref()
+const deptTree = ref<ParentOption[]>([])
 /**
  * 用户列表。
  *
@@ -143,62 +138,82 @@ const deptTree = ref()
 const userList = ref<UserApi.UserVO[]>([])
 
 /**
- * 打开当前面板并准备展示数据。
+ * 并行加载部门详情、负责人和可见上级。任一请求失败时关闭弹窗，避免保存残缺数据。
  *
- * @param type - 类型标识
- * @param id - 记录编号
+ * @param type - 新增或编辑模式
+ * @param id - 要编辑的部门编号，新增时省略
+ * @returns 数据就绪或已有加载请求时完成
+ * @throws 任一查询失败时透传请求异常
  * @since 1.0.0
  */
 const open = async (type: string, id?: EntityId) => {
+  if (formLoading.value) return
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await DeptApi.getDept(id)
-    } finally {
-      formLoading.value = false
+  formLoading.value = true
+  try {
+    const [dept, users, departments] = await Promise.all([
+      id != null ? DeptApi.getDept(id) : undefined,
+      UserApi.getSimpleUserList(),
+      DeptApi.getSimpleDeptList()
+    ])
+    if (id != null && !dept) {
+      dialogVisible.value = false
+      message.error('部门不存在或已不可见，请刷新列表')
+      return
     }
+    if (dept) {
+      const { id, name, parentId, sort, status, leaderUserId, phone, email } = dept
+      formData.value = { id, name, parentId, sort, status, leaderUserId, phone, email }
+    }
+    userList.value = users
+    const options = parentOptions(departments, id)
+    // 无部门或可访问顶层时才展示根选项。判断依据是权限过滤后的原始列表。
+    const showRoot =
+      departments.length === 0 || departments.some((item) => String(item.parentId) === '0')
+    deptTree.value = showRoot ? [{ id: 0, name: '顶级部门', children: options }] : options
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
+  } finally {
+    formLoading.value = false
   }
-  // 获得用户列表
-  userList.value = await UserApi.getSimpleUserList()
-  // 获得部门树
-  await getTree()
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+defineExpose({ open })
 
 /**
- * 向父组件发送状态变更和操作结果。
+ * 保存成功后通知父页面刷新列表。
  *
  * @since 1.0.0
  */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success'])
 /**
- * 校验并提交表单。
+ * 校验并保存。校验或保存失败时保留当前输入，允许修正后重试。
  *
+ * @returns 校验未通过时停止提交，保存成功时关闭面板并通知父页面
+ * @throws 编辑编号缺失、校验器异常或保存请求失败时向上抛出
  * @since 1.0.0
  */
 const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
+  if (!formRef.value || formLoading.value) return
+  // 校验本身也是异步操作，等待期间再次提交不能触发第二次保存。
   formLoading.value = true
   try {
-    const data = formData.value as unknown as DeptApi.DeptVO
+    if (!(await validateForSubmit(formRef.value)) || !dialogVisible.value) return
+    const { id, sort, ...fields } = formData.value
+    if (sort == null) return
+    const data = { ...fields, sort }
     if (formType.value === 'create') {
       await DeptApi.createDept(data)
       message.success(t('common.createSuccess'))
     } else {
-      await DeptApi.updateDept(data)
+      if (id == null) throw new Error('缺少待编辑的部门编号')
+      await DeptApi.updateDept({ ...data, id })
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false
@@ -211,35 +226,7 @@ const submitForm = async () => {
  * @since 1.0.0
  */
 const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    title: '',
-    parentId: undefined,
-    name: undefined,
-    sort: undefined,
-    leaderUserId: undefined,
-    phone: undefined,
-    email: undefined,
-    status: CommonStatusEnum.ENABLE
-  }
-  formRef.value?.resetFields()
-}
-
-/**
- * 获得部门树。
- *
- * @since 1.0.0
- */
-const getTree = async () => {
-  deptTree.value = []
-  const data = await DeptApi.getSimpleDeptList()
-  // 无数据（初始化）或能访问顶层部门时才显示"顶级部门"，后端已对受限用户过滤
-  if (data.length === 0 || data.some((d) => d.parentId === 0)) {
-    const dept: Tree = { id: 0, name: '顶级部门', children: [] }
-    dept.children = handleTree(data)
-    deptTree.value.push(dept)
-  } else {
-    deptTree.value = handleTree(data)
-  }
+  formData.value = emptyDraft()
+  formRef.value?.clearValidate()
 }
 </script>

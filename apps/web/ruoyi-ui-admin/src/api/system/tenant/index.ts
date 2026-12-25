@@ -231,14 +231,18 @@ export const deleteTenant = (id: EntityId) => {
 }
 
 /**
- * 批量删除租户。
+ * 整批校验后删除普通租户，重复编号只处理一次。
  *
- * @param ids - 编号集合
- * @returns 请求成功后返回符合条件的记录列表
+ * @param ids - 待删除的租户编号
+ * @returns 全部删除成功时返回 true
+ * @throws 租户不存在或包含系统租户时请求被拒绝，整批保留
  * @since 1.0.0
  */
 export const deleteTenantList = (ids: EntityId[]) => {
-  return request.delete({ url: '/system/tenant/delete-list', params: { ids: ids.join(',') } })
+  return request.delete<boolean>({
+    url: '/system/tenant/delete-list',
+    params: { ids: ids.join(',') }
+  })
 }
 
 /**

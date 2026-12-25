@@ -70,6 +70,14 @@ export interface DeptVO {
 }
 
 /**
+ * 部门保存字段。新增时由服务端分配编号，修改时另传原编号。
+ *
+ * @since 1.0.0
+ */
+export type DeptSaveVO = Pick<DeptVO, 'name' | 'status' | 'sort'> &
+  Partial<Pick<DeptVO, 'parentId' | 'leaderUserId' | 'phone' | 'email'>>
+
+/**
  * 查询部门（精简)列表。
  *
  * @returns 请求成功后返回符合条件的记录列表
@@ -105,33 +113,33 @@ export const getDeptPage = async (params: PageParam) => {
  * 查询部门详情。
  *
  * @param id - 目标记录编号
- * @returns 请求成功后返回部门详情
+ * @returns 请求成功后返回部门详情，记录不存在时返回 null
  * @since 1.0.0
  */
 export const getDept = (id: EntityId) => {
-  return request.get({ url: '/system/dept/get?id=' + id })
+  return request.get<DeptVO | null>({ url: '/system/dept/get?id=' + id })
 }
 
 /**
  * 新增部门。
  *
- * @param data - 提交给接口的数据
- * @returns 请求成功后返回接口响应数据
+ * @param data - 待保存的部门信息
+ * @returns 创建成功后返回新部门编号
  * @since 1.0.0
  */
-export const createDept = (data: DeptVO) => {
-  return request.post({ url: '/system/dept/create', data })
+export const createDept = (data: DeptSaveVO) => {
+  return request.post<EntityId>({ url: '/system/dept/create', data })
 }
 
 /**
  * 修改部门。
  *
- * @param data - 提交给接口的数据
- * @returns 请求成功后返回操作结果
+ * @param data - 原部门编号及修改后的信息
+ * @returns 保存成功时返回 true
  * @since 1.0.0
  */
-export const updateDept = (data: DeptVO) => {
-  return request.put({ url: '/system/dept/update', data })
+export const updateDept = (data: DeptSaveVO & { id: EntityId }) => {
+  return request.put<boolean>({ url: '/system/dept/update', data })
 }
 
 /**

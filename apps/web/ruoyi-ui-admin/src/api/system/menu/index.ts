@@ -106,13 +106,22 @@ export interface MenuVO {
 }
 
 /**
- * 查询菜单（精简）列表。
+ * 菜单保存字段。新增时由服务端分配编号，修改时另传原编号。
+ *
+ * @since 1.0.0
+ */
+export type MenuSaveVO = Omit<MenuVO, 'id' | 'tenantNavigation' | 'createTime'>
+
+/**
+ * 查询当前租户的精简菜单，排除停用菜单及其下级。
  *
  * @returns 请求成功后返回符合条件的记录列表
  * @since 1.0.0
  */
 export const getSimpleMenusList = () => {
-  return request.get({ url: '/system/menu/simple-list' })
+  return request.get<Pick<MenuVO, 'id' | 'name' | 'parentId' | 'type'>[]>({
+    url: '/system/menu/simple-list'
+  })
 }
 
 /**
@@ -130,33 +139,33 @@ export const getMenuList = (params) => {
  * 获取菜单详情。
  *
  * @param id - 目标记录编号
- * @returns 请求成功后返回菜单详情
+ * @returns 请求成功后返回菜单详情，记录不存在时返回 null
  * @since 1.0.0
  */
 export const getMenu = (id: EntityId) => {
-  return request.get({ url: '/system/menu/get?id=' + id })
+  return request.get<MenuVO | null>({ url: '/system/menu/get?id=' + id })
 }
 
 /**
  * 新增菜单。
  *
- * @param data - 提交给接口的数据
- * @returns 请求成功后返回接口响应数据
+ * @param data - 待保存的菜单信息
+ * @returns 创建成功后返回新菜单编号
  * @since 1.0.0
  */
-export const createMenu = (data: MenuVO) => {
-  return request.post({ url: '/system/menu/create', data })
+export const createMenu = (data: MenuSaveVO) => {
+  return request.post<EntityId>({ url: '/system/menu/create', data })
 }
 
 /**
  * 修改菜单。
  *
- * @param data - 提交给接口的数据
- * @returns 请求成功后返回操作结果
+ * @param data - 原菜单编号及修改后的信息
+ * @returns 保存成功时返回 true
  * @since 1.0.0
  */
-export const updateMenu = (data: MenuVO) => {
-  return request.put({ url: '/system/menu/update', data })
+export const updateMenu = (data: MenuSaveVO & { id: EntityId }) => {
+  return request.put<boolean>({ url: '/system/menu/update', data })
 }
 
 /**

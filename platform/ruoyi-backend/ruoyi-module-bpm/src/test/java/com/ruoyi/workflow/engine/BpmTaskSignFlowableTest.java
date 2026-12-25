@@ -20,6 +20,7 @@ import com.ruoyi.workflow.engine.util.FlowableUtils;
 import com.ruoyi.workflow.comment.service.BpmCommentServiceImpl;
 import com.ruoyi.workflow.instance.service.BpmProcessInstanceQueryServiceImpl;
 import com.ruoyi.workflow.instance.service.BpmProcessInstanceUpdateServiceImpl;
+import com.ruoyi.workflow.task.model.vo.BpmTaskRespVO;
 import com.ruoyi.workflow.task.service.BpmTaskQueryServiceImpl;
 import com.ruoyi.workflow.task.service.BpmTaskUpdateServiceImpl;
 import jakarta.annotation.Resource;
@@ -952,6 +953,26 @@ public class BpmTaskSignFlowableTest extends BaseFlowableUnitTest {
         Task task = taskQueryService.getTask(taskId);
         assertEquals(assignee, task.getAssignee());
         assertEquals(BpmTaskStatusEnum.RUNNING.getStatus(), getTaskStatus(taskId));
+    }
+
+    /**
+     * 后加签期间待办详情必须给出可减签的任务，撤销后不再返回该任务。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testTodoChildrenFollowSignAndRemoval() {
+        String instanceId = startProcessInstance();
+        Task parent = getRunningTask(instanceId);
+        Task child = createSignTask(1L, parent.getId(), BpmTaskSignTypeEnum.AFTER, 2L).get(0);
+
+        BpmTaskRespVO detail = taskQueryService.getTodoTask(1L, parent.getId(), instanceId);
+        assertEquals(1, detail.getChildren().size());
+        assertEquals(child.getId(), detail.getChildren().get(0).getId());
+        assertEquals(BpmTaskStatusEnum.WAIT.getStatus(), detail.getChildren().get(0).getStatus());
+
+        taskUpdateService.deleteSignTask(1L, new BpmTaskSignDeleteReqVO().setId(child.getId()).setReason("取消加签"));
+        assertTrue(taskQueryService.getTodoTask(1L, parent.getId(), instanceId).getChildren().isEmpty());
     }
 
 }

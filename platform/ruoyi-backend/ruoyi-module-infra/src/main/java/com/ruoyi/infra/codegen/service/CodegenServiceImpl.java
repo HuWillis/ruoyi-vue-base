@@ -39,6 +39,7 @@ import java.util.stream.IntStream;
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.invalidParamException;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertMap;
+import static com.ruoyi.common.util.collection.CollectionUtils.convertMultiMap;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 
@@ -432,12 +433,16 @@ public class CodegenServiceImpl implements CodegenService {
             if (CollUtil.isEmpty(subTables)) {
                 throw exception(CODEGEN_MASTER_GENERATION_FAIL_NO_SUB_TABLE);
             }
-            // 校验子表的关联字段存在
-            subColumnsList = new ArrayList<>();
+            // 模板按下标配对子表和字段，不能依赖批量查询的返回顺序。
+            Set<Long> subTableIds = convertSet(subTables, CodegenTableDO::getCodegenTableId);
+            Map<Long, List<CodegenColumnDO>> columnsByTable = convertMultiMap(
+                    codegenColumnMapper.selectListByTableIds(subTableIds), CodegenColumnDO::getTableId);
+            subColumnsList = new ArrayList<>(subTables.size());
             for (CodegenTableDO subTable : subTables) {
-                List<CodegenColumnDO> subColumns = codegenColumnMapper.selectListByTableId(subTable.getCodegenTableId());
-                if (CollUtil.findOne(subColumns, column -> column.getCodegenColumnId().equals(subTable.getSubJoinColumnId())) == null) {
-                    throw exception(CODEGEN_SUB_COLUMN_NOT_EXISTS, subTable.getCodegenTableId());
+                Long id = subTable.getCodegenTableId();
+                List<CodegenColumnDO> subColumns = columnsByTable.getOrDefault(id, Collections.emptyList());
+                if (subColumns.stream().noneMatch(column -> column.getCodegenColumnId().equals(subTable.getSubJoinColumnId()))) {
+                    throw exception(CODEGEN_SUB_COLUMN_NOT_EXISTS, id);
                 }
                 subColumnsList.add(subColumns);
             }

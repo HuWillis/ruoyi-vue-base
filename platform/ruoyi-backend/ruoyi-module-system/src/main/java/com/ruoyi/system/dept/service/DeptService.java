@@ -1,5 +1,6 @@
 package com.ruoyi.system.dept.service;
 
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.util.collection.CollectionUtils;
 import com.ruoyi.system.dept.model.vo.DeptListReqVO;
 import com.ruoyi.system.dept.model.vo.DeptSaveReqVO;
@@ -16,35 +17,39 @@ import java.util.*;
 public interface DeptService {
 
     /**
-     * 创建部门。
+     * 在当前租户内新增部门。同级名称唯一，校验时也计入操作人看不到的同级部门。
      *
-     * @param createReqVO 部门信息
-     * @return 部门编号
+     * @param createReqVO 新部门，上级编号为空或 0 时挂在根下
+     * @return 新部门编号
+     * @throws ServiceException 上级不可见、父链存在环或同级重名
      * @since 1.0.0
      */
     Long createDept(DeptSaveReqVO createReqVO);
 
     /**
-     * 更新部门。
+     * 移动或修改可见部门。目标部门和新上级都必须可见，检查环路时则沿完整父链追溯。
      *
-     * @param updateReqVO 部门信息
+     * @param updateReqVO 部门编号和修改后的属性，上级编号为空或 0 表示移至根下
+     * @throws ServiceException 部门或上级不可见、移动会形成环或同级重名
      * @since 1.0.0
      */
     void updateDept(DeptSaveReqVO updateReqVO);
 
     /**
-     * 删除部门。
+     * 删除当前租户内的可见叶子部门。
      *
      * @param id 部门编号
+     * @throws ServiceException 部门不存在、不可见或还有子部门，包括被权限过滤的子部门
      * @since 1.0.0
      */
     void deleteDept(Long id);
 
     /**
-     * 批量删除部门。
+     * 批量删除叶子部门。整批校验通过后才删除，不能在同一批中连同上级一起删除。
      *
-     * @param ids 部门编号数组
-     * @param userId 操作的用户编号，用于校验数据权限
+     * @param ids 待删部门编号，空集合不执行操作
+     * @param userId 从登录上下文取得的操作人编号，用于校验整批数据权限
+     * @throws ServiceException 存在越权编号或任一目标仍有子部门
      * @since 1.0.0
      */
     void deleteDeptList(List<Long> ids, Long userId);

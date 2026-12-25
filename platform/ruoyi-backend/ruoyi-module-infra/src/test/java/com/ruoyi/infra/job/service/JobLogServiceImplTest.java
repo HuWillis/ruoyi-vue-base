@@ -21,6 +21,7 @@ import static com.ruoyi.framework.test.core.util.AssertUtils.assertPojoEquals;
 import static com.ruoyi.framework.test.core.util.RandomUtils.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 验证 JobLogServiceImpl 的处理结果与边界条件。
@@ -188,6 +189,17 @@ public class JobLogServiceImplTest extends BaseDbUnitTest {
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbJobLog, pageResult.getList().get(0));
+    }
+
+    /**
+     * 错误的保留期不能清掉当日日志，零批次也不能反复执行删除。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testRejectInvalidCleanupArguments() {
+        assertThrows(IllegalArgumentException.class, () -> jobLogService.cleanJobLog(-1, 10));
+        assertThrows(IllegalArgumentException.class, () -> jobLogService.cleanJobLog(30, 0));
     }
 
 }

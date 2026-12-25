@@ -236,7 +236,7 @@ public class AdminUserServiceImpl implements AdminUserService {
      * @since 1.0.0
      */
     @Override
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}",
             success = SYSTEM_USER_UPDATE_SUCCESS)
     public void updateUser(UserSaveReqVO updateReqVO) {
@@ -253,7 +253,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         }
         // 省略或 null 保留原岗位，显式空集合同时清空岗位快照与关联。
         if (updateObj.getPostIds() != null) {
-            updateUserPost(updateReqVO, updateObj);
+            updateUserPost(updateReqVO.getId(), updateObj.getPostIds());
         }
         // 2.3 昵称 / 头像变化时，发送消息供下游订阅（如 IM 模块推 FRIEND_INFO_UPDATED）
         publishUserProfileUpdatedIfChanged(oldUser, updateReqVO.getNickname(), updateReqVO.getAvatar());
@@ -264,17 +264,14 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 更新用户岗位。
+     * 更新用户行已取得行锁，按 READ_COMMITTED 读取等待期间提交的岗位关联。
      *
-     * @param reqVO 管理端用户创建/修改
-     * @param updateObj 管理后台的用户持久化对象
+     * @param userId 用户编号
+     * @param postIds 保存后的完整岗位集合
      * @since 1.0.0
      */
-    private void updateUserPost(UserSaveReqVO reqVO, AdminUserDO updateObj) {
-        Long userId = reqVO.getId();
+    private void updateUserPost(Long userId, Set<Long> postIds) {
         Set<Long> dbPostIds = convertSet(userPostMapper.selectListByUserId(userId), UserPostDO::getPostId);
-        // 计算新增和删除的岗位编号
-        Set<Long> postIds = updateObj.getPostIds();
         Collection<Long> createPostIds = CollUtil.subtract(postIds, dbPostIds);
         Collection<Long> deletePostIds = CollUtil.subtract(dbPostIds, postIds);
         // 执行新增和删除。对于已经授权的岗位，不用做任何处理
@@ -593,7 +590,27 @@ public class AdminUserServiceImpl implements AdminUserService {
      */
     @Override
     public AdminUserDO validateUser(Long id) {
-        AdminUserDO user = userMapper.selectById(id);
+        return requireEnabledUser(userMapper.selectById(id));
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
+    @Override
+    public void lockEnabledUser(Long id) {
+        requireEnabledUser(userMapper.selectOneForUpdate(AdminUserDO::getUserId, id));
+    }
+
+    /**
+     * 保证普通校验和授权锁定对不存在或停用的用户返回相同错误。
+     *
+     * @param user 当前租户的用户记录
+     * @return 已启用的用户
+     * @since 1.0.0
+     */
+    private AdminUserDO requireEnabledUser(AdminUserDO user) {
         if (user == null) {
             throw exception(USER_NOT_EXISTS);
         }

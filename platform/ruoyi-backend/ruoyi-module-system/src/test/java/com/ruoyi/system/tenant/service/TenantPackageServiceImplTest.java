@@ -9,16 +9,18 @@ import com.ruoyi.common.model.PageResult;
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
 import com.ruoyi.system.tenant.model.vo.packages.TenantPackagePageReqVO;
 import com.ruoyi.system.tenant.model.vo.packages.TenantPackageSaveReqVO;
-import com.ruoyi.system.tenant.model.entity.TenantDO;
 import com.ruoyi.system.tenant.model.entity.TenantPackageDO;
 import com.ruoyi.system.tenant.mapper.TenantPackageMapper;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
+import java.util.Set;
 
+import static com.ruoyi.common.util.collection.SetUtils.asSet;
 import static com.ruoyi.common.util.date.LocalDateTimeUtils.buildBetweenTime;
 import static com.ruoyi.common.util.date.LocalDateTimeUtils.buildTime;
 import static com.ruoyi.common.util.object.ObjectUtils.cloneIgnoreId;
@@ -30,6 +32,7 @@ import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -39,6 +42,7 @@ import static org.mockito.Mockito.when;
  * @since 1.0.0
  */
 @Import(TenantPackageServiceImpl.class)
+@Transactional // H2 测试未启用动态数据源事务拦截器，由测试事务承载套餐行锁。
 public class TenantPackageServiceImplTest extends BaseDbUnitTest {
 
     /**
@@ -104,14 +108,13 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
         reqVO.setMenuIds(Collections.singleton(2L));
         Long tenantId01 = randomLongId();
         Long tenantId02 = randomLongId();
-        when(tenantService.getTenantListByPackageId(eq(reqVO.getId()))).thenReturn(
-                asList(randomPojo(TenantDO.class, o -> o.setTenantId(tenantId01)),
-                        randomPojo(TenantDO.class, o -> o.setTenantId(tenantId02))));
+        when(tenantService.lockTenantIdsByPackageId(reqVO.getId())).thenReturn(asList(tenantId01, tenantId02));
 
         tenantPackageService.updateTenantPackage(reqVO);
         TenantPackageDO tenantPackage = tenantPackageMapper.selectById(reqVO.getId()); // 获取最新的
         assertPojoEquals(reqVO, tenantPackage);
-        // 校验调用租户的菜单
+        // 重复提交相同菜单时，不应再次同步授权。
+        tenantPackageService.updateTenantPackage(reqVO);
         verify(tenantService).updateTenantRoleMenu(eq(tenantId01), eq(reqVO.getMenuIds()));
         verify(tenantService).updateTenantRoleMenu(eq(tenantId02), eq(reqVO.getMenuIds()));
     }
@@ -290,5 +293,45 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
      */
     @Resource
     private MenuMapper menuMapper;
+
+    /**
+     * 重复和缺失的编号不扩大删除范围。任一套餐被引用时，整批保留且只做一次引用检查。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    @Transactional
+    void checkAllLockedPackagesBeforeDeleting() {
+        tenantPackageMapper.insert(randomPojo(TenantPackageDO.class).setTenantPackageId(51L));
+        tenantPackageMapper.insert(randomPojo(TenantPackageDO.class).setTenantPackageId(52L));
+        Set<Long> locked = asSet(51L, 52L);
+        when(tenantService.hasTenantWithAnyPackage(locked)).thenReturn(true);
+
+        List<Long> ids = asList(52L, 51L, 52L, 53L);
+        assertServiceException(() -> tenantPackageService.deleteTenantPackageList(ids), TENANT_PACKAGE_USED);
+        assertEquals(2, tenantPackageMapper.selectByIds(locked).size());
+        verify(tenantService).hasTenantWithAnyPackage(locked);
+        verifyNoMoreInteractions(tenantService);
+    }
+
+    /**
+     * 删除未占用的套餐后，重复请求和空批次均不触碰其他套餐。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    @Transactional
+    void deleteOnlyExistingPackages() {
+        tenantPackageMapper.insert(randomPojo(TenantPackageDO.class).setTenantPackageId(51L));
+        tenantPackageMapper.insert(randomPojo(TenantPackageDO.class).setTenantPackageId(52L));
+        tenantPackageService.deleteTenantPackageList(asList(51L, 53L));
+        tenantPackageService.deleteTenantPackageList(asList(51L, 53L));
+        tenantPackageService.deleteTenantPackageList(Collections.emptyList());
+
+        assertNull(tenantPackageMapper.selectById(51L));
+        assertNotNull(tenantPackageMapper.selectById(52L));
+        verify(tenantService).hasTenantWithAnyPackage(Collections.singleton(51L));
+        verifyNoMoreInteractions(tenantService);
+    }
 
 }

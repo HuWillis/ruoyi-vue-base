@@ -5,6 +5,9 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.ruoyi.common.model.PageParam;
+import com.ruoyi.common.model.PageResult;
+import com.ruoyi.common.util.object.PageUtils;
 import com.ruoyi.common.core.KeyValue;
 import com.ruoyi.common.util.json.JsonUtils;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
@@ -17,6 +20,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import lombok.SneakyThrows;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.common.engine.api.delegate.Expression;
+import org.flowable.common.engine.api.query.Query;
 import org.flowable.common.engine.api.variable.VariableContainer;
 import org.flowable.common.engine.impl.el.ExpressionManager;
 import org.flowable.common.engine.impl.identity.Authentication;
@@ -647,6 +651,24 @@ public class FlowableUtils {
     public static Object getExpressionValue(Map<String, Object> variable, String expressionString) {
         VariableContainer variableContainer = new MapDelegateVariableContainer(variable, VariableContainer.empty());
         return getExpressionValue(variableContainer, expressionString);
+    }
+
+    /**
+     * 对已限定租户、筛选条件和顺序的引擎查询分页。超出末页时只读总数。
+     *
+     * @param query 引擎查询，计数和取数使用同一组条件
+     * @param page 分页参数
+     * @param <T> 引擎返回的记录类型
+     * @return 当前页及符合条件的总数
+     * @since 1.0.0
+     */
+    public static <T> PageResult<T> queryPage(Query<?, T> query, PageParam page) {
+        long total = query.count();
+        int offset = PageUtils.getStart(page);
+        if (offset >= total) {
+            return PageResult.empty(total);
+        }
+        return new PageResult<>(query.listPage(offset, page.getPageSize()), total);
     }
 
 }

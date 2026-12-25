@@ -1,48 +1,49 @@
 package com.ruoyi.system.permission.service;
 
-import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
-import static com.ruoyi.system.common.constants.ErrorCodeConstants.MENU_NOT_EXISTS;
-import static com.ruoyi.system.common.constants.ErrorCodeConstants.ROLE_NOT_EXISTS;
-import com.ruoyi.system.permission.model.vo.menu.MenuListReqVO;
-import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.baomidou.dynamic.datasource.annotation.DSTransactional;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.google.common.base.Suppliers;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.util.collection.CollectionUtils;
 import com.ruoyi.framework.datapermission.core.annotation.DataPermission;
 import com.ruoyi.framework.security.spi.permission.dto.DeptDataPermissionRespDTO;
+import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
+import com.ruoyi.system.common.constants.RedisKeyConstants;
+import com.ruoyi.system.dept.service.DeptService;
+import com.ruoyi.system.permission.mapper.RoleMapper;
+import com.ruoyi.system.permission.mapper.RoleMenuMapper;
+import com.ruoyi.system.permission.mapper.UserRoleMapper;
 import com.ruoyi.system.permission.model.entity.MenuDO;
 import com.ruoyi.system.permission.model.entity.RoleDO;
 import com.ruoyi.system.permission.model.entity.RoleMenuDO;
 import com.ruoyi.system.permission.model.entity.UserRoleDO;
-import com.ruoyi.system.permission.mapper.RoleMenuMapper;
-import com.ruoyi.system.permission.mapper.UserRoleMapper;
-import com.ruoyi.system.common.constants.RedisKeyConstants;
 import com.ruoyi.system.permission.model.enums.DataScopeEnum;
-import com.ruoyi.system.dept.service.DeptService;
+import com.ruoyi.system.permission.model.enums.RoleCodeEnum;
+import com.ruoyi.system.permission.model.vo.menu.MenuListReqVO;
 import com.ruoyi.system.user.service.AdminUserService;
-import com.baomidou.dynamic.datasource.annotation.DSTransactional;
-import com.google.common.base.Suppliers;
-import com.google.common.collect.Sets;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.function.Supplier;
 
+import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.common.util.collection.CollectionUtils.convertSet;
-import static com.ruoyi.common.util.json.JsonUtils.toJsonString;
+import static com.ruoyi.system.common.constants.ErrorCodeConstants.MENU_NOT_EXISTS;
+import static com.ruoyi.system.common.constants.ErrorCodeConstants.ROLE_NOT_EXISTS;
 
 /**
- * 权限服务实现。
+ * 按当前租户校验角色和菜单，按用户或角色串行保存授权，并合并各启用角色的数据范围。
  *
  * @author HuWillis
  * @since 1.0.0
@@ -52,7 +53,7 @@ import static com.ruoyi.common.util.json.JsonUtils.toJsonString;
 public class PermissionServiceImpl implements PermissionService {
 
     /**
-     * 单租户不允许编辑因运行模式而隐藏的菜单授权。
+     * 默认启用多租户，鉴权需要租户上下文。关闭后仍校验菜单启停，并保留界面隐藏的授权。
      *
      * @since 1.0.0
      */
@@ -66,6 +67,15 @@ public class PermissionServiceImpl implements PermissionService {
      */
     @Resource
     private RoleMenuMapper roleMenuMapper;
+
+    /**
+     * 锁定角色行，使首次分配菜单也能按角色串行保存。
+     *
+     * @since 1.0.0
+     */
+    @Resource
+    private RoleMapper roleMapper;
+
     /**
      * 用户角色数据访问接口。
      *
@@ -75,28 +85,28 @@ public class PermissionServiceImpl implements PermissionService {
     private UserRoleMapper userRoleMapper;
 
     /**
-     * 角色服务接口。
+     * 从角色详情缓存读取启用状态和数据范围。
      *
      * @since 1.0.0
      */
     @Resource
     private RoleService roleService;
     /**
-     * 菜单服务接口。
+     * 提供当前租户获授的菜单及其上级启停状态。
      *
      * @since 1.0.0
      */
     @Resource
     private MenuService menuService;
     /**
-     * 部门服务接口。
+     * 计算本部门及下级的数据范围，校验自定义部门。
      *
      * @since 1.0.0
      */
     @Resource
     private DeptService deptService;
     /**
-     * 后台用户服务接口。
+     * 在授权前锁定目标用户，计算数据范围时读取所属部门。
      *
      * @since 1.0.0
      */
@@ -110,59 +120,53 @@ public class PermissionServiceImpl implements PermissionService {
      */
     @Override
     public boolean hasAnyPermissions(Long userId, String... permissions) {
-        // 如果为空，说明已经有权限
         if (ArrayUtil.isEmpty(permissions)) {
             return true;
         }
 
-        // 获得当前登录的角色。如果为空，说明没有权限
+        // 多租户下不能在缺少租户身份时读取角色缓存，包括超级管理员的缓存。
+        if (tenantEnabled && TenantContextHolder.getTenantId() == null) {
+            return false;
+        }
         List<RoleDO> roles = getEnableUserRoleListByUserIdFromCache(userId);
         if (CollUtil.isEmpty(roles)) {
             return false;
         }
 
-        // 情况一：遍历判断每个权限，如果有一满足，说明有权限
+        // 已加载的角色已经过启用状态过滤，无需再次逐个读取角色缓存。
+        if (roles.stream().anyMatch(role -> RoleCodeEnum.isSuperAdmin(role.getCode()))) {
+            return true;
+        }
+        Set<Long> roleIds = convertSet(roles, RoleDO::getRoleId);
+        // 每次鉴权只在首次命中角色后加载一次有效菜单。不能跨请求缓存套餐及父级的启停状态。
+        Supplier<Map<Long, MenuDO>> enabled = Suppliers.memoize(() -> CollectionUtils.convertMap(
+                menuService.filterDisableMenus(menuService.getMenuListByTenant(new MenuListReqVO())), MenuDO::getMenuId));
         for (String permission : permissions) {
-            if (hasAnyPermission(roles, permission)) {
+            if (hasPermission(roleIds, permission, enabled)) {
                 return true;
             }
         }
-
-        // 情况二：如果是超管，也说明有权限
-        return roleService.hasAnySuperAdmin(convertSet(roles, RoleDO::getRoleId));
+        return false;
     }
 
     /**
-     * 判断指定角色，是否拥有该 permission 权限。
+     * 角色授权与当前有效菜单必须指向同一个权限标识。
      *
-     * @param roles 指定角色数组
-     * @param permission 权限标识
-     * @return 是否拥有
+     * @param roleIds 当前用户启用的角色
+     * @param permission 单个权限标识
+     * @param enabled 本次检查内共用的租户有效菜单
+     * @return 角色是否拥有该权限
      * @since 1.0.0
      */
-    private boolean hasAnyPermission(List<RoleDO> roles, String permission) {
+    private boolean hasPermission(Set<Long> roleIds, String permission, Supplier<Map<Long, MenuDO>> enabled) {
         List<Long> menuIds = menuService.getMenuIdListByPermissionFromCache(permission);
-        // 采用严格模式，如果权限找不到对应的 Menu 的话，也认为没有权限
-        if (CollUtil.isEmpty(menuIds)) {
-            return false;
-        }
-
-        // 判断是否有权限
-        Set<Long> roleIds = convertSet(roles, RoleDO::getRoleId);
-        for (Long menuId : menuIds) {
-            // 获得拥有该菜单的角色编号集合
-            Set<Long> menuRoleIds = getSelf().getMenuRoleIdListByMenuIdFromCache(menuId);
-            // 如果有交集，说明有权限
-            if (CollUtil.containsAny(menuRoleIds, roleIds)) {
-                // 缓存只负责查候选关系，当前套餐和菜单启用状态仍需核验。
-                if (TenantContextHolder.getTenantId() == null) {
-                    return true;
-                }
-                List<MenuDO> allowed = menuService.filterDisableMenus(menuService.getMenuListByTenant(new MenuListReqVO()));
-                if (allowed.stream().anyMatch(menu -> menu.getMenuId().equals(menuId)
-                        && permission.equals(menu.getPermission()))) {
-                    return true;
-                }
+        for (Long menuId : CollUtil.emptyIfNull(menuIds)) {
+            if (!CollUtil.containsAny(getSelf().getMenuRoleIdListByMenuIdFromCache(menuId), roleIds)) {
+                continue;
+            }
+            MenuDO menu = enabled.get().get(menuId);
+            if (menu != null && permission.equals(menu.getPermission())) {
+                return true;
             }
         }
         return false;
@@ -175,20 +179,16 @@ public class PermissionServiceImpl implements PermissionService {
      */
     @Override
     public boolean hasAnyRoles(Long userId, String... roles) {
-        // 如果为空，说明已经有权限
         if (ArrayUtil.isEmpty(roles)) {
             return true;
         }
 
-        // 获得当前登录的角色。如果为空，说明没有权限
-        List<RoleDO> roleList = getEnableUserRoleListByUserIdFromCache(userId);
-        if (CollUtil.isEmpty(roleList)) {
+        if (tenantEnabled && TenantContextHolder.getTenantId() == null) {
             return false;
         }
-
-        // 判断是否有角色
-        Set<String> userRoles = convertSet(roleList, RoleDO::getCode);
-        return CollUtil.containsAny(userRoles, Sets.newHashSet(roles));
+        Set<String> requested = new HashSet<>(Arrays.asList(roles));
+        return getEnableUserRoleListByUserIdFromCache(userId).stream()
+                .anyMatch(role -> requested.contains(role.getCode()));
     }
 
     // ========== 角色-菜单的相关方法  ==========
@@ -199,43 +199,93 @@ public class PermissionServiceImpl implements PermissionService {
      * @since 1.0.0
      */
     @Override
-    @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
+    @DSTransactional
     @Caching(evict = {
-            @CacheEvict(value = RedisKeyConstants.MENU_ROLE_ID_LIST,
-            allEntries = true),
-            @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
-            allEntries = true) // allEntries 清空所有缓存，主要一次更新涉及到的 menuIds 较多，反倒批量会更快
+            @CacheEvict(value = RedisKeyConstants.MENU_ROLE_ID_LIST, allEntries = true),
+            @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, allEntries = true)
     })
     public void assignRoleMenu(Long roleId, Set<Long> menuIds) {
-        if (roleService.getRole(roleId) == null) {
+        if (roleMapper.selectOneForUpdate(RoleDO::getRoleId, roleId) == null) {
             throw exception(ROLE_NOT_EXISTS);
         }
-        Set<Long> menuIdList = CollUtil.emptyIfNull(menuIds);
-        Set<Long> dbMenuIds = convertSet(roleMenuMapper.selectListByRoleId(roleId), RoleMenuDO::getMenuId);
-        if (!tenantEnabled || !menuIdList.isEmpty()) {
+        Set<Long> requested = CollUtil.emptyIfNull(menuIds);
+        // 第一次普通读在角色行锁之后。避免锁住空的关联范围，阻塞其他新角色的首次授权。
+        List<RoleMenuDO> existing = roleMenuMapper.selectListByRoleId(roleId);
+        if (!tenantEnabled || !requested.isEmpty()) {
             Set<Long> allowed = convertSet(menuService.getMenuListByTenant(new MenuListReqVO()), MenuDO::getMenuId);
-            if (!allowed.containsAll(menuIdList)) {
+            if (!allowed.containsAll(requested)) {
                 throw exception(MENU_NOT_EXISTS);
             }
-            // 单租户的授权树不含租户管理和代访，保存时只对当前可编辑的授权计算差集。
+            // 单租户模式保留界面上不可编辑的租户管理授权。
             if (!tenantEnabled) {
-                dbMenuIds.retainAll(allowed);
+                existing = CollectionUtils.filterList(existing, row -> allowed.contains(row.getMenuId()));
             }
         }
-        // 计算新增和删除的菜单编号
-        Collection<Long> createMenuIds = CollUtil.subtract(menuIdList, dbMenuIds);
-        Collection<Long> deleteMenuIds = CollUtil.subtract(dbMenuIds, menuIdList);
-        // 执行新增和删除。对于已经授权的菜单，不用做任何处理
-        if (CollUtil.isNotEmpty(createMenuIds)) {
-            roleMenuMapper.insertBatch(CollectionUtils.convertList(createMenuIds, menuId -> {
-                RoleMenuDO entity = new RoleMenuDO();
-                entity.setRoleId(roleId);
-                entity.setMenuId(menuId);
-                return entity;
-            }));
+        replaceRoleMenus(existing, Collections.singletonMap(roleId, new HashSet<>(requested)));
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
+    @Override
+    @DSTransactional
+    @Caching(evict = {
+            @CacheEvict(value = RedisKeyConstants.MENU_ROLE_ID_LIST, allEntries = true),
+            @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, allEntries = true)
+    })
+    public void syncTenantRoleMenus(Set<Long> menuIds) {
+        Long tenantId = TenantContextHolder.getRequiredTenantId();
+        List<RoleDO> roles = roleMapper.selectListForUpdate(new LambdaQueryWrapper<RoleDO>()
+                .eq(RoleDO::getTenantId, tenantId).orderByAsc(RoleDO::getRoleId));
+        if (roles.isEmpty()) {
+            return;
         }
-        if (CollUtil.isNotEmpty(deleteMenuIds)) {
-            roleMenuMapper.deleteListByRoleIdAndMenuIds(roleId, deleteMenuIds);
+        List<MenuDO> menus = menuService.getMenuListByTenant(new MenuListReqVO());
+        if (!convertSet(menus, MenuDO::getMenuId, menu -> !menu.isTenantNavigation()).containsAll(menuIds)) {
+            throw exception(MENU_NOT_EXISTS);
+        }
+        Set<Long> allowed = convertSet(menus, MenuDO::getMenuId, MenuDO::isTenantNavigation);
+        allowed.addAll(menuIds);
+
+        // 租户管理员获得全部套餐菜单。普通角色只保留已授权且仍可用的菜单。
+        Map<Long, Set<Long>> grants = new HashMap<>();
+        for (RoleDO role : roles) {
+            boolean admin = RoleCodeEnum.TENANT_ADMIN.getCode().equals(role.getCode());
+            grants.put(role.getRoleId(), admin ? new HashSet<>(menuIds) : new HashSet<>());
+        }
+        List<RoleMenuDO> existing = roleMenuMapper.selectListForUpdate(RoleMenuDO::getRoleId, grants.keySet());
+        for (RoleMenuDO row : existing) {
+            if (allowed.contains(row.getMenuId())) {
+                grants.get(row.getRoleId()).add(row.getMenuId());
+            }
+        }
+        replaceRoleMenus(existing, grants);
+    }
+
+    /**
+     * 扣除未变的授权后批量写入差集，保留原有授权的主键及审计时间。
+     *
+     * @param existing 锁定角色后读取的可编辑授权
+     * @param pending 各角色需要保留的菜单，方法内会移除已有的编号
+     * @since 1.0.0
+     */
+    private void replaceRoleMenus(List<RoleMenuDO> existing, Map<Long, Set<Long>> pending) {
+        List<Long> removed = new ArrayList<>();
+        for (RoleMenuDO row : existing) {
+            if (!pending.get(row.getRoleId()).remove(row.getMenuId())) {
+                removed.add(row.getRoleMenuId());
+            }
+        }
+        List<RoleMenuDO> added = new ArrayList<>();
+        pending.forEach((roleId, ids) -> ids.forEach(menuId -> added.add(
+                new RoleMenuDO().setRoleId(roleId).setMenuId(menuId))));
+        if (!removed.isEmpty()) {
+            roleMenuMapper.deleteByIds(removed);
+        }
+        if (!added.isEmpty()) {
+            roleMenuMapper.insertBatch(added);
         }
     }
 
@@ -246,16 +296,13 @@ public class PermissionServiceImpl implements PermissionService {
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
+    // 反向索引分别由菜单和用户编号定位，单凭角色编号无法逐项失效。
     @Caching(evict = {
-            @CacheEvict(value = RedisKeyConstants.MENU_ROLE_ID_LIST,
-                    allEntries = true), // allEntries 清空所有缓存，此处无法方便获得 roleId 对应的 menu 缓存们
-            @CacheEvict(value = RedisKeyConstants.USER_ROLE_ID_LIST,
-                    allEntries = true) // allEntries 清空所有缓存，此处无法方便获得 roleId 对应的 user 缓存们
+            @CacheEvict(value = RedisKeyConstants.MENU_ROLE_ID_LIST, allEntries = true),
+            @CacheEvict(value = RedisKeyConstants.USER_ROLE_ID_LIST, allEntries = true)
     })
     public void processRoleDeleted(Long roleId) {
-        // 标记删除 UserRole
         userRoleMapper.deleteListByRoleId(roleId);
-        // 标记删除 RoleMenu
         roleMenuMapper.deleteListByRoleId(roleId);
     }
 
@@ -281,11 +328,10 @@ public class PermissionServiceImpl implements PermissionService {
             return Collections.emptySet();
         }
 
-        // 如果是管理员的情况下，获取全部菜单编号
+        // 超级管理员可能没有显式的角色菜单关系。
         if (roleService.hasAnySuperAdmin(roleIds)) {
             return convertSet(menuService.getMenuList(), MenuDO::getMenuId);
         }
-        // 如果是非管理员的情况下，获得拥有的菜单编号
         return convertSet(roleMenuMapper.selectListByRoleId(roleIds), RoleMenuDO::getMenuId);
     }
 
@@ -308,29 +354,25 @@ public class PermissionServiceImpl implements PermissionService {
      * @since 1.0.0
      */
     @Override
-    @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
+    // 校验操作者的数据范围可能在锁住目标用户之前读取部门。等锁后必须能看到前一次提交的角色关系。
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     @CacheEvict(value = RedisKeyConstants.USER_ROLE_ID_LIST, key = "#userId")
     public void assignUserRole(Long userId, Set<Long> roleIds) {
-        userService.validateUser(userId);
+        userService.lockEnabledUser(userId);
         roleService.validateRoleList(roleIds);
-        // 获得角色拥有角色编号
-        Set<Long> dbRoleIds = convertSet(userRoleMapper.selectListByUserId(userId),
-                UserRoleDO::getRoleId);
-        // 计算新增和删除的角色编号
-        Set<Long> roleIdList = CollUtil.emptyIfNull(roleIds);
-        Collection<Long> createRoleIds = CollUtil.subtract(roleIdList, dbRoleIds);
-        Collection<Long> deleteMenuIds = CollUtil.subtract(dbRoleIds, roleIdList);
-        // 执行新增和删除。对于已经授权的角色，不用做任何处理
-        if (!CollectionUtil.isEmpty(createRoleIds)) {
-            userRoleMapper.insertBatch(CollectionUtils.convertList(createRoleIds, roleId -> {
-                UserRoleDO entity = new UserRoleDO();
-                entity.setUserId(userId);
-                entity.setRoleId(roleId);
-                return entity;
-            }));
+        // 只锁用户行，未分配过角色的不同用户可以并行完成首次授权。
+        Set<Long> existing = getUserRoleIdListByUserId(userId);
+        Set<Long> requested = CollUtil.emptyIfNull(roleIds);
+        Set<Long> added = new HashSet<>(requested);
+        added.removeAll(existing);
+        Set<Long> removed = new HashSet<>(existing);
+        removed.removeAll(requested);
+        if (!added.isEmpty()) {
+            userRoleMapper.insertBatch(CollectionUtils.convertList(added,
+                    roleId -> new UserRoleDO().setUserId(userId).setRoleId(roleId)));
         }
-        if (!CollectionUtil.isEmpty(deleteMenuIds)) {
-            userRoleMapper.deleteListByUserIdAndRoleIdIds(userId, deleteMenuIds);
+        if (!removed.isEmpty()) {
+            userRoleMapper.deleteListByUserIdAndRoleIdIds(userId, removed);
         }
     }
 
@@ -377,20 +419,15 @@ public class PermissionServiceImpl implements PermissionService {
     }
 
     /**
-     * 获取用户拥有的角色，并且这些角色是开启状态的。
+     * {@inheritDoc}
      *
-     * @param userId 用户编号
-     * @return 用户拥有的角色
      * @since 1.0.0
      */
     @Override
     public List<RoleDO> getEnableUserRoleListByUserIdFromCache(Long userId) {
-        // 获得用户拥有的角色编号
         Set<Long> roleIds = getSelf().getUserRoleIdListByUserIdFromCache(userId);
-        // 获得角色数组，并移除被禁用的
-        List<RoleDO> roles = roleService.getRoleListFromCache(roleIds);
-        roles.removeIf(role -> !CommonStatusEnum.ENABLE.getStatus().equals(role.getStatus()));
-        return roles;
+        return CollectionUtils.filterList(roleService.getRoleListFromCache(roleIds),
+                role -> CommonStatusEnum.ENABLE.getStatus().equals(role.getStatus()));
     }
 
     // ========== 用户-部门的相关方法  ==========
@@ -419,71 +456,56 @@ public class PermissionServiceImpl implements PermissionService {
      * @since 1.0.0
      */
     @Override
+    // 查询用户所属部门本身会触发数据权限计算。仅在计算范围时关闭该过滤，租户隔离仍然生效。
     @DataPermission(enable = false)
     public DeptDataPermissionRespDTO getDeptDataPermission(Long userId) {
-        // 获得用户的角色
         List<RoleDO> roles = getEnableUserRoleListByUserIdFromCache(userId);
-
-        // 如果角色为空，则只能查看自己
         DeptDataPermissionRespDTO result = new DeptDataPermissionRespDTO();
         if (CollUtil.isEmpty(roles)) {
-            result.setSelf(true);
-            return result;
+            return result.setSelf(true);
         }
 
-        // 获得用户的部门编号的缓存，通过 Guava 的 Suppliers 惰性求值，即有且仅有第一次发起 DB 的查询
-        Supplier<Long> userDeptId = Suppliers.memoize(() -> userService.getUser(userId).getDeptId());
-        // 遍历每个角色，计算
+        // 先合并角色范围，再查询所属部门。多个角色共享同一棵部门树，最多读取一次。
+        boolean includeOwnDept = false;
+        boolean includeChildren = false;
         for (RoleDO role : roles) {
-            // 为空时，跳过
-            if (role.getDataScope() == null) {
+            Integer scope = role.getDataScope();
+            if (scope == null) {
                 continue;
             }
-            // 情况一，ALL
-            if (Objects.equals(role.getDataScope(), DataScopeEnum.ALL.getScope())) {
+            if (DataScopeEnum.ALL.getScope().equals(scope)) {
                 result.setAll(true);
-                continue;
-            }
-            // 情况二，DEPT_CUSTOM
-            if (Objects.equals(role.getDataScope(), DataScopeEnum.DEPT_CUSTOM.getScope())) {
-                CollUtil.addAll(result.getDeptIds(), role.getDataScopeDeptIds());
-                // 自定义可见部门时，保证可以看到自己所在的部门。否则，一些场景下可能会有问题。
-                // 例如说，登录时，基于 t_user 的 username 查询会可能被 dept_id 过滤掉
-                CollectionUtils.addIfNotNull(result.getDeptIds(), userDeptId.get());
-                continue;
-            }
-            // 情况三，DEPT_ONLY
-            if (Objects.equals(role.getDataScope(), DataScopeEnum.DEPT_ONLY.getScope())) {
-                CollectionUtils.addIfNotNull(result.getDeptIds(), userDeptId.get());
-                continue;
-            }
-            // 情况四，DEPT_DEPT_AND_CHILD
-            if (Objects.equals(role.getDataScope(), DataScopeEnum.DEPT_AND_CHILD.getScope())) {
-                Long deptId = userDeptId.get();
-                // 用户未设置部门，直接跳过；否则 getChildDeptIdListFromCache 走缓存注解会因 null key 报错
-                if (deptId == null) {
-                    continue;
-                }
-                CollUtil.addAll(result.getDeptIds(), deptService.getChildDeptIdListFromCache(deptId));
-                // 添加本身部门编号
-                result.getDeptIds().add(deptId);
-                continue;
-            }
-            // 情况五，SELF
-            if (Objects.equals(role.getDataScope(), DataScopeEnum.SELF.getScope())) {
+            } else if (DataScopeEnum.SELF.getScope().equals(scope)) {
                 result.setSelf(true);
-                continue;
+            } else if (DataScopeEnum.DEPT_CUSTOM.getScope().equals(scope)) {
+                // 自定义范围同时包含本人所属部门，保留既有的用户查询语义。
+                CollUtil.addAll(result.getDeptIds(), role.getDataScopeDeptIds());
+                includeOwnDept = true;
+            } else if (DataScopeEnum.DEPT_ONLY.getScope().equals(scope)) {
+                includeOwnDept = true;
+            } else if (DataScopeEnum.DEPT_AND_CHILD.getScope().equals(scope)) {
+                includeChildren = true;
+            } else {
+                log.error("角色数据范围无法识别，roleId={}，dataScope={}", role.getRoleId(), scope);
             }
-            // 未知情况，error log 即可
-            log.error("[getDeptDataPermission][LoginUser({}) role({}) 无法处理]", userId, toJsonString(result));
+        }
+        if (includeOwnDept || includeChildren) {
+            Long deptId = userService.getUser(userId).getDeptId();
+            // 未分配部门时保留自定义范围，不能用空编号读取下级部门缓存。
+            if (deptId != null) {
+                result.getDeptIds().add(deptId);
+                if (includeChildren) {
+                    result.getDeptIds().addAll(deptService.getChildDeptIdListFromCache(deptId));
+                }
+            }
         }
         return result;
     }
 
     /**
-     * 获取自身的代理对象，解决 AOP 生效问题。
+     * 同类内部读取授权也要经过 Spring 缓存拦截器。
      *
-     * @return 自己
+     * @return 当前权限服务的 Spring 代理
      * @since 1.0.0
      */
     private PermissionServiceImpl getSelf() {

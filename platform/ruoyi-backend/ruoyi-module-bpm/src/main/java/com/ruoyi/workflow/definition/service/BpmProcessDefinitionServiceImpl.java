@@ -5,7 +5,6 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ruoyi.common.model.PageResult;
 import com.ruoyi.common.util.object.BeanUtils;
-import com.ruoyi.common.util.object.PageUtils;
 import com.ruoyi.workflow.model.vo.BpmModelMetaInfoVO;
 import com.ruoyi.workflow.definition.model.vo.BpmProcessDefinitionPageReqVO;
 import com.ruoyi.workflow.form.model.entity.BpmFormDO;
@@ -325,14 +324,8 @@ public class BpmProcessDefinitionServiceImpl implements BpmProcessDefinitionServ
         if (StrUtil.isNotBlank(pageVO.getKey())) {
             query.processDefinitionKey(pageVO.getKey());
         }
-        // 执行查询
-        long count = query.count();
-        if (count == 0) {
-            return PageResult.empty(count);
-        }
-        List<ProcessDefinition> list = query.orderByProcessDefinitionVersion().desc()
-                .listPage(PageUtils.getStart(pageVO), pageVO.getPageSize());
-        return new PageResult<>(list, count);
+        query.orderByProcessDefinitionVersion().desc().orderByProcessDefinitionId().desc();
+        return FlowableUtils.queryPage(query, pageVO);
     }
 
     /**

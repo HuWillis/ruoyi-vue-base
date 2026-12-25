@@ -19,6 +19,7 @@ import org.flowable.engine.TaskService;
 import org.flowable.engine.impl.persistence.entity.AttachmentEntityImpl;
 import org.flowable.engine.task.Attachment;
 import org.flowable.task.api.Task;
+import org.flowable.task.api.TaskQuery;
 import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -274,4 +275,35 @@ public class BpmTaskQueryServiceImplTest extends BaseMockitoUnitTest {
             assertFalse(validator.validate(query.setStatus(999)).isEmpty());
         }
     }
+
+    /**
+     * 历史任务出现环或重复行时，后代只显示一次，不会把当前任务作为自己的子任务。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testDescendantsIgnoreCyclesAndRepeatedTasks() {
+        TaskEntityImpl parent = buildTaskEntity("parent", "child");
+        TaskEntityImpl child = buildTaskEntity("child", "parent");
+        TaskEntityImpl sibling = buildTaskEntity("sibling", "parent");
+        List<TaskEntityImpl> tasks = ImmutableList.of(parent, child, sibling, child);
+        assertEquals(ImmutableList.of(child, sibling), taskService.getAllChildrenTaskListByParentTaskId("parent", tasks));
+    }
+
+    /**
+     * 已知越界时不让数据库扫描或排序空页，仍返回筛选后的数量。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testOutOfRangePageOnlyCounts() {
+        TaskQuery query = mock(TaskQuery.class);
+        when(query.count()).thenReturn(5L);
+        BpmTaskPageReqVO page = new BpmTaskPageReqVO();
+        page.setPageSize(5);
+        page.setPageNo(2);
+        assertEquals(5L, FlowableUtils.queryPage(query, page).getTotal());
+        verify(query, never()).listPage(anyInt(), anyInt());
+    }
+
 }

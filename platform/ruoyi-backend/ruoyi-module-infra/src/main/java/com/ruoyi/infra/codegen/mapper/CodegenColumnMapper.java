@@ -6,6 +6,7 @@ import com.ruoyi.infra.codegen.model.entity.CodegenColumnDO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -49,6 +50,22 @@ public interface CodegenColumnMapper extends BaseMapperX<CodegenColumnDO> {
     default void deleteListByTableId(Collection<Long> tableIds) {
         delete(new LambdaQueryWrapperX<CodegenColumnDO>()
                .in(CodegenColumnDO::getTableId, tableIds));
+    }
+
+    /**
+     * 一次读取主表下所有子表的列，保证每张子表内的列序与单表查询一致。
+     *
+     * @param tableIds 子表编号
+     * @return 按表编号和列位置排序的字段
+     * @since 1.0.0
+     */
+    default List<CodegenColumnDO> selectListByTableIds(Collection<Long> tableIds) {
+        if (tableIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return selectList(new LambdaQueryWrapperX<CodegenColumnDO>()
+                .in(CodegenColumnDO::getTableId, tableIds)
+                .orderByAsc(CodegenColumnDO::getTableId, CodegenColumnDO::getOrdinalPosition));
     }
 
 }

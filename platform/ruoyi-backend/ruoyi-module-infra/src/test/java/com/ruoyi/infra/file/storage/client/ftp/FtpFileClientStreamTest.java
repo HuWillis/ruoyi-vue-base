@@ -236,4 +236,18 @@ public class FtpFileClientStreamTest {
         verify(streamFtp).close();
     }
 
+    /**
+     * 服务端拒绝删除时，调用方必须收到失败信号，才能回滚最后一条文件引用。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void rejectUnconfirmedDeletion() {
+        when(sharedFtp.delFile("/home/ftp/archive.pdf")).thenReturn(false, true);
+
+        assertThrows(FtpException.class, () -> client.delete("archive.pdf"));
+        assertDoesNotThrow(() -> client.delete("archive.pdf"));
+        verify(sharedFtp, times(2)).delFile("/home/ftp/archive.pdf");
+    }
+
 }

@@ -669,13 +669,7 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
      * @since 1.0.0
      */
     default Boolean insertBatch(Collection<T> entities) {
-        // 特殊：SQL Server 批量插入后，获取 id 会报错，因此通过循环处理
-        DbType dbType = JdbcUtils.getDbType();
-        if (JdbcUtils.isSQLServer(dbType)) {
-            entities.forEach(this::insert);
-            return CollUtil.isNotEmpty(entities);
-        }
-        return Db.saveBatch(entities);
+        return insertBatch(entities, Constants.DEFAULT_BATCH_SIZE);
     }
 
     /**
@@ -693,7 +687,9 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
             entities.forEach(this::insert);
             return CollUtil.isNotEmpty(entities);
         }
-        return Db.saveBatch(entities, size);
+        boolean saved = Db.saveBatch(entities, size);
+        MyBatisUtils.clearLocalCache(this);
+        return saved;
     }
 
     /**
@@ -715,7 +711,7 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
      * @since 1.0.0
      */
     default Boolean updateBatch(Collection<T> entities) {
-        return Db.updateBatchById(entities);
+        return updateBatch(entities, Constants.DEFAULT_BATCH_SIZE);
     }
 
     /**
@@ -727,7 +723,9 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
      * @since 1.0.0
      */
     default Boolean updateBatch(Collection<T> entities, int size) {
-        return Db.updateBatchById(entities, size);
+        boolean updated = Db.updateBatchById(entities, size);
+        MyBatisUtils.clearLocalCache(this);
+        return updated;
     }
 
     /**

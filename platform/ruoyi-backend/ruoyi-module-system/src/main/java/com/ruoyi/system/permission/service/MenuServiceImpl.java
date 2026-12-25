@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Value;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import com.ruoyi.system.tenant.model.entity.TenantDO;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.common.enums.CommonStatusEnum;
 import com.ruoyi.common.util.object.BeanUtils;
@@ -88,10 +87,11 @@ public class MenuServiceImpl implements MenuService {
      * @since 1.0.0
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, key = "#createReqVO.permission",
             condition = "#createReqVO.permission != null")
     public Long createMenu(MenuSaveVO createReqVO) {
-        if (usesTenantNavigation()) {
+        if (lockMenuOwner()) {
             return navigation.save(createReqVO, getMenuListByTenant(new MenuListReqVO()), true);
         }
         createReqVO.setId(null);
@@ -113,10 +113,11 @@ public class MenuServiceImpl implements MenuService {
      * @since 1.0.0
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
             allEntries = true) // allEntries 清空所有缓存，因为 permission 如果变更，涉及到新老两个 permission。直接清理，简单有效
     public void updateMenu(MenuSaveVO updateReqVO) {
-        if (usesTenantNavigation()) {
+        if (lockMenuOwner()) {
             navigation.save(updateReqVO, getMenuListByTenant(new MenuListReqVO()), false);
             return;
         }
@@ -146,7 +147,7 @@ public class MenuServiceImpl implements MenuService {
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
             allEntries = true) // allEntries 清空所有缓存，因为此时不知道 id 对应的 permission 是多少。直接清理，简单有效
     public void deleteMenu(Long id) {
-        if (usesTenantNavigation()) {
+        if (lockMenuOwner()) {
             navigation.remove(id);
             permissionService.processMenuDeleted(id);
             return;
@@ -175,7 +176,7 @@ public class MenuServiceImpl implements MenuService {
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
             allEntries = true) // allEntries 清空所有缓存，因为 Spring Cache 不支持按照 ids 批量删除
     public void deleteMenuList(List<Long> ids) {
-        if (usesTenantNavigation()) {
+        if (lockMenuOwner()) {
             for (Long id : ids) {
                 navigation.remove(id);
                 permissionService.processMenuDeleted(id);
@@ -183,13 +184,9 @@ public class MenuServiceImpl implements MenuService {
             return;
         }
         // 校验是否还有子菜单
-        ids.forEach(id -> {
-            if (menuMapper.selectCountByParentId(id) > 0) {
-                throw exception(MENU_EXISTS_CHILDREN);
-            }
-        });
-
-        // 标记删除
+        if (menuMapper.existsByParentIds(ids)) {
+            throw exception(MENU_EXISTS_CHILDREN);
+        }
         menuMapper.deleteByIds(ids);
         // 删除授予给角色的权限
         ids.forEach(id -> permissionService.processMenuDeleted(id));
@@ -230,12 +227,28 @@ public class MenuServiceImpl implements MenuService {
      */
     @Override
     public List<MenuDO> getMenuListByTenant(MenuListReqVO reqVO) {
-        List<MenuDO> standard = getMenuList();
-        tenantService.handleTenantMenu(ids -> standard.removeIf(menu -> !ids.contains(menu.getMenuId())));
-        List<MenuDO> menus = usesTenantNavigation() ? navigation.merge(standard) : standard;
+        Optional<Set<Long>> packageMenus = tenantService.getCurrentPackageMenuIds();
+        // 同一事务可能复用 MyBatis 查询结果，过滤时只修改当前请求的列表。
+        List<MenuDO> menus = new ArrayList<>(getMenuList());
+        if (packageMenus.isPresent()) {
+            Set<Long> allowed = packageMenus.get();
+            menus.removeIf(menu -> !allowed.contains(menu.getMenuId()));
+            menus = navigation.merge(menus);
+        }
         menus.removeIf(menu -> (reqVO.getStatus() != null && !reqVO.getStatus().equals(menu.getStatus()))
                 || (StrUtil.isNotBlank(reqVO.getName()) && !StrUtil.containsIgnoreCase(menu.getName(), reqVO.getName())));
         return menus;
+    }
+
+    /**
+     * 先锁定菜单归属租户，再读取父子关系。并发移动、删除和新增必须基于上一次提交后的树校验。
+     *
+     * @return 普通租户维护自己的导航，系统租户和单租户维护标准菜单
+     * @since 1.0.0
+     */
+    private boolean lockMenuOwner() {
+        TenantDO tenant = tenantService.lockCurrentTenant();
+        return tenantEnabled && !TenantDO.PACKAGE_ID_SYSTEM.equals(tenant.getPackageId());
     }
 
     /**
@@ -260,57 +273,34 @@ public class MenuServiceImpl implements MenuService {
      */
     @Override
     public List<MenuDO> filterDisableMenus(List<MenuDO> menuList) {
-        if (CollUtil.isEmpty(menuList)){
+        if (CollUtil.isEmpty(menuList)) {
             return Collections.emptyList();
         }
-        Map<Long, MenuDO> menuMap = convertMap(menuList, MenuDO::getMenuId);
-
-        // 遍历 menu 菜单，查找不是禁用的菜单，添加到 enabledMenus 结果
-        List<MenuDO> enabledMenus = new ArrayList<>();
-        Set<Long> disabledMenuCache = new HashSet<>(); // 存下递归搜索过被禁用的菜单，防止重复的搜索
+        // 只有从根出发连续启用的节点可访问。断链、环路和停用分支天然不可达。
+        Map<Long, List<Long>> children = new HashMap<>();
         for (MenuDO menu : menuList) {
-            if (isMenuDisabled(menu, menuMap, disabledMenuCache)) {
-                continue;
+            if (!CommonStatusEnum.isDisable(menu.getStatus())) {
+                children.computeIfAbsent(menu.getParentId(), key -> new ArrayList<>()).add(menu.getMenuId());
             }
-            enabledMenus.add(menu);
         }
-        return enabledMenus;
-    }
-
-    /**
-     * 判断是否为菜单停用。
-     *
-     * @param node 菜单持久化对象
-     * @param menuMap 菜单映射表
-     * @param disabledMenuCache 停用菜单缓存
-     * @return 符合“菜单停用”条件时为 true，否则为 false
-     * @since 1.0.0
-     */
-    private boolean isMenuDisabled(MenuDO node, Map<Long, MenuDO> menuMap, Set<Long> disabledMenuCache) {
-        // 如果已经判定是禁用的节点，直接结束
-        if (disabledMenuCache.contains(node.getMenuId())) {
-            return true;
+        Set<Long> enabled = new HashSet<>();
+        Deque<Long> pending = new ArrayDeque<>();
+        pending.add(ID_ROOT);
+        while (!pending.isEmpty()) {
+            for (Long id : children.getOrDefault(pending.removeFirst(), Collections.emptyList())) {
+                if (enabled.add(id)) {
+                    pending.addLast(id);
+                }
+            }
         }
-
-        // 1. 先判断自身是否禁用
-        if (CommonStatusEnum.isDisable(node.getStatus())) {
-            disabledMenuCache.add(node.getMenuId());
-            return true;
+        // 菜单排序由原查询决定，不能用遍历顺序替代。
+        List<MenuDO> result = new ArrayList<>();
+        for (MenuDO menu : menuList) {
+            if (enabled.contains(menu.getMenuId())) {
+                result.add(menu);
+            }
         }
-
-        // 2. 遍历到 parentId 为根节点，则无需判断
-        Long parentId = node.getParentId();
-        if (ObjUtil.equal(parentId, ID_ROOT)) {
-            return false;
-        }
-
-        // 3. 继续遍历 parent 节点
-        MenuDO parent = menuMap.get(parentId);
-        if (parent == null || isMenuDisabled(parent, menuMap, disabledMenuCache)) {
-            disabledMenuCache.add(node.getMenuId());
-            return true;
-        }
-        return false;
+        return result;
     }
 
     /**
@@ -373,12 +363,7 @@ public class MenuServiceImpl implements MenuService {
     }
 
     /**
-     * 校验父菜单是否合法。
-     *
-     * <p>
-     * 1. 不能设置自己为父菜单
-     * 2. 父菜单不存在
-     * 3. 父菜单必须是 {@link MenuTypeEnum#MENU} 菜单类型
+     * 父级必须是目录或菜单，移动后不能形成循环。
      *
      * @param parentId 父菜单编号
      * @param childId 当前菜单编号
@@ -393,7 +378,21 @@ public class MenuServiceImpl implements MenuService {
         if (parentId.equals(childId)) {
             throw exception(MENU_PARENT_ERROR);
         }
-        MenuDO menu = menuMapper.selectById(parentId);
+        MenuDO menu;
+        if (childId != null) {
+            // 移动节点只读一次父子关系，避免沿层级逐条查库。
+            Map<Long, MenuDO> tree = convertMap(menuMapper.selectHierarchy(), MenuDO::getMenuId);
+            Set<Long> seen = new HashSet<>();
+            seen.add(childId);
+            for (MenuDO current = tree.get(parentId); current != null; current = tree.get(current.getParentId())) {
+                if (!seen.add(current.getMenuId())) {
+                    throw exception(MENU_PARENT_ERROR);
+                }
+            }
+            menu = tree.get(parentId);
+        } else {
+            menu = menuMapper.selectById(parentId);
+        }
         // 父菜单不存在
         if (menu == null) {
             throw exception(MENU_PARENT_NOT_EXISTS);

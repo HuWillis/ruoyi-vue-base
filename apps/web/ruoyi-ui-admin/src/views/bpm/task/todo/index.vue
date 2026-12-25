@@ -88,7 +88,12 @@
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="发起时间" class="font-bold" label-position="top" prop="createTime">
+          <el-form-item
+            label="任务创建时间"
+            class="font-bold"
+            label-position="top"
+            prop="createTime"
+          >
             <el-date-picker
               v-model="queryParams.createTime"
               value-format="YYYY-MM-DD HH:mm:ss"

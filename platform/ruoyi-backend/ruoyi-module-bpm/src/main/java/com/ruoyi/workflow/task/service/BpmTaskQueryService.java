@@ -38,25 +38,22 @@ public interface BpmTaskQueryService {
     PageResult<Task> getTaskTodoPage(Long userId, BpmTaskPageReqVO pageReqVO);
 
     /**
-     * 获取用户（待办）的任务：
-     * <p>
-     * 1. 根据 taskId 查询待办任务
-     * 2. 如果任务不存在（或者已审核），获取指定流程下，首个需要处理任务
+     * 在当前租户的指定实例内优先选中可办理的目标任务。未指定或目标已不可办理时，按创建时间和任务编号取第一条可办理任务，跳过待修改节点。
      *
-     * @param userId 用户编号
-     * @param taskId 任务编号
-     * @param processInstanceId 流程实例编号
-     * @return 待办任务
+     * @param userId 当前办理人编号，包含允许其处理的加签任务
+     * @param taskId 期望选中的任务编号，可为空
+     * @param processInstanceId 流程实例编号，空白时不跨实例查找
+     * @return 任务、下级加签任务和表单信息。实例编号缺失或无可办理任务时返回 null
      * @since 1.0.0
      */
     BpmTaskRespVO getTodoTask(Long userId, String taskId, String processInstanceId);
 
     /**
-     * 获取已办的流程任务分页。
+     * 分页查询当前租户中本人已完成的任务，统计和分页均排除发起节点。
      *
-     * @param userId 用户编号
-     * @param pageReqVO 分页请求
-     * @return 流程任务分页
+     * @param userId 当前办理人编号
+     * @param pageReqVO 任务名称、分类、流程标识、审批状态和含首尾的创建时间范围
+     * @return 按结束时间和任务编号倒序的任务及局部变量，页码越界时列表为空并保留总数
      * @since 1.0.0
      */
     PageResult<HistoricTaskInstance> getTaskDonePage(Long userId, BpmTaskPageReqVO pageReqVO);

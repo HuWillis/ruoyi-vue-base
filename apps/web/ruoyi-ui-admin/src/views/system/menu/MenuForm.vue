@@ -132,10 +132,12 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import type { FormInstance } from 'element-plus'
 import * as MenuApi from '@/api/system/menu'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import { CommonStatusEnum, SystemMenuTypeEnum } from '@/utils/constants'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { validateForSubmit } from '@/utils/formRules'
+import { defaultProps, parentOptions, type ParentOption } from '@/utils/tree'
 
 defineOptions({ name: 'SystemMenuForm' })
 
@@ -168,7 +170,7 @@ const formLoading = ref(false)
  */
 const formType = ref('')
 /**
- * 当前编辑的表单数据。
+ * 平台可以维护标准菜单，普通租户只能改标准菜单的展示属性或维护自己的导航。
  *
  * @since 1.0.0
  */
@@ -177,13 +179,16 @@ const presentationOnly = ref(false)
 const menuTypes = computed(() =>
   getIntDictOptions(DICT_TYPE.SYSTEM_MENU_TYPE).filter((item) => props.platform || item.value !== 3)
 )
-const formData = ref({
-  id: undefined,
+
+/** 新增菜单没有编号，用户填写前排序可以为空。 */
+type MenuDraft = Omit<MenuApi.MenuSaveVO, 'sort'> & { id?: EntityId; sort?: number }
+
+/** 新建时排序留空，避免把尚未填写的值当作 0 提交。 */
+const emptyDraft = (): MenuDraft => ({
   name: '',
   permission: '',
   type: SystemMenuTypeEnum.DIR,
-  sort: Number(undefined),
-  parentId: 0 as EntityId,
+  parentId: 0,
   path: '',
   icon: '',
   component: '',
@@ -193,6 +198,7 @@ const formData = ref({
   keepAlive: true,
   alwaysShow: true
 })
+const formData = ref(emptyDraft())
 /**
  * 按字段配置的表单校验规则。
  *
@@ -210,17 +216,20 @@ const formRules = reactive({
  *
  * @since 1.0.0
  */
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /**
- * 打开当前面板并准备展示数据。
+ * 打开菜单编辑器。普通租户修改标准菜单时只开放展示属性，不提供移动入口。
  *
- * @param type - 类型标识
- * @param id - 记录编号
- * @param parentId - 上级节点编号
+ * @param type - 新增或编辑模式
+ * @param id - 要编辑的菜单编号，新增时省略
+ * @param parentId - 从上级菜单发起新增时预选的父级编号
+ * @returns 表单就绪或已有加载请求时完成
+ * @throws 详情或上级列表加载失败时关闭弹窗并透传请求异常
  * @since 1.0.0
  */
 const open = async (type: string, id?: EntityId, parentId?: EntityId) => {
+  if (formLoading.value) return
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
@@ -229,91 +238,97 @@ const open = async (type: string, id?: EntityId, parentId?: EntityId) => {
   if (parentId) {
     formData.value.parentId = parentId
   }
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
+  formLoading.value = true
+  try {
+    if (id != null) {
       const menu = await MenuApi.getMenu(id)
-      presentationOnly.value = !props.platform && !menu.tenantNavigation
-      formData.value = menu
-    } finally {
-      formLoading.value = false
+      if (!menu) {
+        dialogVisible.value = false
+        message.error('菜单不存在或已不可见，请刷新列表')
+        return
+      }
+      const { tenantNavigation, createTime: _createTime, ...fields } = menu
+      presentationOnly.value = !props.platform && !tenantNavigation
+      formData.value = fields
     }
+    // 租户只修改平台菜单的展示信息时无需加载父级选项。
+    if (!presentationOnly.value) await getTree(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
+  } finally {
+    formLoading.value = false
   }
-  // 获得菜单列表
-  await getTree()
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+defineExpose({ open })
 
 /**
- * 向父组件发送状态变更和操作结果。
+ * 保存成功后通知父页面刷新列表。
  *
  * @since 1.0.0
  */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success'])
 /**
- * 校验并提交表单。
+ * 校验并保存。校验或保存失败时保留当前输入，允许修正后重试。
  *
+ * @returns 校验未通过时停止提交，保存成功时关闭面板并通知父页面
+ * @throws 编辑编号缺失、校验器异常或保存请求失败时向上抛出
  * @since 1.0.0
  */
 const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
+  if (!formRef.value || formLoading.value) return
+  // 校验本身也是异步操作，等待期间再次提交不能触发第二次保存。
   formLoading.value = true
   try {
-    if (
-      !presentationOnly.value &&
-      (formData.value.type === SystemMenuTypeEnum.DIR ||
-        formData.value.type === SystemMenuTypeEnum.MENU)
-    ) {
-      if (!isExternal(formData.value.path)) {
-        if (formData.value.parentId === 0 && formData.value.path.charAt(0) !== '/') {
-          message.error('路径必须以 / 开头')
-          return
-        } else if (formData.value.parentId !== 0 && formData.value.path.charAt(0) === '/') {
-          message.error('路径不能以 / 开头')
-          return
-        }
+    if (!(await validateForSubmit(formRef.value)) || !dialogVisible.value) return
+    const { id, sort, ...fields } = formData.value
+    if (sort == null) return
+    const isRoute =
+      fields.type === SystemMenuTypeEnum.DIR || fields.type === SystemMenuTypeEnum.MENU
+    if (!presentationOnly.value && isRoute && !isExternal(fields.path)) {
+      const isRoot = String(fields.parentId) === '0'
+      if (isRoot !== fields.path.startsWith('/')) {
+        message.error(isRoot ? '路径必须以 / 开头' : '路径不能以 / 开头')
+        return
       }
     }
-    const data = formData.value as unknown as MenuApi.MenuVO
+    const data = { ...fields, sort }
     if (formType.value === 'create') {
       await MenuApi.createMenu(data)
       message.success(t('common.createSuccess'))
     } else {
-      await MenuApi.updateMenu(data)
+      if (id == null) throw new Error('缺少待编辑的菜单编号')
+      await MenuApi.updateMenu({ ...data, id })
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
-    // 发送操作成功的事件
+    // 保存成功后才让下次路由加载读取最新授权，校验失败时保留缓存。
+    wsCache.delete(CACHE_KEY.ROLE_ROUTERS)
     emit('success')
   } finally {
     formLoading.value = false
-    // 清空，从而触发刷新
-    wsCache.delete(CACHE_KEY.ROLE_ROUTERS)
   }
 }
 
 /**
- * 获取下拉框[上级菜单]的数据。
+ * 可选上级，根选项使用编号 0，按钮和正在编辑的分支不可选。
  *
  * @since 1.0.0
  */
-const menuTree = ref<Tree[]>([]) // 树形结构
+const menuTree = ref<ParentOption[]>([])
 /**
- * 获取树形数据。
+ * 加载可选上级，按钮不能作为父菜单。
  *
+ * @param id - 编辑中的菜单编号，新增时省略
+ * @returns 上级选项装载完成，未找到可选菜单时只显示根选项
+ * @throws 菜单查询失败时透传请求异常
  * @since 1.0.0
  */
-const getTree = async () => {
+const getTree = async (id?: EntityId) => {
   menuTree.value = []
-  const res = await MenuApi.getSimpleMenusList()
-  let menu: Tree = { id: 0, name: '主类目', children: [] }
-  menu.children = handleTree(res)
-  menuTree.value.push(menu)
+  const menus = await MenuApi.getSimpleMenusList()
+  const parents = menus.filter((item) => item.type !== SystemMenuTypeEnum.BUTTON)
+  menuTree.value = [{ id: 0, name: '主类目', children: parentOptions(parents, id) }]
 }
 
 /**
@@ -322,23 +337,8 @@ const getTree = async () => {
  * @since 1.0.0
  */
 const resetForm = () => {
-  formData.value = {
-    id: undefined,
-    name: '',
-    permission: '',
-    type: SystemMenuTypeEnum.DIR,
-    sort: Number(undefined),
-    parentId: 0 as EntityId,
-    path: '',
-    icon: '',
-    component: '',
-    componentName: '',
-    status: CommonStatusEnum.ENABLE,
-    visible: true,
-    keepAlive: true,
-    alwaysShow: true
-  }
-  formRef.value?.resetFields()
+  formData.value = emptyDraft()
+  formRef.value?.clearValidate()
 }
 
 /**

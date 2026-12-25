@@ -207,6 +207,14 @@ public interface AdminUserService {
     AdminUserDO validateUser(Long id);
 
     /**
+     * 在授权事务中锁定用户，防止并发保存各自基于过期的角色集合计算差集。
+     *
+     * @param id 用户编号
+     * @since 1.0.0
+     */
+    void lockEnabledUser(Long id);
+
+    /**
      * 获取用户 Map。
      *
      * @param ids 用户编号数组

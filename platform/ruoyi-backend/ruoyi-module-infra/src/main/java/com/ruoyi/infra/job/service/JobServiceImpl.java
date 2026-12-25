@@ -10,6 +10,7 @@ import com.ruoyi.framework.quartz.core.util.CronUtils;
 import com.ruoyi.infra.job.model.vo.JobPageReqVO;
 import com.ruoyi.infra.job.model.vo.JobSaveReqVO;
 import com.ruoyi.infra.job.model.entity.JobDO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ruoyi.infra.job.mapper.JobMapper;
 import com.ruoyi.infra.job.model.enums.JobStatusEnum;
 import jakarta.annotation.Resource;
@@ -25,6 +26,7 @@ import java.util.Objects;
 
 import static com.ruoyi.common.exception.util.ServiceExceptionUtil.exception;
 import static com.ruoyi.common.util.collection.CollectionUtils.containsAny;
+import static com.ruoyi.common.util.collection.CollectionUtils.convertList;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 
 /**
@@ -107,12 +109,12 @@ public class JobServiceImpl implements JobService {
     @Transactional(rollbackFor = Exception.class)
     public void updateJob(JobSaveReqVO updateReqVO) throws SchedulerException {
         validateCronExpression(updateReqVO.getCronExpression());
-        JobDO job = validateJobExists(updateReqVO.getId());
-        // 1.2 只有开启状态，才可以修改.原因是，如果出暂停状态，修改 Quartz Job 时，会导致任务又开始执行
+        JobDO job = lockJob(updateReqVO.getId());
+        // 修改 Quartz 触发器会恢复调度，必须在锁内检查任务是否仍在运行。
         if (!job.getStatus().equals(JobStatusEnum.NORMAL.getStatus())) {
             throw exception(JOB_UPDATE_ONLY_NORMAL_STATUS);
         }
-        // 1.3 校验 JobHandler 是否存在
+        // 调度键绑定原处理器，编辑不能替换处理器。
         if (!Objects.equals(job.getHandlerName(), updateReqVO.getHandlerName())) {
             throw exception(JOB_HANDLER_BEAN_TYPE_ERROR);
         }
@@ -122,7 +124,6 @@ public class JobServiceImpl implements JobService {
         dispatcher.validate(job.getTenantId(), updateReqVO.getJobType(), job.getHandlerName());
         validateJobHandlerExists(updateReqVO.getHandlerName());
 
-        // 2. 更新 JobDO
         JobDO updateObj = BeanUtils.toBean(updateReqVO, JobDO.class);
         fillJobMonitorTimeoutEmpty(updateObj);
         if (jobMapper.updateById(updateObj) == 0) {
@@ -130,7 +131,7 @@ public class JobServiceImpl implements JobService {
         }
 
         // 省略参数时 MyBatis 保留旧值，显式空串表示清空。触发器必须使用实际持久化的参数。
-        JobDO saved = validateJobExists(job.getJobId());
+        JobDO saved = requireJob(jobMapper.selectById(job.getJobId()));
         schedulerManager.updateJob(SchedulerManager.scheduleKey(saved.getJobId()), saved.getHandlerParam(),
                 saved.getCronExpression(), saved.getRetryCount(), saved.getRetryInterval());
     }
@@ -165,7 +166,7 @@ public class JobServiceImpl implements JobService {
         if (!containsAny(status, JobStatusEnum.NORMAL.getStatus(), JobStatusEnum.STOP.getStatus())) {
             throw exception(JOB_CHANGE_STATUS_INVALID);
         }
-        JobDO job = validateJobExists(id);
+        JobDO job = lockJob(id);
         // 校验是否已经为当前状态
         if (job.getStatus().equals(status)) {
             throw exception(JOB_CHANGE_STATUS_EQUALS);
@@ -189,7 +190,7 @@ public class JobServiceImpl implements JobService {
      */
     @Override
     public void triggerJob(Long id) throws SchedulerException {
-        JobDO job = validateJobExists(id);
+        JobDO job = requireJob(jobMapper.selectById(id));
 
         // 触发 Quartz 中的 Job
         dispatcher.validate(job.getTenantId(), job.getJobType(), job.getHandlerName());
@@ -204,16 +205,14 @@ public class JobServiceImpl implements JobService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void syncJob() throws SchedulerException {
-        // 1. 查询 Job 配置
-        List<JobDO> jobList = jobMapper.selectList();
+        // 重建期间按编号锁定任务，避免使用并发编辑或暂停前的配置覆盖调度。
+        List<JobDO> jobList = jobMapper.selectListForUpdate(new LambdaQueryWrapper<JobDO>().orderByAsc(JobDO::getJobId));
 
-        // 2. 遍历处理
         for (JobDO job : jobList) {
-            // 2.1 先删除，再创建
             schedulerManager.deleteJob(SchedulerManager.scheduleKey(job.getJobId()));
             schedulerManager.addJob(job.getJobId(), job.getHandlerName(), job.getHandlerParam(), job.getCronExpression(),
                     job.getRetryCount(), job.getRetryInterval());
-            // 2.2 如果 status 为暂停，则需要暂停
+            // 新触发器默认启用，需要恢复数据库中保存的暂停状态。
             if (Objects.equals(job.getStatus(), JobStatusEnum.STOP.getStatus())) {
                 schedulerManager.pauseJob(SchedulerManager.scheduleKey(job.getJobId()));
             }
@@ -229,10 +228,9 @@ public class JobServiceImpl implements JobService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteJob(Long id) throws SchedulerException {
-        JobDO job = validateJobExists(id);
+        JobDO job = lockJob(id);
         jobMapper.deleteById(id);
 
-        // 删除 Job 到 Quartz 中
         schedulerManager.deleteJob(SchedulerManager.scheduleKey(job.getJobId()));
     }
 
@@ -244,25 +242,26 @@ public class JobServiceImpl implements JobService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteJobList(List<Long> ids) throws SchedulerException {
-        // 批量删除
-        List<JobDO> jobs = jobMapper.selectByIds(ids);
-        jobMapper.deleteByIds(ids);
-
-        // 删除 Job 到 Quartz 中
-        for (JobDO job : jobs) {
-            schedulerManager.deleteJob(SchedulerManager.scheduleKey(job.getJobId()));
+        List<JobDO> jobs = jobMapper.selectListForUpdate(JobDO::getJobId, ids);
+        if (jobs.isEmpty()) {
+            return;
+        }
+        // 数据库和 Quartz 使用同一批已锁定的编号，忽略请求中未命中和重复的编号。
+        List<Long> lockedIds = convertList(jobs, JobDO::getJobId);
+        jobMapper.deleteByIds(lockedIds);
+        for (Long id : lockedIds) {
+            schedulerManager.deleteJob(SchedulerManager.scheduleKey(id));
         }
     }
 
     /**
-     * 校验定时任务是否存在。
+     * 检查查询结果。只读操作和加锁写入使用相同的缺失处理。
      *
-     * @param id 编号
-     * @return 定时任务持久化对象
+     * @param job 当前租户可见的任务
+     * @return 已存在的任务
      * @since 1.0.0
      */
-    private JobDO validateJobExists(Long id) {
-        JobDO job = jobMapper.selectById(id);
+    private static JobDO requireJob(JobDO job) {
         if (job == null) {
             throw exception(JOB_NOT_EXISTS);
         }
@@ -311,6 +310,17 @@ public class JobServiceImpl implements JobService {
         if (job.getMonitorTimeout() == null) {
             job.setMonitorTimeout(0);
         }
+    }
+
+    /**
+     * 在变更调度状态前锁定当前租户的任务，等待中的操作以最新状态为准。
+     *
+     * @param id 任务编号
+     * @return 已加锁的任务
+     * @since 1.0.0
+     */
+    private JobDO lockJob(Long id) {
+        return requireJob(jobMapper.selectOneForUpdate(JobDO::getJobId, id));
     }
 
 }

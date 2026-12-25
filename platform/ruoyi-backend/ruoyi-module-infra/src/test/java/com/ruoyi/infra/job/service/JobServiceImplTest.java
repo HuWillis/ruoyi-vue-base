@@ -16,6 +16,9 @@ import org.mockito.MockedStatic;
 import org.quartz.SchedulerException;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+
+import java.util.Arrays;
 
 import static com.ruoyi.common.util.object.ObjectUtils.cloneIgnoreId;
 import static com.ruoyi.framework.test.core.util.AssertUtils.assertPojoEquals;
@@ -24,10 +27,12 @@ import static com.ruoyi.framework.test.core.util.RandomUtils.randomPojo;
 import static com.ruoyi.framework.test.core.util.RandomUtils.randomString;
 import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 /**
  * 验证 JobServiceImpl 的处理结果与边界条件。
@@ -50,7 +55,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
      *
      * @since 1.0.0
      */
-    @Resource
+    @MockitoSpyBean
     private JobMapper jobMapper;
     /**
      * 模拟调度器管理器的调用结果。
@@ -280,6 +285,21 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         // 校验不存在
         assertNull(jobMapper.selectById(job.getJobId()));
         verify(schedulerManager).deleteJob(eq(SchedulerManager.scheduleKey(job.getJobId())));
+    }
+
+    /** 重复、缺失编号不应进入数据库删除范围，Quartz 只移除已命中任务的调度。 */
+    @Test
+    void deleteOnlyLockedJobs() throws SchedulerException {
+        JobDO job = randomPojo(JobDO.class);
+        jobMapper.insert(job);
+        Long id = job.getJobId();
+
+        jobService.deleteJobList(Arrays.asList(id, -1L, id));
+
+        verify(jobMapper).deleteByIds(argThat(ids -> ids.size() == 1 && ids.contains(id)));
+        assertNull(jobMapper.selectById(id));
+        verify(schedulerManager).deleteJob(SchedulerManager.scheduleKey(id));
+        verifyNoMoreInteractions(schedulerManager);
     }
 
     /**

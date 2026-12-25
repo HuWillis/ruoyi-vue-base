@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Ftp 文件客户端。
+ * FTP 文件客户端。小文件复用一条控制连接，流式传输独占连接直到流关闭。
  *
  * @author HuWillis
  * @since 1.0.0
@@ -46,17 +46,17 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
      */
     private FtpConfig ftpConfig;
     /**
-     * FTP文件传输客户端。
+     * 共享连接的当前目录会随命令改变。上传、下载和删除必须锁住整个操作，防止并发请求操作到另一个目录的同名文件。
      *
      * @since 1.0.0
      */
     private Ftp ftp;
 
     /**
-     * 创建 FtpFileClient 实例并初始化编号、配置项。
+     * 保存 FTP 存储配置，初始化客户端时才建立连接。
      *
-     * @param id 编号
-     * @param config 配置项
+     * @param id 文件存储配置编号
+     * @param config 服务地址、连接模式和根目录
      * @since 1.0.0
      */
     public FtpFileClient(Long id, FtpFileClientConfig config) {
@@ -70,7 +70,6 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
      */
     @Override
     protected void doInit() {
-        // 初始化 Ftp 对象：https://gitee.com/zhijiantianya/yudao-cloud/pulls/207/
         ftpConfig = new FtpConfig(config.getHost(), config.getPort(), config.getUsername(), config.getPassword(),
                 CharsetUtil.CHARSET_UTF_8, null, null);
         ftpConfig.setConnectionTimeout(CONNECTION_TIMEOUT);
@@ -94,17 +93,15 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
      * @since 1.0.0
      */
     @Override
-    public String upload(byte[] content, String path, String type) {
-        // 执行写入
+    public synchronized String upload(byte[] content, String path, String type) {
         String filePath = getFilePath(path);
         String fileName = FileUtil.getName(filePath);
         String dir = StrUtil.removeSuffix(filePath, fileName);
-        reconnectIfTimeout();
-        boolean success = ftp.upload(dir, fileName, new ByteArrayInputStream(content)); // 不需要主动创建目录，ftp 内部已经处理（见源码）
+        ftp.reconnectIfTimeout();
+        boolean success = ftp.upload(dir, fileName, new ByteArrayInputStream(content));
         if (!success) {
             throw new FtpException(StrUtil.format("上传文件到目标目录 ({}) 失败", filePath));
         }
-        // 拼接返回路径
         return super.formatFileUrl(config.getDomain(), path);
     }
 
@@ -120,25 +117,28 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
         String fileName = FileUtil.getName(filePath);
         String dir = StrUtil.removeSuffix(filePath, fileName);
         try (Ftp streamFtp = createFtp()) {
-            boolean success = streamFtp.upload(dir, fileName, content); // 不需要主动创建目录，ftp 内部已经处理（见源码）
+            boolean success = streamFtp.upload(dir, fileName, content);
             if (!success) {
                 throw new FtpException(StrUtil.format("上传文件到目标目录 ({}) 失败", filePath));
             }
         }
-        // 拼接返回路径
         return super.formatFileUrl(config.getDomain(), path);
     }
 
     /**
      * {@inheritDoc}
      *
+     * @throws FtpException 目标目录不可用或服务端未确认删除
      * @since 1.0.0
      */
     @Override
-    public void delete(String path) {
+    public synchronized void delete(String path) {
         String filePath = getFilePath(path);
-        reconnectIfTimeout();
-        ftp.delFile(filePath);
+        ftp.reconnectIfTimeout();
+        // 服务端可用否定应答拒删而不抛出异常。向上抛错才能回滚最后一条文件引用。
+        if (!ftp.delFile(filePath)) {
+            throw new FtpException("FTP 服务端未确认删除文件");
+        }
     }
 
     /**
@@ -147,12 +147,12 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
      * @since 1.0.0
      */
     @Override
-    public byte[] getContent(String path) {
+    public synchronized byte[] getContent(String path) {
         String filePath = getFilePath(path);
         String fileName = FileUtil.getName(filePath);
         String dir = StrUtil.removeSuffix(filePath, fileName);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        reconnectIfTimeout();
+        ftp.reconnectIfTimeout();
         ftp.download(dir, fileName, out);
         return out.toByteArray();
     }
@@ -222,15 +222,6 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
      */
     private String getFilePath(String path) {
         return config.getBasePath() + StrUtil.SLASH + path;
-    }
-
-    /**
-     * 连接超时后重新建立文件传输连接。
-     *
-     * @since 1.0.0
-     */
-    private synchronized void reconnectIfTimeout() {
-        ftp.reconnectIfTimeout();
     }
 
 }

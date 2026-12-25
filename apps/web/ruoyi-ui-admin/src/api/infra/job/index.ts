@@ -131,14 +131,15 @@ export const deleteJob = (id: EntityId) => {
 }
 
 /**
- * 批量删除定时任务调度。
+ * 批量删除当前租户的定时任务及其调度。
  *
- * @param ids - 编号集合
- * @returns 请求成功后返回符合条件的记录列表
+ * @param ids - 任务编号，忽略未命中的编号，重复编号只处理一次
+ * @returns 服务端处理成功时返回 true，包括未命中任何任务的情况
+ * @throws 调度移除失败时请求被拒绝，重试前需核对调度状态
  * @since 1.0.0
  */
 export const deleteJobList = (ids: EntityId[]) => {
-  return request.delete({ url: '/infra/job/delete-list', params: { ids: ids.join(',') } })
+  return request.delete<boolean>({ url: '/infra/job/delete-list', params: { ids: ids.join(',') } })
 }
 
 /**

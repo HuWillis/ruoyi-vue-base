@@ -61,11 +61,11 @@
 | 模块 | 从这里开始 |
 | --- | --- |
 | [字典](platform/ruoyi-backend/ruoyi-module-system/docs/字典设计与接入.md) | 系统、业务和动态字典选型，租户展示、前端取值、后端校验与 Excel 导入导出 |
-| [系统管理](platform/ruoyi-backend/ruoyi-module-system/docs/系统管理设计与接入.md) | 登录、菜单和数据权限，账号额度、用户导入与岗位维护 |
+| [系统管理](platform/ruoyi-backend/ruoyi-module-system/docs/系统管理设计与接入.md) | 登录、套餐与角色授权、菜单层级、数据权限、账号额度、用户导入与岗位维护 |
 | [基础设施](platform/ruoyi-backend/ruoyi-module-infra/docs/基础设施设计与接入.md) | 文件上传、任务调度、异常日志处理和代码生成 |
-| [工作流](platform/ruoyi-backend/ruoyi-module-bpm/docs/工作流设计与接入.md) | 模型部署、审批策略、业务发起、任务分页和表单打印 |
+| [工作流](platform/ruoyi-backend/ruoyi-module-bpm/docs/工作流设计与接入.md) | 模型部署、审批策略、业务发起、任务分页、加签与减签、表单打印 |
 
-各指南包含前后端时序图、调用示例和回归验收步骤。已有环境先核对[字典升级步骤](delivery/ruoyi-docs/1.0.md#字典升级)。
+各指南包含前后端时序图、调用示例和回归验收步骤。并发写入和跨模块联调见[模块优化验证](delivery/ruoyi-docs/1.0.md#模块优化验证)。已有环境先核对[字典升级步骤](delivery/ruoyi-docs/1.0.md#字典升级)。
 
 ## 本地启动
 
@@ -122,7 +122,7 @@ cd apps/web/ruoyi-ui-admin
 pnpm build
 pnpm ts:check
 pnpm lint
-node --test tests/dict.test.mjs
+node --test tests/*.test.mjs
 ```
 
 后端启动后，可运行 `python3 delivery/ruoyi-deploy/scripts/smoke-local.py` 验证真实登录与工作流审批；脚本仅访问本机，使用初始化管理员，并保留明确标注为 Validation 的测试表单、模型和流程记录。仅用于本地测试数据库。

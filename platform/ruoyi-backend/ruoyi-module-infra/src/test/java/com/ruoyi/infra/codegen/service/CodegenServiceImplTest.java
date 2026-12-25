@@ -31,6 +31,7 @@ import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import com.ruoyi.framework.dict.spi.DictDataValidator;
 
 import java.util.Arrays;
@@ -48,6 +49,7 @@ import static com.ruoyi.infra.common.constants.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -83,7 +85,7 @@ public class CodegenServiceImplTest extends BaseDbUnitTest {
      *
      * @since 1.0.0
      */
-    @Resource
+    @MockitoSpyBean
     private CodegenColumnMapper codegenColumnMapper;
 
     /**
@@ -648,6 +650,17 @@ public class CodegenServiceImplTest extends BaseDbUnitTest {
         // mock 数据（sub CodegenColumnDO）
         CodegenColumnDO subColumn01 = randomPojo(CodegenColumnDO.class, o -> o.setCodegenColumnId(1024L).setTableId(subTable.getCodegenTableId()));
         codegenColumnMapper.insert(subColumn01);
+        CodegenTableDO secondTable = randomPojo(CodegenTableDO.class, row -> row
+                .setScene(CodegenSceneEnum.ADMIN.getScene())
+                .setTemplateType(CodegenTemplateTypeEnum.SUB.getType())
+                .setMasterTableId(table.getCodegenTableId()).setSubJoinColumnId(1025L));
+        codegenTableMapper.insert(secondTable);
+        CodegenColumnDO secondJoin = randomPojo(CodegenColumnDO.class, row -> row.setTableId(secondTable.getCodegenTableId())
+                .setCodegenColumnId(1025L).setOrdinalPosition(2));
+        CodegenColumnDO secondKey = randomPojo(CodegenColumnDO.class, row -> row.setTableId(secondTable.getCodegenTableId())
+                .setCodegenColumnId(1026L).setOrdinalPosition(1));
+        codegenColumnMapper.insert(secondJoin);
+        codegenColumnMapper.insert(secondKey);
         // mock 数据（DataSourceConfigDO）
         when(dataSourceConfigService.getDataSourceConfig(eq(table.getDataSourceConfigId())))
                 .thenReturn(randomPojo(DataSourceConfigDO.class, o -> o.setUrl("jdbc:mysql://")));
@@ -658,19 +671,28 @@ public class CodegenServiceImplTest extends BaseDbUnitTest {
             assertEquals(column01, columns.get(0));
             assertEquals(column02, columns.get(1));
             return true;
-        }), argThat(tables -> {
-            assertEquals(1, tables.size());
-            assertPojoEquals(subTable, tables.get(0));
-            return true;
-        }), argThat(columns -> {
-            assertEquals(1, columns.size());
-            assertPojoEquals(subColumn01, columns.size());
-            return true;
-        }))).thenReturn(codes);
+        }), anyList(), anyList())).thenAnswer(invocation -> {
+            List<CodegenTableDO> tables = invocation.getArgument(3);
+            List<List<CodegenColumnDO>> columns = invocation.getArgument(4);
+            assertEquals(2, tables.size());
+            assertEquals(2, columns.size());
+            for (int index = 0; index < tables.size(); index++) {
+                Long id = tables.get(index).getCodegenTableId();
+                if (id.equals(subTable.getCodegenTableId())) {
+                    assertEquals(Collections.singletonList(subColumn01), columns.get(index));
+                } else {
+                    assertEquals(secondTable.getCodegenTableId(), id);
+                    assertEquals(Arrays.asList(secondKey, secondJoin), columns.get(index));
+                }
+            }
+            return codes;
+        });
         Long tableId = table.getCodegenTableId();
 
         Map<String, String> result = codegenService.generationCodes(tableId);
         assertSame(codes, result);
+        verify(codegenColumnMapper).selectListByTableIds(anySet());
+        verify(codegenColumnMapper).selectListByTableId(anyLong());
     }
 
     /**

@@ -6,6 +6,7 @@ import com.ruoyi.system.permission.model.vo.menu.MenuListReqVO;
 import com.ruoyi.system.permission.model.entity.MenuDO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -73,6 +74,28 @@ public interface MenuMapper extends BaseMapperX<MenuDO> {
      */
     default MenuDO selectByComponentName(String componentName) {
         return selectOne(MenuDO::getComponentName, componentName);
+    }
+
+    /**
+     * 获取检查平台菜单父子关系所需的最少字段。
+     *
+     * @return 菜单编号、上级编号及类型
+     * @since 1.0.0
+     */
+    default List<MenuDO> selectHierarchy() {
+        return selectList(new LambdaQueryWrapperX<MenuDO>()
+                .select(MenuDO::getMenuId, MenuDO::getParentId, MenuDO::getType));
+    }
+
+    /**
+     * 批量删除前检查任一节点是否仍有下级。
+     *
+     * @param ids 待删除编号
+     * @return 存在下级时返回 true
+     * @since 1.0.0
+     */
+    default boolean existsByParentIds(Collection<Long> ids) {
+        return !ids.isEmpty() && exists(new LambdaQueryWrapperX<MenuDO>().in(MenuDO::getParentId, ids));
     }
 
 }

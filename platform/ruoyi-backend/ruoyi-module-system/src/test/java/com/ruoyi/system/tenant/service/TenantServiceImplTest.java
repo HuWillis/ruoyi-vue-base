@@ -7,11 +7,8 @@ import com.ruoyi.framework.tenant.config.TenantProperties;
 import com.ruoyi.framework.tenant.core.context.TenantContextHolder;
 import com.ruoyi.framework.test.core.ut.BaseDbUnitTest;
 import com.ruoyi.system.dict.service.DictCatalog;
-import com.ruoyi.system.permission.model.entity.MenuDO;
-import com.ruoyi.system.permission.model.entity.RoleDO;
 import com.ruoyi.system.permission.model.enums.RoleCodeEnum;
 import com.ruoyi.system.permission.model.enums.RoleTypeEnum;
-import com.ruoyi.system.permission.service.MenuService;
 import com.ruoyi.system.permission.service.PermissionService;
 import com.ruoyi.system.permission.service.RoleService;
 import com.ruoyi.system.tenant.mapper.TenantMapper;
@@ -20,17 +17,20 @@ import com.ruoyi.system.tenant.model.entity.TenantPackageDO;
 import com.ruoyi.system.tenant.model.vo.TenantPageReqVO;
 import com.ruoyi.system.tenant.model.vo.TenantSaveReqVO;
 import com.ruoyi.system.tenant.service.handler.TenantInfoHandler;
-import com.ruoyi.system.tenant.service.handler.TenantMenuHandler;
 import com.ruoyi.system.user.service.AdminUserService;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Optional;
+import java.util.Set;
 import java.util.Collections;
 import java.util.List;
 
@@ -43,7 +43,6 @@ import static com.ruoyi.framework.test.core.util.AssertUtils.assertServiceExcept
 import static com.ruoyi.framework.test.core.util.RandomUtils.*;
 import static com.ruoyi.system.common.constants.ErrorCodeConstants.*;
 import static com.ruoyi.system.tenant.model.entity.TenantDO.PACKAGE_ID_SYSTEM;
-import static java.util.Arrays.asList;
 import static java.util.Collections.singleton;
 import static java.util.Collections.singletonList;
 import static org.junit.jupiter.api.Assertions.*;
@@ -71,7 +70,7 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
      *
      * @since 1.0.0
      */
-    @Resource
+    @MockitoSpyBean
     private TenantMapper tenantMapper;
 
     /**
@@ -102,13 +101,6 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
      */
     @MockitoBean
     private RoleService roleService;
-    /**
-     * 模拟菜单服务接口的调用结果。
-     *
-     * @since 1.0.0
-     */
-    @MockitoBean
-    private MenuService menuService;
     /**
      * 模拟权限服务接口的调用结果。
      *
@@ -254,6 +246,7 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
      * @since 1.0.0
      */
     @Test
+    @Transactional
     public void testUpdateTenant_success() {
         TenantDO dbTenant = randomPojo(TenantDO.class, o -> o.setStatus(randomCommonStatus()));
         tenantMapper.insert(dbTenant);// @Sql: 先插入出一条存在的数据
@@ -267,27 +260,10 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
         TenantPackageDO tenantPackage = randomPojo(TenantPackageDO.class,
                 o -> o.setMenuIds(asSet(200L, 201L)));
         when(tenantPackageService.validTenantPackage(eq(reqVO.getPackageId()))).thenReturn(tenantPackage);
-        // mock 所有角色
-        RoleDO role100 = randomPojo(RoleDO.class, o -> o.setRoleId(100L).setCode(RoleCodeEnum.TENANT_ADMIN.getCode()));
-        role100.setTenantId(dbTenant.getTenantId());
-        RoleDO role101 = randomPojo(RoleDO.class, o -> o.setRoleId(101L));
-        role101.setTenantId(dbTenant.getTenantId());
-        when(roleService.getRoleList()).thenReturn(asList(role100, role101));
-        // 套餐变更只调整标准授权，两个角色原有的自建菜单授权不能相互扩散。
-        long first = 1_000_000_000_001L;
-        long second = 1_000_000_000_002L;
-        when(menuService.getMenuListByTenant(any())).thenReturn(asList(
-                new MenuDO().setMenuId(first).setTenantNavigation(true), new MenuDO().setMenuId(second).setTenantNavigation(true),
-                new MenuDO().setMenuId(9_007_199_254_740_993L)));
-        when(permissionService.getRoleMenuListByRoleId(100L)).thenReturn(asSet(202L, first, 9_007_199_254_740_993L));
-        when(permissionService.getRoleMenuListByRoleId(101L)).thenReturn(asSet(201L, 202L, second));
-
         tenantService.updateTenant(reqVO);
         TenantDO tenant = tenantMapper.selectById(reqVO.getId()); // 获取最新的
         assertPojoEquals(reqVO, tenant);
-        // verify 设置角色权限
-        verify(permissionService).assignRoleMenu(100L, asSet(200L, 201L, first));
-        verify(permissionService).assignRoleMenu(101L, asSet(201L, second));
+        verify(permissionService).syncTenantRoleMenus(tenantPackage.getMenuIds());
     }
 
     /**
@@ -296,6 +272,7 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
      * @since 1.0.0
      */
     @Test
+    @Transactional
     public void testUpdateTenant_notExists() {
         TenantSaveReqVO reqVO = randomPojo(TenantSaveReqVO.class);
 
@@ -308,6 +285,7 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
      * @since 1.0.0
      */
     @Test
+    @Transactional
     public void testUpdateTenant_system() {
         TenantDO dbTenant = randomPojo(TenantDO.class, o -> o.setPackageId(PACKAGE_ID_SYSTEM));
         tenantMapper.insert(dbTenant);// @Sql: 先插入出一条存在的数据
@@ -359,6 +337,39 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
         Long id = dbTenant.getTenantId();
 
         assertServiceException(() -> tenantService.deleteTenant(id), TENANT_CAN_NOT_UPDATE_SYSTEM);
+    }
+
+    /** 重复编号只删除一次，批量校验不应退化成逐个查询。 */
+    @Test
+    void deleteTenantListChecksTheWholeBatch() {
+        TenantDO first = randomPojo(TenantDO.class, tenant -> tenant.setPackageId(10L));
+        TenantDO second = randomPojo(TenantDO.class, tenant -> tenant.setPackageId(10L));
+        tenantMapper.insert(first);
+        tenantMapper.insert(second);
+        List<Long> ids = Arrays.asList(first.getTenantId(), second.getTenantId(), first.getTenantId());
+
+        tenantService.deleteTenantList(ids);
+
+        verify(tenantMapper, never()).selectById(anyLong());
+        verify(tenantMapper).selectListForUpdate(any(), anyCollection());
+        assertTrue(tenantMapper.selectByIds(ids).isEmpty());
+    }
+
+    /** 按请求顺序报告首个错误，包含系统租户或缺失编号时保留所有记录。 */
+    @Test
+    void rejectInvalidTenantBatchWithoutPartialDeletion() {
+        TenantDO ordinary = randomPojo(TenantDO.class, tenant -> tenant.setPackageId(10L));
+        TenantDO system = randomPojo(TenantDO.class, tenant -> tenant.setPackageId(PACKAGE_ID_SYSTEM));
+        tenantMapper.insert(ordinary);
+        tenantMapper.insert(system);
+        Long id = ordinary.getTenantId();
+        Long systemId = system.getTenantId();
+
+        assertServiceException(() -> tenantService.deleteTenantList(Arrays.asList(id, systemId, -1L)),
+                TENANT_CAN_NOT_UPDATE_SYSTEM);
+        assertServiceException(() -> tenantService.deleteTenantList(Arrays.asList(id, -1L, systemId)),
+                TENANT_NOT_EXISTS);
+        assertEquals(2, tenantMapper.selectByIds(Arrays.asList(id, systemId)).size());
     }
 
     /**
@@ -448,6 +459,7 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
      * @since 1.0.0
      */
     @Test
+    @Transactional
     public void testGetTenantListByPackageId() {
         TenantDO dbTenant1 = randomPojo(TenantDO.class, o -> o.setPackageId(1L));
         tenantMapper.insert(dbTenant1);// @Sql: 先插入出一条存在的数据
@@ -457,6 +469,8 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
         List<TenantDO> result = tenantService.getTenantListByPackageId(1L);
         assertEquals(1, result.size());
         assertPojoEquals(dbTenant1, result.get(0));
+        assertEquals(Collections.singletonList(dbTenant1.getTenantId()), tenantService.lockTenantIdsByPackageId(1L));
+        assertTrue(tenantService.lockTenantIdsByPackageId(3L).isEmpty());
     }
 
     /**
@@ -483,13 +497,12 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testHandleTenant_missingProperties_skipsHandlers() {
         TenantInfoHandler infoHandler = mock(TenantInfoHandler.class);
-        TenantMenuHandler menuHandler = mock(TenantMenuHandler.class);
         // mock 关闭多租户后，可选的配置属性未注入
         ReflectUtil.setFieldValue(tenantService, "tenantProperties", null);
         try {
             tenantService.handleTenantInfo(infoHandler);
-            tenantService.handleTenantMenu(menuHandler);
-            verifyNoInteractions(infoHandler, menuHandler);
+            assertFalse(tenantService.getCurrentPackageMenuIds().isPresent());
+            verifyNoInteractions(infoHandler, tenantPackageService);
         } finally {
             ReflectUtil.setFieldValue(tenantService, "tenantProperties", tenantProperties);
         }
@@ -533,62 +546,51 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
-     * 核对 handleTenantMenu 在 disable 场景下的调用参数与执行次数。
+     * 单租户模式不查询套餐。
      *
      * @since 1.0.0
      */
     @Test
-    public void testHandleTenantMenu_disable() {
-        TenantMenuHandler handler = mock(TenantMenuHandler.class);
-        // mock 禁用
+    public void testCurrentPackageDisabled() {
         when(tenantProperties.getEnable()).thenReturn(false);
-
-        tenantService.handleTenantMenu(handler);
-        verify(handler, never()).handle(any());
+        assertFalse(tenantService.getCurrentPackageMenuIds().isPresent());
+        verifyNoInteractions(tenantPackageService);
     }
 
     /**
-     * 核对 handleTenantMenu 在 system 场景下的调用参数与执行次数。
+     * 系统租户直接使用标准菜单，不需要再次加载全量菜单。
      *
      * @since 1.0.0
      */
-    @Test // 系统租户的情况
-    public void testHandleTenantMenu_system() {
-        TenantMenuHandler handler = mock(TenantMenuHandler.class);
-        // mock 未禁用
+    @Test
+    public void testSystemTenantHasNoPackageLimit() {
         when(tenantProperties.getEnable()).thenReturn(true);
-        // mock 租户
-        TenantDO dbTenant = randomPojo(TenantDO.class, o -> o.setPackageId(PACKAGE_ID_SYSTEM));
-        tenantMapper.insert(dbTenant);// @Sql: 先插入出一条存在的数据
-        TenantContextHolder.setTenantId(dbTenant.getTenantId());
-        // mock 菜单
-        when(menuService.getMenuList()).thenReturn(Arrays.asList(randomPojo(MenuDO.class, o -> o.setMenuId(100L)),
-                randomPojo(MenuDO.class, o -> o.setMenuId(101L))));
+        TenantDO tenant = randomPojo(TenantDO.class, o -> o.setPackageId(PACKAGE_ID_SYSTEM));
+        tenantMapper.insert(tenant);
+        TenantContextHolder.setTenantId(tenant.getTenantId());
 
-        tenantService.handleTenantMenu(handler);
-        verify(handler).handle(asSet(100L, 101L));
+        assertFalse(tenantService.getCurrentPackageMenuIds().isPresent());
+        verifyNoInteractions(tenantPackageService);
     }
 
     /**
-     * 核对 handleTenantMenu 在 normal 场景下的调用参数与执行次数。
+     * 普通租户只返回绑定套餐的菜单，缺失租户或套餐时拒绝访问。
      *
      * @since 1.0.0
      */
-    @Test // 普通租户的情况
-    public void testHandleTenantMenu_normal() {
-        TenantMenuHandler handler = mock(TenantMenuHandler.class);
-        // mock 未禁用
+    @Test
+    public void testCurrentTenantPackageRequired() {
         when(tenantProperties.getEnable()).thenReturn(true);
-        // mock 租户
-        TenantDO dbTenant = randomPojo(TenantDO.class, o -> o.setPackageId(200L));
-        tenantMapper.insert(dbTenant);// @Sql: 先插入出一条存在的数据
-        TenantContextHolder.setTenantId(dbTenant.getTenantId());
-        // mock 菜单
-        when(tenantPackageService.getTenantPackage(eq(200L))).thenReturn(randomPojo(TenantPackageDO.class,
-                o -> o.setMenuIds(asSet(100L, 101L))));
+        TenantContextHolder.setTenantId(71L);
+        assertServiceException(tenantService::getCurrentPackageMenuIds, TENANT_NOT_EXISTS);
 
-        tenantService.handleTenantMenu(handler);
-        verify(handler).handle(asSet(100L, 101L));
+        tenantMapper.insert(randomPojo(TenantDO.class, o -> o.setTenantId(71L).setPackageId(200L)));
+        assertServiceException(tenantService::getCurrentPackageMenuIds, TENANT_PACKAGE_NOT_EXISTS);
+        when(tenantPackageService.getTenantPackage(200L))
+                .thenReturn(new TenantPackageDO().setMenuIds(asSet(100L, 101L)));
+        Optional<Set<Long>> menus = tenantService.getCurrentPackageMenuIds();
+        assertEquals(Optional.of(asSet(100L, 101L)), menus);
+        assertThrows(UnsupportedOperationException.class, () -> menus.get().clear());
     }
 
     /**
@@ -600,4 +602,21 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
     void clearTenant() {
         TenantContextHolder.clear();
     }
+
+    /**
+     * 停用租户仍有套餐归属，只有逻辑删除后才解除占用。空集合不应匹配全表。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void checkPackageReferencesAcrossStatuses() {
+        TenantDO disabled = randomPojo(TenantDO.class).setPackageId(51L).setStatus(1);
+        tenantMapper.insert(disabled);
+        assertFalse(tenantService.hasTenantWithAnyPackage(Collections.emptySet()));
+        assertFalse(tenantService.hasTenantWithAnyPackage(singleton(52L)));
+        assertTrue(tenantService.hasTenantWithAnyPackage(asSet(51L, 52L)));
+        tenantMapper.deleteById(disabled.getTenantId());
+        assertFalse(tenantService.hasTenantWithAnyPackage(asSet(51L, 52L)));
+    }
+
 }

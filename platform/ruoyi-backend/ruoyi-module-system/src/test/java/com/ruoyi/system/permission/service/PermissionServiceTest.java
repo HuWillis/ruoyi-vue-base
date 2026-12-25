@@ -16,7 +16,11 @@ import com.ruoyi.system.permission.model.entity.RoleDO;
 import com.ruoyi.system.permission.model.entity.RoleMenuDO;
 import com.ruoyi.system.permission.model.entity.UserRoleDO;
 import com.ruoyi.system.user.model.entity.AdminUserDO;
+import com.ruoyi.system.permission.mapper.RoleMapper;
 import com.ruoyi.system.permission.mapper.RoleMenuMapper;
+import com.ruoyi.system.permission.model.enums.RoleCodeEnum;
+import com.ruoyi.framework.tenant.core.util.TenantUtils;
+import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.system.permission.mapper.UserRoleMapper;
 import com.ruoyi.system.permission.model.enums.DataScopeEnum;
 import com.ruoyi.system.dept.service.DeptService;
@@ -65,6 +69,10 @@ public class PermissionServiceTest extends BaseDbUnitTest {
      */
     @Resource
     private RoleMenuMapper roleMenuMapper;
+
+    /** 与实际授权共用角色行，覆盖尚无授权记录的场景。 */
+    @Resource
+    private RoleMapper roleMapper;
     /**
      * 用户角色数据访问接口。
      *
@@ -103,7 +111,7 @@ public class PermissionServiceTest extends BaseDbUnitTest {
     private AdminUserService userService;
 
     /**
-     * 验证 hasAnyPermissions 在 superAdmin 场景下的成立条件。
+     * 已加载的启用角色足以识别超级管理员，无需再查角色和菜单。
      *
      * @since 1.0.0
      */
@@ -114,21 +122,22 @@ public class PermissionServiceTest extends BaseDbUnitTest {
                     .thenReturn(permissionService);
 
             Long userId = 1L;
-            String[] roles = new String[]{"system:user:query", "system:user:create"};
-            // mock 用户登录的角色
             userRoleMapper.insert(randomPojo(UserRoleDO.class).setUserId(userId).setRoleId(100L));
-            RoleDO role = randomPojo(RoleDO.class, o -> o.setRoleId(100L)
-                    .setStatus(CommonStatusEnum.ENABLE.getStatus()));
-            when(roleService.getRoleListFromCache(eq(singleton(100L)))).thenReturn(toList(role));
-            // mock 其它方法
-            when(roleService.hasAnySuperAdmin(eq(asSet(100L)))).thenReturn(true);
+            RoleDO admin = new RoleDO().setRoleId(100L).setCode(RoleCodeEnum.SUPER_ADMIN.getCode())
+                    .setStatus(CommonStatusEnum.ENABLE.getStatus());
+            when(roleService.getRoleListFromCache(singleton(100L))).thenReturn(toList(admin));
 
-            assertTrue(permissionService.hasAnyPermissions(userId, roles));
+            TenantUtils.execute(71L, () -> {
+                assertTrue(permissionService.hasAnyPermissions(userId, "system:user:query", "system:user:create"));
+            });
+            assertFalse(permissionService.hasAnyPermissions(userId, "system:user:query"));
+            verifyNoInteractions(menuService);
+            verify(roleService, never()).hasAnySuperAdmin(any());
         }
     }
 
     /**
-     * 验证 hasAnyPermissions 在 normal 场景下的成立条件。
+     * 角色授权与当前租户的有效菜单一致时允许访问，离开租户后拒绝复用授权。
      *
      * @since 1.0.0
      */
@@ -151,7 +160,15 @@ public class PermissionServiceTest extends BaseDbUnitTest {
                     eq("system:user:create"))).thenReturn(singletonList(menuId));
             roleMenuMapper.insert(randomPojo(RoleMenuDO.class).setRoleId(100L).setMenuId(1000L));
 
-            assertTrue(permissionService.hasAnyPermissions(userId, roles));
+            List<MenuDO> enabled = singletonList(new MenuDO().setMenuId(menuId).setPermission("system:user:create"));
+            when(menuService.getMenuListByTenant(any())).thenReturn(enabled);
+            when(menuService.filterDisableMenus(enabled)).thenReturn(enabled);
+
+            TenantUtils.execute(71L, () -> {
+                assertTrue(permissionService.hasAnyPermissions(userId, roles));
+            });
+            // 多租户请求丢失上下文时，同一份授权记录不能单独作为放行依据。
+            assertFalse(permissionService.hasAnyPermissions(userId, roles));
         }
     }
 
@@ -174,7 +191,10 @@ public class PermissionServiceTest extends BaseDbUnitTest {
                     .setStatus(CommonStatusEnum.ENABLE.getStatus()));
             when(roleService.getRoleListFromCache(eq(singleton(100L)))).thenReturn(toList(role));
 
-            assertTrue(permissionService.hasAnyRoles(userId, roles));
+            TenantUtils.execute(71L, () -> {
+                assertTrue(permissionService.hasAnyRoles(userId, roles));
+            });
+            assertFalse(permissionService.hasAnyRoles(userId, roles));
         }
     }
 
@@ -186,6 +206,7 @@ public class PermissionServiceTest extends BaseDbUnitTest {
      * @since 1.0.0
      */
     @Test
+    @Transactional
     public void testAssignRoleMenu() {
         Long roleId = 1L;
         Set<Long> menuIds = asSet(200L, 300L);
@@ -194,7 +215,7 @@ public class PermissionServiceTest extends BaseDbUnitTest {
         RoleMenuDO roleMenu02 = randomPojo(RoleMenuDO.class).setRoleId(1L).setMenuId(200L);
         roleMenuMapper.insert(roleMenu02);
 
-        when(roleService.getRole(roleId)).thenReturn(new RoleDO().setRoleId(roleId));
+        roleMapper.insert(createRole(roleId, "operator", 1L));
         when(menuService.getMenuListByTenant(any())).thenReturn(ImmutableList.of(
                 new MenuDO().setMenuId(200L), new MenuDO().setMenuId(300L)));
         assertServiceException(() -> permissionService.assignRoleMenu(2L, menuIds), ROLE_NOT_EXISTS);
@@ -317,6 +338,7 @@ public class PermissionServiceTest extends BaseDbUnitTest {
      * @since 1.0.0
      */
     @Test
+    @Transactional
     public void testAssignUserRole() {
         Long userId = 1L;
         Set<Long> roleIds = asSet(200L, 300L);
@@ -674,6 +696,130 @@ public class PermissionServiceTest extends BaseDbUnitTest {
             assertFalse(result.getAll());
             assertTrue(result.getSelf());
             assertTrue(CollUtil.isEmpty(result.getDeptIds()));
+        }
+    }
+
+    /**
+     * 套餐变更对管理员补齐标准菜单，对普通角色只收缩权限。两个角色不能互获自建导航。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    @Transactional
+    public void testSyncTenantRoleMenus() {
+        TenantUtils.execute(71L, () -> {
+            roleMapper.insert(createRole(100L, RoleCodeEnum.TENANT_ADMIN.getCode(), 71L));
+            roleMapper.insert(createRole(101L, "operator", 71L));
+            roleMapper.insert(createRole(102L, "other", 72L));
+            long first = 1_000_000_000_001L;
+            long second = 1_000_000_000_002L;
+            when(menuService.getMenuListByTenant(any())).thenReturn(ImmutableList.of(
+                    new MenuDO().setMenuId(200L), new MenuDO().setMenuId(201L),
+                    new MenuDO().setMenuId(first).setTenantNavigation(true),
+                    new MenuDO().setMenuId(second).setTenantNavigation(true)));
+            for (Long menu : asSet(202L, first, 9_007_199_254_740_993L)) {
+                roleMenuMapper.insert(new RoleMenuDO().setRoleId(100L).setMenuId(menu));
+            }
+            for (Long menu : asSet(201L, 202L, second)) {
+                roleMenuMapper.insert(new RoleMenuDO().setRoleId(101L).setMenuId(menu));
+            }
+            roleMenuMapper.insert(new RoleMenuDO().setRoleId(102L).setMenuId(202L));
+
+            permissionService.syncTenantRoleMenus(asSet(200L, 201L));
+            verify(menuService).getMenuListByTenant(any());
+            assertEquals(asSet(200L, 201L, first), convertSet(roleMenuMapper.selectListByRoleId(100L), RoleMenuDO::getMenuId));
+            assertEquals(asSet(201L, second), convertSet(roleMenuMapper.selectListByRoleId(101L), RoleMenuDO::getMenuId));
+            assertEquals(singleton(202L), convertSet(roleMenuMapper.selectListByRoleId(102L), RoleMenuDO::getMenuId));
+            Set<Long> original = convertSet(roleMenuMapper.selectList(), RoleMenuDO::getRoleMenuId);
+            permissionService.syncTenantRoleMenus(asSet(200L, 201L));
+            assertEquals(original, convertSet(roleMenuMapper.selectList(), RoleMenuDO::getRoleMenuId));
+        });
+    }
+
+    /**
+     * 创建可写入测试库的角色，明确租户和授权编码。
+     *
+     * @param id 角色编号
+     * @param code 角色编码
+     * @param tenantId 租户编号
+     * @return 未保存的角色
+     * @since 1.0.0
+     */
+    private RoleDO createRole(Long id, String code, Long tenantId) {
+        RoleDO role = new RoleDO().setRoleId(id).setName(code).setCode(code).setSort(1)
+                .setStatus(0).setType(2).setDataScope(1);
+        role.setTenantId(tenantId);
+        return role;
+    }
+
+    /**
+     * 在同一事务反复查询和批量保存，授权计算必须立即读到刚写入的数据。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    @Transactional
+    public void testBatchRoleChangesVisibleInSameTransaction() {
+        RoleDO role = createRole(100L, "operator", 71L);
+        assertNull(roleMapper.selectById(100L));
+        roleMapper.insertBatch(singletonList(role));
+        RoleDO saved = roleMapper.selectById(100L);
+        assertNotNull(saved);
+        assertEquals("operator", saved.getCode());
+
+        roleMapper.updateBatch(singletonList(createRole(100L, "reviewer", 71L)), 10);
+        assertEquals("reviewer", roleMapper.selectById(100L).getCode());
+    }
+
+    /**
+     * 同一次鉴权复用租户菜单。缓存里仍匹配旧标识的菜单不能保留已经撤销的权限。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    public void testPermissionChecksUseOneCurrentMenuList() {
+        try (MockedStatic<SpringUtil> spring = mockStatic(SpringUtil.class)) {
+            spring.when(() -> SpringUtil.getBean(PermissionServiceImpl.class)).thenReturn(permissionService);
+            TenantUtils.execute(71L, () -> {
+                userRoleMapper.insert(new UserRoleDO().setUserId(8L).setRoleId(100L));
+                when(roleService.getRoleListFromCache(singleton(100L)))
+                        .thenReturn(toList(createRole(100L, "operator", 71L)));
+                roleMenuMapper.insert(new RoleMenuDO().setRoleId(100L).setMenuId(201L));
+                roleMenuMapper.insert(new RoleMenuDO().setRoleId(100L).setMenuId(202L));
+                when(menuService.getMenuIdListByPermissionFromCache("system:user:create")).thenReturn(singletonList(201L));
+                when(menuService.getMenuIdListByPermissionFromCache("system:user:update")).thenReturn(singletonList(202L));
+
+                List<MenuDO> current = singletonList(new MenuDO().setMenuId(201L).setPermission("system:user:query"));
+                when(menuService.getMenuListByTenant(any())).thenReturn(current);
+                when(menuService.filterDisableMenus(current)).thenReturn(current);
+
+                assertFalse(permissionService.hasAnyPermissions(8L, "system:user:create", "system:user:update"));
+                verify(menuService).getMenuListByTenant(any());
+                verify(menuService).filterDisableMenus(current);
+            });
+        }
+    }
+
+    /**
+     * 两个角色都允许查阅本部门及下级时，部门树只需读取一次。
+     *
+     * @since 1.0.0
+     */
+    @Test
+    void resolveSameDepartmentScopeOnce() {
+        try (MockedStatic<SpringUtil> spring = mockStatic(SpringUtil.class)) {
+            spring.when(() -> SpringUtil.getBean(PermissionServiceImpl.class)).thenReturn(permissionService);
+            userRoleMapper.insert(new UserRoleDO().setUserId(8L).setRoleId(1L));
+            userRoleMapper.insert(new UserRoleDO().setUserId(8L).setRoleId(2L));
+            when(roleService.getRoleListFromCache(asSet(1L, 2L))).thenReturn(toList(
+                    new RoleDO().setRoleId(1L).setDataScope(DataScopeEnum.DEPT_AND_CHILD.getScope()).setStatus(0),
+                    new RoleDO().setRoleId(2L).setDataScope(DataScopeEnum.DEPT_AND_CHILD.getScope()).setStatus(0)));
+            when(userService.getUser(8L)).thenReturn(new AdminUserDO().setDeptId(3L));
+            when(deptService.getChildDeptIdListFromCache(3L)).thenReturn(singleton(4L));
+
+            assertEquals(asSet(3L, 4L), permissionService.getDeptDataPermission(8L).getDeptIds());
+            verify(userService).getUser(8L);
+            verify(deptService).getChildDeptIdListFromCache(3L);
         }
     }
 

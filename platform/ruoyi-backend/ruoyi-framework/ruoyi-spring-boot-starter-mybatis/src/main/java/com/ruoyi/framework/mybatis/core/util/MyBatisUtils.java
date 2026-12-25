@@ -12,6 +12,7 @@ import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.core.toolkit.StringPool;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
@@ -21,6 +22,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import net.sf.jsqlparser.expression.Alias;
 import net.sf.jsqlparser.schema.Column;
 import net.sf.jsqlparser.schema.Table;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -28,6 +30,8 @@ import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+
+import static com.baomidou.mybatisplus.core.toolkit.MybatisUtils.getMapperProxy;
 
 /**
  * MyBatis 工具类。
@@ -390,6 +394,19 @@ public class MyBatisUtils {
     public static <T> String toUnderlineCase(Func1<T, ?> func) {
         String fieldName = LambdaUtil.getFieldName(func);
         return StrUtil.toUnderlineCase(fieldName);
+    }
+
+    /**
+     * MyBatis-Plus 批量写入使用独立执行器。清除调用方事务内的一级缓存，避免重复查询仍命中写入前的结果。
+     * 未开启事务同步时，Spring 不会在两次 Mapper 调用间复用会话。
+     *
+     * @param mapper 发起批量写入的 Mapper
+     * @since 1.0.0
+     */
+    public static void clearLocalCache(BaseMapper<?> mapper) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            getMapperProxy(mapper).getSqlSession().clearCache();
+        }
     }
 
 }
